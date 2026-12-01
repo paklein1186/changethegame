@@ -53,7 +53,7 @@ export function useGuilds() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("guilds")
-        .select("*, guild_topics(topic_id, topics(id, name)), guild_territories(territory_id, territories(id, name)), guild_members(id, user_id, role)")
+        .select("*, guild_topics(topic_id, topics(id, name)), guild_territories(territory_id, is_primary, territories(id, name, level)), guild_members(id, user_id, role)")
         .eq("is_deleted", false)
         .order("updated_at", { ascending: false });
       if (error) throw error;
@@ -67,13 +67,13 @@ export function useCreateGuild() {
   const user = useCurrentUser();
   return useMutation({
     mutationFn: async (input: { name: string; description?: string; type: string; isDraft: boolean }) => {
-      const logoUrl = `https://api.dicebear.com/7.x/shapes/svg?seed=${input.name.trim().toLowerCase().replace(/\s/g, "")}`;
       const { data: guild, error } = await supabase
         .from("guilds")
         .insert({
           name: input.name.trim(),
           description: input.description?.trim() || null,
-          logo_url: logoUrl,
+          // Pas de logo généré : sans vrai logo, les cartes affichent les initiales (voir lib/guildCard).
+          logo_url: null,
           type: input.type as any,
           is_draft: input.isDraft,
           is_approved: false,

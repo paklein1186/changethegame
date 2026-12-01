@@ -35,6 +35,8 @@ export function AgentSyncStatus({ agentId }: { agentId: string }) {
     queryFn: async () => (await fetchRuns(agentId, 1, true))[0] ?? null,
   });
   const errors = last ? errorCount(last) : 0;
+  // Dernier passage réel : une simulation ne dit rien de l'état des fiches.
+  const withoutPresentation = last && !last.dry_run ? Number(last.summary?.without_presentation ?? 0) : 0;
 
   return (
     <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
@@ -45,6 +47,7 @@ export function AgentSyncStatus({ agentId }: { agentId: string }) {
             : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
           <span>{t("syncLog.last", { date: new Date(last.created_at).toLocaleString(i18n.language) })}</span>
           {errors > 0 && <Badge variant="outline" className="text-[10px] border-amber-500/50 text-amber-700 dark:text-amber-400">{t("syncLog.needsAttention", { count: errors })}</Badge>}
+          {withoutPresentation > 0 && <Badge variant="outline" className="text-[10px] border-amber-500/50 text-amber-700 dark:text-amber-400">{t("syncLog.withoutPresentation", { count: withoutPresentation })}</Badge>}
         </>
       ) : (
         <span>{t("syncLog.never")}</span>
@@ -79,6 +82,7 @@ function AgentSyncLogDialog({ agentId, onClose }: { agentId: string; onClose: ()
               const lists: [string, string[]][] = [
                 [t("syncLog.newTerritories"), s.new_territories ?? []],
                 [t("syncLog.unmatchedPlaces"), s.unmatched_places ?? []],
+                [t("syncLog.withoutPresentation", { count: s.without_presentation ?? 0 }), s.without_presentation_names ?? []],
               ];
               const remaining = (s.skipped_over_limit ?? 0) + (s.geocode_remaining ?? 0);
               return (

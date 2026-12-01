@@ -25,6 +25,11 @@ export function translateNotificationTitle(n: Notification, t: TFunction): strin
         return t("notifications.titles.XP_GAINED", { amount: amountMatch[1] });
       }
     }
+    if ((n.type as string) === "AGENT_PLACES_WITHOUT_PRESENTATION") {
+      const d = ((n as any).data ?? {}) as { agent?: string };
+      if (d.agent) return t(typeKey, { agent: d.agent });
+      return n.title || translated;
+    }
     // Handle join requests that contain entity name
     if ((n.type === "UNIT_NEW_GUILD_JOIN_REQUEST" || n.type === "UNIT_NEW_POD_JOIN_REQUEST") && n.title) {
       const nameMatch = n.title.match(/New join request for (.+)/);
@@ -46,6 +51,12 @@ export function translateNotificationTitle(n: Notification, t: TFunction): strin
 export function translateNotificationBody(n: Notification, t: TFunction): string {
   const body = n.body || "";
   if (!body) return "";
+
+  if ((n.type as string) === "AGENT_PLACES_WITHOUT_PRESENTATION") {
+    const d = ((n as any).data ?? {}) as { agent?: string; count?: number; names?: string[] };
+    if (d.agent && d.count) return t("notifications.bodies.placesWithoutPresentation", { agent: d.agent, count: d.count, names: (d.names ?? []).join(", ") });
+    return body;
+  }
 
   // Milestone rewards: '+20 XP for "Name" — description'
   const msXp = body.match(/^\+(\d+) XP for "(.+?)"(?: — (.+))?$/);

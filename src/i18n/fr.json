@@ -1241,7 +1241,8 @@
       "CREDIT_RECEIVED": "Crédits reçus",
       "TRUST_RENEWAL_DUE": "Renouvellement de confiance",
       "TRUST_EDGE_OUTDATED": "Attestation de confiance expirée",
-      "milestone_completed": "Étape franchie : {{name}}"
+      "milestone_completed": "Étape franchie : {{name}}",
+      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}} : lieux sans présentation"
     },
     "bulkXp": {
       "title": "{{count}} étapes franchies",
@@ -1267,7 +1268,8 @@
       "applicationApproved": "Votre candidature pour rejoindre {{entity}} a été approuvée !",
       "applicationRejected": "Votre candidature pour rejoindre {{entity}} n'a pas été acceptée",
       "trustRenewalDue": "Voulez-vous toujours vous porter garant pour {{name}} ? Renouvelez ou retirez votre attestation.",
-      "trustEdgeOutdated": "Votre attestation de confiance pour {{name}} a expiré. Vous pouvez la réactiver depuis votre tableau de bord réseau."
+      "trustEdgeOutdated": "Votre attestation de confiance pour {{name}} a expiré. Vous pouvez la réactiver depuis votre tableau de bord réseau.",
+      "placesWithoutPresentation": "{{count}} lieu(x) reçu(s) de {{agent}} n'ont aucune présentation publique : {{names}}"
     },
     "categories": {
       "Quests": "Quêtes",
@@ -4344,6 +4346,12 @@
     "claimed": "Vous êtes maintenant admin de cette fiche.",
     "claimFailed": "Cette fiche ne peut pas être revendiquée (déjà revendiquée ou indisponible)."
   },
+  "guildCard": {
+    "place": "Lieu",
+    "unclaimed": "Fiche importée, à revendiquer",
+    "members_one": "{{value}} membre",
+    "members_other": "{{value}} membres"
+  },
   "agentFiche": {
     "title": "À propos de cet agent",
     "purpose": "À quoi il sert",
@@ -4477,7 +4485,9 @@
     "skip": {
       "private": "guilde privée — cochez « Lieu physique » pour la partager",
       "unapproved": "en attente de modération"
-    }
+    },
+    "withoutPresentation_one": "{{count}} lieu sans présentation",
+    "withoutPresentation_other": "{{count}} lieux sans présentation"
   },
   "territoryMap": {
     "view": "Voir le territoire →",
