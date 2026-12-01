@@ -13658,7 +13658,10 @@
     "nearby": "{{count}} points proches regroupés : zoomez pour les séparer",
     "legendGroup": "Centre d'un groupe de points proches (zoomez pour les séparer)",
     "bubble": "{{count}} points proches : cliquez pour zoomer",
-    "legendBubble": "Plusieurs points proches (cliquez pour zoomer)"
+    "legendBubble": "Plusieurs points proches (cliquez pour zoomer)",
+    "searchNeed": "Chercher un besoin…",
+    "searchTerritory": "Chercher un territoire…",
+    "noOption": "Aucun résultat."
   },
   "uiHomeLanding": {
     "troisTiers": "Trois-Tiers",
