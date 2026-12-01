@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HUB_RADIUS, bubbleRadius, spreadPoints } from "@/lib/mapLayout";
 import { foldSearch } from "@/lib/searchText";
+import { SearchableSelect } from "@/components/SearchableSelect";
 
 type Scope = "me" | "guilds" | "all";
 type Layer = "projects" | "resources";
@@ -109,8 +110,17 @@ export default function OpportunityMap() {
   });
 
   // Choix proposés par les filtres : tirés de toutes les données de la portée, pas seulement de ce qui est affiché.
-  const needOptions = useMemo(() => [...new Set(data.map((r) => r.need_label).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [data]);
-  const territoryOptions = useMemo(() => [...new Set(data.flatMap((r) => [r.quest_territory_name, r.helper_territory_name]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b)), [data]);
+  // Avec le nombre de rapprochements de chaque option, pour choisir sans essayer à l'aveugle.
+  const needOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    data.forEach((r) => { if (r.need_label) counts.set(r.need_label, (counts.get(r.need_label) ?? 0) + 1); });
+    return [...counts].map(([label, count]) => ({ value: label, label, count })).sort((a, b) => a.label.localeCompare(b.label));
+  }, [data]);
+  const territoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    data.forEach((r) => new Set([r.quest_territory_name, r.helper_territory_name].filter((v): v is string => !!v)).forEach((name) => counts.set(name, (counts.get(name) ?? 0) + 1)));
+    return [...counts].map(([label, count]) => ({ value: label, label, count })).sort((a, b) => a.label.localeCompare(b.label));
+  }, [data]);
   const relevanceSteps = useMemo(() => {
     const scores = data.map((r) => percent(Number(r.score) || 0));
     const useful = RELEVANCE_CANDIDATES
@@ -254,14 +264,8 @@ export default function OpportunityMap() {
           return <button key={type} type="button" aria-pressed={on} onClick={() => setHelperTypes((old) => on ? (old.length > 1 ? old.filter((x) => x !== type) : old) : [...old, type])} className={`rounded-md px-3 py-1.5 text-xs transition-colors ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{label}</button>;
         })}
       </div>
-      {needOptions.length > 1 && <Select value={need} onValueChange={setNeed}>
-        <SelectTrigger className="h-8 w-auto max-w-[14rem] gap-1 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="all">{t("uiOpportunityMap.allNeeds")}</SelectItem>{needOptions.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
-      </Select>}
-      {territoryOptions.length > 1 && <Select value={territory} onValueChange={setTerritory}>
-        <SelectTrigger className="h-8 w-auto max-w-[14rem] gap-1 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="all">{t("uiOpportunityMap.allTerritories")}</SelectItem>{territoryOptions.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
-      </Select>}
+      {needOptions.length > 1 && <SearchableSelect value={need} onChange={setNeed} options={needOptions} allLabel={t("uiOpportunityMap.allNeeds")} searchPlaceholder={t("uiOpportunityMap.searchNeed")} emptyText={t("uiOpportunityMap.noOption")} className="max-w-[16rem]" />}
+      {territoryOptions.length > 1 && <SearchableSelect value={territory} onChange={setTerritory} options={territoryOptions} allLabel={t("uiOpportunityMap.allTerritories")} searchPlaceholder={t("uiOpportunityMap.searchTerritory")} emptyText={t("uiOpportunityMap.noOption")} className="max-w-[14rem]" />}
 {relevanceSteps.length > 0 && <Select value={String(minRelevance)} onValueChange={(v) => setMinRelevance(Number(v))}>
         <SelectTrigger className="h-8 w-auto gap-1 text-xs"><SelectValue /></SelectTrigger>
         <SelectContent><SelectItem value="0">{t("uiOpportunityMap.anyRelevance")}</SelectItem>{relevanceSteps.map((step) => <SelectItem key={step.value} value={String(step.value)}>{t("uiOpportunityMap.minRelevance", { value: step.value, count: step.count })}</SelectItem>)}</SelectContent>
@@ -273,7 +277,7 @@ export default function OpportunityMap() {
 
     {unlocated > 0 && <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{unlocated} rapprochement{unlocated > 1 ? "s" : ""} sans territoire renseigné ne peuvent pas être tracés. Ajoutez un territoire aux quêtes et aux profils concernés pour compléter la carte.</p>}
 
-    <div className="relative h-[65vh] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="relative isolate h-[65vh] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card">
       {isLoading ? <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
         : error ? <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">La carte n’a pas pu être chargée. Réessayez dans un instant.</div>
         : visibleNodes.length === 0 && filtersActive ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><MapPinned className="h-8 w-8 text-muted-foreground" /><p className="max-w-md text-sm text-muted-foreground">{t("uiOpportunityMap.noMatch")}</p><Button size="sm" variant="outline" onClick={resetFilters}>{t("uiOpportunityMap.reset")}</Button></div>

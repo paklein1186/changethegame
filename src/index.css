@@ -5,6 +5,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Les calques Leaflet ont des z-index de 400 à 1000, plus hauts que les menus déroulants, fenêtres et
+   en-têtes de l'application (50) : sans contexte d'empilement propre, une carte passait par-dessus un menu
+   ouvert au-dessus d'elle. Chaque carte garde ses calques pour elle. */
+.leaflet-container {
+  isolation: isolate;
+}
+
 @layer base {
   :root {
     --background: 250 30% 98%;
