@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { LatLngBounds, type Map as LeafletMap } from "leaflet";
+import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { divIcon, LatLngBounds, point, type Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ArrowLeft, Loader2, MapPinned, RotateCcw, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { HUB_RADIUS, spreadPoints } from "@/lib/mapLayout";
+import { HUB_RADIUS, bubbleRadius, spreadPoints } from "@/lib/mapLayout";
 
 type Scope = "me" | "guilds" | "all";
 type Layer = "projects" | "resources";
@@ -48,7 +48,8 @@ type MapNode = {
 type MapLink = { id: string; from: MapNode; to: MapNode; need: string; reason: string | null; score: number; helperType: string; direction: string };
 type HelperType = OpportunityMapRow["helper_type"];
 const HELPER_TYPES: HelperType[] = ["profile", "guild", "company"];
-const RELEVANCE_STEPS = [50, 70, 85];
+// Paliers candidats ; seuls ceux qui filtrent vraiment (ni tout, ni rien) sont proposés, au plus trois.
+const RELEVANCE_CANDIDATES = [55, 60, 65, 70, 75, 80, 85, 90, 95];
 /** Pertinence en pourcentage, que la base la donne entre 0 et 1 ou entre 0 et 100. */
 const percent = (score: number) => Math.round(score <= 1 ? score * 100 : score);
 const fold = (v: string | null | undefined) => (v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -60,12 +61,17 @@ const colors: Record<Layer, string> = {
   resources: "hsl(var(--secondary-foreground))",
 };
 const validCoordinate = (value: number | null) => value !== null && Number.isFinite(Number(value));
+// « Remote / Global » et autres lieux sans vraie position arrivent en 0,0 (au large du golfe de Guinée) : non localisés.
+const located = (lat: number | null, lng: number | null) => validCoordinate(lat) && validCoordinate(lng) && !(Number(lat) === 0 && Number(lng) === 0);
 const helperUrl = (row: OpportunityMapRow) => row.helper_type === "profile"
   ? `/users/${row.helper_id}`
   : row.helper_type === "guild" ? `/guilds/${row.helper_id}` : `/companies/${row.helper_id}`;
 
 function ZoomWatcher({ onZoom }: { onZoom: (z: number) => void }): null {
-  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  // Le cadrage initial (fitBounds) change le zoom avant que l'écouteur ne soit branché : on relit le zoom réel,
+  // sinon l'écartement des points est calculé pour un autre zoom et ils se recouvrent.
+  useEffect(() => { onZoom(map.getZoom()); }, [map, onZoom]);
   return null;
 }
 
@@ -105,6 +111,18 @@ export default function OpportunityMap() {
   // Choix proposés par les filtres : tirés de toutes les données de la portée, pas seulement de ce qui est affiché.
   const needOptions = useMemo(() => [...new Set(data.map((r) => r.need_label).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [data]);
   const territoryOptions = useMemo(() => [...new Set(data.flatMap((r) => [r.quest_territory_name, r.helper_territory_name]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b)), [data]);
+  const relevanceSteps = useMemo(() => {
+    const scores = data.map((r) => percent(Number(r.score) || 0));
+    const useful = RELEVANCE_CANDIDATES
+      .map((value) => ({ value, count: scores.filter((p) => p >= value).length }))
+      .filter((s) => s.count > 0 && s.count < scores.length);
+    if (useful.length <= 3) return useful;
+    return [useful[0], useful[Math.floor(useful.length / 2)], useful[useful.length - 1]];
+  }, [data]);
+  // Changement de portée : un palier qui n'existe plus dans les nouvelles données est abandonné.
+  useEffect(() => {
+    if (minRelevance && !relevanceSteps.some((step) => step.value === minRelevance)) setMinRelevance(0);
+  }, [relevanceSteps, minRelevance]);
   const filtersActive = helperTypes.length !== HELPER_TYPES.length || need !== "all" || territory !== "all" || minRelevance > 0 || search.trim() !== "";
   const resetFilters = () => { setHelperTypes(HELPER_TYPES); setNeed("all"); setTerritory("all"); setMinRelevance(0); setSearch(""); };
   const filteredRows = useMemo(() => {
@@ -123,7 +141,7 @@ export default function OpportunityMap() {
     for (const row of filteredRows) {
       let from: MapNode | undefined;
       let to: MapNode | undefined;
-      if (validCoordinate(row.quest_latitude) && validCoordinate(row.quest_longitude)) {
+      if (located(row.quest_latitude, row.quest_longitude)) {
         from = {
           key: `quest:${row.quest_id}`,
           name: row.quest_title,
@@ -135,7 +153,7 @@ export default function OpportunityMap() {
         };
         nodes.set(from.key, from);
       }
-      if (validCoordinate(row.helper_latitude) && validCoordinate(row.helper_longitude)) {
+      if (located(row.helper_latitude, row.helper_longitude)) {
         to = {
           key: `${row.helper_type}:${row.helper_id}`,
           name: row.helper_name ?? "Ressource",
@@ -163,22 +181,47 @@ export default function OpportunityMap() {
   const [leafletMap, setLeafletMap] = useState<LeafletMap | null>(null);
   const [zoom, setZoom] = useState(5);
   // Aucun point ne se superpose, à tous les zoom : les points trop proches à l'écran sont regroupés et
-  // disposés en anneaux autour de leur centre (lib/mapLayout). En zoomant, ils se séparent d'eux-mêmes.
+  // disposés en anneaux autour de leur centre ; au-delà de 8, le groupe devient une bulle avec un nombre
+  // (lib/mapLayout). En zoomant, ils se séparent d'eux-mêmes.
   const layout = useMemo(() => {
     const pos = new Map<string, [number, number]>();
-    const hubs: { key: string; center: [number, number]; members: string[] }[] = [];
-    if (!leafletMap) { visibleNodes.forEach((n) => pos.set(n.key, [n.lat, n.lng])); return { pos, hubs }; }
+    const hubs: { key: string; center: [number, number]; members: string[]; collapsed: boolean }[] = [];
+    const hidden = new Set<string>();
+    if (!leafletMap) { visibleNodes.forEach((n) => pos.set(n.key, [n.lat, n.lng])); return { pos, hubs, hidden }; }
     const radiusOf = (n: MapNode) => (n.kind === "projects" ? 9 : 7) + 1; // + moitié du trait
     const spread = spreadPoints(visibleNodes.map((n) => {
       const p = leafletMap.project([n.lat, n.lng], zoom);
       return { key: n.key, x: p.x, y: p.y, r: radiusOf(n) };
-    }), 4);
+    }), { gap: 4, maxSpread: 8 });
     const toLatLng = (x: number, y: number): [number, number] => { const ll = leafletMap.unproject([x, y], zoom); return [ll.lat, ll.lng]; };
     spread.pos.forEach(([x, y], key) => pos.set(key, toLatLng(x, y)));
-    spread.groups.forEach((g) => hubs.push({ key: g.keys.join("|"), center: toLatLng(g.x, g.y), members: g.keys }));
-    return { pos, hubs };
+    spread.groups.forEach((g) => {
+      hubs.push({ key: g.keys.join("|"), center: toLatLng(g.x, g.y), members: g.keys, collapsed: g.collapsed });
+      if (g.collapsed) g.keys.forEach((k) => hidden.add(k));
+    });
+    return { pos, hubs, hidden };
   }, [visibleNodes, leafletMap, zoom]);
   const at = (n: MapNode): [number, number] => layout.pos.get(n.key) ?? [n.lat, n.lng];
+  // Clic sur une bulle ou un centre de groupe : cadrer sur les vrais emplacements de ses membres.
+  const zoomInto = (members: string[], center: [number, number]) => {
+    if (!leafletMap) return;
+    const real = visibleNodes.filter((n) => members.includes(n.key));
+    const bounds = new LatLngBounds(real.map((n) => [n.lat, n.lng] as [number, number]));
+    // Toujours au moins deux crans de plus : sinon un groupe qui couvre déjà la vue ne se rapprocherait jamais.
+    const spread = real.length > 1 && bounds.getNorthEast().distanceTo(bounds.getSouthWest()) > 50;
+    const target = Math.min(16, Math.max(leafletMap.getZoom() + 2, spread ? leafletMap.getBoundsZoom(bounds, false, point(60, 60)) : 0));
+    leafletMap.setView(spread ? bounds.getCenter() : center, target);
+  };
+  const bubbleIcon = (count: number) => {
+    const size = Math.round(2 * bubbleRadius(count));
+    return divIcon({
+      className: "",
+      iconSize: [size, size],
+      html: `<span class="flex h-full w-full items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow ring-2 ring-background">${count}</span>`,
+    });
+  };
+  // Légende repliée par défaut sur petit écran : ouverte, elle cache la moitié de la carte.
+  const [legendOpen] = useState(() => { try { return !window.matchMedia("(max-width: 640px)").matches; } catch { return true; } });
   const listedLinks = useMemo(() => [...visibleLinks].sort((a, b) => b.score - a.score), [visibleLinks]);
   const labels: [Layer, string][] = [["projects", "Projets"], ["resources", "Personnes et ressources"]];
 
@@ -219,10 +262,10 @@ export default function OpportunityMap() {
         <SelectTrigger className="h-8 w-auto max-w-[14rem] gap-1 text-xs"><SelectValue /></SelectTrigger>
         <SelectContent><SelectItem value="all">{t("uiOpportunityMap.allTerritories")}</SelectItem>{territoryOptions.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
       </Select>}
-      <Select value={String(minRelevance)} onValueChange={(v) => setMinRelevance(Number(v))}>
+{relevanceSteps.length > 0 && <Select value={String(minRelevance)} onValueChange={(v) => setMinRelevance(Number(v))}>
         <SelectTrigger className="h-8 w-auto gap-1 text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="0">{t("uiOpportunityMap.anyRelevance")}</SelectItem>{RELEVANCE_STEPS.map((v) => <SelectItem key={v} value={String(v)}>{t("uiOpportunityMap.minRelevance", { value: v })}</SelectItem>)}</SelectContent>
-      </Select>
+        <SelectContent><SelectItem value="0">{t("uiOpportunityMap.anyRelevance")}</SelectItem>{relevanceSteps.map((step) => <SelectItem key={step.value} value={String(step.value)}>{t("uiOpportunityMap.minRelevance", { value: step.value, count: step.count })}</SelectItem>)}</SelectContent>
+      </Select>}
       <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("uiOpportunityMap.search")} aria-label={t("uiOpportunityMap.search")} className="h-8 min-w-[12rem] flex-1 text-xs sm:max-w-xs" />
       {filtersActive && <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={resetFilters}><RotateCcw className="mr-1 h-3.5 w-3.5" /> {t("uiOpportunityMap.reset")}</Button>}
       <p className="ml-auto text-xs text-muted-foreground">{t("uiOpportunityMap.shown", { shown: filteredRows.length, total: data.length })}</p>
@@ -239,21 +282,23 @@ export default function OpportunityMap() {
           <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <FitOpportunityBounds nodes={visibleNodes} />
           <ZoomWatcher onZoom={setZoom} />
-          {layout.hubs.flatMap((h) => h.members.map((key) => <Polyline key={`spoke-${key}`} positions={[h.center, layout.pos.get(key) ?? h.center]} pathOptions={{ color: "hsl(var(--muted-foreground))", weight: 1, opacity: 0.5, dashArray: "2 3" }} />))}
-          {layout.hubs.map((h) => <CircleMarker key={`hub-${h.key}`} center={h.center} radius={HUB_RADIUS} pathOptions={{ color: "hsl(var(--foreground))", fillColor: "hsl(var(--background))", fillOpacity: 1, weight: 1.5 }} eventHandlers={{ click: () => leafletMap?.setView(h.center, Math.min((leafletMap?.getZoom() ?? zoom) + 2, 16)) }}><Tooltip direction="top">{t("uiOpportunityMap.nearby", { count: h.members.length })}</Tooltip></CircleMarker>)}
+          {layout.hubs.filter((h) => !h.collapsed).flatMap((h) => h.members.map((key) => <Polyline key={`spoke-${key}`} positions={[h.center, layout.pos.get(key) ?? h.center]} pathOptions={{ color: "hsl(var(--muted-foreground))", weight: 1, opacity: 0.5, dashArray: "2 3" }} />))}
+          {layout.hubs.filter((h) => !h.collapsed).map((h) => <CircleMarker key={`hub-${h.key}`} center={h.center} radius={HUB_RADIUS} pathOptions={{ color: "hsl(var(--foreground))", fillColor: "hsl(var(--background))", fillOpacity: 1, weight: 1.5 }} eventHandlers={{ click: () => zoomInto(h.members, h.center) }}><Tooltip direction="top">{t("uiOpportunityMap.nearby", { count: h.members.length })}</Tooltip></CircleMarker>)}
           {visibleLinks.map((link) => <Polyline key={link.id} positions={[at(link.from), at(link.to)]} pathOptions={{ color: colors.projects, weight: selectedLink === link.id ? 5 : 1.5, opacity: selectedLink ? (selectedLink === link.id ? 1 : 0.15) : 0.4 }} eventHandlers={{ click: () => setSelectedLink(link.id) }} />)}
-          {visibleNodes.map((node) => {
+          {layout.hubs.filter((h) => h.collapsed).map((h) => <Marker key={`bubble-${h.key}`} position={h.center} icon={bubbleIcon(h.members.length)} eventHandlers={{ click: () => zoomInto(h.members, h.center) }} keyboard title={t("uiOpportunityMap.bubble", { count: h.members.length })}><Tooltip direction="top">{t("uiOpportunityMap.bubble", { count: h.members.length })}</Tooltip></Marker>)}
+          {visibleNodes.filter((node) => !layout.hidden.has(node.key)).map((node) => {
             const related = links.filter((link) => link.from.key === node.key || link.to.key === node.key);
             return <CircleMarker key={node.key} center={at(node)} radius={node.kind === "projects" ? 9 : 7} pathOptions={{ color: colors[node.kind], fillColor: colors[node.kind], fillOpacity: 0.75, weight: 2 }}><Tooltip direction="top">{node.name}</Tooltip><Popup><div className="max-w-xs space-y-2"><strong>{node.name}</strong><p className="text-xs">{node.territory}</p>{related.slice(0, 2).map((link) => <p key={link.id} className="text-xs"><b>{link.need}</b>{link.reason ? ` — ${link.reason}` : ""}</p>)}<Button size="sm" asChild><Link to={node.url} className="!text-primary-foreground hover:!text-primary-foreground">Voir la fiche</Link></Button></div></Popup></CircleMarker>;
           })}
         </MapContainer>}
-      {!isLoading && !error && visibleNodes.length > 0 && <div className="pointer-events-none absolute bottom-3 left-3 z-[500] space-y-1 rounded-lg border border-border bg-background/90 px-3 py-2 text-xs shadow">
-        <p className="font-semibold">Légende</p>
+      {!isLoading && !error && visibleNodes.length > 0 && <details open={legendOpen} className="absolute bottom-3 left-3 z-[500] max-w-[calc(100%-1.5rem)] space-y-1 rounded-lg border border-border bg-background/90 px-3 py-2 text-xs shadow">
+        <summary className="cursor-pointer font-semibold">Légende</summary>
         <p className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: colors.projects }} /> Projet avec un besoin</p>
         <p className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-muted-foreground bg-background" /> Personne, guilde ou ressource</p>
         <p className="flex items-center gap-2"><span className="inline-block h-0.5 w-4" style={{ background: colors.projects }} /> Rapprochement (plus foncé = plusieurs)</p>
         <p className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full border border-foreground bg-background" /> {t("uiOpportunityMap.legendGroup")}</p>
-      </div>}
+        <p className="flex items-center gap-2"><span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground">9</span> {t("uiOpportunityMap.legendBubble")}</p>
+      </details>}
     </div>
 
     {listedLinks.length > 0 ? <section aria-label="Liste des connexions" className="rounded-xl border border-border bg-card">

@@ -13640,13 +13640,15 @@
     "allNeeds": "All needs",
     "allTerritories": "All territories",
     "anyRelevance": "Any relevance",
-    "minRelevance": "{{value}}% and above",
+    "minRelevance": "{{value}}% and above ({{count}})",
     "search": "Project, person, need, territory…",
     "reset": "Reset",
     "shown": "{{shown}} of {{total}} matches shown",
     "noMatch": "No match fits these filters.",
     "nearby": "{{count}} nearby points grouped: zoom in to separate them",
-    "legendGroup": "Centre of a group of nearby points (zoom in to separate them)"
+    "legendGroup": "Centre of a group of nearby points (zoom in to separate them)",
+    "bubble": "{{count}} nearby points: click to zoom in",
+    "legendBubble": "Several nearby points (click to zoom in)"
   },
   "uiHomeLanding": {
     "troisTiers": "Trois-Tiers",

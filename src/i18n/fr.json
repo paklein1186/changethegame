@@ -13640,13 +13640,15 @@
     "allNeeds": "Tous les besoins",
     "allTerritories": "Tous les territoires",
     "anyRelevance": "Toute pertinence",
-    "minRelevance": "{{value}} % et plus",
+    "minRelevance": "{{value}} % et plus ({{count}})",
     "search": "Projet, personne, besoin, territoire…",
     "reset": "Réinitialiser",
     "shown": "{{shown}} rapprochement(s) affiché(s) sur {{total}}",
     "noMatch": "Aucun rapprochement ne correspond à ces filtres.",
     "nearby": "{{count}} points proches regroupés : zoomez pour les séparer",
-    "legendGroup": "Centre d'un groupe de points proches (zoomez pour les séparer)"
+    "legendGroup": "Centre d'un groupe de points proches (zoomez pour les séparer)",
+    "bubble": "{{count}} points proches : cliquez pour zoomer",
+    "legendBubble": "Plusieurs points proches (cliquez pour zoomer)"
   },
   "uiHomeLanding": {
     "troisTiers": "Trois-Tiers",

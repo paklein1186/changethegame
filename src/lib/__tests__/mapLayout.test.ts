@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUB_RADIUS, spreadPoints, type LayoutPoint } from "../mapLayout";
+import { HUB_RADIUS, bubbleRadius, spreadPoints, type LayoutPoint } from "../mapLayout";
 
 const overlaps = (points: LayoutPoint[], gap: number) => {
   const { pos, groups } = spreadPoints(points, gap);
@@ -50,5 +50,31 @@ describe("spreadPoints", () => {
   it("garde chaque point dans son groupe le plus proche de sa direction réelle", () => {
     const { pos } = spreadPoints([{ key: "est", x: 12, y: 0, r: 7 }, { key: "ouest", x: -12, y: 0, r: 7 }]);
     expect(pos.get("est")![0]).toBeGreaterThan(pos.get("ouest")![0]);
+  });
+
+  it("replie les grands groupes en une bulle, sans chevauchement entre ce qui est dessiné", () => {
+    for (const [n, spread, seed] of [[60, 80, 6], [200, 900, 7], [120, 300, 8]] as const) {
+      const pts = points(n, spread, seed);
+      const { pos, groups } = spreadPoints(pts, { gap: 4, maxSpread: 8 });
+      const hidden = new Set(groups.filter((g) => g.collapsed).flatMap((g) => g.keys));
+      // Cercles réellement dessinés : points hors groupes repliés, bulles, repères de centre.
+      const drawn = [
+        ...pts.filter((p) => !hidden.has(p.key)).map((p) => ({ x: pos.get(p.key)![0], y: pos.get(p.key)![1], r: p.r })),
+        ...groups.map((g) => ({ x: g.x, y: g.y, r: g.collapsed ? bubbleRadius(g.keys.length) : HUB_RADIUS })),
+      ];
+      for (let i = 0; i < drawn.length; i++) for (let j = i + 1; j < drawn.length; j++) {
+        expect(Math.hypot(drawn[i].x - drawn[j].x, drawn[i].y - drawn[j].y)).toBeGreaterThanOrEqual(drawn[i].r + drawn[j].r - 1e-6);
+      }
+      expect(groups.filter((g) => g.collapsed).every((g) => g.keys.length > 8)).toBe(true);
+      if (spread <= 100) expect(groups.some((g) => g.collapsed)).toBe(true); // dense : au moins une bulle
+    }
+  });
+
+  it("étale toujours des points exactement superposés, même nombreux : aucun zoom ne les séparerait", () => {
+    const pts = Array.from({ length: 30 }, (_, i) => ({ key: `be${i}`, x: 300, y: 300, r: 7 }));
+    const { groups } = spreadPoints(pts, { gap: 4, maxSpread: 8 });
+    expect(groups).toHaveLength(1);
+    expect(groups[0].collapsed).toBe(false);
+    expect(overlaps(pts, 4)).toEqual([]);
   });
 });
