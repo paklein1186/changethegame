@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Shield, Users, Plus, Loader2, MapPin } from "lucide-react";
-import { UnitCoverImage } from "@/components/UnitCoverImage";
-import { Badge } from "@/components/ui/badge";
+import { Shield, Plus, Loader2 } from "lucide-react";
+import { GuildListCard } from "@/components/guild/GuildListCard";
+import { guildCardView, sharedTopicIds } from "@/lib/guildCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,11 +20,9 @@ import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { ExploreFilters, ExploreFilterValues, defaultFilters, applySortBy } from "@/components/ExploreFilters";
 import { useHouseFilter } from "@/hooks/useHouseFilter";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
-import { approxCount } from "@/lib/publicMode";
 
 import { useExploreGridDensity } from "@/pages/ExploreHub";
 import { useTranslation } from "react-i18next";
-import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 
 export default function GuildsList({ bare, hideFilters, externalFilters, externalHouseFilter, externalCreateOpen, onExternalCreateOpenChange }: { bare?: boolean; hideFilters?: boolean; externalFilters?: ExploreFilterValues; externalHouseFilter?: ReturnType<typeof useHouseFilter>; externalCreateOpen?: boolean; onExternalCreateOpenChange?: (open: boolean) => void }) {
   const { t } = useTranslation();
@@ -65,6 +63,8 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
     if (activeFilters.guildType !== "all" && g.type !== activeFilters.guildType) return false;
     return true;
   }), activeFilters.sortBy);
+  // Un thème présent sur toutes les cartes affichées (« Tiers-lieux » dans une liste de lieux) n'apprend rien.
+  const redundantTopicIds = sharedTopicIds(filtered);
 
   const handleCreate = async () => {
     if (!gName.trim()) return;
@@ -165,37 +165,10 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
 
       <div className={gridClassName}>
         {filtered.map((guild, i) => {
-          const gTopics = guild.guild_topics?.map((gt: any) => gt.topics).filter(Boolean) ?? [];
-          const gTerrs = guild.guild_territories?.map((gt: any) => gt.territories).filter(Boolean) ?? [];
-          const memberCount = guild.guild_members?.length ?? 0;
+          const view = guildCardView(guild, { hideTopicIds: [...activeFilters.topicIds, ...redundantTopicIds] });
           return (
-            <motion.div key={guild.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-              <Link to={`/guilds/${guild.id}`} className="block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all group">
-                <UnitCoverImage type="GUILD" imageUrl={guild.banner_url} logoUrl={guild.logo_url} name={guild.name} height="h-32" />
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-3">
-                    <img src={guild.logo_url || `https://api.dicebear.com/7.x/shapes/svg?seed=${guild.name}`} className="h-10 w-10 rounded-lg" alt="" />
-                    <div>
-                      <h3 className="font-display font-semibold group-hover:text-primary transition-colors">{guild.name}</h3>
-                      <span className="text-xs text-muted-foreground capitalize">{translateEntityType(guild.type, t)}</span>
-                    </div>
-                  </div>
-                  {/* Hide description for public mode */}
-                  {isLoggedIn ? (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{guild.description}</p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground mb-3 italic">{t("uiGuildsList.logInToSeeDetails")}</p>
-                  )}
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    {gTopics.slice(0, 5).map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-xs">{translateTopicName(topic.name, t)}</Badge>)}
-                    {gTopics.length > 5 && <Badge variant="secondary" className="text-xs text-muted-foreground">+{gTopics.length - 5}</Badge>}
-                    {gTerrs.map((t: any) => <Badge key={t.id} variant="outline" className="text-xs"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
-                  </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="h-3.5 w-3.5" /> {isLoggedIn ? memberCount : approxCount(memberCount)} members
-                  </div>
-                </div>
-              </Link>
+            <motion.div key={guild.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.04 }}>
+              <GuildListCard guildId={guild.id} name={guild.name} type={guild.type} view={view} isLoggedIn={isLoggedIn} />
             </motion.div>
           );
         })}

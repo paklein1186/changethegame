@@ -1241,7 +1241,8 @@
       "CREDIT_RECEIVED": "Credits received",
       "TRUST_RENEWAL_DUE": "Trust renewal due",
       "TRUST_EDGE_OUTDATED": "Trust attestation expired",
-      "milestone_completed": "Milestone reached: {{name}}"
+      "milestone_completed": "Milestone reached: {{name}}",
+      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description"
     },
     "bulkXp": {
       "title": "{{count}} milestones reached",
@@ -1267,7 +1268,8 @@
       "applicationApproved": "Your application to join {{entity}} was approved!",
       "applicationRejected": "Your application to join {{entity}} was not accepted",
       "trustRenewalDue": "Do you still vouch for {{name}}? Renew or retract your attestation.",
-      "trustEdgeOutdated": "Your trust attestation for {{name}} has expired. You can reactivate it from your network dashboard."
+      "trustEdgeOutdated": "Your trust attestation for {{name}} has expired. You can reactivate it from your network dashboard.",
+      "placesWithoutPresentation": "{{count}} place(s) received from {{agent}} have no public description: {{names}}"
     },
     "categories": {
       "Quests": "Quests",
@@ -4344,6 +4346,12 @@
     "claimed": "You are now the admin of this page.",
     "claimFailed": "This page can't be claimed (already claimed or unavailable)."
   },
+  "guildCard": {
+    "place": "Place",
+    "unclaimed": "Imported listing, unclaimed",
+    "members_one": "{{value}} member",
+    "members_other": "{{value}} members"
+  },
   "agentFiche": {
     "title": "About this agent",
     "purpose": "What it is for",
@@ -4477,7 +4485,9 @@
     "skip": {
       "private": "private guild — tick \"Physical place\" to share it",
       "unapproved": "awaiting moderation"
-    }
+    },
+    "withoutPresentation_one": "{{count}} place without a description",
+    "withoutPresentation_other": "{{count}} places without a description"
   },
   "territoryMap": {
     "view": "View territory →",
