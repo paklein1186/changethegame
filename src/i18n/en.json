@@ -4846,6 +4846,35 @@
       "all": "All",
       "help_for_you": "Help for me",
       "you_can_help": "I can contribute"
+    },
+    "forQuest": "for",
+    "digestModes": {
+      "label": "What the digest shows",
+      "matches": "For you",
+      "guilds": "My guilds",
+      "recent": "Recent",
+      "popular": "Popular",
+      "random": "Random",
+      "subtitle": {
+        "matches": "Real matches to review today, based on your projects, your guilds and what you can offer.",
+        "guilds": "Open needs of quests in your guilds and the guilds you follow.",
+        "recent": "The needs most recently posted on the platform.",
+        "popular": "Needs of the quests that draw the most people: participants, followers and offers of help.",
+        "random": "A random draw among all open needs, to discover what you would not have looked for."
+      },
+      "empty": {
+        "guilds": "No open needs in your guilds yet.",
+        "recent": "No open needs yet.",
+        "popular": "No need has drawn interest yet.",
+        "random": "No open needs yet."
+      },
+      "allNeeds": "See all needs",
+      "needCount_one": "{{count}} need",
+      "needCount_other": "{{count}} needs",
+      "interest_one": "{{count}} sign of interest",
+      "interest_other": "{{count}} signs of interest",
+      "offer": "Offer my help",
+      "viewQuest": "View quest"
     }
   },
   "capabilities": {
@@ -13612,7 +13641,24 @@
     "besoin": "Need",
     "pourquoi": "Why",
     "pertinence": "Relevance",
-    "ressource": "Resource"
+    "ressource": "Resource",
+    "filters": "Filters",
+    "whoHelps": "Who can help",
+    "people": "People",
+    "guilds": "Guilds",
+    "organisations": "Organisations",
+    "allNeeds": "All needs",
+    "allTerritories": "All territories",
+    "anyRelevance": "Any relevance",
+    "minRelevance": "{{value}}% and above ({{count}})",
+    "search": "Project, person, need, territory…",
+    "reset": "Reset",
+    "shown": "{{shown}} of {{total}} matches shown",
+    "noMatch": "No match fits these filters.",
+    "nearby": "{{count}} nearby points grouped: zoom in to separate them",
+    "legendGroup": "Centre of a group of nearby points (zoom in to separate them)",
+    "bubble": "{{count}} nearby points: click to zoom in",
+    "legendBubble": "Several nearby points (click to zoom in)"
   },
   "uiHomeLanding": {
     "troisTiers": "Trois-Tiers",

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,19 @@ import { TrustNodeType } from "@/types/enums";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { publicOrigin } from "@/lib/shareUrl";
-import { digestSelection } from "@/lib/digestSelection";
+import { digestSelection, diversifyFirst } from "@/lib/digestSelection";
+import { DIGEST_MODES, type DigestMode } from "@/lib/digestNeeds";
+import { DigestNeeds } from "@/components/opportunities/DigestNeeds";
+
+const DIGEST_MODE_KEY = "ctg.digest-mode";
+const readDigestMode = (): DigestMode => {
+  try {
+    const v = window.localStorage.getItem(DIGEST_MODE_KEY);
+    return DIGEST_MODES.includes(v as DigestMode) ? (v as DigestMode) : "matches";
+  } catch { return "matches"; }
+};
+/** Une même personne (ou une même quête) n'occupe qu'une carte en tête du digest. */
+const digestKey = (o: Opportunity) => (o.direction === "help_for_you" ? `helper:${o.helper_type}:${o.helper_id}` : `quest:${o.quest_id}`);
 
 export interface Opportunity {
   match_id: string;
@@ -94,6 +106,16 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
   const [dir, setDir] = useState<"all" | "help_for_you" | "you_can_help">("all");
   const [expanded, setExpanded] = useState(false);
   const [selectionSeed, setSelectionSeed] = useState(() => Math.floor(Math.random() * 4294967296));
+  const isHomeDigest = asDigest && !guildId && !questId;
+  const [digestMode, setDigestModeState] = useState<DigestMode>(() => (isHomeDigest ? readDigestMode() : "matches"));
+  const setDigestMode = (mode: DigestMode) => {
+    setDigestModeState(mode);
+    setExpanded(false);
+    try { window.localStorage.setItem(DIGEST_MODE_KEY, mode); } catch { /* préférence de confort seulement */ }
+  };
+  const [needCount, setNeedCount] = useState(0);
+  const onNeedCount = useCallback((count: number) => setNeedCount(count), []);
+  const showingNeeds = isHomeDigest && digestMode !== "matches";
 
   const queryKey = ["opportunities", currentUser.id ?? null, guildId ?? null, questId ? "all" : scope];
   const { data = [], isLoading } = useQuery({
@@ -111,7 +133,7 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
   });
 
   const rows = useMemo(() => data.filter((o) => o.my_verdict !== "not_relevant" && (!questId || o.quest_id === questId)), [data, questId]);
-  const orderedRows = useMemo(() => asDigest || varySelection ? digestSelection(rows, selectionSeed) : rows, [rows, asDigest, varySelection, selectionSeed]);
+  const orderedRows = useMemo(() => asDigest || varySelection ? diversifyFirst(digestSelection(rows, selectionSeed), digestKey) : rows, [rows, asDigest, varySelection, selectionSeed]);
   const categories = useMemo(() => [...new Set(rows.map((o) => o.need_category))].sort(), [rows]);
   const places = useMemo(() => [...new Set(rows.flatMap((o) => o.territory_names ?? []))].sort(), [rows]);
   const filtered = orderedRows.filter((o) =>
@@ -220,20 +242,30 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
             <Sparkles className="h-4 w-4 text-primary" />
             {questId ? t("matchOpportunities.titleQuest") : guildId ? t("matchOpportunities.titleGuild") : asDigest ? t("matchOpportunities.digestTitle") : t("matchOpportunities.title")}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{t(asDigest && !guildId && !questId ? "matchOpportunities.digestSubtitle" : "matchOpportunities.subtitle")}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t(isHomeDigest ? `matchOpportunities.digestModes.subtitle.${digestMode}` : "matchOpportunities.subtitle")}</p>
+          {isHomeDigest && (
+            <div className="mt-2 inline-flex max-w-full flex-wrap rounded-lg border border-border bg-background p-0.5" role="tablist" aria-label={t("matchOpportunities.digestModes.label")}>
+              {DIGEST_MODES.map((mode) => (
+                <button key={mode} type="button" role="tab" aria-selected={digestMode === mode} onClick={() => setDigestMode(mode)}
+                  className={cn("rounded-md px-2.5 py-1 text-xs transition-colors", digestMode === mode ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                  {t(`matchOpportunities.digestModes.${mode}`)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {showMapLink && !guildId && !questId && (
             <Button variant="outline" size="sm" asChild><Link to="/opportunities/carte"><MapIcon className="mr-1.5 h-4 w-4" /> {t("matchOpportunities.map")}</Link></Button>
           )}
-          {(asDigest || varySelection) && !guildId && !questId && (
-            <Button variant="ghost" size="icon" onClick={() => setSelectionSeed((seed) => (seed + 1) >>> 0)} title={t("matchOpportunities.refreshSelection")} aria-label={t("matchOpportunities.refreshSelection")} disabled={isLoading || filtered.length <= initialCount}>
+          {(asDigest || varySelection) && !guildId && !questId && (!showingNeeds || digestMode === "random") && (
+            <Button variant="ghost" size="icon" onClick={() => setSelectionSeed((seed) => (seed + 1) >>> 0)} title={t("matchOpportunities.refreshSelection")} aria-label={t("matchOpportunities.refreshSelection")} disabled={showingNeeds ? needCount <= initialCount : isLoading || filtered.length <= initialCount}>
               <Shuffle className="h-4 w-4" />
             </Button>
           )}
-          {asDigest && !guildId && !questId && (
+          {isHomeDigest && (
             <Button variant="outline" size="sm" onClick={() => setExpanded((value) => !value)}>
-              {filtered.length} {t("matchOpportunities.requests")}
+              {showingNeeds ? t("matchOpportunities.digestModes.needCount", { count: needCount }) : `${filtered.length} ${t("matchOpportunities.requests")}`}
             </Button>
           )}
           {!asDigest && !guildId && !questId && (
@@ -282,7 +314,9 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
         </div>
       </div>
 
-      {isLoading ? (
+      {showingNeeds ? (
+        <DigestNeeds mode={digestMode as Exclude<DigestMode, "matches">} seed={selectionSeed} initialCount={initialCount} expanded={expanded} onCount={onNeedCount} />
+      ) : isLoading ? (
         <div className="space-y-2"><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /></div>
       ) : asDigest && filtered.length > 0 ? (
         <ul className="grid gap-3 md:grid-cols-3">
@@ -301,6 +335,12 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
                 <p className="mt-1 text-xs font-medium text-primary">
                   {canRequest ? opportunity.capability_label : opportunity.need_label}
                 </p>
+                {canRequest && (
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {t("matchOpportunities.forQuest")}{" "}
+                    <Link to={`/quests/${opportunity.quest_id}`} className="font-medium text-foreground/80 hover:text-primary">{opportunity.quest_title}</Link>
+                  </p>
+                )}
                 {reason && <p className="mt-2 flex-1 text-xs leading-relaxed text-muted-foreground">{reason}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {canRequest && (
@@ -487,9 +527,9 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
         />
       )}
 
-      {filtered.length > initialCount && (
+      {(showingNeeds ? needCount : filtered.length) > initialCount && (
         <Button variant="link" size="sm" className="mt-2 h-auto p-0 text-xs" onClick={() => setExpanded((v) => !v)}>
-          {expanded ? t("matchOpportunities.showLess") : t("matchOpportunities.showAll", { count: filtered.length })}
+          {expanded ? t("matchOpportunities.showLess") : t("matchOpportunities.showAll", { count: showingNeeds ? needCount : filtered.length })}
         </Button>
       )}
     </section>

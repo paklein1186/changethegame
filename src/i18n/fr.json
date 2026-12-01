@@ -4846,6 +4846,35 @@
       "all": "Tous",
       "help_for_you": "Aide vers moi",
       "you_can_help": "Je peux contribuer"
+    },
+    "forQuest": "pour",
+    "digestModes": {
+      "label": "Ce que montre le digest",
+      "matches": "Pour vous",
+      "guilds": "Mes guildes",
+      "recent": "Récents",
+      "popular": "Populaires",
+      "random": "Au hasard",
+      "subtitle": {
+        "matches": "Les rapprochements réels à examiner aujourd’hui, selon vos projets, vos guildes et ce que vous pouvez offrir.",
+        "guilds": "Les besoins ouverts des quêtes de vos guildes et de celles que vous suivez.",
+        "recent": "Les besoins publiés le plus récemment sur la plateforme.",
+        "popular": "Les besoins des quêtes qui rassemblent le plus : participants, abonnés et propositions d’aide.",
+        "random": "Un tirage parmi tous les besoins ouverts, pour découvrir ce que vous n’auriez pas cherché."
+      },
+      "empty": {
+        "guilds": "Aucun besoin ouvert dans vos guildes pour l’instant.",
+        "recent": "Aucun besoin ouvert pour l’instant.",
+        "popular": "Aucun besoin n’a encore suscité d’intérêt.",
+        "random": "Aucun besoin ouvert pour l’instant."
+      },
+      "allNeeds": "Voir tous les besoins",
+      "needCount_one": "{{count}} besoin",
+      "needCount_other": "{{count}} besoins",
+      "interest_one": "{{count}} marque d’intérêt",
+      "interest_other": "{{count}} marques d’intérêt",
+      "offer": "Proposer mon aide",
+      "viewQuest": "Voir la quête"
     }
   },
   "capabilities": {
@@ -13612,7 +13641,24 @@
     "besoin": "Besoin",
     "pourquoi": "Pourquoi",
     "pertinence": "Pertinence",
-    "ressource": "Ressource"
+    "ressource": "Ressource",
+    "filters": "Filtres",
+    "whoHelps": "Qui peut aider",
+    "people": "Personnes",
+    "guilds": "Guildes",
+    "organisations": "Organisations",
+    "allNeeds": "Tous les besoins",
+    "allTerritories": "Tous les territoires",
+    "anyRelevance": "Toute pertinence",
+    "minRelevance": "{{value}} % et plus ({{count}})",
+    "search": "Projet, personne, besoin, territoire…",
+    "reset": "Réinitialiser",
+    "shown": "{{shown}} rapprochement(s) affiché(s) sur {{total}}",
+    "noMatch": "Aucun rapprochement ne correspond à ces filtres.",
+    "nearby": "{{count}} points proches regroupés : zoomez pour les séparer",
+    "legendGroup": "Centre d'un groupe de points proches (zoomez pour les séparer)",
+    "bubble": "{{count}} points proches : cliquez pour zoomer",
+    "legendBubble": "Plusieurs points proches (cliquez pour zoomer)"
   },
   "uiHomeLanding": {
     "troisTiers": "Trois-Tiers",
