@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { AccessModePicker, type AccessValue } from "@/components/quest/AccessModePicker";
 import { GuildConfigModelPanel } from "@/components/guild/GuildConfigModelPanel";
 import { useGuildN3, type AccessMode, type MinLevel } from "@/components/quest/questAccess";
+import { searchPattern } from "@/lib/searchText";
 
 interface AdminEntity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
 
@@ -52,10 +53,10 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
     queryKey: ["guild-admin-entity-search", search],
     enabled: search.trim().length >= 2,
     queryFn: async (): Promise<AdminEntity[]> => {
-      const q = `%${search.trim()}%`;
+      const q = searchPattern(search.trim());
       const [g, c] = await Promise.all([
-        supabase.from("guilds").select("id, name").ilike("name", q).eq("is_deleted", false).neq("id", guild.id).limit(5),
-        supabase.from("companies").select("id, name").ilike("name", q).eq("is_deleted", false).limit(5),
+        supabase.from("guilds").select("id, name").filter("name", "imatch", q).eq("is_deleted", false).neq("id", guild.id).limit(5),
+        supabase.from("companies").select("id, name").filter("name", "imatch", q).eq("is_deleted", false).limit(5),
       ]);
       return [
         ...(g.data ?? []).map((x: any) => ({ entity_type: "GUILD" as const, entity_id: x.id, name: x.name })),

@@ -38,6 +38,7 @@ import {
   CREATIVE_HOUSE_KEYS,
   type PersonaType,
 } from "@/lib/personaLabels";
+import { matchesSearch } from "@/lib/searchText";
 
 // ─── Step config ──────────────────────────────────────────────
 // Creative: 0=entry, 1=houses, 2=ground, 3=essence, 4=languages, 5=affiliations, 6=review, 7=people, 8=project, 9=service, 10=done
@@ -1136,7 +1137,7 @@ export default function Onboarding() {
   // ─── Territory Step (shared) ─────────────────────────────
   function renderTerritoryStep(creative: boolean) {
     const filtered = territorySearch.trim()
-      ? dbTerritories.filter(t => t.name.toLowerCase().includes(territorySearch.toLowerCase()))
+      ? dbTerritories.filter(t => matchesSearch(t.name, territorySearch))
       : dbTerritories;
 
     return (

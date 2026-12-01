@@ -44,6 +44,7 @@ import { Shield, Building2, Handshake, X as XIcon } from "lucide-react";
 import { NEED_CATEGORIES, NEED_STATUSES } from "@/components/quest/QuestNeedsManager";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
+import { matchesSearch } from "@/lib/searchText";
 
 interface AiSuggestion {
   description: string;
@@ -344,7 +345,7 @@ export default function QuestCreate() {
 
   const acceptHouses = () => {
     if (!aiSuggestion || !topics) return;
-    const matching = topics.filter(t => aiSuggestion.suggestedHouses.some(h => t.name.toLowerCase().includes(h.toLowerCase())));
+    const matching = topics.filter(t => aiSuggestion.suggestedHouses.some(h => matchesSearch(t.name, h)));
     const newIds = [...new Set([...selectedTopics, ...matching.map(t => t.id)])];
     setSelectedTopics(newIds);
     toast({ title: `${matching.length} Topics added` });
@@ -352,7 +353,7 @@ export default function QuestCreate() {
 
   const acceptTerritories = () => {
     if (!aiSuggestion || !territories) return;
-    const matching = territories.filter(t => aiSuggestion.suggestedTerritories.some(st => t.name.toLowerCase().includes(st.toLowerCase())));
+    const matching = territories.filter(t => aiSuggestion.suggestedTerritories.some(st => matchesSearch(t.name, st)));
     const newIds = [...new Set([...selectedTerritories, ...matching.map(t => t.id)])];
     setSelectedTerritories(newIds);
     toast({ title: `${matching.length} Territories added` });

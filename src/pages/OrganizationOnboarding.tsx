@@ -24,6 +24,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { EntityCreationWizard } from "@/components/EntityCreationWizard";
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
+import { matchesSearch } from "@/lib/searchText";
 
 const ORG_TYPES = [
   { value: "public_sector", get label() { return i18n.t("uiOrganizationOnboarding.publicSector"); }, icon: Landmark, get desc() { return i18n.t("uiOrganizationOnboarding.governmentMunicipalityPublicInstitution"); } },
@@ -83,13 +84,13 @@ export default function OrganizationOnboarding() {
   const filteredTopics = useMemo(() => {
     if (!topicSearch.trim()) return topics;
     const q = topicSearch.toLowerCase();
-    return topics.filter((t: any) => t.name.toLowerCase().includes(q));
+    return topics.filter((t: any) => matchesSearch(t.name, q));
   }, [topics, topicSearch]);
 
   const filteredTerritories = useMemo(() => {
     if (!terrSearch.trim()) return territories;
     const q = terrSearch.toLowerCase();
-    return territories.filter((t: any) => t.name.toLowerCase().includes(q));
+    return territories.filter((t: any) => matchesSearch(t.name, q));
   }, [territories, terrSearch]);
 
   // Reuse answers already given during personal onboarding (no duplicate questions)
@@ -113,13 +114,13 @@ export default function OrganizationOnboarding() {
     if (!scraped) return;
     if (suggestedTopics.length > 0 && topics.length > 0) {
       const matched = topics
-        .filter((t: any) => suggestedTopics.some(st => t.name.toLowerCase().includes(st.toLowerCase()) || st.toLowerCase().includes(t.name.toLowerCase())))
+        .filter((t: any) => suggestedTopics.some(st => matchesSearch(t.name, st) || matchesSearch(st, t.name)))
         .map((t: any) => t.id);
       if (matched.length > 0) setSelectedTopicIds(prev => [...new Set([...prev, ...matched])]);
     }
     if (suggestedTerritories.length > 0 && territories.length > 0) {
       const matched = territories
-        .filter((t: any) => suggestedTerritories.some(st => t.name.toLowerCase().includes(st.toLowerCase()) || st.toLowerCase().includes(t.name.toLowerCase())))
+        .filter((t: any) => suggestedTerritories.some(st => matchesSearch(t.name, st) || matchesSearch(st, t.name)))
         .map((t: any) => t.id);
       if (matched.length > 0) setSelectedTerritoryIds(prev => [...new Set([...prev, ...matched])]);
     }

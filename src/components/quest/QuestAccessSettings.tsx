@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AccessModePicker, type AccessValue } from "./AccessModePicker";
 import { useGuildN3, useMyQuestAccess, type AccessMode, type MinLevel } from "./questAccess";
+import { searchPattern } from "@/lib/searchText";
 
 interface Person { id: string; user_id: string; name: string | null; avatar_url: string | null; message?: string | null; note?: string | null; created_at: string; expires_at?: string | null }
 
@@ -65,7 +66,7 @@ export function QuestAccessSettings({ questId }: { questId: string }) {
     enabled: search.trim().length >= 2,
     queryFn: async () => {
       const { data } = await (supabase as any).from("profiles").select("user_id, name, avatar_url")
-        .ilike("name", `%${search.trim()}%`).eq("is_agent", false).limit(6);
+        .filter("name", "imatch", searchPattern(search.trim())).eq("is_agent", false).limit(6);
       return (data ?? []) as { user_id: string; name: string | null; avatar_url: string | null }[];
     },
   });

@@ -11,6 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { matchesSearch } from "@/lib/searchText";
 
 /* ─── Section definitions (keys only, content from i18n) ─── */
 const SECTION_DEFS = [
@@ -54,8 +55,8 @@ export default function FaqPage() {
         ...section,
         items: section.items.filter(
           (item) =>
-            item.q.toLowerCase().includes(q) ||
-            item.a.some((line) => line.toLowerCase().includes(q))
+            matchesSearch(item.q, q) ||
+            item.a.some((line) => matchesSearch(line, q))
         ),
       }))
       .filter((s) => s.items.length > 0);

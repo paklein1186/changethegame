@@ -25,6 +25,7 @@ import {
   Star,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { matchesSearch } from "@/lib/searchText";
 
 /* ── Types ── */
 interface TerritoryQuestGridProps {
@@ -259,7 +260,7 @@ export function TerritoryQuestGrid({
   );
 
   const filteredEntities = (data?.entities ?? []).filter(e =>
-    !entitySearch || e.name?.toLowerCase().includes(entitySearch.toLowerCase())
+    !entitySearch || matchesSearch(e.name, entitySearch)
   );
 
   const communityEntities = filteredEntities.filter(e => e.type !== "natural_system");

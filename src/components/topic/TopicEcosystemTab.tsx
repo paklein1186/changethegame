@@ -12,6 +12,7 @@ import {
   Users, Search, User,
 } from "lucide-react";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
+import { matchesSearch } from "@/lib/searchText";
 
 interface Props {
   topicId: string;
@@ -107,7 +108,7 @@ export function TopicEcosystemTab({ topicId }: Props) {
     if (search.trim().length < 2) return people;
     const q = search.trim().toLowerCase();
     return people.filter((p: any) =>
-      p.name?.toLowerCase().includes(q) || p.headline?.toLowerCase().includes(q)
+      matchesSearch(p.name, q) || matchesSearch(p.headline, q)
     );
   }, [people, search]);
 

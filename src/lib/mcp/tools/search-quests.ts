@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { searchOr } from "../../searchText";
 
 export default defineTool({
   name: "search_quests",
@@ -19,13 +20,12 @@ export default defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ query, status, guild_id, limit }, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
-    const escaped = query.replace(/[%,()]/g, " ").trim();
     let q = supabaseForToken(ctx.getToken() ?? "")
       .from("quests")
       .select("id, title, description, status, guild_id, reward_xp, ctg_budget, coins_budget, created_at")
       .eq("is_deleted", false)
       .eq("is_draft", false)
-      .or(`title.ilike.%${escaped}%,description.ilike.%${escaped}%`)
+      .or(searchOr(["title", "description"], query))  // sans casse ni accents
       .order("created_at", { ascending: false })
       .limit(limit ?? 10);
     if (status) q = q.eq("status", status);

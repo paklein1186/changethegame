@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowRightLeft, Search, User, Users } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { format } from "date-fns";
+import { matchesSearch } from "@/lib/searchText";
 
 type TxFilter = "ALL" | "GIFT_SENT" | "GIFT_RECEIVED" | "PURCHASE" | "DEMURRAGE_FADE" | "INITIAL_GRANT" | "QUEST_REWARD" | "ADMIN_GRANT";
 
@@ -74,15 +75,15 @@ export function CreditTransfersMonitor() {
   // Aggregate stats
   const totalCreditsInCirculation = topBalances.reduce((s, p) => s + (p.credits_balance || 0), 0);
   const filteredBalances = topBalances.filter(p =>
-    !search || (p.name?.toLowerCase().includes(search.toLowerCase()) || p.email?.toLowerCase().includes(search.toLowerCase()))
+    !search || (matchesSearch(p.name, search) || matchesSearch(p.email, search))
   );
 
   const filteredTx = recentTx.filter(tx => {
     if (!search) return true;
     const profile = profileMap[tx.user_id];
-    return profile?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      profile?.email?.toLowerCase().includes(search.toLowerCase()) ||
-      tx.source?.toLowerCase().includes(search.toLowerCase());
+    return matchesSearch(profile?.name, search) ||
+      matchesSearch(profile?.email, search) ||
+      matchesSearch(tx.source, search);
   });
 
   const typeBadgeColor = (type: string) => {

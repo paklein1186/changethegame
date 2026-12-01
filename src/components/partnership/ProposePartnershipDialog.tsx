@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCreatePartnership } from "@/hooks/usePartnerships";
 import { useToast } from "@/hooks/use-toast";
+import { searchPattern } from "@/lib/searchText";
 
 interface Props {
   open: boolean;
@@ -33,7 +34,7 @@ export function ProposePartnershipDialog({ open, onOpenChange, fromEntityType, f
     queryKey: ["search-guilds-partnership", search],
     queryFn: async () => {
       let q = supabase.from("guilds").select("id, name, logo_url").eq("is_deleted", false).limit(20);
-      if (search.trim()) q = q.ilike("name", `%${search.trim()}%`);
+      if (search.trim()) q = q.filter("name", "imatch", searchPattern(search.trim()));
       const { data } = await q;
       return (data ?? []).filter(g => !(fromEntityType === "GUILD" && g.id === fromEntityId));
     },
@@ -45,7 +46,7 @@ export function ProposePartnershipDialog({ open, onOpenChange, fromEntityType, f
     queryKey: ["search-companies-partnership", search],
     queryFn: async () => {
       let q = supabase.from("companies").select("id, name, logo_url").eq("is_deleted", false).limit(20);
-      if (search.trim()) q = q.ilike("name", `%${search.trim()}%`);
+      if (search.trim()) q = q.filter("name", "imatch", searchPattern(search.trim()));
       const { data } = await q;
       return (data ?? []).filter(c => !(fromEntityType === "COMPANY" && c.id === fromEntityId));
     },

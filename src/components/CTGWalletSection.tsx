@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/tooltip";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
+import { searchPattern } from "@/lib/searchText";
 
 // ── Type icons & labels ──
 const TX_META: Record<string, { icon: string; label: string }> = {
@@ -442,7 +443,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean; onOpe
       const { data } = await supabase
         .from("profiles_public")
         .select("user_id, name, avatar_url")
-        .ilike("name", `%${search}%`)
+        .filter("name", "imatch", searchPattern(search))
         .neq("user_id", session?.user?.id ?? "")
         .limit(5);
       return (data ?? []) as { user_id: string; name: string; avatar_url: string | null }[];

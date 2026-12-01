@@ -13,6 +13,7 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { MatchmakerPanel } from "@/components/MatchmakerPanel";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { searchPattern } from "@/lib/searchText";
 
 type Target = { kind: "me" } | { kind: "guild"; id: string; name: string } | { kind: "quest"; id: string; name: string };
 type Person = { user_id: string; name: string | null; avatar_url?: string | null };
@@ -168,7 +169,7 @@ function PersonPicker({ label, value, onChange, exclude }: { label: string; valu
     queryKey: ["intro-people", q],
     enabled: q.trim().length >= 2,
     queryFn: async () => {
-      const { data } = await (supabase as any).from("profiles_public").select("user_id, name, avatar_url").ilike("name", `%${q.trim()}%`).limit(8);
+      const { data } = await (supabase as any).from("profiles_public").select("user_id, name, avatar_url").filter("name", "imatch", searchPattern(q.trim())).limit(8);
       return (data ?? []) as Person[];
     },
   });

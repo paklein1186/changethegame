@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { matchesSearch } from "@/lib/searchText";
 
 export interface TagItem {
   id: string;
@@ -53,8 +54,8 @@ export function SearchableTagPicker({
     const q = search.toLowerCase();
     return items.filter(
       (item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.subtitle?.toLowerCase().includes(q)
+        matchesSearch(item.name, q) ||
+        matchesSearch(item.subtitle, q)
     );
   }, [items, search]);
 

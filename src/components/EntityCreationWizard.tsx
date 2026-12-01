@@ -28,6 +28,7 @@ import { GuildType, GuildJoinPolicy, PodType, CompanySize } from "@/types/enums"
 import { normalizeUrl } from "@/components/SocialLinks";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { matchesSearch } from "@/lib/searchText";
 
 type EntityKind = "guild" | "pod" | "company";
 
@@ -172,8 +173,8 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
         if (data.suggestedTopics?.length && topics.length) {
           const matchedTopicIds = topics
             .filter(t => data.suggestedTopics.some((kw: string) =>
-              t.name.toLowerCase().includes(kw.toLowerCase()) ||
-              kw.toLowerCase().includes(t.name.toLowerCase())
+              matchesSearch(t.name, kw) ||
+              matchesSearch(kw, t.name)
             ))
             .map(t => t.id);
           if (matchedTopicIds.length) {
@@ -186,8 +187,8 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
         if (data.suggestedTerritories?.length && territories.length) {
           const matchedTerritoryIds = territories
             .filter(t => data.suggestedTerritories.some((kw: string) =>
-              t.name.toLowerCase().includes(kw.toLowerCase()) ||
-              kw.toLowerCase().includes(t.name.toLowerCase())
+              matchesSearch(t.name, kw) ||
+              matchesSearch(kw, t.name)
             ))
             .map(t => t.id);
           if (matchedTerritoryIds.length) {

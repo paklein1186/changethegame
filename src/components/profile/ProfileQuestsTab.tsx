@@ -18,6 +18,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Plus, Star, Search, Coins, Filter, Pencil, LayoutList, LayoutGrid, Columns3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { matchesSearch } from "@/lib/searchText";
 
 type Quest = {
   id: string;
@@ -121,7 +122,7 @@ export function ProfileQuestsTab({
   if (sourceFilter !== "all") tableQuests = tableQuests.filter((q) => q.source === sourceFilter);
   if (search.trim()) {
     const s = search.toLowerCase();
-    tableQuests = tableQuests.filter((q) => q.title?.toLowerCase().includes(s));
+    tableQuests = tableQuests.filter((q) => matchesSearch(q.title, s));
   }
 
   // Sort: completed first, then by status
@@ -181,7 +182,7 @@ export function ProfileQuestsTab({
               {(() => {
                 const hs = highlightSearch.toLowerCase();
                 const filtered = allQuests.filter((q) =>
-                  !hs || q.title?.toLowerCase().includes(hs)
+                  !hs || matchesSearch(q.title, hs)
                 );
                 // Sort: highlighted first, then alphabetical
                 const sorted = [...filtered].sort((a, b) => {

@@ -12,6 +12,7 @@ import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { matchesSearch } from "@/lib/searchText";
 
 type Scope = "me" | "guilds" | "all";
 type Layer = "projects" | "resources";
@@ -158,7 +159,7 @@ export default function OpportunityMap() {
   const at = (n: MapNode): [number, number] => layout.pos.get(n.key) ?? [n.lat, n.lng];
   const listedLinks = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return [...visibleLinks].filter((l) => !q || [l.from.name, l.to.name, l.need, l.reason, l.from.territory, l.to.territory].some((v) => v?.toLowerCase().includes(q))).sort((a, b) => b.score - a.score);
+    return [...visibleLinks].filter((l) => !q || [l.from.name, l.to.name, l.need, l.reason, l.from.territory, l.to.territory].some((v) => matchesSearch(v, q))).sort((a, b) => b.score - a.score);
   }, [visibleLinks, search]);
   const labels: [Layer, string][] = [["projects", "Projets"], ["resources", "Personnes et ressources"]];
 

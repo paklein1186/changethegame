@@ -40,6 +40,7 @@ import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { PriorityPicker, PRIORITY_ORDER, type Priority } from "@/components/PriorityPicker";
 import { GuildColorLabel } from "@/components/GuildColorLabel";
+import { matchesSearch } from "@/lib/searchText";
 
 const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
@@ -526,7 +527,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
   }
   if (searchQuery.trim()) {
     const q = searchQuery.toLowerCase();
-    filtered = filtered.filter((t) => t.title.toLowerCase().includes(q));
+    filtered = filtered.filter((t) => matchesSearch(t.title, q));
   }
 
   // Sort by Task Perspective columns: IN_PROGRESS → TODO → BACKLOG
@@ -1745,7 +1746,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
           <div className="flex-1 overflow-y-auto min-h-0 max-h-[50vh]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {allQuestsForPicker
-                .filter((q) => !questPickerSearch.trim() || q.title.toLowerCase().includes(questPickerSearch.toLowerCase()) || (q.guildName && q.guildName.toLowerCase().includes(questPickerSearch.toLowerCase())))
+                .filter((q) => !questPickerSearch.trim() || matchesSearch(q.title, questPickerSearch) || (q.guildName && matchesSearch(q.guildName, questPickerSearch)))
                 .map((q) => (
                   <button
                     key={q.id}
@@ -1763,7 +1764,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   </button>
                 ))}
             </div>
-            {allQuestsForPicker.filter((q) => !questPickerSearch.trim() || q.title.toLowerCase().includes(questPickerSearch.toLowerCase())).length === 0 && (
+            {allQuestsForPicker.filter((q) => !questPickerSearch.trim() || matchesSearch(q.title, questPickerSearch)).length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-6">{t("uiMyTaskBoard.noQuestsMatchYourSearch")}</p>
             )}
           </div>
