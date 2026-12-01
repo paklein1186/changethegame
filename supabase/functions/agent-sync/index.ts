@@ -9,6 +9,7 @@
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { describeLieu, fmt } from "../_shared/place-description.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,39 +23,6 @@ const SITE_URL = Deno.env.get("SITE_URL") ?? "https://changethegame.xyz";
 const DEFAULT_MAX_CREATE = 25;
 
 // ── helpers ──────────────────────────────────────────────────────────────
-function fmt(v: unknown): string {
-  if (v == null) return "";
-  if (Array.isArray(v)) return v.map((x) => fmt(x)).filter(Boolean).join(", ");
-  if (typeof v === "object") return Object.values(v as Record<string, unknown>).map(fmt).filter(Boolean).join(", ");
-  return String(v).trim();
-}
-
-function describeLieu(lieu: any, agentName: string): string {
-  const parts: string[] = [];
-  if (fmt(lieu.resume)) parts.push(fmt(lieu.resume));
-  const lines: [string, unknown][] = [
-    ["Activités", lieu.activites], ["Publics", lieu.publics], ["Territoire", lieu.territoire],
-    ["Besoins", lieu.besoins], ["Enjeux", lieu.enjeux],
-  ];
-  const detail = lines.filter(([, v]) => fmt(v)).map(([k, v]) => `${k} : ${fmt(v)}`);
-  if (detail.length) parts.push(detail.join("\n"));
-  if (!parts.length) {
-    // Pas encore de synthèse chez l'agent : une phrase neutre à partir de ce qu'on sait, plutôt qu'une fiche vide.
-    const commune = fmt(lieu.commune ?? lieu.ville);
-    const where = [fmt(lieu.region), fmt(lieu.pays)].filter((v) => v && v !== commune).join(", ");
-    const themes = [...splitTerms(lieu.categories), ...splitTerms(lieu.mots_cles)].slice(0, 6);
-    let intro = "Tiers-lieu";
-    if (commune) intro += ` situé à ${commune}`;
-    if (where) intro += commune ? ` (${where})` : ` situé en ${where}`;
-    intro += ".";
-    if (themes.length) intro += ` Thèmes : ${themes.join(", ")}.`;
-    parts.push(intro);
-    parts.push(`Fiche en cours de complétion sur ${agentName} : la présentation détaillée du lieu apparaîtra ici dès qu'elle sera disponible.`);
-  } else {
-    parts.push(`Source : ${agentName}.`);
-  }
-  return parts.join("\n\n").slice(0, 4000);
-}
 
 function needCategory(text: string): string {
   if (/financ|fund|subvention|don\b|budget|mécén|mecen/i.test(text)) return "FUNDING";
@@ -251,6 +219,8 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     fetched: 0, created: 0, updated: 0, linked: 0, needs_quests: 0, events_sent: 0, access_sent: 0, masked: 0,
     skipped_over_limit: 0, unmatched_places: [] as string[], unmatched_terms: [] as string[], new_territories: [] as string[], territories_created: 0,
     geocode_remaining: 0, photos: 0, photos_failed: 0, objects_found: 0, objects_sent: 0, errors: [] as string[],
+    // Lieux reçus sans aucune présentation (pas de synthèse publique chez l'agent) : à surveiller, voir notifyWithoutPresentation.
+    without_presentation: 0, without_presentation_names: [] as string[],
   };
   const err = (m: string) => { if (summary.errors.length < 30) summary.errors.push(m); };
 
@@ -585,6 +555,10 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     try {
       if (lieu.updated_at && (!maxUpdatedAt || String(lieu.updated_at) > maxUpdatedAt)) maxUpdatedAt = String(lieu.updated_at);
       let ref = refs.get(lieu.space2_id);
+      if (!describeLieu(lieu, agent.name)) {
+        summary.without_presentation++;
+        note(summary.without_presentation_names, String(lieu.tiers_lieu));
+      }
 
       // Adopte une guilde déjà liée côté agent mais absente de nos correspondances.
       if (!ref && lieu.ctg_entity_id) {
@@ -616,6 +590,7 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
           is_draft: false,
           public_visibility: "public",
           website_url: lieu.lien_externe ?? null,
+          is_physical_place: true,
           auto_created_by_agent_id: agent.id,
         }).select("id").single();
         if (gErr || !guild) { err(`création « ${lieu.tiers_lieu} » : ${gErr?.message}`); summary.created--; cursorBlocked = true; continue; }
@@ -639,7 +614,11 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
         // Mise à jour de la description tant que la fiche n'est pas revendiquée.
         const { data: guild } = await sb.from("guilds").select("id, claimed_at, auto_created_by_agent_id, is_deleted, logo_url").eq("id", ref.entity_id).maybeSingle();
         if (guild && !guild.claimed_at && guild.auto_created_by_agent_id === agent.id && !guild.is_deleted) {
-          await sb.from("guilds").update({ description: describeLieu(lieu, agent.name) }).eq("id", guild.id);
+          await sb.from("guilds").update({
+            description: describeLieu(lieu, agent.name),
+            is_physical_place: true,
+            ...(fmt(lieu.lien_externe) ? { website_url: fmt(lieu.lien_externe) } : {}),
+          }).eq("id", guild.id);
           const tax = await taxonomyFor(lieu);
           await applyTaxonomy(guild.id, { topicIds: tax.topicIds, territoryIds: [] }, true);
           await reconcileTerritories(guild.id, lieu, tax);
@@ -956,6 +935,31 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
 const KEEP_RUNS = 50;
 
 /** Journal des passages : ne doit jamais faire échouer la synchro elle-même. */
+// Prévient le créateur de l'agent quand le nombre de lieux reçus sans présentation augmente d'un passage
+// à l'autre (pas à chaque passage : la synchronisation automatique tourne souvent). Sans cette alerte,
+// des fiches vides peuvent rester des semaines sans que personne ne le remarque.
+async function notifyWithoutPresentation(sb: any, agent: any, summary: any) {
+  try {
+    const count = Number(summary.without_presentation ?? 0);
+    if (!count || !agent.creator_user_id) return;
+    const { data: prev } = await sb.from("agent_sync_runs").select("summary").eq("agent_id", agent.id).eq("dry_run", false)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const before = Number(prev?.summary?.without_presentation ?? 0);
+    if (count <= before) return;
+    const names: string[] = summary.without_presentation_names ?? [];
+    await sb.from("notifications").insert({
+      user_id: agent.creator_user_id,
+      type: "AGENT_PLACES_WITHOUT_PRESENTATION",
+      title: `${agent.name} : ${count} lieu(x) sans présentation`,
+      body: `${count} lieu(x) reçu(s) de ${agent.name} n'ont aucune présentation publique : ${names.slice(0, 10).join(", ")}${names.length > 10 ? "…" : ""}`,
+      deep_link_url: `/agents/${agent.id}`,
+      related_entity_type: "agent",
+      related_entity_id: agent.id,
+      data: { agent: agent.name, count, before, names: names.slice(0, 10) },
+    });
+  } catch (e) { console.error("alerte lieux sans présentation", e); }
+}
+
 async function logRun(sb: any, agentId: string, r: { trigger: string; dryRun: boolean; userId: string | null; ok: boolean; summary: unknown; ms: number }) {
   try {
     await sb.from("agent_sync_runs").insert({
@@ -1014,6 +1018,7 @@ serve(async (req) => {
       failure = String(e?.message ?? e);
       results.push({ agent: agent.name, error: failure });
     }
+    if (summary && !dryRun) await notifyWithoutPresentation(sb, agent, summary);
     await logRun(sb, agent.id, {
       trigger: isCron ? "cron" : "manual", dryRun, userId,
       ok: !failure && !(summary?.errors?.length),

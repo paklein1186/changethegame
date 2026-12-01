@@ -8,6 +8,8 @@
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
 
+- Content fields (`description`, `logo_url`, `banner_url`…) hold real content only: never write placeholder text ("fiche en cours de complétion") or generated images (dicebear) into them, because they get copied into every card, search, Pi and agent feed and hide that the content is missing. Leave them empty and let the UI show the absence (`src/lib/guildCard.ts` for guild cards). Imported places are described by `supabase/functions/_shared/place-description.ts`, tested against filler text.
+
 ## Edge functions
 
 - Keep `nodeModulesDir: "none"` in root `deno.json`: published functions resolve
