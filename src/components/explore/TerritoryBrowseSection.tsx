@@ -13,6 +13,7 @@ import {
   type TerritoryLeaderboardItem,
 } from "@/hooks/useNetworkLeaderboardData";
 import { TerritoryMapView } from "@/components/network/TerritoryMapView";
+import { matchesSearch } from "@/lib/searchText";
 
 // ─── Color palette ─────────────────────────────────────────
 const GRADIENTS = [
@@ -166,7 +167,7 @@ export function TerritoryBrowseSection() {
 
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter(t => t.name.toLowerCase().includes(q) || t.parent_name?.toLowerCase().includes(q));
+      list = list.filter(t => matchesSearch(t.name, q) || matchesSearch(t.parent_name, q));
     }
     list.sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name);

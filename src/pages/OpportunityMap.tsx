@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HUB_RADIUS, bubbleRadius, spreadPoints } from "@/lib/mapLayout";
+import { foldSearch } from "@/lib/searchText";
 
 type Scope = "me" | "guilds" | "all";
 type Layer = "projects" | "resources";
@@ -52,7 +53,6 @@ const HELPER_TYPES: HelperType[] = ["profile", "guild", "company"];
 const RELEVANCE_CANDIDATES = [55, 60, 65, 70, 75, 80, 85, 90, 95];
 /** Pertinence en pourcentage, que la base la donne entre 0 et 1 ou entre 0 et 100. */
 const percent = (score: number) => Math.round(score <= 1 ? score * 100 : score);
-const fold = (v: string | null | undefined) => (v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const helperTypeLabel: Record<string, string> = { profile: "Personne", guild: "Guilde", company: "Organisation" };
 const directionLabel: Record<string, string> = { you_can_help: "Vous pouvez aider", help_for_you: "Aide pour vous", platform: "Réseau" };
 
@@ -126,13 +126,13 @@ export default function OpportunityMap() {
   const filtersActive = helperTypes.length !== HELPER_TYPES.length || need !== "all" || territory !== "all" || minRelevance > 0 || search.trim() !== "";
   const resetFilters = () => { setHelperTypes(HELPER_TYPES); setNeed("all"); setTerritory("all"); setMinRelevance(0); setSearch(""); };
   const filteredRows = useMemo(() => {
-    const q = fold(search.trim());
+    const q = foldSearch(search.trim());
     return data.filter((r) =>
       helperTypes.includes(r.helper_type)
       && (need === "all" || r.need_label === need)
       && (territory === "all" || r.quest_territory_name === territory || r.helper_territory_name === territory)
       && percent(Number(r.score) || 0) >= minRelevance
-      && (!q || [r.quest_title, r.helper_name, r.need_label, r.reason_fr, r.reason_en, r.quest_territory_name, r.helper_territory_name].some((v) => fold(v).includes(q))));
+      && (!q || [r.quest_title, r.helper_name, r.need_label, r.reason_fr, r.reason_en, r.quest_territory_name, r.helper_territory_name].some((v) => foldSearch(v).includes(q))));
   }, [data, helperTypes, need, territory, minRelevance, search]);
 
   const { nodes, links, unlocated } = useMemo(() => {

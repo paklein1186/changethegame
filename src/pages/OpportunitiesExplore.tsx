@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useOpportunities, type OpportunityType } from "@/hooks/useOpportunities";
 import { OpportunityCard } from "@/components/opportunities/OpportunityCard";
 import { ExploreFilters, defaultFilters, applySortBy, type ExploreFilterValues } from "@/components/ExploreFilters";
+import { matchesSearch } from "@/lib/searchText";
 
 const TYPE_TABS: { value: OpportunityType | "all"; icon: typeof Compass }[] = [
   { value: "all", icon: Compass },
@@ -43,9 +44,9 @@ export default function OpportunitiesExplore({ bare }: Props) {
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((o) =>
-        o.title.toLowerCase().includes(q) ||
-        (o.description ?? "").toLowerCase().includes(q) ||
-        (o.ownerName ?? "").toLowerCase().includes(q)
+        matchesSearch(o.title, q) ||
+        matchesSearch((o.description ?? ""), q) ||
+        matchesSearch((o.ownerName ?? ""), q)
       );
     }
 

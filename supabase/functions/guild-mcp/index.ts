@@ -6,6 +6,7 @@
 import { Hono } from "npm:hono@4";
 import { McpServer, StreamableHttpTransport } from "npm:mcp-lite@^0.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { searchPattern } from "../_shared/search-text.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -529,7 +530,7 @@ function buildServer(ctx: TokenCtx) {
         .select("id, content, author_user_id, created_at")
         .or(await guildPostScope(ctx.guildId))
         .eq("is_deleted", false)
-        .ilike("content", `%${query.replace(/[%_]/g, "")}%`)
+        .filter("content", "imatch", searchPattern(query))
         .order("created_at", { ascending: false })
         .limit(Math.min(limit, 50));
       if (error) throw new Error(error.message);

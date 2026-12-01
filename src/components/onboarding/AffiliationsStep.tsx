@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PersonaType } from "@/lib/personaLabels";
 import { getLabel } from "@/lib/personaLabels";
+import { matchesSearch } from "@/lib/searchText";
 
 export interface AffiliationLink {
   website: string;
@@ -68,7 +69,7 @@ export function AffiliationsStep({
   };
 
   const filteredEntities = [...existingGuilds.map(g => ({ ...g, type: "guild" as const })), ...existingCompanies.map(c => ({ ...c, type: "company" as const }))]
-    .filter(e => !entitySearch || e.name.toLowerCase().includes(entitySearch.toLowerCase()))
+    .filter(e => !entitySearch || matchesSearch(e.name, entitySearch))
     .slice(0, 12);
 
   return (

@@ -27,6 +27,7 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
 import { useTrustSummaryBatch } from "@/hooks/useTrustSummary";
+import { searchOr } from "@/lib/searchText";
 
 // ─── Types ───────────────────────────────────────────────────
 interface ExploreUser {
@@ -107,8 +108,7 @@ function useExploreUsers(filters: {
         .not("name", "is", null);
 
       if (filters.search.trim()) {
-        const s = `%${filters.search.trim()}%`;
-        query = query.or(`name.ilike.${s},headline.ilike.${s}`);
+        query = query.or(searchOr(["name", "headline"], filters.search.trim()));
       }
 
       if (filters.role && filters.role !== "all") {
@@ -221,8 +221,7 @@ function useExploreUsersMap(filters: {
 
       let query = supabase.from("profiles_public").select("user_id, name, avatar_url, headline, role").not("name", "is", null);
       if (filters.search.trim()) {
-        const s = `%${filters.search.trim()}%`;
-        query = query.or(`name.ilike.${s},headline.ilike.${s}`);
+        query = query.or(searchOr(["name", "headline"], filters.search.trim()));
       }
       if (filters.role && filters.role !== "all") query = query.eq("role", filters.role);
       if (allowedUserIds) query = query.in("user_id", allowedUserIds);

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { foldSearch, searchOr } from "@/lib/searchText";
 
 export type SearchResultType = "USER" | "GUILD" | "QUEST" | "POD" | "SERVICE" | "COMPANY" | "TERRITORY";
 
@@ -24,8 +25,7 @@ export interface SearchFilters {
 
 // Territory names are stored in English or with accents (« Wallonia », « Liège »): people type « wallonie », « liege ».
 // Territories are few, so they are matched here, accent-insensitively, with French/English equivalents.
-const norm = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s: string) => foldSearch(s).replace(/[^a-z0-9]+/g, " ").trim();
 const TERRITORY_EQUIVALENTS: Record<string, string[]> = {
   wallonie: ["wallonia"], "region wallonne": ["wallonia"], flandre: ["flanders"], vlaanderen: ["flanders"],
   bruxelles: ["brussels"], brussel: ["brussels"], belgique: ["belgium"], belgie: ["belgium"],
@@ -75,7 +75,6 @@ export async function globalSearch(
 ): Promise<SearchResult[]> {
   const term = cleanTerm(query);
   if (!term) return [];
-  const q = `%${term}%`;
   const db = supabase as any;
 
   // Every source is queried at the same time: the dialog used to wait for eight round trips in a row.
@@ -83,12 +82,12 @@ export async function globalSearch(
     currentUserId
       ? db.from("user_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)
       : Promise.resolve({ data: [] }),
-    db.from("profiles_public").select("user_id, name, headline, avatar_url").or(`name.ilike.${q},headline.ilike.${q}`).limit(20),
-    db.from("guilds").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).eq("is_draft", false).or(`name.ilike.${q},description.ilike.${q}`).limit(20),
-    db.from("quests").select("id, title, description, cover_image_url").eq("is_deleted", false).eq("is_draft", false).or(`title.ilike.${q},description.ilike.${q}`).limit(20),
-    db.from("pods").select("id, name, description, image_url").eq("is_deleted", false).eq("is_draft", false).or(`name.ilike.${q},description.ilike.${q}`).limit(20),
-    db.from("services").select("id, title, description, price_amount, image_url").eq("is_deleted", false).eq("is_draft", false).or(`title.ilike.${q},description.ilike.${q}`).limit(20),
-    db.from("companies").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).or(`name.ilike.${q},description.ilike.${q}`).limit(20),
+    db.from("profiles_public").select("user_id, name, headline, avatar_url").or(searchOr(["name", "headline"], term)).limit(20),
+    db.from("guilds").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["name", "description"], term)).limit(20),
+    db.from("quests").select("id, title, description, cover_image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["title", "description"], term)).limit(20),
+    db.from("pods").select("id, name, description, image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["name", "description"], term)).limit(20),
+    db.from("services").select("id, title, description, price_amount, image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["title", "description"], term)).limit(20),
+    db.from("companies").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).or(searchOr(["name", "description"], term)).limit(20),
     searchTerritories(term).then((data) => ({ data })),
   ]);
 

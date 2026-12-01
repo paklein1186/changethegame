@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import { searchPattern, matchesSearch } from "@/lib/searchText";
 
 interface AttachAgentDialogProps {
   open: boolean;
@@ -30,7 +31,7 @@ export function AttachAgentDialog({ open, onOpenChange, agentId, userId }: Attac
     enabled: open && tab === "quest",
     queryFn: async () => {
       let q = supabase.from("quests").select("id, title").eq("owner_id", userId).order("created_at", { ascending: false }).limit(20);
-      if (search.trim()) q = q.ilike("title", `%${search.trim()}%`);
+      if (search.trim()) q = q.filter("title", "imatch", searchPattern(search.trim()));
       const { data } = await q;
       return data || [];
     },
@@ -48,7 +49,7 @@ export function AttachAgentDialog({ open, onOpenChange, agentId, userId }: Attac
       let results = (data || []).map((gm: any) => gm.guilds).filter(Boolean);
       if (search.trim()) {
         const s = search.trim().toLowerCase();
-        results = results.filter((g: any) => g.name?.toLowerCase().includes(s));
+        results = results.filter((g: any) => matchesSearch(g.name, s));
       }
       return results;
     },
@@ -67,7 +68,7 @@ export function AttachAgentDialog({ open, onOpenChange, agentId, userId }: Attac
       let results = data || [];
       if (search.trim()) {
         const s = search.trim().toLowerCase();
-        results = results.filter((t: any) => t.name?.toLowerCase().includes(s));
+        results = results.filter((t: any) => matchesSearch(t.name, s));
       }
       return results;
     },

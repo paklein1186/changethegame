@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { AttachAgentDialog } from "@/components/agent/AttachAgentDialog";
 import { CreateAgentDialog } from "@/components/agent/CreateAgentDialog";
+import { searchPattern } from "@/lib/searchText";
 
 const CATEGORY_COLORS: Record<string, string> = {
   intelligence: "bg-blue-500/10 text-blue-600 border-blue-200",
@@ -57,7 +58,7 @@ export default function AgentsMarketplace({ bare }: { bare?: boolean }) {
       if (category !== "all") q = q.eq("category", category);
       if (sourceFilter !== "all") q = q.eq("agent_source", sourceFilter);
       if (billingFilter !== "all") q = q.eq("billing_currency", billingFilter);
-      if (search.trim()) q = q.ilike("name", `%${search.trim()}%`);
+      if (search.trim()) q = q.filter("name", "imatch", searchPattern(search.trim()));
       const { data, error } = await q;
       if (error) throw error;
       return data;

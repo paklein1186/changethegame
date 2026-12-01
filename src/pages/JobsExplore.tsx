@@ -19,6 +19,7 @@ import { usePersona } from "@/hooks/usePersona";
 import { defaultUniverseForPersona, type UniverseMode } from "@/lib/universeMapping";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
+import { matchesSearch } from "@/lib/searchText";
 
 const CONTRACT_OPTIONS = [
   { value: "all", get label() { return i18n.t("uiJobsExplore.allTypes"); } },
@@ -63,9 +64,9 @@ export default function JobsExplore({ bare }: Props) {
 
   const filtered = useMemo(() => {
     const result = jobs.filter((job: any) => {
-      if (search && !job.title.toLowerCase().includes(search.toLowerCase()) &&
-          !(job.description ?? "").toLowerCase().includes(search.toLowerCase()) &&
-          !(job.companies?.name ?? "").toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !matchesSearch(job.title, search) &&
+          !matchesSearch((job.description ?? ""), search) &&
+          !matchesSearch((job.companies?.name ?? ""), search)) return false;
       if (contractFilter !== "all" && job.contract_type !== contractFilter) return false;
       if (remoteFilter !== "all" && job.remote_policy !== remoteFilter) return false;
 

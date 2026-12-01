@@ -66,6 +66,7 @@ import { GuildEuroPlansSettings } from "@/components/guild/GuildEuroPlansSetting
 import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
 import { ExitProtocolSettings } from "@/components/ocu/ExitProtocolSettings";
+import { matchesSearch } from "@/lib/searchText";
 
 const TABS = [
   { key: "identity", get label() { return i18n.t("uiGuildSettings.identityProfile"); }, icon: Shield },
@@ -1364,7 +1365,7 @@ function GuildServicesDisplayTab({ guildId, members }: { guildId: string; member
     ? services.filter((s: any) => {
         const q = search.toLowerCase();
         const providerName = profileMap.get(s.provider_user_id) ?? "";
-        return s.title.toLowerCase().includes(q) || providerName.toLowerCase().includes(q);
+        return matchesSearch(s.title, q) || matchesSearch(providerName, q);
       })
     : services;
 

@@ -9,6 +9,7 @@ import type {
   NaturalSystemKingdom,
   NaturalSystemTypeV2,
 } from "@/types/naturalSystems";
+import { searchPattern } from "@/lib/searchText";
 
 /* ── Natural Systems per territory ── */
 export function useNaturalSystems(territoryId: string | undefined) {
@@ -232,7 +233,7 @@ export function useSearchNaturalSystems(search: string) {
         .from("natural_systems" as any)
         .select("*")
         .eq("is_deleted", false)
-        .ilike("name", `%${search}%`)
+        .filter("name", "imatch", searchPattern(search))
         .limit(20)
         .order("name");
       if (error) throw error;

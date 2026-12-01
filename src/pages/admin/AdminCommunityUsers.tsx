@@ -17,6 +17,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { matchesSearch } from "@/lib/searchText";
 
 export default function AdminCommunityUsers() {
   const { t } = useTranslation();
@@ -39,8 +40,8 @@ export default function AdminCommunityUsers() {
   const filtered = profiles.filter(
     (p) =>
       !search ||
-      p.name?.toLowerCase().includes(search.toLowerCase()) ||
-      p.email?.toLowerCase().includes(search.toLowerCase())
+      matchesSearch(p.name, search) ||
+      matchesSearch(p.email, search)
   );
 
   const { sorted, sort, toggle } = useTableSort(filtered);

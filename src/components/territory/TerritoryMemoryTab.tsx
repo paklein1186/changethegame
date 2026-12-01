@@ -24,6 +24,7 @@ import {
 import { TerritoryMemoryDialog } from "./TerritoryMemoryDialog";
 import { TerritoryAIAnalyst } from "./TerritoryAIAnalyst";
 import { TerritorySynthesis } from "./TerritorySynthesis";
+import { matchesSearch } from "@/lib/searchText";
 
 interface Props {
   territoryId: string;
@@ -67,9 +68,9 @@ export function TerritoryMemoryTab({ territoryId, territoryName, isMember }: Pro
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(e =>
-        e.title.toLowerCase().includes(q) ||
-        e.content.toLowerCase().includes(q) ||
-        e.tags?.some(t => t.toLowerCase().includes(q))
+        matchesSearch(e.title, q) ||
+        matchesSearch(e.content, q) ||
+        e.tags?.some(t => matchesSearch(t, q))
       );
     }
     return result;

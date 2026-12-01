@@ -45,6 +45,77 @@ var whoami_default = defineTool({
 // src/lib/mcp/tools/search-quests.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
+
+// src/lib/searchText.ts
+var SPECIAL = {
+  "\u0153": "oe",
+  "\u0152": "oe",
+  "\xE6": "ae",
+  "\xC6": "ae",
+  "\xDF": "ss",
+  "\xF8": "o",
+  "\xD8": "o",
+  "\u0142": "l",
+  "\u0141": "l",
+  "\u0111": "d",
+  "\u0110": "d",
+  "\u0127": "h",
+  "\u0126": "h",
+  "\u0131": "i",
+  "\u0167": "t",
+  "\u0166": "t"
+};
+function foldSearch(value) {
+  return String(value ?? "").replace(/[œŒæÆßøØłŁđĐħĦıŧŦ]/g, (c) => SPECIAL[c]).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+var VARIANTS = {
+  a: "a\xE0\xE1\xE2\xE3\xE4\xE5\u0101\u0103\u0105",
+  c: "c\xE7\u0107\u0109\u010B\u010D",
+  d: "d\u010F\u0111",
+  e: "e\xE8\xE9\xEA\xEB\u0113\u0115\u0117\u0119\u011B",
+  g: "g\u011D\u011F\u0121\u0123",
+  h: "h\u0125\u0127",
+  i: "i\xEC\xED\xEE\xEF\u0129\u012B\u012D\u012F\u0131",
+  j: "j\u0135",
+  k: "k\u0137",
+  l: "l\u013A\u013C\u013E\u0142",
+  n: "n\xF1\u0144\u0146\u0148",
+  o: "o\xF2\xF3\xF4\xF5\xF6\xF8\u014D\u014F\u0151",
+  r: "r\u0155\u0157\u0159",
+  s: "s\u015B\u015D\u015F\u0161\u0219",
+  t: "t\u0163\u0165\u0167\u021B",
+  u: "u\xF9\xFA\xFB\xFC\u0169\u016B\u016D\u016F\u0171\u0173",
+  w: "w\u0175",
+  y: "y\xFD\xFF\u0177",
+  z: "z\u017A\u017C\u017E"
+};
+var LIGATURES = { oe: "\u0153\u0152", ae: "\xE6\xC6", ss: "\xDF" };
+var SEPARATOR = "[ '\u2019_-]+";
+var letterClass = (c) => {
+  const v = VARIANTS[c];
+  return v ? `[${v}${v.toUpperCase()}]` : c;
+};
+function searchPattern(term) {
+  const t = foldSearch(term).replace(/[\\"[\]^%*]/g, " ").replace(/[\s'’_-]+/g, " ").trim().slice(0, 100);
+  let out = "";
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    const pair = t.slice(i, i + 2);
+    if (LIGATURES[pair]) {
+      out += `(${letterClass(pair[0])}${letterClass(pair[1])}|[${LIGATURES[pair]}])`;
+      i++;
+    } else if (c === " ") out += SEPARATOR;
+    else if (/[a-z0-9]/.test(c)) out += letterClass(c);
+    else out += `[${c}]`;
+  }
+  return out;
+}
+function searchOr(columns, term) {
+  const p = searchPattern(term);
+  return columns.map((c) => `${c}.imatch."${p}"`).join(",");
+}
+
+// src/lib/mcp/tools/search-quests.ts
 var search_quests_default = defineTool2({
   name: "search_quests",
   title: "Search quests",
@@ -58,8 +129,7 @@ var search_quests_default = defineTool2({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ query, status, guild_id, limit }, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
-    const escaped = query.replace(/[%,()]/g, " ").trim();
-    let q = supabaseForToken(ctx.getToken() ?? "").from("quests").select("id, title, description, status, guild_id, reward_xp, ctg_budget, coins_budget, created_at").eq("is_deleted", false).eq("is_draft", false).or(`title.ilike.%${escaped}%,description.ilike.%${escaped}%`).order("created_at", { ascending: false }).limit(limit ?? 10);
+    let q = supabaseForToken(ctx.getToken() ?? "").from("quests").select("id, title, description, status, guild_id, reward_xp, ctg_budget, coins_budget, created_at").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["title", "description"], query)).order("created_at", { ascending: false }).limit(limit ?? 10);
     if (status) q = q.eq("status", status);
     if (guild_id) q = q.eq("guild_id", guild_id);
     const { data, error } = await q;

@@ -13,6 +13,7 @@ import {
   Users, Search, User, MapPin, Tag, ChevronDown, ChevronUp, Network,
 } from "lucide-react";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
+import { matchesSearch } from "@/lib/searchText";
 
 interface Props {
   territoryId: string;
@@ -435,7 +436,7 @@ function TopicFilterBar({
   const [showAll, setShowAll] = useState(false);
 
   const filtered = topics.filter(t =>
-    topicSearch.trim().length < 2 || t.name.toLowerCase().includes(topicSearch.trim().toLowerCase())
+    topicSearch.trim().length < 2 || matchesSearch(t.name, topicSearch.trim())
   );
   const visible = showAll ? filtered : filtered.slice(0, 12);
 
@@ -525,9 +526,9 @@ function PeopleSection({
       if (search.trim().length >= 2) {
         const q = search.trim().toLowerCase();
         if (
-          !p.name.toLowerCase().includes(q) &&
-          !p.headline?.toLowerCase().includes(q) &&
-          !p.location?.toLowerCase().includes(q)
+          !matchesSearch(p.name, q) &&
+          !matchesSearch(p.headline, q) &&
+          !matchesSearch(p.location, q)
         ) return false;
       }
       if (selectedTopicIds.size > 0) {
