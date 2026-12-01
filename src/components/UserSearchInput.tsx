@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { searchPattern } from "@/lib/searchText";
 
 interface UserSearchResult {
   user_id: string;
@@ -35,7 +36,7 @@ export function UserSearchInput({ onSelect, placeholder = "Search by name…", e
       const { data } = await supabase
         .from("profiles")
         .select("user_id, name, avatar_url")
-        .ilike("name", `%${trimmed}%`)
+        .filter("name", "imatch", searchPattern(trimmed))
         .limit(10);
       const filtered = (data ?? [])
         .filter((p) => !excludeUserIds.includes(p.user_id))

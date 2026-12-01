@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Search, EyeOff, Shield, CircleDot, Building2, Users, Compass } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { searchPattern } from "@/lib/searchText";
 
 interface MaskedItem {
   id: string;
@@ -58,14 +59,14 @@ export function ProfileMaskingSettings() {
   const handleSearch = async () => {
     if (!search.trim() || search.trim().length < 2) return;
     setSearching(true);
-    const term = `%${search.trim()}%`;
+    const term = searchPattern(search.trim());
 
     const [guilds, pods, companies, users, quests] = await Promise.all([
-      supabase.from("guilds").select("id, name").ilike("name", term).eq("is_deleted", false).limit(5),
-      supabase.from("pods").select("id, name").ilike("name", term).eq("is_deleted", false).limit(5),
-      supabase.from("companies").select("id, name").ilike("name", term).eq("is_deleted", false).limit(5),
-      supabase.from("profiles_public").select("user_id, name").ilike("name", term).neq("user_id", userId!).limit(5),
-      supabase.from("quests").select("id, title").ilike("title", term).eq("is_deleted", false).limit(5),
+      supabase.from("guilds").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
+      supabase.from("pods").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
+      supabase.from("companies").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
+      supabase.from("profiles_public").select("user_id, name").filter("name", "imatch", term).neq("user_id", userId!).limit(5),
+      supabase.from("quests").select("id, title").filter("title", "imatch", term).eq("is_deleted", false).limit(5),
     ]);
 
     const merged: { id: string; type: string; name: string }[] = [];

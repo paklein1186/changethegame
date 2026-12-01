@@ -18,6 +18,7 @@ import {
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { searchPattern } from "@/lib/searchText";
 
 type EntityType = "profiles" | "guilds" | "companies" | "quests" | "services" | "courses" | "pods";
 
@@ -135,7 +136,7 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
     try {
       let query = supabase.from(entityType as any).select("*");
       if (search.trim()) {
-        query = query.ilike(config.searchField as any, `%${search}%` as any);
+        query = query.filter(config.searchField as any, "imatch", searchPattern(search));
       }
       const { data, error } = await query.order("created_at", { ascending: false }).limit(50);
       if (error) throw error;

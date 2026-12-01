@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { searchPattern } from "@/lib/searchText";
 
 /* ── Step indicator ── */
 const STEPS = [
@@ -74,7 +75,7 @@ function useSearchTerritories(query: string, levels: string[] = ["TOWN", "LOCALI
       const { data, error } = await supabase
         .from("territories")
         .select("id, name, level, slug, latitude, longitude")
-        .ilike("name", `%${query}%`)
+        .filter("name", "imatch", searchPattern(query))
         .in("level", levels as any)
         .eq("is_deleted", false)
         .limit(20);
@@ -97,7 +98,7 @@ function useSearchNaturalSystems(query: string) {
       const { data, error } = await supabase
         .from("natural_systems")
         .select("id, name, kingdom, system_type, picture_url")
-        .ilike("name", `%${query}%`)
+        .filter("name", "imatch", searchPattern(query))
         .limit(20);
       if (error) throw error;
       return (data ?? []) as Array<{

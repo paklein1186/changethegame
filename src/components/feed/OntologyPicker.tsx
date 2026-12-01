@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { matchesSearch } from "@/lib/searchText";
 
 interface OntologyPickerProps {
   selectedTerritoryIds: string[];
@@ -74,7 +75,7 @@ function MultiSelectPopover({
   const filtered = useMemo(() => {
     if (!search.trim()) return items;
     const q = search.toLowerCase();
-    return items.filter((i) => i.name.toLowerCase().includes(q));
+    return items.filter((i) => matchesSearch(i.name, q));
   }, [items, search]);
 
   const selectedItems = useMemo(

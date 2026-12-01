@@ -29,6 +29,7 @@ import { Label } from "@/components/ui/label";
 import { Search, Trees, UserPlus, Trash2, MapPin, User, ChevronsUpDown, Check, Gift } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { matchesSearch } from "@/lib/searchText";
 
 /* ─── Types ─── */
 interface StewardEdge {
@@ -207,10 +208,10 @@ export default function AdminStewardship() {
     if (!search) return true;
     const q = search.toLowerCase();
     return (
-      e.from_profile?.name?.toLowerCase().includes(q) ||
-      e.to_territory?.name?.toLowerCase().includes(q) ||
-      e.from_node_id.toLowerCase().includes(q) ||
-      e.to_node_id.toLowerCase().includes(q)
+      matchesSearch(e.from_profile?.name, q) ||
+      matchesSearch(e.to_territory?.name, q) ||
+      matchesSearch(e.from_node_id, q) ||
+      matchesSearch(e.to_node_id, q)
     );
   });
 

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { Users, Building2, Compass, User } from "lucide-react";
+import { searchPattern } from "@/lib/searchText";
 
 /** Mention types supported by the system */
 export type MentionEntityType = "user" | "guild" | "company" | "quest" | "service" | "course" | "event" | "territory" | "pod";
@@ -104,13 +105,13 @@ export function MentionTextarea({
     const timeout = setTimeout(async () => {
       setLoading(true);
       try {
-        const likeQ = `%${query}%`;
+        const likeQ = searchPattern(query);
 
         const [usersRes, guildsRes, companiesRes, questsRes] = await Promise.all([
-          (supabase as any).from("profiles_public").select("user_id, name, avatar_url").ilike("name", likeQ).limit(4),
-          supabase.from("guilds").select("id, name, logo_url").ilike("name", likeQ).eq("is_deleted", false).limit(3),
-          supabase.from("companies").select("id, name, logo_url").ilike("name", likeQ).eq("is_deleted", false).limit(3),
-          supabase.from("quests").select("id, title").ilike("title", likeQ).eq("is_deleted", false).limit(3),
+          (supabase as any).from("profiles_public").select("user_id, name, avatar_url").filter("name", "imatch", likeQ).limit(4),
+          supabase.from("guilds").select("id, name, logo_url").filter("name", "imatch", likeQ).eq("is_deleted", false).limit(3),
+          supabase.from("companies").select("id, name, logo_url").filter("name", "imatch", likeQ).eq("is_deleted", false).limit(3),
+          supabase.from("quests").select("id, title").filter("title", "imatch", likeQ).eq("is_deleted", false).limit(3),
         ]);
 
         const items: SuggestionItem[] = [];

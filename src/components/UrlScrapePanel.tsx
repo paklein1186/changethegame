@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { matchesSearch } from "@/lib/searchText";
 
 interface ScrapeResult {
   name: string | null;
@@ -83,8 +84,8 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
       .filter((t) =>
         suggestedKeywords.some(
           (kw) =>
-            t.name.toLowerCase().includes(kw.toLowerCase()) ||
-            kw.toLowerCase().includes(t.name.toLowerCase())
+            matchesSearch(t.name, kw) ||
+            matchesSearch(kw, t.name)
         )
       )
       .map((t) => t.id);
@@ -96,8 +97,8 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
       .filter((t) =>
         suggestedKeywords.some(
           (kw) =>
-            t.name.toLowerCase().includes(kw.toLowerCase()) ||
-            kw.toLowerCase().includes(t.name.toLowerCase())
+            matchesSearch(t.name, kw) ||
+            matchesSearch(kw, t.name)
         )
       )
       .map((t) => t.id);
@@ -181,8 +182,8 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
                   {result.suggestedTopics.map((t) => {
                     const matched = topics.some(
                       (pt) =>
-                        pt.name.toLowerCase().includes(t.toLowerCase()) ||
-                        t.toLowerCase().includes(pt.name.toLowerCase())
+                        matchesSearch(pt.name, t) ||
+                        matchesSearch(t, pt.name)
                     );
                     return (
                       <span
@@ -208,8 +209,8 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
                   {result.suggestedTerritories.map((t) => {
                     const matched = territories.some(
                       (pt) =>
-                        pt.name.toLowerCase().includes(t.toLowerCase()) ||
-                        t.toLowerCase().includes(pt.name.toLowerCase())
+                        matchesSearch(pt.name, t) ||
+                        matchesSearch(t, pt.name)
                     );
                     return (
                       <span

@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { usePersona } from "@/hooks/usePersona";
 import { useTerritories, useTopics } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesSearch } from "@/lib/searchText";
 
 // ─── Types ───────────────────────────────────────────────────
 type AnalysisMode = "compare" | "aggregate";
@@ -88,7 +89,7 @@ export function TerritoryExplorer() {
   const filteredTerritories = useMemo(() => {
     if (!territorySearch.trim()) return allTerritories;
     const q = territorySearch.toLowerCase();
-    return allTerritories.filter((t: any) => t.name?.toLowerCase().includes(q));
+    return allTerritories.filter((t: any) => matchesSearch(t.name, q));
   }, [allTerritories, territorySearch]);
 
   const selectedTerritoryNames = useMemo(() => {

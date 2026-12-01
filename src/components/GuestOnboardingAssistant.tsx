@@ -26,6 +26,7 @@ import {
   getHouseLabel,
   getHouseIcon,
 } from "@/lib/universeMapping";
+import { searchPattern } from "@/lib/searchText";
 
 interface Props {
   open: boolean;
@@ -250,14 +251,14 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
               .select("id, name, logo_url, description")
               .eq("is_deleted", false)
               .eq("is_draft", false)
-              .ilike("name", `%${(clean.name || "").split(/\s+/)[0]}%`)
+              .filter("name", "imatch", searchPattern((clean.name || "").split(/\s+/)[0]))
               .limit(5)
           : Promise.resolve({ data: [] }),
         clean?.sector
           ? supabase
               .from("profiles_public")
               .select("user_id, name, avatar_url, headline")
-              .ilike("headline", `%${clean.sector.split(/\s+/)[0]}%`)
+              .filter("headline", "imatch", searchPattern(clean.sector.split(/\s+/)[0]))
               .eq("has_completed_onboarding", true)
               .limit(6)
           : Promise.resolve({ data: [] }),

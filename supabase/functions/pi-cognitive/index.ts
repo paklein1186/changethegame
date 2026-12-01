@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { searchOr, searchPattern } from "../_shared/search-text.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -566,7 +567,7 @@ async function executeToolCall(
         const { data: matchingTopics } = await sb
           .from("topics")
           .select("id")
-          .or(`name.ilike.%${q}%,slug.ilike.%${q}%`)
+          .or(searchOr(["name", "slug"], q))
           .eq("is_deleted", false);
         if (matchingTopics?.length) {
           const { data: qt } = await sb
@@ -587,7 +588,7 @@ async function executeToolCall(
       if (params.status) query = query.eq("status", params.status);
       if (q) {
         // Match title OR description OR topic-based ids
-        const orClauses = [`title.ilike.%${q}%`, `description.ilike.%${q}%`];
+        const orClauses = [searchOr(["title", "description"], q)];
         if (topicQuestIds.length) orClauses.push(`id.in.(${topicQuestIds.join(",")})`);
         query = query.or(orClauses.join(","));
       }
@@ -613,7 +614,7 @@ async function executeToolCall(
         const { data: matchingTopics } = await sb
           .from("topics")
           .select("id")
-          .or(`name.ilike.%${q}%,slug.ilike.%${q}%`)
+          .or(searchOr(["name", "slug"], q))
           .eq("is_deleted", false);
         if (matchingTopics?.length) {
           const { data: gt } = await sb
@@ -629,7 +630,7 @@ async function executeToolCall(
         .eq("is_deleted", false)
         .limit(params.limit || 8);
       if (q) {
-        const orClauses = [`name.ilike.%${q}%`, `description.ilike.%${q}%`];
+        const orClauses = [searchOr(["name", "description"], q)];
         if (topicGuildIds.length) orClauses.push(`id.in.(${topicGuildIds.join(",")})`);
         query = query.or(orClauses.join(","));
       }
@@ -934,26 +935,25 @@ async function executeToolCall(
       const q = (params.query || "").trim();
       if (!q) return { error: "query required" };
       const limit = params.limit || 5;
-      const like = `%${q}%`;
 
       const [quests, guilds, territories, services, courses, agents] = await Promise.all([
         sb.from("quests").select("id, title, description")
           .eq("is_deleted", false).eq("is_draft", false)
-          .or(`title.ilike.${like},description.ilike.${like}`).limit(limit),
+          .or(searchOr(["title", "description"], q)).limit(limit),
         sb.from("guilds").select("id, name, description")
           .eq("is_deleted", false)
-          .or(`name.ilike.${like},description.ilike.${like}`).limit(limit),
+          .or(searchOr(["name", "description"], q)).limit(limit),
         sb.from("territories").select("id, name")
-          .ilike("name", like).limit(limit),
+          .filter("name", "imatch", searchPattern(q)).limit(limit),
         sb.from("services").select("id, title, description")
           .eq("is_deleted", false)
-          .or(`title.ilike.${like},description.ilike.${like}`).limit(limit),
+          .or(searchOr(["title", "description"], q)).limit(limit),
         sb.from("courses").select("id, title, description")
           .eq("is_deleted", false).eq("is_published", true)
-          .or(`title.ilike.${like},description.ilike.${like}`).limit(limit),
+          .or(searchOr(["title", "description"], q)).limit(limit),
         sb.from("agents").select("id, name, description, category, purpose")
           .eq("is_published", true)
-          .or(`name.ilike.${like},description.ilike.${like},purpose.ilike.${like}`).limit(limit),
+          .or(searchOr(["name", "description", "purpose"], q)).limit(limit),
       ]);
 
       return {
@@ -1071,7 +1071,7 @@ async function executeToolCall(
       let territoryName: string | null = null;
       if (params.territory) {
         const name = String(params.territory).trim();
-        const { data: places } = await sb.from("territories").select("id, name, level").eq("is_deleted", false).ilike("name", `%${name}%`).limit(10);
+        const { data: places } = await sb.from("territories").select("id, name, level").eq("is_deleted", false).filter("name", "imatch", searchPattern(name)).limit(10);
         const best = (places ?? []).sort((a: any, b: any) =>
           Number(b.name.toLowerCase() === name.toLowerCase()) - Number(a.name.toLowerCase() === name.toLowerCase()) || a.name.length - b.name.length)[0];
         if (!best) return { results: [], note: `No territory named "${name}" on the platform. Say so and offer to search without a place.` };

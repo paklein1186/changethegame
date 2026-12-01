@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Search, X, ArrowDownUp, LayoutGrid, LayoutList, Columns3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
+import { matchesSearch } from "@/lib/searchText";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   DRAFT: { get label() { return i18n.t("uiEntityQuestsFilters.draft"); }, color: "bg-muted text-muted-foreground" },
@@ -66,8 +67,8 @@ export function EntityQuestsFilters({ quests, children }: EntityQuestsFiltersPro
       const s = search.toLowerCase();
       result = result.filter(
         (q) =>
-          q.title?.toLowerCase().includes(s) ||
-          q.description?.toLowerCase().includes(s)
+          matchesSearch(q.title, s) ||
+          matchesSearch(q.description, s)
       );
     }
     if (ocuFilter) {

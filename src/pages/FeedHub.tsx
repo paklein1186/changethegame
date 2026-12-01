@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
+import { matchesSearch } from "@/lib/searchText";
 
 export default function FeedHub() {
   const { t } = useTranslation();
@@ -207,8 +208,8 @@ export default function FeedHub() {
       const q = searchQuery.toLowerCase();
       posts = posts.filter(
         (p) =>
-          (p.content && p.content.toLowerCase().includes(q)) ||
-          (p.author?.name && p.author.name.toLowerCase().includes(q))
+          (p.content && matchesSearch(p.content, q)) ||
+          (p.author?.name && matchesSearch(p.author.name, q))
       );
     }
 

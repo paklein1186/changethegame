@@ -38,6 +38,7 @@ import { motion } from "framer-motion";
 import { ConfettiSpark } from "@/components/home/ConfettiSpark";
 import { useTranslation } from "react-i18next";
 import { translateTaskStatus } from "@/lib/entityLabels";
+import { matchesSearch } from "@/lib/searchText";
 
 const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
@@ -350,7 +351,7 @@ export function WorkTasksTab() {
   if (entityFilter !== "all") filtered = filtered.filter((t) => isRecentlyAdded(t) || t.guildId === entityFilter);
   if (searchQuery.trim()) {
     const q = searchQuery.toLowerCase();
-    filtered = filtered.filter((t) => isRecentlyAdded(t) || t.title.toLowerCase().includes(q));
+    filtered = filtered.filter((t) => isRecentlyAdded(t) || matchesSearch(t.title, q));
   }
 
   // Sort
@@ -1254,7 +1255,7 @@ export function WorkTasksTab() {
           <div className="flex-1 overflow-y-auto min-h-0 max-h-[50vh]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {allQuestsForPicker
-                .filter((q) => !questPickerSearch.trim() || q.title.toLowerCase().includes(questPickerSearch.toLowerCase()) || (q.guildName && q.guildName.toLowerCase().includes(questPickerSearch.toLowerCase())))
+                .filter((q) => !questPickerSearch.trim() || matchesSearch(q.title, questPickerSearch) || (q.guildName && matchesSearch(q.guildName, questPickerSearch)))
                 .map((q) => (
                   <button
                     key={q.id}
@@ -1272,7 +1273,7 @@ export function WorkTasksTab() {
                   </button>
                 ))}
             </div>
-            {allQuestsForPicker.filter((q) => !questPickerSearch.trim() || q.title.toLowerCase().includes(questPickerSearch.toLowerCase())).length === 0 && (
+            {allQuestsForPicker.filter((q) => !questPickerSearch.trim() || matchesSearch(q.title, questPickerSearch)).length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-6">{t("uiWorkTasksTab.noQuestsMatchYourSearch")}</p>
             )}
           </div>

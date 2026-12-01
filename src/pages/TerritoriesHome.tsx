@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { PageShell } from "@/components/PageShell";
 import { TerritoryBrowseSection } from "@/components/explore/TerritoryBrowseSection";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { searchPattern } from "@/lib/searchText";
 
 /* ── Geocoding search (Nominatim) ── */
 interface GeoResult {
@@ -59,7 +60,7 @@ function useMatchTerritory(name: string | null) {
       const { data } = await supabase
         .from("territories")
         .select("id, name, slug, level")
-        .ilike("name", `%${name}%`)
+        .filter("name", "imatch", searchPattern(name))
         .eq("is_deleted", false)
         .limit(5);
       return data ?? [];

@@ -31,6 +31,7 @@ import { formatDistanceToNow, subDays, format } from "date-fns";
 import { enUS } from "date-fns/locale";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { matchesSearch } from "@/lib/searchText";
 
 const PAGE_SIZE = 15;
 const TX_PAGE_SIZE = 15;
@@ -148,7 +149,7 @@ export function CTGUserWalletsTab() {
     const q = search.toLowerCase().trim();
     if (q) {
       rows = rows.filter(
-        (r) => r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)
+        (r) => matchesSearch(r.name, q) || matchesSearch(r.email, q)
       );
     }
     const now = new Date();
