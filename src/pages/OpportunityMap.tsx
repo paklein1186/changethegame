@@ -5,13 +5,15 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { LatLngBounds, type Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { ArrowLeft, Loader2, MapPinned, Sparkles } from "lucide-react";
+import { ArrowLeft, Loader2, MapPinned, RotateCcw, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { HUB_RADIUS, spreadPoints } from "@/lib/mapLayout";
 
 type Scope = "me" | "guilds" | "all";
 type Layer = "projects" | "resources";
@@ -44,6 +46,12 @@ type MapNode = {
   url: string;
 };
 type MapLink = { id: string; from: MapNode; to: MapNode; need: string; reason: string | null; score: number; helperType: string; direction: string };
+type HelperType = OpportunityMapRow["helper_type"];
+const HELPER_TYPES: HelperType[] = ["profile", "guild", "company"];
+const RELEVANCE_STEPS = [50, 70, 85];
+/** Pertinence en pourcentage, que la base la donne entre 0 et 1 ou entre 0 et 100. */
+const percent = (score: number) => Math.round(score <= 1 ? score * 100 : score);
+const fold = (v: string | null | undefined) => (v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const helperTypeLabel: Record<string, string> = { profile: "Personne", guild: "Guilde", company: "Organisation" };
 const directionLabel: Record<string, string> = { you_can_help: "Vous pouvez aider", help_for_you: "Aide pour vous", platform: "Réseau" };
 
@@ -78,6 +86,11 @@ export default function OpportunityMap() {
   const [scope, setScope] = useState<Scope>("me");
   const [direction, setDirection] = useState<"all" | "help_for_you" | "you_can_help">("all");
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ projects: true, resources: true });
+  const [helperTypes, setHelperTypes] = useState<HelperType[]>(HELPER_TYPES);
+  const [need, setNeed] = useState("all");
+  const [territory, setTerritory] = useState("all");
+  const [minRelevance, setMinRelevance] = useState(0);
+  const [search, setSearch] = useState("");
   const { data = [], isLoading, error } = useQuery<OpportunityMapRow[]>({
     queryKey: ["opportunity-map", currentUser.id, scope],
     enabled: !!currentUser.id,
@@ -89,10 +102,25 @@ export default function OpportunityMap() {
     staleTime: 60_000,
   });
 
+  // Choix proposés par les filtres : tirés de toutes les données de la portée, pas seulement de ce qui est affiché.
+  const needOptions = useMemo(() => [...new Set(data.map((r) => r.need_label).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [data]);
+  const territoryOptions = useMemo(() => [...new Set(data.flatMap((r) => [r.quest_territory_name, r.helper_territory_name]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b)), [data]);
+  const filtersActive = helperTypes.length !== HELPER_TYPES.length || need !== "all" || territory !== "all" || minRelevance > 0 || search.trim() !== "";
+  const resetFilters = () => { setHelperTypes(HELPER_TYPES); setNeed("all"); setTerritory("all"); setMinRelevance(0); setSearch(""); };
+  const filteredRows = useMemo(() => {
+    const q = fold(search.trim());
+    return data.filter((r) =>
+      helperTypes.includes(r.helper_type)
+      && (need === "all" || r.need_label === need)
+      && (territory === "all" || r.quest_territory_name === territory || r.helper_territory_name === territory)
+      && percent(Number(r.score) || 0) >= minRelevance
+      && (!q || [r.quest_title, r.helper_name, r.need_label, r.reason_fr, r.reason_en, r.quest_territory_name, r.helper_territory_name].some((v) => fold(v).includes(q))));
+  }, [data, helperTypes, need, territory, minRelevance, search]);
+
   const { nodes, links, unlocated } = useMemo(() => {
     const nodes = new Map<string, MapNode>();
     const links: MapLink[] = [];
-    for (const row of data) {
+    for (const row of filteredRows) {
       let from: MapNode | undefined;
       let to: MapNode | undefined;
       if (validCoordinate(row.quest_latitude) && validCoordinate(row.quest_longitude)) {
@@ -121,8 +149,8 @@ export default function OpportunityMap() {
       }
       if (from && to) links.push({ id: row.match_id, from, to, need: row.need_label, reason: row.reason_fr ?? row.reason_en, score: Number(row.score) || 0, helperType: row.helper_type, direction: row.direction });
     }
-    return { nodes: [...nodes.values()], links, unlocated: Math.max(0, data.length - links.length) };
-  }, [data]);
+    return { nodes: [...nodes.values()], links, unlocated: Math.max(0, filteredRows.length - links.length) };
+  }, [filteredRows]);
 
   const dirLinks = useMemo(() => direction === "all" ? links : links.filter((l) => l.direction === direction), [links, direction]);
   const visibleNodes = useMemo(() => {
@@ -132,34 +160,26 @@ export default function OpportunityMap() {
   const visibleKeys = new Set(visibleNodes.map((node) => node.key));
   const visibleLinks = dirLinks.filter((link) => visibleKeys.has(link.from.key) && visibleKeys.has(link.to.key));
   const [selectedLink, setSelectedLink] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   const [leafletMap, setLeafletMap] = useState<LeafletMap | null>(null);
   const [zoom, setZoom] = useState(5);
-  // Points au même endroit : disposés en constellation autour du centre, à distance constante à l'écran.
+  // Aucun point ne se superpose, à tous les zoom : les points trop proches à l'écran sont regroupés et
+  // disposés en anneaux autour de leur centre (lib/mapLayout). En zoomant, ils se séparent d'eux-mêmes.
   const layout = useMemo(() => {
-    const groups = new Map<string, MapNode[]>();
-    visibleNodes.forEach((n) => { const k = `${n.lat.toFixed(4)},${n.lng.toFixed(4)}`; groups.set(k, [...(groups.get(k) ?? []), n]); });
     const pos = new Map<string, [number, number]>();
-    const hubs: { key: string; center: [number, number]; count: number }[] = [];
-    groups.forEach((members, k) => {
-      const center: [number, number] = [members[0].lat, members[0].lng];
-      if (members.length === 1 || !leafletMap) { members.forEach((m) => pos.set(m.key, center)); return; }
-      hubs.push({ key: k, center, count: members.length });
-      const origin = leafletMap.project(center, zoom);
-      const radius = Math.max(26, (members.length * 20) / (2 * Math.PI));
-      members.forEach((m, i) => {
-        const a = (2 * Math.PI * i) / members.length - Math.PI / 2;
-        const ll = leafletMap.unproject([origin.x + radius * Math.cos(a), origin.y + radius * Math.sin(a)], zoom);
-        pos.set(m.key, [ll.lat, ll.lng]);
-      });
-    });
+    const hubs: { key: string; center: [number, number]; members: string[] }[] = [];
+    if (!leafletMap) { visibleNodes.forEach((n) => pos.set(n.key, [n.lat, n.lng])); return { pos, hubs }; }
+    const radiusOf = (n: MapNode) => (n.kind === "projects" ? 9 : 7) + 1; // + moitié du trait
+    const spread = spreadPoints(visibleNodes.map((n) => {
+      const p = leafletMap.project([n.lat, n.lng], zoom);
+      return { key: n.key, x: p.x, y: p.y, r: radiusOf(n) };
+    }), 4);
+    const toLatLng = (x: number, y: number): [number, number] => { const ll = leafletMap.unproject([x, y], zoom); return [ll.lat, ll.lng]; };
+    spread.pos.forEach(([x, y], key) => pos.set(key, toLatLng(x, y)));
+    spread.groups.forEach((g) => hubs.push({ key: g.keys.join("|"), center: toLatLng(g.x, g.y), members: g.keys }));
     return { pos, hubs };
   }, [visibleNodes, leafletMap, zoom]);
   const at = (n: MapNode): [number, number] => layout.pos.get(n.key) ?? [n.lat, n.lng];
-  const listedLinks = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return [...visibleLinks].filter((l) => !q || [l.from.name, l.to.name, l.need, l.reason, l.from.territory, l.to.territory].some((v) => v?.toLowerCase().includes(q))).sort((a, b) => b.score - a.score);
-  }, [visibleLinks, search]);
+  const listedLinks = useMemo(() => [...visibleLinks].sort((a, b) => b.score - a.score), [visibleLinks]);
   const labels: [Layer, string][] = [["projects", "Projets"], ["resources", "Personnes et ressources"]];
 
   return <PageShell><div className="space-y-4">
@@ -183,18 +203,44 @@ export default function OpportunityMap() {
       <p className="text-xs text-muted-foreground">{data.length} rapprochement{data.length > 1 ? "s" : ""} · {links.length} localisé{links.length > 1 ? "s" : ""}</p>
     </div>
 
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3" role="group" aria-label={t("uiOpportunityMap.filters")}>
+      <div className="inline-flex rounded-lg border border-border bg-background p-0.5" role="group" aria-label={t("uiOpportunityMap.whoHelps")}>
+        {HELPER_TYPES.map((type) => {
+          const on = helperTypes.includes(type);
+          const label = t(type === "profile" ? "uiOpportunityMap.people" : type === "guild" ? "uiOpportunityMap.guilds" : "uiOpportunityMap.organisations");
+          return <button key={type} type="button" aria-pressed={on} onClick={() => setHelperTypes((old) => on ? (old.length > 1 ? old.filter((x) => x !== type) : old) : [...old, type])} className={`rounded-md px-3 py-1.5 text-xs transition-colors ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{label}</button>;
+        })}
+      </div>
+      {needOptions.length > 1 && <Select value={need} onValueChange={setNeed}>
+        <SelectTrigger className="h-8 w-auto max-w-[14rem] gap-1 text-xs"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="all">{t("uiOpportunityMap.allNeeds")}</SelectItem>{needOptions.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
+      </Select>}
+      {territoryOptions.length > 1 && <Select value={territory} onValueChange={setTerritory}>
+        <SelectTrigger className="h-8 w-auto max-w-[14rem] gap-1 text-xs"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="all">{t("uiOpportunityMap.allTerritories")}</SelectItem>{territoryOptions.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}</SelectContent>
+      </Select>}
+      <Select value={String(minRelevance)} onValueChange={(v) => setMinRelevance(Number(v))}>
+        <SelectTrigger className="h-8 w-auto gap-1 text-xs"><SelectValue /></SelectTrigger>
+        <SelectContent><SelectItem value="0">{t("uiOpportunityMap.anyRelevance")}</SelectItem>{RELEVANCE_STEPS.map((v) => <SelectItem key={v} value={String(v)}>{t("uiOpportunityMap.minRelevance", { value: v })}</SelectItem>)}</SelectContent>
+      </Select>
+      <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("uiOpportunityMap.search")} aria-label={t("uiOpportunityMap.search")} className="h-8 min-w-[12rem] flex-1 text-xs sm:max-w-xs" />
+      {filtersActive && <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={resetFilters}><RotateCcw className="mr-1 h-3.5 w-3.5" /> {t("uiOpportunityMap.reset")}</Button>}
+      <p className="ml-auto text-xs text-muted-foreground">{t("uiOpportunityMap.shown", { shown: filteredRows.length, total: data.length })}</p>
+    </div>
+
     {unlocated > 0 && <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{unlocated} rapprochement{unlocated > 1 ? "s" : ""} sans territoire renseigné ne peuvent pas être tracés. Ajoutez un territoire aux quêtes et aux profils concernés pour compléter la carte.</p>}
 
     <div className="relative h-[65vh] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card">
       {isLoading ? <div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
         : error ? <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">La carte n’a pas pu être chargée. Réessayez dans un instant.</div>
+        : visibleNodes.length === 0 && filtersActive ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><MapPinned className="h-8 w-8 text-muted-foreground" /><p className="max-w-md text-sm text-muted-foreground">{t("uiOpportunityMap.noMatch")}</p><Button size="sm" variant="outline" onClick={resetFilters}>{t("uiOpportunityMap.reset")}</Button></div>
         : visibleNodes.length === 0 ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><MapPinned className="h-8 w-8 text-muted-foreground" /><p className="max-w-md text-sm text-muted-foreground">Aucun rapprochement localisé dans cette vue. Complétez votre profil et les territoires de vos quêtes, ou consultez la vue « Partout ».</p><Button size="sm" variant="outline" onClick={() => setScope("all")}>Voir tous les rapprochements</Button></div>
         : <MapContainer ref={setLeafletMap} center={[46.6, 2.4]} zoom={5} style={{ height: "100%", width: "100%" }}>
           <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <FitOpportunityBounds nodes={visibleNodes} />
           <ZoomWatcher onZoom={setZoom} />
-          {layout.hubs.flatMap((h) => visibleNodes.filter((n) => `${n.lat.toFixed(4)},${n.lng.toFixed(4)}` === h.key).map((n) => <Polyline key={`spoke-${n.key}`} positions={[h.center, at(n)]} pathOptions={{ color: "hsl(var(--muted-foreground))", weight: 1, opacity: 0.5, dashArray: "2 3" }} />))}
-          {layout.hubs.map((h) => <CircleMarker key={`hub-${h.key}`} center={h.center} radius={4} pathOptions={{ color: "hsl(var(--foreground))", fillColor: "hsl(var(--background))", fillOpacity: 1, weight: 1.5 }}><Tooltip direction="top">{h.count} au même endroit</Tooltip></CircleMarker>)}
+          {layout.hubs.flatMap((h) => h.members.map((key) => <Polyline key={`spoke-${key}`} positions={[h.center, layout.pos.get(key) ?? h.center]} pathOptions={{ color: "hsl(var(--muted-foreground))", weight: 1, opacity: 0.5, dashArray: "2 3" }} />))}
+          {layout.hubs.map((h) => <CircleMarker key={`hub-${h.key}`} center={h.center} radius={HUB_RADIUS} pathOptions={{ color: "hsl(var(--foreground))", fillColor: "hsl(var(--background))", fillOpacity: 1, weight: 1.5 }} eventHandlers={{ click: () => leafletMap?.setView(h.center, Math.min((leafletMap?.getZoom() ?? zoom) + 2, 16)) }}><Tooltip direction="top">{t("uiOpportunityMap.nearby", { count: h.members.length })}</Tooltip></CircleMarker>)}
           {visibleLinks.map((link) => <Polyline key={link.id} positions={[at(link.from), at(link.to)]} pathOptions={{ color: colors.projects, weight: selectedLink === link.id ? 5 : 1.5, opacity: selectedLink ? (selectedLink === link.id ? 1 : 0.15) : 0.4 }} eventHandlers={{ click: () => setSelectedLink(link.id) }} />)}
           {visibleNodes.map((node) => {
             const related = links.filter((link) => link.from.key === node.key || link.to.key === node.key);
@@ -206,14 +252,13 @@ export default function OpportunityMap() {
         <p className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: colors.projects }} /> Projet avec un besoin</p>
         <p className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-muted-foreground bg-background" /> Personne, guilde ou ressource</p>
         <p className="flex items-center gap-2"><span className="inline-block h-0.5 w-4" style={{ background: colors.projects }} /> Rapprochement (plus foncé = plusieurs)</p>
-        <p className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full border border-foreground bg-background" /> Centre d'un groupe au même endroit (constellation)</p>
+        <p className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full border border-foreground bg-background" /> {t("uiOpportunityMap.legendGroup")}</p>
       </div>}
     </div>
 
-    {listedLinks.length > 0 || search ? <section aria-label="Liste des connexions" className="rounded-xl border border-border bg-card">
+    {listedLinks.length > 0 ? <section aria-label="Liste des connexions" className="rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
         <h2 className="text-sm font-semibold">{t("uiOpportunityMap.connexions")}{listedLinks.length})</h2>
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filtrer par projet, personne, besoin, territoire…" className="h-8 max-w-xs text-xs" />
       </div>
       <div className="max-h-[480px] overflow-auto">
         <table className="w-full text-xs">
@@ -224,7 +269,7 @@ export default function OpportunityMap() {
               <td className="p-2 font-medium">{l.need}</td>
               <td className="p-2"><Link to={l.to.url} className="font-medium hover:text-primary">{l.to.name}</Link><p className="text-muted-foreground">{helperTypeLabel[l.helperType] ?? t("uiOpportunityMap.ressource")} · {l.to.territory}{l.from.territory === l.to.territory ? " (même territoire)" : ""}</p></td>
               <td className="p-2 text-muted-foreground"><span className="mr-1 rounded bg-muted px-1 py-0.5 text-[10px]">{directionLabel[l.direction] ?? l.direction}</span>{l.reason}</td>
-              <td className="p-2 text-right font-semibold">{Math.round(l.score <= 1 ? l.score * 100 : l.score)}%</td>
+              <td className="p-2 text-right font-semibold">{percent(l.score)}%</td>
             </tr>)}
           </tbody>
         </table>

@@ -13,3 +13,19 @@ export function digestSelection<T extends DigestMatch>(rows: readonly T[], seed:
   }
   return result;
 }
+/**
+ * Les premières cartes d'un digest ne se répètent pas : une même personne proposée pour deux de mes quêtes,
+ * ou une même quête pour deux de mes compétences, n'apparaît qu'une fois tant qu'il reste d'autres choix.
+ * Les doublons passent ensuite, dans leur ordre ; rien n'est retiré.
+ */
+export function diversifyFirst<T>(rows: readonly T[], keyOf: (row: T) => string): T[] {
+  const seen = new Set<string>();
+  const first: T[] = [];
+  const later: T[] = [];
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (seen.has(key)) later.push(row);
+    else { seen.add(key); first.push(row); }
+  }
+  return [...first, ...later];
+}
