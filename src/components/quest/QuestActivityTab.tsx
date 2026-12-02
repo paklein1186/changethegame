@@ -251,7 +251,7 @@ function QuestAlivePanel({ quest, updates, participants, qfc, canPostUpdate, onO
     queryKey: ["quest-alive", quest.id],
     staleTime: 60_000,
     queryFn: async () => {
-      const [ritual, occurrence, decision, discussion, needs] = await Promise.all([
+      const [ritual, occurrence, decision, discussion, needs, anyRitual] = await Promise.all([
         qfc.rituals
           ? supabase.from("rituals").select("id, title, next_occurrence").eq("quest_id", quest.id).eq("is_active", true).gte("next_occurrence", nowIso).order("next_occurrence", { ascending: true }).limit(1)
           : Promise.resolve({ data: [] as any[] }),
@@ -261,6 +261,10 @@ function QuestAlivePanel({ quest, updates, participants, qfc, canPostUpdate, onO
         supabase.from("decision_polls").select("id, question, closes_at, status").eq("entity_type", "QUEST").eq("entity_id", quest.id).eq("status", "OPEN").order("closes_at", { ascending: true, nullsFirst: false }).limit(3),
         supabase.from("feed_posts").select("id, content, created_at").eq("context_type", "QUEST_DISCUSSION").eq("context_id", quest.id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(1),
         supabase.from("quest_needs").select("id, title, status").eq("quest_id", quest.id).in("status", ["open", "OPEN", "in_progress", "IN_PROGRESS"]).limit(5),
+        // Un rituel créé n'a pas encore de date tant qu'aucune séance n'est planifiée : on le montre quand même.
+        qfc.rituals
+          ? supabase.from("rituals").select("id, title").eq("quest_id", quest.id).eq("is_active", true).order("created_at", { ascending: true }).limit(1)
+          : Promise.resolve({ data: [] as any[] }),
       ]);
       const r = (ritual.data ?? [])[0] as any;
       const o = (occurrence.data ?? [])[0] as any;
@@ -270,6 +274,7 @@ function QuestAlivePanel({ quest, updates, participants, qfc, canPostUpdate, onO
       ].filter(Boolean).sort((a: any, b: any) => a.at.localeCompare(b.at))[0] as { title: string; at: string } | undefined;
       return {
         nextMeeting,
+        undatedRitual: nextMeeting ? null : (((anyRitual.data ?? [])[0] as any)?.title as string | undefined) ?? null,
         decisions: (decision.data ?? []) as any[],
         discussion: ((discussion.data ?? [])[0] ?? null) as any,
         needs: (needs.data ?? []) as any[],
@@ -302,6 +307,12 @@ function QuestAlivePanel({ quest, updates, participants, qfc, canPostUpdate, onO
                 <p className="text-xs text-muted-foreground">
                   {new Date(live.nextMeeting.at).toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })} · {when(live.nextMeeting.at)}
                 </p>
+              </>
+            )}
+            {!live?.nextMeeting && live?.undatedRitual && (
+              <>
+                <p className="text-sm font-medium">{live.undatedRitual}</p>
+                <p className="text-xs text-primary">{t("questActivity.alive.noDateYet")}</p>
               </>
             )}
           </Card>
