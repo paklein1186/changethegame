@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
-  PORTAL_STORAGE_KEY, clearPortal, formatPlanPrice, groupPlansByProfile, isSafePortalNext, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext,
+  PORTAL_STORAGE_KEY, clearPortal, formatPlanPrice, groupPlansByProfile, portalBaseDomain, isSafePortalNext, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext,
 } from "../portal";
 
 const consent = "/.lovable/oauth/consent?authorization_id=abc-123";
@@ -43,6 +43,16 @@ describe("portail des sites sœurs", () => {
     const guilds = [{ id: "a", website_url: "https://autre.org" }, { id: "tt", website_url: "https://www.troistiers.space" }];
     expect(matchGuildByHost(guilds, "troistiers.space")?.id).toBe("tt");
     expect(matchGuildByHost(guilds, "inconnu.org")).toBeNull();
+  });
+
+  it("reconnaît aussi les sous-domaines du site, comme une version d'essai", () => {
+    const guilds = [{ id: "tt", website_url: "https://www.troistiers.space" }, { id: "autre", website_url: "https://space.org" }];
+    expect(portalBaseDomain("new.troistiers.space")).toBe("troistiers.space");
+    expect(matchGuildByHost(guilds, "new.troistiers.space")?.id).toBe("tt");
+    expect(matchGuildByHost(guilds, "nottroistiers.space")).toBeNull();
+    expect(matchGuildByHost(guilds, "troistiers.space.evil.org")).toBeNull();
+    const nested = [...guilds, { id: "essai", website_url: "https://new.troistiers.space" }];
+    expect(matchGuildByHost(nested, "new.troistiers.space")?.id).toBe("essai");
   });
 
   it("affiche le prix d'une formule", () => {
