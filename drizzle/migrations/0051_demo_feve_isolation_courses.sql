@@ -1,0 +1,4 @@
+CREATE POLICY demo_feve_isolation ON public.courses AS RESTRICTIVE FOR SELECT TO public USING (public.demo_feve_row_visible('courses', id));
+CREATE POLICY demo_feve_isolation ON public.lessons AS RESTRICTIVE FOR SELECT TO public USING (public.demo_feve_row_visible('lessons', id));
+CREATE POLICY demo_feve_isolation ON public.course_territories AS RESTRICTIVE FOR SELECT TO public USING (public.demo_feve_row_visible('course_territories', id));
+CREATE POLICY demo_feve_isolation ON public.course_enrollments AS RESTRICTIVE FOR SELECT TO public USING (public.demo_feve_row_visible('course_enrollments', id));
