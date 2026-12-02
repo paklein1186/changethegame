@@ -116,8 +116,21 @@ serve(async (req) => {
       return { userId, email };
     }
 
-    async function profile(key: string, name: string, values: Record<string, unknown> = {}) {
+    // Un profil de démo déjà chargé n'est pas réécrit : les retouches faites à la main pour la démonstration
+    // (présentation, photo…) survivent à un rechargement. `refresh` force la mise à jour d'un profil précis.
+    async function profile(key: string, name: string, values: Record<string, unknown> = {}, refresh = false) {
       const { userId, email } = await ensureAuth(key, name);
+      if (!refresh) {
+        const { data: existing, error: readError } = await admin.from("profiles").select("user_id").eq("user_id", userId).maybeSingle();
+        if (readError) throw new Error(`profiles/${key}: ${readError.message}`);
+        if (existing) {
+          const { error: registryError } = await admin.from("demo_seed_registry").upsert({
+            table_name: "profiles", row_id: userId, seed_key: SEED,
+          }, { onConflict: "seed_key,table_name,row_id" });
+          if (registryError) throw new Error(`registre/auth:${key}: ${registryError.message}`);
+          return { userId, email };
+        }
+      }
       await row("profiles", `auth:${key}`, {
         name, email, has_completed_onboarding: true, preferred_language: "fr",
         persona_type: "IMPACT", public_visibility: "private", web_tags: TAGS,
@@ -144,7 +157,7 @@ serve(async (req) => {
         const { error: bookingError } = await admin.from("bookings").delete().in("service_id", serviceIds);
         if (bookingError) throw new Error(`nettoyage/bookings: ${bookingError.message}`);
       }
-      const order = ["opportunity_matches", "opportunity_needs", "capabilities", "natural_system_indicators", "natural_system_links",
+      const order = ["course_enrollments", "lessons", "course_territories", "courses", "opportunity_matches", "opportunity_needs", "capabilities", "natural_system_indicators", "natural_system_links",
         "feed_posts", "guild_events", "service_territories", "quest_territories", "company_territories", "guild_territories", "user_territories",
         "quest_hosts", "services", "quest_needs", "quest_participants", "company_members", "guild_members", "quests", "services", "natural_systems",
         "companies", "guilds", "territories", "profiles"];
@@ -164,7 +177,49 @@ serve(async (req) => {
       return { purged: rows.length, registry_remaining: 0 };
     }
 
+    // Ce qui a quitté la démo est retiré au chargement, sans tout purger (ex. Terres Partagées, remplacée par FEVE).
+    const RETIRED: [string, string][] = [
+      ["opportunity_matches", "match:maurice-terres-partagees"],
+      ["feed_posts", "post:entity-terres-partagees"],
+      ["capabilities", "capability:terres-partagees"],
+      ["service_territories", "service-territory:terres-partagees"],
+      ["services", "service:terres-partagees"],
+      ["company_territories", "company-territory:terres-partagees"],
+      ["company_members", "company-member:terres-partagees"],
+      ["companies", "company:terres-partagees"],
+      ["profiles", "auth:terres-partagees"],
+    ];
+    async function retire() {
+      let removed = 0;
+      for (const [table, key] of RETIRED) {
+        const rowId = await did(key);
+        if (table === "opportunity_matches") {
+          for (const t of ["opportunity_requests", "opportunity_feedback", "opportunity_outcomes"]) {
+            const { error } = await admin.from(t).delete().eq("match_id", rowId);
+            if (error) throw new Error(`retrait/${t}: ${error.message}`);
+          }
+        }
+        if (table === "services") {
+          const { error } = await admin.from("bookings").delete().eq("service_id", rowId);
+          if (error) throw new Error(`retrait/bookings: ${error.message}`);
+        }
+        const keyColumn = table === "profiles" ? "user_id" : "id";
+        const { data: deleted, error } = await admin.from(table).delete().eq(keyColumn, rowId).select(keyColumn);
+        if (error) throw new Error(`retrait/${table}/${key}: ${error.message}`);
+        removed += deleted?.length ?? 0;
+        if (table === "profiles") {
+          const { error: authError } = await admin.auth.admin.deleteUser(rowId);
+          if (authError && !authError.message.toLowerCase().includes("not found")) throw new Error(`retrait/auth/${key}: ${authError.message}`);
+        }
+        const { error: registryError } = await admin.from("demo_seed_registry").delete()
+          .eq("seed_key", SEED).eq("table_name", table).eq("row_id", rowId);
+        if (registryError) throw new Error(`retrait/registre/${key}: ${registryError.message}`);
+      }
+      return removed;
+    }
+
     async function seed() {
+      const retired = await retire();
       const accountEmails: Record<string, string> = {};
       const maurice = await profile("maurice", "Maurice B. — éleveur en installation", {
         location: "Bresse (Ain)",
@@ -258,7 +313,6 @@ serve(async (req) => {
         { key: "amap-seille", name: "AMAP Les Jardins de la Seille", kind: "guild", type: "association", contact: "Contact — AMAP Les Jardins de la Seille", service: "Contrat œufs hebdomadaire, 40 familles", description: "Contrat hebdomadaire d’œufs pour 40 familles, réservable à la saison.", price: 12, cap: "Contrat œufs hebdomadaire AMAP", need: "debouches", score: 0.88, reason: "Les 40 familles de l’AMAP veulent ajouter un contrat œufs hebdomadaire local." },
         { key: "cantine-montrevel", name: "Restaurant scolaire de Montrevel (démo)", kind: "company", type: "collectivité", contact: "Contact — Restaurant scolaire", service: "Appel à fournisseurs locaux, œufs bio", description: "Appel à fournisseurs locaux pour les menus de la cantine.", price: 0, cap: "Achat local d’œufs pour restauration collective", need: "debouches", score: 0.79, reason: "La cantine cherche des œufs locaux et peut réserver un volume hebdomadaire régulier." },
         { key: "atelier-mobile", name: "Atelier Mobile Volailles", kind: "company", type: "entreprise", contact: "Contact — Atelier Mobile Volailles", service: "Location et vente de poulaillers mobiles d’occasion", description: "Bâtiments mobiles révisés pour 300 poules, location ou achat.", price: 2800, cap: "Poulaillers mobiles d’occasion", need: "batiment", score: 0.90, reason: "Un bâtiment mobile révisé pour 300 poules est disponible à 42 km." },
-        { key: "terres-partagees", name: "Terres Partagées (exemple)", kind: "company", type: "foncière solidaire fictive", contact: "Contact — Terres Partagées", service: "Accompagnement à l’installation et investissement citoyen", description: "Accompagnement au montage financier et à la recherche de financement solidaire.", price: 0, cap: "Financement solidaire de l’installation", need: "financement", score: 0.89, reason: "Le dispositif accompagne les installations avec investissement citoyen et prêt solidaire." },
         { key: "reseau-bras", name: "Le Réseau des Bras", kind: "guild", type: "collectif d’entraide", contact: "Contact — Le Réseau des Bras", service: "Chantiers participatifs le week-end", description: "Organisation gratuite de chantiers participatifs sur deux week-ends.", price: 0, cap: "Chantiers participatifs de clôtures", need: "clotures", score: 0.85, reason: "Le collectif organise des chantiers clôtures le week-end avec outillage partagé." },
         { key: "dr-lefort", name: "Dr Lefort, vétérinaire rurale (démo)", kind: "profile", type: "indépendante", contact: "Dr Lefort — vétérinaire fictive", service: "Visite conseil biosécurité volailles", description: "Visite de conseil en biosécurité et suivi sanitaire des volailles.", price: 90, cap: "Conseil sanitaire et biosécurité volailles", need: "sanitaire", score: 0.82, reason: "La vétérinaire rurale intervient en Bresse pour la biosécurité des petits ateliers plein air." },
       ];
@@ -378,12 +432,12 @@ serve(async (req) => {
         await post(`place-${p.key}`, contact.userId, "COMPANY", companyId, `${p.name} ouvre une offre : ${p.service}.`);
       }
 
-      // Guilde « Ferme en Vie » : relie Maurice, les projets La Grange, citoyens et investisseurs.
-      const animatrice = await profile("ferme-en-vie", "Claire — animatrice Ferme en Vie", { location: "Bresse", headline: "Animatrice du réseau Ferme en Vie", bio: "Compte fictif : anime la guilde qui relie les projets de fermes." });
+      // Guilde « FEVE (Ferme en Vie) » : relie Maurice, les projets La Grange, citoyens et investisseurs.
+      const animatrice = await profile("ferme-en-vie", "Claire — animatrice FEVE", { location: "Bresse", headline: "Animatrice du réseau FEVE (Ferme en Vie)", bio: "Compte fictif : anime la guilde qui relie les projets de fermes." }, true);
       accountEmails["ferme-en-vie"] = animatrice.email;
       const fermeGuild = await row("guilds", "guild:ferme-en-vie", {
-        name: "Ferme en Vie", description: "Réseau qui relie porteurs de projets agricoles, citoyens et investisseurs solidaires autour de l’installation de fermes vivantes. Structure fictive de démonstration.",
-        type: "NETWORK", created_by_user_id: animatrice.userId, is_approved: true, is_draft: false, is_deleted: false, join_policy: "APPROVAL_REQUIRED",
+        name: "FEVE (Ferme en Vie)", description: "Finance le foncier agricole pour permettre l’installation : les fermes (terres et bâtiments) sont louées aux agriculteurs avec option d’achat. Relie porteurs de projets, citoyens et investisseurs solidaires, et a créé La Grange, plateforme gratuite pour trouver sa ferme. Fiche de démonstration.",
+        website_url: "https://www.feve.co", type: "NETWORK", created_by_user_id: animatrice.userId, is_approved: true, is_draft: false, is_deleted: false, join_policy: "APPROVAL_REQUIRED",
         universe_visibility: "both", public_visibility: "private", web_tags: TAGS,
       });
       await row("guild_members", "guild-member:ferme-en-vie", { guild_id: fermeGuild, user_id: animatrice.userId, role: "ADMIN" });
@@ -415,8 +469,8 @@ serve(async (req) => {
       await row("company_territories", "company-territory:banque-cooperative", { company_id: bank, territory_id: bresse, relation_type: "primary", is_primary: true });
       const bankCap = await capability("banque-cooperative", "company", bank, "Prêt solidaire et garantie pour l’installation agricole");
       await match("maurice-banque-cooperative", mauriceNeeds.financement.opportunityNeedId, bankCap, mauriceQuest, 0.87, "La banque coopérative finance les installations agricoles avec prêt solidaire et épargne citoyenne fléchée.");
-      await post("banque-cooperative", banquier.userId, "COMPANY", bank, "Banque Coopérative du Bocage : nous soutenons chaque projet de ferme du réseau Ferme en Vie.");
-      await post("ferme-en-vie", animatrice.userId, "GUILD", fermeGuild, "Bienvenue dans Ferme en Vie : porteurs de projets, citoyens et investisseurs, réunis pour installer des fermes vivantes.");
+      await post("banque-cooperative", banquier.userId, "COMPANY", bank, "Banque Coopérative du Bocage : nous soutenons chaque projet de ferme du réseau FEVE.");
+      await post("ferme-en-vie", animatrice.userId, "GUILD", fermeGuild, "Bienvenue chez FEVE (Ferme en Vie) : porteurs de projets, citoyens et investisseurs, réunis pour installer des fermes vivantes.");
       const farmQuests = [["maurice", mauriceQuest, maurice.userId], ...Object.entries(projectRefs).map(([k, r]) => [k, r.questId, r.contact.userId])] as [string, string, string][];
       for (const [k, questId, ownerId] of farmQuests) {
         await row("quest_hosts", `quest-host:guild:${k}`, { quest_id: questId, entity_type: "GUILD", entity_id: fermeGuild, role: "CO_HOST", created_by_user_id: ownerId });
@@ -425,9 +479,450 @@ serve(async (req) => {
       const { error: guildLinkError } = await admin.from("quests").update({ guild_id: fermeGuild }).in("id", farmQuests.map((q) => q[1]));
       if (guildLinkError) throw new Error(`quests/guild: ${guildLinkError.message}`);
 
+      // FEVE (Ferme en Vie) : la guilde est la foncière elle-même ; elle finance les terres et les loue avec option
+      // d'achat. Ses parcours reformulent le guide public « La formation agricole pour adultes » et le dossier de La Grange.
+      const feveCap = await capability("feve", "guild", fermeGuild, "Financement du foncier agricole, location avec option d’achat",
+        null, "FEVE achète les terres et bâtiments et les loue à l’agriculteur, qui peut en devenir propriétaire à terme.");
+      await match("lagrange-feve-ecovillage", projectRefs["ecovillage-30"].need.opportunityNeedId, feveCap, projectRefs["ecovillage-30"].questId, 0.86,
+        "FEVE finance l’achat du foncier et le loue avec option d’achat : une piste pour les 30 à 45 ha recherchés.");
+      await match("lagrange-feve-dijon", projectRefs["couple-dijon"].need.opportunityNeedId, feveCap, projectRefs["couple-dijon"].questId, 0.80,
+        "FEVE peut porter le foncier d’une ferme collective, que le couple rachète ensuite.");
+      await post("feve-formations", animatrice.userId, "GUILD", fermeGuild, "Nouveaux parcours : choisir et financer sa formation agricole, construire sa feuille de route, rédiger son dossier de projet et trouver sa ferme avec La Grange.");
+      const FEVE_SOURCE = "Source : guide « La formation agricole pour adultes » de FEVE, feve.co/installation/ressources-installation/formation-agricole-pour-adulte (contenu de démonstration, reformulé).";
+
+      // Parcours de formation : ce que le réseau FEVE transmet, au plus près des besoins de la démo
+      // (foncier, financement, débouchés, bâtiment, sanitaire, chantiers, installation à plusieurs),
+      // plus la formation au fournil de La Maison des Semences pour les projets de paysannerie-boulangerie.
+      const courses = [
+        {
+          key: "installation", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER",
+          territory: bresse,
+          title: "S’installer en ferme vivante : le parcours FEVE",
+          description: "Huit étapes pour passer d’une envie de ferme à une installation viable : foncier, financement, débouchés, bâtiment, santé animale, chantiers et installation à plusieurs. Avec les cas du réseau (Maurice en Bresse, les projets de La Grange). Parcours fictif de démonstration.",
+          lessons: [
+            ["Clarifier son projet de ferme", `Avant de chercher des terres, posez votre projet sur une page.
+
+**Ce que vous produisez, pour qui, à quelle échelle.** Maurice part de 600 poules pondeuses plein air sur 2 ha, pour 300 œufs par semaine en circuit court.
+
+**Votre système.** Une ferme vivante s’appuie sur son milieu : haies, mares, prairies, rotation des parcours. Notez ce que le lieu vous offre déjà.
+
+**Vos limites.** Temps, argent, compétences : qu’apprendrez-vous, que confierez-vous ?
+
+> Exercice : rédigez votre projet en dix lignes et publiez-le comme quête sur changethegame. Les besoins que vous y listez seront rapprochés de ceux qui peuvent aider.`],
+            ["Trouver du foncier", `Trois chemins, souvent combinés :
+
+1. **La transmission** : des fermes cherchent un repreneur ou des associés, comme les trois GAEC de Saône-et-Loire.
+2. **L’achat à plusieurs** : un groupe acquiert ensemble, puis loue aux paysans (projet d’achat collectif dans les Hautes-Pyrénées).
+3. **La foncière citoyenne** : des citoyens investissent dans la terre, qui reste agricole et est louée par bail rural.
+
+**À vérifier** : la qualité des sols, l’accès à l’eau, le logement, les bâtiments, et le bail (durée, clauses environnementales).
+
+> Les appels qui restent sans réponse un an (l’écovillage ariégeois) montrent qu’il faut aussi aller chercher les porteurs : rendez votre recherche visible.`],
+            ["Monter son plan de financement", `Un budget d’installation réaliste, ligne par ligne : bâtiment, clôtures, cheptel, trésorerie des premiers mois.
+
+**Les ressources :**
+- les aides à l’installation, quand vous y êtes éligible ;
+- le **prêt solidaire** et la garantie d’une banque coopérative (la Banque Coopérative du Bocage dans la démo) ;
+- l’**épargne citoyenne fléchée** : des citoyens prêtent ou prennent des parts ;
+- le financement participatif pour un équipement précis.
+
+Maurice cherche 18 000 € : un tiers en prêt solidaire, un tiers en épargne citoyenne, un tiers en autofinancement.
+
+> Exercice : chiffrez vos trois premières années de trésorerie, mois par mois.`],
+            ["Construire ses débouchés avant de produire", `Vendre se prépare avant la première récolte.
+
+- **Magasins de producteurs** : réguliers, mais ils demandent une gamme et des permanences.
+- **AMAP** : un contrat à la saison, payé d’avance ; 40 familles de l’AMAP des Jardins de la Seille veulent des œufs.
+- **Restauration collective** : volumes réguliers, appels à fournisseurs locaux (cantine de Montrevel).
+
+**Règle simple** : avant d’investir, sécurisez la moitié de vos volumes par écrit.
+
+> Sur changethegame, un besoin « débouchés » est rapproché des coopératives, AMAP et cantines qui achètent déjà localement.`],
+            ["Bâtiment et matériel : mutualiser et réemployer", `Le neuf n’est pas toujours le bon choix.
+
+- **Occasion révisée** : un poulailler mobile pour 300 poules d’occasion coûte une fraction du neuf.
+- **Location** pour démarrer, achat ensuite.
+- **CUMA et prêts entre fermes** pour le gros matériel.
+
+Avant d’acheter, listez : ce que vous utiliserez chaque semaine (à posséder), et ce qui sert trois jours par an (à partager).
+
+> Notez l’entretien : un matériel d’occasion sans suivi coûte vite plus cher que prévu.`],
+            ["Santé animale et biosécurité en petit atelier", `Un petit atelier plein air a ses propres risques : faune sauvage, parcours partagés, visiteurs.
+
+**Les bases :**
+- un sas de change à l’entrée du bâtiment ;
+- un registre d’élevage tenu à jour ;
+- des parcours tournants pour éviter la pression parasitaire ;
+- une visite conseil d’un vétérinaire rural avant l’arrivée des animaux.
+
+> Dans la démo, la Dr Lefort propose une visite biosécurité en Bresse : un service réservable directement depuis le besoin de Maurice.`],
+            ["Mobiliser citoyens et chantiers participatifs", `Une ferme vivante est aussi un lieu de liens.
+
+**Un chantier participatif réussi :** un objectif clair (poser 400 m de clôture), une date, l’outillage prévu, un repas partagé, et un temps pour expliquer le projet.
+
+**Au-delà du chantier :** les citoyens deviennent mangeurs, ambassadeurs, parfois investisseurs.
+
+> Le Réseau des Bras organise les chantiers clôtures de Maurice sur deux week-ends : publiez votre chantier comme événement de guilde, les bénévoles s’inscrivent.`],
+            ["S’installer à plusieurs : GAEC, ferme collective, gouvernance", `Beaucoup de projets aboutissent à plusieurs : charge de travail partagée, compétences complémentaires, remplacements possibles.
+
+**Les formes juridiques** : GAEC entre agriculteurs, SCEA, ou société civile pour porter le foncier.
+
+**La gouvernance** compte plus que le statut : qui décide de quoi, comment on entre et on sort, comment on se rémunère.
+
+> Le couple formé aux fermes collectives qui cherche autour de Dijon et les GAEC qui cherchent des associés sont faits pour se rencontrer : c’est ce que fait le rapprochement de la plateforme.
+
+**Fin du parcours** : publiez votre projet complet, avec vos besoins, et demandez à rejoindre la guilde FEVE.`],
+          ],
+        },
+        {
+          key: "soutenir", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER",
+          territory: bresse,
+          title: "Soutenir une ferme du réseau : citoyens et investisseurs",
+          description: "Manger, donner des coups de main, investir : quatre façons d’aider des fermes vivantes à s’installer et à durer, et comment en suivre l’impact. Parcours fictif de démonstration.",
+          lessons: [
+            ["Pourquoi les fermes ont besoin des citoyens", `Un paysan sur deux partira à la retraite dans les dix ans, et les terres libérées vont souvent à l’agrandissement plutôt qu’à l’installation.
+
+Les citoyens peuvent changer la donne : en achetant local, en rendant le foncier accessible, en donnant du temps.
+
+> Ce parcours vous montre comment agir, du plus simple au plus engageant.`],
+            ["Acheter local et s’engager en AMAP", `Le premier soutien, c’est un débouché sûr.
+
+- **L’AMAP** : vous payez la saison d’avance, le paysan sait ce qu’il produira.
+- **Le magasin de producteurs** : vous achetez directement à ceux qui produisent.
+- **La cantine de vos enfants** : demandez des produits locaux, les élus écoutent.
+
+> Léa, citoyenne de la démo, a rejoint le contrat œufs de l’AMAP des Jardins de la Seille.`],
+            ["Donner du temps : chantiers et transmission", `Un week-end de chantier, c’est une clôture posée, un bâtiment monté, et souvent le début d’une amitié.
+
+Les retraités ont aussi beaucoup à transmettre : savoir-faire, réseau local, accueil des nouveaux venus.
+
+> Karim vient aux chantiers du Réseau des Bras ; Odile accueille et conseille les porteurs de projets.`],
+            ["Investir dans le foncier et les fermes", `Votre épargne peut rendre la terre accessible.
+
+- **Les parts d’une foncière citoyenne** : la terre reste agricole, louée à des paysans.
+- **L’épargne solidaire fléchée** auprès d’une banque coopérative.
+- **Le prêt direct** à une ferme, encadré par un contrat.
+
+**À savoir** : ce sont des placements de long terme, peu rémunérés en argent, très rémunérés en sens. Renseignez-vous sur la liquidité avant d’investir.
+
+> Paul et Inès, investisseurs de la démo, ont pris des parts dans le foncier du réseau.`],
+            ["Suivre l’impact de votre soutien", `Une ferme vivante se mesure aussi à son milieu : linéaire de haies, qualité de l’eau, prairies humides.
+
+Sur changethegame, le système naturel de la Seille suit ces indicateurs : 120 m de haies replantées, une qualité de l’eau en hausse.
+
+> Fin du parcours : rejoignez la guilde FEVE pour suivre les fermes que vous soutenez.`],
+          ],
+        },
+        {
+          key: "boulangerie", ownerType: "COMPANY", guildId: null, companyId: await did("company:maison-semences"), ownerUser: null, level: "INTERMEDIATE",
+          territory: territories["Wallonie"],
+          title: "Paysan-boulanger : du grain au pain",
+          description: "Cultiver ses céréales, les moudre et cuire son pain à la ferme : semences paysannes, meunerie, fournil et vente. Formation de La Maison des Semences, lieu fictif de démonstration.",
+          lessons: [
+            ["Le métier de paysan-boulanger", `Un métier complet : agronome, meunier, boulanger et commerçant.
+
+**Une semaine type** : deux à trois fournées, la vente, le reste du temps aux champs.
+
+**Ce qui fait tenir** : un fournil adapté, des débouchés réguliers, souvent une installation à plusieurs.
+
+> Dans la démo, deux lieux disposent d’un fournil et cherchent un paysan-boulanger, en Vaucluse et en Ariège.`],
+            ["Semences paysannes et céréales anciennes", `Les variétés de pays, sélectionnées à la ferme, s’adaptent à votre terroir et donnent des farines riches en goût.
+
+- échanger des semences dans un réseau ;
+- conduire un essai sur quelques ares avant de généraliser ;
+- garder un lot de semences de chaque récolte.`],
+            ["La meunerie à la ferme", `Le moulin à meules de pierre garde le germe et la saveur du grain.
+
+**À prévoir** : un local sec, le nettoyage du grain, le stockage à l’abri des nuisibles, et la traçabilité de chaque lot.`],
+            ["Le fournil : four, levain et organisation", `Un four à bois ou à sole, un pétrin, un levain entretenu chaque jour.
+
+**L’organisation** : préparer la veille, cuire tôt, vendre l’après-midi. Comptez votre temps de fournil avant de fixer vos prix.`],
+            ["Vendre son pain", `Vente à la ferme, marchés, AMAP pain, épiceries et restauration collective.
+
+**Le bon prix** couvre le grain, la farine, l’énergie et votre temps. Le pain au levain de céréales paysannes se vend sur sa qualité et son histoire : racontez-la.
+
+> Fin du parcours : un stage d’essai au fournil de La Maison des Semences.`],
+          ],
+        },
+        {
+          key: "feve-choisir", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER", territory: null,
+          title: "Se former pour s’installer : choisir sa formation agricole",
+          description: "Pour les adultes en reconversion : les questions à se poser, la capacité professionnelle agricole, le BPREA et les autres diplômes, la VAE, les formations certifiantes ou non. Parcours FEVE de démonstration.",
+          lessons: [
+            ["Formation continue et objectif de formation", `La **formation continue** s’adresse aux adultes qui ont déjà un parcours scolaire et veulent se reconvertir ; la formation initiale, aux jeunes encore dans le système éducatif.
+
+Avant de chercher, fixez votre objectif : vous perfectionner, changer de métier, obtenir un diplôme qui ouvre la capacité professionnelle, vous faire un réseau, gagner en légitimité.
+
+**Les questions à trancher :**
+- généraliste ou spécialisée (maraîchage, élevage, apiculture, viticulture…) ?
+- prêt·e à déménager, vers le centre ou vers votre futur lieu d’installation ?
+- combien de temps, à temps plein ou partiel, avec ou sans emploi à côté ?
+- de quoi vivre pendant la formation et les stages ?
+
+> Cherchez des témoignages : groupes d’agriculteurs en ligne, communauté La Grange. ${FEVE_SOURCE}`],
+            ["Comparer les formations", `Pour chaque formation repérée, vérifiez :
+
+- la **durée** totale, et si elle se suit avec un emploi ;
+- **à distance ou en présentiel**, et les regroupements éventuels ;
+- le **diplôme ou la certification** reconnus par l’État ;
+- la spécialité et l’établissement ;
+- pour une formation longue : les **dispenses** possibles et les **semaines de stage** ;
+- si l’organisme est **agréé organisme de formation** : c’est la condition pour qu’elle soit financée ;
+- le **coût** et les financements possibles.
+
+> Appelez les organismes avant de vous décider.`],
+            ["La capacité professionnelle agricole", `C’est l’objectif de la plupart des reconversions : pour un projet d’installation aidée avant 40 ans, elle ouvre notamment la **Dotation Jeune Agriculteur**.
+
+**Comment l’obtenir** : un diplôme agricole de **niveau 4 au moins** (niveau bac et plus) et un **PPP** validé.
+
+Ces diplômes relèvent du ministère de l’Agriculture. Ils intègrent largement l’agroécologie et s’évaluent en contrôle continu ou par **unités capitalisables** validées au fil de l’eau. On les prépare surtout en CFPPA (public), en CFA ou en MFR.`],
+            ["Le BPREA, diplôme de la reconversion", `Le diplôme le plus choisi : environ **10 mois à temps plein** si vous avez déjà le niveau bac.
+
+**La théorie : 7 unités**
+- 5 unités communes : se situer en professionnel ; piloter le système de production ; conduire la production dans l’agroécosystème ; gérer l’entreprise (technique, économie, finances, administratif) ; valoriser ses produits et services ;
+- 2 unités régionales (UCARE), à choisir selon les centres.
+
+**La pratique** : 8 à 12 semaines de stage dans plusieurs fermes, à trouver vous-même.
+
+Avant 30 ans, il existe aussi en **alternance** sur deux ans, avec un statut de salarié, mais peu de centres le proposent.`],
+            ["Autres diplômes et VAE", `**D’autres diplômes ouvrent la capacité** : BTS agricoles, brevets professionnels, bac pro agricole ; certains se font en moins d’un an avec un niveau bac ou bac +2. Les BTSA sont souvent plus techniques ; le BPREA prépare d’abord à l’installation.
+
+**Déjà de l’expérience ?** La **VAE** valide un an d’expérience agricole (salariat, stages, bénévolat, wwoofing) :
+1. demande à la DRAAF de votre région ;
+2. dossier détaillé ;
+3. entretien devant un jury, qui peut valider tout ou partie du diplôme.
+
+Comptez 6 mois à un an pour un BPREA ; un accompagnement peut être financé.`],
+            ["Formations certifiantes et formations courtes", `**Certifiantes** (inscrites au RNCP) : diplômes d’État, **certificats de spécialisation** (maraîchage, apiculture, élevage avicole, agriculture biologique, transformation fermière…) et **CQP** des branches professionnelles.
+
+Selon votre projet, des formations **réglementaires** peuvent être obligatoires : conduite d’engins, Certiphyto, certificats d’élevage.
+
+**Non certifiantes mais précieuses** : formations courtes des chambres d’agriculture, des ADEAR (« De l’idée au projet ») et des CIVAM, organismes spécialisés en agroécologie, MOOC.
+
+> Fin du parcours : notez vos trois formations favorites et passez au parcours « Financer sa formation agricole ».`],
+          ],
+        },
+        {
+          key: "feve-financer", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER", territory: null,
+          title: "Financer sa formation agricole",
+          description: "CPF, France Travail, VIVEA, région : qui peut payer votre formation, à quelles conditions, et dans quel ordre s’y prendre. Parcours FEVE de démonstration.",
+          lessons: [
+            ["Les règles avant tout", `Une formation peut être financée en partie ou en totalité, surtout dans un projet de reconversion.
+
+**Trois règles :**
+1. l’organisme doit être **agréé organisme de formation** ;
+2. **n’avancez jamais** le coût avant d’avoir sollicité les financeurs : vous ne seriez pas remboursé·e ;
+3. **anticipez** : les démarches prennent des semaines, parfois des mois.
+
+> ${FEVE_SOURCE}`],
+            ["Le CPF, et deux dispositifs pour les salariés", `Ancien·ne salarié·e ? Votre **Compte personnel de formation** finance la formation de votre choix, sans regard de l’employeur ; à temps plein, il faut un congé sans solde. Montant et formations éligibles : moncompteformation.gouv.fr.
+
+**Salarié·e qui veut se reconvertir :**
+- le **dispositif démissionnaire** ouvre le chômage après une démission pour un projet de création ou de formation, sous condition d’ancienneté (5 ans) ;
+- le **projet de transition professionnelle** maintient le salaire et paie la formation, si la commission régionale l’accepte ; l’employeur peut seulement la décaler.
+
+Transitions Pro accompagne ces deux démarches.`],
+            ["France Travail : l’aide individuelle à la formation", `Inscrit·e à France Travail ? L’**AIF** peut financer tout ou partie d’une formation cohérente avec votre projet.
+
+**Le préalable** : l’accord de votre conseiller·ère, qui regarde la cohérence du projet, les chances de retour à l’emploi, la durée et le coût. Les formations de plus d’un an sont rarement financées. Le paiement va directement à l’organisme.`],
+            ["VIVEA, le fonds des entrepreneurs du vivant", `En dernier recours, si ni le CPF ni France Travail ne s’appliquent : **VIVEA** peut aider les porteurs de projet **inscrits au parcours d’installation**, pour une formation **prescrite dans leur PPP**.
+
+À savoir : VIVEA finance rarement le diplôme qui donne la capacité agricole, que l’on obtient en général avant d’entrer dans le parcours.`],
+            ["La région, et l’ordre des démarches", `Le **conseil régional** finance parfois les formations agricoles : c’est l’organisme de formation qui fait la demande.
+
+**Dans l’ordre :**
+1. choisir la formation et vérifier l’agrément ;
+2. CPF et dispositifs salariés si vous êtes en poste ;
+3. France Travail si vous êtes demandeur d’emploi ;
+4. région, via l’organisme ;
+5. VIVEA une fois inscrit·e au parcours d’installation.
+
+> Fin du parcours : publiez votre projet comme quête ; le besoin « financement » sera rapproché de ceux qui peuvent aider.`],
+          ],
+        },
+        {
+          key: "feve-ferme", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER", territory: null,
+          title: "Accéder à une ferme avec FEVE et La Grange",
+          description: "Trouver sa ferme, la visiter avec méthode, et s’installer sans tout acheter d’emblée grâce à la location avec option d’achat. Parcours FEVE de démonstration.",
+          lessons: [
+            ["Le modèle FEVE : louer d’abord, devenir propriétaire ensuite", `L’achat des terres est souvent le premier obstacle à l’installation.
+
+**FEVE finance le foncier** : terres et bâtiments sont achetés, puis **loués à l’agriculteur avec option d’achat**. Vous vous installez sans emprunter pour le foncier, et vous pouvez devenir propriétaire à terme. Le modèle sert aussi la **transmission** des fermes.
+
+> Dans la démo, cette piste est proposée à l’écovillage qui cherche 30 à 45 ha et au couple qui cherche autour de Dijon.`],
+            ["Chercher sa ferme sur La Grange", `**La Grange** est la plateforme gratuite de FEVE : des milliers d’annonces de fermes en France, des **alertes** selon vos critères, et des guides pratiques.
+
+**Bien chercher :**
+- définissez vos critères (surface, production, région, logement, bâtiments) ;
+- activez des alertes plutôt que de chercher chaque semaine ;
+- échangez avec la communauté pour lire entre les lignes des annonces.`],
+            ["Visiter une ferme avec méthode", `Une visite se prépare : utilisez une **check-list** pour ne rien oublier.
+
+- les sols, l’eau, l’exposition ;
+- l’état des bâtiments et le logement ;
+- l’accès, les voisins, les débouchés locaux ;
+- les conditions de la vente ou du bail.
+
+> Fin du parcours : publiez votre recherche de ferme comme quête et rejoignez la guilde FEVE pour être accompagné·e.`],
+          ],
+        },
+        {
+          key: "feve-feuille-de-route", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "BEGINNER", territory: null,
+          title: "Ma feuille de route d’installation, étape par étape",
+          description: "Les grandes étapes d’une installation agricole sur deux ans environ, dans l’ordre où elles s’enchaînent et celles qui avancent en parallèle : de la découverte du métier jusqu’aux statuts de l’exploitation. Parcours FEVE de démonstration, d’après la feuille de route proposée sur La Grange.",
+          lessons: [
+            ["Vue d’ensemble : deux ans, des étapes qui se chevauchent", `Une installation prend souvent **deux ans ou plus**. Les étapes ne sont pas strictement successives : certaines tournent en continu, d’autres avancent en parallèle.
+
+**Le fil conducteur :**
+1. découvrir le monde agricole (environ 3 mois) ;
+2. poser les bases du projet, puis le dimensionner (environ 5 mois) ;
+3. diagnostic et PPP, et en parallèle les besoins de l’outil de production (environ 6 mois) ;
+4. chercher et trouver sa ferme (6 mois et plus) ;
+5. en parallèle : financements, démarches foncières, étude technico-économique ;
+6. finaliser l’acquisition ou les baux, s’installer, créer sa structure.
+
+**En fond, tout du long : monter en compétences.**
+
+> Exercice : posez ces étapes sur votre propre calendrier, en partant de votre date d’installation souhaitée.`],
+            ["Découvrir le monde agricole", `Avant de vous engager, confrontez votre envie au terrain : visites de fermes, stages courts, wwoofing, rencontres avec des paysans installés, réunions d’information du point accueil installation de votre département.
+
+**À la fin de cette étape**, vous savez quelle production vous attire, quel rythme de vie vous acceptez, et si vous voulez vous installer seul·e ou à plusieurs.`],
+            ["Monter en compétences, tout au long du projet", `La formation n’est pas une étape isolée : elle accompagne tout le projet, de la découverte jusqu’à l’installation.
+
+- un **diplôme** qui ouvre la capacité professionnelle si vous visez les aides (voir le parcours « Se former pour s’installer ») ;
+- des **stages** et de l’**expérience** en ferme ;
+- des **formations courtes** ciblées sur vos ateliers, la gestion, la vente.
+
+> Notez chaque formation et expérience au fur et à mesure : elles nourriront la partie « Expériences et formations » de votre dossier de projet.`],
+            ["Poser les bases, puis dimensionner son projet", `**Poser les bases** : productions, territoire, pratiques, débouchés envisagés, seul·e ou à plusieurs. Écrivez votre projet en quelques lignes.
+
+**Dimensionner** : quelles surfaces, quels volumes, quels ateliers lancer en première année et lesquels ensuite ; une première idée du chiffre d’affaires et du temps de travail.
+
+> C’est le moment de démarrer votre dossier de projet (parcours « Mon dossier de projet agricole »).`],
+            ["Diagnostic, PPP et besoins de l’outil de production", `Deux chantiers en parallèle, sur six mois environ :
+
+- **le diagnostic et le PPP** (plan de professionnalisation personnalisé) avec le point accueil installation : il identifie vos besoins de formation et de stages, et conditionne les aides ;
+- **les besoins de l’outil de production** : surfaces, bâtiments, matériel, cheptel. Ce sont vos critères de recherche de ferme.`],
+            ["Chercher et trouver sa ferme", `L’étape la plus longue, souvent six mois à un an.
+
+- définissez vos critères à partir de vos besoins ;
+- activez des alertes sur La Grange et faites-vous connaître localement ;
+- visitez avec une check-list ;
+- envisagez le portage du foncier par FEVE : location avec option d’achat.
+
+> Voir le parcours « Accéder à une ferme avec FEVE et La Grange ».`],
+            ["En parallèle : financements, foncier, étude technico-économique", `Dès qu’une ferme se dessine, trois chantiers avancent ensemble, sur quelques mois :
+
+- **chercher les financements** : apport, prêt bancaire, prêt d’honneur, financement participatif, aides à l’installation ;
+- **les démarches liées au foncier** : autorisation d’exploiter, bail rural ou promesse de vente, droits éventuels de préemption ;
+- **l’étude technico-économique** : votre prévisionnel sur plusieurs années, qui convainc banques et financeurs.`],
+            ["S’installer et créer sa structure", `La dernière ligne droite :
+
+- **finaliser l’acquisition ou les baux**, et vous installer ;
+- **les démarches de la structure d’exploitation** : choix du statut (individuel, GAEC, société), immatriculation, affiliation à la protection sociale agricole, demande des aides.
+
+> Fin du parcours : publiez votre projet comme quête avec vos besoins du moment ; la plateforme les rapproche de ceux qui peuvent aider.`],
+          ],
+        },
+        {
+          key: "feve-dossier", ownerType: "GUILD", guildId: fermeGuild, companyId: null, ownerUser: animatrice.userId, level: "INTERMEDIATE", territory: null,
+          title: "Mon dossier de projet agricole, section par section",
+          description: "Remplir le dossier « Présentation de mon projet agricole » proposé sur La Grange, de la présentation à la vision du projet, avec l’exemple fictif de Maurice (600 poules pondeuses en Bresse). Parcours FEVE de démonstration.",
+          lessons: [
+            ["À quoi sert le dossier, et pour qui", `Le dossier de projet est votre **carte de visite** auprès des cédants, des propriétaires, des banques et des financeurs du foncier comme FEVE.
+
+**Sept parties** : présentation ; expériences et formations ; projet agricole ; chiffrage ; besoins ; financement ; vision du projet.
+
+Il se remplit **au fil de la feuille de route** : quelques lignes au début, des chiffres ensuite. Mieux vaut un dossier honnête et incomplet qu’un dossier parfait mais irréaliste.`],
+            ["Me présenter, mes expériences et formations", `**Ma présentation** : capacité agricole (obtenue ou en cours), ateliers envisagés, horizon d’installation, et quelques lignes sur qui vous êtes et ce qui vous mène à l’agriculture.
+
+**Expériences et formations** : diplômes et formations agricoles (type, spécialité, année, organisme) ; expériences en agriculture (durée, années, responsabilités, productions) ; autres compétences utiles à la gestion d’une ferme.
+
+**Valeurs et motivations** : ce qui vous fera tenir dans la durée.
+
+> Exemple fictif : Maurice, ancien technicien agricole, vise une installation en Bresse dans l’année, avec un atelier de poules pondeuses plein air.`],
+            ["Décrire mon projet agricole", `**En quelques mots** : productions, zone, échéance, seul·e ou à plusieurs, pratiques, débouchés.
+
+**Mes pratiques** : bio, pâturage tournant, poulaillers mobiles, couverts végétaux… et leurs effets sur l’économie de la ferme.
+
+**Mes ateliers**, avec des ordres de grandeur ; la **transformation** éventuelle et sa part ; la **mise en place** : quoi lancer en année 1, 2, 3.
+
+> Exemple fictif : 600 poules plein air sur 2 ha en poulailler mobile, vente directe ; une transformation (pâtes aux œufs) envisagée en année 3.`],
+            ["Chiffrer mon projet", `Une méthode simple, à affiner au fil du temps :
+
+1. **rendements** estimés par production, avec vos sources ;
+2. **débouchés** : volume vendu par canal (vente directe, AMAP, magasin, restauration collective) ;
+3. **prix** visés par canal, avec vos références ;
+4. **chiffre d’affaires** par atelier = volume × prix ;
+5. **produit brut** = chiffre d’affaires + aides ;
+6. **EBE** par atelier, une fois les charges estimées ;
+7. **charge de travail** par activité : production, vente, accueil.
+
+> Exemple fictif : Maurice vise 300 œufs par semaine en circuit court local dès la première année ; ses prix viennent d’échanges avec des producteurs voisins.`],
+            ["Lister mes besoins", `Quatre familles de besoins, qui deviendront vos critères de recherche et vos investissements :
+
+- **surfaces** : prairies, cultures, bois ;
+- **matériel** par production et par tâche ;
+- **cheptel** : race, nombre, âge, approvisionnement ;
+- **bâtiments** : stockage, élevage, transformation, existants ou à construire.
+
+> Exemple fictif : 2 ha de prairies avec haies et mare, un poulailler mobile pour 300 poules d’occasion, des clôtures pour les parcours.`],
+            ["Financer mon projet", `Pour chaque investissement, la source envisagée : **apport personnel**, **emprunt bancaire**, **prêt solidaire**, **financement participatif**, aides.
+
+Si l’achat du foncier est votre principal obstacle, indiquez votre intérêt pour le **financement FEVE** : FEVE achète la ferme et vous la loue avec option d’achat ; consultez les annonces de la sélection FEVE pour postuler.
+
+> Exemple fictif : 18 000 € à réunir, en prêt solidaire auprès de la Banque Coopérative du Bocage, en épargne citoyenne et en autofinancement.`],
+            ["Ma vision : forces, risques, conclusion", `**Mes forces** : expérience, formation, ressources, soutiens.
+
+**Mes risques et points de vigilance** : soyez sincère. Un porteur de projet qui connaît ses risques rassure bien plus qu’un dossier sans risque affiché.
+
+**Pour conclure** : en quelques lignes, pourquoi ce projet, ici, maintenant.
+
+> Fin du parcours : partagez votre dossier avec la guilde FEVE et publiez votre projet comme quête.`],
+          ],
+        },
+      ];
+      for (const c of courses) {
+        const courseId = await row("courses", `course:${c.key}`, {
+          title: c.title, description: c.description, owner_type: c.ownerType, owner_user_id: c.ownerUser,
+          owner_guild_id: c.guildId, owner_company_id: c.companyId, level: c.level, is_free: true, is_published: true,
+          is_deleted: false, price_currency: "EUR", universe_visibility: "both",
+        });
+        if (c.territory) await row("course_territories", `course-territory:${c.key}`, { course_id: courseId, territory_id: c.territory, relation_type: "primary", is_primary: true });
+        for (const [index, [title, content]] of c.lessons.entries()) {
+          await row("lessons", `lesson:${c.key}:${index + 1}`, {
+            course_id: courseId, title, content_markdown: content, position: index + 1, is_preview: index === 0,
+          });
+        }
+      }
+      // Qui suit quoi : Maurice à mi-parcours, un projet de La Grange qui commence, des citoyens et un investisseur.
+      const enrollments: [string, string, string, number][] = [
+        ["maurice", "installation", maurice.userId, 50],
+        ["couple-dijon", "installation", projectRefs["couple-dijon"].contact.userId, 25],
+        ["citoyenne-lea", "soutenir", await did("auth:citoyenne-lea"), 60],
+        ["citoyen-karim", "soutenir", await did("auth:citoyen-karim"), 40],
+        ["investisseur-paul", "soutenir", await did("auth:investisseur-paul"), 100],
+        ["fournil-experimente", "boulangerie", projectRefs["fournil-experimente"].contact.userId, 40],
+        ["couple-dijon", "feve-choisir", projectRefs["couple-dijon"].contact.userId, 100],
+        ["couple-dijon", "feve-ferme", projectRefs["couple-dijon"].contact.userId, 30],
+        ["ecovillage-30", "feve-ferme", projectRefs["ecovillage-30"].contact.userId, 70],
+        ["foncier-groupe", "feve-financer", projectRefs["foncier-groupe"].contact.userId, 20],
+        ["maurice", "feve-financer", maurice.userId, 80],
+        ["maurice", "feve-dossier", maurice.userId, 70],
+        ["couple-dijon", "feve-feuille-de-route", projectRefs["couple-dijon"].contact.userId, 40],
+        ["ecovillage-30", "feve-dossier", projectRefs["ecovillage-30"].contact.userId, 30],
+        ["citoyenne-odile", "feve-feuille-de-route", await did("auth:citoyenne-odile"), 100],
+      ];
+      for (const [who, course, userId, progress] of enrollments) {
+        await row("course_enrollments", `enrollment:${course}:${who}`, {
+          course_id: await did(`course:${course}`), user_id: userId, progress_percent: progress,
+          completed_at: progress === 100 ? new Date().toISOString() : null,
+        });
+      }
+
       const { count, error: countError } = await admin.from("demo_seed_registry").select("id", { count: "exact", head: true }).eq("seed_key", SEED);
       if (countError) throw countError;
-      return { seeded: true, registry_count: count ?? 0, maurice_quest_id: mauriceQuest, accounts: accountEmails, demo_matches: 21 };
+      return { seeded: true, retired_rows: retired, registry_count: count ?? 0, maurice_quest_id: mauriceQuest, accounts: accountEmails, demo_matches: 22 };
     }
 
     const report = parsed.data.action === "purge" ? await purge()

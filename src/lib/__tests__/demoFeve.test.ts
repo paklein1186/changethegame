@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { canViewDemoFeveShowcase, demoFeveRequests, isDemoFeveEmail, summarizeDemoFeveRequests } from "../demoFeve";
 
 describe("démo FEVE", () => {
@@ -16,5 +18,57 @@ describe("démo FEVE", () => {
     expect(canViewDemoFeveShowcase("demo-maurice-456", true)).toBe(true);
     expect(canViewDemoFeveShowcase(null, true)).toBe(false);
     expect(canViewDemoFeveShowcase(undefined, true)).toBe(false);
+  });
+});
+
+describe("jeu de démonstration FEVE (fonction demo-feve-seed)", () => {
+  // Lecture du source : la fonction tourne sous Deno, mais sa liste de purge doit suivre ce qu'elle crée.
+  const source = readFileSync(resolve(__dirname, "../../../supabase/functions/demo-feve-seed/index.ts"), "utf8");
+  const order = source.match(/const order = \[([\s\S]*?)\];/)?.[1] ?? "";
+  const purged = new Set([...order.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]));
+
+  it("purge chaque table qu'elle remplit, sinon la démo resterait visible après une purge", () => {
+    const seeded = new Set([...source.matchAll(/row\("([a-z_]+)"/g)].map((m) => m[1]));
+    const missing = [...seeded].filter((t) => !purged.has(t));
+    expect(missing).toEqual([]);
+  });
+
+  it("retire les formations avant les guildes et organisations qui les portent", () => {
+    const list = [...order.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
+    for (const t of ["course_enrollments", "lessons", "course_territories", "courses"]) {
+      expect(list.indexOf(t)).toBeGreaterThanOrEqual(0);
+      expect(list.indexOf(t)).toBeLessThan(list.indexOf("guilds"));
+      expect(list.indexOf(t)).toBeLessThan(list.indexOf("companies"));
+    }
+    expect(list.indexOf("lessons")).toBeLessThan(list.indexOf("courses"));
+  });
+
+  it("donne au parcours d'installation une leçon par besoin de la démo", () => {
+    const lessons = [...source.matchAll(/\["([^"]+)", `/g)].map((m) => m[1]);
+    for (const theme of ["foncier", "financement", "débouchés", "Bâtiment", "biosécurité", "chantiers", "plusieurs"]) {
+      expect(lessons.some((title) => title.toLowerCase().includes(theme.toLowerCase()))).toBe(true);
+    }
+  });
+
+  it("cite sa source dans les parcours FEVE, reformulés d'après un guide public", () => {
+    expect(source).toContain("formation-agricole-pour-adulte");
+    for (const key of ["feve-choisir", "feve-financer", "feve-ferme", "feve-feuille-de-route", "feve-dossier"]) expect(source).toContain(`key: "${key}"`);
+    // FEVE et Ferme en Vie sont une seule organisation : ses parcours appartiennent à la guilde, pas à une fiche à part.
+    expect(source).not.toMatch(/row\("companies", "company:feve"/);
+    expect(source.match(/ownerType: "GUILD", guildId: fermeGuild/g)?.length).toBeGreaterThanOrEqual(7);
+  });
+
+
+  it("laisse FEVE seule sur le rôle de foncière : Terres Partagées n'est plus créée, seulement retirée", () => {
+    expect(source).not.toMatch(/name: "Terres Partagées/);
+    const seedBody = source.slice(source.indexOf("async function seed()"));
+    expect(seedBody).not.toMatch(/key: "terres-partagees"/);
+    expect(source).toMatch(/\["companies", "company:terres-partagees"\]/);
+  });
+
+  it("ne réécrit pas un profil de démo déjà chargé, sauf mise à jour demandée", () => {
+    expect(source).toMatch(/async function profile\(key: string, name: string, values: Record<string, unknown> = \{\}, refresh = false\)/);
+    expect(source).toMatch(/if \(!refresh\) \{[\s\S]*?if \(existing\)[\s\S]*?return \{ userId, email \};/);
+    expect(source.match(/\}, true\);/g)?.length).toBe(1);
   });
 });
