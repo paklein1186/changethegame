@@ -11,6 +11,17 @@ const corsHeaders = {
 };
 const SEED = "feve-2026-12";
 const TAGS = ["demo-feve"];
+// Contraintes uniques (hors id) des tables de liaison que la démo remplit.
+const NATURAL_KEYS: Record<string, string[]> = {
+  user_territories: ["user_id", "territory_id"],
+  guild_territories: ["guild_id", "territory_id"],
+  quest_territories: ["quest_id", "territory_id"],
+  quest_participants: ["quest_id", "user_id"],
+  quest_hosts: ["quest_id", "entity_type", "entity_id"],
+  course_enrollments: ["course_id", "user_id"],
+  opportunity_needs: ["source", "source_id"],
+  opportunity_matches: ["need_id", "capability_id"],
+};
 const BodySchema = z.object({ action: z.enum(["seed", "purge", "reset"]) });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -76,6 +87,24 @@ serve(async (req) => {
         });
         if (error) throw new Error(`${table}/${key}: ${error.message}`);
       } else {
+        // Une ligne de liaison peut déjà exister sous un autre id (retouche manuelle, ancien chargement) :
+        // on la réutilise et la met à jour au lieu d'en créer une seconde que la contrainte unique refuserait.
+        const naturalKey = conflict === "id" ? NATURAL_KEYS[table] : undefined;
+        if (naturalKey && naturalKey.every((c) => values[c] != null)) {
+          let q = admin.from(table).select("id");
+          for (const c of naturalKey) q = q.eq(c, values[c] as string);
+          const { data: found, error: findError } = await q.maybeSingle();
+          if (findError) throw new Error(`${table}/${key}: ${findError.message}`);
+          if (found && found.id !== rowId) {
+            const { error: updError } = await admin.from(table).update(values).eq("id", found.id);
+            if (updError) throw new Error(`${table}/${key}: ${updError.message}`);
+            const { error: regError } = await admin.from("demo_seed_registry").upsert({
+              table_name: table, row_id: found.id, seed_key: SEED,
+            }, { onConflict: "seed_key,table_name,row_id" });
+            if (regError) throw new Error(`registre/${key}: ${regError.message}`);
+            return found.id as string;
+          }
+        }
         const { error } = await admin.from(table).upsert(payload, { onConflict: conflict });
         if (error) throw new Error(`${table}/${key}: ${error.message}`);
       }
