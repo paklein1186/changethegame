@@ -110,3 +110,75 @@ export interface ProfileFillState {
 export function isProfileSparse(profile: ProfileFillState): boolean {
   return !profile.headline?.trim() || (profile.bio?.trim().length ?? 0) <= 100 || profile.topicCount === 0;
 }
+
+export interface PlacedTerritory { id: string; name: string; level?: string | null; latitude?: number | null; longitude?: number | null }
+export interface NamedTopic { id: string; name: string }
+
+export interface RelatedGuildCandidate {
+  id: string;
+  name: string;
+  topics: NamedTopic[];
+  territories: PlacedTerritory[];
+  memberCount: number;
+}
+
+/** Ce qui rapproche une guilde suggérée : distance au plus près (km) et/ou thèmes en commun. */
+export interface RelatedGuild<T> { guild: T; km: number | null; nearTerritory: string | null; sharedTopics: string[]; score: number }
+
+// Pays, continents et « global » sont trop larges pour dire que deux lieux sont proches.
+const TOO_BROAD = new Set(["NATIONAL", "CONTINENT", "GLOBAL", "OTHER"]);
+export const RELATED_GUILD_MAX_KM = 80;
+// Un thème porté par une grande partie des guildes (« Tiers-lieux ») ne rapproche personne.
+const COMMON_TOPIC_SHARE = 0.4;
+
+function located(t: PlacedTerritory): t is PlacedTerritory & { latitude: number; longitude: number } {
+  return t.latitude != null && t.longitude != null && !TOO_BROAD.has((t.level ?? "").toUpperCase())
+    && !(Number(t.latitude) === 0 && Number(t.longitude) === 0);
+}
+
+export function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+  const rad = Math.PI / 180;
+  const dLat = (b.latitude - a.latitude) * rad;
+  const dLng = (b.longitude - a.longitude) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Guildes proches de celles qu'une personne a déjà (ou de son profil), à lui proposer de suivre :
+ * proches sur le territoire (même territoire, ou à moins de 80 km) ou sur les thèmes (hors thèmes communs
+ * à presque toutes les guildes). Les plus proches et les plus thématiquement liées d'abord.
+ */
+export function rankRelatedGuilds<T extends RelatedGuildCandidate>(
+  candidates: T[],
+  anchors: { territories: PlacedTerritory[]; topicIds: string[]; excludeIds: Iterable<string> },
+  limit = 5,
+): RelatedGuild<T>[] {
+  const exclude = new Set(anchors.excludeIds);
+  const pool = candidates.filter((g) => !exclude.has(g.id));
+  const topicFreq = new Map<string, number>();
+  pool.forEach((g) => new Set(g.topics.map((t) => t.id)).forEach((id) => topicFreq.set(id, (topicFreq.get(id) ?? 0) + 1)));
+  const tooCommon = (id: string) => pool.length >= 5 && (topicFreq.get(id) ?? 0) / pool.length > COMMON_TOPIC_SHARE;
+  const anchorTopics = new Set(anchors.topicIds.filter((id) => !tooCommon(id)));
+  const anchorIds = new Set(anchors.territories.map((t) => t.id));
+  const anchorPlaces = anchors.territories.filter(located);
+
+  const ranked: RelatedGuild<T>[] = [];
+  for (const guild of pool) {
+    let km: number | null = null;
+    let nearTerritory: string | null = null;
+    for (const t of guild.territories) {
+      if (anchorIds.has(t.id) && !TOO_BROAD.has((t.level ?? "").toUpperCase())) { km = 0; nearTerritory = t.name; break; }
+      if (!located(t)) continue;
+      for (const a of anchorPlaces) {
+        const d = distanceKm(a, t);
+        if (d <= RELATED_GUILD_MAX_KM && (km === null || d < km)) { km = d; nearTerritory = t.name; }
+      }
+    }
+    const sharedTopics = guild.topics.filter((t) => anchorTopics.has(t.id)).map((t) => t.name);
+    if (km === null && sharedTopics.length === 0) continue;
+    const score = (km !== null ? 40 * (1 - km / RELATED_GUILD_MAX_KM) + 20 : 0) + 25 * sharedTopics.length + Math.min(guild.memberCount, 5);
+    ranked.push({ guild, km: km === null ? null : Math.round(km), nearTerritory, sharedTopics, score });
+  }
+  return ranked.sort((a, b) => b.score - a.score || a.guild.name.localeCompare(b.guild.name)).slice(0, limit);
+}

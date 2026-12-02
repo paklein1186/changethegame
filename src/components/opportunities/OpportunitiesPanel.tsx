@@ -234,6 +234,11 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
     return <>{helper} {t("matchOpportunities.couldHelp")} {quest} {t("matchOpportunities.with")} {need}</>;
   };
 
+  // Page de guilde : sans aucune opportunité, pas de panneau. Un bandeau « rien pour l'instant » n'apprend rien
+  // au visiteur, et son conseil (compléter son profil) ne parle pas de la guilde. Rien non plus pendant le
+  // chargement : sinon le panneau apparaît une seconde puis disparaît.
+  if (guildId && (isLoading || rows.length === 0)) return null;
+
   return (
     <section className={cn("rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 sm:p-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">

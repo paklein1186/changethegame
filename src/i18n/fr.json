@@ -11873,7 +11873,15 @@
     "pickerEmpty": "Aucune de vos guildes ne correspond.",
     "member": "Membre",
     "following": "Suivie",
-    "limitReached": "3 favoris maximum : retirez-en un d'abord."
+    "limitReached": "3 favoris maximum : retirez-en un d'abord.",
+    "relatedTitle": "Guildes proches à suivre",
+    "relatedDescription": "Proches de vos guildes par le territoire ou les thèmes. Une fois suivies, vous pouvez les mettre en raccourci.",
+    "relatedNear": "À {{km}} km · {{place}}",
+    "relatedSamePlace": "Même territoire · {{place}}",
+    "relatedTopics_one": "Thème commun : {{topics}}",
+    "relatedTopics_other": "Thèmes communs : {{topics}}",
+    "relatedFollow": "Suivre",
+    "relatedFollowed": "Guilde suivie : épinglez-la avec l'étoile si vous voulez la garder en raccourci."
   },
   "uiProfileEnrichment": {
     "pleaseUploadAPdfFile": "Déposez un fichier PDF",
