@@ -11873,7 +11873,15 @@
     "pickerEmpty": "None of your guilds match.",
     "member": "Member",
     "following": "Following",
-    "limitReached": "3 favorites max: remove one first."
+    "limitReached": "3 favorites max: remove one first.",
+    "relatedTitle": "Nearby guilds to follow",
+    "relatedDescription": "Close to your guilds by territory or themes. Once followed, you can pin them as shortcuts.",
+    "relatedNear": "{{km}} km away · {{place}}",
+    "relatedSamePlace": "Same territory · {{place}}",
+    "relatedTopics_one": "Shared theme: {{topics}}",
+    "relatedTopics_other": "Shared themes: {{topics}}",
+    "relatedFollow": "Follow",
+    "relatedFollowed": "Guild followed: pin it with the star to keep it as a shortcut."
   },
   "uiProfileEnrichment": {
     "pleaseUploadAPdfFile": "Please upload a PDF file",

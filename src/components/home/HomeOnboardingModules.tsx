@@ -2,10 +2,13 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Loader2, MapPin, Plus, Sparkles, Star, Users } from "lucide-react";
+import { ArrowRight, Check, Loader2, MapPin, Plus, Sparkles, Star, UserPlus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTerritoryLeaderboard } from "@/hooks/useNetworkLeaderboardData";
-import { canAddGuildFavorite, isProfileSparse, rankHomeGuilds, rankHomeTerritories, remainingGuildFavorites, sortOwnGuildOptions } from "@/lib/homeOnboarding";
+import { canAddGuildFavorite, isProfileSparse, rankHomeGuilds, rankHomeTerritories, rankRelatedGuilds, remainingGuildFavorites, sortOwnGuildOptions, type RelatedGuildCandidate } from "@/lib/homeOnboarding";
+import { guildInitials, realLogo } from "@/lib/guildCard";
+import { matchesSearch } from "@/lib/searchText";
+import { translateTopicName } from "@/lib/entityLabels";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -163,6 +166,67 @@ export function HomeOnboardingModules({ userId }: Props) {
       queryClient.invalidateQueries({ queryKey: ["follow", userId, "GUILD", variables.guildId] });
     },
     onError: (error: any) => toast.error(String(error?.message ?? "").includes("favorite_limit_reached") ? t("uiHomeOnboarding.limitReached") : t("uiHomeOnboarding.favoriteError")),
+    onSettled: () => setPendingGuildId(null),
+  });
+
+  // Moins de trois guildes à soi : la fenêtre de choix propose d'en suivre d'autres, proches sur le territoire
+  // (territoires des guildes de la personne et de son profil) ou sur les thèmes.
+  const ownGuildCount = data?.ownGuilds.length ?? 0;
+  const wantsRelated = pickerOpen && !!data && ownGuildCount < 3;
+  const { data: relatedGuilds = [], isLoading: relatedLoading } = useQuery({
+    queryKey: ["home-related-guilds", userId, (data?.ownGuilds ?? []).map((g) => g.id).sort().join(",")],
+    enabled: wantsRelated,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const [guildsResult, myTerritoriesResult] = await Promise.all([
+        supabase.from("guilds")
+          .select("id, name, logo_url, description, auto_created_by_agent_id, claimed_at, guild_topics(topics(id, name)), guild_territories(territories(id, name, level, latitude, longitude)), guild_members(id)")
+          .eq("is_deleted", false).eq("is_approved", true).eq("is_draft", false)
+          .order("updated_at", { ascending: false }).limit(400),
+        (data?.territoryIds.length ?? 0) > 0
+          ? supabase.from("territories").select("id, name, level, latitude, longitude").in("id", data!.territoryIds)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (guildsResult.error) throw guildsResult.error;
+      const all = (guildsResult.data ?? []).map((g: any) => ({
+        id: g.id as string,
+        name: g.name as string,
+        logo_url: g.logo_url as string | null,
+        // Fiche importée jamais remplie ni revendiquée : rien à montrer, on ne la propose pas.
+        empty: !!g.auto_created_by_agent_id && !g.claimed_at && !g.description,
+        topics: (g.guild_topics ?? []).map((r: any) => r.topics).filter(Boolean),
+        territories: (g.guild_territories ?? []).map((r: any) => r.territories).filter(Boolean),
+        memberCount: (g.guild_members ?? []).length,
+      })) as (RelatedGuildCandidate & { logo_url: string | null; empty: boolean })[];
+      const ownIds = new Set((data?.ownGuilds ?? []).map((g) => g.id));
+      const own = all.filter((g) => ownIds.has(g.id));
+      return rankRelatedGuilds(all.filter((g) => !g.empty), {
+        territories: [...own.flatMap((g) => g.territories), ...((myTerritoriesResult.data ?? []) as any[])],
+        topicIds: [...own.flatMap((g) => g.topics.map((t) => t.id)), ...(data?.topicIds ?? [])],
+        excludeIds: ownIds,
+      }, 6);
+    },
+  });
+  const shownRelated = useMemo(
+    () => relatedGuilds.filter((r) => !pickerSearch.trim() || matchesSearch(r.guild.name, pickerSearch)),
+    [relatedGuilds, pickerSearch],
+  );
+
+  const followMutation = useMutation({
+    mutationFn: async (guildId: string) => {
+      setPendingGuildId(guildId);
+      const { error } = await supabase.from("follows").insert({ follower_id: userId, target_type: "GUILD", target_id: guildId });
+      if (error && error.code !== "23505") throw error;
+    },
+    onSuccess: (_result, guildId) => {
+      toast.success(t("uiHomeOnboarding.relatedFollowed"));
+      queryClient.invalidateQueries({ queryKey: ["home-onboarding", userId] });
+      queryClient.invalidateQueries({ queryKey: ["home-related-guilds", userId] });
+      queryClient.invalidateQueries({ queryKey: ["my-follows"] });
+      queryClient.invalidateQueries({ queryKey: ["following-feed"] });
+      queryClient.invalidateQueries({ queryKey: ["follow", userId, "GUILD", guildId] });
+    },
+    onError: () => toast.error(t("uiHomeOnboarding.favoriteError")),
     onSettled: () => setPendingGuildId(null),
   });
 
@@ -369,6 +433,38 @@ export function HomeOnboardingModules({ userId }: Props) {
               );
             })}
             {pickerOptions.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">{t("uiHomeOnboarding.pickerEmpty")}</p>}
+
+            {ownGuildCount < 3 && (relatedLoading || shownRelated.length > 0) && (
+              <div className="pt-3">
+                <p className="px-2 text-xs font-semibold text-foreground">{t("uiHomeOnboarding.relatedTitle")}</p>
+                <p className="px-2 pb-1.5 text-[11px] text-muted-foreground">{t("uiHomeOnboarding.relatedDescription")}</p>
+                {relatedLoading
+                  ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="my-1 h-10 rounded-md" />)
+                  : shownRelated.map(({ guild, km, nearTerritory, sharedTopics }) => {
+                      const logo = realLogo(guild.logo_url);
+                      const reasons = [
+                        km !== null && nearTerritory ? (km === 0 ? t("uiHomeOnboarding.relatedSamePlace", { place: nearTerritory }) : t("uiHomeOnboarding.relatedNear", { km, place: nearTerritory })) : null,
+                        sharedTopics.length > 0 ? t("uiHomeOnboarding.relatedTopics", { count: sharedTopics.length, topics: sharedTopics.slice(0, 2).map((name) => translateTopicName(name, t)).join(", ") }) : null,
+                      ].filter(Boolean).join(" · ");
+                      return (
+                        <div key={guild.id} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent/40">
+                          <Avatar className="h-7 w-7 rounded-md shrink-0">
+                            {logo && <AvatarImage src={logo} />}
+                            <AvatarFallback className="rounded-md text-[10px] font-semibold">{guildInitials(guild.name)}</AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <Link to={`/guilds/${guild.id}`} className="block truncate text-sm hover:text-primary" onClick={() => setPickerOpen(false)}>{guild.name}</Link>
+                            <p className="truncate text-[11px] text-muted-foreground">{reasons}</p>
+                          </div>
+                          <Button size="sm" variant="outline" className="h-7 shrink-0 px-2 text-xs" disabled={pendingGuildId === guild.id} onClick={() => followMutation.mutate(guild.id)}>
+                            {pendingGuildId === guild.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UserPlus className="mr-1 h-3.5 w-3.5" />}
+                            {t("uiHomeOnboarding.relatedFollow")}
+                          </Button>
+                        </div>
+                      );
+                    })}
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
