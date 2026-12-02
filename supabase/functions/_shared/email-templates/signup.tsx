@@ -31,30 +31,22 @@ export const SignupEmail = ({
     <Head>
       <style>{darkModeCss}</style>
     </Head>
-    <Preview>Confirmez votre e-mail pour {siteName}</Preview>
+    <Preview>Bienvenue sur changethegame · Welcome to changethegame</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Confirmez votre e-mail</Heading>
-        <Text style={text}>
-          Merci de votre inscription sur{' '}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          !
-        </Text>
-        <Text style={text}>
-          Confirmez votre adresse e-mail (
-          <Link href={`mailto:${recipient}`} style={link}>
-            {recipient}
-          </Link>
-          ) en cliquant sur le bouton ci-dessous :
-        </Text>
+        <Text style={text}>Bonjour,</Text>
+        <Text style={text}>Cliquez sur ce lien pour activer votre compte et revenir là où vous étiez.</Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Confirmer mon e-mail
+          Activer mon compte
         </Button>
-        <Text style={footer}>
-          Si vous n'avez pas créé de compte, ignorez simplement cet e-mail.
-        </Text>
+        <Text style={footer}>Si vous n'avez rien demandé, ignorez ce message.</Text>
+        <Text style={footer}>—</Text>
+        <Text style={text}>Hello,</Text>
+        <Text style={text}>Click this link to activate your account and return where you were.</Text>
+        <Button className="dm-btn" style={button} href={confirmationUrl}>
+          Activate my account
+        </Button>
+        <Text style={footer}>If you did not ask for it, ignore this message.</Text>
       </Container>
     </Body>
   </Html>

@@ -26,20 +26,22 @@ export const MagicLinkEmail = ({
     <Head>
       <style>{darkModeCss}</style>
     </Head>
-    <Preview>Votre lien de connexion à {siteName}</Preview>
+    <Preview>Votre lien de connexion · Your sign-in link</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>Votre lien de connexion</Heading>
-        <Text style={text}>
-          Cliquez sur le bouton ci-dessous pour vous connecter à {siteName}. Ce lien expire
-          rapidement.
-        </Text>
+        <Text style={text}>Bonjour,</Text>
+        <Text style={text}>Cliquez sur ce lien pour vous connecter à changethegame. Il est valable une heure et ne sert qu'une fois.</Text>
         <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Se connecter
+          Me connecter
         </Button>
-        <Text style={footer}>
-          Si vous n'avez pas demandé ce lien, ignorez simplement cet e-mail.
-        </Text>
+        <Text style={footer}>Si vous n'avez rien demandé, ignorez ce message.</Text>
+        <Text style={footer}>—</Text>
+        <Text style={text}>Hello,</Text>
+        <Text style={text}>Click this link to sign in to changethegame. It is valid for one hour and works only once.</Text>
+        <Button className="dm-btn" style={button} href={confirmationUrl}>
+          Sign in
+        </Button>
+        <Text style={footer}>If you did not ask for it, ignore this message.</Text>
       </Container>
     </Body>
   </Html>
