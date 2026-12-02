@@ -244,7 +244,19 @@ serve(async (req) => {
       const territories: Record<string, string> = {};
       for (const [name, lat, lng, summary, parent] of territoryDefs) territories[name] = await ensureTerritory(name, lat, lng, summary, parent);
       const bresse = territories["Bresse (démo)"];
-      await row("user_territories", "user-territory:maurice", { user_id: maurice.userId, territory_id: bresse, attachment_type: "RESIDENCE", is_primary: true });
+      // Maurice peut déjà être rattaché à la Bresse (retouche manuelle, ancien chargement) avec un autre id :
+      // on garde ce rattachement au lieu d'en créer un second, que la contrainte (user_id, territory_id) refuserait.
+      const { data: mauriceTerritory, error: mauriceTerritoryError } = await admin.from("user_territories")
+        .select("id").eq("user_id", maurice.userId).eq("territory_id", bresse).maybeSingle();
+      if (mauriceTerritoryError) throw new Error(`user_territories/maurice: ${mauriceTerritoryError.message}`);
+      if (mauriceTerritory) {
+        const { error: regError } = await admin.from("demo_seed_registry").upsert({
+          table_name: "user_territories", row_id: mauriceTerritory.id, seed_key: SEED,
+        }, { onConflict: "seed_key,table_name,row_id" });
+        if (regError) throw new Error(`registre/user-territory:maurice: ${regError.message}`);
+      } else {
+        await row("user_territories", "user-territory:maurice", { user_id: maurice.userId, territory_id: bresse, attachment_type: "RESIDENCE", is_primary: true });
+      }
 
       const naturalSystemId = await row("natural_systems", "natural-system:seille", {
         name: "La Seille et ses prairies humides (démo)", type: "river", system_type: "river_watershed",
