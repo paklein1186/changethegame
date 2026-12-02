@@ -59,7 +59,16 @@ describe("jeu de démonstration FEVE (fonction demo-feve-seed)", () => {
   });
 
 
-  it("laisse FEVE seule sur le rôle de foncière : plus de foncière fictive concurrente", () => {
-    expect(source).not.toMatch(/terres-partagees|Terres Partagées/);
+  it("laisse FEVE seule sur le rôle de foncière : Terres Partagées n'est plus créée, seulement retirée", () => {
+    expect(source).not.toMatch(/name: "Terres Partagées/);
+    const seedBody = source.slice(source.indexOf("async function seed()"));
+    expect(seedBody).not.toMatch(/key: "terres-partagees"/);
+    expect(source).toMatch(/\["companies", "company:terres-partagees"\]/);
+  });
+
+  it("ne réécrit pas un profil de démo déjà chargé, sauf mise à jour demandée", () => {
+    expect(source).toMatch(/async function profile\(key: string, name: string, values: Record<string, unknown> = \{\}, refresh = false\)/);
+    expect(source).toMatch(/if \(!refresh\) \{[\s\S]*?if \(existing\)[\s\S]*?return \{ userId, email \};/);
+    expect(source.match(/\}, true\);/g)?.length).toBe(1);
   });
 });

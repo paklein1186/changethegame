@@ -116,8 +116,21 @@ serve(async (req) => {
       return { userId, email };
     }
 
-    async function profile(key: string, name: string, values: Record<string, unknown> = {}) {
+    // Un profil de démo déjà chargé n'est pas réécrit : les retouches faites à la main pour la démonstration
+    // (présentation, photo…) survivent à un rechargement. `refresh` force la mise à jour d'un profil précis.
+    async function profile(key: string, name: string, values: Record<string, unknown> = {}, refresh = false) {
       const { userId, email } = await ensureAuth(key, name);
+      if (!refresh) {
+        const { data: existing, error: readError } = await admin.from("profiles").select("user_id").eq("user_id", userId).maybeSingle();
+        if (readError) throw new Error(`profiles/${key}: ${readError.message}`);
+        if (existing) {
+          const { error: registryError } = await admin.from("demo_seed_registry").upsert({
+            table_name: "profiles", row_id: userId, seed_key: SEED,
+          }, { onConflict: "seed_key,table_name,row_id" });
+          if (registryError) throw new Error(`registre/auth:${key}: ${registryError.message}`);
+          return { userId, email };
+        }
+      }
       await row("profiles", `auth:${key}`, {
         name, email, has_completed_onboarding: true, preferred_language: "fr",
         persona_type: "IMPACT", public_visibility: "private", web_tags: TAGS,
@@ -164,7 +177,49 @@ serve(async (req) => {
       return { purged: rows.length, registry_remaining: 0 };
     }
 
+    // Ce qui a quitté la démo est retiré au chargement, sans tout purger (ex. Terres Partagées, remplacée par FEVE).
+    const RETIRED: [string, string][] = [
+      ["opportunity_matches", "match:maurice-terres-partagees"],
+      ["feed_posts", "post:entity-terres-partagees"],
+      ["capabilities", "capability:terres-partagees"],
+      ["service_territories", "service-territory:terres-partagees"],
+      ["services", "service:terres-partagees"],
+      ["company_territories", "company-territory:terres-partagees"],
+      ["company_members", "company-member:terres-partagees"],
+      ["companies", "company:terres-partagees"],
+      ["profiles", "auth:terres-partagees"],
+    ];
+    async function retire() {
+      let removed = 0;
+      for (const [table, key] of RETIRED) {
+        const rowId = await did(key);
+        if (table === "opportunity_matches") {
+          for (const t of ["opportunity_requests", "opportunity_feedback", "opportunity_outcomes"]) {
+            const { error } = await admin.from(t).delete().eq("match_id", rowId);
+            if (error) throw new Error(`retrait/${t}: ${error.message}`);
+          }
+        }
+        if (table === "services") {
+          const { error } = await admin.from("bookings").delete().eq("service_id", rowId);
+          if (error) throw new Error(`retrait/bookings: ${error.message}`);
+        }
+        const keyColumn = table === "profiles" ? "user_id" : "id";
+        const { data: deleted, error } = await admin.from(table).delete().eq(keyColumn, rowId).select(keyColumn);
+        if (error) throw new Error(`retrait/${table}/${key}: ${error.message}`);
+        removed += deleted?.length ?? 0;
+        if (table === "profiles") {
+          const { error: authError } = await admin.auth.admin.deleteUser(rowId);
+          if (authError && !authError.message.toLowerCase().includes("not found")) throw new Error(`retrait/auth/${key}: ${authError.message}`);
+        }
+        const { error: registryError } = await admin.from("demo_seed_registry").delete()
+          .eq("seed_key", SEED).eq("table_name", table).eq("row_id", rowId);
+        if (registryError) throw new Error(`retrait/registre/${key}: ${registryError.message}`);
+      }
+      return removed;
+    }
+
     async function seed() {
+      const retired = await retire();
       const accountEmails: Record<string, string> = {};
       const maurice = await profile("maurice", "Maurice B. — éleveur en installation", {
         location: "Bresse (Ain)",
@@ -378,7 +433,7 @@ serve(async (req) => {
       }
 
       // Guilde « FEVE (Ferme en Vie) » : relie Maurice, les projets La Grange, citoyens et investisseurs.
-      const animatrice = await profile("ferme-en-vie", "Claire — animatrice FEVE", { location: "Bresse", headline: "Animatrice du réseau FEVE (Ferme en Vie)", bio: "Compte fictif : anime la guilde qui relie les projets de fermes." });
+      const animatrice = await profile("ferme-en-vie", "Claire — animatrice FEVE", { location: "Bresse", headline: "Animatrice du réseau FEVE (Ferme en Vie)", bio: "Compte fictif : anime la guilde qui relie les projets de fermes." }, true);
       accountEmails["ferme-en-vie"] = animatrice.email;
       const fermeGuild = await row("guilds", "guild:ferme-en-vie", {
         name: "FEVE (Ferme en Vie)", description: "Finance le foncier agricole pour permettre l’installation : les fermes (terres et bâtiments) sont louées aux agriculteurs avec option d’achat. Relie porteurs de projets, citoyens et investisseurs solidaires, et a créé La Grange, plateforme gratuite pour trouver sa ferme. Fiche de démonstration.",
@@ -867,7 +922,7 @@ Si l’achat du foncier est votre principal obstacle, indiquez votre intérêt p
 
       const { count, error: countError } = await admin.from("demo_seed_registry").select("id", { count: "exact", head: true }).eq("seed_key", SEED);
       if (countError) throw countError;
-      return { seeded: true, registry_count: count ?? 0, maurice_quest_id: mauriceQuest, accounts: accountEmails, demo_matches: 22 };
+      return { seeded: true, retired_rows: retired, registry_count: count ?? 0, maurice_quest_id: mauriceQuest, accounts: accountEmails, demo_matches: 22 };
     }
 
     const report = parsed.data.action === "purge" ? await purge()
