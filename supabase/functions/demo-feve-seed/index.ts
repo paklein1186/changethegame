@@ -74,6 +74,20 @@ serve(async (req) => {
         });
         if (error) throw new Error(`${table}/${key}: ${error.message}`);
       } else if (table === "company_members" || table === "guild_members") {
+        // Même règle que les liaisons : un membre déjà présent sous un autre id est réutilisé.
+        const ownerColumn = table === "company_members" ? "company_id" : "guild_id";
+        const { data: member, error: memberError } = await admin.from(table).select("id")
+          .eq(ownerColumn, values[ownerColumn] as string).eq("user_id", values.user_id as string).maybeSingle();
+        if (memberError) throw new Error(`${table}/${key}: ${memberError.message}`);
+        if (member && member.id !== rowId) {
+          const { error: roleError } = await admin.from(table).update({ role: values.role }).eq("id", member.id);
+          if (roleError) throw new Error(`${table}/${key}: ${roleError.message}`);
+          const { error: regError } = await admin.from("demo_seed_registry").upsert({
+            table_name: table, row_id: member.id, seed_key: SEED,
+          }, { onConflict: "seed_key,table_name,row_id" });
+          if (regError) throw new Error(`registre/${key}: ${regError.message}`);
+          return member.id as string;
+        }
         const { error } = await admin.rpc("demo_feve_upsert_membership", {
           p_table: table, p_id: rowId,
           p_owner_id: table === "company_members" ? values.company_id : values.guild_id,
