@@ -5,6 +5,8 @@ import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import logoImg from "@/assets/logo.png";
+import { PortalWelcome, type PortalGuild } from "@/components/portal/PortalWelcome";
+import { clearPortal, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext } from "@/lib/portal";
 
 type OAuthNamespace = {
   getAuthorizationDetails: (id: string) => Promise<{ data: any; error: any }>;
@@ -21,20 +23,28 @@ export default function OAuthConsent() {
   const [details, setDetails] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Guilde du site sœur qui demande la connexion (reconnue à son adresse de retour) : accueil dédié.
+  const [portalGuild, setPortalGuild] = useState<PortalGuild | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       if (!authorizationId) {
-        setError("Missing authorization_id");
+        setError(t("uiOAuthConsent.missingAuthorization"));
         return;
       }
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) {
+        // Pas encore de compte, le plus souvent : page d'accueil des sites sœurs (créer un compte d'abord),
+        // qui revient ici une fois connecté. Le site d'origine (referrer) sert à l'accueillir par son nom.
         const next = window.location.pathname + window.location.search;
-        window.location.href = `/login?redirect=${encodeURIComponent(next)}`;
+        const from = portalHost(document.referrer);
+        savePortal({ next, host: from && from !== portalHost(window.location.href) ? from : readPortal()?.host ?? null });
+        window.location.href = "/portail";
         return;
       }
+      setUserId(sess.session.user.id);
       const { data, error: err } = await oauth().getAuthorizationDetails(authorizationId);
       if (!active) return;
       if (err) {
@@ -46,6 +56,16 @@ export default function OAuthConsent() {
         window.location.href = immediate;
         return;
       }
+      // Site sœur : la guilde dont le site web est celui de l'adresse de retour enregistrée par l'application.
+      const host = portalHost(data?.redirect_uri) ?? portalHost(data?.client?.uri);
+      if (host) {
+        const { data: guilds } = await supabase.from("guilds")
+          .select("id, name, logo_url, website_url, join_policy, euro_membership_enabled, application_questions")
+          .ilike("website_url", `%${host}%`).eq("is_deleted", false).limit(5);
+        const guild = matchGuildByHost((guilds ?? []) as any[], host);
+        if (!active) return;
+        if (guild) setPortalGuild(guild as PortalGuild);
+      }
       setDetails(data);
     })();
     return () => {
@@ -53,7 +73,7 @@ export default function OAuthConsent() {
     };
   }, [authorizationId]);
 
-  async function decide(approve: boolean) {
+  async function decide(approve: boolean, sitePath: string | null = null) {
     setBusy(true);
     const { data, error: err } = approve
       ? await oauth().approveAuthorization(authorizationId)
@@ -66,13 +86,15 @@ export default function OAuthConsent() {
     const target = data?.redirect_url ?? data?.redirect_to;
     if (!target) {
       setBusy(false);
-      setError("No redirect returned by the authorization server.");
+      setError(t("uiOAuthConsent.noRedirect"));
       return;
     }
-    window.location.href = target;
+    clearPortal();
+    window.location.href = approve ? withSiteNext(target, sitePath) : target;
   }
 
-  const clientName = details?.client?.name ?? "this application";
+  const clientName = details?.client?.name ?? t("uiOAuthConsent.thisApplication");
+  const portalReturn = readPortal()?.host ?? null;
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -82,14 +104,26 @@ export default function OAuthConsent() {
         </div>
 
         {error ? (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <h1 className="text-lg font-semibold">{t("uiOAuthConsent.authorizationUnavailable")}</h1>
             <p className="text-sm text-muted-foreground">{error}</p>
+            {/* Demande expirée (ex. compte confirmé tard par e-mail) : repartir du site sœur relance la connexion. */}
+            {portalReturn && (
+              <Button asChild className="w-full"><a href={`https://${portalReturn}`} onClick={() => clearPortal()}>{t("uiOAuthConsent.backToSite", { site: portalReturn })}</a></Button>
+            )}
           </div>
         ) : !details ? (
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("uiOAuthConsent.loadingAuthorizationRequest")}
           </div>
+        ) : portalGuild && userId ? (
+          <PortalWelcome
+            guild={portalGuild}
+            site={clientName}
+            clientName={clientName}
+            userId={userId}
+            onDone={(sitePath) => decide(true, sitePath)}
+          />
         ) : (
           <>
             <div className="space-y-2">

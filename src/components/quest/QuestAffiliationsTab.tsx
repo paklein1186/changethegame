@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
-import { Link2, X, Loader2, Shield, Building2, Plus, Clock, CheckCircle2, XCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Link2, X, Loader2, Shield, Building2, Plus, Clock, CheckCircle2, XCircle, MapPin } from "lucide-react";
+import { SearchableSelect } from "@/components/SearchableSelect";
 import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -91,9 +93,28 @@ export function QuestAffiliationsTab({ questId, quest }: Props) {
     enabled: !!currentUser.id,
   });
 
-  const availableEntities = addEntityType === "GUILD"
-    ? myGuilds.filter((g: any) => !affiliations.some(a => a.entity_type === "GUILD" && a.entity_id === g.id))
-    : myCompanies.filter((c: any) => !affiliations.some(a => a.entity_type === "COMPANY" && a.entity_id === c.id));
+  // Toutes les guildes et organisations peuvent recevoir une demande : leurs admins l'approuvent ou la refusent.
+  // Celles dont la personne est membre viennent en tête.
+  const { data: allEntities = [] } = useQuery({
+    queryKey: ["affiliation-candidates", addEntityType],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = addEntityType === "GUILD"
+        ? await supabase.from("guilds").select("id, name").eq("is_deleted", false).eq("is_approved", true).eq("is_draft", false).order("name").limit(1000)
+        : await supabase.from("companies").select("id, name").eq("is_deleted", false).order("name").limit(1000);
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+  const availableOptions = useMemo(() => {
+    const mine = new Set((addEntityType === "GUILD" ? myGuilds : myCompanies).map((e: any) => e.id));
+    const taken = new Set(affiliations.filter((a) => a.entity_type === addEntityType).map((a) => a.entity_id));
+    return allEntities
+      .filter((e) => !taken.has(e.id))
+      .map((e) => ({ value: e.id, label: mine.has(e.id) ? `${e.name} · ${t("uiQuestAffiliationsTab.youAreMember")}` : e.name, mine: mine.has(e.id) }))
+      .sort((a, b) => Number(b.mine) - Number(a.mine) || a.label.localeCompare(b.label))
+      .map(({ value, label }) => ({ value, label }));
+  }, [allEntities, myGuilds, myCompanies, affiliations, addEntityType, t]);
 
   const addAffiliation = async () => {
     if (!addEntityId) return;
@@ -225,27 +246,31 @@ export function QuestAffiliationsTab({ questId, quest }: Props) {
                 <SelectItem value="COMPANY">{t("uiQuestAffiliationsTab.organization")}</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={addEntityId} onValueChange={setAddEntityId}>
-              <SelectTrigger className="flex-1">
-                <SelectValue placeholder={`Select a ${addEntityType === "GUILD" ? "guild" : "organization"}…`} />
-              </SelectTrigger>
-              <SelectContent>
-                {availableEntities.map((e: any) => (
-                  <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>
-                ))}
-                {availableEntities.length === 0 && (
-                  <p className="text-xs text-muted-foreground p-2">
-                    {addEntityType === "GUILD" ? t("uiQuestAffiliationsTab.noMoreGuildsAvailable") : t("uiQuestAffiliationsTab.noMoreOrganizationsAvailable")}
-                  </p>
-                )}
-              </SelectContent>
-            </Select>
+            <SearchableSelect
+              value={addEntityId}
+              onChange={setAddEntityId}
+              options={availableOptions}
+              allValue=""
+              placeholder={addEntityType === "GUILD" ? t("uiQuestAffiliationsTab.pickGuild") : t("uiQuestAffiliationsTab.pickOrganization")}
+              searchPlaceholder={addEntityType === "GUILD" ? t("uiQuestAffiliationsTab.searchGuild") : t("uiQuestAffiliationsTab.searchOrganization")}
+              emptyText={addEntityType === "GUILD" ? t("uiQuestAffiliationsTab.noMoreGuildsAvailable") : t("uiQuestAffiliationsTab.noMoreOrganizationsAvailable")}
+              className="h-10 flex-1 text-sm"
+            />
           </div>
           <Button size="sm" onClick={addAffiliation} disabled={saving || !addEntityId}>
             {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Plus className="h-4 w-4 mr-1" />}
             {t("uiQuestAffiliationsTab.sendRequest")}
           </Button>
         </div>
+
+        {/* Les territoires ne sont pas des rattachements : ils se règlent avec le reste de la fiche. */}
+        <p className="flex items-start gap-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            {t("uiQuestAffiliationsTab.territoriesHint")}{" "}
+            <Link to={`/quests/${questId}/settings?tab=general`} className="text-primary hover:underline">{t("uiQuestAffiliationsTab.territoriesLink")}</Link>
+          </span>
+        </p>
       </div>
     </div>
   );

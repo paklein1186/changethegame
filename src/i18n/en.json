@@ -5355,13 +5355,20 @@
     "requestAffiliation": "Request affiliation",
     "guild": "Guild",
     "sendRequest": "Send request",
-    "noMoreGuildsAvailable": "No more guilds available",
-    "noMoreOrganizationsAvailable": "No more organizations available",
+    "noMoreGuildsAvailable": "No guild matches.",
+    "noMoreOrganizationsAvailable": "No organization matches.",
     "affiliationRemoved": "Affiliation removed",
     "approved": "Approved",
     "declined": "Declined",
     "entityAffiliations": "Entity Affiliations",
-    "organization": "Organization"
+    "organization": "Organization",
+    "youAreMember": "you are a member",
+    "pickGuild": "Choose a guild…",
+    "pickOrganization": "Choose an organization…",
+    "searchGuild": "Search a guild…",
+    "searchOrganization": "Search an organization…",
+    "territoriesHint": "Quest territories are set in the General tab.",
+    "territoriesLink": "Edit territories"
   },
   "uiQuestBudgetWizard": {
     "missionBudget": "Mission Budget",
@@ -11704,7 +11711,11 @@
     "approve": "Approve",
     "authorizationUnavailable": "Authorization unavailable",
     "connect": "Connect",
-    "deny": "Deny"
+    "deny": "Deny",
+    "thisApplication": "this application",
+    "missingAuthorization": "This sign-in request is incomplete. Start again from the site that sent you here.",
+    "noRedirect": "The authorization server did not say where to return. Start again from the site that sent you here.",
+    "backToSite": "Start again from {{site}}"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",
@@ -13904,5 +13915,74 @@
     "required": "Dues required",
     "suspended": "suspended",
     "actifEnd": "Mission end date (YYYY-MM-DD)"
+  },
+  "portal": {
+    "title": "Welcome from {{site}}",
+    "aPartnerSite": "a partner site",
+    "oneAccount": "{{site}} uses changethegame for its accounts: one account for both, created in a moment if you don't have one.",
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "Email address",
+    "checkEmailTitle": "Check your inbox",
+    "checkEmailText": "We sent a sign-in link to {{email}}. Open it on this device: you will then return to {{site}}.",
+    "next": "Next, you will choose how to join {{site}}, then return there.",
+    "expired": "This sign-in has expired. Start again from the site that sent you here, or sign in to changethegame.",
+    "toLogin": "Sign in to changethegame",
+    "welcome": {
+      "loading": "Preparing your welcome…",
+      "step": "Step {{step}} of {{total}}",
+      "whoTitle": "Who are you?",
+      "nameLabel": "Your name, as it will appear",
+      "profileLabel": "You are…",
+      "discovering": "Just exploring",
+      "discoveringHint": "No particular profile for now.",
+      "continue": "Continue",
+      "joinTitle": "How do you want to join {{guild}}?",
+      "joinFree": "Join the guild, for free",
+      "joinFreeHint": "You become a member and follow its news, quests and meetings. You can become a paying member later.",
+      "applyFree": "Ask to join, for free",
+      "applyFreeHint": "Your request goes to the guild's admins. Meanwhile, you follow its news.",
+      "pending": "Your request is pending",
+      "followFree": "Follow the guild",
+      "followFreeHint": "This guild joins by invitation; meanwhile you follow its news.",
+      "alreadyMember": "You are already a member",
+      "alreadyMemberHint": "Nothing more to do to join the guild.",
+      "becomeMember": "Become a paying member",
+      "becomeMemberHint": "Choose your plan; secure payment happens on {{site}}, right after.",
+      "later": "Later",
+      "laterHint": "You simply return to the site; you can join {{guild}} whenever you want.",
+      "back": "Back",
+      "backTo": "Return to {{site}}",
+      "toPayment": "Continue to payment on {{site}}",
+      "consent": "By continuing, you allow {{client}} to use your changethegame account (name, email, guild membership).",
+      "error": "A step could not be saved. Try again."
+    },
+    "emailPlaceholder": "name@example.com",
+    "sendLink": "Email me a sign-in link",
+    "noPassword": "No password: a link signs you in, and creates your account if you don't have one yet.",
+    "otherEmail": "Use another address",
+    "tooSoon": "A link was just sent. Wait a minute before asking for another one.",
+    "profiles": {
+      "citoyen_soutenant": {
+        "name": "Resident or curious",
+        "hint": "You support places emerging, without running one."
+      },
+      "accompagnant": {
+        "name": "Supporting places",
+        "hint": "Freelance or organisation, you support third places."
+      },
+      "membre_lieu": {
+        "name": "Running a place",
+        "hint": "You run a third place, existing or planned."
+      },
+      "allie": {
+        "name": "Allied organisation",
+        "hint": "Same or complementary trade: you build projects with the network."
+      },
+      "partenaire_territorial": {
+        "name": "Local authority or institution",
+        "hint": "Municipality, LAG or institution following places in its area."
+      }
+    }
   }
 }
