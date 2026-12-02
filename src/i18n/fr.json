@@ -5355,13 +5355,20 @@
     "requestAffiliation": "Demander un rattachement",
     "guild": "Guilde",
     "sendRequest": "Envoyer la demande",
-    "noMoreGuildsAvailable": "Plus aucune guilde disponible",
-    "noMoreOrganizationsAvailable": "Plus aucune organisation disponible",
+    "noMoreGuildsAvailable": "Aucune guilde ne correspond.",
+    "noMoreOrganizationsAvailable": "Aucune organisation ne correspond.",
     "affiliationRemoved": "Rattachement retiré",
     "approved": "Approuvée",
     "declined": "Refusé",
     "entityAffiliations": "Rattachements à des entités",
-    "organization": "Organisation"
+    "organization": "Organisation",
+    "youAreMember": "vous êtes membre",
+    "pickGuild": "Choisir une guilde…",
+    "pickOrganization": "Choisir une organisation…",
+    "searchGuild": "Chercher une guilde…",
+    "searchOrganization": "Chercher une organisation…",
+    "territoriesHint": "Territoires de la quête : ils se règlent dans l'onglet Général.",
+    "territoriesLink": "Modifier les territoires"
   },
   "uiQuestBudgetWizard": {
     "missionBudget": "Budget de la mission",
@@ -11704,7 +11711,11 @@
     "approve": "Approuver",
     "authorizationUnavailable": "Autorisation indisponible",
     "connect": "Connecter",
-    "deny": "Refuser"
+    "deny": "Refuser",
+    "thisApplication": "cette application",
+    "missingAuthorization": "Cette demande de connexion est incomplète. Repartez du site qui vous a envoyé ici.",
+    "noRedirect": "Le serveur d'autorisation n'a pas indiqué où revenir. Repartez du site qui vous a envoyé ici.",
+    "backToSite": "Recommencer depuis {{site}}"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",
@@ -13904,5 +13915,74 @@
     "required": "Cotisation requise",
     "suspended": "suspendue",
     "actifEnd": "Date de fin de la mission (AAAA-MM-JJ)"
+  },
+  "portal": {
+    "title": "Bienvenue depuis {{site}}",
+    "aPartnerSite": "un site partenaire",
+    "oneAccount": "{{site}} utilise changethegame pour ses comptes : un seul compte pour les deux, créé en un instant si vous n'en avez pas.",
+    "google": "Continuer avec Google",
+    "or": "ou",
+    "email": "Adresse e-mail",
+    "checkEmailTitle": "Vérifiez votre boîte e-mail",
+    "checkEmailText": "Nous avons envoyé un lien de connexion à {{email}}. Ouvrez-le sur cet appareil : vous reviendrez ensuite vers {{site}}.",
+    "next": "Juste après, vous choisirez comment rejoindre {{site}}, puis vous y reviendrez.",
+    "expired": "Cette connexion a expiré. Repartez du site qui vous a envoyé ici, ou connectez-vous à changethegame.",
+    "toLogin": "Se connecter à changethegame",
+    "welcome": {
+      "loading": "Préparation de votre accueil…",
+      "step": "Étape {{step}} sur {{total}}",
+      "whoTitle": "Qui êtes-vous ?",
+      "nameLabel": "Votre nom, tel qu'il apparaîtra",
+      "profileLabel": "Vous êtes…",
+      "discovering": "Je découvre",
+      "discoveringHint": "Pas de profil particulier pour l'instant.",
+      "continue": "Continuer",
+      "joinTitle": "Comment voulez-vous rejoindre {{guild}} ?",
+      "joinFree": "Rejoindre la guilde, gratuitement",
+      "joinFreeHint": "Vous devenez membre et suivez ses actualités, ses quêtes et ses rendez-vous. Vous pourrez adhérer plus tard.",
+      "applyFree": "Demander à rejoindre, gratuitement",
+      "applyFreeHint": "Votre demande part aux responsables de la guilde. En attendant, vous suivez ses actualités.",
+      "pending": "Votre demande est en cours",
+      "followFree": "Suivre la guilde",
+      "followFreeHint": "La guilde rejoint sur invitation ; vous suivez ses actualités en attendant.",
+      "alreadyMember": "Vous êtes déjà membre",
+      "alreadyMemberHint": "Rien à faire de plus pour rejoindre la guilde.",
+      "becomeMember": "Devenir adhérent",
+      "becomeMemberHint": "Choisissez votre formule ; le paiement sécurisé se fait sur {{site}}, juste après.",
+      "later": "Plus tard",
+      "laterHint": "Vous revenez simplement au site ; vous pourrez rejoindre {{guild}} quand vous voudrez.",
+      "back": "Retour",
+      "backTo": "Revenir sur {{site}}",
+      "toPayment": "Continuer vers le paiement sur {{site}}",
+      "consent": "En continuant, vous autorisez {{client}} à utiliser votre compte changethegame (nom, e-mail, appartenance à la guilde).",
+      "error": "Une étape n'a pas pu être enregistrée. Réessayez."
+    },
+    "emailPlaceholder": "prenom@exemple.be",
+    "sendLink": "Recevoir mon lien de connexion",
+    "noPassword": "Pas de mot de passe : un lien vous connecte, et crée votre compte si vous n'en avez pas encore.",
+    "otherEmail": "Utiliser une autre adresse",
+    "tooSoon": "Un lien vient déjà de partir. Patientez une minute avant d'en demander un autre.",
+    "profiles": {
+      "citoyen_soutenant": {
+        "name": "Habitant ou curieux",
+        "hint": "Vous soutenez l'émergence des lieux sans en porter un."
+      },
+      "accompagnant": {
+        "name": "Accompagnant de lieux",
+        "hint": "Indépendant ou structure, vous accompagnez des tiers-lieux."
+      },
+      "membre_lieu": {
+        "name": "Porteur d'un lieu",
+        "hint": "Vous portez un tiers-lieu, existant ou en projet."
+      },
+      "allie": {
+        "name": "Structure alliée",
+        "hint": "Même métier ou métier complémentaire : vous montez des projets avec le réseau."
+      },
+      "partenaire_territorial": {
+        "name": "Collectivité ou institution",
+        "hint": "Commune, GAL, institution qui suit les lieux de son territoire."
+      }
+    }
   }
 }

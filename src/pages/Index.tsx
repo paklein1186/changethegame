@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import HomeFeed from "./HomeFeed";
+import { readPortal } from "@/lib/portal";
 
 export default function Index() {
   const { session, user, loading } = useAuth();
@@ -14,6 +15,11 @@ export default function Index() {
 
   // Unlogged visitors land on the public home
   if (!session) return <Navigate to="/home" replace />;
+
+  // Connexion depuis un site sœur en cours (retour de Google ou du lien de confirmation par e-mail) :
+  // on reprend ce parcours, sans l'onboarding complet.
+  const portal = readPortal();
+  if (portal) return <Navigate to={portal.next} replace />;
 
   // Redirect to onboarding if not completed
   if (user && !user.hasCompletedOnboarding) {

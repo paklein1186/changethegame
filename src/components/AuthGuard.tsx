@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { readPortal } from "@/lib/portal";
 
 /** Redirects to /login if user is not authenticated, preserving the target page */
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -40,6 +41,10 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
   if (session) {
     // Check for a redirect URL stored in sessionStorage (e.g. from invite links)
     const storedRedirect = sessionStorage.getItem("postAuthRedirect");
+
+    // Connexion depuis un site sœur : retour au consentement, sans l'onboarding complet.
+    const portal = readPortal();
+    if (portal) return <Navigate to={portal.next} replace />;
 
     if (user && !user.hasCompletedOnboarding) {
       // Keep the redirect stored so it's used after onboarding completes

@@ -98,6 +98,7 @@ import MyAvailability from "./pages/MyAvailability";
 import NotFound from "./pages/NotFound";
 import ShareRedirect from "./pages/ShareRedirect";
 import OAuthConsent from "./pages/OAuthConsent";
+import PortalAuth from "./pages/PortalAuth";
 
 import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
@@ -242,6 +243,7 @@ const App = () => (
 
                 {/* MCP / OAuth consent screen */}
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+                <Route path="/portail" element={<PortalAuth />} />
 
 
                 {/* Public pages */}
