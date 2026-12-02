@@ -1,169 +1,117 @@
 project_id = "anzeimppqytonfxrnqxp"
 
-[functions.create-checkout]
-verify_jwt = false
-
-[functions.stripe-webhook]
-verify_jwt = false
-
-[functions.check-subscription]
-verify_jwt = false
-
-[functions.customer-portal]
-verify_jwt = false
-
-[functions.home-assistant]
-verify_jwt = false
-
-[functions.infer-persona]
-verify_jwt = false
-
-[functions.unit-agent]
-verify_jwt = false
-
-[functions.quest-assist]
-verify_jwt = false
-
-[functions.evaluate-proposals]
-verify_jwt = false
-
-[functions.ai-match]
-verify_jwt = false
-
-[functions.facilitate]
-verify_jwt = false
-
-[functions.ai-memory]
-verify_jwt = false
-
-[functions.territory-intelligence]
-verify_jwt = false
-
-[functions.fundraising-ai]
-verify_jwt = false
-
-[functions.ai-storyteller]
-verify_jwt = false
-
-[functions.scrape-entity]
-verify_jwt = false
-
-[functions.calendar-oauth]
-verify_jwt = false
-
-[functions.calendar-sync]
-verify_jwt = false
-
-[functions.send-bug-report]
-verify_jwt = false
-
-[functions.og-share]
-verify_jwt = false
-
-[functions.profile-enrichment]
-verify_jwt = false
-
-[functions.pulse-nudge]
-verify_jwt = false
-
-[functions.reconcile-credits]
-verify_jwt = false
-
-[functions.public-website]
-verify_jwt = false
-
-[functions.site-feed]
-verify_jwt = false
-
-[functions.website-feed]
-verify_jwt = false
-
-[functions.ics-feed]
-verify_jwt = false
-
-[functions.trust-graph-public]
-verify_jwt = false
-
-[functions.poll-live-data]
-verify_jwt = false
-
-[functions.ns-sensor-webhook]
-verify_jwt = false
-
-[functions.ns-timeseries]
-verify_jwt = false
-
-[functions.refresh-environmental-data]
-verify_jwt = false
-
-[functions.fetch-env-indicators]
-verify_jwt = false
-
-[functions.evaluate-eco-impact]
-verify_jwt = false
-
-[functions.ctg-guide]
-verify_jwt = false
-
-[functions.jaas-token]
-verify_jwt = false
-
-[functions.pi-cognitive]
-verify_jwt = false
-
-[functions.send-welcome-email]
-verify_jwt = false
-
-[functions.generate-territory-cover]
-verify_jwt = false
-
-[functions.generate-territory-logos]
-verify_jwt = false
-
-[functions.retroactive-ctg]
-verify_jwt = true
-
-[functions.guild-mcp]
-verify_jwt = false
-
-[functions.guild-agent]
-verify_jwt = false
-
-[functions.weekly-usage-reset]
-verify_jwt = false
-
-[functions.trust-renewal-cron]
-verify_jwt = false
-
-[functions.agent-sync]
-verify_jwt = false
-
-[functions.agent-manifest]
-verify_jwt = false
-
-[functions.territory-boundary]
-verify_jwt = false
-
-[functions.search-index-sync]
-verify_jwt = false
-
-[functions.guild-euro-webhook]
-verify_jwt = false
-
-[functions.guild-membership-reminders]
-verify_jwt = false
-
-[functions.guild-membership-renew]
-verify_jwt = false
-
-[functions.opportunity-engine]
-verify_jwt = false
-
-[functions.guild-quests]
-verify_jwt = false
-
-[functions.guild-quest-sync]
-verify_jwt = false
-
-[functions.quest-comments]
-verify_jwt = false
+[functions]
+  [functions.agent-manifest]
+    verify_jwt = false
+  [functions.agent-sync]
+    verify_jwt = false
+  [functions.ai-match]
+    verify_jwt = false
+  [functions.ai-memory]
+    verify_jwt = false
+  [functions.ai-storyteller]
+    verify_jwt = false
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.calendar-oauth]
+    verify_jwt = false
+  [functions.calendar-sync]
+    verify_jwt = false
+  [functions.check-subscription]
+    verify_jwt = false
+  [functions.create-checkout]
+    verify_jwt = false
+  [functions.ctg-guide]
+    verify_jwt = false
+  [functions.customer-portal]
+    verify_jwt = false
+  [functions.evaluate-eco-impact]
+    verify_jwt = false
+  [functions.evaluate-proposals]
+    verify_jwt = false
+  [functions.facilitate]
+    verify_jwt = false
+  [functions.fetch-env-indicators]
+    verify_jwt = false
+  [functions.fundraising-ai]
+    verify_jwt = false
+  [functions.generate-territory-cover]
+    verify_jwt = false
+  [functions.generate-territory-logos]
+    verify_jwt = false
+  [functions.guild-agent]
+    verify_jwt = false
+  [functions.guild-euro-webhook]
+    verify_jwt = false
+  [functions.guild-mcp]
+    verify_jwt = false
+  [functions.guild-membership-reminders]
+    verify_jwt = false
+  [functions.guild-membership-renew]
+    verify_jwt = false
+  [functions.guild-quest-sync]
+    verify_jwt = false
+  [functions.guild-quests]
+    verify_jwt = false
+  [functions.home-assistant]
+    verify_jwt = false
+  [functions.ics-feed]
+    verify_jwt = false
+  [functions.infer-persona]
+    verify_jwt = false
+  [functions.jaas-token]
+    verify_jwt = false
+  [functions.ns-sensor-webhook]
+    verify_jwt = false
+  [functions.ns-timeseries]
+    verify_jwt = false
+  [functions.og-share]
+    verify_jwt = false
+  [functions.opportunity-engine]
+    verify_jwt = false
+  [functions.pi-cognitive]
+    verify_jwt = false
+  [functions.poll-live-data]
+    verify_jwt = false
+  [functions.profile-enrichment]
+    verify_jwt = false
+  [functions.public-website]
+    verify_jwt = false
+  [functions.pulse-nudge]
+    verify_jwt = false
+  [functions.quest-assist]
+    verify_jwt = false
+  [functions.quest-comments]
+    verify_jwt = false
+  [functions.reconcile-credits]
+    verify_jwt = false
+  [functions.refresh-environmental-data]
+    verify_jwt = false
+  [functions.retroactive-ctg]
+    verify_jwt = true
+  [functions.scrape-entity]
+    verify_jwt = false
+  [functions.search-index-sync]
+    verify_jwt = false
+  [functions.send-bug-report]
+    verify_jwt = false
+  [functions.send-welcome-email]
+    verify_jwt = false
+  [functions.site-feed]
+    verify_jwt = false
+  [functions.stripe-webhook]
+    verify_jwt = false
+  [functions.territory-boundary]
+    verify_jwt = false
+  [functions.territory-intelligence]
+    verify_jwt = false
+  [functions.trust-graph-public]
+    verify_jwt = false
+  [functions.trust-renewal-cron]
+    verify_jwt = false
+  [functions.unit-agent]
+    verify_jwt = false
+  [functions.website-feed]
+    verify_jwt = false
+  [functions.weekly-usage-reset]
+    verify_jwt = false
