@@ -30,7 +30,7 @@ export function DemoFeveDigest() {
       return { ...m, need: needs.get(m.need_id), cap, helperName: names.get(`${cap?.owner_type}:${cap?.owner_id}`) ?? "Ressource locale", serviceUrl: cap?.evidence?.find((e: any) => e.kind === "service")?.url };
     });
   }, [data]);
-  const wanted = ["Bresse en Paniers", "Atelier Mobile Volailles", "Terres Partagées"].map((name) => cards.find((c) => c.helperName.includes(name))).filter(Boolean);
+  const wanted = ["Bresse en Paniers", "Atelier Mobile Volailles", "Banque Coopérative du Bocage"].map((name) => cards.find((c) => c.helperName.includes(name))).filter(Boolean);
   const vet = cards.find((c) => c.helperName.includes("Lefort"));
   const event = data?.guild_events?.[0];
   const ask = (card: any) => {
