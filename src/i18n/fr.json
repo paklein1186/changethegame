@@ -4578,7 +4578,8 @@
       "openNeeds_other": "{{count}} besoins ouverts",
       "team": "Équipe",
       "participants_one": "{{count}} participant",
-      "participants_other": "{{count}} participants"
+      "participants_other": "{{count}} participants",
+      "noDateYet": "Pas encore de date : planifiez la première séance"
     }
   },
   "questHosts": {

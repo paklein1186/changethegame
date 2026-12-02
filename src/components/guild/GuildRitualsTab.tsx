@@ -224,6 +224,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
       }
     }
     qc.invalidateQueries({ queryKey: ["ritual-occurrences", entityId] });
+    if (questId) qc.invalidateQueries({ queryKey: ["quest-alive", questId] });
     toast({ title: rsvpStatus === "attending" ? t("guildRituals.toast.attending") : t("guildRituals.toast.declined") });
   };
 
@@ -250,6 +251,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
     setScheduleRitualId(null);
     setScheduleDate(""); setScheduleTime("18:00");
     qc.invalidateQueries({ queryKey: ["ritual-occurrences", entityId] });
+    if (questId) qc.invalidateQueries({ queryKey: ["quest-alive", questId] });
     toast({ title: t("guildRituals.toast.occurrenceScheduled") });
   };
 
@@ -271,6 +273,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
     }
 
     qc.invalidateQueries({ queryKey: ["ritual-occurrences", entityId] });
+    if (questId) qc.invalidateQueries({ queryKey: ["quest-alive", questId] });
     toast({ title: t("guildRituals.toast.markedCompleted") });
   };
 
@@ -638,6 +641,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
         questId={questId}
         onCreated={() => {
           qc.invalidateQueries({ queryKey: ["rituals", entityId] });
+          if (questId) qc.invalidateQueries({ queryKey: ["quest-alive", questId] });
           setCreateOpen(false);
         }}
       />
