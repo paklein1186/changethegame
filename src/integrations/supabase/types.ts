@@ -9617,7 +9617,7 @@ export type Database = {
           duration_minutes: number
           facilitator_xp_bonus: number
           frequency: Database["public"]["Enums"]["ritual_frequency"]
-          guild_id: string
+          guild_id: string | null
           id: string
           is_active: boolean
           min_share_class: string | null
@@ -9645,7 +9645,7 @@ export type Database = {
           duration_minutes?: number
           facilitator_xp_bonus?: number
           frequency?: Database["public"]["Enums"]["ritual_frequency"]
-          guild_id: string
+          guild_id?: string | null
           id?: string
           is_active?: boolean
           min_share_class?: string | null
@@ -9672,7 +9672,7 @@ export type Database = {
           duration_minutes?: number
           facilitator_xp_bonus?: number
           frequency?: Database["public"]["Enums"]["ritual_frequency"]
-          guild_id?: string
+          guild_id?: string | null
           id?: string
           is_active?: boolean
           min_share_class?: string | null
