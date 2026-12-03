@@ -13999,7 +13999,9 @@
       "backTo": "Revenir sur {{site}}",
       "toPayment": "Continuer vers le paiement sur {{site}}",
       "consent": "En continuant, vous autorisez {{client}} à utiliser votre compte changethegame (nom, e-mail, appartenance à la guilde).",
-      "error": "Une étape n'a pas pu être enregistrée. Réessayez."
+      "error": "Une étape n'a pas pu être enregistrée. Réessayez.",
+      "bySeatHint": "Pour vous, pour un lieu ou pour une organisation : vous choisissez ensuite le nombre de sièges et le paiement, puis vous revenez ici.",
+      "toJoin": "Continuer vers l'adhésion"
     },
     "emailPlaceholder": "prenom@exemple.be",
     "sendLink": "Recevoir mon lien de connexion",

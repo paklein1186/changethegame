@@ -20,20 +20,23 @@ export interface PortalGuild {
   application_questions: unknown;
 }
 
-interface Plan { id: string; code: string; label: string; description: string | null; base_amount_cents: number | null; currency: string | null; billing_interval: string | null; badge_codes: string[] | null }
+interface Plan { id: string; code: string; label: string; description: string | null; base_amount_cents: number | null; currency: string | null; billing_interval: string | null; badge_codes: string[] | null; per_seat?: boolean | null }
 type Choice = "free" | "member" | "later";
 
 /**
  * Accueil après connexion depuis un site sœur : qui est la personne, puis comment elle rejoint la guilde du site
  * (gratuitement selon la règle d'adhésion de la guilde, ou en adhérant avec une formule, payée ensuite sur le site).
  * `onDone(chemin)` : chemin du site où aller après le retour (paiement de la formule), ou null.
+ * Guilde à formules par siège : adhérer passe par /rejoindre (pour soi, un lieu ou une organisation, nombre de sièges,
+ * paiement), puis revient ici rendre la main au site : `onJoin()`.
  */
-export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
+export function PortalWelcome({ guild, site, clientName, userId, onDone, onJoin }: {
   guild: PortalGuild;
   site: string;
   clientName: string;
   userId: string;
   onDone: (sitePath: string | null) => Promise<void> | void;
+  onJoin: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<1 | 2>(1);
@@ -50,7 +53,7 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
     queryFn: async () => {
       const [plans, profile, member, application] = await Promise.all([
         (supabase as any).from("guild_membership_plans")
-          .select("id, code, label, description, base_amount_cents, currency, billing_interval, badge_codes")
+          .select("id, code, label, description, base_amount_cents, currency, billing_interval, badge_codes, per_seat")
           .eq("guild_id", guild.id).eq("active", true).order("sort_order"),
         supabase.from("profiles").select("name").eq("user_id", userId).maybeSingle(),
         supabase.from("guild_members").select("role").eq("guild_id", guild.id).eq("user_id", userId).maybeSingle(),
@@ -68,6 +71,8 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
   useEffect(() => { if (data && !name) setName(data.name); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const plans = data?.plans ?? [];
+  // Formules par siège : la même cotisation pour tous ; « qui adhère » (soi, un lieu, une organisation) se dit sur /rejoindre.
+  const bySeat = !!guild.euro_membership_enabled && plans.some((p) => p.per_seat);
   // « Qui êtes-vous ? » : un profil par badge (citoyen, accompagnant, lieu…) ; ses formules ne viennent qu'ensuite.
   const profiles = useMemo(() => groupPlansByProfile(plans), [plans]);
   const profileName = (code: string, fallback: string) => t(`portal.profiles.${code}.name`, { defaultValue: fallback });
@@ -120,6 +125,7 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
         }
         await autoFollowEntity(userId, "GUILD", guild.id);
       }
+      if (choice === "member" && bySeat) { onJoin(); return; }
       const plan = choice === "member" ? offeredPlans.find((p) => p.code === planCode) : null;
       await onDone(plan ? `/adherer?formule=${encodeURIComponent(plan.code)}` : null);
     } catch (e: any) {
@@ -161,7 +167,7 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
             <Label htmlFor="portal-welcome-name">{t("portal.welcome.nameLabel")}</Label>
             <Input id="portal-welcome-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
           </div>
-          {plans.length > 0 && (
+          {plans.length > 0 && !bySeat && (
             <fieldset className="space-y-2">
               <legend className="mb-1 text-sm font-medium">{t("portal.welcome.profileLabel")}</legend>
               {[...profiles.map((g) => ({ code: g.code, label: profileName(g.code, g.plans[0].label), description: profileHint(g.code, g.plans.length === 1 ? g.plans[0].description : null) })), { code: "", label: t("portal.welcome.discovering"), description: t("portal.welcome.discoveringHint") }].map((p) => (
@@ -191,7 +197,8 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
               ))}
             </div>
           ))}
-          {canPay && option("member", t("portal.welcome.becomeMember"), t("portal.welcome.becomeMemberHint", { site }), (
+          {canPay && bySeat && option("member", t("portal.welcome.becomeMember"), t("portal.welcome.bySeatHint"))}
+          {canPay && !bySeat && option("member", t("portal.welcome.becomeMember"), t("portal.welcome.becomeMemberHint", { site }), (
             <div className="space-y-1.5 pt-2">
               {offeredPlans.map((p) => (
                 <label key={p.code} className="flex cursor-pointer items-start justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
@@ -212,9 +219,9 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
           <div className="flex items-center gap-2 pt-1">
             <Button variant="ghost" onClick={() => setStep(1)} disabled={busy}>{t("portal.welcome.back")}</Button>
-            <Button className="flex-1" onClick={finish} disabled={busy || (choice === "member" && !planCode)}>
+            <Button className="flex-1" onClick={finish} disabled={busy || (choice === "member" && !bySeat && !planCode)}>
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-              {choice === "member" ? t("portal.welcome.toPayment", { site }) : t("portal.welcome.backTo", { site })}
+              {choice === "member" ? (bySeat ? t("portal.welcome.toJoin") : t("portal.welcome.toPayment", { site })) : t("portal.welcome.backTo", { site })}
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">{t("portal.welcome.consent", { client: clientName })}</p>

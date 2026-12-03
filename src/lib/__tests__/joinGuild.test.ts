@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seatQuote } from "../../../supabase/functions/_shared/seat-orders";
 import fr from "../../i18n/fr.json";
-import { cleanSeatCode, ENTITY_KINDS, joinPath, ORGANISATION_KINDS, parseReturnSites, planIsActive, safeSiteReturn, seatTotal } from "../joinGuild";
+import { cleanSeatCode, consentReturn, ENTITY_KINDS, joinPath, ORGANISATION_KINDS, parseReturnSites, planIsActive, safeSiteReturn, seatTotal } from "../joinGuild";
 import { isSafePortalNext, portalJoinGuildId } from "../portal";
 
 const G = "0b1c2d3e-0000-4000-8000-000000000001";
@@ -54,5 +54,16 @@ describe("rejoindre une guilde", () => {
     expect(planIsActive(p, Date.parse("2026-12-03"))).toBe(true);
     expect(planIsActive(p, Date.parse("2027-01-02"))).toBe(false);
     expect(planIsActive({ ...p, status: "canceled" }, Date.parse("2026-12-03"))).toBe(false);
+  });
+});
+
+describe("retour vers l'accueil d'un site sœur", () => {
+  it("n'accepte que la page de connexion, avec un identifiant de demande", () => {
+    expect(consentReturn("/.lovable/oauth/consent?authorization_id=qhwbwmc6qaq6orqpovx66l27p4sszmo4")).toBe("/.lovable/oauth/consent?authorization_id=qhwbwmc6qaq6orqpovx66l27p4sszmo4");
+    expect(consentReturn("https://evil.example/.lovable/oauth/consent?authorization_id=x")).toBeNull();
+    expect(consentReturn("//evil.example/.lovable/oauth/consent?authorization_id=x")).toBeNull();
+    expect(consentReturn("/.lovable/oauth/consent?authorization_id=x&next=https://evil.example")).toBeNull();
+    expect(consentReturn("/me")).toBeNull();
+    expect(consentReturn(null)).toBeNull();
   });
 });

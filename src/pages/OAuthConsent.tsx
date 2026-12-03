@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageLanguageSwitcher } from "@/components/PageLanguageSwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import logoImg from "@/assets/logo.png";
 import { PortalWelcome, type PortalGuild } from "@/components/portal/PortalWelcome";
+import { joinPath } from "@/lib/joinGuild";
 import { clearPortal, matchGuildByHost, portalBaseDomain, portalHost, readPortal, savePortal, withSiteNext } from "@/lib/portal";
 
 type OAuthNamespace = {
@@ -16,6 +17,13 @@ type OAuthNamespace = {
 };
 
 const oauth = () => (supabase.auth as unknown as { oauth: OAuthNamespace }).oauth;
+
+/** Demande de connexion laissée pour adhérer sur /rejoindre : au retour, on rend la main au site sans redemander. */
+const AFTER_JOIN = "ctg_portal_after_join";
+const readAfterJoin = () => { try { return sessionStorage.getItem(AFTER_JOIN); } catch { return null; } };
+const writeAfterJoin = (id: string | null) => {
+  try { if (id) sessionStorage.setItem(AFTER_JOIN, id); else sessionStorage.removeItem(AFTER_JOIN); } catch { /* navigation privée */ }
+};
 
 export default function OAuthConsent() {
   const { t } = useTranslation();
@@ -27,6 +35,8 @@ export default function OAuthConsent() {
   // Guilde du site sœur qui demande la connexion (reconnue à son adresse de retour) : accueil dédié.
   const [portalGuild, setPortalGuild] = useState<PortalGuild | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [backFromJoin, setBackFromJoin] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -68,11 +78,19 @@ export default function OAuthConsent() {
         if (guild) setPortalGuild(guild as PortalGuild);
       }
       setDetails(data);
+      if (readAfterJoin() === authorizationId) setBackFromJoin(true);
     })();
     return () => {
       active = false;
     };
   }, [authorizationId]);
+
+  // Retour de /rejoindre (adhésion payée, ou abandonnée) : la personne a déjà répondu, on rend la main au site.
+  useEffect(() => {
+    if (!backFromJoin) return;
+    writeAfterJoin(null);
+    void decide(true);
+  }, [backFromJoin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function decide(approve: boolean, sitePath: string | null = null) {
     setBusy(true);
@@ -116,7 +134,7 @@ export default function OAuthConsent() {
               <Button asChild className="w-full"><a href={`https://${portalReturn}`} onClick={() => clearPortal()}>{t("uiOAuthConsent.backToSite", { site: portalReturn })}</a></Button>
             )}
           </div>
-        ) : !details ? (
+        ) : !details || backFromJoin ? (
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("uiOAuthConsent.loadingAuthorizationRequest")}
           </div>
@@ -127,6 +145,10 @@ export default function OAuthConsent() {
             clientName={clientName}
             userId={userId}
             onDone={(sitePath) => decide(true, sitePath)}
+            onJoin={() => {
+              writeAfterJoin(authorizationId);
+              navigate(joinPath(portalGuild.id, { retour: window.location.pathname + window.location.search }));
+            }}
           />
         ) : (
           <>

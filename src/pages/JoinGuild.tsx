@@ -19,7 +19,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/callFunction";
-import { cleanSeatCode, joinPath, planIsActive, safeSiteReturn, seatTotal, type JoinEntity } from "@/lib/joinGuild";
+import { cleanSeatCode, consentReturn, joinPath, planIsActive, safeSiteReturn, seatTotal, type JoinEntity } from "@/lib/joinGuild";
 import { clearPortal, portalHost, savePortal } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
@@ -107,8 +107,10 @@ export default function JoinGuild() {
   };
   useConfirmGuildPayment(guildId, () => { setEntry(null); refresh(); });
 
-  // Arrivée depuis le lien de connexion : le parcours est repris, on l'oublie.
-  useEffect(() => { if (session) clearPortal(); }, [session]);
+  // Envoyée par l'accueil d'un site sœur : elle y retourne ensuite pour rendre la main au site.
+  const toConsent = consentReturn(params.get("retour"));
+  // Arrivée depuis le lien de connexion : le parcours est repris, on l'oublie (sauf pour revenir à l'accueil du site).
+  useEffect(() => { if (session && !toConsent) clearPortal(); }, [session, toConsent]);
   useDocumentTitle(guild ? t("joinGuild.title", { guild: guild.name }) : t("joinGuild.open"));
 
   if (isLoading || authLoading || plansLoading || (userId && !mine)) {
@@ -119,8 +121,8 @@ export default function JoinGuild() {
   // Guilde sans formule par siège : sa page habituelle dit comment la rejoindre.
   if (!guild || (!seatCode && !active.length && (!guild.euro_membership_enabled || !onSale.length))) return <Navigate to={guild ? `/guilds/${guildId}` : "/"} replace />;
 
-  const back = safeSiteReturn(params.get("retour"), guild.website_url, guild.join_page?.return_sites);
-  const site = portalHost(back);
+  const back = toConsent ?? safeSiteReturn(params.get("retour"), guild.website_url, guild.join_page?.return_sites);
+  const site = toConsent ? portalHost(guild.website_url) : portalHost(back);
   const returnUrl = `${window.location.origin}${joinPath(guildId, { retour: back })}`;
   const needsApproval = guild.requires_application_before_payment || guild.join_policy === "APPROVAL_REQUIRED";
   const blocked = !!userId && needsApproval && mine?.application !== "APPROVED" && guild.created_by_user_id !== userId;
