@@ -16,12 +16,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Plus, CalendarDays, MapPin, Video, Users, ExternalLink, X, Euro, Repeat, Coffee } from "lucide-react";
 import { format, isPast } from "date-fns";
 import { RITUAL_SESSION_TYPES, type RitualSessionTypeKey } from "@/lib/ritualConfig";
+import { guildDuesErrorKey } from "@/hooks/useGuildMembership";
 
 interface GuildEventsProps {
   guildId: string;
   guildName?: string;
   isMember: boolean;
   isAdmin: boolean;
+  /** Faux quand la guilde réserve la création d'événements aux adhérents à jour (« Qui peut… »). */
+  canCreate?: boolean;
 }
 
 interface UnifiedItem {
@@ -51,7 +54,7 @@ interface UnifiedItem {
   occurrenceId?: string;
 }
 
-export function GuildEvents({ guildId, guildName, isMember, isAdmin }: GuildEventsProps) {
+export function GuildEvents({ guildId, guildName, isMember, isAdmin, canCreate = true }: GuildEventsProps) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { toast } = useToast();
@@ -232,7 +235,11 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin }: GuildEven
       acceptance_mode: acceptanceMode,
       status: "PUBLISHED",
     } as any);
-    if (error) { toast({ title: t("uiGuildEvents.failedToCreateEvent"), variant: "destructive" }); return; }
+    if (error) {
+      const key = guildDuesErrorKey(error.message);
+      toast({ title: t("uiGuildEvents.failedToCreateEvent"), description: key ? t(key) : undefined, variant: "destructive" });
+      return;
+    }
     // Emit $CTG for event hosted
     supabase.rpc('emit_ctg_for_contribution', {
       p_user_id: currentUser.id,
@@ -414,11 +421,12 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin }: GuildEven
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="font-display font-semibold">{t("uiGuildEvents.eventsRituals")}</h3>
-        {isMember && (
+        {isMember && canCreate && (
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4 mr-1" /> {t("uiGuildEvents.createEvent")}
           </Button>
         )}
+        {isMember && !canCreate && <p className="text-xs text-muted-foreground">{t("guildDuesRules.eventsAdherentsOnly")}</p>}
       </div>
 
       {upcomingItems.length > 0 && (

@@ -14708,7 +14708,9 @@
       "seeDiscussion": "Voir la discussion",
       "postDiscussion": "Publier dans la discussion",
       "proposeDecisions": "Proposer des décisions",
-      "vote": "Voter sur les décisions"
+      "vote": "Voter sur les décisions",
+      "createQuests": "Créer des quêtes dans la guilde",
+      "createEvents": "Créer des événements"
     },
     "options": {
       "public": "Tout le monde",
@@ -14721,7 +14723,8 @@
     "discussionOff": "La discussion est désactivée dans Outils → Fonctionnalités.",
     "save": "Enregistrer",
     "saved": "Règles enregistrées",
-    "saveFailed": "Les règles n'ont pas pu être enregistrées"
+    "saveFailed": "Les règles n'ont pas pu être enregistrées",
+    "noDues": "La guilde n'a pas de cotisation : les règles « adhérents à jour » ne restreignent rien tant qu'il n'y en a pas."
   },
   "guildDuesMode": {
     "title": "Cotisation",
@@ -14740,5 +14743,10 @@
     "consequence": "La page de la guilde affichera aussitôt la nouvelle carte d'adhésion. Les adhésions déjà payées ne changent pas.",
     "saved": "Cotisation changée",
     "saveFailed": "La cotisation n'a pas pu être changée"
+  },
+  "guildDuesRules": {
+    "questsRefused": "Dans cette guilde, seuls les adhérents à jour de cotisation créent des quêtes. Adhérez depuis la page de la guilde, ou créez la quête hors de la guilde.",
+    "eventsRefused": "Dans cette guilde, seuls les adhérents à jour de cotisation créent des événements.",
+    "eventsAdherentsOnly": "Seuls les adhérents à jour de cotisation créent des événements ici."
   }
 }

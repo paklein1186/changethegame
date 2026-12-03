@@ -44,38 +44,39 @@ export function isActiveMember(
   return new Date(end).getTime() + graceMs > Date.now();
 }
 
-export function canCreateGuildQuest(
-  guild: GuildLike | null,
-  membership: GuildMembershipRow | null | undefined
-): boolean {
-  if (!guild?.members_only_quests) return true;
-  return isActiveMember(membership, guild);
-}
-
-export function canCreateGuildEvent(
-  guild: GuildLike | null,
-  membership: GuildMembershipRow | null | undefined
-): boolean {
-  if (!guild?.members_only_events) return true;
-  return isActiveMember(membership, guild);
-}
+/** Règles « adhérents à jour » de « Qui peut… », et la colonne de `guilds` qui porte chacune. */
+const DUES_RULE_FLAGS = { voting: "members_only_voting", quests: "members_only_quests", events: "members_only_events" } as const;
+export type GuildDuesRule = keyof typeof DUES_RULE_FLAGS;
 
 /**
- * Vote réservé aux adhérents à jour (« Qui peut… » → Voter). En euros, « à jour » se lit dans les formules
- * (`guild_dues_in_order`, sièges compris), jamais dans le résumé seul ; en Coins, dans l'adhésion en Coins.
- * Sans cotisation, il n'y a rien à payer : le vote reste ouvert aux membres.
+ * Règle « seuls les adhérents à jour de cotisation » (vote, création de quêtes ou d'événements). Même règle que la base
+ * (`guild_members_only_allows`, qui l'impose aux quêtes et aux événements) : case non cochée ou guilde sans cotisation,
+ * rien n'est restreint ; les admins passent ; sinon il faut une cotisation en ordre (`guild_dues_in_order` : formules
+ * actives, sièges compris, Coins payés), jamais lue dans le résumé seul.
  */
-export function guildVotingAccess(
+export function guildDuesGate(
   guild: GuildLike | null,
-  { isAdmin, membership, duesInOrder }: { isAdmin: boolean; membership: GuildMembershipRow | null | undefined; duesInOrder: boolean | undefined },
+  rule: GuildDuesRule,
+  { isAdmin, duesInOrder }: { isAdmin: boolean; duesInOrder: boolean | undefined },
 ): "allowed" | "dues_required" {
-  if (isAdmin || !guild?.members_only_voting) return "allowed";
-  if (guild.euro_membership_enabled) return duesInOrder ? "allowed" : "dues_required";
-  if (guild.enable_membership) return isActiveMember(membership, guild) ? "allowed" : "dues_required";
-  return "allowed";
+  if (isAdmin || !guild?.[DUES_RULE_FLAGS[rule]]) return "allowed";
+  if (!(guild.euro_membership_enabled || guild.enable_membership)) return "allowed";
+  return duesInOrder ? "allowed" : "dues_required";
 }
 
-/** Cotisation en ordre dans une guilde en euros (formules actives, sièges compris). Ne lit rien si `enabled` est faux. */
+/** La guilde réserve-t-elle quelque chose aux adhérents à jour ? Sinon, inutile de lire la cotisation. */
+export const guildHasDuesRules = (guild: GuildLike | null | undefined): boolean =>
+  !!guild && !!(guild.euro_membership_enabled || guild.enable_membership)
+  && Object.values(DUES_RULE_FLAGS).some((flag) => !!guild[flag]);
+
+/** Message à montrer quand la base refuse une création réservée aux adhérents (clé i18n), sinon null. */
+export function guildDuesErrorKey(message: string | null | undefined): string | null {
+  if (message?.includes("members_only_quests")) return "guildDuesRules.questsRefused";
+  if (message?.includes("members_only_events")) return "guildDuesRules.eventsRefused";
+  return null;
+}
+
+/** Cotisation en ordre (formules actives, sièges compris, Coins payés). Ne lit rien si `enabled` est faux. */
 export function useGuildDuesInOrder(guildId: string | undefined, enabled: boolean): boolean | undefined {
   const { session } = useAuth();
   const userId = session?.user?.id;

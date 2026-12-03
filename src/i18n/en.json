@@ -14708,7 +14708,9 @@
       "seeDiscussion": "See the discussion",
       "postDiscussion": "Post in the discussion",
       "proposeDecisions": "Propose decisions",
-      "vote": "Vote on decisions"
+      "vote": "Vote on decisions",
+      "createQuests": "Create quests in the guild",
+      "createEvents": "Create events"
     },
     "options": {
       "public": "Everyone",
@@ -14721,7 +14723,8 @@
     "discussionOff": "The discussion is turned off in Tools → Features.",
     "save": "Save",
     "saved": "Rules saved",
-    "saveFailed": "The rules could not be saved"
+    "saveFailed": "The rules could not be saved",
+    "noDues": "The guild has no dues: the \"members whose dues are paid\" rules restrict nothing until it has some."
   },
   "guildDuesMode": {
     "title": "Dues",
@@ -14740,5 +14743,10 @@
     "consequence": "The guild page will show the new membership card right away. Memberships already paid do not change.",
     "saved": "Dues changed",
     "saveFailed": "Dues could not be changed"
+  },
+  "guildDuesRules": {
+    "questsRefused": "In this guild, only members whose dues are paid create quests. Join from the guild page, or create the quest outside the guild.",
+    "eventsRefused": "In this guild, only members whose dues are paid create events.",
+    "eventsAdherentsOnly": "Only members whose dues are paid create events here."
   }
 }

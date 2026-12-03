@@ -20,9 +20,13 @@ un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul ch
 | Gérer | Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette guilde à d'autres guildes |
 
 Une guilde en euros (`euro_membership_enabled`) ne voit pas l'économie interne dans le menu. Un bouton l'affiche, et un
-lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`. Le vote réservé aux adhérents
-(`guildVotingAccess`) lit, en euros, la cotisation dans les formules (`guild_dues_in_order`, sièges compris) ; en Coins,
-l'adhésion en Coins ; sans cotisation, il reste ouvert aux membres.
+lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`.
+
+Les règles « adhérents à jour de cotisation » (voter, créer des quêtes, créer des événements) suivent une seule règle,
+à l'écran (`guildDuesGate`) comme dans la base (`guild_members_only_allows`) : case non cochée ou guilde sans
+cotisation, rien n'est restreint ; créateur, admins et super-admins passent ; sinon il faut `guild_dues_in_order`
+(formules actives, sièges compris, Coins payés). La base l'impose aux quêtes (création, ou rattachement à la guilde) et
+aux événements ; le vote n'est contrôlé qu'à l'écran.
 
 `features_config` est écrit par deux pages : Outils (`TOOL_FEATURE_KEYS`) et « Qui peut… ». Chacune relit la valeur
 enregistrée et n'écrit que ses clés (`patchGuildFeatures`), pour ne pas effacer celles de l'autre.
@@ -38,9 +42,9 @@ Relevé par recherche de texte dans l'application, les fonctions et les migratio
   et processus de candidature, qu'aucun écran ne lisait ; dans `defaults`, l'accès aux pods et les thèmes et territoires
   par défaut, jamais enregistrés ; dans `governance`, l'interrupteur du seuil d'amendement. Les clés restées dans
   `features_config` ne sont pas effacées.
-- **Réglables mais lues par aucun écran** : `members_only_quests` et `members_only_events` (« seuls les adhérents
-  créent des quêtes / des événements »). Retirés de l'écran à la passe 2 en attendant une décision : les appliquer ou
-  supprimer les colonnes. `members_only_voting` reste, réglé dans « Qui peut… ».
+- `members_only_quests` et `members_only_events` (« seuls les adhérents créent des quêtes / des événements ») n'avaient
+  aucun effet. Décision de PA (2026-12-03) : les appliquer. La base les impose depuis 20261214090000
+  (`guild_members_only_allows`), et « Qui peut… » les règle avec `members_only_voting`.
 
 ## Entités liées (`guild_entity_links`)
 
