@@ -6245,27 +6245,18 @@ export type Database = {
       }
       guild_transfer_settings: {
         Row: {
-          beneficiary: string | null
-          bic: string | null
           guild_id: string
-          iban: string | null
           instructions: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          beneficiary?: string | null
-          bic?: string | null
           guild_id: string
-          iban?: string | null
           instructions?: string | null
           updated_at?: string
         }
         Update: {
-          beneficiary?: string | null
-          bic?: string | null
           guild_id?: string
-          iban?: string | null
           instructions?: string | null
           updated_at?: string
         }
