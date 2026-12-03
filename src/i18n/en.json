@@ -14499,7 +14499,7 @@
       "deadlines": "Deadlines",
       "deadlinesHint": "Memberships ending within 60 days without automatic renewal, or recently ended. A reminder already goes out one month, one week and one day before.",
       "waiting": "Badges waiting for their referent",
-      "waitingHint": "The entity's referent decides. You decide only for an entity without a referent.",
+      "waitingHint": "The entity's referent decides. With no answer after 14 days, you can decide instead: the request moves to the requests to review, and the referent is told.",
       "waitingLine": "{{person}} asks for the “{{entity}}” badge",
       "waitingSince": "since {{date}}, referent: {{name}}",
       "freeSeats": "Seats free for more than a month",

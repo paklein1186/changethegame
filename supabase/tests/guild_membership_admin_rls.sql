@@ -83,6 +83,23 @@ BEGIN
   PERFORM pg_temp.expect('badges en attente : l''admin ne décide que sans référent',
     (SELECT string_agg((x->>'entity_name') || ':' || (x->>'can_decide'), ' ' ORDER BY x->>'entity_name') FROM jsonb_array_elements(v->'waiting') x),
     'Asbl de test admin:false Coopérative de test admin:true');
+  PERFORM pg_temp.expect('l''admin ne décide pas encore à la place de la référente',
+    pg_temp.ask(1, 'SELECT decide_affiliation(id, true)::text FROM guild_affiliations WHERE entity_id = ''f6000000-0000-4000-8000-0000000000c1'' AND status = ''pending'''), '42501');
+  -- Demande vieille de quinze jours, sans réponse.
+  UPDATE guild_affiliations SET created_at = now() - interval '15 days' WHERE entity_id = 'f6000000-0000-4000-8000-0000000000c1' AND status = 'pending';
+  PERFORM pg_temp.expect('après 14 jours, l''admin voit la demande parmi les siennes',
+    pg_temp.ask(1, 'SELECT string_agg(entity_name, '','' ORDER BY entity_name) FROM entity_requests(' || g || ')'), 'Asbl de test admin,Coopérative de test admin');
+  PERFORM pg_temp.expect('la personne qui demande ne décide rien',
+    pg_temp.ask(6, 'SELECT count(*)::text FROM entity_requests(' || g || ')'), '0');
+  PERFORM pg_temp.expect('après 14 jours, l''admin décide',
+    pg_temp.ask(1, 'SELECT decide_affiliation(id, true)::text FROM guild_affiliations WHERE entity_id = ''f6000000-0000-4000-8000-0000000000c1'' AND status = ''pending'''), '');
+  PERFORM pg_temp.expect('la référente est prévenue', (SELECT string_agg(right(user_id::text, 1), ',') FROM notifications WHERE type = 'GUILD_AFFILIATION_DECIDED'), '2');
+  -- Une demande refaite repart de zéro.
+  UPDATE guild_affiliations SET status = 'pending', created_at = now() - interval '30 days' WHERE entity_id = 'f6000000-0000-4000-8000-0000000000c1' AND role = 'membre' AND user_id = 'f6000000-0000-4000-8000-000000000006';
+  INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id, actor_user_id)
+  VALUES ('f6000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f6000000-0000-4000-8000-0000000000c1', 'requested', 'f6000000-0000-4000-8000-000000000006', 'f6000000-0000-4000-8000-000000000006');
+  PERFORM pg_temp.expect('une demande refaite attend de nouveau 14 jours',
+    pg_temp.ask(1, 'SELECT decide_affiliation(id, false)::text FROM guild_affiliations WHERE entity_id = ''f6000000-0000-4000-8000-0000000000c1'' AND status = ''pending'''), '42501');
   PERFORM pg_temp.expect('le journal suit le badge, la référente nommée et les sièges occupés',
     (SELECT string_agg(DISTINCT x->>'source' || ':' || (x->>'action'), ' ') FROM jsonb_array_elements(v->'journal') x), 'badge:accepted badge:referent_set seat:occupied');
 END $$;

@@ -135,7 +135,8 @@ la guilde ; elle ne renvoie jamais de jeton. Calculs de l'écran : `src/lib/memb
   (séparateur « ; ») pour la comptabilité.
 - **Journal** : les 200 derniers changements de badges, de référents et de sièges.
 
-L'admin ne décide un badge que pour une entité sans référent (`decide_affiliation`) : sinon il voit seulement qu'il attend.
+L'admin décide un badge pour une entité sans référent, ou quand le référent n'a pas répondu depuis 14 jours (décision de PA,
+3 décembre 2026 ; `guild_admin_decides_affiliation`). Le délai part de la dernière demande, et le référent est prévenu.
 
 ## Appartenances
 
@@ -145,7 +146,7 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 | --- | --- | --- |
 | Devenir référent | `referent_from_payment` | Le serveur, au paiement : qui inscrit l'entité et paie est référent, avec le badge. S'il y en a déjà un, il le reste, sauf si l'adhésion de l'entité a expiré et qu'un admin de sa fiche paie |
 | Demander le badge | `request_affiliation` | Soi-même, dès le niveau 1 ; confirmé tout de suite pour le responsable de la fiche |
-| Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent |
+| Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent, ou après 14 jours sans réponse |
 | Nommer ou transmettre le rôle | `set_referent` | Référent en place ; sinon responsable de la fiche ou admin de la guilde, avec un motif |
 | Quitter ou retirer | `end_affiliation` | La personne, ou ceux qui suivent l'entité ; le référent transmet d'abord |
 

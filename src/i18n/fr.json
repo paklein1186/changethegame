@@ -14499,7 +14499,7 @@
       "deadlines": "Échéances",
       "deadlinesHint": "Adhésions qui se terminent dans les 60 jours sans renouvellement automatique, ou terminées depuis peu. Un rappel part déjà un mois, une semaine et un jour avant.",
       "waiting": "Badges qui attendent leur référent",
-      "waitingHint": "Le référent de l'entité décide. Vous décidez seulement pour une entité sans référent.",
+      "waitingHint": "Le référent de l'entité décide. Sans réponse après 14 jours, vous pouvez décider à sa place : la demande passe dans « Demandes à examiner » et il est prévenu.",
       "waitingLine": "{{person}} demande le badge de « {{entity}} »",
       "waitingSince": "depuis le {{date}}, référent : {{name}}",
       "freeSeats": "Sièges libres depuis plus d'un mois",
