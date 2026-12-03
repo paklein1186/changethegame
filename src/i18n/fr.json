@@ -4531,7 +4531,8 @@
     "tabs": {
       "partnerships": "Liens et partenariats",
       "accounting": "Contributions et sorties",
-      "seats": "Adhésions aux guildes"
+      "seats": "Adhésions aux guildes",
+      "adherents": "Adhérents"
     },
     "votes": "Poids des votes",
     "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
@@ -14474,5 +14475,114 @@
       "reason_missing": "Indiquez un motif.",
       "other": "L'opération n'a pas abouti. Réessayez dans un instant."
     }
+  },
+  "membershipAdmin": {
+    "title": "Adhérents",
+    "hint": "Qui paie quoi, les sièges et leurs occupants, ce qui attend une décision et ce qui a changé. Les factures restent dans la comptabilité de la guilde.",
+    "loadFailed": "Les adhésions n'ont pas pu être chargées. Rechargez la page.",
+    "someone": "Une personne",
+    "free": "Siège libre",
+    "stats": {
+      "members": "Adhérents",
+      "payers": "Payeurs",
+      "seats": "Sièges payés",
+      "freeSeats": "Sièges libres",
+      "soon": "Fins dans 60 jours",
+      "waiting": "Badges en attente"
+    },
+    "tabs": {
+      "todo": "À traiter",
+      "payers": "Par payeur",
+      "journal": "Journal"
+    },
+    "todo": {
+      "deadlines": "Échéances",
+      "deadlinesHint": "Adhésions qui se terminent dans les 60 jours sans renouvellement automatique, ou terminées depuis peu. Un rappel part déjà un mois, une semaine et un jour avant.",
+      "waiting": "Badges qui attendent leur référent",
+      "waitingHint": "Le référent de l'entité décide. Sans réponse après 14 jours, vous pouvez décider à sa place : la demande passe dans « Demandes à examiner » et il est prévenu.",
+      "waitingLine": "{{person}} demande le badge de « {{entity}} »",
+      "waitingSince": "depuis le {{date}}, référent : {{name}}",
+      "freeSeats": "Sièges libres depuis plus d'un mois",
+      "freeSeatsHint": "Payés mais personne ne les occupe. Le référent a peut-être oublié de transmettre les liens.",
+      "nothing": "Rien à traiter pour l'instant."
+    },
+    "ends": "se termine le {{date}}",
+    "ended": "terminé le {{date}}",
+    "until": "jusqu'au {{date}}",
+    "renewsOn": "renouvellement le {{date}}",
+    "freeSince": "libre depuis le {{date}}",
+    "referent": "référent : {{name}}",
+    "noReferent": "Pas de référent",
+    "occupied": "{{used}}/{{total}} occupés",
+    "kind": {
+      "entity": "Entité",
+      "person": "Personne"
+    },
+    "state": {
+      "renews": "se renouvelle",
+      "soon": "se termine",
+      "ended": "terminé",
+      "later": "en cours",
+      "past_due": "paiement en échec"
+    },
+    "method": {
+      "card": "carte",
+      "transfer": "virement",
+      "coins": "Coins",
+      "manual": "reprise manuelle"
+    },
+    "search": "Chercher un payeur, un référent, un occupant",
+    "filter": {
+      "label": "Afficher",
+      "all": "Tous les payeurs",
+      "entity": "Entités",
+      "person": "Personnes",
+      "attention": "À surveiller"
+    },
+    "export": "Exporter (CSV)",
+    "noMatch": "Aucun payeur ne correspond.",
+    "none": "Aucune adhésion pour l'instant.",
+    "csv": {
+      "payer": "Payeur",
+      "kind": "Type",
+      "referent": "Référent",
+      "plans": "Formules",
+      "seats": "Sièges",
+      "occupied": "Occupés",
+      "ends": "Fin",
+      "state": "État",
+      "method": "Paiement"
+    },
+    "reason": "Motif",
+    "reasonHint": "Obligatoire pour un admin de la guilde. Il est gardé dans le journal.",
+    "referentDialog": {
+      "name": "Nommer le référent",
+      "replace": "Remplacer le référent",
+      "nameTitle": "Nommer le référent de « {{entity}} »",
+      "replaceTitle": "Remplacer le référent de « {{entity}} »",
+      "text": "À faire seulement si l'entité ne peut pas le faire elle-même. Le référent en place et le nouveau sont prévenus. Les adhésions ne changent pas."
+    },
+    "journal": {
+      "none": "Rien pour l'instant.",
+      "gift": "sièges offerts",
+      "by": "par {{name}}",
+      "badge": {
+        "requested": "{{person}} demande le badge de « {{entity}} »",
+        "accepted": "{{person}} porte le badge de « {{entity}} »",
+        "refused": "Badge de « {{entity}} » refusé à {{person}}",
+        "ended": "{{person}} ne porte plus le badge de « {{entity}} »",
+        "referent_set": "{{person}} devient référent de « {{entity}} »",
+        "referent_transferred": "{{previous}} transmet le rôle de référent de « {{entity}} » à {{person}}"
+      },
+      "seat": {
+        "occupied": "{{person}} occupe un siège ({{entity}})",
+        "taken_back": "Siège de {{person}} repris ({{entity}})",
+        "given_back": "{{person}} rend son siège ({{entity}})",
+        "link_renewed": "Lien d'un siège libre remplacé ({{entity}})",
+        "released": "Siège de {{person}} libéré, une autre adhésion prend le relais ({{entity}})"
+      }
+    },
+    "openEntity": "Voir la fiche",
+    "openProfile": "Voir le profil"
   }
 }

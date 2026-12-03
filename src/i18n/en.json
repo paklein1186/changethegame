@@ -4531,7 +4531,8 @@
     "tabs": {
       "partnerships": "Links and partnerships",
       "accounting": "Contributions and exits",
-      "seats": "Guild memberships"
+      "seats": "Guild memberships",
+      "adherents": "Members"
     },
     "votes": "Voting weight",
     "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
@@ -14474,5 +14475,114 @@
       "reason_missing": "Give a reason.",
       "other": "This did not work. Try again in a moment."
     }
+  },
+  "membershipAdmin": {
+    "title": "Members",
+    "hint": "Who pays for what, seats and their occupants, what awaits a decision and what changed. Invoices stay in the guild's accounting.",
+    "loadFailed": "Memberships could not be loaded. Reload the page.",
+    "someone": "Someone",
+    "free": "Free seat",
+    "stats": {
+      "members": "Members",
+      "payers": "Payers",
+      "seats": "Paid seats",
+      "freeSeats": "Free seats",
+      "soon": "Ending within 60 days",
+      "waiting": "Pending badges"
+    },
+    "tabs": {
+      "todo": "To do",
+      "payers": "By payer",
+      "journal": "Log"
+    },
+    "todo": {
+      "deadlines": "Deadlines",
+      "deadlinesHint": "Memberships ending within 60 days without automatic renewal, or recently ended. A reminder already goes out one month, one week and one day before.",
+      "waiting": "Badges waiting for their referent",
+      "waitingHint": "The entity's referent decides. With no answer after 14 days, you can decide instead: the request moves to the requests to review, and the referent is told.",
+      "waitingLine": "{{person}} asks for the “{{entity}}” badge",
+      "waitingSince": "since {{date}}, referent: {{name}}",
+      "freeSeats": "Seats free for more than a month",
+      "freeSeatsHint": "Paid but nobody holds them. The referent may have forgotten to send the links.",
+      "nothing": "Nothing to do for now."
+    },
+    "ends": "ends on {{date}}",
+    "ended": "ended on {{date}}",
+    "until": "until {{date}}",
+    "renewsOn": "renews on {{date}}",
+    "freeSince": "free since {{date}}",
+    "referent": "referent: {{name}}",
+    "noReferent": "No referent",
+    "occupied": "{{used}}/{{total}} taken",
+    "kind": {
+      "entity": "Entity",
+      "person": "Person"
+    },
+    "state": {
+      "renews": "renews",
+      "soon": "ending",
+      "ended": "ended",
+      "later": "current",
+      "past_due": "payment failed"
+    },
+    "method": {
+      "card": "card",
+      "transfer": "bank transfer",
+      "coins": "Coins",
+      "manual": "manual import"
+    },
+    "search": "Search a payer, referent or occupant",
+    "filter": {
+      "label": "Show",
+      "all": "All payers",
+      "entity": "Entities",
+      "person": "People",
+      "attention": "Needs attention"
+    },
+    "export": "Export (CSV)",
+    "noMatch": "No payer matches.",
+    "none": "No membership yet.",
+    "csv": {
+      "payer": "Payer",
+      "kind": "Type",
+      "referent": "Referent",
+      "plans": "Plans",
+      "seats": "Seats",
+      "occupied": "Taken",
+      "ends": "End",
+      "state": "State",
+      "method": "Payment"
+    },
+    "reason": "Reason",
+    "reasonHint": "Required for a guild admin. It is kept in the log.",
+    "referentDialog": {
+      "name": "Name the referent",
+      "replace": "Replace the referent",
+      "nameTitle": "Name the referent of “{{entity}}”",
+      "replaceTitle": "Replace the referent of “{{entity}}”",
+      "text": "Only if the entity cannot do it itself. The current and new referents are told. Memberships do not change."
+    },
+    "journal": {
+      "none": "Nothing yet.",
+      "gift": "offered seats",
+      "by": "by {{name}}",
+      "badge": {
+        "requested": "{{person}} asks for the “{{entity}}” badge",
+        "accepted": "{{person}} carries the “{{entity}}” badge",
+        "refused": "“{{entity}}” badge refused to {{person}}",
+        "ended": "{{person}} no longer carries the “{{entity}}” badge",
+        "referent_set": "{{person}} becomes referent of “{{entity}}”",
+        "referent_transferred": "{{previous}} hands the “{{entity}}” referent role to {{person}}"
+      },
+      "seat": {
+        "occupied": "{{person}} takes a seat ({{entity}})",
+        "taken_back": "{{person}}'s seat taken back ({{entity}})",
+        "given_back": "{{person}} gives up their seat ({{entity}})",
+        "link_renewed": "Link of a free seat replaced ({{entity}})",
+        "released": "{{person}}'s seat released, another membership takes over ({{entity}})"
+      }
+    },
+    "openEntity": "Open the page",
+    "openProfile": "Open the profile"
   }
 }

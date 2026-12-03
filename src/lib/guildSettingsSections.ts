@@ -4,7 +4,7 @@
  */
 export const GUILD_SETTINGS_SECTIONS = [
   { key: "identity", tabs: ["identity", "features", "services", "services-display", "availability", "documents"] },
-  { key: "membership", tabs: ["membership", "membership-contributions", "applications"] },
+  { key: "membership", tabs: ["membership", "membership-contributions", "adherents", "applications"] },
   { key: "access", tabs: ["members", "roles", "access", "governance", "defaults"] },
   { key: "links", tabs: ["partnerships", "seats"] },
   { key: "integrations", tabs: ["website", "mcp", "agent"] },

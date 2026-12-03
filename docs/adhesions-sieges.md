@@ -123,6 +123,21 @@ Sur la page « Rejoindre », et dans les réglages d'une entité (« Adhésions 
 - Commandes d'entités seulement. Une adhésion personnelle et des sièges offerts en son nom se paient à nouveau normalement.
 - Limite : si quelqu'un réactive l'ancien abonnement dans Stripe après une prolongation, il paie de nouveaux sièges.
 
+## Module d'admin de la guilde
+
+Réglages, Adhésion, « Adhérents » (`?tab=adherents`). Une seule lecture, `guild_membership_overview`, réservée aux admins de
+la guilde ; elle ne renvoie jamais de jeton. Calculs de l'écran : `src/lib/membershipAdmin.ts`.
+
+- **À traiter** : badges et fiches que l'admin décide lui-même ; échéances (fin dans les 60 jours sans renouvellement, ou
+  terminée depuis moins de 60 jours) ; badges qui attendent leur référent ; sièges libres depuis plus d'un mois.
+- **Par payeur** : une entité, ou une personne qui paie pour elle-même ou offre des sièges. Un occupant n'est pas un payeur.
+  Sièges, occupants, référent. L'admin reprend un siège ou nomme le référent, toujours avec un motif. Export CSV
+  (séparateur « ; ») pour la comptabilité.
+- **Journal** : les 200 derniers changements de badges, de référents et de sièges.
+
+L'admin décide un badge pour une entité sans référent, ou quand le référent n'a pas répondu depuis 14 jours (décision de PA,
+3 décembre 2026 ; `guild_admin_decides_affiliation`). Le délai part de la dernière demande, et le référent est prévenu.
+
 ## Appartenances
 
 Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
@@ -131,7 +146,7 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 | --- | --- | --- |
 | Devenir référent | `referent_from_payment` | Le serveur, au paiement : qui inscrit l'entité et paie est référent, avec le badge. S'il y en a déjà un, il le reste, sauf si l'adhésion de l'entité a expiré et qu'un admin de sa fiche paie |
 | Demander le badge | `request_affiliation` | Soi-même, dès le niveau 1 ; confirmé tout de suite pour le responsable de la fiche |
-| Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent |
+| Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent, ou après 14 jours sans réponse |
 | Nommer ou transmettre le rôle | `set_referent` | Référent en place ; sinon responsable de la fiche ou admin de la guilde, avec un motif |
 | Quitter ou retirer | `end_affiliation` | La personne, ou ceux qui suivent l'entité ; le référent transmet d'abord |
 
@@ -161,5 +176,5 @@ laquelle l'entité est déjà reliée (`can_decide_suggestion`). Rien de rempli 
 ## Vérifier et revenir en arrière
 
 - Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql`, `seat_orders_rls.sql`,
-  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql` et `seat_management_rls.sql` (transaction annulée à la fin).
+  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql`, `seat_management_rls.sql` et `guild_membership_admin_rls.sql` (transaction annulée à la fin).
 - Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.

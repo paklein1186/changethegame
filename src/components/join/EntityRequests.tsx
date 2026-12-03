@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 interface Request { kind: "badge" | "details"; id: string; person: string | null; entity_name: string | null; territory_name: string | null; org_kind: string | null }
 
 /** Badges demandés et fiches à compléter que la personne connectée peut décider : la base choisit lesquels. */
-export function EntityRequests({ guildId, userId }: { guildId: string; userId: string }) {
+export function EntityRequests({ guildId, userId, onDecided }: { guildId: string; userId: string; onDecided?: () => void }) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -28,6 +28,7 @@ export function EntityRequests({ guildId, userId }: { guildId: string; userId: s
     setBusyId(null);
     toast(error ? { title: t("entityRequests.failed"), variant: "destructive" } : { title: t(accept ? "entityRequests.accepted" : "entityRequests.refused") });
     refetch();
+    onDecided?.();
   };
 
   return (

@@ -62,11 +62,11 @@ import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
 import { GuildMembershipSettingsPanel } from "@/components/guild/GuildMembershipSettingsPanel";
-import { EntityRequests } from "@/components/join/EntityRequests";
 import { GuildJoinPageSettings } from "@/components/join/GuildJoinPageSettings";
 import { GuildSolidarityCodes } from "@/components/guild/GuildSolidarityCodes";
 import { GuildTransferOrders } from "@/components/guild/GuildTransferOrders";
 import { GuildEuroPlansSettings } from "@/components/guild/GuildEuroPlansSettings";
+import { GuildMembershipAdmin } from "@/components/guild/GuildMembershipAdmin";
 import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
 import { ExitProtocolSettings } from "@/components/ocu/ExitProtocolSettings";
@@ -83,6 +83,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "governance", get label() { return i18n.t("uiGuildSettings.governance"); }, icon: Vote },
   { key: "membership", get label() { return i18n.t("uiGuildSettings.membershipPolicy"); }, icon: ClipboardList },
   { key: "membership-contributions", get label() { return i18n.t("uiGuildSettings.membershipContributions"); }, icon: Users },
+  { key: "adherents", get label() { return i18n.t("guildSettings.tabs.adherents"); }, icon: Users },
   { key: "applications", get label() { return i18n.t("uiGuildSettings.applications"); }, icon: Users },
   { key: "members", get label() { return i18n.t("uiGuildSettings.membersRoles"); }, icon: Users },
   { key: "roles", get label() { return i18n.t("uiGuildSettings.customRoles"); }, icon: Tag },
@@ -923,7 +924,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                   <div className="space-y-8">
                     <GuildEuroPlansSettings guild={guild} guildId={guildId} />
                     <GuildJoinPageSettings guild={guild} guildId={guildId} />
-                    <EntityRequests guildId={guildId} userId={currentUser.id} />
                     <GuildSolidarityCodes guildId={guildId} />
                     <GuildTransferOrders guildId={guildId} />
                     <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
@@ -935,6 +935,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                   </>
                 )
               )}
+
+              {activeTab === "adherents" && <GuildMembershipAdmin guildId={guildId} userId={currentUser.id}/>}
 
               {/* ── Applications ── */}
               {activeTab === "applications" && (

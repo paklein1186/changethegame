@@ -10,7 +10,7 @@ describe("rubriques des réglages de guilde", () => {
   it("garde toutes les pages d'avant, chacune dans une seule rubrique", () => {
     const tabs = GUILD_SETTINGS_SECTIONS.flatMap((s) => [...s.tabs] as string[]);
     expect(new Set(tabs).size).toBe(tabs.length);
-    for (const tab of ["identity", "features", "governance", "membership", "membership-contributions", "applications", "members", "roles", "services",
+    for (const tab of ["identity", "features", "governance", "membership", "membership-contributions", "adherents", "applications", "members", "roles", "services",
       "services-display", "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
   });
 
