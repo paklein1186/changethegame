@@ -4133,6 +4133,7 @@ export type Database = {
           level: number | null
           name: string
           opens: string | null
+          requestable: boolean
           requires_dues: boolean
           sort_order: number
           validated_by: string | null
@@ -4153,6 +4154,7 @@ export type Database = {
           level?: number | null
           name: string
           opens?: string | null
+          requestable?: boolean
           requires_dues?: boolean
           sort_order?: number
           validated_by?: string | null
@@ -4172,6 +4174,7 @@ export type Database = {
           level?: number | null
           name?: string
           opens?: string | null
+          requestable?: boolean
           requires_dues?: boolean
           sort_order?: number
           validated_by?: string | null
@@ -5843,6 +5846,58 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "guild_membership_plans_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_role_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          entity_role_id: string
+          guild_id: string
+          id: string
+          message: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_role_id: string
+          guild_id: string
+          id?: string
+          message?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_role_id?: string
+          guild_id?: string
+          id?: string
+          message?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_role_requests_entity_role_id_fkey"
+            columns: ["entity_role_id"]
+            isOneToOne: false
+            referencedRelation: "entity_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_role_requests_guild_id_fkey"
             columns: ["guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
@@ -13156,6 +13211,10 @@ export type Database = {
         Returns: string
       }
       can_view_quest: { Args: { _quest_id: string }; Returns: boolean }
+      cancel_guild_role_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
       cancel_quest_access_request: {
         Args: { p_quest_id: string }
         Returns: undefined
@@ -13240,6 +13299,14 @@ export type Database = {
       decide_guild_link: {
         Args: { p_action: string; p_link_id: string }
         Returns: undefined
+      }
+      decide_guild_role_request: {
+        Args: {
+          p_approve: boolean
+          p_expires_at?: string
+          p_request_id: string
+        }
+        Returns: string
       }
       decide_quest_proposal: {
         Args: { p_actor?: string; p_decision: string; p_proposal_id: string }
@@ -14098,6 +14165,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_guild_deciders: {
+        Args: {
+          p_body: string
+          p_except: string
+          p_guild_id: string
+          p_link: string
+          p_title: string
+          p_type: string
+        }
+        Returns: undefined
+      }
       notify_quest_access: {
         Args: {
           p_body: string
@@ -14229,6 +14307,10 @@ export type Database = {
           p_guild_id: string
           p_link_type: string
         }
+        Returns: string
+      }
+      request_guild_role: {
+        Args: { p_message?: string; p_role_id: string }
         Returns: string
       }
       request_opportunity_help: {

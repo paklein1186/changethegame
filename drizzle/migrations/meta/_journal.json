@@ -498,6 +498,13 @@
       "when": 1796339993281,
       "tag": "0070_transfer_bank_details",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796341373076,
+      "tag": "0071_guild_role_requests",
+      "breakpoints": true
     }
   ]
 }
