@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import logoImg from "@/assets/logo.png";
 import { PortalWelcome, type PortalGuild } from "@/components/portal/PortalWelcome";
-import { clearPortal, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext } from "@/lib/portal";
+import { clearPortal, matchGuildByHost, portalBaseDomain, portalHost, readPortal, savePortal, withSiteNext } from "@/lib/portal";
 
 type OAuthNamespace = {
   getAuthorizationDetails: (id: string) => Promise<{ data: any; error: any }>;
@@ -61,7 +61,7 @@ export default function OAuthConsent() {
       if (host) {
         const { data: guilds } = await supabase.from("guilds")
           .select("id, name, logo_url, website_url, join_policy, euro_membership_enabled, application_questions")
-          .ilike("website_url", `%${host}%`).eq("is_deleted", false).limit(5);
+          .ilike("website_url", `%${portalBaseDomain(host)}%`).eq("is_deleted", false).limit(5);
         const guild = matchGuildByHost((guilds ?? []) as any[], host);
         if (!active) return;
         if (guild) setPortalGuild(guild as PortalGuild);

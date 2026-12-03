@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
-import { matchGuildByHost, readPortal } from "@/lib/portal";
+import { matchGuildByHost, portalBaseDomain, readPortal } from "@/lib/portal";
 
 /**
  * /portail — connexion depuis un site sœur (ex. troistiers.space). Sans mot de passe : un lien magique par e-mail,
@@ -34,7 +34,7 @@ export default function PortalAuth() {
     staleTime: 10 * 60_000,
     queryFn: async () => {
       const { data } = await supabase.from("guilds").select("id, name, logo_url, website_url")
-        .ilike("website_url", `%${portal!.host}%`).eq("is_deleted", false).limit(5);
+        .ilike("website_url", `%${portalBaseDomain(portal!.host)}%`).eq("is_deleted", false).limit(5);
       return matchGuildByHost(data ?? [], portal!.host);
     },
   });

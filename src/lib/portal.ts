@@ -68,10 +68,27 @@ export function clearPortal(): void {
   } catch { /* rien à faire */ }
 }
 
-/** La guilde dont le site web correspond au domaine du site sœur. */
+/**
+ * Domaine de base à chercher dans les sites web des guildes : les deux derniers éléments
+ * (new.troistiers.space → troistiers.space), pour retrouver les guildes candidates.
+ */
+export function portalBaseDomain(host: string | null): string | null {
+  if (!host) return null;
+  return host.split(".").slice(-2).join(".");
+}
+
+/**
+ * La guilde dont le site web correspond au site sœur : même domaine, ou un de ses sous-domaines
+ * (une version d'essai sur new.troistiers.space reste reconnue comme Trois-Tiers, site troistiers.space).
+ * Le plus précis l'emporte si plusieurs guildes conviennent.
+ */
 export function matchGuildByHost<T extends { website_url: string | null }>(guilds: T[], host: string | null): T | null {
   if (!host) return null;
-  return guilds.find((g) => portalHost(g.website_url) === host) ?? null;
+  const candidates = guilds
+    .map((g) => ({ g, site: portalHost(g.website_url) }))
+    .filter(({ site }) => !!site && (host === site || host.endsWith(`.${site}`)))
+    .sort((a, b) => b.site!.length - a.site!.length);
+  return candidates[0]?.g ?? null;
 }
 
 export interface PlanPrice { base_amount_cents: number | null; currency: string | null; billing_interval: string | null }
