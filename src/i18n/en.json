@@ -4340,6 +4340,7 @@
   },
   "autoGuild": {
     "notice": "This page was created automatically from {{agent}}. If this is your place, ask to manage it.",
+    "noticeOrganisation": "ChangeTheGame prepared this page from public information. If you represent this organisation, ask to manage it.",
     "anAgent": "an external agent",
     "claim": "Ask to manage this page",
     "loginToClaim": "Log in to ask",
@@ -4347,6 +4348,7 @@
     "claimFailed": "This page can't be requested (already managed or unavailable).",
     "pending": "Your request is waiting for the coordination team.",
     "messagePlaceholder": "Your link with this place (optional)",
+    "messagePlaceholderOrganisation": "Your link with this organisation (optional)",
     "requests": "Requests to review",
     "someone": "Someone",
     "accept": "Accept",
