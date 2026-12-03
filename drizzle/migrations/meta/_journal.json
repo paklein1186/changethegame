@@ -365,6 +365,27 @@
       "when": 1796210402062,
       "tag": "0051_demo_feve_isolation_courses",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796328395397,
+      "tag": "0052_mcp_keys_and_site_feeds",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796328457809,
+      "tag": "0053_guild_entity_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796328507674,
+      "tag": "0054_member_role_guard",
+      "breakpoints": true
     }
   ]
 }

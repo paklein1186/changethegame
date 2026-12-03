@@ -5121,6 +5121,66 @@ export type Database = {
           },
         ]
       }
+      guild_entity_links: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          entity_id: string
+          entity_type: string
+          from_pack: boolean | null
+          guild_id: string
+          id: string
+          link_type: string
+          requested_by: string
+          source_plan_code: string | null
+          source_user_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          entity_id: string
+          entity_type: string
+          from_pack?: never
+          guild_id: string
+          id?: string
+          link_type: string
+          requested_by?: string
+          source_plan_code?: string | null
+          source_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          from_pack?: never
+          guild_id?: string
+          id?: string
+          link_type?: string
+          requested_by?: string
+          source_plan_code?: string | null
+          source_user_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_entity_links_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_event_attendees: {
         Row: {
           accepted_at: string | null
@@ -12487,6 +12547,10 @@ export type Database = {
         Args: { _quest_id: string }
         Returns: undefined
       }
+      decide_guild_link: {
+        Args: { p_action: string; p_link_id: string }
+        Returns: undefined
+      }
       decide_quest_proposal: {
         Args: { p_actor?: string; p_decision: string; p_proposal_id: string }
         Returns: Json
@@ -13077,6 +13141,10 @@ export type Database = {
         Args: { _guild_id: string; _user_id: string }
         Returns: boolean
       }
+      is_my_entity: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: boolean
+      }
       is_platform_superadmin: { Args: { _user_id: string }; Returns: boolean }
       is_quest_admin: {
         Args: { _quest_id: string; _user_id: string }
@@ -13201,6 +13269,16 @@ export type Database = {
           quest_id: string
         }[]
       }
+      notify_entity_admins: {
+        Args: {
+          p_body: string
+          p_entity_id: string
+          p_entity_type: string
+          p_title: string
+          p_type: string
+        }
+        Returns: undefined
+      }
       notify_quest_access: {
         Args: {
           p_body: string
@@ -13302,6 +13380,15 @@ export type Database = {
           p_user_source: string
         }
         Returns: Json
+      }
+      request_guild_link: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_link_type: string
+        }
+        Returns: string
       }
       request_opportunity_help: {
         Args: { p_match_id: string; p_message: string }
