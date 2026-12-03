@@ -40,7 +40,8 @@ serve(async (req) => {
       console.log(`[GUILD-MEMBERSHIP-REDEEM] redeemed - ${JSON.stringify({ guild: result.guild_id, plan: result.plan_code })}`);
       return json(result);
     }
-    return json(result, result.reason === "invalid" ? 400 : 409);
+    // `code` : lu par src/lib/callFunction.ts ; `reason` : gardé pour les sites qui l'utilisent déjà.
+    return json({ ...result, code: result.reason }, result.reason === "invalid" ? 400 : 409);
   } catch (error) {
     console.log(`[GUILD-MEMBERSHIP-REDEEM] ERROR - ${error instanceof Error ? error.message : String(error)}`);
     return json({ error: "Code could not be used. Please try again." }, 500);

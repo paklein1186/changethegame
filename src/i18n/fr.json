@@ -14003,7 +14003,10 @@
         "name": "Collectivité ou institution",
         "hint": "Commune, GAL, institution qui suit les lieux de son territoire."
       }
-    }
+    },
+    "titleJoin": "Rejoindre {{site}}",
+    "oneAccountJoin": "{{site}} utilise changethegame pour ses adhésions : votre compte est créé en un instant si vous n'en avez pas.",
+    "nextJoin": "Juste après, vous reprendrez votre adhésion là où vous en étiez."
   },
   "entityLinks": {
     "title": "Entités liées",
@@ -14124,13 +14127,14 @@
     "too_many_transfers": "Vous avez déjà trois virements en attente. Réglez-les ou annulez-les d'abord.",
     "transfer_not_allowed": "Cette formule ne se paie pas par virement.",
     "billing_missing": "Indiquez le nom et l'adresse complète.",
-    "referent_exists": "Cette entité a déjà un référent : c'est à lui de commander.",
+    "referent_exists": "Cette entité a déjà un référent. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel.",
     "own_seat_needed": "Gardez au moins un siège pour vous.",
     "invalid_quantity": "Indiquez un nombre de sièges valable.",
     "not_awaited": "Cette demande n'attend plus de virement.",
     "no_account": "La personne qui a fait cette demande n'a plus de compte.",
     "not_matched": "Le paiement n'a pas pu être relié à la guilde. Réessayez.",
-    "other": "L'opération n'a pas abouti. Réessayez dans un instant."
+    "other": "L'opération n'a pas abouti. Réessayez dans un instant.",
+    "has_seats": "Cette entité a déjà une adhésion. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel."
   },
   "membershipTransfer": {
     "button": "Payer par virement, sur facture",
@@ -14186,5 +14190,205 @@
     "confirmed": "Adhésion activée",
     "canceled": "Demande annulée",
     "actionFailed": "L'opération n'a pas abouti"
+  },
+  "membershipPayment": {
+    "cancelled": "Paiement annulé",
+    "cancelledHint": "Aucun montant n'a été débité.",
+    "unconfirmed": "Paiement reçu, confirmation en attente",
+    "unconfirmedHint": "Rechargez la page dans un instant.",
+    "processing": "Paiement en cours de validation",
+    "processingHint": "Votre adhésion sera activée dès sa confirmation.",
+    "confirmed": "Adhésion activée",
+    "confirmedHint": "Merci ! Votre adhésion est active.",
+    "notStarted": "Le paiement n'a pas pu démarrer",
+    "pay": "Payer {{amount}}",
+    "payYear": "Payer {{amount}} / an",
+    "payMonth": "Payer {{amount}} / mois",
+    "chooseFirst": "Choisissez un profil",
+    "openHere": "La page de paiement ne s'est pas ouverte ? L'ouvrir ici"
+  },
+  "joinPageSettings": {
+    "title": "Page « Je veux rejoindre »",
+    "hint": "La page d'entrée de la guilde. Mettez son adresse derrière le bouton « Adhérer » de votre site. Elle s'ouvre quand une formule au prix par siège est proposée.",
+    "see": "Voir la page",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "pageTitle": "Titre (vide = titre par défaut)",
+    "intro": "Texte d'accueil",
+    "save": "Enregistrer",
+    "saved": "Page enregistrée",
+    "failed": "La page n'a pas pu être enregistrée",
+    "returnSites": "Autres sites où revenir après l'adhésion (un par ligne)",
+    "returnSitesHint": "Le site web de la guilde est déjà autorisé. Utile pour une version d'essai."
+  },
+  "entityRequests": {
+    "title": "Demandes à examiner",
+    "badge": "{{person}} demande le badge de « {{entity}} ».",
+    "details": "{{person}} propose de compléter la fiche « {{entity}} ».",
+    "someone": "Une personne",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "accepted": "Demande acceptée",
+    "refused": "Demande refusée",
+    "failed": "La réponse n'a pas pu être enregistrée"
+  },
+  "joinGuild": {
+    "title": "Je veux rejoindre {{guild}}",
+    "open": "Adhérer pour une entité ou occuper un siège",
+    "start": "Continuer",
+    "startHint": "Sans mot de passe : un lien de connexion reçu par e-mail, ou votre compte Google.",
+    "back": "Retour",
+    "backTo": "Revenir sur {{site}}",
+    "toGuild": "Aller à la page de {{guild}}",
+    "applicationFirst": "Cette guilde valide les adhésions : envoyez d'abord une candidature depuis sa page.",
+    "applicationPending": "Votre candidature est en cours d'examen. Vous pourrez adhérer dès qu'elle sera acceptée.",
+    "entries": {
+      "title": "Comment voulez-vous commencer ?",
+      "more": "Autre chose ?",
+      "join": {
+        "name": "J'adhère",
+        "hint": "Pour vous, ou au nom d'une entité qui paie des sièges."
+      },
+      "seat": {
+        "name": "J'occupe un siège",
+        "hint": "Vous avez reçu un jeton : l'adhésion est déjà payée."
+      }
+    },
+    "plan": "Formule",
+    "priceYear": "{{amount}} par personne et par an.",
+    "priceMonth": "{{amount}} par personne et par mois.",
+    "who": {
+      "title": "Pour qui ?",
+      "me": {
+        "name": "Pour moi",
+        "hint": "En votre nom."
+      },
+      "entity": {
+        "name": "Au nom d'une entité",
+        "hint": "Vous payez sa cotisation et en devenez le référent : lieu, collectif, réseau, association, entreprise, fondation, acteur public…"
+      }
+    },
+    "seats": {
+      "members": "Sièges pour les membres de « {{entity}} »",
+      "membersHint": "Chaque personne devient adhérente et porte le badge de l'entité. Vous occupez l'un de ces sièges.",
+      "membersHintMember": "Chaque personne devient adhérente et porte le badge de l'entité. Vous êtes déjà adhérent : aucun siège n'est compté pour vous.",
+      "tiers": "Sièges offerts à d'autres",
+      "tiersHint": "Pour des personnes d'autres lieux ou organisations. Elles deviennent adhérentes sans porter le badge de l'entité.",
+      "gift": "Sièges à offrir en plus du vôtre",
+      "giftHint": "Facultatif. Vous recevrez un jeton par siège, à transmettre.",
+      "giftHintMember": "Vous avez déjà cette adhésion : seuls les sièges offerts sont comptés."
+    },
+    "continueFor": "Continuer : {{amount}}",
+    "pay": {
+      "title": "Paiement",
+      "for": "Pour",
+      "seats": "Sièges",
+      "total": "Total",
+      "referent": "Après le paiement, vous devenez le référent de « {{entity}} » : vous recevez les jetons et les transmettez. S'il y en a déjà un, il le reste."
+    },
+    "seat": {
+      "label": "Jeton reçu",
+      "submit": "Occuper ce siège",
+      "done": "Adhésion activée",
+      "errors": {
+        "invalid": "Ce jeton n'existe pas ou n'est plus valable.",
+        "used": "Ce siège est déjà occupé.",
+        "expired": "Ce siège n'est plus payé : sa période est finie.",
+        "already_member": "Vous avez déjà cette adhésion : laissez ce siège à une autre personne.",
+        "own_code": "Ce siège est à transmettre à une autre personne : votre adhésion est déjà active.",
+        "other": "Le siège n'a pas pu être attribué. Réessayez dans un instant."
+      }
+    },
+    "represent": {
+      "title": "Qui représentez-vous ?",
+      "hintPaid": "Votre siège est payé par « {{payer}} ». Indiquez votre propre lieu ou organisation pour en porter le badge. Vous pouvez le faire plus tard.",
+      "hint": "Indiquez votre lieu ou votre organisation pour en porter le badge. Vous pouvez le faire plus tard.",
+      "save": "C'est l'entité que je représente",
+      "payer": "C'est l'entité qui paie ce siège. Indiquez la vôtre."
+    },
+    "badges": {
+      "title": "Vos badges d'appartenance",
+      "add": "Demander le badge d'une entité",
+      "ask": "Demander ce badge",
+      "asked": "Demande envoyée",
+      "active": "Badge actif",
+      "referent": "référent",
+      "pending": "à confirmer",
+      "refused": "refusé"
+    },
+    "tokens": {
+      "title": "Vos sièges à transmettre",
+      "hint": "Envoyez un lien par personne. Elle se connecte et occupe le siège.",
+      "used": "Sièges occupés : {{used}} sur {{total}}",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "membres": "pour un membre de l'entité",
+      "tiers": "offert"
+    },
+    "mine": {
+      "title": "Votre adhésion",
+      "until": "jusqu'au {{date}}"
+    },
+    "territory": {
+      "label": "Commune ou territoire (facultatif)",
+      "search": "Chercher un territoire",
+      "remove": "Retirer ce territoire"
+    },
+    "missing": {
+      "title": "Il manque des informations sur cette fiche (facultatif)",
+      "save": "Compléter la fiche",
+      "suggest": "Proposer",
+      "saved": "Fiche complétée.",
+      "pending": "Proposition envoyée au responsable de la fiche.",
+      "known": "Ces informations y figurent déjà."
+    },
+    "entity": {
+      "name": "Nom de l'entité",
+      "placeholder": "Cherchez par nom ou par commune",
+      "results": "Fiches trouvées",
+      "mine": "vous en êtes responsable",
+      "hasReferent": "a déjà un référent",
+      "change": "Changer",
+      "create": "Elle n'est pas dans la liste : ajouter « {{name}} »",
+      "add": "Ajouter cette entité",
+      "kind": "Type d'entité",
+      "chooseKind": "Choisir…",
+      "website": "Site web (facultatif)",
+      "number": "Numéro d'entreprise (facultatif)",
+      "duplicate": "Une fiche avec le même nom ou le même site existe déjà. Est-ce l'une de celles-ci ?",
+      "confirmNew": "Non, c'en est une autre : l'ajouter",
+      "sameNumber": "Ce numéro d'entreprise est déjà celui d'une fiche : choisissez-la dans la liste.",
+      "errors": {
+        "kind_missing": "Choisissez le type d'entité.",
+        "name_invalid": "Vérifiez le nom, le site et le numéro.",
+        "territory_missing": "Ce territoire n'existe plus : choisissez-en un autre.",
+        "search": "La recherche n'a pas abouti. Réessayez dans un instant.",
+        "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant."
+      },
+      "hasSeats": "a déjà une adhésion"
+    },
+    "kinds": {
+      "lieu": "Lieu",
+      "collectif": "Guilde ou collectif",
+      "reseau": "Réseau",
+      "partenaire_territorial": "Partenaire territorial",
+      "association": "Association ou ONG",
+      "cooperative": "Coopérative",
+      "acteur_prive": "Entreprise",
+      "acteur_public": "Acteur public",
+      "fondation": "Fondation",
+      "enseignement": "Enseignement ou recherche",
+      "autre": "Autre organisation"
+    },
+    "taken": {
+      "hasSeats": "« {{entity}} » a déjà une adhésion en cours, ou un virement attendu.",
+      "hasReferent": "« {{entity}} » a déjà un référent, mais pas d'adhésion en cours.",
+      "hint": "Avez-vous reçu un code d'adhésion de sa part ? Sinon, adhérez à titre individuel : vous pourrez ensuite demander le badge de l'entité.",
+      "hintMember": "Vous êtes déjà adhérent : demandez simplement le badge de l'entité, dans « Vos badges d'appartenance ».",
+      "code": "J'ai un code",
+      "alone": "Pas de code : adhérer à titre individuel",
+      "addSeats": "« {{entity}} » a déjà une adhésion en cours : les sièges commandés ici s'y ajoutent.",
+      "needAdmin": "Pour renouveler son adhésion et en devenir le référent, il faut être admin de sa fiche : demandez ce droit à un de ses admins."
+    }
   }
 }

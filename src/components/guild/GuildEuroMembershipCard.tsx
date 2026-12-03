@@ -1,10 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, CalendarClock, Check, ExternalLink, Settings2, AlertTriangle } from "lucide-react";
+import { Loader2, CreditCard, CalendarClock, Check, DoorOpen, Settings2, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,15 +11,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildMembership } from "@/hooks/useGuildMembership";
-import { useNavigate } from "react-router-dom";
-import { MembershipTransferButton, MyAwaitedTransfers } from "@/components/guild/MembershipTransfer";
-import { callFunction } from "@/lib/callFunction";
+import { Link, useNavigate } from "react-router-dom";
+import { MembershipPayment, openStripePage } from "@/components/guild/MembershipPayment";
+import { MyAwaitedTransfers } from "@/components/guild/MembershipTransfer";
+import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
+import { joinPath, planIsActive } from "@/lib/joinGuild";
 
 /**
  * Cotisation de guilde en euros (Stripe), pour les guildes qui ont activé
  * `euro_membership_enabled`. Remplace la carte d'adhésion en Coins.
- * Au retour de Stripe (?adhesion=ok&session_id=…), confirme le paiement
- * auprès de guild-euro-confirm, sans attendre le webhook.
+ * Le paiement et son retour sont partagés avec la page « Rejoindre » (MembershipPayment, useConfirmGuildPayment).
  */
 
 interface Plan {
@@ -34,6 +34,7 @@ interface Plan {
   description?: string | null;
   benefits?: string[] | null;
   transfer_allowed?: boolean;
+  per_seat?: boolean;
 }
 
 interface MyPlan {
@@ -57,18 +58,9 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const [extraPersons, setExtraPersons] = useState(0);
   const [smallPlaces, setSmallPlaces] = useState(0);
   const [largePlaces, setLargePlaces] = useState(0);
-  // Jamais coché d'avance : sans ce choix, la personne paie une seule période.
-  const [autoRenew, setAutoRenew] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [codeInput, setCodeInput] = useState("");
-  const [codeBusy, setCodeBusy] = useState(false);
-  const [codeError, setCodeError] = useState<string | null>(null);
-  const [solidarity, setSolidarity] = useState<{ code: string; key: string; amount: number; renewal: number } | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
   const [highlight, setHighlight] = useState(false);
-  const confirmed = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Lien « Gérer ma cotisation » de l'e-mail de rappel (?cotisation=gerer) : on amène la carte à l'écran.
@@ -112,44 +104,12 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       return ((data as any) ?? []) as MyPlan[];
     },
   });
-  const planIsActive = (p: MyPlan) => {
-    const e = p.current_period_end ?? p.membership_expires_at;
-    return ["active", "grace"].includes(p.status) && (!e || new Date(e) > new Date());
-  };
-  const activeCodes = new Set(myPlans.filter(planIsActive).map((p) => p.plan_code));
+  const activeCodes = new Set(myPlans.filter((p) => planIsActive(p)).map((p) => p.plan_code));
   const availablePlans = plans.filter((p) => !activeCodes.has(p.code));
   const [addOpen, setAddOpen] = useState(false);
 
-  // Retour de Stripe : on confirme le paiement une seule fois, puis on nettoie l'adresse.
-  useEffect(() => {
-    if (confirmed.current || !session) return;
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session_id");
-    const outcome = params.get("adhesion");
-    if (outcome === "annulee") {
-      toast({ title: "Paiement annulé", description: "Aucun montant n'a été débité." });
-    }
-    if (outcome !== "ok" || !sessionId) return;
-    confirmed.current = true;
-    (async () => {
-      const { data, error } = await supabase.functions.invoke("guild-euro-confirm", {
-        body: { guild_id: guild.id, session_id: sessionId },
-      });
-      if (error || (data as any)?.error) {
-        toast({ title: "Paiement reçu, confirmation en attente", description: "Rechargez la page dans un instant.", variant: "destructive" });
-      } else if ((data as any)?.pending) {
-        toast({ title: "Paiement en cours de validation", description: "Votre adhésion sera activée dès sa confirmation." });
-      } else {
-        toast({ title: "Adhésion activée", description: "Merci ! Votre badge Adhérent est actif." });
-        refresh();
-        refetchMyPlans();
-      }
-      params.delete("session_id");
-      params.delete("adhesion");
-      const rest = params.toString();
-      window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
-    })();
-  }, [session, guild.id, toast, refresh, refetchMyPlans]);
+  // Retour de Stripe : le paiement est confirmé une seule fois.
+  useConfirmGuildPayment(guild.id, () => { refresh(); refetchMyPlans(); });
 
   const plan = plans.find((p) => p.code === planCode) ?? null;
   const total = plan
@@ -168,35 +128,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const isCreator = guild.created_by_user_id === session?.user?.id;
   const blocked = needsApproval && application?.status !== "APPROVED" && !isCreator;
 
-  // Ce qui est demandé au serveur, par carte ou par virement. Le code solidaire ne part qu'une fois vérifié pour ce choix.
   const choice = { guild_id: guild.id, plan_code: plan?.code, extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces };
-  const choiceKey = JSON.stringify(choice);
-  const reduction = solidarity?.key === choiceKey ? solidarity : null;
-  const order = { ...choice, ...(reduction ? { solidarity_code: reduction.code } : {}) };
-  const toPay = reduction?.amount ?? total;
-  const renewal = reduction?.renewal ?? total;
-  // Un code tapé mais pas appliqué ferait payer le plein tarif sans prévenir.
-  const codePending = !!codeInput.trim() && !reduction;
-
-  const applyCode = async () => {
-    setCodeBusy(true);
-    const { data, error } = await callFunction<{ amount_cents: number; renewal_cents: number }>("guild-euro-checkout", { ...choice, solidarity_code: codeInput, preview: true });
-    setCodeBusy(false);
-    setCodeError(error ? t(`orderErrors.${error.code}`, { defaultValue: t("orderErrors.other") }) : null);
-    setSolidarity(data ? { code: codeInput, key: choiceKey, amount: data.amount_cents, renewal: data.renewal_cents } : null);
-  };
-
-  const pay = async () => {
-    if (!plan) return;
-    setBusy(true);
-    const { data, error } = await callFunction<{ url?: string }>("guild-euro-checkout", { ...order, auto_renew: autoRenew, return_url: window.location.href.split("?")[0] });
-    if (!data?.url) {
-      setBusy(false);
-      toast({ title: "Le paiement n'a pas pu démarrer", description: t(`orderErrors.${error?.code}`, { defaultValue: error?.message ?? t("orderErrors.other") }), variant: "destructive" });
-      return;
-    }
-    openCheckout(data.url);
-  };
 
   const openPortal = async () => {
     setPortalBusy(true);
@@ -213,7 +145,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       });
       return;
     }
-    openCheckout(url);
+    openStripePage(url);
     setPortalBusy(false);
   };
 
@@ -223,27 +155,6 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       Gérer ma cotisation
     </Button>
   );
-
-  /**
-   * Stripe refuse de s'afficher dans une iframe (aperçus Lovable, intégrations) :
-   * on ouvre la page de paiement en pleine fenêtre, sinon dans un nouvel onglet,
-   * et on garde un lien cliquable si le navigateur bloque les deux.
-   */
-  const openCheckout = (url: string) => {
-    setBusy(false);
-    setCheckoutUrl(url);
-    if (window.top === window.self) {
-      window.location.assign(url);
-      return;
-    }
-    try {
-      window.top!.location.href = url;
-      return;
-    } catch {
-      /* navigation de la fenêtre parente interdite : on tente un nouvel onglet */
-    }
-    window.open(url, "_blank", "noopener");
-  };
 
   const priceOf = (p: Plan) =>
     `${euros(p.base_amount_cents)} / ${p.billing_interval === "month" ? "mois" : "an"}${
@@ -313,46 +224,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         count(smallPlaces, setSmallPlaces, "small", `Lieux portés de moins de 20 usagers (${euros(plan.per_small_place_cents)})`)}
       {plan && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
-      {plan && total > 0 && (
-        <div className="space-y-1">
-          <Label htmlFor="solidarity-code" className="text-xs">{t("solidarityCodes.field")}</Label>
-          <div className="flex gap-2">
-            <Input id="solidarity-code" value={codeInput} maxLength={30} autoComplete="off" disabled={codeBusy} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setSolidarity(null); setCodeError(null); }} />
-            <Button type="button" variant="outline" className="shrink-0" onClick={applyCode} disabled={codeBusy || !codeInput.trim() || !!reduction}>
-              {codeBusy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}{t("solidarityCodes.apply")}
-            </Button>
-          </div>
-          {codeError && <p className="text-xs text-destructive" role="alert">{codeError}</p>}
-          {reduction && <p className="text-xs text-primary" role="status">{t("solidarityCodes.applied", { amount: euros(reduction.amount) })}</p>}
-          {codePending && !codeBusy && !codeError && <p className="text-xs text-muted-foreground">{t(solidarity ? "solidarityCodes.reapply" : "solidarityCodes.applyOrClear")}</p>}
-        </div>
-      )}
-      {plan && total > 0 && (
-        <div className="flex items-start gap-2 rounded-md border border-border p-2.5">
-          <Checkbox id="euro-auto-renew" className="mt-0.5" checked={autoRenew} onCheckedChange={(v) => setAutoRenew(v === true)} aria-describedby="euro-auto-renew-hint" />
-          <div className="space-y-1">
-            <Label htmlFor="euro-auto-renew" className="text-sm leading-snug">{t("euroRenewal.authorise")}</Label>
-            <p id="euro-auto-renew-hint" className="text-xs text-muted-foreground" aria-live="polite">
-              {autoRenew
-                ? t(plan.billing_interval === "month" ? "euroRenewal.onMonth" : "euroRenewal.onYear", { amount: euros(renewal) })
-                : t("euroRenewal.off")}
-            </p>
-          </div>
-        </div>
-      )}
-      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy || codePending}>
-        {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-        {plan ? `Payer ${euros(toPay)}${autoRenew && toPay === renewal ? (plan.billing_interval === "month" ? " / mois" : " / an") : ""}` : "Choisissez un profil"}
-      </Button>
-      {plan?.transfer_allowed && session?.user?.email && (
-        <MembershipTransferButton guildId={guild.id} userId={session.user.id} email={session.user.email} order={order} total={euros(toPay)} disabled={total <= 0 || busy || codePending} />
-      )}
-      {checkoutUrl && (
-        <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">
-          La page de paiement ne s'est pas ouverte ? L'ouvrir ici <ExternalLink className="h-3 w-3" />
-        </a>
-      )}
-      <p className="text-[11px] text-muted-foreground">{t("euroRenewal.secure")}</p>
+      <MembershipPayment plan={plan} choice={choice} total={total} returnUrl={window.location.href.split("?")[0]} />
     </div>
   );
 
@@ -365,6 +237,12 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
 
       {session?.user?.id && (
         <MyAwaitedTransfers guildId={guild.id} userId={session.user.id} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />
+      )}
+
+      {plans.some((p) => p.per_seat) && (
+        <Button size="sm" variant="outline" className="h-auto w-full gap-1.5 whitespace-normal py-2" asChild>
+          <Link to={joinPath(guild.id)}><DoorOpen className="h-3.5 w-3.5 shrink-0" /> {t("joinGuild.open")}</Link>
+        </Button>
       )}
 
       {active ? (

@@ -13,7 +13,7 @@ const seul = { guild_id: GUILD, plan_code: "adhesion" };
 const commune = { ...seul, entity_type: "COMPANY", entity_id: COMMUNE, seats_members: 2, seats_tiers: 3 };
 
 /** Un seul code, CODE2345 : 40 € de réduction, première année seulement sauf `onRenewals`. */
-function setup(onRenewals = false) {
+function setup(onRenewals = false, canOrder = "ok") {
   const plan = { guild_id: GUILD, active: true, currency: "eur", billing_interval: "year", per_extra_person_cents: 5000, per_small_place_cents: 0, per_large_place_cents: 0, badge_codes: [] as string[] };
   const db = fakeAdmin({
     guilds: [guild],
@@ -26,7 +26,7 @@ function setup(onRenewals = false) {
   }, { guild_members: ["guild_id", "user_id"] });
   const admin = Object.assign(db, {
     rpc: async (fn: string, a: Record<string, unknown>): Promise<{ data: unknown; error: null }> => {
-      if (fn === "can_order_seats") return { data: "ok", error: null };
+      if (fn === "can_order_seats") return { data: canOrder, error: null };
       if (fn !== "use_solidarity_code") return { data: null, error: null };
       if (a._code !== "CODE2345") return { data: [{ reason: "invalid" }], error: null };
       let use = db.tables.guild_solidarity_code_uses[0];
@@ -50,6 +50,14 @@ describe("commande d'adhésion", () => {
     await stripeDiscount(stripe, always);
     expect(coupons.map((c) => [c.amount_off, c.duration])).toEqual([[4000, "once"], [4000, "forever"]]);
     expect(await stripeDiscount(stripe, await prepareOrder(setup().admin, user.id, seul))).toEqual({});
+  });
+
+  it("une entité qui a déjà un référent ou des sièges ne se paie pas une seconde fois", async () => {
+    for (const code of ["referent_exists", "has_seats"]) {
+      await expect(prepareOrder(setup(false, code).admin, user.id, commune)).rejects.toMatchObject({ code, status: 409 });
+      // L'adhésion individuelle reste possible.
+      expect((await prepareOrder(setup(false, code).admin, user.id, seul)).amount).toBe(10000);
+    }
   });
 
   it("l'aperçu ne réserve pas le code, un code inconnu est refusé", async () => {

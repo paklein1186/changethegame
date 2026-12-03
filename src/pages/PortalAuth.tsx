@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
-import { matchGuildByHost, portalBaseDomain, readPortal } from "@/lib/portal";
+import { matchGuildByHost, portalBaseDomain, portalJoinGuildId, readPortal } from "@/lib/portal";
 
 /**
  * /portail — connexion depuis un site sœur (ex. troistiers.space). Sans mot de passe : un lien magique par e-mail,
@@ -22,6 +22,7 @@ export default function PortalAuth() {
   const { t } = useTranslation();
   const { session, loading } = useAuth();
   const portal = readPortal();
+  const joinGuildId = portalJoinGuildId(portal?.next);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,10 +30,11 @@ export default function PortalAuth() {
 
   // Le site sœur, reconnu à son adresse : son nom et son logo accueillent la personne.
   const { data: partner } = useQuery({
-    queryKey: ["portal-partner", portal?.host ?? null],
-    enabled: !!portal?.host,
+    queryKey: ["portal-partner", joinGuildId ?? portal?.host ?? null],
+    enabled: !!portal?.host || !!joinGuildId,
     staleTime: 10 * 60_000,
     queryFn: async () => {
+      if (joinGuildId) return (await supabase.from("guilds").select("id, name, logo_url, website_url").eq("id", joinGuildId).maybeSingle()).data;
       const { data } = await supabase.from("guilds").select("id, name, logo_url, website_url")
         .ilike("website_url", `%${portalBaseDomain(portal!.host)}%`).eq("is_deleted", false).limit(5);
       return matchGuildByHost(data ?? [], portal!.host);
@@ -86,8 +88,8 @@ export default function PortalAuth() {
             {partner?.logo_url && <span className="text-muted-foreground">×</span>}
             <img src={logoImg} alt="changethegame" className="h-8 w-8" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-balance">{t("portal.title", { site })}</h1>
-          <p className="text-sm text-muted-foreground text-balance">{t("portal.oneAccount", { site })}</p>
+          <h1 className="font-display text-2xl font-bold text-balance">{t(joinGuildId ? "portal.titleJoin" : "portal.title", { site })}</h1>
+          <p className="text-sm text-muted-foreground text-balance">{t(joinGuildId ? "portal.oneAccountJoin" : "portal.oneAccount", { site })}</p>
         </header>
 
         {sentTo ? (
@@ -123,7 +125,7 @@ export default function PortalAuth() {
           </section>
         )}
 
-        <p className="text-center text-xs text-muted-foreground text-balance">{t("portal.next", { site })}</p>
+        <p className="text-center text-xs text-muted-foreground text-balance">{t(joinGuildId ? "portal.nextJoin" : "portal.next", { site })}</p>
       </div>
     </main>
   );

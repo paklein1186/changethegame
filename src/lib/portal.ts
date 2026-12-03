@@ -5,6 +5,7 @@
  * celle-ci mémorise d'où vient la personne (referrer) et l'envoie sur /portail : créer un compte ou se
  * connecter, en français, sans passer par l'onboarding complet. Une fois connectée, la page de consentement
  * reconnaît la guilde du site (son site web) et propose de la rejoindre ou d'y adhérer, puis renvoie vers le site.
+ * La page « Rejoindre » d'une guilde (/rejoindre/<id>) se sert de la même connexion, sans consentement OAuth.
  */
 
 export const PORTAL_STORAGE_KEY = "ctg.portal";
@@ -12,7 +13,7 @@ export const PORTAL_STORAGE_KEY = "ctg.portal";
 const PORTAL_TTL_MS = 2 * 60 * 60 * 1000;
 
 export interface PortalContext {
-  /** Page de consentement OAuth à rouvrir une fois connecté (chemin de cette application). */
+  /** Page à rouvrir une fois connecté : consentement OAuth ou « Rejoindre » (chemin de cette application). */
   next: string;
   /** Domaine du site d'où vient la personne, sans « www. » (indice pour reconnaître la guilde). */
   host: string | null;
@@ -29,9 +30,16 @@ export function portalHost(url: string | null | undefined): string | null {
   }
 }
 
-/** Seule destination acceptée après connexion : la page de consentement OAuth de cette application. */
+const JOIN_NEXT = /^\/rejoindre\/([0-9a-f-]{36})(\?(siege=[A-Z0-9-]{1,40}&?)?(retour=[\w%.~!*'()-]+)?)?$/;
+
+/** Seules destinations acceptées après connexion : le consentement OAuth de cette application, ou la page « Rejoindre ». */
 export function isSafePortalNext(next: string | null | undefined): next is string {
-  return typeof next === "string" && /^\/\.lovable\/oauth\/consent\?authorization_id=[\w-]+(&[\w%=.-]*)*$/.test(next);
+  return typeof next === "string" && (/^\/\.lovable\/oauth\/consent\?authorization_id=[\w-]+(&[\w%=.-]*)*$/.test(next) || JOIN_NEXT.test(next));
+}
+
+/** La guilde à rejoindre, si la personne vient de la page « Rejoindre ». */
+export function portalJoinGuildId(next: string | null | undefined): string | null {
+  return next?.match(JOIN_NEXT)?.[1] ?? null;
 }
 
 // Stockage local, pas de session : le lien de confirmation par e-mail s'ouvre souvent dans un nouvel onglet.

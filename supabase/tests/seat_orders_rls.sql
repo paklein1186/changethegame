@@ -10,7 +10,7 @@ INSERT INTO public.profiles (user_id, name)
 SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@commandes.test' ON CONFLICT DO NOTHING;
 INSERT INTO public.guilds (id, name, created_by_user_id, enable_membership)
 VALUES ('d0000000-0000-4000-8000-0000000000a1', 'Guilde de test (commandes)', 'd0000000-0000-4000-8000-000000000001', true);
-INSERT INTO public.companies (id, name) VALUES ('d0000000-0000-4000-8000-0000000000c1', 'GAL de test');
+INSERT INTO public.companies (id, name) VALUES ('d0000000-0000-4000-8000-0000000000c1', 'GAL de test'), ('d0000000-0000-4000-8000-0000000000c2', 'Sans siège');
 INSERT INTO public.company_members (company_id, user_id, role) VALUES ('d0000000-0000-4000-8000-0000000000c1', 'd0000000-0000-4000-8000-000000000004', 'ADMIN');
 INSERT INTO public.guild_membership_plans (guild_id, code, label, per_seat, base_amount_cents, badge_codes)
 VALUES ('d0000000-0000-4000-8000-0000000000a1', 'adhesion', 'Adhésion', true, 10000, '{}');
@@ -46,7 +46,7 @@ DECLARE
   g uuid := 'd0000000-0000-4000-8000-0000000000a1'; c uuid := 'd0000000-0000-4000-8000-0000000000c1'; o uuid := 'd0000000-0000-4000-8000-0000000000e1';
   p text := 'd0000000-0000-4000-8000-00000000000'; see text := 'SELECT id, status FROM guild_seat_orders';
 BEGIN
-  PERFORM pg_temp.expect('sans référent, tout le monde peut inscrire l''entité', can_order_seats(g, 'COMPANY', c, (p || '2')::uuid), 'ok');
+  PERFORM pg_temp.expect('sans référent ni siège, tout le monde peut inscrire l''entité', can_order_seats(g, 'COMPANY', 'd0000000-0000-4000-8000-0000000000c2', (p || '2')::uuid), 'ok');
   PERFORM referent_from_payment(g, 'COMPANY', c, (p || '3')::uuid);
   PERFORM pg_temp.expect('avec un référent, un autre membre ne commande pas pour elle', can_order_seats(g, 'COMPANY', c, (p || '2')::uuid), 'referent_exists');
   PERFORM pg_temp.expect('le référent et le responsable de la fiche, oui', can_order_seats(g, 'COMPANY', c, (p || '3')::uuid) || can_order_seats(g, 'COMPANY', c, (p || '4')::uuid), 'okok');
