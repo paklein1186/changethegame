@@ -14063,5 +14063,12 @@
     "seatPrice": "Price of one seat (€)",
     "help": "Each seat makes one person a member. An entity can buy several: the server multiplies this price by the number of seats.",
     "priceMissing": "Set the price of one seat for “{{name}}”."
+  },
+  "euroRenewal": {
+    "authorise": "Allow automatic renewal",
+    "onYear": "{{amount}} will be charged every year to the same payment method. We email you a reminder one week before; you can stop it at any time.",
+    "onMonth": "{{amount}} will be charged every month to the same payment method. You can stop it at any time.",
+    "off": "Optional. Without it, you pay once and the membership ends at the end of the period.",
+    "secure": "Secure payment by Stripe."
   }
 }

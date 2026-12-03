@@ -7,6 +7,7 @@
 // Effets :
 //   - paiement initial ou renouvellement payé → adhésion active jusqu'à la fin de période,
 //     badges de la formule (ex. « adherent ») attribués avec la même date d'expiration ;
+//   - payé sans autoriser le renouvellement automatique → renouvellement arrêté tout de suite ;
 //   - échec de paiement → statut past_due ; abonnement supprimé → statut canceled ;
 //   - arrêt du renouvellement demandé dans Stripe → cancel_at_period_end ;
 //   - pack de questions payé (paiement unique, metadata.kind = guild_credits) → achat crédité.
@@ -16,6 +17,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { activateFromSubscription } from "../_shared/guild-euro-membership.ts";
+import { applyRenewalChoice } from "../_shared/renewal-choice.ts";
 import { grantCreditsFromSession } from "../_shared/guild-credits.ts";
 
 const log = (step: string, details?: unknown) =>
@@ -88,9 +90,9 @@ serve(async (req) => {
         }
         if (event.type !== "checkout.session.completed") break;
         if (session.mode !== "subscription" || !session.subscription) break;
-        const sub = await stripe.subscriptions.retrieve(
+        const sub = await applyRenewalChoice(stripe, await stripe.subscriptions.retrieve(
           typeof session.subscription === "string" ? session.subscription : session.subscription.id,
-        );
+        ));
         await activateFromSubscription(admin, ref, sub, session.amount_total ?? null, session.currency ?? null);
         break;
       }
@@ -98,7 +100,7 @@ serve(async (req) => {
         const invoice = event.data.object;
         const subId = subscriptionIdOf(invoice);
         if (!subId) break;
-        const sub = await stripe.subscriptions.retrieve(subId);
+        const sub = await applyRenewalChoice(stripe, await stripe.subscriptions.retrieve(subId));
         await activateFromSubscription(admin, ref, sub, invoice.amount_paid ?? null, invoice.currency ?? null);
         break;
       }

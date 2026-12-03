@@ -7,6 +7,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { seatQuote } from "../_shared/seat-orders.ts";
+import { renewalChoice, renewalNotice } from "../_shared/renewal-choice.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -202,6 +203,7 @@ serve(async (req) => {
       orderId = order.id;
     }
 
+    const autoRenew = renewalChoice(body?.auto_renew);
     const metadata = {
       ...(orderId ? { order_id: orderId } : {}),
       kind: "guild_membership",
@@ -212,6 +214,7 @@ serve(async (req) => {
       extra_persons: String(extraPersons),
       small_places: String(smallPlaces),
       large_places: String(largePlaces),
+      auto_renew: autoRenew,
     };
 
     const stripe = new Stripe(secretKey, { apiVersion: "2025-08-27.basil" });
@@ -232,6 +235,7 @@ serve(async (req) => {
       ],
       metadata,
       subscription_data: { metadata },
+      custom_text: { submit: { message: renewalNotice(autoRenew, plan.billing_interval) } },
       // {CHECKOUT_SESSION_ID} est remplacé par Stripe ; il ne doit pas être encodé.
       // La page de retour le transmet à guild-euro-confirm pour activer l'adhésion sans attendre le webhook.
       success_url: `${withParam(back, "ok")}&session_id={CHECKOUT_SESSION_ID}`,

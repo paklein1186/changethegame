@@ -14063,5 +14063,12 @@
     "seatPrice": "Prix d'un siège (€)",
     "help": "Chaque siège fait adhérer une personne. Une entité peut en acheter plusieurs : le serveur multiplie ce prix par le nombre de sièges.",
     "priceMissing": "Indiquez le prix d'un siège pour « {{name}} »."
+  },
+  "euroRenewal": {
+    "authorise": "Autoriser le renouvellement automatique",
+    "onYear": "{{amount}} seront prélevés chaque année avec le même moyen de paiement. Un rappel par e-mail part une semaine avant ; vous pouvez l'arrêter à tout moment.",
+    "onMonth": "{{amount}} seront prélevés chaque mois avec le même moyen de paiement. Vous pouvez l'arrêter à tout moment.",
+    "off": "Facultatif. Sans cette autorisation, vous payez une seule fois et l'adhésion s'arrête à la fin de la période.",
+    "secure": "Paiement sécurisé par Stripe."
   }
 }

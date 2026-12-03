@@ -34,6 +34,9 @@ des réglages (`guild_membership_plans`).
   `invalid_quantity`.
 - Au paiement : sièges créés, référent nommé s'il n'y en a pas, siège de la personne qui commande attribué. Tout est
   rejouable ; la commande ne passe « active » qu'en dernier.
+- Renouvellement automatique : seulement si la personne l'a coché avant de payer (`auto_renew: true`, jamais par défaut).
+  Sinon `applyRenewalChoice` arrête l'abonnement dès le paiement confirmé, une seule fois. Vaut pour toutes les formules en
+  euros et pour tout site qui appelle `guild-euro-checkout` ; le choix reste dans les métadonnées Stripe.
 - L'abonnement et le client Stripe sont ceux de la commande, pas de l'adhésion personnelle du référent. Changer de
   référent donne la commande au suivant. Le responsable de la fiche la voit aussi : c'est la base de la page « adhésions
   aux guildes » de l'admin de l'entité (étape 5).
