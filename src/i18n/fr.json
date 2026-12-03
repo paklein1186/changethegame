@@ -14174,14 +14174,11 @@
   "membershipTransfer": {
     "button": "Payer par virement, sur facture",
     "title": "Payer {{total}} par virement",
-    "text": "La guilde vous envoie une facture à cette adresse. L'adhésion commence quand le virement est reçu, pour une période complète, et ne se renouvelle pas toute seule.",
+    "text": "Vous recevez tout de suite les coordonnées du virement, et la guilde vous envoie une facture à cette adresse. L'adhésion commence quand le virement est reçu, pour une période complète, et ne se renouvelle pas toute seule.",
     "back": "Retour",
     "submit": "Envoyer la demande",
-    "created": "Demande enregistrée",
-    "createdHint": "Les informations de paiement partent à {{email}} et restent sur cette page.",
     "failed": "La demande n'a pas pu être envoyée",
     "pending": "Virement attendu",
-    "communication": "Communication : {{reference}}",
     "pendingHint": "L'adhésion commencera quand la guilde aura confirmé le virement.",
     "cancel": "Annuler la demande",
     "cancelConfirm": "Annuler cette demande ? Si vous avez déjà fait le virement, contactez plutôt la guilde.",
@@ -14194,13 +14191,24 @@
       "country": "Pays (2 lettres, ex. BE)",
       "company_number": "Numéro d'entreprise (facultatif)",
       "reference": "Votre référence ou bon de commande (facultatif)"
-    }
+    },
+    "doneTitle": "Demande enregistrée : reste à faire le virement",
+    "doneText": "Ces informations partent aussi à {{email}} et restent sur la page d'adhésion.",
+    "payer": "Payé par",
+    "amount": "Montant",
+    "beneficiary": "Bénéficiaire",
+    "reference": "Communication",
+    "qr": "Scannez avec l'app de votre banque",
+    "qrAlt": "Code QR du virement",
+    "copy": "Copier",
+    "noDetails": "La guilde vous envoie une facture avec ses coordonnées bancaires.",
+    "close": "Fermer"
   },
   "transferOrders": {
     "title": "Virements et factures",
     "hint": "Pour les formules payables par virement. Émettez la facture dans votre comptabilité avec l'adresse ci-dessous, notez son numéro, puis confirmez le virement à son arrivée : l'adhésion commence ce jour-là.",
-    "instructions": "Informations de paiement, envoyées à la personne qui paie",
-    "instructionsPlaceholder": "Compte bancaire (IBAN), titulaire, délai de paiement…",
+    "instructions": "Autres informations de paiement (facultatif)",
+    "instructionsPlaceholder": "Délai de paiement, contact pour la facture…",
     "save": "Enregistrer",
     "saved": "Informations de paiement enregistrées",
     "saveFailed": "Enregistrement impossible",
@@ -14224,7 +14232,14 @@
     "back": "Retour",
     "confirmed": "Adhésion activée",
     "canceled": "Demande annulée",
-    "actionFailed": "L'opération n'a pas abouti"
+    "actionFailed": "L'opération n'a pas abouti",
+    "bankTitle": "Coordonnées bancaires",
+    "bankHint": "Avec le bénéficiaire et l'IBAN, la personne voit un code QR : son app bancaire remplit le virement toute seule.",
+    "beneficiary": "Bénéficiaire (titulaire du compte)",
+    "bic": "BIC (facultatif)",
+    "ibanWrong": "Cet IBAN n'est pas valide : vérifiez les chiffres.",
+    "bicWrong": "Ce BIC n'est pas valide (8 ou 11 caractères).",
+    "bankIncomplete": "Donnez le bénéficiaire et l'IBAN ensemble."
   },
   "membershipPayment": {
     "cancelled": "Paiement annulé",
@@ -14296,7 +14311,8 @@
       "title": "Pour qui ?",
       "me": {
         "name": "Pour moi",
-        "hint": "En votre nom."
+        "hint": "En votre nom.",
+        "already": "Vous avez déjà cette adhésion. Pour d'autres personnes, adhérez au nom de votre lieu ou organisation."
       },
       "entity": {
         "name": "Au nom d'une entité",
@@ -14306,12 +14322,7 @@
     "seats": {
       "members": "Sièges pour les membres de « {{entity}} »",
       "membersHint": "Chaque personne devient adhérente et porte le badge de l'entité. Vous occupez l'un de ces sièges.",
-      "membersHintMember": "Chaque personne devient adhérente et porte le badge de l'entité. Vous êtes déjà adhérent : aucun siège n'est compté pour vous.",
-      "tiers": "Sièges offerts à d'autres",
-      "tiersHint": "Pour des personnes d'autres lieux ou organisations. Elles deviennent adhérentes sans porter le badge de l'entité.",
-      "gift": "Sièges à offrir en plus du vôtre",
-      "giftHint": "Facultatif. Vous recevrez un jeton par siège, à transmettre.",
-      "giftHintMember": "Vous avez déjà cette adhésion : seuls les sièges offerts sont comptés."
+      "membersHintMember": "Chaque personne devient adhérente et porte le badge de l'entité. Vous êtes déjà adhérent : aucun siège n'est compté pour vous."
     },
     "continueFor": "Continuer : {{amount}}",
     "pay": {
@@ -14349,7 +14360,10 @@
       "active": "Badge actif",
       "referent": "référent",
       "pending": "à confirmer",
-      "refused": "refusé"
+      "refused": "refusé",
+      "hint": "Chaque lieu ou organisation dont vous faites partie vous donne un badge. Ajoutez-en autant que nécessaire.",
+      "addPlace": "Ajouter un tiers-lieu auquel je suis rattaché·e",
+      "addIn": "Ajouter : {{category}}"
     },
     "mine": {
       "title": "Votre adhésion",

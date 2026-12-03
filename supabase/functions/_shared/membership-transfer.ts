@@ -88,8 +88,11 @@ export async function requestTransfer(admin: any, user: { id: string; email: str
     await claimSolidarity(admin, order.solidarityUseId, { status: "used", used_at: new Date().toISOString() });
     claimed = true;
     const id = await insertSeatOrder(admin, user.id, order, { payment_method: "transfer", reference, billing: { ...billing, email: user.email } });
-    const { data: settings } = await admin.from("guild_transfer_settings").select("instructions").eq("guild_id", order.guild.id).maybeSingle();
-    return { order, id, reference, billing, amount_cents: order.dueNow, instructions: settings?.instructions ?? null };
+    const { data: settings } = await admin.from("guild_transfer_settings").select("instructions, beneficiary, iban, bic").eq("guild_id", order.guild.id).maybeSingle();
+    return {
+      order, id, reference, billing, amount_cents: order.dueNow, instructions: settings?.instructions ?? null,
+      bank: { beneficiary: settings?.beneficiary ?? null, iban: settings?.iban ?? null, bic: settings?.bic ?? null },
+    };
   } catch (e) {
     if (claimed) await giveBackCode(admin, order.solidarityUseId);
     else await releaseSolidarity(admin, order.solidarityUseId);
