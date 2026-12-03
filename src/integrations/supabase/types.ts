@@ -8548,7 +8548,7 @@ export type Database = {
           persona_confidence: number | null
           persona_source: string | null
           persona_type: string
-          preferred_language: string
+          preferred_language: string | null
           public_visibility: string
           pulse_nudge_sent: boolean
           resource_catalyst_xp: number
@@ -8627,7 +8627,7 @@ export type Database = {
           persona_confidence?: number | null
           persona_source?: string | null
           persona_type?: string
-          preferred_language?: string
+          preferred_language?: string | null
           public_visibility?: string
           pulse_nudge_sent?: boolean
           resource_catalyst_xp?: number
@@ -8705,7 +8705,7 @@ export type Database = {
           persona_confidence?: number | null
           persona_source?: string | null
           persona_type?: string
-          preferred_language?: string
+          preferred_language?: string | null
           public_visibility?: string
           pulse_nudge_sent?: boolean
           resource_catalyst_xp?: number

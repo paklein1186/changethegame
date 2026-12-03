@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2, Mail, MailCheck } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
+import { PageLanguageSwitcher } from "@/components/PageLanguageSwitcher";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -81,6 +82,7 @@ export default function PortalAuth() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PageLanguageSwitcher />
       <div className="w-full max-w-md space-y-6">
         <header className="text-center space-y-3">
           <div className="flex items-center justify-center gap-3">

@@ -58,3 +58,7 @@
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
+
+## Language
+
+- `profiles.preferred_language` stays empty until the person chooses: at first sign-in the app saves the screen language (`profileLanguageSync` in `src/lib/language.ts`). Never give it a default again: with `'en'` by default, every account created in French from a guild site switched to English.
