@@ -52,8 +52,43 @@ serve(async (req) => {
     const password = Deno.env.get("DEMO_FEVE_PASSWORD");
     if (!password && parsed.data.action !== "purge") return json({ error: "DEMO_FEVE_PASSWORD absent" }, 500);
 
+    // Liens identifiés par leur contenu (une quête et un territoire, une guilde et un membre…) : un lien déjà
+    // présent avec un autre id (créé à la main pendant une démonstration, ou par un ancien chargement) est
+    // réutilisé et inscrit au registre, au lieu d'un doublon que les contraintes d'unicité refuseraient.
+    const NATURAL_KEYS: Record<string, string[]> = {
+      user_territories: ["user_id", "territory_id"],
+      quest_territories: ["quest_id", "territory_id"],
+      guild_territories: ["guild_id", "territory_id"],
+      company_territories: ["company_id", "territory_id"],
+      service_territories: ["service_id", "territory_id"],
+      course_territories: ["course_id", "territory_id"],
+      quest_participants: ["quest_id", "user_id"],
+      quest_hosts: ["quest_id", "entity_type", "entity_id"],
+      guild_members: ["guild_id", "user_id"],
+      company_members: ["company_id", "user_id"],
+      course_enrollments: ["course_id", "user_id"],
+    };
+
+    async function register(table: string, rowId: string, key: string) {
+      const { error } = await admin.from("demo_seed_registry").upsert({
+        table_name: table, row_id: rowId, seed_key: SEED,
+      }, { onConflict: "seed_key,table_name,row_id" });
+      if (error) throw new Error(`registre/${key}: ${error.message}`);
+    }
+
     async function row(table: string, key: string, values: Record<string, unknown>, conflict = "id") {
       const rowId = await did(key);
+      const natural = NATURAL_KEYS[table];
+      if (natural && natural.every((column) => values[column] != null)) {
+        let lookup = admin.from(table).select("id");
+        for (const column of natural) lookup = lookup.eq(column, values[column]);
+        const { data: existing, error: lookupError } = await lookup.limit(1).maybeSingle();
+        if (lookupError) throw new Error(`${table}/${key}: ${lookupError.message}`);
+        if (existing && existing.id !== rowId) {
+          await register(table, existing.id, key);
+          return existing.id as string;
+        }
+      }
       const payload = conflict === "user_id" ? { user_id: rowId, ...values } : { id: rowId, ...values };
       if (table === "feed_posts") {
         const { error } = await admin.rpc("demo_feve_upsert_post", {
@@ -244,19 +279,7 @@ serve(async (req) => {
       const territories: Record<string, string> = {};
       for (const [name, lat, lng, summary, parent] of territoryDefs) territories[name] = await ensureTerritory(name, lat, lng, summary, parent);
       const bresse = territories["Bresse (démo)"];
-      // Maurice peut déjà être rattaché à la Bresse (retouche manuelle, ancien chargement) avec un autre id :
-      // on garde ce rattachement au lieu d'en créer un second, que la contrainte (user_id, territory_id) refuserait.
-      const { data: mauriceTerritory, error: mauriceTerritoryError } = await admin.from("user_territories")
-        .select("id").eq("user_id", maurice.userId).eq("territory_id", bresse).maybeSingle();
-      if (mauriceTerritoryError) throw new Error(`user_territories/maurice: ${mauriceTerritoryError.message}`);
-      if (mauriceTerritory) {
-        const { error: regError } = await admin.from("demo_seed_registry").upsert({
-          table_name: "user_territories", row_id: mauriceTerritory.id, seed_key: SEED,
-        }, { onConflict: "seed_key,table_name,row_id" });
-        if (regError) throw new Error(`registre/user-territory:maurice: ${regError.message}`);
-      } else {
-        await row("user_territories", "user-territory:maurice", { user_id: maurice.userId, territory_id: bresse, attachment_type: "RESIDENCE", is_primary: true });
-      }
+      await row("user_territories", "user-territory:maurice", { user_id: maurice.userId, territory_id: bresse, attachment_type: "RESIDENCE", is_primary: true });
 
       const naturalSystemId = await row("natural_systems", "natural-system:seille", {
         name: "La Seille et ses prairies humides (démo)", type: "river", system_type: "river_watershed",
