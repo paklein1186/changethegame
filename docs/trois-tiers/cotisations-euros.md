@@ -121,6 +121,27 @@ Migration `20261204090000_solidarity_codes_and_invoices.sql`. Réglages → coti
 Fonctions à déployer : `guild-euro-checkout`, `guild-euro-invoice`, `guild-euro-webhook`, `guild-euro-confirm`,
 `guild-membership-redeem`, `guild-membership-reminders`, `guild-plan-conversion`.
 
+## Page « Je veux rejoindre » (étape 4)
+
+Adresse : `/rejoindre/<id de la guilde>?retour=<page du site>`. Le retour n'est suivi que s'il mène, en https, au site web
+de la guilde, à un autre site autorisé par ses admins, ou à un de leurs sous-domaines. Textes et sites : Réglages → Cotisation. Connexion par lien e-mail (parcours `/portail`).
+
+- Parcours : pour qui → lieu ou organisation → paiement. La même page sert à compléter un pack payé ou reçu par code, à
+  utiliser un code et à retrouver les codes à transmettre.
+- Migration `20261204120000_membership_onboarding.sql` : badges des packs (`pack_default_badges`), `entity_roles.needs_validation`,
+  `guild_badge_validations`, `guild_pack_entities`, `companies.registration_number`, `guilds.join_page`.
+- Badges par pack : adhérent {adherent} ; lieu {adherent, lieu*} ; organisation {adherent, lead_organisation} ; réseau
+  {adherent, reseau} ; acteur public {adherent, lead_organisation, acteur_public*} ; acteur privé {adherent,
+  lead_organisation, acteur_prive}. `*` : attend la coordination, sans bloquer l'adhésion. Changer de lieu,
+  d'organisation ou de territoire remet le badge en attente.
+- Chercher avant de créer : nom, site web, numéro d'entreprise. Le même numéro est toujours refusé ; le même nom ou le même
+  site demande une confirmation. Les lieux de Space2 sont déjà des guildes, donc trouvés ; `agent-sync` relie un lieu créé à
+  la main (même nom, et même site ou commune) au lieu d'en faire un double.
+- Fiche sans responsable : la coordination valide la réclamation. Fiche avec responsable : il répond ; la coordination
+  aussi, si la fiche est déjà reliée à la guilde. Rien n'est envoyé ni accordé avant que le pack soit actif.
+- Le lien avec la guilde (`guild_entity_links`) apparaît quand tout est validé et finit avec le pack.
+- `guild-member-profile` renvoie en plus `packs` et `badges_en_attente`.
+
 ## Codes d'adhésion : payer pour d'autres (décision du 19/11/2026)
 
 Un payeur (organisation d'accompagnement, GAL partenaire bénéficiaire) paie des places en plus de sa propre adhésion.

@@ -8,7 +8,8 @@
 // guilde, adhésion payée (formule la plus haute), formules cumulées (plans), niveau calculé, badges (rôles de guilde à code, avec date de fin et portée) et
 // accès propres aux quêtes reliées aux projets du site (acces_quetes : lecture = accès
 // personnel, equipe = participant, admin = co-admin de la quête ; donnés et retirés sur
-// ChangeTheGame, recopiés par le site). Le site décide ensuite des accès selon sa configuration.
+// ChangeTheGame, recopiés par le site), organisation ou lieu de chaque pack avec son territoire (packs) et badges qui
+// attendent la coordination (badges_en_attente). Le site décide ensuite des accès selon sa configuration.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
@@ -68,6 +69,14 @@ serve(async (req) => {
         .eq("user_id", user.id),
       admin.from("guild_membership_plans").select("code, level").eq("guild_id", guildId),
       admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: user.id }),
+    ]);
+    const [{ data: packRows }, { data: waiting }] = await Promise.all([
+      admin
+        .from("guild_pack_entities")
+        .select("plan_code, entity_type, entity_id, territory_id, territory_scale, claim_status, territories(name)")
+        .eq("guild_id", guildId)
+        .eq("user_id", user.id),
+      admin.from("guild_badge_validations").select("badge_code").eq("guild_id", guildId).eq("user_id", user.id).eq("status", "pending"),
     ]);
     const levelOf = new Map(((planDefs as any[]) ?? []).map((p) => [p.code as string, (p.level as number | null) ?? null]));
 
@@ -145,6 +154,17 @@ serve(async (req) => {
           current_period_end: planEnd,
         };
       }),
+      // Le titulaire de chaque pack : rattaché seulement si la personne en est responsable ou si sa demande est acceptée.
+      packs: ((packRows as any[]) ?? []).map((p) => ({
+        plan_code: p.plan_code as string,
+        entity_type: p.entity_type as "GUILD" | "COMPANY",
+        entity_id: p.entity_id as string,
+        rattache: !p.claim_status || p.claim_status === "accepted",
+        territoire: p.territory_id
+          ? { id: p.territory_id as string, nom: (p.territories?.name as string | null) ?? null, echelle: (p.territory_scale as string | null) ?? null }
+          : null,
+      })),
+      badges_en_attente: ((waiting as any[]) ?? []).map((w) => w.badge_code as string),
       // Niveau calculé : le plus haut parmi admin (5), rôles, formules, membre (2), suiveur (1) ; 0 sinon.
       niveau: typeof level === "number" ? level : null,
       // null : indisponible (base pas encore à jour) ; [] : aucun accès propre.

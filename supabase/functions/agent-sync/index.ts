@@ -581,6 +581,25 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
         if (opts.dryRun) continue;
         if (town && town !== "budget" && town.id) tax.territoryIds = [town.id, ...tax.territoryIds.filter((id) => id !== town.id)];
 
+        // Lieu déjà créé à la main sur la plateforme (par exemple en adhérant) : on le relie au lieu d'en faire un double.
+        const { data: sameId } = await sb.rpc("find_manual_place", {
+          p_name: String(lieu.tiers_lieu), p_website: lieu.lien_externe ?? null,
+          p_territory_id: town && town !== "budget" ? town.id ?? null : null,
+        });
+        if (sameId) {
+          summary.created--; createdThisRun--;
+          const { data: adopted } = await sb.from("agent_external_refs")
+            .insert({ agent_id: agent.id, external_id: lieu.space2_id, entity_type: "guild", entity_id: sameId })
+            .select("*").single();
+          if (!adopted) { err(`correspondance non enregistrée pour ${lieu.space2_id}`); cursorBlocked = true; continue; }
+          refs.set(lieu.space2_id, adopted);
+          const res = await callAgent(base, secret, `/lieux/${encodeURIComponent(lieu.space2_id)}/link`, {
+            method: "POST", body: JSON.stringify({ ctg_entity_id: sameId }),
+          });
+          if (res.ok) summary.linked++; else err(`link ${lieu.space2_id} → ${res.status}`);
+          continue;
+        }
+
         const { data: guild, error: gErr } = await sb.from("guilds").insert({
           name: String(lieu.tiers_lieu).slice(0, 200),
           description: describeLieu(lieu, agent.name),

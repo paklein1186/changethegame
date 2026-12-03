@@ -32,17 +32,22 @@ export async function guildForMetadata(admin: any, ref: string, meta: any) {
   return guild;
 }
 
+/**
+ * Badges des anciennes formules. Ceux d'un pack sont posés par la base (sync_plan_badges), qui respecte les badges
+ * à valider par la coordination : les donner ici passerait outre.
+ */
 export async function grantBadges(admin: any, guildId: string, userId: string, planCode: string, expiresAt: string | null) {
   const { data: plan } = await admin
     .from("guild_membership_plans")
-    .select("badge_codes")
+    .select("badge_codes, pack_type")
     .eq("guild_id", guildId)
     .eq("code", planCode)
     .maybeSingle();
+  if (plan?.pack_type) return;
   for (const code of plan?.badge_codes ?? []) {
     let { data: role } = await admin
       .from("entity_roles")
-      .select("id")
+      .select("id, needs_validation")
       .eq("entity_type", "guild")
       .eq("entity_id", guildId)
       .eq("code", code)
@@ -55,7 +60,7 @@ export async function grantBadges(admin: any, guildId: string, userId: string, p
         .single();
       role = created.data;
     }
-    if (!role) continue;
+    if (!role || role.needs_validation) continue;
     await admin
       .from("entity_member_roles")
       .upsert({ entity_role_id: role.id, user_id: userId, expires_at: expiresAt }, { onConflict: "entity_role_id,user_id" });

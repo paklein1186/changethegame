@@ -99,6 +99,7 @@ import NotFound from "./pages/NotFound";
 import ShareRedirect from "./pages/ShareRedirect";
 import OAuthConsent from "./pages/OAuthConsent";
 import PortalAuth from "./pages/PortalAuth";
+import JoinGuild from "./pages/JoinGuild";
 
 import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
@@ -244,6 +245,7 @@ const App = () => (
                 {/* MCP / OAuth consent screen */}
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/portail" element={<PortalAuth />} />
+                <Route path="/rejoindre/:guildId" element={<JoinGuild />} />
 
 
                 {/* Public pages */}

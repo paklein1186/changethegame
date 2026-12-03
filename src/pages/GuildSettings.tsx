@@ -72,6 +72,8 @@ import { matchesSearch } from "@/lib/searchText";
 import { guildSettingsSections, hidesInternalEconomy, type GuildSettingsTab } from "@/lib/guildSettingsSections";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { PackRequestsPanel } from "@/components/join/PackRequestsPanel";
+import { GuildJoinPageSettings } from "@/components/join/GuildJoinPageSettings";
 
 // Libellés et icônes des pages ; leur rangement en rubriques est dans guildSettingsSections.
 const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
@@ -918,6 +920,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                 guild.euro_membership_enabled ? (
                   <div className="space-y-8">
                     <GuildEuroPlansSettings guild={guild} guildId={guildId} />
+                    <GuildJoinPageSettings guild={guild} guildId={guildId} />
                     <GuildSolidarityCodes guildId={guildId} />
                     <GuildInvoiceOrders guildId={guildId} />
                     <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
@@ -1202,6 +1205,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {/* ── Partnerships ── */}
               {activeTab === "partnerships" && (
                 <div className="space-y-10">
+                  <PackRequestsPanel entityType="GUILD" entityId={guildId} />
                   <EntityLinksPanel entityType="GUILD" entityId={guildId} />
                   <PartnershipsTab entityType="GUILD" entityId={guildId} isAdmin={true} />
                 </div>

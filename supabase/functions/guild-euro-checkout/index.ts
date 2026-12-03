@@ -23,6 +23,8 @@ function returnUrl(requested: unknown, fallback: string): string {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+  // L'application elle-même : la page « Rejoindre » reprend là où la personne a payé.
+  allowed.push(new URL(Deno.env.get("SITE_URL") ?? "https://changethegame.xyz").origin);
   // Domaines d'aperçu Lovable acceptés par défaut, pour que les brouillons reviennent sur eux-mêmes.
   const suffixes = (Deno.env.get("GUILD_CHECKOUT_RETURN_SUFFIXES") ?? ".lovableproject.com,.lovable.app")
     .split(",")

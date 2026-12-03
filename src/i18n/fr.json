@@ -14024,7 +14024,10 @@
         "name": "Acteur privé",
         "hint": "Pour une entreprise ou une fondation qui s'engage dans un territoire."
       }
-    }
+    },
+    "titleJoin": "Rejoindre {{site}}",
+    "oneAccountJoin": "{{site}} utilise changethegame pour ses adhésions : votre compte est créé en un instant si vous n'en avez pas.",
+    "nextJoin": "Juste après, vous choisirez votre pack."
   },
   "entityLinks": {
     "title": "Entités liées",
@@ -14276,5 +14279,183 @@
     "paidDone": "Adhésion activée",
     "canceledDone": "Facture annulée",
     "actionFailed": "L'opération n'a pas abouti"
+  },
+  "membershipPayment": {
+    "cancelled": "Paiement annulé",
+    "cancelledHint": "Aucun montant n'a été débité.",
+    "unconfirmed": "Paiement reçu, confirmation en attente",
+    "unconfirmedHint": "Rechargez la page dans un instant.",
+    "processing": "Paiement en cours de validation",
+    "processingHint": "Votre adhésion sera activée dès sa confirmation.",
+    "confirmed": "Adhésion activée",
+    "confirmedHint": "Merci ! Votre adhésion est active.",
+    "notStarted": "Le paiement n'a pas pu démarrer",
+    "retry": "Réessayez dans un instant.",
+    "perMonth": "/ mois",
+    "perYear": "/ an",
+    "pay": "Payer {{amount}}",
+    "chooseFirst": "Choisissez un profil",
+    "openHere": "La page de paiement ne s'est pas ouverte ? L'ouvrir ici",
+    "secure": "Paiement sécurisé par Stripe, renouvelé automatiquement avec le même moyen de paiement. Rappel par e-mail une semaine avant chaque renouvellement ; vous pouvez l'arrêter à tout moment."
+  },
+  "joinGuild": {
+    "title": "Je veux rejoindre {{guild}}",
+    "open": "Choisir un pack et adhérer",
+    "manage": "Voir ou compléter mes packs",
+    "classic": "Autres formules",
+    "another": "Prendre un autre pack",
+    "start": "Commencer",
+    "startHint": "Un lien de connexion vous est envoyé par e-mail, sans mot de passe.",
+    "haveCode": "Vous avez reçu un code d'adhésion ?",
+    "signIn": "Connectez-vous pour l'utiliser",
+    "back": "Retour",
+    "backTo": "Revenir sur {{site}}",
+    "toGuild": "Aller à la page de {{guild}}",
+    "applicationFirst": "Cette guilde valide les adhésions : envoyez d'abord une candidature depuis sa page.",
+    "applicationPending": "Votre candidature est en cours d'examen. Vous pourrez adhérer dès qu'elle sera acceptée.",
+    "steps": {
+      "who": "Pour qui adhérez-vous ?",
+      "place": "Votre lieu",
+      "organisation": "Votre organisation",
+      "pay": "Paiement"
+    },
+    "audiences": {
+      "me": {
+        "name": "Pour moi",
+        "hint": "En votre nom."
+      },
+      "place": {
+        "name": "Pour mon lieu",
+        "hint": "Un lieu que vous représentez."
+      },
+      "organisation": {
+        "name": "Pour une organisation",
+        "hint": "Association, entreprise, fondation ou acteur public."
+      },
+      "network": {
+        "name": "Pour des lieux de mon réseau",
+        "hint": "Vous payez leurs places et leur transmettez un code."
+      }
+    },
+    "summary": {
+      "pack": "Pack",
+      "for": "Pour",
+      "places": "Places"
+    },
+    "territory": {
+      "actor": "Territoire concerné",
+      "optional": "Commune ou territoire (facultatif)",
+      "search": "Chercher un territoire",
+      "remove": "Retirer ce territoire",
+      "scale": "À quelle échelle ?",
+      "scales": {
+        "commune": "Commune",
+        "intercommunalite": "Intercommunalité",
+        "province": "Province",
+        "bassin_de_vie": "Bassin de vie"
+      }
+    },
+    "entity": {
+      "place": "Nom du lieu",
+      "placePlaceholder": "Cherchez le lieu par son nom",
+      "organisation": "Nom de l'organisation",
+      "organisationPlaceholder": "Cherchez l'organisation par son nom",
+      "results": "Fiches trouvées",
+      "mine": "Vous en êtes responsable",
+      "hasResponsible": "A déjà un responsable",
+      "noResponsible": "Sans responsable pour l'instant",
+      "willJoin": "Cette fiche a un responsable. Une fois l'adhésion active, votre demande pour la rejoindre lui sera envoyée.",
+      "willClaim": "Cette fiche n'a pas de responsable. Une fois l'adhésion active, la coordination validera votre demande.",
+      "change": "Changer",
+      "create": {
+        "place": "Ce lieu n'est pas dans la liste : ajouter « {{name}} »",
+        "organisation": "Elle n'est pas dans la liste : ajouter « {{name}} »"
+      },
+      "website": "Site web (facultatif)",
+      "number": "Numéro d'entreprise (facultatif)",
+      "duplicate": "Une fiche avec le même nom, le même site ou le même numéro existe déjà. Est-ce l'une de celles-ci ?",
+      "confirmNew": "Non, c'en est une autre : l'ajouter",
+      "sameNumber": "Ce numéro d'entreprise est déjà celui d'une fiche : choisissez-la dans la liste.",
+      "support": "J'accepte que cette organisation apparaisse comme soutien de ce territoire.",
+      "later": "Indiquer mon organisation plus tard",
+      "errors": {
+        "territory_missing": "Choisissez le territoire et son échelle.",
+        "name_invalid": "Vérifiez le nom, le site et le numéro.",
+        "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant."
+      }
+    },
+    "mine": {
+      "title": "Votre adhésion",
+      "until": "jusqu'au {{date}}",
+      "badges": "Badges",
+      "badge": {
+        "active": "actif",
+        "pending": "en attente de validation par la coordination",
+        "refused": "non validé"
+      },
+      "claim": {
+        "claim": "La coordination examine votre demande pour en être responsable.",
+        "join": "Votre demande pour la rejoindre attend la réponse de son responsable.",
+        "refused": "Votre demande a été refusée. Vous pouvez choisir une autre fiche."
+      },
+      "missingPlace": "Il reste à indiquer votre lieu.",
+      "missingOrganisation": "Il reste à indiquer votre organisation.",
+      "complete": "Compléter",
+      "edit": "Modifier",
+      "save": "Enregistrer"
+    },
+    "codes": {
+      "title": "Places à transmettre",
+      "hint": "Un code par place. Chaque personne l'utilise sur cette page, avec son propre compte.",
+      "used": "utilisé",
+      "copy": "Copier le code {{code}}",
+      "copied": "Code copié"
+    },
+    "redeem": {
+      "label": "J'ai reçu un code d'adhésion",
+      "submit": "Utiliser",
+      "done": "Adhésion activée",
+      "errors": {
+        "invalid": "Ce code n'existe pas ou n'est plus valable.",
+        "used": "Ce code a déjà été utilisé.",
+        "expired": "Ce code a expiré.",
+        "already_member": "Vous avez déjà cette adhésion.",
+        "own_code": "Ce code est à transmettre à une autre personne : votre place est déjà active.",
+        "other": "Le code n'a pas pu être utilisé. Réessayez dans un instant."
+      }
+    }
+  },
+  "packRequests": {
+    "title": "Demandes à examiner",
+    "hint": "Nées des adhésions en cours. Un refus ne supprime pas l'adhésion.",
+    "badge": "badge « {{badge}} » à valider",
+    "claim": "demande à être responsable de cette fiche",
+    "join": "demande à rejoindre cette fiche",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "waiting": "Attend la réponse du responsable",
+    "accepted": "Demande acceptée",
+    "refused": "Demande refusée",
+    "confirmRefuse": "Refuser la demande de {{person}} ?",
+    "errors": {
+      "plan_inactive": "L'adhésion de cette personne n'est plus active.",
+      "already_claimed": "Cette fiche a maintenant un responsable.",
+      "other": "La décision n'a pas pu être enregistrée."
+    },
+    "noEntity": "N'a pas encore indiqué de lieu ou d'organisation."
+  },
+  "joinPageSettings": {
+    "title": "Page « Je veux rejoindre »",
+    "hint": "La page d'entrée de la guilde, avec ses packs. Mettez son adresse derrière le bouton « Adhérer » de votre site.",
+    "see": "Voir la page",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "pageTitle": "Titre (vide = titre par défaut)",
+    "intro": "Texte d'accueil",
+    "save": "Enregistrer",
+    "saved": "Page enregistrée",
+    "failed": "La page n'a pas pu être enregistrée",
+    "returnSites": "Autres sites où revenir après l'adhésion (un par ligne)",
+    "returnSitesHint": "Le site web de la guilde est déjà autorisé. Utile pour une version d'essai."
   }
 }

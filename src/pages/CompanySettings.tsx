@@ -35,6 +35,7 @@ import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { MembershipPolicyEditor } from "@/components/MembershipPolicyEditor";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { PackRequestsPanel } from "@/components/join/PackRequestsPanel";
 import { UnitAvailabilityEditor } from "@/components/UnitAvailabilityEditor";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import {
@@ -584,6 +585,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
               {/* ── Partnerships ── */}
               {activeTab === "partnerships" && (
                 <div className="space-y-10">
+                  <PackRequestsPanel entityType="COMPANY" entityId={companyId} />
                   <EntityLinksPanel entityType="COMPANY" entityId={companyId} />
                   <PartnershipsTab entityType="COMPANY" entityId={companyId} isAdmin={true} />
                 </div>

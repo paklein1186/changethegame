@@ -38,6 +38,8 @@
 - Membership packs are `guild_membership_plans` rows with a `pack_type`; every amount is a guild setting, never a constant. Price and places come from `src/lib/membershipPacks.ts`, mirrored byte for byte in `_shared/membership-packs.ts`. A place gives `extra_person_plan_code`, never the payer's own pack, because the pack carries the lead's rights.
 - Converting a retired plan goes through `guild-plan-conversion` (Stripe first, then `convert_guild_plan_row`): renewals re-read `plan_code` from the Stripe subscription metadata, so changing the database alone brings the old plan back.
 - Card and invoice payments share `_shared/guild-euro-order.ts` (`prepareOrder`): price, places and solidarity code are decided there only. A solidarity use is reserved, then marked used by `activateFromSubscription`; never count it earlier. An invoice gives no membership until it is paid.
+- Pack badges and links are written only by `sync_plan_badges` / `sync_pack_entity`: a role with `needs_validation` waits in `guild_badge_validations`, and a pack gives rights on an organisation or place only once paid and accepted. The holder of a pack (`guild_pack_entities`) changes only through `save_pack_entity` / `decide_pack_request`, so duplicates and claims cannot be skipped.
+- Packs are bought on `/rejoindre/:guildId`, never in the guild card. Its `?retour=` goes through `safeSiteReturn`; signed-out people use the `/portail` flow, whose only targets are in `isSafePortalNext`.
 - Call edge functions whose errors matter through `src/lib/callFunction.ts`: `functions.invoke` leaves `data` empty on a non-2xx answer, so `data?.error` never shows.
 
 ## Guild role catalogue

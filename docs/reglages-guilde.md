@@ -7,9 +7,9 @@ Le rangement est dans `src/lib/guildSettingsSections.ts` ; les adresses `?tab=�
 | Rubrique | Pages (`?tab=`) | Contenu |
 | --- | --- | --- |
 | Identité | `identity`, `features`, `services`, `services-display`, `availability`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; outils proposés |
-| Adhésion | `membership`, `membership-contributions`, `applications` | Entrée libre ou candidature, cotisation en euros ou en Coins, formules, codes solidaires, factures, droits des membres |
+| Adhésion | `membership`, `membership-contributions`, `applications` | Entrée libre ou candidature, cotisation en euros ou en Coins, formules, page « Je veux rejoindre », codes solidaires, factures, droits des membres |
 | Membranes et accès | `members`, `roles`, `access`, `governance`, `defaults` | Membres, badges, accès aux quêtes, entités administratrices, décisions et votes |
-| Entités liées | `partnerships` | Liens (ci-dessous) et partenariats |
+| Entités liées | `partnerships` | Demandes nées des packs (badges, réclamations), liens (ci-dessous) et partenariats |
 | Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
 | Économie interne | `billing`, `accounting` | Coins et crédits, valeur des contributions, sorties |
 

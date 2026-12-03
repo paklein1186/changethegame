@@ -14024,7 +14024,10 @@
         "name": "Private actor",
         "hint": "For a company or foundation committed to a territory."
       }
-    }
+    },
+    "titleJoin": "Join {{site}}",
+    "oneAccountJoin": "{{site}} uses changethegame for its memberships: your account is created in a moment if you do not have one.",
+    "nextJoin": "Right after, you will choose your pack."
   },
   "entityLinks": {
     "title": "Linked entities",
@@ -14276,5 +14279,183 @@
     "paidDone": "Membership activated",
     "canceledDone": "Invoice canceled",
     "actionFailed": "The operation did not go through"
+  },
+  "membershipPayment": {
+    "cancelled": "Payment cancelled",
+    "cancelledHint": "Nothing was charged.",
+    "unconfirmed": "Payment received, confirmation pending",
+    "unconfirmedHint": "Reload the page in a moment.",
+    "processing": "Payment being processed",
+    "processingHint": "Your membership will start once it is confirmed.",
+    "confirmed": "Membership active",
+    "confirmedHint": "Thank you! Your membership is active.",
+    "notStarted": "The payment could not start",
+    "retry": "Try again in a moment.",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "pay": "Pay {{amount}}",
+    "chooseFirst": "Choose a profile",
+    "openHere": "The payment page did not open? Open it here",
+    "secure": "Secure payment by Stripe, renewed automatically with the same payment method. Email reminder one week before each renewal; you can stop it at any time."
+  },
+  "joinGuild": {
+    "title": "I want to join {{guild}}",
+    "open": "Choose a pack and join",
+    "manage": "See or complete my packs",
+    "classic": "Other plans",
+    "another": "Take another pack",
+    "start": "Start",
+    "startHint": "We email you a sign-in link, no password needed.",
+    "haveCode": "Did you receive a membership code?",
+    "signIn": "Sign in to use it",
+    "back": "Back",
+    "backTo": "Back to {{site}}",
+    "toGuild": "Go to the {{guild}} page",
+    "applicationFirst": "This guild approves memberships: first send an application from its page.",
+    "applicationPending": "Your application is being reviewed. You can join once it is accepted.",
+    "steps": {
+      "who": "Who are you joining for?",
+      "place": "Your place",
+      "organisation": "Your organisation",
+      "pay": "Payment"
+    },
+    "audiences": {
+      "me": {
+        "name": "For myself",
+        "hint": "In your own name."
+      },
+      "place": {
+        "name": "For my place",
+        "hint": "A place you represent."
+      },
+      "organisation": {
+        "name": "For an organisation",
+        "hint": "Non-profit, company, foundation or public body."
+      },
+      "network": {
+        "name": "For places in my network",
+        "hint": "You pay for their seats and send each one a code."
+      }
+    },
+    "summary": {
+      "pack": "Pack",
+      "for": "For",
+      "places": "Seats"
+    },
+    "territory": {
+      "actor": "Territory concerned",
+      "optional": "Town or territory (optional)",
+      "search": "Search for a territory",
+      "remove": "Remove this territory",
+      "scale": "At which scale?",
+      "scales": {
+        "commune": "Municipality",
+        "intercommunalite": "Group of municipalities",
+        "province": "Province",
+        "bassin_de_vie": "Living area"
+      }
+    },
+    "entity": {
+      "place": "Name of the place",
+      "placePlaceholder": "Search for the place by name",
+      "organisation": "Name of the organisation",
+      "organisationPlaceholder": "Search for the organisation by name",
+      "results": "Pages found",
+      "mine": "You are responsible for it",
+      "hasResponsible": "Already has a responsible person",
+      "noResponsible": "No responsible person yet",
+      "willJoin": "This page has a responsible person. Once your membership is active, they will receive your request to join it.",
+      "willClaim": "This page has no responsible person. Once your membership is active, the coordination team will review your request.",
+      "change": "Change",
+      "create": {
+        "place": "This place is not in the list: add “{{name}}”",
+        "organisation": "It is not in the list: add “{{name}}”"
+      },
+      "website": "Website (optional)",
+      "number": "Company number (optional)",
+      "duplicate": "A page with the same name, website or number already exists. Is it one of these?",
+      "confirmNew": "No, it is a different one: add it",
+      "sameNumber": "This company number already belongs to a page: choose it in the list.",
+      "support": "I agree that this organisation is shown as a supporter of this territory.",
+      "later": "Add my organisation later",
+      "errors": {
+        "territory_missing": "Choose the territory and its scale.",
+        "name_invalid": "Check the name, website and number.",
+        "other": "It could not be saved. Try again in a moment."
+      }
+    },
+    "mine": {
+      "title": "Your membership",
+      "until": "until {{date}}",
+      "badges": "Badges",
+      "badge": {
+        "active": "active",
+        "pending": "waiting for the coordination team",
+        "refused": "not approved"
+      },
+      "claim": {
+        "claim": "The coordination team is reviewing your request to be responsible for it.",
+        "join": "Your request to join it is waiting for its responsible person.",
+        "refused": "Your request was declined. You can choose another page."
+      },
+      "missingPlace": "Your place still needs to be added.",
+      "missingOrganisation": "Your organisation still needs to be added.",
+      "complete": "Complete",
+      "edit": "Edit",
+      "save": "Save"
+    },
+    "codes": {
+      "title": "Seats to pass on",
+      "hint": "One code per seat. Each person uses it on this page, with their own account.",
+      "used": "used",
+      "copy": "Copy code {{code}}",
+      "copied": "Code copied"
+    },
+    "redeem": {
+      "label": "I received a membership code",
+      "submit": "Use",
+      "done": "Membership active",
+      "errors": {
+        "invalid": "This code does not exist or is no longer valid.",
+        "used": "This code has already been used.",
+        "expired": "This code has expired.",
+        "already_member": "You already have this membership.",
+        "own_code": "This code is for someone else: your own seat is already active.",
+        "other": "The code could not be used. Try again in a moment."
+      }
+    }
+  },
+  "packRequests": {
+    "title": "Requests to review",
+    "hint": "They come from current memberships. Declining one does not end the membership.",
+    "badge": "badge “{{badge}}” to approve",
+    "claim": "asks to be responsible for this page",
+    "join": "asks to join this page",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "waiting": "Waiting for the responsible person",
+    "accepted": "Request accepted",
+    "refused": "Request declined",
+    "confirmRefuse": "Decline the request from {{person}}?",
+    "errors": {
+      "plan_inactive": "This person's membership is no longer active.",
+      "already_claimed": "This page now has a responsible person.",
+      "other": "The decision could not be saved."
+    },
+    "noEntity": "Has not added a place or organisation yet."
+  },
+  "joinPageSettings": {
+    "title": "“I want to join” page",
+    "hint": "The guild's entry page, with its packs. Use its address behind the “Join” button of your website.",
+    "see": "See the page",
+    "copy": "Copy the address",
+    "copied": "Address copied",
+    "pageTitle": "Title (empty = default title)",
+    "intro": "Welcome text",
+    "save": "Save",
+    "saved": "Page saved",
+    "failed": "The page could not be saved",
+    "returnSites": "Other websites to return to after joining (one per line)",
+    "returnSitesHint": "The guild's own website is already allowed. Useful for a trial version."
   }
 }
