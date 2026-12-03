@@ -159,7 +159,7 @@ export function EntityRolesManager({ entityType, entityId, members, definitions 
 
       {/* Assign roles to members */}
       <div>
-        <h3 className="text-sm font-semibold mb-3">{t("uiEntityRolesManager.assignRolesToMembers")}</h3>
+        <h3 className="text-sm font-semibold mb-3">{t(entityType === "guild" ? "uiEntityRolesManager.assignBadgesToMembers" : "uiEntityRolesManager.assignRolesToMembers")}</h3>
         {members.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("uiEntityRolesManager.noMembersYet")}</p>
         ) : (

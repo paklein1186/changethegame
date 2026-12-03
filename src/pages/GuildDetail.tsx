@@ -398,7 +398,7 @@ export default function GuildDetail() {
   };
 
   // Feature flags
-  const defaultFeatures = { kanbanBoard: true, docsSpace: true, events: true, applicationProcess: true, subtasks: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", rituals: true };
+  const defaultFeatures = { docsSpace: true, events: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", rituals: true };
   const fc = typeof guild.features_config === "object" && guild.features_config ? { ...defaultFeatures, ...guild.features_config } : defaultFeatures;
 
   const doJoinGuild = async () => {
