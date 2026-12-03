@@ -4339,12 +4339,21 @@
     "deepPriceHelp": "Suggestion : coût réel du modèle + 50 % de marge. Une réponse approfondie coûte environ 0,05 à 0,15 $ de modèle, soit 4 à 6 crédits (1 crédit ≈ 0,04 €). Jamais gratuit, quels que soient les réglages de gratuité."
   },
   "autoGuild": {
-    "notice": "Cette fiche a été créée automatiquement à partir de {{agent}}. Si c'est votre lieu, revendiquez-la pour la gérer.",
+    "notice": "Cette fiche a été créée automatiquement à partir de {{agent}}. Si c'est votre lieu, demandez à la gérer.",
     "anAgent": "un agent externe",
-    "claim": "Revendiquer cette fiche",
-    "loginToClaim": "Se connecter pour revendiquer",
-    "claimed": "Vous êtes maintenant admin de cette fiche.",
-    "claimFailed": "Cette fiche ne peut pas être revendiquée (déjà revendiquée ou indisponible)."
+    "claim": "Demander à gérer cette fiche",
+    "loginToClaim": "Se connecter pour la demander",
+    "claimed": "Demande envoyée. La coordination va la valider.",
+    "claimFailed": "Cette fiche ne peut pas être demandée (déjà gérée ou indisponible).",
+    "pending": "Votre demande attend la coordination.",
+    "messagePlaceholder": "Votre lien avec ce lieu (facultatif)",
+    "requests": "Demandes à valider",
+    "someone": "Une personne",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "accepted": "Demande acceptée.",
+    "refused": "Demande refusée.",
+    "decideFailed": "La décision n'a pas pu être enregistrée."
   },
   "guildCard": {
     "place": "Lieu",

@@ -54,3 +54,7 @@
 - Call edge functions whose errors matter through `src/lib/callFunction.ts`: `functions.invoke` leaves `data` empty on a non-2xx answer, so `data?.error` never shows.
 - The join page `/rejoindre/<guild>` finds an entity before creating one: use `search_join_entities` / `create_join_entity`, never a direct insert, so the same place or organisation is not created twice. Show seat tokens only through `my_seat_tokens`: guild admins can read every row of `guild_membership_codes`. Rerun `supabase/tests/join_onboarding_rls.sql` after touching these. `return_url` and `?retour=` stay checked on an allowlist (`returnUrl` in the checkout, `safeSiteReturn` on the page).
 - Extending an entity order creates a new order that takes over the same seats (`renews_order_id`, `renew_order_seats`); never recreate seats for it, or occupants lose their access. Rerun `supabase/tests/seat_management_rls.sql` after touching seat management.
+
+## Imported places
+
+- Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
