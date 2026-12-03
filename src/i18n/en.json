@@ -4532,25 +4532,34 @@
       "failed": "Couldn't save the setting"
     },
     "sections": {
-      "identity": "Identity",
+      "profile": "Profile",
       "membership": "Membership",
-      "access": "Membranes and access",
-      "links": "Linked entities",
+      "access": "Badges and access",
+      "tools": "Tools",
       "integrations": "Integrations",
-      "economy": "Internal economy"
+      "economy": "Internal economy",
+      "people": "Members",
+      "links": "Linked entities"
     },
     "tabs": {
       "partnerships": "Links and partnerships",
       "accounting": "Contributions and exits",
-      "seats": "Guild memberships",
+      "seats": "Memberships in other guilds",
       "adherents": "Members",
-      "badges": "Badges"
+      "badges": "Badges",
+      "voteWeight": "Vote weight",
+      "whoCan": "Who can…"
     },
     "votes": "Voting weight",
     "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
     "showEconomy": "Show the internal economy",
-    "membersRights": "Member rights and commitments",
-    "membersRightsHint": "These apply to the euro membership. Coins prices are hidden and kept."
+    "membersRights": "Membership texts",
+    "membersRightsHint": "What members get and what they commit to, shown on the guild's membership card.",
+    "groups": {
+      "settings": "Settings",
+      "manage": "Manage"
+    },
+    "whoCanElsewhere": "Who sees the discussion, who posts and who proposes decisions is set in"
   },
   "unitChat": {
     "agentsLabel": "Ask an agent:",
@@ -5926,7 +5935,7 @@
     "failedToSaveMembershipSettings": "Failed to save membership settings",
     "membershipSettingsSaved": "Membership settings saved!",
     "membershipContributions": "Membership & Contributions",
-    "optionalTurnThisOnIfYou": "Optional. Turn this on if you want a member layer in your guild.",
+    "optionalTurnThisOnIfYou": "Price and length of the membership paid in Coins, then the texts shown on the membership card.",
     "addsAMembershipSystemToThis": "Adds a membership system to this guild",
     "noMembership": "No membership",
     "coreMembers": "Core members",
@@ -14691,5 +14700,45 @@
         "twice": "An entity type can only be in one category."
       }
     }
+  },
+  "guildWhoCan": {
+    "title": "Who can…",
+    "hint": "The guild's action rules, in one place. Admins can always do everything.",
+    "rows": {
+      "seeDiscussion": "See the discussion",
+      "postDiscussion": "Post in the discussion",
+      "proposeDecisions": "Propose decisions",
+      "vote": "Vote on decisions"
+    },
+    "options": {
+      "public": "Everyone",
+      "members": "Members",
+      "MEMBER": "Members",
+      "ADMIN": "Admins only",
+      "MEMBERS": "Members",
+      "ADHERENTS": "Members whose dues are paid"
+    },
+    "discussionOff": "The discussion is turned off in Tools → Features.",
+    "save": "Save",
+    "saved": "Rules saved",
+    "saveFailed": "The rules could not be saved"
+  },
+  "guildDuesMode": {
+    "title": "Dues",
+    "hint": "One at a time. The page then shows only the settings of the one chosen; the others are kept.",
+    "modes": {
+      "none": "None",
+      "euros": "In euros",
+      "coins": "In Coins"
+    },
+    "hints": {
+      "none": "People join the guild without paying.",
+      "euros": "Plans paid by card or bank transfer, on the guild's Stripe account.",
+      "coins": "Membership paid in Coins from members' wallets."
+    },
+    "save": "Change dues",
+    "consequence": "The guild page will show the new membership card right away. Memberships already paid do not change.",
+    "saved": "Dues changed",
+    "saveFailed": "Dues could not be changed"
   }
 }

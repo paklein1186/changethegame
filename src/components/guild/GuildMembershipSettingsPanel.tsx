@@ -4,56 +4,40 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Save, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { Link } from "react-router-dom";
+import { guildDuesMode } from "@/lib/guildSettingsSections";
 
 type MembershipStyle = "none" | "symbolic_supporter" | "core_members" | "cooperative_circle";
 
 const PRESETS: Record<MembershipStyle, {
   entry_fee_credits: number;
-  members_only_quests: boolean;
-  members_only_events: boolean;
-  members_only_voting: boolean;
   membership_benefits_text: string;
   membership_commitments_text: string;
 }> = {
   none: {
     entry_fee_credits: 0,
-    members_only_quests: false,
-    members_only_events: false,
-    members_only_voting: false,
     membership_benefits_text: "",
     membership_commitments_text: "",
   },
   symbolic_supporter: {
     entry_fee_credits: 20,
-    members_only_quests: false,
-    members_only_events: false,
-    members_only_voting: false,
     membership_benefits_text: "You support the guild's work and appear as a supporter on our page.",
     membership_commitments_text: "You contribute a one-time entry fee to help us run activities.",
   },
   core_members: {
     entry_fee_credits: 100,
-    members_only_quests: true,
-    members_only_events: true,
-    members_only_voting: true,
     membership_benefits_text: "You can create quests and events in this guild, vote on key decisions, and are listed as a core member.",
     membership_commitments_text: "You contribute an entry fee and commit to at least one contribution per year, plus our shared code of practice.",
   },
   cooperative_circle: {
     entry_fee_credits: 250,
-    members_only_quests: true,
-    members_only_events: true,
-    members_only_voting: true,
     membership_benefits_text: "You join the cooperative circle: full participation in quests, events, and governance, with priority in residencies and strategic decisions.",
     membership_commitments_text: "You contribute a higher entry fee and commit to regular contributions, participation in assemblies, and shared responsibility.",
   },
@@ -70,12 +54,8 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
   const qc = useQueryClient();
   const { rate, toEur } = useCoinsRate();
 
-  const [enableMembership, setEnableMembership] = useState<boolean>(guild.enable_membership ?? false);
   const [membershipStyle, setMembershipStyle] = useState<MembershipStyle>((guild.membership_style as MembershipStyle) ?? "none");
   const [entryFee, setEntryFee] = useState<number>(guild.entry_fee_credits ?? 0);
-  const [membersOnlyQuests, setMembersOnlyQuests] = useState<boolean>(guild.members_only_quests ?? false);
-  const [membersOnlyEvents, setMembersOnlyEvents] = useState<boolean>(guild.members_only_events ?? false);
-  const [membersOnlyVoting, setMembersOnlyVoting] = useState<boolean>(guild.members_only_voting ?? false);
   const [billingModel, setBillingModel] = useState<string>(guild.billing_model ?? "one_time");
   const [monthlyFee, setMonthlyFee] = useState<number>(guild.monthly_fee_credits ?? 0);
   const [monthlyFeeMax, setMonthlyFeeMax] = useState<number>(guild.monthly_fee_max_credits ?? 0);
@@ -101,9 +81,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
     if (style === "none") return;
     const p = PRESETS[style];
     setEntryFee(p.entry_fee_credits);
-    setMembersOnlyQuests(p.members_only_quests);
-    setMembersOnlyEvents(p.members_only_events);
-    setMembersOnlyVoting(p.members_only_voting);
     // Only overwrite text if currently empty or matches previous preset
     if (!benefitsText || Object.values(PRESETS).some((pr) => pr.membership_benefits_text === benefitsText)) {
       setBenefitsText(p.membership_benefits_text);
@@ -115,7 +92,7 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
 
   const handleStyleChange = (val: MembershipStyle) => {
     setMembershipStyle(val);
-    if (enableMembership) applyPreset(val);
+    applyPreset(val);
   };
 
   // Guilde en euros : les prix en Coins ne s'appliquent pas. On les masque et on ne les réécrit pas.
@@ -126,9 +103,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
     const isMonthly = billingModel === "monthly" || billingModel === "yearly";
     const useRange = priceMode === "range";
     const shared = {
-      members_only_quests: membersOnlyQuests,
-      members_only_events: membersOnlyEvents,
-      members_only_voting: membersOnlyVoting,
       membership_benefits_text: benefitsText || null,
       membership_commitments_text: commitmentsText || null,
     };
@@ -136,7 +110,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
       .from("guilds")
       .update((inEuros ? shared : {
         ...shared,
-        enable_membership: enableMembership,
         membership_style: membershipStyle,
         entry_fee_credits: isMonthly ? null : entryFee || null,
         entry_fee_max_credits:
@@ -171,16 +144,7 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
         </p>
       </div>
 
-      {/* Enable toggle */}
-      {!inEuros && <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
-        <div>
-          <Label className="text-sm font-medium">{t("uiGuildMembershipSettingsPanel.enableMembership")}</Label>
-          <p className="text-xs text-muted-foreground">{t("uiGuildMembershipSettingsPanel.addsAMembershipSystemToThis")}</p>
-        </div>
-        <Switch checked={enableMembership} onCheckedChange={setEnableMembership} />
-      </div>}
-
-      {(enableMembership || inEuros) && (
+      {guildDuesMode(guild) !== "none" && (
         <>
           {!inEuros && <>
           {/* Membership style */}
@@ -322,31 +286,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
             {t("uiGuildMembershipSettingsPanel.applicationMoved")}{" "}
             <Link to={{ search: "?tab=membership" }} className="font-medium text-primary underline-offset-4 hover:underline">{t("uiMembershipPolicyEditor.joinPolicy")}</Link>
           </p>
-
-          {/* Gating checkboxes */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={membersOnlyQuests}
-                onCheckedChange={(v) => setMembersOnlyQuests(!!v)}
-              />
-              <Label className="text-sm">{t("uiGuildMembershipSettingsPanel.onlyMembersCanCreateQuestsIn")}</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={membersOnlyEvents}
-                onCheckedChange={(v) => setMembersOnlyEvents(!!v)}
-              />
-              <Label className="text-sm">{t("uiGuildMembershipSettingsPanel.onlyMembersCanCreateEventsIn")}</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={membersOnlyVoting}
-                onCheckedChange={(v) => setMembersOnlyVoting(!!v)}
-              />
-              <Label className="text-sm">{t("uiGuildMembershipSettingsPanel.onlyMembersCanParticipateInGuild")}</Label>
-            </div>
-          </div>
 
           {/* Benefits & commitments */}
           <div>

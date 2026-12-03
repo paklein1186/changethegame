@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { GUILD_SETTINGS_SECTIONS, guildSettingsSections, resolveGuildSettingsTab } from "../guildSettingsSections";
+import {
+  GUILD_SETTINGS_GROUPS, GUILD_SETTINGS_SECTIONS, TOOL_FEATURE_KEYS, duesModeUpdate, guildDuesMode, guildSettingsSections, mergeFeatures, resolveGuildSettingsTab,
+} from "../guildSettingsSections";
 import { territoryChanges } from "../guildTerritories";
 import { linkActions, linkSide, linkState, linkTypesFor, otherEnd } from "../entityLinks";
 
@@ -14,6 +16,12 @@ describe("rubriques des réglages de guilde", () => {
       "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
   });
 
+  it("sépare ce qu'on règle de ce qu'on gère, sans rubrique hors groupe", () => {
+    for (const s of GUILD_SETTINGS_SECTIONS) expect(GUILD_SETTINGS_GROUPS).toContain(s.group);
+    const manage = GUILD_SETTINGS_SECTIONS.filter((s) => s.group === "manage").flatMap((s) => [...s.tabs] as string[]);
+    expect(manage).toEqual(["members", "adherents", "applications", "partnerships", "seats"]);
+  });
+
   it("garde valables les adresses des pages réunies à une autre", () => {
     expect(resolveGuildSettingsTab("services-display")).toBe("services");
     expect(resolveGuildSettingsTab("roles")).toBe("roles");
@@ -25,6 +33,23 @@ describe("rubriques des réglages de guilde", () => {
     expect(keys({ euro_membership_enabled: true })).not.toContain("economy");
     expect(keys({ euro_membership_enabled: true }, true)).toContain("economy");
     expect(keys({ euro_membership_enabled: true }, false, "billing")).toContain("economy");
+  });
+
+  it("n'applique qu'une cotisation à la fois", () => {
+    expect(guildDuesMode({})).toBe("none");
+    expect(guildDuesMode({ enable_membership: true })).toBe("coins");
+    expect(guildDuesMode({ euro_membership_enabled: true, enable_membership: true })).toBe("euros");
+    expect(duesModeUpdate("none")).toEqual({ euro_membership_enabled: false, enable_membership: false });
+    expect(duesModeUpdate("coins")).toEqual({ euro_membership_enabled: false, enable_membership: true });
+    // Passer aux euros ne touche pas aux Coins : le vote réservé aux adhérents en dépend encore.
+    expect(duesModeUpdate("euros")).toEqual({ euro_membership_enabled: true });
+  });
+
+  it("n'efface pas les règles « Qui peut… » en enregistrant les outils", () => {
+    const saved = { discussionTab: true, decisionProposerRole: "MEMBER", discussionAccess: "public" };
+    expect(mergeFeatures(saved, { discussionTab: false })).toEqual({ ...saved, discussionTab: false });
+    expect(mergeFeatures(null, { events: true })).toEqual({ events: true });
+    expect(TOOL_FEATURE_KEYS).not.toContain("decisionProposerRole");
   });
 
   it("ne touche qu'aux territoires ajoutés ou retirés", () => {

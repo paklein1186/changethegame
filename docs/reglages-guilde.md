@@ -1,25 +1,30 @@
 # Réglages d'une guilde : inventaire et rubriques
 
-Étape 1 du chantier « adhésions, packs et onboarding » (décembre 2026). Aucun réglage n'est supprimé : ils sont rangés
-en six rubriques, et ceux qui ne servent pas à une guilde en euros sont masqués.
-Le rangement est dans `src/lib/guildSettingsSections.ts` ; les adresses `?tab=…` ne changent pas. Une page réunie à
-une autre garde son adresse : `?tab=services-display` ouvre `services` (`resolveGuildSettingsTab`).
+Le menu sépare ce qu'on **règle** (comment la guilde fonctionne) de ce qu'on **gère** (ses membres et ses liens, au
+quotidien). Le rangement est dans `src/lib/guildSettingsSections.ts`. Les adresses `?tab=…` ne changent jamais : des
+notifications déjà envoyées y mènent. Une page réunie à une autre garde son adresse : `?tab=services-display` ouvre
+`services` (`resolveGuildSettingsTab`).
 
-Passe 1 (décembre 2026) : chaque réglage à un seul endroit. La candidature avant de cotiser rejoint la règle d'adhésion ;
-le niveau se règle sur la page Badges (fiche de chaque badge, puis modèle de la guilde et niveau des formules) ; on
-attribue des « badges », plus des « rôles » ; « Affichage des services » rejoint « Services ».
+Historique : étape 1 du chantier « adhésions, packs et onboarding » (six rubriques), passe 1 (PR 56, chaque réglage à
+un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul choix de cotisation).
 
-| Rubrique | Pages (`?tab=`) | Contenu |
-| --- | --- | --- |
-| Identité | `identity`, `features`, `services`, `availability`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; outils proposés ; services de la guilde et de ses membres |
-| Adhésion | `membership`, `membership-contributions`, `adherents`, `applications` | Entrée libre, sur candidature ou sur invitation, et candidature avant de cotiser (tout dans `membership`) ; cotisation en euros ou en Coins, formules, codes solidaires, virements, droits des membres ; adhérents par payeur, demandes à décider, échéances et journal (`adhesions-sieges.md`) |
-| Membranes et accès | `members`, `roles`, `access`, `governance`, `defaults` | Membres et admins ; badges (`roles` : description, niveau, durée, catégories d'appartenance, modèle de la guilde et niveau des formules, `adhesions-sieges.md`) ; accès aux quêtes, entités administratrices, décisions et votes |
-| Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette entité aux autres guildes (`adhesions-sieges.md`) |
-| Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
-| Économie interne | `billing`, `accounting` | Coins et crédits, valeur des contributions, sorties |
+| Groupe | Rubrique | Pages (`?tab=`) | Contenu |
+| --- | --- | --- | --- |
+| Régler | Profil | `identity`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; documents |
+| Régler | Adhésion | `membership`, `membership-contributions` | Entrée libre, sur candidature ou sur invitation, questions, candidature avant de cotiser ; choix de cotisation (aucune, euros ou Coins) puis seulement ses réglages : formules, page Rejoindre, codes solidaires, virements, ou prix en Coins ; textes de l'adhésion (`adhesions-sieges.md`) |
+| Régler | Badges et accès | `roles`, `access` | Badges (description, niveau, durée), catégories d'appartenance, modèle de la guilde et niveau des formules, attribution ; « Qui peut… » (voir et publier dans la discussion, proposer des décisions, voter) puis qui voit les quêtes |
+| Régler | Outils | `features`, `services`, `availability` | Outils de la page (discussion, documents, événements, services des membres, rituels) ; services de la guilde et de ses membres ; disponibilités |
+| Régler | Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
+| Régler | Économie interne | `billing`, `accounting`, `governance`, `defaults` | Coins et crédits, valeur des contributions, sorties, poids des votes, OCU par défaut des quêtes |
+| Gérer | Membres | `members`, `adherents`, `applications` | Membres et admins, entités qui co-administrent, transmission du rôle Source ; adhérents par payeur, échéances et journal ; demandes à décider |
+| Gérer | Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette guilde à d'autres guildes |
 
 Une guilde en euros (`euro_membership_enabled`) ne voit pas l'économie interne dans le menu. Un bouton l'affiche, et un
-lien direct y mène toujours. Les prix en Coins sont masqués de la même façon et ne sont pas réécrits à l'enregistrement.
+lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`, dont dépend encore le message du vote
+réservé aux adhérents (`GuildDetail`).
+
+`features_config` est écrit par deux pages : Outils (`TOOL_FEATURE_KEYS`) et « Qui peut… ». Chacune relit la valeur
+enregistrée et n'écrit que ses clés (`patchGuildFeatures`), pour ne pas effacer celles de l'autre.
 
 ## Colonnes de `guilds` à revoir à l'étape 10
 
@@ -32,6 +37,9 @@ Relevé par recherche de texte dans l'application, les fonctions et les migratio
   et processus de candidature, qu'aucun écran ne lisait ; dans `defaults`, l'accès aux pods et les thèmes et territoires
   par défaut, jamais enregistrés ; dans `governance`, l'interrupteur du seuil d'amendement. Les clés restées dans
   `features_config` ne sont pas effacées.
+- **Réglables mais lues par aucun écran** : `members_only_quests` et `members_only_events` (« seuls les adhérents
+  créent des quêtes / des événements »). Retirés de l'écran à la passe 2 en attendant une décision : les appliquer ou
+  supprimer les colonnes. `members_only_voting` reste, réglé dans « Qui peut… ».
 
 ## Entités liées (`guild_entity_links`)
 
