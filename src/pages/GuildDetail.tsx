@@ -96,7 +96,7 @@ import { GuildContributionMap } from "@/components/ocu/GuildContributionMap";
 import { GuildMonetizationTab } from "@/components/guild/GuildMonetizationTab";
 import { useQuestHostsBatch } from "@/hooks/useQuestHosts";
 import { QuestThumbnail } from "@/components/quest/QuestHostChips";
-import { useGuildMembership, canAccessGuildVoting } from "@/hooks/useGuildMembership";
+import { useGuildMembership, guildVotingAccess, useGuildDuesInOrder } from "@/hooks/useGuildMembership";
 import { GuildCTGStat } from "@/components/ctg/CTGIntegrationWidgets";
 import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
@@ -161,9 +161,9 @@ function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig 
 }
 
 /** Clustered subtabs: Discussions, Docs, Decisions, Rituals */
-function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, currentMembership, members, territories, topics, guildMembership }: {
+function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, currentMembership, members, territories, topics, guildMembership, duesInOrder }: {
   guild: any; fc: any; isAdmin: boolean; isMember: boolean; currentUser: any; currentMembership: any; members: any[]; territories: any[]; topics: any[];
-  guildMembership?: any;
+  guildMembership?: any; duesInOrder?: boolean;
 }) {
   const { t } = useTranslation();
   const [sub, setSub] = useState("discussions");
@@ -199,8 +199,7 @@ function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, c
       </TabsContent>
       <TabsContent value="decisions" className="mt-4">
         {(() => {
-          const votingAllowed = isAdmin || canAccessGuildVoting(guild, guildMembership);
-          if (!votingAllowed && guild.enable_membership) {
+          if (guildVotingAccess(guild, { isAdmin, membership: guildMembership, duesInOrder }) === "dues_required") {
             return <p className="text-muted-foreground">{t("guildActivity.disabled.membersOnlyGovernance")}</p>;
           }
           if (!isMember) {
@@ -320,6 +319,7 @@ export default function GuildDetail() {
 
   const limits = usePlanLimits();
   const { membership: guildMembership } = useGuildMembership(id);
+  const duesInOrder = useGuildDuesInOrder(id, !!(guild as any)?.euro_membership_enabled && !!(guild as any)?.members_only_voting);
   
   const [showGuildXpDialog, setShowGuildXpDialog] = useState(false);
   const [guildSp, setGuildSp] = useSearchParams();
@@ -914,6 +914,7 @@ export default function GuildDetail() {
             territories={territories}
             topics={topics}
             guildMembership={guildMembership}
+            duesInOrder={duesInOrder}
           />
         </TabsContent>
 

@@ -28,6 +28,7 @@ type GuildLike = {
   members_only_events?: boolean;
   members_only_voting?: boolean;
   enable_membership?: boolean;
+  euro_membership_enabled?: boolean | null;
 };
 
 export function isActiveMember(
@@ -59,12 +60,35 @@ export function canCreateGuildEvent(
   return isActiveMember(membership, guild);
 }
 
-export function canAccessGuildVoting(
+/**
+ * Vote réservé aux adhérents à jour (« Qui peut… » → Voter). En euros, « à jour » se lit dans les formules
+ * (`guild_dues_in_order`, sièges compris), jamais dans le résumé seul ; en Coins, dans l'adhésion en Coins.
+ * Sans cotisation, il n'y a rien à payer : le vote reste ouvert aux membres.
+ */
+export function guildVotingAccess(
   guild: GuildLike | null,
-  membership: GuildMembershipRow | null | undefined
-): boolean {
-  if (!guild?.members_only_voting) return true;
-  return isActiveMember(membership, guild);
+  { isAdmin, membership, duesInOrder }: { isAdmin: boolean; membership: GuildMembershipRow | null | undefined; duesInOrder: boolean | undefined },
+): "allowed" | "dues_required" {
+  if (isAdmin || !guild?.members_only_voting) return "allowed";
+  if (guild.euro_membership_enabled) return duesInOrder ? "allowed" : "dues_required";
+  if (guild.enable_membership) return isActiveMember(membership, guild) ? "allowed" : "dues_required";
+  return "allowed";
+}
+
+/** Cotisation en ordre dans une guilde en euros (formules actives, sièges compris). Ne lit rien si `enabled` est faux. */
+export function useGuildDuesInOrder(guildId: string | undefined, enabled: boolean): boolean | undefined {
+  const { session } = useAuth();
+  const userId = session?.user?.id;
+  const { data } = useQuery({
+    queryKey: ["guild-dues-in-order", guildId, userId],
+    enabled: enabled && !!guildId && !!userId,
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabase.rpc("guild_dues_in_order" as never, { _guild_id: guildId, _user_id: userId } as never);
+      if (error) throw error;
+      return data === true;
+    },
+  });
+  return data;
 }
 
 export function useGuildMembership(guildId: string | undefined) {

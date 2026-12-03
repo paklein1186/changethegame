@@ -3894,7 +3894,7 @@
       "discussions": "Discussions are disabled for this guild.",
       "docs": "Docs space is disabled for this guild.",
       "rituals": "Rituals are disabled for this guild.",
-      "membersOnlyGovernance": "Only members can access this governance view. Become a member from the Membership card.",
+      "membersOnlyGovernance": "Only members whose dues are paid take part in decisions. Join from the Membership card.",
       "joinToParticipate": "Join the guild to participate in decisions."
     }
   },
