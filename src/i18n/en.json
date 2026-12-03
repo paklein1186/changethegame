@@ -5192,6 +5192,7 @@
     "activityHintSince": "starting from the",
     "createTitle": "Create a key",
     "readOnly": "Read only (recommended for an agent that follows the guild)",
+    "economy": "Also allow giving XP and $CTG (from your own wallet)",
     "nameLabel": "Key name",
     "namePlaceholder": "e.g. \"{{guild}}\" — Claude",
     "myGuild": "My guild",
@@ -5206,7 +5207,8 @@
     "revokedBadge": "Revoked",
     "scope": {
       "read": "read",
-      "write": "write"
+      "write": "write",
+      "economy": "XP and $CTG"
     },
     "copy": "Copy",
     "copied": "Copied to clipboard",
