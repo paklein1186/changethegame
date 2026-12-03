@@ -62,6 +62,8 @@ import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
 import { GuildMembershipSettingsPanel } from "@/components/guild/GuildMembershipSettingsPanel";
+import { GuildSolidarityCodes } from "@/components/guild/GuildSolidarityCodes";
+import { GuildTransferOrders } from "@/components/guild/GuildTransferOrders";
 import { GuildEuroPlansSettings } from "@/components/guild/GuildEuroPlansSettings";
 import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
@@ -916,6 +918,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                 guild.euro_membership_enabled ? (
                   <div className="space-y-8">
                     <GuildEuroPlansSettings guild={guild} guildId={guildId} />
+                    <GuildSolidarityCodes guildId={guildId} />
+                    <GuildTransferOrders guildId={guildId} />
                     <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
                   </div>
                 ) : (

@@ -30,6 +30,8 @@ interface PlanRow {
   active: boolean;
   /** Prix par siège : « base » est le prix d'un siège, les autres montants ne servent pas. */
   perSeat?: boolean;
+  /** Payable par virement, sur facture de la guilde. Formules par siège seulement. */
+  transfer?: boolean;
   sort_order: number;
   description: string;
   benefits: string; // une ligne par avantage
@@ -106,6 +108,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         perLargePlace: toEuros(p.per_large_place_cents),
         active: p.active,
         perSeat: Boolean(p.per_seat),
+        transfer: Boolean(p.transfer_allowed),
         sort_order: p.sort_order,
         description: p.description ?? "",
         benefits: (p.benefits ?? []).join("\n"),
@@ -160,6 +163,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         billing_interval: row.billing_interval,
         base_amount_cents: cents[0],
         per_seat: Boolean(row.perSeat),
+        transfer_allowed: Boolean(row.perSeat && row.transfer),
         per_extra_person_cents: row.perSeat ? 0 : cents[1],
         per_small_place_cents: row.perSeat ? 0 : cents[2],
         per_large_place_cents: row.perSeat ? 0 : cents[3],
@@ -262,6 +266,11 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                 <label className="flex items-center gap-2 text-sm pb-2">
                   <Switch checked={Boolean(row.perSeat)} onCheckedChange={(v) => update(i, { perSeat: v })} /> {t("seatPlans.perSeat")}
                 </label>
+                {row.perSeat && (
+                  <label className="flex items-center gap-2 text-sm pb-2">
+                    <Switch checked={Boolean(row.transfer)} onCheckedChange={(v) => update(i, { transfer: v })} /> {t("seatPlans.transfer")}
+                  </label>
+                )}
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {money(i, "base", row.perSeat ? t("seatPlans.seatPrice") : "Montant de base (€)")}

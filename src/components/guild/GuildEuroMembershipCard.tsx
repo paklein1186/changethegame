@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildMembership } from "@/hooks/useGuildMembership";
 import { useNavigate } from "react-router-dom";
+import { MembershipTransferButton, MyAwaitedTransfers } from "@/components/guild/MembershipTransfer";
+import { callFunction } from "@/lib/callFunction";
 
 /**
  * Cotisation de guilde en euros (Stripe), pour les guildes qui ont activé
@@ -31,6 +33,7 @@ interface Plan {
   per_large_place_cents: number;
   description?: string | null;
   benefits?: string[] | null;
+  transfer_allowed?: boolean;
 }
 
 interface MyPlan {
@@ -57,6 +60,10 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   // Jamais coché d'avance : sans ce choix, la personne paie une seule période.
   const [autoRenew, setAutoRenew] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [solidarity, setSolidarity] = useState<{ code: string; key: string; amount: number; renewal: number } | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
@@ -82,7 +89,8 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     queryFn: async (): Promise<Plan[]> => {
       const { data } = await supabase
         .from("guild_membership_plans" as any)
-        .select("code, label, billing_interval, base_amount_cents, per_extra_person_cents, per_small_place_cents, per_large_place_cents, description, benefits")
+        // Tout : une colonne pas encore créée en base ne doit pas faire disparaître les formules.
+        .select("*")
         .eq("guild_id", guild.id)
         .eq("active", true)
         .order("sort_order");
@@ -160,27 +168,34 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const isCreator = guild.created_by_user_id === session?.user?.id;
   const blocked = needsApproval && application?.status !== "APPROVED" && !isCreator;
 
+  // Ce qui est demandé au serveur, par carte ou par virement. Le code solidaire ne part qu'une fois vérifié pour ce choix.
+  const choice = { guild_id: guild.id, plan_code: plan?.code, extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces };
+  const choiceKey = JSON.stringify(choice);
+  const reduction = solidarity?.key === choiceKey ? solidarity : null;
+  const order = { ...choice, ...(reduction ? { solidarity_code: reduction.code } : {}) };
+  const toPay = reduction?.amount ?? total;
+  const renewal = reduction?.renewal ?? total;
+  // Un code tapé mais pas appliqué ferait payer le plein tarif sans prévenir.
+  const codePending = !!codeInput.trim() && !reduction;
+
+  const applyCode = async () => {
+    setCodeBusy(true);
+    const { data, error } = await callFunction<{ amount_cents: number; renewal_cents: number }>("guild-euro-checkout", { ...choice, solidarity_code: codeInput, preview: true });
+    setCodeBusy(false);
+    setCodeError(error ? t(`orderErrors.${error.code}`, { defaultValue: t("orderErrors.other") }) : null);
+    setSolidarity(data ? { code: codeInput, key: choiceKey, amount: data.amount_cents, renewal: data.renewal_cents } : null);
+  };
+
   const pay = async () => {
     if (!plan) return;
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke("guild-euro-checkout", {
-      body: {
-        guild_id: guild.id,
-        plan_code: plan.code,
-        extra_persons: extraPersons,
-        small_places: smallPlaces,
-        large_places: largePlaces,
-        auto_renew: autoRenew,
-        return_url: window.location.href.split("?")[0],
-      },
-    });
-    const url = (data as any)?.url;
-    if (error || !url) {
+    const { data, error } = await callFunction<{ url?: string }>("guild-euro-checkout", { ...order, auto_renew: autoRenew, return_url: window.location.href.split("?")[0] });
+    if (!data?.url) {
       setBusy(false);
-      toast({ title: "Le paiement n'a pas pu démarrer", description: (data as any)?.error ?? "Réessayez dans un instant.", variant: "destructive" });
+      toast({ title: "Le paiement n'a pas pu démarrer", description: t(`orderErrors.${error?.code}`, { defaultValue: error?.message ?? t("orderErrors.other") }), variant: "destructive" });
       return;
     }
-    openCheckout(url);
+    openCheckout(data.url);
   };
 
   const openPortal = async () => {
@@ -299,22 +314,39 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       {plan && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
       {plan && total > 0 && (
+        <div className="space-y-1">
+          <Label htmlFor="solidarity-code" className="text-xs">{t("solidarityCodes.field")}</Label>
+          <div className="flex gap-2">
+            <Input id="solidarity-code" value={codeInput} maxLength={30} autoComplete="off" disabled={codeBusy} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setSolidarity(null); setCodeError(null); }} />
+            <Button type="button" variant="outline" className="shrink-0" onClick={applyCode} disabled={codeBusy || !codeInput.trim() || !!reduction}>
+              {codeBusy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}{t("solidarityCodes.apply")}
+            </Button>
+          </div>
+          {codeError && <p className="text-xs text-destructive" role="alert">{codeError}</p>}
+          {reduction && <p className="text-xs text-primary" role="status">{t("solidarityCodes.applied", { amount: euros(reduction.amount) })}</p>}
+          {codePending && !codeBusy && !codeError && <p className="text-xs text-muted-foreground">{t(solidarity ? "solidarityCodes.reapply" : "solidarityCodes.applyOrClear")}</p>}
+        </div>
+      )}
+      {plan && total > 0 && (
         <div className="flex items-start gap-2 rounded-md border border-border p-2.5">
           <Checkbox id="euro-auto-renew" className="mt-0.5" checked={autoRenew} onCheckedChange={(v) => setAutoRenew(v === true)} aria-describedby="euro-auto-renew-hint" />
           <div className="space-y-1">
             <Label htmlFor="euro-auto-renew" className="text-sm leading-snug">{t("euroRenewal.authorise")}</Label>
             <p id="euro-auto-renew-hint" className="text-xs text-muted-foreground" aria-live="polite">
               {autoRenew
-                ? t(plan.billing_interval === "month" ? "euroRenewal.onMonth" : "euroRenewal.onYear", { amount: euros(total) })
+                ? t(plan.billing_interval === "month" ? "euroRenewal.onMonth" : "euroRenewal.onYear", { amount: euros(renewal) })
                 : t("euroRenewal.off")}
             </p>
           </div>
         </div>
       )}
-      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy}>
+      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy || codePending}>
         {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-        {plan ? `Payer ${euros(total)}${autoRenew ? (plan.billing_interval === "month" ? " / mois" : " / an") : ""}` : "Choisissez un profil"}
+        {plan ? `Payer ${euros(toPay)}${autoRenew && toPay === renewal ? (plan.billing_interval === "month" ? " / mois" : " / an") : ""}` : "Choisissez un profil"}
       </Button>
+      {plan?.transfer_allowed && session?.user?.email && (
+        <MembershipTransferButton guildId={guild.id} userId={session.user.id} email={session.user.email} order={order} total={euros(toPay)} disabled={total <= 0 || busy || codePending} />
+      )}
       {checkoutUrl && (
         <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">
           La page de paiement ne s'est pas ouverte ? L'ouvrir ici <ExternalLink className="h-3 w-3" />
@@ -330,6 +362,10 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4" /> {t("uiGuildEuroMembershipCard.cotisation")}</h3>
         {active && <Badge>Adhérent</Badge>}
       </div>
+
+      {session?.user?.id && (
+        <MyAwaitedTransfers guildId={guild.id} userId={session.user.id} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />
+      )}
 
       {active ? (
         <div className="space-y-2">

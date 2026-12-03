@@ -80,6 +80,10 @@ export async function activateFromSubscription(
   if (!guild) return null;
   const end = periodEnd(sub);
   const now = new Date().toISOString();
+  // Code solidaire consommé (sans effet s'il l'est déjà).
+  if (meta.solidarity_use_id) {
+    await admin.from("guild_solidarity_code_uses").update({ status: "used", used_at: now }).eq("id", meta.solidarity_use_id).eq("status", "reserved");
+  }
 
   // Formule par siège : la commande porte l'abonnement. Payée par une entité, ou sans siège pour soi, elle ne touche pas
   // à l'adhésion personnelle de qui a commandé.

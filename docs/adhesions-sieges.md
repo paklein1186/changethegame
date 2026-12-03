@@ -43,6 +43,36 @@ des réglages (`guild_membership_plans`).
 - Un siège « membres » occupé donne le badge jusqu'à la fin de la période payée ; un renouvellement le prolonge, mais ne
   rend pas un badge retiré.
 
+## Codes solidaires
+
+- `guild_solidarity_codes` : réduction en euros sur le total d'un paiement, créée et suivie par les admins (Réglages, Adhésion).
+  Le montant d'un code ne change plus ; on le suspend et on en crée un autre. Une utilisation par personne.
+- Réduction sur la première période ; sur les suivantes aussi si le code le prévoit (`on_renewals`).
+- Le code est réservé une heure pendant un paiement par carte, compté au paiement reçu. Pour un virement, il compte dès la
+  demande et revient si elle est annulée.
+- `guild-euro-checkout` accepte `solidarity_code` ; avec `preview: true`, il renvoie `{ amount_cents, renewal_cents, currency }`
+  sans rien réserver. Les erreurs portent un `code` (`solidarity_invalid`, `solidarity_exhausted`…).
+
+## Virements et factures
+
+- Formules par siège marquées « Payable par virement » (`transfer_allowed`). Fonction `guild-membership-transfer` :
+  `request` (mêmes champs que la carte, plus `billing`), `invoice` (numéro de facture), `confirm` et `cancel`.
+- La facture est émise par la comptabilité de la guilde, pas ici ni par Stripe : une seule numérotation. La commande garde
+  l'adresse de facturation, une communication de virement et le numéro de facture. C'est le point de branchement prévu pour Odoo.
+- Rien n'est actif avant « Virement reçu ». L'adhésion dure alors une période entière à partir de ce jour et ne se renouvelle
+  jamais seule. `virement_<commande>` tient la place du numéro d'abonnement Stripe : ne jamais l'envoyer à Stripe.
+- Les informations de paiement (IBAN) sont dans `guild_transfer_settings`, lisibles par les admins et par qui attend un virement.
+
+## Rappels
+
+`guild-membership-reminders`, chaque jour :
+- adhésion ou commande qui se renouvelle : un e-mail une semaine avant le prélèvement ;
+- adhésion qui ne se renouvelle pas (`_shared/membership-expiry.ts`) : un mois, une semaine et un jour avant la fin, à la
+  personne, au référent pour une commande, et à chaque occupant d'un siège. Pas de rappel si une autre adhésion prend la suite.
+  Vaut aussi pour les adhésions sans abonnement Stripe (reprises d'Odoo). Journal : `guild_expiry_reminders`.
+
+À faire à l'étape 5 : prolonger une commande avec les mêmes sièges, et ouvrir la gestion Stripe d'une commande à son référent.
+
 ## Appartenances
 
 Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
