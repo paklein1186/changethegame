@@ -127,6 +127,20 @@ BEGIN
   PERFORM pg_temp.expect('avec son origine', (SELECT status || ':' || source FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000004'), 'validated:responsible');
   PERFORM pg_temp.expect('puis il quitte', pg_temp.try_as(4, 'SELECT end_affiliation((SELECT id FROM guild_affiliations WHERE user_id = auth.uid()))'), 'ok:1');
 
+  -- Nature de l'entité : lue sur la fiche
+  UPDATE companies SET org_type = 'foundation' WHERE id = 'c0000000-0000-4000-8000-0000000000c1';
+  UPDATE companies SET org_type = 'texte libre' WHERE id = 'c0000000-0000-4000-8000-0000000000c2';
+  PERFORM pg_temp.expect('une fondation et un type inconnu', entity_kind('COMPANY', 'c0000000-0000-4000-8000-0000000000c1') || ',' || entity_kind('COMPANY', 'c0000000-0000-4000-8000-0000000000c2'), 'fondation,autre');
+  UPDATE companies SET org_type = 'public' WHERE id = 'c0000000-0000-4000-8000-0000000000c1';
+  UPDATE companies SET org_type = 'public_sector' WHERE id = 'c0000000-0000-4000-8000-0000000000c2';
+  PERFORM pg_temp.expect('les mots des deux écrans se valent', entity_kind('COMPANY', 'c0000000-0000-4000-8000-0000000000c1') || ',' || entity_kind('COMPANY', 'c0000000-0000-4000-8000-0000000000c2'), 'acteur_public,acteur_public');
+  PERFORM pg_temp.expect('une guilde est un collectif', entity_kind('GUILD', 'c0000000-0000-4000-8000-0000000000a2'), 'collectif');
+  UPDATE guilds SET type = 'NETWORK' WHERE id = 'c0000000-0000-4000-8000-0000000000a2';
+  PERFORM pg_temp.expect('un réseau', entity_kind('GUILD', 'c0000000-0000-4000-8000-0000000000a2'), 'reseau');
+  UPDATE guilds SET is_physical_place = true WHERE id = 'c0000000-0000-4000-8000-0000000000a2';
+  PERFORM pg_temp.expect('l''option lieu l''emporte', entity_kind('GUILD', 'c0000000-0000-4000-8000-0000000000a2'), 'lieu');
+  PERFORM pg_temp.expect('une fiche inconnue n''a pas de nature', entity_kind('COMPANY', 'c0000000-0000-4000-8000-0000000000a2'), NULL);
+
   -- Compte de la personne qui a commandé supprimé : les sièges de l'entité restent
   DELETE FROM auth.users WHERE id = 'c0000000-0000-4000-8000-000000000003';
   PERFORM pg_temp.expect('les sièges survivent au compte', pg_temp.try_as(2, 'SELECT 1 FROM guild_membership_codes WHERE payer_user_id IS NULL'), 'ok:2');

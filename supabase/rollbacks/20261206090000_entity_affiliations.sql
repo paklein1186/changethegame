@@ -10,6 +10,7 @@ ALTER TABLE public.guild_membership_codes DROP CONSTRAINT IF EXISTS guild_member
 ALTER TABLE public.guild_membership_codes
   DROP COLUMN IF EXISTS payer_entity_type, DROP COLUMN IF EXISTS payer_entity_id, DROP COLUMN IF EXISTS destination,
   DROP COLUMN IF EXISTS occupant_entity_type, DROP COLUMN IF EXISTS occupant_entity_id;
+DROP FUNCTION IF EXISTS public.entity_kind(text, uuid);
 DROP FUNCTION IF EXISTS public.end_affiliation(uuid, text);
 DROP FUNCTION IF EXISTS public.set_referent(uuid, text, uuid, uuid, text, boolean);
 DROP FUNCTION IF EXISTS public.decide_affiliation(uuid, boolean, text);

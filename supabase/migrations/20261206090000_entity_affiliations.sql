@@ -271,4 +271,29 @@ END $$;
 REVOKE ALL ON FUNCTION public.end_affiliation(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.end_affiliation(uuid, text) TO authenticated;
 
+-- ---------------------------------------------------------------------------
+-- 5. Nature de l'entité, pour ne pas mélanger les badges d'appartenance
+-- ---------------------------------------------------------------------------
+-- Lue sur la fiche, jamais recopiée : corriger la fiche corrige tous les badges. Un lieu est une guilde marquée lieu
+-- physique, quel que soit son type ; une entité classique est une organisation. Vide si la fiche n'existe pas.
+CREATE OR REPLACE FUNCTION public.entity_kind(p_entity_type text, p_entity_id uuid)
+RETURNS text LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
+  SELECT CASE WHEN g.is_physical_place THEN 'lieu' WHEN g.type::text = 'NETWORK' THEN 'reseau' ELSE 'collectif' END
+  FROM guilds g WHERE p_entity_type = 'GUILD' AND g.id = p_entity_id
+  UNION ALL
+  -- Les deux écrans de création n'écrivent pas les mêmes mots : les deux sont reconnus.
+  SELECT CASE
+    WHEN t.org = 'foundation' THEN 'fondation'
+    WHEN t.org IN ('public_sector', 'public') THEN 'acteur_public'
+    WHEN t.org IN ('corporation', 'company', 'private') THEN 'acteur_prive'
+    WHEN t.org = 'cooperative' THEN 'cooperative'
+    WHEN t.org = 'ngo' THEN 'association'
+    WHEN t.org IN ('academic', 'academics') THEN 'enseignement'
+    WHEN t.org = 'territorial_partner' THEN 'partenaire_territorial'
+    ELSE 'autre' END
+  FROM companies c CROSS JOIN LATERAL (SELECT lower(btrim(c.org_type)) AS org) t WHERE p_entity_type = 'COMPANY' AND c.id = p_entity_id
+$$;
+REVOKE ALL ON FUNCTION public.entity_kind(text, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.entity_kind(text, uuid) TO anon, authenticated, service_role;
+
 NOTIFY pgrst, 'reload schema';

@@ -35,6 +35,20 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 Un seul référent confirmé par entité et par guilde. Le transfert ne touche ni les sièges ni les adhésions. Le référent
 confirmé lit les jetons ; sans référent confirmé, c'est la personne qui a commandé.
 
+## Nature et territoire de l'entité
+
+`entity_kind` lit la nature sur la fiche ; elle n'est recopiée ni dans l'appartenance ni dans le badge.
+
+| Fiche | Nature du badge |
+| --- | --- |
+| Guilde avec l'option lieu physique | `lieu` |
+| Guilde de type réseau | `reseau` |
+| Autre guilde | `collectif` |
+| Organisation (`org_type`) | `fondation`, `acteur_public`, `acteur_prive`, `cooperative`, `association`, `enseignement`, `partenaire_territorial`, `autre` |
+
+Le territoire est aussi celui de la fiche (`guild_territories`, `company_territories`). À l'étape 4, l'onboarding demande la
+nature et le territoire à qui crée une fiche, et les complète s'ils manquent sur une fiche existante.
+
 ## Vérifier et revenir en arrière
 
 - Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql` (transaction annulée à la fin).
