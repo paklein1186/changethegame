@@ -29,8 +29,10 @@ des réglages (`guild_membership_plans`).
 - `guild-euro-checkout` reçoit `{ guild_id, plan_code, seats_members, seats_tiers, entity_type, entity_id }`. Sans entité,
   la personne paie son propre siège, plus ceux qu'elle offre (`seats_tiers`). Le montant vient toujours de `seatQuote`
   (`_shared/seat-orders.ts`), jamais du navigateur.
-- Refus possibles : `referent_exists` (seuls le référent et le responsable de la fiche commandent pour une entité qui a un
-  référent), `own_seat_needed` (qui commande sans être adhérent occupe un siège « membres »), `already_member`,
+- Le référent est la personne qui souhaite payer la cotisation de l'entité. Si l'entité a déjà un référent (`referent_exists`)
+  ou des sièges payés, ou un virement attendu (`has_seats`), seuls son référent et le responsable de sa fiche commandent. La page
+  « Rejoindre » le dit aux autres et leur propose un code d'adhésion de l'entité, sinon une adhésion individuelle.
+- Autres refus possibles : `own_seat_needed` (qui commande sans être adhérent occupe un siège « membres »), `already_member`,
   `invalid_quantity`.
 - Au paiement : sièges créés, référent nommé s'il n'y en a pas, siège de la personne qui commande attribué. Tout est
   rejouable ; la commande ne passe « active » qu'en dernier.

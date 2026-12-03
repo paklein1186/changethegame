@@ -123,7 +123,8 @@ export async function prepareOrder(admin: any, userId: string, body: any, { rese
       });
       if (error) throw error;
       if (can === "not_found") throw new OrderError("Entity not found", 404);
-      if (can !== "ok") throw new OrderError("referent_exists", 409, "referent_exists");
+      // referent_exists ou has_seats : cette personne passe par un jeton de l'entité, ou adhère pour elle-même.
+      if (can !== "ok") throw new OrderError(String(can), 409, String(can));
     }
     seats = seatQuote(plan.base_amount_cents, {
       hasEntity: !!entity,

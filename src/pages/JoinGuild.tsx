@@ -183,7 +183,7 @@ export default function JoinGuild() {
               {mine.application !== "PENDING" && <Button size="sm" asChild><Link to={`/guilds/${guildId}`}>{t("joinGuild.toGuild", { guild: guild.name })}</Link></Button>}
             </div>
           ) : (
-            <JoinForm guildId={guildId} userId={userId} name={mine.name} plans={onSale} active={active} returnUrl={`${window.location.origin}${joinPath(guildId, { retour: back })}`} />
+            <JoinForm guildId={guildId} userId={userId} name={mine.name} plans={onSale} active={active} onHaveCode={() => setEntry("seat")} returnUrl={`${window.location.origin}${joinPath(guildId, { retour: back })}`} />
           ))}
           {entry === "seat" && mine && userId && (
             <SeatForm guildId={guildId} userId={userId} name={mine.name} initial={seatCode} onDone={(target) => {
@@ -226,8 +226,8 @@ function NameField({ value, onChange }: { value: string; onChange: (v: string) =
 }
 
 /** « J'adhère » : pour moi ou pour une entité, puis les sièges et le paiement. */
-function JoinForm({ guildId, userId, name: savedName, plans, active, returnUrl }: {
-  guildId: string; userId: string; name: string; plans: SeatPlan[]; active: MyPlan[]; returnUrl: string;
+function JoinForm({ guildId, userId, name: savedName, plans, active, onHaveCode, returnUrl }: {
+  guildId: string; userId: string; name: string; plans: SeatPlan[]; active: MyPlan[]; onHaveCode: () => void; returnUrl: string;
 }) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<"who" | "pay">("who");
@@ -243,7 +243,9 @@ function JoinForm({ guildId, userId, name: savedName, plans, active, returnUrl }
   const alreadyMember = active.some((p) => forEntity || p.plan_code === plan.code);
   const total = seatTotal(plan.base_amount_cents, { forEntity, members, tiers, alreadyMember });
   const money = (cents: number) => orderMoney(cents, plan.currency, i18n.language || "fr");
-  const ready = !!who && !!name.trim() && total.ok && (!forEntity || !!entity);
+  // Entité déjà adhérente ou déjà suivie par un référent : un jeton de sa part, ou une adhésion individuelle.
+  const taken = forEntity && !!entity && !entity.can_order;
+  const ready = !!who && !!name.trim() && total.ok && (!forEntity || !!entity) && !taken;
 
   const seats = (id: string, value: number, set: (n: number) => void, label: string, hint: string) => (
     <div className="space-y-1.5">
@@ -298,10 +300,23 @@ function JoinForm({ guildId, userId, name: savedName, plans, active, returnUrl }
         ))}
       </fieldset>
       {forEntity && <EntityPicker guildId={guildId} value={entity} onChange={setEntity} forOrder />}
-      {forEntity && entity && seats("join-members", members, setMembers, t("joinGuild.seats.members", { entity: entity.name }), t(alreadyMember ? "joinGuild.seats.membersHintMember" : "joinGuild.seats.membersHint"))}
-      {(who === "me" || entity) && who && seats("join-tiers", tiers, setTiers, t(forEntity ? "joinGuild.seats.tiers" : "joinGuild.seats.gift"), t(forEntity ? "joinGuild.seats.tiersHint" : alreadyMember ? "joinGuild.seats.giftHintMember" : "joinGuild.seats.giftHint"))}
-      {who && <NameField value={name} onChange={setName} />}
-      {who && (
+      {taken && (
+        <div className="space-y-3 rounded-xl border border-primary/40 bg-card p-4 text-sm" role="status">
+          <p className="font-medium">{t(entity!.has_seats ? "joinGuild.taken.hasSeats" : "joinGuild.taken.hasReferent", { entity: entity!.name })}</p>
+          <p className="text-muted-foreground">{t(active.length ? "joinGuild.taken.hintMember" : "joinGuild.taken.hint", { entity: entity!.name })}</p>
+          {!active.length && (
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={onHaveCode}>{t("joinGuild.taken.code")}</Button>
+              <Button size="sm" onClick={() => { setWho("me"); setEntity(null); setTiers(0); }}>{t("joinGuild.taken.alone")}</Button>
+            </div>
+          )}
+        </div>
+      )}
+      {forEntity && entity?.can_order && entity.has_seats && <p className="text-sm" role="status">{t("joinGuild.taken.addSeats", { entity: entity.name })}</p>}
+      {forEntity && entity && !taken && seats("join-members", members, setMembers, t("joinGuild.seats.members", { entity: entity.name }), t(alreadyMember ? "joinGuild.seats.membersHintMember" : "joinGuild.seats.membersHint"))}
+      {(who === "me" || (entity && !taken)) && who && seats("join-tiers", tiers, setTiers, t(forEntity ? "joinGuild.seats.tiers" : "joinGuild.seats.gift"), t(forEntity ? "joinGuild.seats.tiersHint" : alreadyMember ? "joinGuild.seats.giftHintMember" : "joinGuild.seats.giftHint"))}
+      {who && !taken && <NameField value={name} onChange={setName} />}
+      {who && !taken && (
         <Button className="w-full sm:w-auto" disabled={!ready} onClick={async () => { await saveName(userId, savedName, name); setStep("pay"); }}>
           {total.ok ? t("joinGuild.continueFor", { amount: money(total.amountCents) }) : t("portal.welcome.continue")}<ArrowRight className="ml-1.5 h-4 w-4" />
         </Button>

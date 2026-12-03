@@ -14127,13 +14127,14 @@
     "too_many_transfers": "You already have three transfers pending. Pay or cancel them first.",
     "transfer_not_allowed": "This plan cannot be paid by bank transfer.",
     "billing_missing": "Enter the name and full address.",
-    "referent_exists": "This entity already has a contact person: only they can order.",
+    "referent_exists": "This entity already has a contact person. Use a membership code from it, or join individually.",
     "own_seat_needed": "Keep at least one seat for yourself.",
     "invalid_quantity": "Enter a valid number of seats.",
     "not_awaited": "This request is no longer waiting for a transfer.",
     "no_account": "The person who made this request no longer has an account.",
     "not_matched": "The payment could not be matched to the guild. Try again.",
-    "other": "This did not go through. Try again in a moment."
+    "other": "This did not go through. Try again in a moment.",
+    "has_seats": "This entity already has a membership. Use a membership code from it, or join individually."
   },
   "membershipTransfer": {
     "button": "Pay by bank transfer, with an invoice",
@@ -14264,7 +14265,7 @@
       },
       "entity": {
         "name": "On behalf of an entity",
-        "hint": "Place, collective, network, non-profit, company, foundation, public body…"
+        "hint": "You pay its membership and become its contact person: place, collective, network, non-profit, company, foundation, public body…"
       }
     },
     "seats": {
@@ -14346,7 +14347,7 @@
       "placeholder": "Search by name or town",
       "results": "Pages found",
       "mine": "you are in charge of it",
-      "hasReferent": "This entity already has a contact person: ask them for a seat.",
+      "hasReferent": "already has a contact person",
       "change": "Change",
       "create": "It is not in the list: add “{{name}}”",
       "add": "Add this entity",
@@ -14363,7 +14364,8 @@
         "territory_missing": "This territory no longer exists: choose another one.",
         "search": "The search did not work. Try again in a moment.",
         "other": "This could not be saved. Try again in a moment."
-      }
+      },
+      "hasSeats": "already has a membership"
     },
     "kinds": {
       "lieu": "Place",
@@ -14377,6 +14379,15 @@
       "fondation": "Foundation",
       "enseignement": "Education or research",
       "autre": "Other organisation"
+    },
+    "taken": {
+      "hasSeats": "“{{entity}}” already has a current membership, or a bank transfer is awaited.",
+      "hasReferent": "“{{entity}}” already has a contact person, but no current membership.",
+      "hint": "Did you receive a membership code from it? If not, join individually: you can then ask for the entity's badge.",
+      "hintMember": "You are already a member: simply ask for the entity's badge, under “Your affiliation badges”.",
+      "code": "I have a code",
+      "alone": "No code: join individually",
+      "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it."
     }
   }
 }

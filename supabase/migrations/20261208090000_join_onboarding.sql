@@ -23,6 +23,38 @@ $$;
 CREATE OR REPLACE FUNCTION public.norm_registration_number(_s text)
 RETURNS text LANGUAGE sql IMMUTABLE AS $$ SELECT nullif(regexp_replace(upper(coalesce(_s, '')), '[^A-Z0-9]', '', 'g'), '') $$;
 
+-- L'entité a-t-elle déjà des sièges payés dans cette guilde, ou un virement attendu ?
+CREATE OR REPLACE FUNCTION public.entity_has_seats(p_guild_id uuid, p_entity_type text, p_entity_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM guild_membership_codes s WHERE s.guild_id = p_guild_id AND s.payer_entity_type = p_entity_type
+      AND s.payer_entity_id = p_entity_id AND s.revoked_at IS NULL AND (s.valid_until IS NULL OR s.valid_until > now()))
+    OR EXISTS (SELECT 1 FROM guild_seat_orders o WHERE o.guild_id = p_guild_id AND o.payer_entity_type = p_entity_type
+      AND o.payer_entity_id = p_entity_id AND o.payment_method = 'transfer' AND o.status = 'pending')
+$$;
+REVOKE ALL ON FUNCTION public.entity_has_seats(uuid, text, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.entity_has_seats(uuid, text, uuid) TO authenticated, service_role;
+
+-- Le référent est la personne qui souhaite payer la cotisation de l'entité. Si l'entité a déjà un référent ou des sièges, seuls
+-- son référent et le responsable de sa fiche en commandent d'autres ; les autres utilisent un jeton ou adhèrent pour eux-mêmes.
+CREATE OR REPLACE FUNCTION public.can_order_seats(p_guild_id uuid, p_entity_type text, p_entity_id uuid, p_user_id uuid)
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE
+    WHEN NOT coalesce(CASE p_entity_type
+      WHEN 'GUILD' THEN p_entity_id <> p_guild_id AND EXISTS (SELECT 1 FROM guilds WHERE id = p_entity_id AND NOT coalesce(is_deleted, false))
+      WHEN 'COMPANY' THEN EXISTS (SELECT 1 FROM companies WHERE id = p_entity_id AND NOT coalesce(is_deleted, false)) END, false) THEN 'not_found'
+    WHEN public.entity_referent(p_guild_id, p_entity_type, p_entity_id) = p_user_id THEN 'ok'
+    WHEN CASE p_entity_type WHEN 'GUILD' THEN public.is_guild_admin(p_entity_id, p_user_id)
+      ELSE public.is_company_admin(p_entity_id, p_user_id) END THEN 'ok'
+    WHEN public.entity_referent(p_guild_id, p_entity_type, p_entity_id) IS NOT NULL THEN 'referent_exists'
+    -- Son propre virement attendu : le paiement répond « transfer_pending », sans proposer une adhésion individuelle en double.
+    WHEN EXISTS (SELECT 1 FROM guild_seat_orders o WHERE o.guild_id = p_guild_id AND o.payer_entity_type = p_entity_type AND o.payer_entity_id = p_entity_id
+      AND o.payment_method = 'transfer' AND o.status = 'pending' AND o.ordered_by = p_user_id) THEN 'ok'
+    WHEN public.entity_has_seats(p_guild_id, p_entity_type, p_entity_id) THEN 'has_seats'
+    ELSE 'ok' END
+$$;
+REVOKE ALL ON FUNCTION public.can_order_seats(uuid, text, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.can_order_seats(uuid, text, uuid, uuid) TO service_role;
+
 -- La personne connectée peut-elle commander des sièges pour cette entité ? (can_order_seats, pour elle-même seulement)
 CREATE OR REPLACE FUNCTION public.i_can_order_for(p_guild_id uuid, p_entity_type text, p_entity_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -36,7 +68,7 @@ GRANT EXECUTE ON FUNCTION public.i_can_order_for(uuid, text, uuid) TO authentica
 -- SECURITY INVOKER voulu : on ne trouve que ce que la personne a le droit de lire.
 CREATE OR REPLACE FUNCTION public.search_join_entities(
   p_guild_id uuid, p_name text, p_website text DEFAULT NULL, p_number text DEFAULT NULL)
-RETURNS TABLE (entity_type text, id uuid, name text, logo_url text, kind text, town text, same boolean, is_mine boolean, can_order boolean)
+RETURNS TABLE (entity_type text, id uuid, name text, logo_url text, kind text, town text, same boolean, is_mine boolean, can_order boolean, has_seats boolean)
 LANGUAGE sql STABLE SET search_path = public AS $$
   WITH q AS (
     SELECT norm_entity_name(p_name) AS n, site_host(p_website) AS host, norm_registration_number(p_number) AS num
@@ -57,7 +89,8 @@ LANGUAGE sql STABLE SET search_path = public AS $$
     SELECT * FROM scored s WHERE s.same OR s.alike ORDER BY s.same DESC, length(s.name), s.name LIMIT 8
   )
   SELECT b.entity_type, b.id, b.name, b.logo_url, public.entity_kind(b.entity_type, b.id), b.town, b.same,
-    public.is_my_entity(b.entity_type, b.id), public.i_can_order_for(p_guild_id, b.entity_type, b.id)
+    public.is_my_entity(b.entity_type, b.id), public.i_can_order_for(p_guild_id, b.entity_type, b.id),
+    public.entity_has_seats(p_guild_id, b.entity_type, b.id)
   FROM best b ORDER BY b.same DESC, length(b.name), b.name
 $$;
 REVOKE ALL ON FUNCTION public.search_join_entities(uuid, text, text, text) FROM PUBLIC, anon;

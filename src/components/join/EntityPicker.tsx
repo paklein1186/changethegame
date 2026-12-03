@@ -16,7 +16,7 @@ const db = supabase as any; // fonctions de l'étape 4, absentes des types gén�
 
 /**
  * L'entité que la personne représente : on cherche d'abord parmi les guildes, lieux et organisations, on crée seulement
- * si rien ne correspond. `forOrder` : on commande pour elle, donc pas pour une entité qui a déjà un autre référent.
+ * si rien ne correspond. `forOrder` : on commande pour elle, la liste signale celles qui ont déjà une adhésion ou un référent.
  */
 export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
   guildId: string; value: JoinEntity | null; onChange: (e: JoinEntity | null) => void; forOrder?: boolean;
@@ -57,7 +57,7 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
     if (err) { setError(t(`joinGuild.entity.errors.${err.message}`, { defaultValue: t("joinGuild.entity.errors.other") })); return; }
     if (data.status === "duplicate") { setDuplicate(data.same_number ? "number" : "same"); return; }
     qc.invalidateQueries({ queryKey: ["join-entity-search"] });
-    onChange({ entity_type: data.entity_type, id: data.entity_id, name: data.name, kind: data.kind, is_mine: true, can_order: true });
+    onChange({ entity_type: data.entity_type, id: data.entity_id, name: data.name, kind: data.kind, is_mine: true, can_order: true, has_seats: false });
   };
   const change = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => { set(e.target.value); setDuplicate(null); setError(null); };
 
@@ -88,16 +88,15 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
       {found.length > 0 && name.trim().length >= 2 && (
         <ul className="divide-y divide-border rounded-md border border-border" aria-label={t("joinGuild.entity.results")}>
           {found.map((f) => {
-            const taken = forOrder && !f.can_order;
             return (
               <li key={f.id}>
-                <button type="button" disabled={taken} onClick={() => { onChange(f); setDuplicate(null); setCreating(false); setError(null); }}
-                  className={cn("flex w-full items-center gap-3 p-2.5 text-left text-sm transition-colors", taken ? "opacity-70" : "hover:bg-muted/50", f.same && "bg-primary/5")}>
+                <button type="button" onClick={() => { onChange(f); setDuplicate(null); setCreating(false); setError(null); }}
+                  className={cn("flex w-full items-center gap-3 p-2.5 text-left text-sm transition-colors hover:bg-muted/50", f.same && "bg-primary/5")}>
                   {f.logo_url ? <img src={f.logo_url} alt="" className="h-8 w-8 shrink-0 rounded object-cover" /> : <Building2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
                   <span className="min-w-0 flex-1">
                     <span className="block break-words font-medium">{f.name}</span>
                     <span className="block text-xs text-muted-foreground">{[f.kind && t(`joinGuild.kinds.${f.kind}`), f.town, f.is_mine && t("joinGuild.entity.mine")].filter(Boolean).join(" · ")}</span>
-                    {taken && <span className="block text-xs">{t("joinGuild.entity.hasReferent")}</span>}
+                    {forOrder && (f.has_seats || !f.can_order) && <span className="block text-xs">{t(f.has_seats ? "joinGuild.entity.hasSeats" : "joinGuild.entity.hasReferent")}</span>}
                   </span>
                 </button>
               </li>

@@ -19,6 +19,19 @@ DROP FUNCTION IF EXISTS public.create_join_entity(uuid, jsonb, boolean);
 DROP FUNCTION IF EXISTS public.org_type_of_kind(text);
 DROP FUNCTION IF EXISTS public.search_join_entities(uuid, text, text, text);
 DROP FUNCTION IF EXISTS public.i_can_order_for(uuid, text, uuid);
+-- Règle de commande de 20261206150000_seat_orders.sql, à l'identique (les droits d'exécution restent).
+CREATE OR REPLACE FUNCTION public.can_order_seats(p_guild_id uuid, p_entity_type text, p_entity_id uuid, p_user_id uuid)
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE
+    WHEN NOT coalesce(CASE p_entity_type
+      WHEN 'GUILD' THEN p_entity_id <> p_guild_id AND EXISTS (SELECT 1 FROM guilds WHERE id = p_entity_id AND NOT coalesce(is_deleted, false))
+      WHEN 'COMPANY' THEN EXISTS (SELECT 1 FROM companies WHERE id = p_entity_id AND NOT coalesce(is_deleted, false)) END, false) THEN 'not_found'
+    WHEN coalesce(public.entity_referent(p_guild_id, p_entity_type, p_entity_id), p_user_id) = p_user_id THEN 'ok'
+    WHEN CASE p_entity_type WHEN 'GUILD' THEN public.is_guild_admin(p_entity_id, p_user_id)
+      ELSE public.is_company_admin(p_entity_id, p_user_id) END THEN 'ok'
+    ELSE 'referent_exists' END
+$$;
+DROP FUNCTION IF EXISTS public.entity_has_seats(uuid, text, uuid);
 DROP FUNCTION IF EXISTS public.norm_registration_number(text);
 DROP FUNCTION IF EXISTS public.site_host(text);
 DROP FUNCTION IF EXISTS public.norm_entity_name(text);

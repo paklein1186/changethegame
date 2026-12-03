@@ -14127,13 +14127,14 @@
     "too_many_transfers": "Vous avez déjà trois virements en attente. Réglez-les ou annulez-les d'abord.",
     "transfer_not_allowed": "Cette formule ne se paie pas par virement.",
     "billing_missing": "Indiquez le nom et l'adresse complète.",
-    "referent_exists": "Cette entité a déjà un référent : c'est à lui de commander.",
+    "referent_exists": "Cette entité a déjà un référent. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel.",
     "own_seat_needed": "Gardez au moins un siège pour vous.",
     "invalid_quantity": "Indiquez un nombre de sièges valable.",
     "not_awaited": "Cette demande n'attend plus de virement.",
     "no_account": "La personne qui a fait cette demande n'a plus de compte.",
     "not_matched": "Le paiement n'a pas pu être relié à la guilde. Réessayez.",
-    "other": "L'opération n'a pas abouti. Réessayez dans un instant."
+    "other": "L'opération n'a pas abouti. Réessayez dans un instant.",
+    "has_seats": "Cette entité a déjà une adhésion. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel."
   },
   "membershipTransfer": {
     "button": "Payer par virement, sur facture",
@@ -14264,7 +14265,7 @@
       },
       "entity": {
         "name": "Au nom d'une entité",
-        "hint": "Lieu, collectif, réseau, association, entreprise, fondation, acteur public…"
+        "hint": "Vous payez sa cotisation et en devenez le référent : lieu, collectif, réseau, association, entreprise, fondation, acteur public…"
       }
     },
     "seats": {
@@ -14346,7 +14347,7 @@
       "placeholder": "Cherchez par nom ou par commune",
       "results": "Fiches trouvées",
       "mine": "vous en êtes responsable",
-      "hasReferent": "Cette entité a déjà un référent : demandez-lui un siège.",
+      "hasReferent": "a déjà un référent",
       "change": "Changer",
       "create": "Elle n'est pas dans la liste : ajouter « {{name}} »",
       "add": "Ajouter cette entité",
@@ -14363,7 +14364,8 @@
         "territory_missing": "Ce territoire n'existe plus : choisissez-en un autre.",
         "search": "La recherche n'a pas abouti. Réessayez dans un instant.",
         "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant."
-      }
+      },
+      "hasSeats": "a déjà une adhésion"
     },
     "kinds": {
       "lieu": "Lieu",
@@ -14377,6 +14379,15 @@
       "fondation": "Fondation",
       "enseignement": "Enseignement ou recherche",
       "autre": "Autre organisation"
+    },
+    "taken": {
+      "hasSeats": "« {{entity}} » a déjà une adhésion en cours, ou un virement attendu.",
+      "hasReferent": "« {{entity}} » a déjà un référent, mais pas d'adhésion en cours.",
+      "hint": "Avez-vous reçu un code d'adhésion de sa part ? Sinon, adhérez à titre individuel : vous pourrez ensuite demander le badge de l'entité.",
+      "hintMember": "Vous êtes déjà adhérent : demandez simplement le badge de l'entité, dans « Vos badges d'appartenance ».",
+      "code": "J'ai un code",
+      "alone": "Pas de code : adhérer à titre individuel",
+      "addSeats": "« {{entity}} » a déjà une adhésion en cours : les sièges commandés ici s'y ajoutent."
     }
   }
 }

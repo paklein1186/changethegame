@@ -36,7 +36,7 @@ export type EntityKind = (typeof ENTITY_KINDS)[number];
 /** Natures qui ont une organisation pour fiche ; les autres sont des guildes. */
 export const ORGANISATION_KINDS: EntityKind[] = ENTITY_KINDS.filter((k) => !["lieu", "collectif", "reseau"].includes(k));
 
-export interface JoinEntity { entity_type: "GUILD" | "COMPANY"; id: string; name: string; kind: EntityKind | null; is_mine: boolean; can_order: boolean }
+export interface JoinEntity { entity_type: "GUILD" | "COMPANY"; id: string; name: string; kind: EntityKind | null; is_mine: boolean; can_order: boolean; has_seats: boolean }
 
 /**
  * Ce que l'écran annonce avant de payer ; le serveur recalcule tout (seatQuote). Au nom d'une entité, qui n'est pas

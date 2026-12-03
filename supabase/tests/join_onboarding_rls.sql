@@ -48,19 +48,30 @@ DO $$
 DECLARE
   g text := '''f0000000-0000-4000-8000-0000000000a1'''; gal text := '''f0000000-0000-4000-8000-0000000000c1'''; asbl text := '''f0000000-0000-4000-8000-0000000000c2''';
   seat text := '''f0000000-0000-4000-8000-0000000000e1'''; p text := 'f0000000-0000-4000-8000-00000000000';
-  find text := 'SELECT string_agg(name || '':'' || same || '':'' || is_mine || '':'' || can_order, '','') FROM search_join_entities(' || g || ', ';
+  find text := 'SELECT string_agg(name || '':'' || same || '':'' || is_mine || '':'' || can_order || '':'' || has_seats, '','') FROM search_join_entities(' || g || ', ';
   make text := 'SELECT create_join_entity(' || g || ', ';
   t uuid; v_place text; k text;
 BEGIN
   INSERT INTO territories (name, level) VALUES ('Commune de test rejoindre', 'TOWN') RETURNING id INTO t;
 
   -- Chercher
-  PERFORM pg_temp.expect('trouvée par des mots du nom, sans accents ni ordre', pg_temp.ask(4, find || '''rejoindre gal'')'), 'GAL de test rejoindre:false:false:true');
-  PERFORM pg_temp.expect('trouvée par son site', pg_temp.ask(4, find || '''zz'', ''gal-rejoindre.test'')'), 'GAL de test rejoindre:true:false:true');
-  PERFORM pg_temp.expect('trouvée par son numéro', pg_temp.ask(3, find || '''zz'', NULL, ''be0123456789'')'), 'GAL de test rejoindre:true:true:true');
+  PERFORM pg_temp.expect('trouvée par des mots du nom, sans accents ni ordre', pg_temp.ask(4, find || '''rejoindre gal'')'), 'GAL de test rejoindre:false:false:false:true');
+  PERFORM pg_temp.expect('trouvée par son site', pg_temp.ask(4, find || '''zz'', ''gal-rejoindre.test'')'), 'GAL de test rejoindre:true:false:false:true');
+  PERFORM pg_temp.expect('trouvée par son numéro', pg_temp.ask(3, find || '''zz'', NULL, ''be0123456789'')'), 'GAL de test rejoindre:true:true:true:true');
   PERFORM pg_temp.expect('une page Facebook ne prouve rien', pg_temp.ask(4, find || '''zz'', ''https://www.facebook.com/autre'')'), NULL);
   PERFORM pg_temp.expect('la guilde elle-même n''est pas proposée', pg_temp.ask(4, find || '''Guilde de test (rejoindre)'')'), NULL);
   PERFORM pg_temp.expect('sans connexion, pas de recherche', has_function_privilege('anon', 'search_join_entities(uuid, text, text, text)', 'EXECUTE')::text, 'false');
+
+  -- Commander pour une entité
+  PERFORM pg_temp.expect('entité sans siège ni référent : qui veut payer peut commander', pg_temp.ask(4, find || '''asbl de test rejoindre'')'), 'Asbl de test rejoindre:true:false:true:false');
+  PERFORM pg_temp.expect('entité qui a déjà des sièges : jeton ou adhésion individuelle',
+    can_order_seats('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '4')::uuid), 'has_seats');
+
+  INSERT INTO guild_seat_orders (guild_id, plan_code, payer_entity_type, payer_entity_id, ordered_by, seats_members, unit_amount_cents, payment_method, amount_due_cents, billing, reference)
+  VALUES ('f0000000-0000-4000-8000-0000000000a1', 'adhesion', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c2', (p || '4')::uuid, 1, 10000, 'transfer', 10000, '{}', 'TEST-REJO');
+  PERFORM pg_temp.expect('virement attendu : la personne qui l''a demandé n''est pas renvoyée ailleurs, une autre si',
+    can_order_seats('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c2', (p || '4')::uuid) || ':'
+    || can_order_seats('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c2', (p || '2')::uuid), 'ok:has_seats');
 
   -- Créer
   PERFORM pg_temp.expect('même nom : à confirmer', pg_temp.ask(4, make || '''{"kind":"association","name":"GAL de TEST, rejoindre"}'') ->> ''status'''), 'duplicate');
@@ -111,7 +122,7 @@ BEGIN
   PERFORM pg_temp.expect('le responsable de la fiche et l''admin de la guilde sont prévenus, pas la personne',
     (SELECT string_agg(right(user_id::text, 1), ',' ORDER BY user_id) FROM notifications WHERE type = 'GUILD_REFERENT_SET'), '1,3');
   PERFORM pg_temp.expect('les jetons passent au référent', pg_temp.ask(4, 'SELECT count(*) FROM my_seat_tokens(' || g || ')') || pg_temp.ask(3, 'SELECT count(*) FROM my_seat_tokens(' || g || ')'), '20');
-  PERFORM pg_temp.expect('une autre personne ne peut plus commander pour l''entité', pg_temp.ask(2, find || '''gal rejoindre'')'), 'GAL de test rejoindre:false:false:false');
+  PERFORM pg_temp.expect('une autre personne ne peut plus commander pour l''entité', pg_temp.ask(2, find || '''gal rejoindre'')'), 'GAL de test rejoindre:false:false:false:true');
 END $$;
 SELECT 'Page Rejoindre : tous les tests passent' AS resultat;
 ROLLBACK;
