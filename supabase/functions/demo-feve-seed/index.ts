@@ -16,6 +16,9 @@ const NATURAL_KEYS: Record<string, string[]> = {
   user_territories: ["user_id", "territory_id"],
   guild_territories: ["guild_id", "territory_id"],
   quest_territories: ["quest_id", "territory_id"],
+  company_territories: ["company_id", "territory_id"],
+  service_territories: ["service_id", "territory_id"],
+  course_territories: ["course_id", "territory_id"],
   quest_participants: ["quest_id", "user_id"],
   quest_hosts: ["quest_id", "entity_type", "entity_id"],
   course_enrollments: ["course_id", "user_id"],
@@ -107,7 +110,7 @@ serve(async (req) => {
         if (naturalKey && naturalKey.every((c) => values[c] != null)) {
           let q = admin.from(table).select("id");
           for (const c of naturalKey) q = q.eq(c, values[c] as string);
-          const { data: found, error: findError } = await q.maybeSingle();
+          const { data: found, error: findError } = await q.limit(1).maybeSingle();
           if (findError) throw new Error(`${table}/${key}: ${findError.message}`);
           if (found && found.id !== rowId) {
             const { error: updError } = await admin.from(table).update(values).eq("id", found.id);

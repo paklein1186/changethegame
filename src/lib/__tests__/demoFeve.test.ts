@@ -71,4 +71,18 @@ describe("jeu de démonstration FEVE (fonction demo-feve-seed)", () => {
     expect(source).toMatch(/if \(!refresh\) \{[\s\S]*?if \(existing\)[\s\S]*?return \{ userId, email \};/);
     expect(source.match(/\}, true\);/g)?.length).toBe(1);
   });
+
+  it("réutilise un lien déjà présent sous un autre id au lieu d'un doublon refusé par la base", () => {
+    const keys = source.match(/const NATURAL_KEYS[\s\S]*?\};/)?.[0] ?? "";
+    // Tout lien que la démo crée a sa clé naturelle : sinon un rattachement fait à la main bloquerait le chargement.
+    for (const table of ["user_territories", "quest_territories", "guild_territories", "company_territories", "service_territories",
+      "course_territories", "quest_participants", "quest_hosts", "course_enrollments", "opportunity_needs", "opportunity_matches"]) {
+      expect(keys).toContain(`${table}:`);
+      expect(source).toMatch(new RegExp(`row\\("${table}"`));
+    }
+    expect(source.match(/const NATURAL_KEYS/g)).toHaveLength(1);
+    expect(source).toContain("if (found && found.id !== rowId)");
+    // Les membres passent par leur propre branche, avec la même règle.
+    expect(source).toContain("if (member && member.id !== rowId)");
+  });
 });
