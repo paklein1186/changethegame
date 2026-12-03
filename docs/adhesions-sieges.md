@@ -138,6 +138,36 @@ la guilde ; elle ne renvoie jamais de jeton. Calculs de l'écran : `src/lib/memb
 L'admin décide un badge pour une entité sans référent, ou quand le référent n'a pas répondu depuis 14 jours (décision de PA,
 3 décembre 2026 ; `guild_admin_decides_affiliation`). Le délai part de la dernière demande, et le référent est prévenu.
 
+## Lecture par le site de la guilde
+
+`guild-member-profile` (GET, `?guild_id=…`, jeton de la personne) garde ses champs d'avant et ajoute, pour la personne
+connectée seulement (`member_seat_profile`, réservée au serveur) :
+
+```json
+{
+  "adhesion_par": {
+    "via": "siege", "formule": "adhesion", "fin": "2027-12-03T10:00:00Z", "se_renouvelle": false,
+    "siege": { "destination": "membres", "paye_par": { "type": "entite", "entity_type": "COMPANY", "entity_id": "…", "nom": "…" } }
+  },
+  "appartenances": [
+    { "entity_type": "COMPANY", "entity_id": "…", "nom": "…", "nature": "association", "territoire": { "id": "…", "nom": "…" },
+      "statut": "validee", "referent": true, "depuis": "…", "fin": null }
+  ],
+  "referent_de": [
+    { "entity_type": "COMPANY", "entity_id": "…", "nom": "…", "sieges": { "total": 3, "occupes": 2, "libres": 1 }, "fin": "…", "se_renouvelle": false }
+  ],
+  "liens": { "rejoindre": "https://changethegame.xyz/rejoindre/<guilde>" }
+}
+```
+
+- `adhesion_par` : `null` sans adhésion en cours. `via` vaut `siege` ou `personnelle` ; `siege` est `null` pour une adhésion à
+  son nom. `paye_par.type` vaut `entite` ou `personne` (siège offert, avec le nom de qui l'offre).
+- `appartenances` : badges confirmés (`validee`) et demandés (`en_attente`), dans cette guilde seulement. `nature` suit
+  `entity_kind`.
+- `referent_de` : des nombres seulement, ni jetons ni noms d'occupants.
+- Ces trois champs valent `null` si la base n'est pas encore à jour, comme `acces_quetes`.
+- Le site ne gère rien lui-même : il envoie vers `liens.rejoindre`, avec `?retour=` pour revenir.
+
 ## Appartenances
 
 Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
@@ -176,5 +206,5 @@ laquelle l'entité est déjà reliée (`can_decide_suggestion`). Rien de rempli 
 ## Vérifier et revenir en arrière
 
 - Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql`, `seat_orders_rls.sql`,
-  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql`, `seat_management_rls.sql` et `guild_membership_admin_rls.sql` (transaction annulée à la fin).
+  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql`, `seat_management_rls.sql`, `guild_membership_admin_rls.sql` et `member_seat_profile_rls.sql` (transaction annulée à la fin).
 - Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.
