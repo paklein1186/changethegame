@@ -45,7 +45,8 @@ export const guildDuesMode = (guild: { euro_membership_enabled?: boolean | null;
 
 /**
  * Ce qu'enregistre le choix de cotisation. Passer aux euros ne touche pas `enable_membership` : la page de la guilde
- * affiche déjà la carte en euros, et le vote réservé aux adhérents en dépend encore (GuildDetail).
+ * affiche la carte en euros dès que `euro_membership_enabled` est vrai, et le vote réservé aux adhérents lit alors
+ * les formules (guildVotingAccess).
  */
 export function duesModeUpdate(mode: GuildDuesMode): { euro_membership_enabled: boolean; enable_membership?: boolean } {
   if (mode === "euros") return { euro_membership_enabled: true };

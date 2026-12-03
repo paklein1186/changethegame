@@ -20,8 +20,9 @@ un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul ch
 | Gérer | Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette guilde à d'autres guildes |
 
 Une guilde en euros (`euro_membership_enabled`) ne voit pas l'économie interne dans le menu. Un bouton l'affiche, et un
-lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`, dont dépend encore le message du vote
-réservé aux adhérents (`GuildDetail`).
+lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`. Le vote réservé aux adhérents
+(`guildVotingAccess`) lit, en euros, la cotisation dans les formules (`guild_dues_in_order`, sièges compris) ; en Coins,
+l'adhésion en Coins ; sans cotisation, il reste ouvert aux membres.
 
 `features_config` est écrit par deux pages : Outils (`TOOL_FEATURE_KEYS`) et « Qui peut… ». Chacune relit la valeur
 enregistrée et n'écrit que ses clés (`patchGuildFeatures`), pour ne pas effacer celles de l'autre.

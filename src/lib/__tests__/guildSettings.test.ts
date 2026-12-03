@@ -41,7 +41,7 @@ describe("rubriques des réglages de guilde", () => {
     expect(guildDuesMode({ euro_membership_enabled: true, enable_membership: true })).toBe("euros");
     expect(duesModeUpdate("none")).toEqual({ euro_membership_enabled: false, enable_membership: false });
     expect(duesModeUpdate("coins")).toEqual({ euro_membership_enabled: false, enable_membership: true });
-    // Passer aux euros ne touche pas aux Coins : le vote réservé aux adhérents en dépend encore.
+    // Passer aux euros ne touche pas aux Coins : les euros l'emportent déjà partout.
     expect(duesModeUpdate("euros")).toEqual({ euro_membership_enabled: true });
   });
 
