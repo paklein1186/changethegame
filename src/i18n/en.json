@@ -4339,12 +4339,21 @@
     "deepPriceHelp": "Suggested: real model cost + 50% margin. A deep answer costs roughly $0.05–0.15 in model fees, i.e. about 4–6 credits (1 credit ≈ €0.04). Never free, whatever the free-usage settings."
   },
   "autoGuild": {
-    "notice": "This page was created automatically from {{agent}}. If this is your place, claim it to manage it.",
+    "notice": "This page was created automatically from {{agent}}. If this is your place, ask to manage it.",
     "anAgent": "an external agent",
-    "claim": "Claim this page",
-    "loginToClaim": "Log in to claim",
-    "claimed": "You are now the admin of this page.",
-    "claimFailed": "This page can't be claimed (already claimed or unavailable)."
+    "claim": "Ask to manage this page",
+    "loginToClaim": "Log in to ask",
+    "claimed": "Request sent. The coordination team will review it.",
+    "claimFailed": "This page can't be requested (already managed or unavailable).",
+    "pending": "Your request is waiting for the coordination team.",
+    "messagePlaceholder": "Your link with this place (optional)",
+    "requests": "Requests to review",
+    "someone": "Someone",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "accepted": "Request accepted.",
+    "refused": "Request refused.",
+    "decideFailed": "The decision could not be saved."
   },
   "guildCard": {
     "place": "Place",
