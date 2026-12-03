@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,16 +26,19 @@ export function openStripePage(url: string) {
 
 /**
  * Payer une formule : code solidaire, choix explicite du renouvellement, carte, ou virement si la formule le permet.
+ * `once` : paiement unique (prolonger avant la fin), sans renouvellement possible.
  * `choice` : ce qui est demandé au serveur (guild_id, plan_code, sièges…), qui recalcule toujours le montant.
  */
-export function MembershipPayment({ plan, choice, total, returnUrl, disabled = false }: {
+export function MembershipPayment({ plan, choice, total, returnUrl, disabled = false, once = false }: {
   plan: { billing_interval: string; transfer_allowed?: boolean } | null;
   choice: { guild_id: string; plan_code?: string } & Record<string, unknown>;
   total: number;
   returnUrl: string;
   disabled?: boolean;
+  once?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const id = useId();
   const { session } = useAuth();
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
@@ -84,9 +87,9 @@ export function MembershipPayment({ plan, choice, total, returnUrl, disabled = f
       {plan && total > 0 && (
         <>
           <div className="space-y-1">
-            <Label htmlFor="solidarity-code" className="text-xs">{t("solidarityCodes.field")}</Label>
+            <Label htmlFor={`${id}-code`} className="text-xs">{t("solidarityCodes.field")}</Label>
             <div className="flex gap-2">
-              <Input id="solidarity-code" value={codeInput} maxLength={30} autoComplete="off" disabled={codeBusy} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setSolidarity(null); setCodeError(null); }} />
+              <Input id={`${id}-code`} value={codeInput} maxLength={30} autoComplete="off" disabled={codeBusy} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setSolidarity(null); setCodeError(null); }} />
               <Button type="button" variant="outline" className="shrink-0" onClick={applyCode} disabled={codeBusy || disabled || !codeInput.trim() || !!reduction}>
                 {codeBusy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}{t("solidarityCodes.apply")}
               </Button>
@@ -95,15 +98,15 @@ export function MembershipPayment({ plan, choice, total, returnUrl, disabled = f
             {reduction && <p className="text-xs text-primary" role="status">{t("solidarityCodes.applied", { amount: euros(reduction.amount) })}</p>}
             {codePending && !codeBusy && !codeError && <p className="text-xs text-muted-foreground">{t(solidarity ? "solidarityCodes.reapply" : "solidarityCodes.applyOrClear")}</p>}
           </div>
-          <div className="flex items-start gap-2 rounded-md border border-border p-2.5">
-            <Checkbox id="euro-auto-renew" className="mt-0.5" checked={autoRenew} onCheckedChange={(v) => setAutoRenew(v === true)} aria-describedby="euro-auto-renew-hint" />
+          {!once && <div className="flex items-start gap-2 rounded-md border border-border p-2.5">
+            <Checkbox id={`${id}-renew`} className="mt-0.5" checked={autoRenew} onCheckedChange={(v) => setAutoRenew(v === true)} aria-describedby={`${id}-renew-hint`} />
             <div className="space-y-1">
-              <Label htmlFor="euro-auto-renew" className="text-sm leading-snug">{t("euroRenewal.authorise")}</Label>
-              <p id="euro-auto-renew-hint" className="text-xs text-muted-foreground" aria-live="polite">
+              <Label htmlFor={`${id}-renew`} className="text-sm leading-snug">{t("euroRenewal.authorise")}</Label>
+              <p id={`${id}-renew-hint`} className="text-xs text-muted-foreground" aria-live="polite">
                 {autoRenew ? t(monthly ? "euroRenewal.onMonth" : "euroRenewal.onYear", { amount: euros(renewal) }) : t("euroRenewal.off")}
               </p>
             </div>
-          </div>
+          </div>}
         </>
       )}
       <Button size="sm" className="w-full" onClick={pay} disabled={blocked}>

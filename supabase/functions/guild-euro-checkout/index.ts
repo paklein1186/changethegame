@@ -104,12 +104,14 @@ serve(async (req) => {
 
     await closePreviousSession(admin, stripe, reservedUse);
     const orderId = seats ? await insertSeatOrder(admin, user.id, order) : null;
-    const autoRenew = renewalChoice(body?.auto_renew);
+    // Prolonger avant la fin : un paiement unique, la période suivante commence à la fin de celle en cours.
+    const once = !!order.renews?.running;
+    const autoRenew = once ? "no" : renewalChoice(body?.auto_renew);
     const metadata = { ...(orderId ? { order_id: orderId } : {}), ...order.metadata, auto_renew: autoRenew };
 
     const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      ...(customerId ? { customer: customerId } : { customer_email: user.email }),
+      mode: once ? "payment" : "subscription",
+      ...(customerId ? { customer: customerId } : { customer_email: user.email, ...(once ? { customer_creation: "always" } : {}) }),
       client_reference_id: user.id,
       line_items: [
         {
@@ -117,16 +119,16 @@ serve(async (req) => {
           price_data: {
             currency: plan.currency,
             unit_amount: seats ? plan.base_amount_cents : order.amount,
-            recurring: { interval: plan.billing_interval },
+            ...(once ? {} : { recurring: { interval: plan.billing_interval } }),
             product_data: { name: `${plan.label} – ${guild.name}` },
           },
         },
       ],
-      ...(await stripeDiscount(stripe, order)),
+      ...(await stripeDiscount(stripe, order, once)),
       // Un code solidaire n'est gardé qu'un peu plus d'une heure : la page de paiement expire avant.
       ...(reservedUse ? { expires_at: Math.floor(Date.now() / 1000) + 3600 } : {}),
       metadata,
-      subscription_data: { metadata },
+      ...(once ? { payment_intent_data: { metadata } } : { subscription_data: { metadata } }),
       custom_text: { submit: { message: renewalNotice(autoRenew, plan.billing_interval) } },
       // {CHECKOUT_SESSION_ID} est remplacé par Stripe ; il ne doit pas être encodé.
       // La page de retour le transmet à guild-euro-confirm pour activer l'adhésion sans attendre le webhook.

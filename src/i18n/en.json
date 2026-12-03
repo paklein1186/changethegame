@@ -4530,7 +4530,8 @@
     },
     "tabs": {
       "partnerships": "Links and partnerships",
-      "accounting": "Contributions and exits"
+      "accounting": "Contributions and exits",
+      "seats": "Guild memberships"
     },
     "votes": "Voting weight",
     "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
@@ -14134,7 +14135,11 @@
     "no_account": "The person who made this request no longer has an account.",
     "not_matched": "The payment could not be matched to the guild. Try again.",
     "other": "This did not go through. Try again in a moment.",
-    "has_seats": "This entity already has a membership. Use a membership code from it, or join individually."
+    "has_seats": "This entity already has a membership. Use a membership code from it, or join individually.",
+    "renews_automatically": "This order already renews automatically.",
+    "too_early": "This order can be extended at the earliest three months before it ends.",
+    "nothing_to_renew": "Choose at least one seat to extend.",
+    "other_plan": "This plan no longer matches the order."
   },
   "membershipTransfer": {
     "button": "Pay by bank transfer, with an invoice",
@@ -14316,15 +14321,6 @@
       "pending": "to be confirmed",
       "refused": "refused"
     },
-    "tokens": {
-      "title": "Your seats to pass on",
-      "hint": "Send one link per person. They sign in and take the seat.",
-      "used": "Seats taken: {{used}} of {{total}}",
-      "copy": "Copy the link",
-      "copied": "Link copied",
-      "membres": "for a member of the entity",
-      "tiers": "offered"
-    },
     "mine": {
       "title": "Your membership",
       "until": "until {{date}}"
@@ -14389,6 +14385,94 @@
       "alone": "No code: join individually",
       "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it.",
       "needAdmin": "To renew its membership and become its contact person, you must be an admin of its page: ask one of its admins for this right."
+    }
+  },
+  "seatSpaces": {
+    "entityTitle": "Guild memberships",
+    "entityHint": "This entity's seats, guild by guild. The referent hands out the tokens; page admins can extend the seats and name a referent.",
+    "loadFailed": "The seats could not be loaded. Reload the page.",
+    "none": "No membership yet. Take one on a guild's “Join” page, in this entity's name.",
+    "gifts": "Seats you offer",
+    "youReferent": "You are the referent.",
+    "referent": "Referent: {{name}}",
+    "noReferent": "No referent yet.",
+    "someone": "Someone",
+    "noSeats": "No current seat.",
+    "hint": "Send one link per person: they sign in and take the seat.",
+    "occupied": "Seats taken: {{used}} of {{total}}",
+    "endsOn": "ends on {{date}}",
+    "renewsOn": "renews on {{date}}",
+    "ended": "ended on {{date}}",
+    "pastDue": "payment failed",
+    "billing": "Manage payment",
+    "billingFailed": "Payment management could not open. Try again in a moment.",
+    "free": "Free seat",
+    "since": "since {{date}}",
+    "isReferent": "referent",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "cancel": "Cancel",
+    "destination": {
+      "membres": "member of the entity",
+      "tiers": "offered to someone else"
+    },
+    "seatFrom": "Your seat is paid by “{{payer}}”.",
+    "seatGift": "Your seat was offered to you.",
+    "mail": {
+      "button": "Send link {{code}} by e-mail",
+      "subject": "Your seat at {{guild}}",
+      "body": "Hello,\n\nA seat is waiting for you at {{guild}}, offered by {{payer}}. This link is for you only:\n{{link}}\n",
+      "bodyGift": "Hello,\n\nI am offering you a seat at {{guild}}. This link is for you only:\n{{link}}\n"
+    },
+    "renew": {
+      "button": "Extend",
+      "which": "Which seats should be extended?",
+      "before": "A single payment. The new period starts on {{date}}, without a gap: same tokens, same occupants.",
+      "after": "The period restarts on payment, with the same seats and occupants.",
+      "total_one": "{{count}} seat at {{unit}}: {{total}}",
+      "total_other": "{{count}} seats at {{unit}}: {{total}}"
+    },
+    "takeBack": {
+      "button": "Take back",
+      "title": "Take back {{name}}'s seat?",
+      "text": "Their membership through this seat stops right away, and they are told. A new link is created for someone else.",
+      "confirm": "Take the seat back",
+      "done": "Seat taken back: a new link is ready"
+    },
+    "newLink": {
+      "button": "Replace link {{code}}",
+      "title": "Replace this link?",
+      "text": "The old link will stop working. Useful if it went to the wrong person.",
+      "confirm": "Replace the link",
+      "done": "New link ready"
+    },
+    "giveBack": {
+      "button": "Give up this seat",
+      "title": "Give up your seat?",
+      "text": "Your membership through this seat stops right away. Your other memberships do not change.",
+      "confirm": "Give up the seat",
+      "done": "Seat given up"
+    },
+    "transfer": {
+      "button": "Hand over the role",
+      "name": "Name a referent",
+      "title": "Hand over the referent role",
+      "titleFirst": "Name a referent",
+      "text": "The new referent manages the seats and their payment. Memberships continue without interruption.",
+      "textFirst": "This person will manage the seats and their payment.",
+      "to": "New referent",
+      "choose": "Choose among the entity's members…",
+      "reason": "Reason",
+      "leaves": "I am also leaving the entity",
+      "leavesOther": "{{name}} is also leaving the entity",
+      "confirm": "Confirm",
+      "done": "Referent saved"
+    },
+    "errors": {
+      "is_referent": "The referent hands over the role first, then frees their seat.",
+      "not_a_member": "This person does not carry the entity's badge.",
+      "reason_missing": "Give a reason.",
+      "other": "This did not work. Try again in a moment."
     }
   }
 }

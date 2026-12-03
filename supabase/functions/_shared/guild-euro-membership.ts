@@ -353,14 +353,19 @@ export async function redeemCode(admin: any, userId: string, raw: unknown): Prom
     .then(() => undefined, () => undefined);
   await grantBadges(admin, c.guild_id, userId, c.plan_code, c.valid_until);
 
-  if (c.payer_user_id && c.payer_user_id !== userId) await admin.from("notifications").insert({
-    user_id: c.payer_user_id,
+  // Le référent en place, pas la personne qui avait commandé.
+  const { data: referent } = c.payer_entity_id
+    ? await admin.rpc("entity_referent", { p_guild_id: c.guild_id, p_entity_type: c.payer_entity_type, p_entity_id: c.payer_entity_id })
+    : { data: null };
+  const manager = referent ?? c.payer_user_id;
+  if (manager && manager !== userId) await admin.from("notifications").insert({
+    user_id: manager,
     type: "GUILD_MEMBERSHIP_CODE_REDEEMED",
     title: "Code d'adhésion utilisé",
     body: `Un de vos codes d'adhésion (${c.plan_code}) vient d'être activé.`,
     related_entity_type: "guild",
     related_entity_id: c.guild_id,
-    deep_link_url: `/guilds/${c.guild_id}`,
+    deep_link_url: `/rejoindre/${c.guild_id}`,
   }).then(() => undefined, () => undefined);
 
   return done();

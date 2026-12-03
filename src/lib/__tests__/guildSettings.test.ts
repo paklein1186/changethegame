@@ -11,7 +11,7 @@ describe("rubriques des réglages de guilde", () => {
     const tabs = GUILD_SETTINGS_SECTIONS.flatMap((s) => [...s.tabs] as string[]);
     expect(new Set(tabs).size).toBe(tabs.length);
     for (const tab of ["identity", "features", "governance", "membership", "membership-contributions", "applications", "members", "roles", "services",
-      "services-display", "availability", "access", "defaults", "partnerships", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
+      "services-display", "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
   });
 
   it("masque l'économie interne d'une guilde en euros, sans la rendre inaccessible", () => {
