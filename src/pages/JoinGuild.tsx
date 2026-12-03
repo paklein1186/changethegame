@@ -12,6 +12,7 @@ import { MyAwaitedTransfers, orderMoney, transfersKey } from "@/components/guild
 import { EntityPicker } from "@/components/join/EntityPicker";
 import { EntityRequests } from "@/components/join/EntityRequests";
 import { MyBadges, RepresentEntity, type MyBadge, type OccupiedSeat } from "@/components/join/MySeats";
+import { DiscoverCtg } from "@/components/join/DiscoverCtg";
 import { OccupiedSeats, SeatSpaces, seatSpacesKey } from "@/components/join/SeatSpaces";
 import { useAuth } from "@/hooks/useAuth";
 import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
@@ -176,7 +177,7 @@ export default function JoinGuild() {
         {userId && <EntityRequests guildId={guildId} userId={userId} />}
         {userId && <MyAwaitedTransfers guildId={guildId} userId={userId} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />}
         {userId && <SeatSpaces guildId={guildId} userId={userId} returnUrl={returnUrl} onChanged={refresh} />}
-        {mine && <MyBadges guildId={guildId} badges={mine.badges} canAsk={mine.level >= 1} onChanged={refresh} />}
+        {mine && userId && <MyBadges guildId={guildId} userId={userId} badges={mine.badges} canAsk={mine.level >= 1} onChanged={refresh} />}
 
         <section className="space-y-5">
           <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -204,6 +205,7 @@ export default function JoinGuild() {
             }} />
           )}
         </section>
+        {userId && <DiscoverCtg />}
       </div>
     </main>
   );

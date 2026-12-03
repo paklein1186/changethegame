@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n/config";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { affiliationsToPrefill, type DeclaredAffiliation } from "@/lib/onboardingPrefill";
 import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -171,6 +172,12 @@ export default function Onboarding() {
     },
   });
 
+  // Lieux et organisations déclarés ailleurs, absents des 100 premiers : ajoutés aux listes pour être vus et décochables.
+  const [declaredGuilds, setDeclaredGuilds] = useState<typeof existingGuilds>([]);
+  const [declaredCompanies, setDeclaredCompanies] = useState<typeof existingCompanies>([]);
+  const stepGuilds = useMemo(() => [...declaredGuilds.filter((d) => !existingGuilds.some((g) => g.id === d.id)), ...existingGuilds], [declaredGuilds, existingGuilds]);
+  const stepCompanies = useMemo(() => [...declaredCompanies.filter((d) => !existingCompanies.some((c) => c.id === d.id)), ...existingCompanies], [declaredCompanies, existingCompanies]);
+
   // Pre-fill from profile
   const [preloaded, setPreloaded] = useState(false);
   useEffect(() => {
@@ -205,6 +212,25 @@ export default function Onboarding() {
       if (ut?.length) setSelectedTopics(ut.map((r) => r.topic_id));
       const { data: utr } = await supabase.from("user_territories").select("territory_id").eq("user_id", authUser.id);
       if (utr?.length) setSelectedTerritories(utr.map((r) => r.territory_id));
+      // Lieux et organisations déjà déclarés dans une guilde (ex. depuis Trois-Tiers) : proposés d'emblée.
+      const [{ data: affs }, { data: gm }, { data: cm }] = await Promise.all([
+        (supabase as any).from("guild_affiliations").select("entity_type, entity_id, status").eq("user_id", authUser.id),
+        supabase.from("guild_members").select("guild_id").eq("user_id", authUser.id),
+        supabase.from("company_members").select("company_id").eq("user_id", authUser.id),
+      ]);
+      const prefill = affiliationsToPrefill((affs ?? []) as DeclaredAffiliation[], {
+        guilds: (gm ?? []).map((r) => r.guild_id), companies: (cm ?? []).map((r) => r.company_id),
+      });
+      if (prefill.length) {
+        const ids = (type: "GUILD" | "COMPANY") => prefill.filter((p) => p.type === type).map((p) => p.id);
+        const [{ data: pg }, { data: pc }] = await Promise.all([
+          ids("GUILD").length ? supabase.from("guilds").select("id, name, join_policy").in("id", ids("GUILD")) : Promise.resolve({ data: [] }),
+          ids("COMPANY").length ? supabase.from("companies").select("id, name").in("id", ids("COMPANY")) : Promise.resolve({ data: [] }),
+        ]);
+        setDeclaredGuilds((pg ?? []) as typeof existingGuilds);
+        setDeclaredCompanies((pc ?? []) as typeof existingCompanies);
+        setSelectedEntityIds((prev) => Array.from(new Set([...prev, ...prefill.map((p) => p.id)])));
+      }
     // Also persist any guest onboarding topics
     try {
       const raw = localStorage.getItem("guestOnboardingContext") || sessionStorage.getItem("guestOnboardingContext");
@@ -453,14 +479,15 @@ export default function Onboarding() {
 
       // Save accepted affiliations — apply or join based on unit's join_policy
       const joinOrApplyGuild = async (guildId: string) => {
-        const guild = existingGuilds.find(g => g.id === guildId);
+        const guild = stepGuilds.find(g => g.id === guildId);
         const policy = guild?.join_policy ?? "APPROVAL_REQUIRED";
         if (policy === "OPEN") {
+          // ignoreDuplicates : un admin déjà présent ne doit pas redevenir simple membre.
           await supabase.from("guild_members").upsert([{
             guild_id: guildId,
             user_id: authUser.id,
             role: "MEMBER" as const,
-          }], { onConflict: "guild_id,user_id" }).select();
+          }], { onConflict: "guild_id,user_id", ignoreDuplicates: true }).select();
         } else {
           // Create application (APPROVAL_REQUIRED or INVITE_ONLY → needs admin validation)
           const { data: existing } = await supabase.from("guild_applications")
@@ -498,7 +525,7 @@ export default function Onboarding() {
 
       // Also handle directly selected entities
       for (const entityId of selectedEntityIds) {
-        const isGuild = existingGuilds.some(g => g.id === entityId);
+        const isGuild = stepGuilds.some(g => g.id === entityId);
         if (isGuild) {
           await joinOrApplyGuild(entityId);
         } else {
@@ -1257,8 +1284,8 @@ export default function Onboarding() {
         onLinksChange={setAffLinks}
         manualAffiliations={manualAffiliations}
         onAffiliationsChange={setManualAffiliations}
-        existingGuilds={existingGuilds}
-        existingCompanies={existingCompanies}
+        existingGuilds={stepGuilds}
+        existingCompanies={stepCompanies}
         selectedEntityIds={selectedEntityIds}
         onToggleEntity={toggleEntity}
       />
@@ -1277,7 +1304,7 @@ export default function Onboarding() {
         services={suggestedServices}
         onServicesChange={setSuggestedServices}
         loading={aiLoading}
-        guilds={existingGuilds}
+        guilds={stepGuilds}
       />
     );
   }

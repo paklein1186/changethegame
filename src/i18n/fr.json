@@ -14439,6 +14439,19 @@
       "alone": "Pas de code : adhérer à titre individuel",
       "addSeats": "« {{entity}} » a déjà une adhésion en cours : les sièges commandés ici s'y ajoutent.",
       "needAdmin": "Pour renouveler son adhésion et en devenir le référent, il faut être admin de sa fiche : demandez ce droit à un de ses admins."
+    },
+    "discover": {
+      "title": "Et sur changethegame ?",
+      "hint": "Complétez votre profil : ce que vous avez donné ici est déjà repris. Puis découvrez d'autres initiatives, lieux et territoires.",
+      "hintDone": "Découvrez d'autres initiatives, lieux et territoires.",
+      "complete": "Compléter mon profil sur changethegame",
+      "explore": "Découvrir initiatives et territoires"
+    },
+    "territories": {
+      "title": "Vos territoires sur changethegame",
+      "add": "Ajouter un territoire",
+      "pick": "Commune, région ou territoire",
+      "failed": "Le territoire n'a pas pu être ajouté"
     }
   },
   "seatSpaces": {
