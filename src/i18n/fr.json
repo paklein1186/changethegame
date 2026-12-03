@@ -14036,7 +14036,15 @@
     },
     "titleJoin": "Rejoindre {{site}}",
     "oneAccountJoin": "{{site}} utilise changethegame pour ses adhésions : votre compte est créé en un instant si vous n'en avez pas.",
-    "nextJoin": "Juste après, vous reprendrez votre adhésion là où vous en étiez."
+    "nextJoin": "Juste après, vous reprendrez votre adhésion là où vous en étiez.",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "signInPassword": "Se connecter",
+    "passwordHint": "Pour un compte qui a déjà un mot de passe. Pas encore de compte ? Recevez plutôt un lien.",
+    "usePassword": "J'ai déjà un mot de passe",
+    "useLink": "Recevoir plutôt un lien de connexion",
+    "wrongPassword": "E-mail ou mot de passe incorrect. Pas de mot de passe ? Recevez un lien de connexion.",
+    "notConfirmed": "Ce compte n'est pas encore confirmé : recevez un lien de connexion pour le confirmer."
   },
   "entityLinks": {
     "title": "Entités liées",
