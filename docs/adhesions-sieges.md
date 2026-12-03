@@ -43,7 +43,7 @@ des réglages (`guild_membership_plans`).
   euros et pour tout site qui appelle `guild-euro-checkout` ; le choix reste dans les métadonnées Stripe.
 - L'abonnement et le client Stripe sont ceux de la commande, pas de l'adhésion personnelle du référent. Changer de
   référent donne la commande au suivant. Le responsable de la fiche la voit aussi : c'est la base de la page « adhésions
-  aux guildes » de l'admin de l'entité (étape 5).
+  aux guildes » de l'admin de l'entité.
 - Un siège « membres » occupé donne le badge jusqu'à la fin de la période payée ; un renouvellement le prolonge, mais ne
   rend pas un badge retiré.
 
@@ -96,7 +96,32 @@ ses lieux, et relie un lieu créé ici au lieu d'en faire un double (`find_manua
   personne, au référent pour une commande, et à chaque occupant d'un siège. Pas de rappel si une autre adhésion prend la suite.
   Vaut aussi pour les adhésions sans abonnement Stripe (reprises d'Odoo). Journal : `guild_expiry_reminders`.
 
-À faire à l'étape 5 : prolonger une commande avec les mêmes sièges, et ouvrir la gestion Stripe d'une commande à son référent.
+Le rappel d'une commande mène à la page « Rejoindre », où elle se prolonge.
+
+## Espace du référent
+
+Sur la page « Rejoindre », et dans les réglages d'une entité (« Adhésions aux guildes », `?tab=seats`). Tout vient de
+`seat_spaces` : sièges, occupants, échéances. Les jetons ne sont donnés qu'à la personne qui gère le siège.
+
+| Action | Fonction | Qui |
+| --- | --- | --- |
+| Transmettre un lien | aucune : copie ou e-mail écrit par la personne | Qui gère le siège |
+| Reprendre un siège, remplacer son lien | `take_back_seat` | Qui gère le siège ; un admin de la guilde avec un motif |
+| Rendre son siège | `take_back_seat` | L'occupant ; le référent transmet d'abord son rôle |
+| Transmettre le rôle | `set_referent` | Voir « Appartenances » |
+| Prolonger, gérer le paiement | `guild-euro-checkout`, `guild-euro-portal` avec `order_id` | Référent, responsable de la fiche (`manages_entity_orders`) |
+
+- Reprendre ou rendre un siège arrête l'adhésion et le badge venus de ce siège, et change le jeton. Le journal est
+  `guild_seat_events`.
+- Prolonger crée une nouvelle commande (`renews_order_id`, `renewed_seat_ids`) avec les mêmes sièges ou une partie. Au paiement,
+  `renew_order_seats` déplace les sièges avec jetons et occupants ; l'ancienne commande devient `renewed`.
+- Possible dans les 90 jours avant la fin, puis 180 jours après. Refus : `renews_automatically`, `too_early`, `nothing_to_renew`,
+  `other_plan`.
+- Avant la fin, c'est un paiement unique : pas d'abonnement, `paiement_<commande>` tient la place de son numéro (comme
+  `virement_`), et la période suivante commence à la fin de celle en cours. Après la fin, c'est une commande ordinaire, avec
+  le choix du renouvellement automatique. Le virement marche dans les deux cas.
+- Commandes d'entités seulement. Une adhésion personnelle et des sièges offerts en son nom se paient à nouveau normalement.
+- Limite : si quelqu'un réactive l'ancien abonnement dans Stripe après une prolongation, il paie de nouveaux sièges.
 
 ## Appartenances
 
@@ -136,5 +161,5 @@ laquelle l'entité est déjà reliée (`can_decide_suggestion`). Rien de rempli 
 ## Vérifier et revenir en arrière
 
 - Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql`, `seat_orders_rls.sql`,
-  `solidarity_and_transfers_rls.sql` et `join_onboarding_rls.sql` (transaction annulée à la fin).
+  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql` et `seat_management_rls.sql` (transaction annulée à la fin).
 - Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.

@@ -10,7 +10,8 @@ import { MembershipPayment } from "@/components/guild/MembershipPayment";
 import { MyAwaitedTransfers, orderMoney, transfersKey } from "@/components/guild/MembershipTransfer";
 import { EntityPicker } from "@/components/join/EntityPicker";
 import { EntityRequests } from "@/components/join/EntityRequests";
-import { MyBadges, RepresentEntity, SeatTokens, type MyBadge, type OccupiedSeat } from "@/components/join/MySeats";
+import { MyBadges, RepresentEntity, type MyBadge, type OccupiedSeat } from "@/components/join/MySeats";
+import { OccupiedSeats, SeatSpaces, seatSpacesKey } from "@/components/join/SeatSpaces";
 import { useAuth } from "@/hooks/useAuth";
 import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -97,9 +98,11 @@ export default function JoinGuild() {
   });
   const refresh = () => {
     qc.invalidateQueries({ queryKey: mineKey });
-    qc.invalidateQueries({ queryKey: ["join-seat-tokens", guildId] });
     qc.invalidateQueries({ queryKey: ["join-entity-search", guildId] });
-    if (userId) qc.invalidateQueries({ queryKey: transfersKey(guildId, userId) });
+    if (userId) {
+      qc.invalidateQueries({ queryKey: seatSpacesKey(userId) });
+      qc.invalidateQueries({ queryKey: transfersKey(guildId, userId) });
+    }
   };
   useConfirmGuildPayment(guildId, () => { setEntry(null); refresh(); });
 
@@ -117,6 +120,7 @@ export default function JoinGuild() {
 
   const back = safeSiteReturn(params.get("retour"), guild.website_url, guild.join_page?.return_sites);
   const site = portalHost(back);
+  const returnUrl = `${window.location.origin}${joinPath(guildId, { retour: back })}`;
   const needsApproval = guild.requires_application_before_payment || guild.join_policy === "APPROVAL_REQUIRED";
   const blocked = !!userId && needsApproval && mine?.application !== "APPROVED" && guild.created_by_user_id !== userId;
   const toName = mine?.seats.find((s) => s.destination === "tiers" && !s.entity_id);
@@ -156,6 +160,7 @@ export default function JoinGuild() {
                 return <li key={p.plan_code}>{[plans.find((x) => x.code === p.plan_code)?.label ?? p.plan_code, end && t("joinGuild.mine.until", { date: new Date(end).toLocaleDateString(i18n.language) })].filter(Boolean).join(" · ")}</li>;
               })}
             </ul>
+            {userId && mine && <OccupiedSeats userId={userId} seats={mine.seats} onChanged={refresh} />}
             <Button size="sm" asChild>
               {back
                 ? <a href={back}>{t("joinGuild.backTo", { site })}<ExternalLink className="ml-1.5 h-4 w-4" /></a>
@@ -166,7 +171,7 @@ export default function JoinGuild() {
         {toName && <RepresentEntity key={toName.id} guildId={guildId} seat={toName} onDone={refresh} />}
         {userId && <EntityRequests guildId={guildId} userId={userId} />}
         {userId && <MyAwaitedTransfers guildId={guildId} userId={userId} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />}
-        {userId && <SeatTokens guildId={guildId} userId={userId} />}
+        {userId && <SeatSpaces guildId={guildId} userId={userId} returnUrl={returnUrl} onChanged={refresh} />}
         {mine && <MyBadges guildId={guildId} badges={mine.badges} canAsk={mine.level >= 1} onChanged={refresh} />}
 
         <section className="space-y-5">
@@ -183,7 +188,7 @@ export default function JoinGuild() {
               {mine.application !== "PENDING" && <Button size="sm" asChild><Link to={`/guilds/${guildId}`}>{t("joinGuild.toGuild", { guild: guild.name })}</Link></Button>}
             </div>
           ) : (
-            <JoinForm guildId={guildId} userId={userId} name={mine.name} plans={onSale} active={active} onHaveCode={() => setEntry("seat")} returnUrl={`${window.location.origin}${joinPath(guildId, { retour: back })}`} />
+            <JoinForm guildId={guildId} userId={userId} name={mine.name} plans={onSale} active={active} onHaveCode={() => setEntry("seat")} returnUrl={returnUrl} />
           ))}
           {entry === "seat" && mine && userId && (
             <SeatForm guildId={guildId} userId={userId} name={mine.name} initial={seatCode} onDone={(target) => {

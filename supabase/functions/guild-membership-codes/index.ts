@@ -1,10 +1,10 @@
-// Codes d'adhésion achetés par la personne connectée pour une guilde (places payées pour d'autres).
+// Jetons des sièges que la personne connectée gère dans une guilde : ceux de l'entité dont elle est référente, ou ceux qu'elle
+// a offerts en son nom. La base choisit (my_seat_tokens) : un ancien référent n'en voit plus.
 //
 //   GET /functions/v1/guild-membership-codes?guild_id=<uuid>
 //   Authorization: Bearer <jeton de la personne>
 //
-// Ne renvoie que les codes dont la personne est le payeur. Pour un code utilisé, on indique
-// seulement la date d'utilisation, pas qui l'a utilisé.
+// Pour un code utilisé, on indique seulement la date d'utilisation, pas qui l'a utilisé. Les sièges expirés n'y sont pas.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
@@ -35,12 +35,17 @@ serve(async (req) => {
     const guildId = new URL(req.url).searchParams.get("guild_id") ?? "";
     if (!/^[0-9a-f-]{36}$/i.test(guildId)) return json({ error: "Invalid guild_id" }, 400);
 
+    const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+      auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: managed, error: managedError } = await asUser.rpc("my_seat_tokens", { p_guild_id: guildId });
+    if (managedError) throw managedError;
+
     const { data, error } = await admin
       .from("guild_membership_codes")
       .select("code, slot, position, plan_code, valid_until, redeemed_at, revoked_at, created_at")
       .eq("guild_id", guildId)
-      .eq("payer_user_id", userData.user.id)
-      .is("revoked_at", null)
+      .in("id", (managed ?? []).map((s: { id: string }) => s.id))
       .order("created_at", { ascending: true })
       .order("slot", { ascending: true })
       .order("position", { ascending: true });

@@ -35,6 +35,7 @@ import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { MembershipPolicyEditor } from "@/components/MembershipPolicyEditor";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { EntityMemberships } from "@/components/join/EntityMemberships";
 import { UnitAvailabilityEditor } from "@/components/UnitAvailabilityEditor";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import {
@@ -69,6 +70,7 @@ const TABS = [
   { key: "services-visibility", get label() { return i18n.t("uiCompanySettings.servicesDisplay"); }, icon: ShoppingBag },
   { key: "availability", get label() { return i18n.t("uiCompanySettings.availability"); }, icon: CalendarDays },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
+  { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
   { key: "documents", get label() { return i18n.t("uiCompanySettings.documents"); }, icon: Briefcase },
   { key: "billing", get label() { return i18n.t("uiCompanySettings.billing"); }, icon: CreditCard },
   { key: "website", get label() { return i18n.t("uiCompanySettings.website"); }, icon: Globe },
@@ -582,6 +584,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
               )}
 
               {/* ── Partnerships ── */}
+              {activeTab === "seats" && <EntityMemberships entityType="COMPANY" entityId={companyId} />}
               {activeTab === "partnerships" && (
                 <div className="space-y-10">
                   <EntityLinksPanel entityType="COMPANY" entityId={companyId} />

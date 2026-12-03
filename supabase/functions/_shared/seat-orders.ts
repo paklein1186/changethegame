@@ -25,8 +25,12 @@ export function seatQuote(unitCents: number, r: SeatRequest): SeatQuote {
   return { ok: true, members, tiers, ownSeat: !r.alreadyMember, quantity, amountCents: unitCents * quantity };
 }
 
-/** Un jeton par siège, dans l'ordre « membres » puis « tiers ». Rejouable : un seul jeton par rang. */
+/**
+ * Un jeton par siège, dans l'ordre « membres » puis « tiers ». Rejouable : un seul jeton par rang. Des sièges ne se créent
+ * qu'au paiement d'une période : un ancien paiement rejoué ne recrée pas ceux qu'une autre commande a repris.
+ */
 export async function syncOrderSeats(admin: any, order: any, subscriptionId: string, end: string | null) {
+  const newPeriod = order.status === "pending" || !end || !order.current_period_end || Date.parse(end) > Date.parse(order.current_period_end);
   // Pour soi-même, le siège de la personne qui paie n'a pas de jeton : elle est adhérente directement.
   const members = order.payer_entity_id ? order.seats_members : 0;
   const rows = Array.from({ length: members + order.seats_tiers }, (_, i) => ({
@@ -43,7 +47,7 @@ export async function syncOrderSeats(admin: any, order: any, subscriptionId: str
     stripe_subscription_id: subscriptionId,
     valid_until: end,
   }));
-  if (rows.length) {
+  if (rows.length && newPeriod) {
     const { error } = await admin
       .from("guild_membership_codes")
       .upsert(rows, { onConflict: "stripe_subscription_id,slot,position", ignoreDuplicates: true });
@@ -62,13 +66,21 @@ export async function activateOrder(admin: any, guildId: string, sub: any, amoun
     .from("guild_seat_orders").select("*").eq("id", sub.metadata.order_id).eq("guild_id", guildId).maybeSingle();
   if (!order) return null;
   const end = periodEnd(sub);
-  await syncOrderSeats(admin, order, sub.id, end);
+  // Commande prolongée par une autre, ancien paiement rejoué : rien à refaire.
+  if (order.status === "renewed" && end && order.current_period_end && Date.parse(end) <= Date.parse(order.current_period_end)) return order;
 
+  // Avant de déplacer des sièges : une adhésion encore en cours garde son référent.
   if (order.payer_entity_id && order.ordered_by && order.status === "pending") {
     const { error } = await admin.rpc("referent_from_payment", {
       p_guild_id: guildId, p_entity_type: order.payer_entity_type, p_entity_id: order.payer_entity_id, p_user_id: order.ordered_by,
     });
     if (error) throw new Error(`Referent not set: ${error.message}`);
+  }
+  if (order.renewed_seat_ids && order.status === "pending") {
+    const { error } = await admin.rpc("renew_order_seats", { p_order_id: order.id, p_subscription_id: sub.id, p_end: end });
+    if (error) throw new Error(`Seats not renewed: ${error.message}`);
+  } else {
+    await syncOrderSeats(admin, order, sub.id, end);
   }
   if (order.ordered_by && order.own_seat_pending) {
     const { data: seat } = await admin.from("guild_membership_codes").select("code")

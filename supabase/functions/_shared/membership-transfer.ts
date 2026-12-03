@@ -38,6 +38,39 @@ export function transferPeriodEnd(receivedAt: string, interval: string): string 
   return d.toISOString();
 }
 
+/**
+ * Fin d'une commande payée une seule fois (virement, ou carte pour prolonger). Une commande qui en prolonge une autre commence à
+ * la fin des sièges repris, s'ils courent encore. Rejouable : les sièges déjà repris portent la date.
+ */
+export async function paidPeriodEnd(admin: any, order: any, paidAt: string, interval: string): Promise<string> {
+  if (order.status !== "pending" && order.current_period_end) return order.current_period_end;
+  if (!order.renewed_seat_ids) return transferPeriodEnd(paidAt, interval);
+  const { data: seats, error } = await admin.from("guild_membership_codes").select("order_id, valid_until").in("id", order.renewed_seat_ids);
+  if (error) throw error;
+  const moved = (seats ?? []).find((s: any) => s.order_id === order.id);
+  if (moved) return moved.valid_until;
+  const from = Math.max(Date.parse(paidAt), ...(seats ?? []).map((s: any) => Date.parse(s.valid_until)));
+  return transferPeriodEnd(new Date(from).toISOString(), interval);
+}
+
+const intervalOf = async (admin: any, order: any) =>
+  (await admin.from("guild_membership_plans").select("billing_interval").eq("guild_id", order.guild_id).eq("code", order.plan_code).maybeSingle())
+    .data?.billing_interval ?? "year";
+
+/** Prolongation payée une fois par carte : même activation qu'un virement, avec « paiement_… » à la place d'un abonnement Stripe. */
+export async function activateSinglePayment(admin: any, ref: string, session: any) {
+  const meta = session?.metadata ?? {};
+  if (meta.kind !== "guild_membership" || !meta.order_id || !["paid", "no_payment_required"].includes(session.payment_status)) return null;
+  const { data: order } = await admin.from("guild_seat_orders").select("*").eq("id", meta.order_id).eq("guild_id", meta.guild_id).maybeSingle();
+  if (!order) return null;
+  const end = await paidPeriodEnd(admin, order, new Date(session.created * 1000).toISOString(), await intervalOf(admin, order));
+  const sub = {
+    id: `paiement_${order.id}`, customer: session.customer ?? null, cancel_at_period_end: true,
+    current_period_end: Math.floor(Date.parse(end) / 1000), metadata: meta,
+  };
+  return await activateFromSubscription(admin, ref, sub, session.amount_total ?? null, session.currency ?? null);
+}
+
 export async function requestTransfer(admin: any, user: { id: string; email: string }, body: any) {
   const billing = billingDetails(body?.billing);
   const { data: mine } = await admin.from("guild_seat_orders").select("id")
@@ -84,12 +117,12 @@ export async function confirmTransfer(admin: any, guild: any, order: any, adminI
       .eq("id", order.id).eq("status", "pending").is("received_at", null).select("id");
     if (!claimed?.length) throw new OrderError("This order is not waiting for a transfer.", 409, "not_awaited");
   }
-  const { data: plan } = await admin.from("guild_membership_plans").select("billing_interval").eq("guild_id", guild.id).eq("code", order.plan_code).maybeSingle();
+  const end = await paidPeriodEnd(admin, order, receivedAt, await intervalOf(admin, order));
   const sub = {
     id: `virement_${order.id}`,
     customer: null,
     cancel_at_period_end: true, // un virement ne se renouvelle jamais tout seul
-    current_period_end: Math.floor(Date.parse(transferPeriodEnd(receivedAt, plan?.billing_interval ?? "year")) / 1000),
+    current_period_end: Math.floor(Date.parse(end) / 1000),
     metadata: {
       kind: "guild_membership", guild_id: guild.id, user_id: userId, plan_code: order.plan_code,
       account_ref: guild.stripe_account_ref, order_id: order.id,

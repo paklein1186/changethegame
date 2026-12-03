@@ -65,6 +65,40 @@ export async function claimSolidarity(admin: any, useId: string | null, patch: R
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
+const RENEW_DAYS = 90; // une commande se prolonge au plus tôt trois mois avant sa fin
+
+/** Suite d'une commande d'entité, avec les mêmes sièges ou une partie ({ renews_order_id, seat_ids }). Le montant ne compte que ceux-là. */
+async function renewalOf(admin: any, userId: string, guildId: string, plan: any, body: any) {
+  if (!UUID.test(String(body.renews_order_id))) throw new OrderError("Invalid renews_order_id");
+  const { data: previous } = await admin.from("guild_seat_orders").select("*")
+    .eq("id", body.renews_order_id).eq("guild_id", guildId).maybeSingle();
+  const { data: allowed, error } = previous?.payer_entity_id
+    ? await admin.rpc("manages_entity_orders", {
+      p_guild_id: guildId, p_entity_type: previous.payer_entity_type, p_entity_id: previous.payer_entity_id, p_user_id: userId,
+    })
+    : { data: false, error: null };
+  if (error) throw error;
+  // Même réponse pour une commande absente ou celle d'une autre entité.
+  if (!allowed || previous.status === "pending") throw new OrderError("Order not found", 404);
+  if (!plan.per_seat || previous.plan_code !== plan.code) throw new OrderError("This order uses another plan.", 409, "other_plan");
+  if (["active", "past_due"].includes(previous.status) && previous.stripe_subscription_id?.startsWith("sub_") && !previous.cancel_at_period_end) {
+    throw new OrderError("This order renews automatically.", 409, "renews_automatically");
+  }
+  const { data: rows, error: seatsError } = await admin.from("guild_membership_codes").select("id, destination, valid_until")
+    .eq("order_id", previous.id).is("revoked_at", null);
+  if (seatsError) throw seatsError;
+  const chosen = (rows ?? []).filter((s: any) => !Array.isArray(body.seat_ids) || body.seat_ids.includes(s.id));
+  if (!chosen.length) throw new OrderError("No seat to renew.", 400, "nothing_to_renew");
+  const end = Math.max(...chosen.map((s: any) => Date.parse(s.valid_until)));
+  if (end > Date.now() + RENEW_DAYS * 86_400_000) throw new OrderError("This order can only be renewed close to its end.", 409, "too_early");
+  const members = chosen.filter((s: any) => s.destination === "membres").length;
+  return {
+    entity: { type: previous.payer_entity_type, id: previous.payer_entity_id },
+    seats: { ok: true, members, tiers: chosen.length - members, ownSeat: false, quantity: chosen.length, amountCents: plan.base_amount_cents * chosen.length },
+    // Encore en cours : payée une seule fois, la suite commence à la fin de la période actuelle.
+    renews: { orderId: previous.id, seatIds: chosen.map((s: any) => s.id), running: end > Date.now() },
+  };
+}
 
 /**
  * Vérifie guilde, candidature, formule, sièges et code solidaire. Le code n'est réservé (`reserve`) qu'en dernier.
@@ -114,8 +148,10 @@ export async function prepareOrder(admin: any, userId: string, body: any, { rese
   // Formule par siège : { seats_members, seats_tiers, entity_type, entity_id }. Sans entité, la personne paie pour elle.
   let seats: any = null;
   let entity: { type: string; id: string } | null = null;
+  let renews: { orderId: string; seatIds: string[]; running: boolean } | null = null;
+  if (body?.renews_order_id != null) ({ seats, entity, renews } = await renewalOf(admin, userId, guildId, plan, body));
   if (plan.per_seat) {
-    if (body?.entity_id != null || body?.entity_type != null) {
+    if (!renews && (body?.entity_id != null || body?.entity_type != null)) {
       if (!["GUILD", "COMPANY"].includes(body.entity_type) || !UUID.test(String(body.entity_id))) throw new OrderError("Invalid entity");
       entity = { type: body.entity_type, id: body.entity_id };
       const { data: can, error } = await admin.rpc("can_order_seats", {
@@ -126,7 +162,7 @@ export async function prepareOrder(admin: any, userId: string, body: any, { rese
       // referent_exists ou has_seats : cette personne passe par un jeton de l'entité, ou adhère pour elle-même.
       if (can !== "ok") throw new OrderError(String(can), 409, String(can));
     }
-    seats = seatQuote(plan.base_amount_cents, {
+    if (!renews) seats = seatQuote(plan.base_amount_cents, {
       hasEntity: !!entity,
       members: body?.seats_members,
       tiers: body?.seats_tiers,
@@ -172,7 +208,7 @@ export async function prepareOrder(admin: any, userId: string, body: any, { rese
   const off = solidarity?.amount_off_cents ?? 0;
 
   return {
-    guild, plan, seats, entity, amount,
+    guild, plan, seats, entity, renews, amount,
     dueNow: amount - off,
     renewal: solidarity?.on_renewals ? amount - off : amount,
     discount: solidarity ? { cents: off, onRenewals: !!solidarity.on_renewals } : null,
@@ -200,6 +236,7 @@ export async function insertSeatOrder(admin: any, userId: string, order: any, ex
     seats_members: seats.members, seats_tiers: seats.tiers, own_seat_pending: !!entity && seats.ownSeat,
     unit_amount_cents: plan.base_amount_cents, currency: plan.currency, amount_due_cents: order.dueNow,
     ...(order.solidarityUseId ? { solidarity_use_id: order.solidarityUseId } : {}),
+    ...(order.renews ? { renews_order_id: order.renews.orderId, renewed_seat_ids: order.renews.seatIds } : {}),
     ...extra,
   }).select("id").single();
   if (error?.code === "23505") throw new OrderError("A bank transfer is already awaited for this membership.", 409, "transfer_pending");
@@ -207,11 +244,11 @@ export async function insertSeatOrder(admin: any, userId: string, order: any, ex
   return data.id as string;
 }
 
-/** Réduction solidaire chez Stripe : première période seulement, ou toutes, selon le code. */
-export async function stripeDiscount(stripe: any, order: any) {
+/** Réduction solidaire chez Stripe : première période seulement, ou toutes, selon le code. Un paiement unique n'a qu'une période. */
+export async function stripeDiscount(stripe: any, order: any, once = false) {
   if (!order.discount) return {};
   const coupon = await stripe.coupons.create({
-    amount_off: order.discount.cents, currency: order.plan.currency, duration: order.discount.onRenewals ? "forever" : "once",
+    amount_off: order.discount.cents, currency: order.plan.currency, duration: order.discount.onRenewals && !once ? "forever" : "once",
     max_redemptions: 1, name: "Tarif solidaire",
   });
   return { discounts: [{ coupon: coupon.id }] };

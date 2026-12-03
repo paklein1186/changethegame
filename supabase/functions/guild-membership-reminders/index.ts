@@ -50,13 +50,16 @@ function describePaymentMethod(pm: any): string | null {
 
 interface Reminder {
   guildName: string;
-  guildId: string;
   planLabel: string;
   amount: string | null;
   interval: "month" | "year" | null;
   renewsOn: string;
   paymentMethod: string | null;
+  link: string;
 }
+
+/** Une commande de sièges se gère et se prolonge sur la page « Rejoindre », une adhésion personnelle sur la page de la guilde. */
+const manageLink = (guildId: string, isOrder: boolean) => (isOrder ? `/rejoindre/${guildId}` : `/guilds/${guildId}?cotisation=gerer`);
 
 function buildHtml(name: string, r: Reminder): string {
   const rhythm = r.interval === "month" ? "mensuelle " : r.interval === "year" ? "annuelle " : "";
@@ -74,7 +77,7 @@ function buildHtml(name: string, r: Reminder): string {
       ["Prélevé le", r.renewsOn],
       ["Moyen de paiement", how.replace(/^sur /, "")],
     ],
-    cta: { label: "Gérer ma cotisation", url: `${BASE_URL}/guilds/${r.guildId}?cotisation=gerer` },
+    cta: { label: "Gérer ma cotisation", url: `${BASE_URL}${r.link}` },
     footer: `Vous recevez cet e-mail parce que vous avez une cotisation active à ${esc(r.guildName)}. Si vous arrêtez le renouvellement, votre adhésion reste valable jusqu'au ${esc(r.renewsOn)}.`,
   });
 }
@@ -93,7 +96,7 @@ function expiryMessage(e: Expiry, guildName: string, planLabel: string, name: st
       (g: string, d: string) => one ? `Le siège que vous gérez à ${g} se termine le ${d}.` : `Les ${e.seats} sièges que vous gérez à ${g} se terminent le ${d}.`,
       "Pas de renouvellement automatique : rien ne sera prélevé, et les personnes qui occupent ces sièges perdront leur accès ce jour-là. Pour continuer :"],
   }[e.kind] as [string, (g: string, d: string) => string, string];
-  const link = `/guilds/${e.guildId}?cotisation=gerer`;
+  const link = manageLink(e.guildId, e.kind === "order");
   return {
     subject: `${title} : ${guildName}, ${on}`,
     html: renderBrandEmail({
@@ -294,12 +297,12 @@ serve(async (req) => {
 
       const reminder: Reminder = {
         guildName: guild.name,
-        guildId: guild.id,
         planLabel: plan?.label ?? m.plan_code ?? "Cotisation",
         amount: amountCents ? money(amountCents, currency) : null,
         interval,
         renewsOn: day(renewsAt),
         paymentMethod,
+        link: manageLink(guild.id, m.table === "guild_seat_orders"),
       };
 
       if (dryRun) {
@@ -330,7 +333,7 @@ serve(async (req) => {
         body: `Votre cotisation à ${guild.name} se renouvelle le ${reminder.renewsOn}${reminder.amount ? ` (${reminder.amount})` : ""}.`,
         related_entity_type: "guild",
         related_entity_id: guild.id,
-        deep_link_url: `/guilds/${guild.id}?cotisation=gerer`,
+        deep_link_url: reminder.link,
       });
 
       await admin.from(m.table).update({ renewal_reminder_sent_for: m.current_period_end }).eq("id", m.id);

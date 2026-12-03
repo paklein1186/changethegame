@@ -4530,7 +4530,8 @@
     },
     "tabs": {
       "partnerships": "Liens et partenariats",
-      "accounting": "Contributions et sorties"
+      "accounting": "Contributions et sorties",
+      "seats": "Adhésions aux guildes"
     },
     "votes": "Poids des votes",
     "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
@@ -14134,7 +14135,11 @@
     "no_account": "La personne qui a fait cette demande n'a plus de compte.",
     "not_matched": "Le paiement n'a pas pu être relié à la guilde. Réessayez.",
     "other": "L'opération n'a pas abouti. Réessayez dans un instant.",
-    "has_seats": "Cette entité a déjà une adhésion. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel."
+    "has_seats": "Cette entité a déjà une adhésion. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel.",
+    "renews_automatically": "Cette commande se renouvelle déjà automatiquement.",
+    "too_early": "Cette commande se prolonge au plus tôt trois mois avant sa fin.",
+    "nothing_to_renew": "Choisissez au moins un siège à prolonger.",
+    "other_plan": "Cette formule n'est plus celle de la commande."
   },
   "membershipTransfer": {
     "button": "Payer par virement, sur facture",
@@ -14316,15 +14321,6 @@
       "pending": "à confirmer",
       "refused": "refusé"
     },
-    "tokens": {
-      "title": "Vos sièges à transmettre",
-      "hint": "Envoyez un lien par personne. Elle se connecte et occupe le siège.",
-      "used": "Sièges occupés : {{used}} sur {{total}}",
-      "copy": "Copier le lien",
-      "copied": "Lien copié",
-      "membres": "pour un membre de l'entité",
-      "tiers": "offert"
-    },
     "mine": {
       "title": "Votre adhésion",
       "until": "jusqu'au {{date}}"
@@ -14389,6 +14385,94 @@
       "alone": "Pas de code : adhérer à titre individuel",
       "addSeats": "« {{entity}} » a déjà une adhésion en cours : les sièges commandés ici s'y ajoutent.",
       "needAdmin": "Pour renouveler son adhésion et en devenir le référent, il faut être admin de sa fiche : demandez ce droit à un de ses admins."
+    }
+  },
+  "seatSpaces": {
+    "entityTitle": "Adhésions aux guildes",
+    "entityHint": "Les sièges de cette entité, guilde par guilde. Le référent transmet les jetons ; les admins de la fiche peuvent prolonger les sièges et nommer un référent.",
+    "loadFailed": "Les sièges n'ont pas pu être chargés. Rechargez la page.",
+    "none": "Aucune adhésion pour l'instant. Elle se prend sur la page « Rejoindre » d'une guilde, au nom de cette entité.",
+    "gifts": "Sièges que vous offrez",
+    "youReferent": "Vous êtes le référent.",
+    "referent": "Référent : {{name}}",
+    "noReferent": "Pas de référent pour l'instant.",
+    "someone": "Une personne",
+    "noSeats": "Aucun siège en cours.",
+    "hint": "Envoyez un lien par personne : elle se connecte et occupe le siège.",
+    "occupied": "Sièges occupés : {{used}} sur {{total}}",
+    "endsOn": "se termine le {{date}}",
+    "renewsOn": "renouvellement le {{date}}",
+    "ended": "terminé le {{date}}",
+    "pastDue": "paiement en échec",
+    "billing": "Gérer le paiement",
+    "billingFailed": "La gestion du paiement n'a pas pu s'ouvrir. Réessayez dans un instant.",
+    "free": "Siège libre",
+    "since": "depuis le {{date}}",
+    "isReferent": "référent",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "cancel": "Annuler",
+    "destination": {
+      "membres": "membre de l'entité",
+      "tiers": "offert à un tiers"
+    },
+    "seatFrom": "Votre siège est payé par « {{payer}} ».",
+    "seatGift": "Votre siège vous a été offert.",
+    "mail": {
+      "button": "Envoyer le lien {{code}} par e-mail",
+      "subject": "Votre siège à {{guild}}",
+      "body": "Bonjour,\n\nUn siège vous attend à {{guild}}, offert par {{payer}}. Ce lien est pour vous seul :\n{{link}}\n",
+      "bodyGift": "Bonjour,\n\nJe vous offre un siège à {{guild}}. Ce lien est pour vous seul :\n{{link}}\n"
+    },
+    "renew": {
+      "button": "Prolonger",
+      "which": "Quels sièges prolonger ?",
+      "before": "Un seul paiement. La nouvelle période commence le {{date}}, sans coupure : mêmes jetons, mêmes occupants.",
+      "after": "La période recommence au paiement, avec les mêmes sièges et les mêmes occupants.",
+      "total_one": "{{count}} siège à {{unit}} : {{total}}",
+      "total_other": "{{count}} sièges à {{unit}} : {{total}}"
+    },
+    "takeBack": {
+      "button": "Reprendre",
+      "title": "Reprendre le siège de {{name}} ?",
+      "text": "Son adhésion par ce siège s'arrête tout de suite, et cette personne est prévenue. Un nouveau lien est créé pour quelqu'un d'autre.",
+      "confirm": "Reprendre le siège",
+      "done": "Siège repris : un nouveau lien est prêt"
+    },
+    "newLink": {
+      "button": "Remplacer le lien {{code}}",
+      "title": "Remplacer ce lien ?",
+      "text": "L'ancien lien ne marchera plus. Utile s'il a été envoyé à la mauvaise personne.",
+      "confirm": "Remplacer le lien",
+      "done": "Nouveau lien prêt"
+    },
+    "giveBack": {
+      "button": "Rendre ce siège",
+      "title": "Rendre votre siège ?",
+      "text": "Votre adhésion par ce siège s'arrête tout de suite. Vos autres adhésions ne changent pas.",
+      "confirm": "Rendre le siège",
+      "done": "Siège rendu"
+    },
+    "transfer": {
+      "button": "Transmettre le rôle",
+      "name": "Nommer un référent",
+      "title": "Transmettre le rôle de référent",
+      "titleFirst": "Nommer un référent",
+      "text": "Le nouveau référent gère les sièges et leur paiement. Les adhésions continuent sans interruption.",
+      "textFirst": "Cette personne gérera les sièges et leur paiement.",
+      "to": "Nouveau référent",
+      "choose": "Choisir parmi les membres de l'entité…",
+      "reason": "Motif",
+      "leaves": "Je quitte aussi l'entité",
+      "leavesOther": "{{name}} quitte aussi l'entité",
+      "confirm": "Confirmer",
+      "done": "Référent enregistré"
+    },
+    "errors": {
+      "is_referent": "Le référent transmet d'abord son rôle, puis libère son siège.",
+      "not_a_member": "Cette personne ne porte pas le badge de l'entité.",
+      "reason_missing": "Indiquez un motif.",
+      "other": "L'opération n'a pas abouti. Réessayez dans un instant."
     }
   }
 }

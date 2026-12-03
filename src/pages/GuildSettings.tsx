@@ -74,6 +74,7 @@ import { matchesSearch } from "@/lib/searchText";
 import { guildSettingsSections, hidesInternalEconomy, type GuildSettingsTab } from "@/lib/guildSettingsSections";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { EntityMemberships } from "@/components/join/EntityMemberships";
 
 // Libellés et icônes des pages ; leur rangement en rubriques est dans guildSettingsSections.
 const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
@@ -91,6 +92,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "access", get label() { return i18n.t("uiGuildSettings.questAccessCoAdmins"); }, icon: KeyRound },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
+  { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
   { key: "documents", get label() { return i18n.t("uiGuildSettings.documents"); }, icon: Briefcase },
   { key: "accounting", get label() { return i18n.t("guildSettings.tabs.accounting"); }, icon: Coins },
   { key: "billing", get label() { return i18n.t("uiGuildSettings.unitWallet"); }, icon: CreditCard },
@@ -1204,6 +1206,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               )}
 
               {/* ── Partnerships ── */}
+              {activeTab === "seats" && <EntityMemberships entityType="GUILD" entityId={guildId} />}
               {activeTab === "partnerships" && (
                 <div className="space-y-10">
                   <EntityLinksPanel entityType="GUILD" entityId={guildId} />

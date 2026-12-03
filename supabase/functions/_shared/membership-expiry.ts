@@ -58,7 +58,7 @@ export function dueExpiries(
   }
 
   // Le siège de la personne qui gère la commande : un seul message, celui de la commande.
-  const told = new Set(orders.filter((o) => ownOrder(o) && !renews(o)).map((o) => `${o.recipient}|${o.stripe_subscription_id}`));
+  const told = new Set(orders.filter((o) => o.status === "active" && ownOrder(o) && !renews(o)).map((o) => `${o.recipient}|${o.stripe_subscription_id}`));
   const source = new Map<string, { stripe_subscription_id: string | null; cancel_at_period_end: boolean | null }>();
   for (const p of payers) if (p.stripe_subscription_id && p.stripe_customer_id) source.set(p.stripe_subscription_id, p);
   for (const o of orders) if (o.stripe_subscription_id) source.set(o.stripe_subscription_id, o);
