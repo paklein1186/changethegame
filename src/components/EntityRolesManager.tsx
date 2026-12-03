@@ -26,9 +26,11 @@ interface EntityRolesManagerProps {
     user_id: string;
     user?: { name?: string; avatar_url?: string };
   }>;
+  /** false : seulement l'attribution (les guildes définissent leurs badges dans GuildBadgesSettings). */
+  definitions?: boolean;
 }
 
-export function EntityRolesManager({ entityType, entityId, members }: EntityRolesManagerProps) {
+export function EntityRolesManager({ entityType, entityId, members, definitions = true }: EntityRolesManagerProps) {
   const { t } = useTranslation();
   const {
     roles, ensureSourceRole, addRole, updateRole, deleteRole,
@@ -81,6 +83,7 @@ export function EntityRolesManager({ entityType, entityId, members }: EntityRole
 
   return (
     <div className="space-y-6">
+      {definitions && <>
       {/* Role definitions */}
       <div>
         <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
@@ -152,6 +155,7 @@ export function EntityRolesManager({ entityType, entityId, members }: EntityRole
       </div>
 
       <Separator />
+      </>}
 
       {/* Assign roles to members */}
       <div>
@@ -197,8 +201,8 @@ export function EntityRolesManager({ entityType, entityId, members }: EntityRole
                             disabled={blocked}
                             onCheckedChange={(checked) => {
                               if (!checked) { removeRoleAssignment(role.id, m.user_id); return; }
-                              if ((role as any).code === "actif") {
-                                // « Actif » : le temps d'une mission, date de fin obligatoire.
+                              if ((role as any).duration === "on_assign" || (role as any).code === "actif") {
+                                // Badge à date choisie (« Actif » : le temps d'une mission) : la base refuse sans date de fin.
                                 const d = window.prompt(t("roleDues.actifEnd"), "");
                                 if (!d || Number.isNaN(Date.parse(d))) return;
                                 assignRole(role.id, m.user_id, new Date(d).toISOString());

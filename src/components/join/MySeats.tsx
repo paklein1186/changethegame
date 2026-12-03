@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
@@ -25,7 +26,7 @@ export function RepresentEntity({ guildId, seat, onDone }: { guildId: string; se
     setBusy(true);
     const { data, error } = await db.rpc("name_seat_entity", { p_seat_id: seat.id, p_entity_type: entity!.entity_type, p_entity_id: entity!.id });
     setBusy(false);
-    if (error) { toast({ title: t(error.message === "payer_entity" ? "joinGuild.represent.payer" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
+    if (error) { toast({ title: t(error.message === "payer_entity" ? "joinGuild.represent.payer" : error.message === "nature_not_accepted" ? "joinGuild.entity.errors.nature_not_accepted" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
     toast({ title: t(data === "validated" ? "joinGuild.badges.active" : "joinGuild.badges.asked") });
     onDone();
   };
@@ -48,12 +49,22 @@ export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: stri
   const [open, setOpen] = useState(false);
   const [entity, setEntity] = useState<JoinEntity | null>(null);
   const [busy, setBusy] = useState(false);
+  // Catégorie de chaque badge, réglée par la guilde (Réglages → Accès → Badges) ; rien si elle n'en a pas.
+  const { data: categories } = useQuery({
+    queryKey: ["my-badge-categories", guildId, badges.map((b) => b.id).join(",")],
+    enabled: badges.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => new Map(await Promise.all(badges.map(async (b) => {
+      const { data } = await db.rpc("affiliation_category", { p_guild_id: guildId, p_entity_type: b.entity_type, p_entity_id: b.entity_id });
+      return [b.id, (data ?? null) as { nom: string; couleur: string } | null] as const;
+    }))),
+  });
   if (!badges.length && !canAsk) return null;
   const ask = async () => {
     setBusy(true);
     const { data, error } = await db.rpc("request_affiliation", { p_guild_id: guildId, p_entity_type: entity!.entity_type, p_entity_id: entity!.id });
     setBusy(false);
-    if (error) { toast({ title: t("joinGuild.entity.errors.other"), variant: "destructive" }); return; }
+    if (error) { toast({ title: t(error.message === "nature_not_accepted" ? "joinGuild.entity.errors.nature_not_accepted" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
     toast({ title: t(data === "validated" ? "joinGuild.badges.active" : "joinGuild.badges.asked") });
     setEntity(null);
     setOpen(false);
@@ -67,6 +78,12 @@ export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: stri
           {badges.map((b) => (
             <li key={b.id}>
               <Badge variant={b.status === "validated" ? "default" : "outline"} className="gap-1.5">
+                {categories?.get(b.id) && (
+                  <span className="inline-flex items-center gap-1 font-normal">
+                    <span className="h-2 w-2 rounded-full ring-1 ring-background" style={{ backgroundColor: categories.get(b.id)!.couleur }} aria-hidden />
+                    {categories.get(b.id)!.nom} ·
+                  </span>
+                )}
                 <Link to={entityPath(b.entity_type, b.entity_id)}>{b.name}</Link>
                 {(b.referent || b.status !== "validated") && <span className="font-normal">· {t(b.referent ? "joinGuild.badges.referent" : `joinGuild.badges.${b.status}`)}</span>}
               </Badge>

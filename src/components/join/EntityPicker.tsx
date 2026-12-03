@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TerritoryPick, type PickedTerritory } from "@/components/join/TerritoryPick";
+import { useAffiliationCategories } from "@/hooks/useAffiliationCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { supabase } from "@/integrations/supabase/client";
+import { acceptedKinds } from "@/lib/guildBadges";
 import { ENTITY_KINDS, ORGANISATION_KINDS, type EntityKind, type JoinEntity } from "@/lib/joinGuild";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +19,7 @@ const db = supabase as any; // fonctions de l'étape 4, absentes des types gén�
 /**
  * L'entité que la personne représente : on cherche d'abord parmi les guildes, lieux et organisations, on crée seulement
  * si rien ne correspond. `forOrder` : on commande pour elle, la liste signale celles qui ont déjà une adhésion ou un référent.
+ * Les natures que la guilde ne range dans aucune catégorie de badges ne sont ni choisies ni créées (la base refuse aussi).
  */
 export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
   guildId: string; value: JoinEntity | null; onChange: (e: JoinEntity | null) => void; forOrder?: boolean;
@@ -33,6 +36,10 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
   const [duplicate, setDuplicate] = useState<"same" | "number" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { data: categories } = useAffiliationCategories(guildId);
+  const accepted = acceptedKinds(categories);
+  // Une entité qui a déjà des sièges peut en reprendre, même si la guilde a changé ses catégories depuis.
+  const refused = (f: Found) => !!accepted && !!f.kind && !accepted.includes(f.kind) && !(forOrder && f.has_seats);
 
   const query = useDebounce(JSON.stringify([name.trim(), creating ? website.trim() : "", creating ? number.trim() : ""]), 300);
   const { data: found = [], isFetching, isError } = useQuery({
@@ -90,13 +97,14 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
           {found.map((f) => {
             return (
               <li key={f.id}>
-                <button type="button" onClick={() => { onChange(f); setDuplicate(null); setCreating(false); setError(null); }}
-                  className={cn("flex w-full items-center gap-3 p-2.5 text-left text-sm transition-colors hover:bg-muted/50", f.same && "bg-primary/5")}>
+                <button type="button" disabled={refused(f)} onClick={() => { onChange(f); setDuplicate(null); setCreating(false); setError(null); }}
+                  className={cn("flex w-full items-center gap-3 p-2.5 text-left text-sm transition-colors hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent", f.same && "bg-primary/5")}>
                   {f.logo_url ? <img src={f.logo_url} alt="" className="h-8 w-8 shrink-0 rounded object-cover" /> : <Building2 className="h-5 w-5 shrink-0 text-muted-foreground" />}
                   <span className="min-w-0 flex-1">
                     <span className="block break-words font-medium">{f.name}</span>
                     <span className="block text-xs text-muted-foreground">{[f.kind && t(`joinGuild.kinds.${f.kind}`), f.town, f.is_mine && t("joinGuild.entity.mine")].filter(Boolean).join(" · ")}</span>
-                    {forOrder && (f.has_seats || !f.can_order) && <span className="block text-xs">{t(f.has_seats ? "joinGuild.entity.hasSeats" : "joinGuild.entity.hasReferent")}</span>}
+                    {refused(f) ? <span className="block text-xs">{t("joinGuild.entity.notAccepted", { kind: t(`joinGuild.kinds.${f.kind}`) })}</span>
+                      : forOrder && (f.has_seats || !f.can_order) && <span className="block text-xs">{t(f.has_seats ? "joinGuild.entity.hasSeats" : "joinGuild.entity.hasReferent")}</span>}
                   </span>
                 </button>
               </li>
@@ -111,7 +119,7 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
       )}
       {creating && (
         <div className="space-y-3 rounded-md border border-border p-3">
-          <KindSelect id={`${uid}-kind`} value={kind} onChange={setKind} kinds={ENTITY_KINDS} />
+          <KindSelect id={`${uid}-kind`} value={kind} onChange={setKind} kinds={accepted ?? ENTITY_KINDS} />
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-site`} className="text-xs">{t("joinGuild.entity.website")}</Label>

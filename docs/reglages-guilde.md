@@ -8,7 +8,7 @@ Le rangement est dans `src/lib/guildSettingsSections.ts` ; les adresses `?tab=�
 | --- | --- | --- |
 | Identité | `identity`, `features`, `services`, `services-display`, `availability`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; outils proposés |
 | Adhésion | `membership`, `membership-contributions`, `adherents`, `applications` | Entrée libre ou candidature, cotisation en euros ou en Coins, formules, codes solidaires, virements, droits des membres ; adhérents par payeur, demandes à décider, échéances et journal (`adhesions-sieges.md`) |
-| Membranes et accès | `members`, `roles`, `access`, `governance`, `defaults` | Membres, badges, accès aux quêtes, entités administratrices, décisions et votes |
+| Membranes et accès | `members`, `roles`, `access`, `governance`, `defaults` | Membres ; badges (`roles` : description, niveau, durée, catégories d'appartenance, `adhesions-sieges.md`) ; accès aux quêtes, entités administratrices, décisions et votes |
 | Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette entité aux autres guildes (`adhesions-sieges.md`) |
 | Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
 | Économie interne | `billing`, `accounting` | Coins et crédits, valeur des contributions, sorties |

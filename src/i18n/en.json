@@ -4532,7 +4532,8 @@
       "partnerships": "Links and partnerships",
       "accounting": "Contributions and exits",
       "seats": "Guild memberships",
-      "adherents": "Members"
+      "adherents": "Members",
+      "badges": "Badges"
     },
     "votes": "Voting weight",
     "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
@@ -13893,7 +13894,9 @@
     "levelFor": "Level given by {{name}}",
     "whoSees": "A quest set to {{level}}: its card is visible from {{level}} up (here: {{list}}, plus admins); its content stays with the quest team and admins. Everyone gets the highest level among their roles and plans.",
     "nobodyExtra": "no role or plan",
-    "requiresDues": "dues required"
+    "requiresDues": "dues required",
+    "badgesMoved": "Each badge's level, fee requirement and description are now set in",
+    "badgesLink": "Access → Badges"
   },
   "matchmakerHub": {
     "target": "Search for",
@@ -13936,7 +13939,7 @@
     "none": "No dues",
     "required": "Dues required",
     "suspended": "suspended",
-    "actifEnd": "Mission end date (YYYY-MM-DD)"
+    "actifEnd": "End date of this badge (YYYY-MM-DD)"
   },
   "portal": {
     "title": "Welcome from {{site}}",
@@ -14140,7 +14143,8 @@
     "renews_automatically": "This order already renews automatically.",
     "too_early": "This order can be extended at the earliest three months before it ends.",
     "nothing_to_renew": "Choose at least one seat to extend.",
-    "other_plan": "This plan no longer matches the order."
+    "other_plan": "This plan no longer matches the order.",
+    "nature_not_accepted": "This guild awards no badge to this kind of entity. Join individually, or choose another entity."
   },
   "membershipTransfer": {
     "button": "Pay by bank transfer, with an invoice",
@@ -14360,9 +14364,11 @@
         "name_invalid": "Check the name, website and number.",
         "territory_missing": "This territory no longer exists: choose another one.",
         "search": "The search did not work. Try again in a moment.",
-        "other": "This could not be saved. Try again in a moment."
+        "other": "This could not be saved. Try again in a moment.",
+        "nature_not_accepted": "This guild awards no badge to this kind of entity."
       },
-      "hasSeats": "already has a membership"
+      "hasSeats": "already has a membership",
+      "notAccepted": "This guild awards no badge to a “{{kind}}” entity."
     },
     "kinds": {
       "lieu": "Place",
@@ -14584,5 +14590,89 @@
     },
     "openEntity": "Open the page",
     "openProfile": "Open the profile"
+  },
+  "guildBadges": {
+    "title": "Guild badges",
+    "hint": "What the guild awards its members: status, access cards, functions. Members read these descriptions; the level opens quests set to that level.",
+    "add": "New badge",
+    "loading": "Loading…",
+    "families": {
+      "statut": "Status",
+      "carte": "Access cards",
+      "fonction": "Functions",
+      "none": "Not sorted yet"
+    },
+    "familyHints": {
+      "statut": "Follow the membership fee.",
+      "carte": "Open a bubble: a project, a group.",
+      "fonction": "Reserved for the team and mandates.",
+      "none": "Not yet in a family."
+    },
+    "noOpens": "What it opens: not described yet",
+    "dues": "fee required",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "onAssignShort": "end chosen when awarded",
+    "held_one": "held by {{count}} person",
+    "held_other": "held by {{count}} people",
+    "editTitle": "Badge “{{name}}”",
+    "newTitle": "New badge",
+    "dialogHint": "Members see these texts. Leave empty what the guild has not decided yet.",
+    "fields": {
+      "name": "Name",
+      "color": "Colour",
+      "family": "Family",
+      "howObtained": "How to get it",
+      "validatedBy": "Who approves",
+      "opens": "What it opens",
+      "level": "Quest access level",
+      "dues": "Only while the membership fee is paid",
+      "duration": "Duration",
+      "months": "Number of months",
+      "otherColor": "Other colour"
+    },
+    "placeholders": {
+      "howObtained": "E.g. request from the member area",
+      "validatedBy": "E.g. coordination, general assembly",
+      "opens": "E.g. the support office: configurator, framework, missions"
+    },
+    "duesFixed": "Set by the guild model.",
+    "durations": {
+      "none": "No limit",
+      "months": "A number of months, from the day it is awarded:",
+      "on_assign": "An end date chosen each time it is awarded"
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete this badge",
+    "confirmDelete_one": "Confirm: remove it from {{count}} person",
+    "confirmDelete_other": "Confirm: remove it from {{count}} people",
+    "saved": "Badge saved",
+    "saveFailed": "The badge could not be saved",
+    "deleted": "Badge deleted",
+    "deleteFailed": "The badge could not be deleted",
+    "categories": {
+      "title": "Affiliation badges",
+      "hint": "“Member of” a place, an organisation, a network… Sort entity types into your categories, so places and foundations are not mixed. These badges give no access level: they say who represents what.",
+      "name": "Category name",
+      "namePlaceholder": "E.g. Network places",
+      "natures": "Entity types in this category",
+      "remove": "Remove category {{name}}",
+      "elsewhere": "Already in “{{name}}”",
+      "add": "Add a category",
+      "none": "Without categories, the guild accepts the badge of any entity.",
+      "unranked": "Not in any category, so refused for a new badge or a first order: {{list}}.",
+      "allRanked": "Every entity type is sorted.",
+      "save": "Save categories",
+      "reset": "Discard changes",
+      "saved": "Categories saved",
+      "saveFailed": "The categories could not be saved",
+      "problems": {
+        "name": "Give it a name.",
+        "duplicate": "Another category already has this name.",
+        "empty": "Pick at least one entity type.",
+        "twice": "An entity type can only be in one category."
+      }
+    }
   }
 }

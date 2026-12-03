@@ -62,7 +62,7 @@ serve(async (req) => {
     if (!guild) return json({ error: "Guild not found" }, 404);
 
     // Toutes les formules de la personne (cumulables) et son niveau calculé dans la guilde.
-    const [{ data: planRows }, { data: planDefs }, { data: level }, { data: seats, error: seatsError }] = await Promise.all([
+    const [{ data: planRows }, { data: planDefs }, { data: level }, { data: seats, error: seatsError }, { data: badgeDefs }] = await Promise.all([
       admin
         .from("user_guild_plans")
         .select("plan_code, status, current_period_end, membership_expires_at")
@@ -71,7 +71,10 @@ serve(async (req) => {
       admin.from("guild_membership_plans").select("code, level").eq("guild_id", guildId),
       admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: user.id }),
       admin.rpc("member_seat_profile", { p_guild_id: guildId, p_user_id: user.id }),
+      // Description des badges (étape 8) : vide si la base n'est pas encore à jour, les rôles restent servis.
+      admin.from("entity_roles").select("code, name, family, opens").eq("entity_type", "guild").eq("entity_id", guildId).not("code", "is", null),
     ]);
+    const badgeDef = new Map(((badgeDefs as any[]) ?? []).map((d) => [d.code as string, d]));
     if (seatsError) console.log(`[GUILD-MEMBER-PROFILE] sièges indisponibles - ${seatsError.message}`);
     const levelOf = new Map(((planDefs as any[]) ?? []).map((p) => [p.code as string, (p.level as number | null) ?? null]));
 
@@ -115,6 +118,10 @@ serve(async (req) => {
       .filter(counts)
       .map((r) => ({
         code: r.entity_roles.code as string,
+        // Nom, famille (statut, carte, fonction) et « ce qu'il ouvre », tels que la guilde les a écrits (Réglages → Badges).
+        name: (badgeDef.get(r.entity_roles.code)?.name as string | undefined) ?? null,
+        family: (badgeDef.get(r.entity_roles.code)?.family as string | null | undefined) ?? null,
+        opens: (badgeDef.get(r.entity_roles.code)?.opens as string | null | undefined) ?? null,
         level: (r.entity_roles.level as number | null) ?? null,
         expires_at: (r.expires_at as string | null) ?? null,
         scope_type: (r.scope_type as string | null) ?? null,

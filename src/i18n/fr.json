@@ -4532,7 +4532,8 @@
       "partnerships": "Liens et partenariats",
       "accounting": "Contributions et sorties",
       "seats": "Adhésions aux guildes",
-      "adherents": "Adhérents"
+      "adherents": "Adhérents",
+      "badges": "Badges"
     },
     "votes": "Poids des votes",
     "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
@@ -13893,7 +13894,9 @@
     "levelFor": "Niveau donné par {{name}}",
     "whoSees": "Une quête réglée sur {{level}} : sa fiche est visible à partir de {{level}} (ici : {{list}}, plus les admins) ; son contenu reste réservé à l'équipe de la quête et aux admins. Chacun a le niveau le plus haut de ses rôles et formules.",
     "nobodyExtra": "aucun rôle ni formule",
-    "requiresDues": "cotisation requise"
+    "requiresDues": "cotisation requise",
+    "badgesMoved": "Le niveau, la cotisation requise et la description de chaque badge se règlent dans",
+    "badgesLink": "Accès → Badges"
   },
   "matchmakerHub": {
     "target": "Chercher pour",
@@ -13936,7 +13939,7 @@
     "none": "Aucune cotisation",
     "required": "Cotisation requise",
     "suspended": "suspendue",
-    "actifEnd": "Date de fin de la mission (AAAA-MM-JJ)"
+    "actifEnd": "Date de fin de ce badge (AAAA-MM-JJ)"
   },
   "portal": {
     "title": "Bienvenue depuis {{site}}",
@@ -14140,7 +14143,8 @@
     "renews_automatically": "Cette commande se renouvelle déjà automatiquement.",
     "too_early": "Cette commande se prolonge au plus tôt trois mois avant sa fin.",
     "nothing_to_renew": "Choisissez au moins un siège à prolonger.",
-    "other_plan": "Cette formule n'est plus celle de la commande."
+    "other_plan": "Cette formule n'est plus celle de la commande.",
+    "nature_not_accepted": "Cette guilde ne décerne pas de badge pour ce type d'entité. Adhérez à titre individuel, ou choisissez une autre entité."
   },
   "membershipTransfer": {
     "button": "Payer par virement, sur facture",
@@ -14360,9 +14364,11 @@
         "name_invalid": "Vérifiez le nom, le site et le numéro.",
         "territory_missing": "Ce territoire n'existe plus : choisissez-en un autre.",
         "search": "La recherche n'a pas abouti. Réessayez dans un instant.",
-        "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant."
+        "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant.",
+        "nature_not_accepted": "Cette guilde ne décerne pas de badge pour ce type d'entité."
       },
-      "hasSeats": "a déjà une adhésion"
+      "hasSeats": "a déjà une adhésion",
+      "notAccepted": "Cette guilde ne décerne pas de badge à une entité « {{kind}} »."
     },
     "kinds": {
       "lieu": "Lieu",
@@ -14584,5 +14590,89 @@
     },
     "openEntity": "Voir la fiche",
     "openProfile": "Voir le profil"
+  },
+  "guildBadges": {
+    "title": "Badges de la guilde",
+    "hint": "Ce que la guilde décerne à ses membres : statut, cartes d'accès, fonctions. Les membres lisent ces descriptions ; le niveau ouvre les quêtes réglées sur ce niveau.",
+    "add": "Nouveau badge",
+    "loading": "Chargement…",
+    "families": {
+      "statut": "Statut",
+      "carte": "Cartes d'accès",
+      "fonction": "Fonctions",
+      "none": "À classer"
+    },
+    "familyHints": {
+      "statut": "Suivent la cotisation.",
+      "carte": "Ouvrent une bulle : un projet, un groupe.",
+      "fonction": "Réservés à l'équipe et aux mandats.",
+      "none": "Pas encore rangés dans une famille."
+    },
+    "noOpens": "Ce qu'il ouvre : pas encore décrit",
+    "dues": "cotisation requise",
+    "months_one": "{{count}} mois",
+    "months_other": "{{count}} mois",
+    "onAssignShort": "fin choisie à l'attribution",
+    "held_one": "porté par {{count}} personne",
+    "held_other": "porté par {{count}} personnes",
+    "editTitle": "Badge « {{name}} »",
+    "newTitle": "Nouveau badge",
+    "dialogHint": "Ces textes s'affichent aux membres. Laissez vide ce que la guilde n'a pas encore décidé.",
+    "fields": {
+      "name": "Nom",
+      "color": "Couleur",
+      "family": "Famille",
+      "howObtained": "Comment on l'obtient",
+      "validatedBy": "Qui valide",
+      "opens": "Ce qu'il ouvre",
+      "level": "Niveau d'accès aux quêtes",
+      "dues": "Seulement tant que la cotisation est en ordre",
+      "duration": "Durée",
+      "months": "Nombre de mois",
+      "otherColor": "Autre couleur"
+    },
+    "placeholders": {
+      "howObtained": "Ex. demande depuis l'espace membre",
+      "validatedBy": "Ex. coordination, assemblée générale",
+      "opens": "Ex. le bureau AMO : configurateur, référentiel, missions"
+    },
+    "duesFixed": "Fixé par le modèle de la guilde.",
+    "durations": {
+      "none": "Sans limite",
+      "months": "Un nombre de mois, compté à l'attribution :",
+      "on_assign": "Une date de fin choisie à chaque attribution"
+    },
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer ce badge",
+    "confirmDelete_one": "Confirmer : le retirer à {{count}} personne",
+    "confirmDelete_other": "Confirmer : le retirer à {{count}} personnes",
+    "saved": "Badge enregistré",
+    "saveFailed": "Le badge n'a pas pu être enregistré",
+    "deleted": "Badge supprimé",
+    "deleteFailed": "Le badge n'a pas pu être supprimé",
+    "categories": {
+      "title": "Badges d'appartenance",
+      "hint": "« Membre de » un lieu, une organisation, un réseau… Rangez les natures d'entité dans vos catégories, pour ne pas mélanger lieux et fondations. Ces badges ne donnent aucun niveau d'accès : ils disent qui représente quoi.",
+      "name": "Nom de la catégorie",
+      "namePlaceholder": "Ex. Lieux du réseau",
+      "natures": "Natures rangées dans cette catégorie",
+      "remove": "Retirer la catégorie {{name}}",
+      "elsewhere": "Déjà dans « {{name}} »",
+      "add": "Ajouter une catégorie",
+      "none": "Sans catégorie, la guilde accepte le badge de toute entité.",
+      "unranked": "Hors catégorie, donc refusées pour un nouveau badge ou une première commande : {{list}}.",
+      "allRanked": "Toutes les natures sont rangées.",
+      "save": "Enregistrer les catégories",
+      "reset": "Annuler les changements",
+      "saved": "Catégories enregistrées",
+      "saveFailed": "Les catégories n'ont pas pu être enregistrées",
+      "problems": {
+        "name": "Donnez-lui un nom.",
+        "duplicate": "Une autre catégorie porte déjà ce nom.",
+        "empty": "Choisissez au moins une nature.",
+        "twice": "Une nature ne peut être que dans une seule catégorie."
+      }
+    }
   }
 }

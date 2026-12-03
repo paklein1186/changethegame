@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,7 +12,6 @@ type Model = "open" | "membranes" | "cooperative" | "custom";
 const MODELS: Model[] = ["open", "membranes", "cooperative", "custom"];
 // Radix Select refuse une valeur vide : « aucun niveau » a sa propre valeur.
 const NONE = "none";
-const SYMBOLIC = new Set(["source"]);
 
 interface RoleRow { id: string; code: string | null; name: string; level: number | null; is_default: boolean; requires_dues: boolean }
 interface PlanRow { id: string; code: string; label: string; level: number | null }
@@ -78,14 +78,6 @@ export function GuildConfigModelPanel({ guild }: { guild: any }) {
     refreshAll();
   };
 
-  const setDues = async (id: string, v: boolean) => {
-    setBusyId(id);
-    const { error } = await (supabase as any).from("entity_roles").update({ requires_dues: v }).eq("id", id);
-    setBusyId(null);
-    if (error) { toast.error(t("guildModel.levelFailed"), { description: error.message }); return; }
-    refreshAll();
-  };
-
   const minLevel = Number(String(guild.quest_access_min_level ?? "N2").replace("N", "")) || 2;
   const reaching = [
     ...roles.filter((r) => (r.level ?? 0) >= minLevel).map((r) => r.name),
@@ -121,25 +113,11 @@ export function GuildConfigModelPanel({ guild }: { guild: any }) {
       </div>
       <p className="text-xs text-muted-foreground">{t(`guildModel.modelHints.${model}`)}</p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset className="space-y-1.5">
-          <legend className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{t("guildModel.roles")}</legend>
-          {roles.map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate">{r.name}</span>
-              {!(r.is_default || (r.code && SYMBOLIC.has(r.code))) && (
-                <label className="flex items-center gap-1 text-[11px] text-muted-foreground shrink-0 ml-auto">
-                  <input type="checkbox" checked={r.requires_dues} disabled={!!r.code || busyId === r.id}
-                    onChange={(e) => setDues(r.id, e.target.checked)} />
-                  {t("guildModel.requiresDues")}
-                </label>
-              )}
-              {r.is_default || (r.code && SYMBOLIC.has(r.code))
-                ? <span className="text-xs text-muted-foreground">{t("guildModel.symbolic")}</span>
-                : levelPicker("entity_roles", r.id, r.level, r.name)}
-            </div>
-          ))}
-        </fieldset>
+      <p className="text-sm">
+        {t("guildModel.badgesMoved")}{" "}
+        <Link to={{ search: "?tab=roles" }} className="font-medium text-primary underline-offset-4 hover:underline">{t("guildModel.badgesLink")}</Link>
+      </p>
+      <div className="max-w-md">
         <fieldset className="space-y-1.5">
           <legend className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{t("guildModel.plans")}</legend>
           {plans.length === 0 && <p className="text-xs text-muted-foreground">{t("guildModel.noPlans")}</p>}
