@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageLanguageSwitcher } from "@/components/PageLanguageSwitcher";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MembershipPayment } from "@/components/guild/MembershipPayment";
@@ -139,6 +140,7 @@ export default function JoinGuild() {
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
+      <PageLanguageSwitcher />
       <div className="mx-auto w-full max-w-xl space-y-8">
         <header className="space-y-4">
           <Button variant="ghost" size="sm" className="-ml-3" asChild>

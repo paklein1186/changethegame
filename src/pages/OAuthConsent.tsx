@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageLanguageSwitcher } from "@/components/PageLanguageSwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import logoImg from "@/assets/logo.png";
 import { PortalWelcome, type PortalGuild } from "@/components/portal/PortalWelcome";
@@ -100,6 +101,7 @@ export default function OAuthConsent() {
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-background p-4">
+      <PageLanguageSwitcher />
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 space-y-6">
         <div className="flex items-center gap-2 font-display text-xl font-bold">
           <img src={logoImg} alt="changethegame" className="h-7 w-7" /> changethegame

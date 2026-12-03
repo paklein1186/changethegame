@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { profileLanguageSync } from "@/lib/language";
 import i18n from "i18next";
 import type { User as SupabaseUser, Session } from "@supabase/supabase-js";
 
@@ -50,11 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasCompletedOnboarding: data.has_completed_onboarding,
         onboardingSkipped: !!(data as any).onboarding_skipped,
       });
-      // Sync language preference
-      // Only once per sign-in: later refreshes read a possibly stale value and used to flip the UI back.
-      const lang = (data as any).preferred_language;
-      if (languageSyncedFor.current !== userId && lang && lang !== i18n.language) {
-        i18n.changeLanguage(lang);
+      // Langue : une fois par connexion (un rafraîchissement plus tard lit parfois une valeur périmée et
+      // faisait rebasculer l'écran). Un compte neuf, sans langue, garde celle de l'écran et l'enregistre.
+      if (languageSyncedFor.current !== userId) {
+        const sync = profileLanguageSync(data.preferred_language, i18n.language);
+        if (sync && "apply" in sync) i18n.changeLanguage(sync.apply);
+        if (sync && "save" in sync) {
+          void supabase.from("profiles").update({ preferred_language: sync.save }).eq("user_id", userId).is("preferred_language", null);
+        }
       }
       languageSyncedFor.current = userId;
     }

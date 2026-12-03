@@ -17,7 +17,10 @@ i18n
     supportedLngs: ["en", "fr"],
     interpolation: { escapeValue: false },
     detection: {
-      order: ["localStorage", "navigator"],
+      // ?lang=fr : un site de guilde peut transmettre sa langue (lien vers /rejoindre, par exemple).
+      // Sinon le dernier choix sur cet appareil, sinon la langue du navigateur.
+      order: ["querystring", "localStorage", "navigator"],
+      lookupQuerystring: "lang",
       lookupLocalStorage: "i18nextLng",
       caches: ["localStorage"],
     },
