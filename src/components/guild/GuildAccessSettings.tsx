@@ -7,7 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AccessModePicker, type AccessValue } from "@/components/quest/AccessModePicker";
-import { GuildConfigModelPanel } from "@/components/guild/GuildConfigModelPanel";
 import { useGuildN3, type AccessMode, type MinLevel } from "@/components/quest/questAccess";
 import { searchPattern } from "@/lib/searchText";
 
@@ -102,8 +101,6 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
           {saving && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />}{t("questAccess.save")}
         </Button>
       </section>
-
-      <GuildConfigModelPanel guild={guild} />
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold">{t("questAccess.adminEntities")}</h2>

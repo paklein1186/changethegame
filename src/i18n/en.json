@@ -5976,7 +5976,8 @@
     "hideAdvancedOptions": "Hide advanced options",
     "showAdvancedOptions": "Show advanced options",
     "ctgRedistribution": "🌱 $CTG Redistribution (",
-    "membershipDurationMonths": "Membership duration (months)"
+    "membershipDurationMonths": "Membership duration (months)",
+    "applicationMoved": "Requiring an application before payment is now set in"
   },
   "uiGuildMonetizationTab": {
     "settingsUpdated": "Settings updated",
@@ -7117,7 +7118,9 @@
     "addAQuestion": "Add a question…",
     "saveMembershipPolicy": "Save membership policy",
     "membershipPolicySaved": "Membership policy saved!",
-    "applicationQuestions": "Application Questions"
+    "applicationQuestions": "Application Questions",
+    "requireApplicationBeforePaying": "Require an approved application before paying dues",
+    "requireApplicationBeforePayingHint": "Joining stays open, but to pay dues people first fill in the form and are accepted by an admin."
   },
   "uiNsLiveConfigEditor": {
     "error": "Error",
@@ -7804,10 +7807,10 @@
   "uiGuildSettings": {
     "identityProfile": "Identity & Profile",
     "membershipContributions": "Membership & Contributions",
-    "membersRoles": "Members & Roles",
+    "membersRoles": "Members & admins",
     "customRoles": "Custom Roles",
     "questAccessCoAdmins": "Quest Access & Co-admins",
-    "questsPodsDefaults": "Quests & Pods Defaults",
+    "questsPodsDefaults": "Quest defaults",
     "guildNotFound": "Guild not found.",
     "youMustBeAnAdminOf": "You must be an admin of this guild to access settings.",
     "failedToSaveFeatures": "Failed to save features",
@@ -9493,7 +9496,8 @@
     "assignRolesToMembers": "Assign Roles to Members",
     "noMembersYet": "No members yet.",
     "default": "Default",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "assignBadgesToMembers": "Give badges to members"
   },
   "uiExploreFilters": {
     "fundedQuests": "(funded quests)",
@@ -13880,7 +13884,7 @@
   },
   "guildModel": {
     "title": "Guild model",
-    "hint": "Choose how to set up the guild. Applying a model creates what is missing and sets the levels; nothing is deleted and nobody loses a role.",
+    "hint": "A preset that creates missing badges and sets their level; nothing is deleted and nobody loses a badge. Each badge's level can also be set in its card above; each plan's level below.",
     "models": {
       "open": "Open (simple)",
       "membranes": "Membranes (Trois-Tiers model)",
@@ -13889,9 +13893,9 @@
     },
     "modelHints": {
       "open": "Founder, Source, admins and members, with no membership plan.",
-      "membranes": "Observer N1, Member N2, Active, Effective and Partner N3. Active is given for the length of a mission, with an end date.",
+      "membranes": "Observer N1, Member N2, Facilitator, Active and Effective N3. Active is given for the length of a mission, with an end date.",
       "cooperative": "Membranes plus a membership fee (the 'cooperative circle' membership preset; amounts are not changed).",
-      "custom": "You set the level of each role and each plan yourself."
+      "custom": "You set the level of each badge and each plan yourself."
     },
     "apply": "Apply model",
     "applied": "Model applied",
@@ -13903,11 +13907,9 @@
     "noLevel": "None",
     "symbolic": "Symbolic",
     "levelFor": "Level given by {{name}}",
-    "whoSees": "A quest set to {{level}}: its card is visible from {{level}} up (here: {{list}}, plus admins); its content stays with the quest team and admins. Everyone gets the highest level among their roles and plans.",
-    "nobodyExtra": "no role or plan",
-    "requiresDues": "dues required",
-    "badgesMoved": "Each badge's level, fee requirement and description are now set in",
-    "badgesLink": "Access → Badges"
+    "whoSees": "A quest set to {{level}}: its card is visible from {{level}} up (here: {{list}}, plus admins); its content stays with the quest team and admins. Everyone gets the highest level among their badges and plans.",
+    "nobodyExtra": "no badge or plan",
+    "requiresDues": "dues required"
   },
   "matchmakerHub": {
     "target": "Search for",

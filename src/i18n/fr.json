@@ -5976,7 +5976,8 @@
     "hideAdvancedOptions": "Masquer les options avancées",
     "showAdvancedOptions": "Afficher les options avancées",
     "ctgRedistribution": "🌱 Redistribution des $CTG (",
-    "membershipDurationMonths": "Durée de l'adhésion (mois)"
+    "membershipDurationMonths": "Durée de l'adhésion (mois)",
+    "applicationMoved": "La candidature avant paiement se règle désormais dans"
   },
   "uiGuildMonetizationTab": {
     "settingsUpdated": "Réglages mis à jour",
@@ -7117,7 +7118,9 @@
     "addAQuestion": "Ajouter une question…",
     "saveMembershipPolicy": "Enregistrer la règle d'adhésion",
     "membershipPolicySaved": "Règle d'adhésion enregistrée !",
-    "applicationQuestions": "Questions de candidature"
+    "applicationQuestions": "Questions de candidature",
+    "requireApplicationBeforePaying": "Exiger une candidature approuvée avant de cotiser",
+    "requireApplicationBeforePayingHint": "L'entrée reste libre, mais pour cotiser il faut d'abord remplir le formulaire et être accepté par un admin."
   },
   "uiNsLiveConfigEditor": {
     "error": "Erreur",
@@ -7804,10 +7807,10 @@
   "uiGuildSettings": {
     "identityProfile": "Identité et profil",
     "membershipContributions": "Adhésion et contributions",
-    "membersRoles": "Membres et rôles",
+    "membersRoles": "Membres et admins",
     "customRoles": "Rôles personnalisés",
     "questAccessCoAdmins": "Accès aux quêtes et co-admins",
-    "questsPodsDefaults": "Réglages par défaut des quêtes et pods",
+    "questsPodsDefaults": "Réglages par défaut des quêtes",
     "guildNotFound": "Guilde introuvable.",
     "youMustBeAnAdminOf": "Vous devez être admin de cette guilde pour accéder aux paramètres.",
     "failedToSaveFeatures": "Impossible d'enregistrer les fonctionnalités",
@@ -9493,7 +9496,8 @@
     "assignRolesToMembers": "Attribuer des rôles aux membres",
     "noMembersYet": "Aucun membre pour l'instant.",
     "default": "Par défaut",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "assignBadgesToMembers": "Attribuer des badges aux membres"
   },
   "uiExploreFilters": {
     "fundedQuests": "(quêtes financées)",
@@ -13880,7 +13884,7 @@
   },
   "guildModel": {
     "title": "Modèle de la guilde",
-    "hint": "Choisissez comment configurer la guilde. Appliquer un modèle crée ce qui manque et règle les niveaux ; rien n'est supprimé et personne ne perd de rôle.",
+    "hint": "Un préréglage qui crée les badges qui manquent et règle leur niveau ; rien n'est supprimé et personne ne perd de badge. Le niveau de chaque badge se règle aussi dans sa fiche, ci-dessus ; celui de chaque formule, ci-dessous.",
     "models": {
       "open": "Ouverte (simple)",
       "membranes": "Membranes (modèle Trois-Tiers)",
@@ -13889,9 +13893,9 @@
     },
     "modelHints": {
       "open": "Fondateur, Source, admins et membres, sans formule d'adhésion.",
-      "membranes": "Observateur N1, Adhérent N2, Actif, Effectif et Partenaire N3. Actif s'attribue le temps d'une mission, avec une date de fin.",
+      "membranes": "Observateur N1, Adhérent N2, Accompagnant, Actif et Effectif N3. Actif s'attribue le temps d'une mission, avec une date de fin.",
       "cooperative": "Les membranes, plus une cotisation (préréglage « cercle coopératif » de l'adhésion ; les montants ne sont pas modifiés).",
-      "custom": "Vous réglez vous-même le niveau de chaque rôle et de chaque formule."
+      "custom": "Vous réglez vous-même le niveau de chaque badge et de chaque formule."
     },
     "apply": "Appliquer le modèle",
     "applied": "Modèle appliqué",
@@ -13903,11 +13907,9 @@
     "noLevel": "Aucun",
     "symbolic": "Symbolique",
     "levelFor": "Niveau donné par {{name}}",
-    "whoSees": "Une quête réglée sur {{level}} : sa fiche est visible à partir de {{level}} (ici : {{list}}, plus les admins) ; son contenu reste réservé à l'équipe de la quête et aux admins. Chacun a le niveau le plus haut de ses rôles et formules.",
-    "nobodyExtra": "aucun rôle ni formule",
-    "requiresDues": "cotisation requise",
-    "badgesMoved": "Le niveau, la cotisation requise et la description de chaque badge se règlent dans",
-    "badgesLink": "Accès → Badges"
+    "whoSees": "Une quête réglée sur {{level}} : sa fiche est visible à partir de {{level}} (ici : {{list}}, plus les admins) ; son contenu reste réservé à l'équipe de la quête et aux admins. Chacun a le niveau le plus haut de ses badges et formules.",
+    "nobodyExtra": "aucun badge ni formule",
+    "requiresDues": "cotisation requise"
   },
   "matchmakerHub": {
     "target": "Chercher pour",

@@ -88,7 +88,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
       ? "range"
       : "fixed",
   );
-  const [requiresApplication, setRequiresApplication] = useState<boolean>(guild.requires_application_before_payment ?? false);
   const [benefitsText, setBenefitsText] = useState<string>(guild.membership_benefits_text ?? "");
   const [commitmentsText, setCommitmentsText] = useState<string>(guild.membership_commitments_text ?? "");
 
@@ -132,7 +131,6 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
       members_only_voting: membersOnlyVoting,
       membership_benefits_text: benefitsText || null,
       membership_commitments_text: commitmentsText || null,
-      requires_application_before_payment: requiresApplication,
     };
     const { error } = await supabase
       .from("guilds")
@@ -320,15 +318,10 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
 
           </>}
 
-          {/* Application gating */}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
-            <div className="pr-3">
-              <Label className="text-sm font-medium">{t("uiGuildMembershipSettingsPanel.requireAnApprovedApplicationBeforePaying")}</Label>
-              <p className="text-xs text-muted-foreground">{t("uiGuildMembershipSettingsPanel.candidatesFillTheFormAnAdmin")}</p>
-            </div>
-            <Switch checked={requiresApplication} onCheckedChange={setRequiresApplication} />
-          </div>
-
+          <p className="text-xs text-muted-foreground">
+            {t("uiGuildMembershipSettingsPanel.applicationMoved")}{" "}
+            <Link to={{ search: "?tab=membership" }} className="font-medium text-primary underline-offset-4 hover:underline">{t("uiMembershipPolicyEditor.joinPolicy")}</Link>
+          </p>
 
           {/* Gating checkboxes */}
           <div className="space-y-3">

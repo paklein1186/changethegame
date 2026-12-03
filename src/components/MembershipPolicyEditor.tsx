@@ -4,6 +4,8 @@ import { Save, Plus, X, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
@@ -12,12 +14,15 @@ import { useToast } from "@/hooks/use-toast";
 interface MembershipPolicyEditorProps {
   joinPolicy: string;
   applicationQuestions: string[];
-  onSave: (joinPolicy: string, questions: string[]) => void;
+  /** Guildes seulement : candidature approuvée avant de cotiser. Absent, l'option n'est pas proposée. */
+  requiresApplicationBeforePayment?: boolean;
+  onSave: (joinPolicy: string, questions: string[], requiresApplicationBeforePayment?: boolean) => void;
 }
 
 export function MembershipPolicyEditor({
   joinPolicy: initialPolicy,
   applicationQuestions: initialQuestions,
+  requiresApplicationBeforePayment: initialRequiresApplication,
   onSave,
 }: MembershipPolicyEditorProps) {
   const { t } = useTranslation();
@@ -25,9 +30,14 @@ export function MembershipPolicyEditor({
   const [joinPolicy, setJoinPolicy] = useState(initialPolicy);
   const [questions, setQuestions] = useState<string[]>(initialQuestions);
   const [newQuestion, setNewQuestion] = useState("");
+  const [requiresApplication, setRequiresApplication] = useState(initialRequiresApplication ?? false);
+  const offersPaymentGate = initialRequiresApplication !== undefined;
+  // Sur candidature, la candidature précède déjà toute cotisation : l'option n'a de sens qu'en entrée libre ou sur invitation.
+  const applicationImplied = joinPolicy === "APPROVAL_REQUIRED";
+  const asksQuestions = applicationImplied || (offersPaymentGate && requiresApplication);
 
   const handleSave = () => {
-    onSave(joinPolicy, questions);
+    onSave(joinPolicy, questions, offersPaymentGate ? requiresApplication : undefined);
     toast({ title: t("uiMembershipPolicyEditor.membershipPolicySaved") });
   };
 
@@ -48,7 +58,19 @@ export function MembershipPolicyEditor({
         </Select>
       </div>
 
-      {joinPolicy === "APPROVAL_REQUIRED" && (
+      {offersPaymentGate && !applicationImplied && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
+          <div>
+            <Label htmlFor="requires-application-before-payment" className="text-sm font-medium">
+              {t("uiMembershipPolicyEditor.requireApplicationBeforePaying")}
+            </Label>
+            <p className="text-xs text-muted-foreground">{t("uiMembershipPolicyEditor.requireApplicationBeforePayingHint")}</p>
+          </div>
+          <Switch id="requires-application-before-payment" checked={requiresApplication} onCheckedChange={setRequiresApplication} />
+        </div>
+      )}
+
+      {asksQuestions && (
         <>
           <Separator />
           <div>

@@ -289,7 +289,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                   <Textarea id={`desc-${i}`} rows={3} value={row.description} onChange={(e) => update(i, { description: e.target.value })} />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor={`benef-${i}`} className="text-[11px] text-muted-foreground">Avantages et accès (un par ligne)</Label>
+                  <Label htmlFor={`benef-${i}`} className="text-[11px] text-muted-foreground">Ce que la formule apporte (texte affiché, un par ligne)</Label>
                   <Textarea id={`benef-${i}`} rows={3} value={row.benefits} onChange={(e) => update(i, { benefits: e.target.value })} />
                 </div>
               </div>

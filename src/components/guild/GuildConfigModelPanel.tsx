@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,8 +16,9 @@ interface RoleRow { id: string; code: string | null; name: string; level: number
 interface PlanRow { id: string; code: string; label: string; level: number | null }
 
 /**
- * Modèle de la guilde : un admin choisit comment la configurer (ouverte, membranes, coopérative,
- * personnalisée), puis règle le niveau (N1 à N3 ; N4 et N5 sont réservés à l’équipe de la quête et aux admins) que donne chaque rôle et chaque formule.
+ * Modèle de la guilde, sur la page Badges : un préréglage (ouverte, membranes, coopérative, personnalisée) qui règle
+ * le niveau des badges, puis le niveau (N1 à N3 ; N4 et N5 sont réservés à l’équipe de la quête et aux admins) que donne
+ * chaque formule. Le niveau d'un badge se règle dans sa fiche, juste au-dessus.
  * Appliquer un modèle crée ce qui manque et règle les niveaux ; rien n'est supprimé ni retiré.
  */
 export function GuildConfigModelPanel({ guild }: { guild: any }) {
@@ -113,10 +113,6 @@ export function GuildConfigModelPanel({ guild }: { guild: any }) {
       </div>
       <p className="text-xs text-muted-foreground">{t(`guildModel.modelHints.${model}`)}</p>
 
-      <p className="text-sm">
-        {t("guildModel.badgesMoved")}{" "}
-        <Link to={{ search: "?tab=roles" }} className="font-medium text-primary underline-offset-4 hover:underline">{t("guildModel.badgesLink")}</Link>
-      </p>
       <div className="max-w-md">
         <fieldset className="space-y-1.5">
           <legend className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">{t("guildModel.plans")}</legend>

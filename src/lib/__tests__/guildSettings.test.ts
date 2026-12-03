@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUILD_SETTINGS_SECTIONS, guildSettingsSections } from "../guildSettingsSections";
+import { GUILD_SETTINGS_SECTIONS, guildSettingsSections, resolveGuildSettingsTab } from "../guildSettingsSections";
 import { territoryChanges } from "../guildTerritories";
 import { linkActions, linkSide, linkState, linkTypesFor, otherEnd } from "../entityLinks";
 
@@ -11,7 +11,13 @@ describe("rubriques des réglages de guilde", () => {
     const tabs = GUILD_SETTINGS_SECTIONS.flatMap((s) => [...s.tabs] as string[]);
     expect(new Set(tabs).size).toBe(tabs.length);
     for (const tab of ["identity", "features", "governance", "membership", "membership-contributions", "adherents", "applications", "members", "roles", "services",
-      "services-display", "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
+      "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
+  });
+
+  it("garde valables les adresses des pages réunies à une autre", () => {
+    expect(resolveGuildSettingsTab("services-display")).toBe("services");
+    expect(resolveGuildSettingsTab("roles")).toBe("roles");
+    expect(resolveGuildSettingsTab(null)).toBe("identity");
   });
 
   it("masque l'économie interne d'une guilde en euros, sans la rendre inaccessible", () => {

@@ -16,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -44,7 +43,7 @@ import { GuildAccessSettings } from "@/components/guild/GuildAccessSettings";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 
 import { Label } from "@/components/ui/label";
-import { LayoutGrid, FileText, CalendarDays, ListChecks, Puzzle } from "lucide-react";
+import { FileText, CalendarDays, Puzzle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
@@ -56,6 +55,7 @@ import { UserSearchInput } from "@/components/UserSearchInput";
 import { sendInviteNotification } from "@/lib/inviteNotification";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
 import { GuildBadgesSettings } from "@/components/guild/GuildBadgesSettings";
+import { GuildConfigModelPanel } from "@/components/guild/GuildConfigModelPanel";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
 import { useNotifications } from "@/hooks/useNotifications";
 import { SourceRoleTransfer } from "@/components/guild/SourceRoleTransfer";
@@ -72,7 +72,7 @@ import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
 import { ExitProtocolSettings } from "@/components/ocu/ExitProtocolSettings";
 import { matchesSearch } from "@/lib/searchText";
-import { guildSettingsSections, hidesInternalEconomy, type GuildSettingsTab } from "@/lib/guildSettingsSections";
+import { guildSettingsSections, hidesInternalEconomy, resolveGuildSettingsTab, type GuildSettingsTab } from "@/lib/guildSettingsSections";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
 import { EntityMemberships } from "@/components/join/EntityMemberships";
@@ -89,7 +89,6 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "members", get label() { return i18n.t("uiGuildSettings.membersRoles"); }, icon: Users },
   { key: "roles", get label() { return i18n.t("guildSettings.tabs.badges"); }, icon: Tag },
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
-  { key: "services-display", get label() { return i18n.t("uiGuildSettings.servicesDisplay"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
   { key: "access", get label() { return i18n.t("uiGuildSettings.questAccessCoAdmins"); }, icon: KeyRound },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
@@ -155,7 +154,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
   const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const activeTab = searchParams.get("tab") || "identity";
+  const activeTab = resolveGuildSettingsTab(searchParams.get("tab"));
   const setActiveTab = (tab: string) => setSearchParams({ tab });
   const [showEconomy, setShowEconomy] = useState(false);
   const sections = guildSettingsSections(guild, { showEconomy, activeTab });
@@ -239,13 +238,10 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
   );
 
   // ── Defaults state ──
-  const [podAccessPolicy, setPodAccessPolicy] = useState<"OPEN" | "GUILD_MEMBERS" | "INVITE_ONLY">("OPEN");
-  const [defaultQuestTopics, setDefaultQuestTopics] = useState<string[]>([]);
-  const [defaultQuestTerritories, setDefaultQuestTerritories] = useState<string[]>([]);
   const [ocuDefaultEnabled, setOcuDefaultEnabled] = useState<boolean>((guild as any).ocu_default_enabled ?? false);
 
   // ── Features config state ──
-  const defaultFeatures = { kanbanBoard: true, docsSpace: true, events: true, applicationProcess: true, subtasks: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", showMemberServices: true, rituals: true };
+  const defaultFeatures = { docsSpace: true, events: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", showMemberServices: true, rituals: true };
   const parsedFeatures = typeof guild.features_config === "object" && guild.features_config ? { ...defaultFeatures, ...guild.features_config } : defaultFeatures;
   const [featuresConfig, setFeaturesConfig] = useState(parsedFeatures);
 
@@ -264,10 +260,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
     setSelectedTopics((prev) => prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId]);
   const toggleTerritory = (territoryId: string) =>
     setSelectedTerritories((prev) => prev.includes(territoryId) ? prev.filter((id) => id !== territoryId) : [...prev, territoryId]);
-  const toggleDefaultQuestTopic = (id: string) =>
-    setDefaultQuestTopics((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
-  const toggleDefaultQuestTerritory = (id: string) =>
-    setDefaultQuestTerritories((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
 
   const handleSaveIdentity = async () => {
     const { error } = await supabase
@@ -587,11 +579,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     <p className="text-sm text-muted-foreground mb-4">{t("uiGuildSettings.enableOrDisableToolsForThis")}</p>
                     <div className="space-y-4">
                       {[
-                        { key: "kanbanBoard", label: t("uiGuildSettings.kanbanBoard"), desc: t("uiGuildSettings.visualBoardToTrackQuestStatus"), icon: LayoutGrid },
-                        { key: "subtasks", label: t("uiGuildSettings.subtasks"), desc: t("uiGuildSettings.breakQuestsIntoSmallerTasksWith"), icon: ListChecks },
                         { key: "docsSpace", label: t("uiGuildSettings.docsSpace"), desc: t("uiGuildSettings.notionLikeDocumentsForGuildKnowledge"), icon: FileText },
                         { key: "events", label: t("uiGuildSettings.events"), desc: t("uiGuildSettings.createOnlineOfflineEventsWithAttendees"), icon: CalendarDays },
-                        { key: "applicationProcess", label: t("uiGuildSettings.applicationProcess"), desc: t("uiGuildSettings.requireApplicationsForNewMembers"), icon: ClipboardList },
                         { key: "showMemberServices", label: t("uiGuildSettings.memberServices"), desc: t("uiGuildSettings.displayServicesOfferedByGuildMembers"), icon: Briefcase },
                         { key: "rituals", label: t("uiGuildSettings.rituals"), desc: t("uiGuildSettings.recurringSessionsWithVideoCallsNotes"), icon: CalendarDays },
                       ].map(({ key, label, desc, icon: Icon }) => (
@@ -736,25 +725,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                         </p>
                       </div>
 
-                      {/* Amendment threshold toggle for pure_pct */}
-                      {((guild as any).governance_model === "pure_pct") && (
-                        <div className="rounded-md border border-border bg-muted/30 p-3 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <Label className="text-sm font-medium">{t("uiGuildSettings.weightedAmendmentThreshold")}</Label>
-                              <p className="text-xs text-muted-foreground">
-                                {t("uiGuildSettings.use50OfWeightedVoteInstead")}
-                              </p>
-                            </div>
-                            <Switch
-                              defaultChecked={false}
-                              onCheckedChange={async (checked) => {
-                                toast({ title: checked ? t("uiGuildSettings.weightedThresholdEnabled") : t("uiGuildSettings.unanimousConsensusRestored"), description: t("uiGuildSettings.applyThisPerQuestInQuest") });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </Section>
 
@@ -907,10 +877,12 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                 <MembershipPolicyEditor
                   joinPolicy={guild.join_policy || "OPEN"}
                   applicationQuestions={(guild.application_questions as string[]) || []}
-                  onSave={async (policy, questions) => {
+                  requiresApplicationBeforePayment={guild.requires_application_before_payment ?? false}
+                  onSave={async (policy, questions, requiresApplication) => {
                     await supabase.from("guilds").update({
                       join_policy: policy as any,
                       application_questions: questions as any,
+                      requires_application_before_payment: requiresApplication ?? false,
                     }).eq("id", guildId);
                     qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
                     toast({ title: t("uiGuildSettings.membershipPolicySaved") });
@@ -1035,6 +1007,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {activeTab === "roles" && (
                 <div className="space-y-10 max-w-3xl">
                   <GuildBadgesSettings guildId={guildId} />
+                  <GuildConfigModelPanel guild={guild} />
                   <div className="max-w-lg">
                     <EntityRolesManager entityType="guild" entityId={guildId} members={members} definitions={false} />
                   </div>
@@ -1098,12 +1071,9 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                       ))}
                     </div>
                   )}
+                  <Separator className="my-6" />
+                  <GuildServicesDisplayTab guildId={guildId} members={members} />
                 </div>
-              )}
-
-              {/* ── Services Display ── */}
-              {activeTab === "services-display" && (
-                <GuildServicesDisplayTab guildId={guildId} members={members} />
               )}
 
               {/* ── Availability ── */}
@@ -1121,48 +1091,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {/* ── Quests & Pods Defaults ── */}
               {activeTab === "defaults" && (
                 <div className="space-y-6 max-w-lg">
-                  <Section title={t("uiGuildSettings.podAccessPolicy")} icon={<Settings className="h-5 w-5" />}>
-                    <p className="text-sm text-muted-foreground mb-3">{t("uiGuildSettings.whenPodsAreCreatedFromThis")}</p>
-                    <Select value={podAccessPolicy} onValueChange={(v) => setPodAccessPolicy(v as any)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="OPEN">{t("uiGuildSettings.openToAllUsers")}</SelectItem>
-                        <SelectItem value="GUILD_MEMBERS">{t("uiGuildSettings.onlyGuildMembers")}</SelectItem>
-                        <SelectItem value="INVITE_ONLY">{t("uiGuildSettings.inviteOnly")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </Section>
-
-                  <Separator />
-
-                  <Section title={t("uiGuildSettings.defaultQuestTopics")} icon={<Hash className="h-5 w-5" />}>
-                    <p className="text-sm text-muted-foreground mb-2">{t("uiGuildSettings.preSelectTheseTopicsWhenCreating")}</p>
-                    <div className="flex flex-wrap gap-2 p-3 rounded-lg border border-border bg-card max-h-40 overflow-y-auto">
-                      {allTopics.map((t: any) => (
-                        <label key={t.id} className="flex items-center gap-1.5 cursor-pointer">
-                          <Checkbox checked={defaultQuestTopics.includes(t.id)} onCheckedChange={() => toggleDefaultQuestTopic(t.id)} />
-                          <span className="text-sm">{t.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">{defaultQuestTopics.length} selected</p>
-                  </Section>
-
-                  <Section title={t("uiGuildSettings.defaultQuestTerritories")} icon={<MapPin className="h-5 w-5" />}>
-                    <p className="text-sm text-muted-foreground mb-2">{t("uiGuildSettings.preSelectTheseTerritoriesWhenCreating")}</p>
-                    <div className="flex flex-wrap gap-2 p-3 rounded-lg border border-border bg-card">
-                      {allTerritories.map((t: any) => (
-                        <label key={t.id} className="flex items-center gap-1.5 cursor-pointer">
-                          <Checkbox checked={defaultQuestTerritories.includes(t.id)} onCheckedChange={() => toggleDefaultQuestTerritory(t.id)} />
-                          <span className="text-sm">{t.name} <span className="text-muted-foreground text-xs">({t.level?.toLowerCase()})</span></span>
-                        </label>
-                      ))}
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">{defaultQuestTerritories.length} selected</p>
-                  </Section>
-
-                  <Separator />
-
                   <Section title={t("uiGuildSettings.ocuDefaultForNewQuests")} icon={<Settings className="h-5 w-5" />}>
                     <p className="text-sm text-muted-foreground mb-3">
                       {t("uiGuildSettings.whenEnabledAllNewQuestsCreated")}
