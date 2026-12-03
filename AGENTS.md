@@ -44,3 +44,8 @@
 
 - Guild settings pages are grouped by `src/lib/guildSettingsSections.ts` (inventory in `docs/reglages-guilde.md`); keep every `?tab=` key, because sent notifications link to them. Euro guilds hide the internal economy but must still be able to reach it.
 - `guild_entity_links` attaches organisations, places, guilds and territories to a guild; `partnerships` holds partners only, because its readers treat every accepted row as a partner. Write links through `request_guild_link` / `decide_guild_link` (or the service key for packs), and never expose `source_user_id` / `source_plan_code`.
+
+## Seats and affiliations
+
+- Only people are members; entities buy seats (`guild_membership_codes`, one row per seat). `guild_affiliations` says who belongs to which entity in a guild and who is its `referent`; the payment link never implies affiliation (a funder must not become the place of those it supports). Model and rules: `docs/adhesions-sieges.md`.
+- Write affiliations only through their RPCs (or the service key for seats), and rerun `supabase/tests/entity_affiliations_rls.sql` after touching them. Reversible migrations keep their undo script in `supabase/rollbacks/`, never in `supabase/migrations/`.
