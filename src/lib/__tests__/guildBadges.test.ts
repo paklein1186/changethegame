@@ -14,8 +14,8 @@ describe("badges de la guilde", () => {
 
   it("n'écrit ni texte vide ni nombre de mois sans durée en mois", () => {
     const base = { name: "  Accompagnant ", color: "#000000", family: "carte" as const, how_obtained: "  ", validated_by: null as string | null, opens: "Le bureau",
-      level: 3, requires_dues: true, duration: "none" as const, duration_months: 12 };
-    expect(badgePatch(base)).toMatchObject({ name: "Accompagnant", how_obtained: null, validated_by: null, opens: "Le bureau", duration_months: null });
+      level: 3, requires_dues: true, duration: "none" as const, duration_months: 12, requestable: true };
+    expect(badgePatch(base)).toMatchObject({ name: "Accompagnant", how_obtained: null, validated_by: null, opens: "Le bureau", duration_months: null, requestable: true });
     expect(badgePatch({ ...base, duration: "months", duration_months: 0 }).duration_months).toBe(1);
     expect(badgePatch({ ...base, duration: "months", duration_months: 120 }).duration_months).toBe(60);
   });

@@ -16,12 +16,13 @@ import {
 } from "@/lib/guildBadges";
 import { ENTITY_KINDS, type EntityKind } from "@/lib/joinGuild";
 import { cn } from "@/lib/utils";
+import { RoleRequestsToDecide } from "@/components/guild/RoleRequestsToDecide";
 
 const db = supabase as any; // colonnes et fonctions de l'étape 8, absentes des types générés
 const COLORS = ["#64748b", "#0f766e", "#0ea5e9", "#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#22c55e"];
 // Rôles qui ne donnent pas de niveau (le créateur de la guilde).
 const SYMBOLIC = new Set(["source"]);
-const COLUMNS = "id, code, name, color, is_default, sort_order, level, requires_dues, family, how_obtained, validated_by, opens, duration, duration_months";
+const COLUMNS = "id, code, name, color, is_default, sort_order, level, requires_dues, family, how_obtained, validated_by, opens, duration, duration_months, requestable";
 
 /**
  * Réglages → Accès → Badges. Ce que la guilde décerne (statut, cartes d'accès, fonctions), décrit comme dans le Handbook,
@@ -54,6 +55,7 @@ export function GuildBadgesSettings({ guildId }: { guildId: string }) {
 
   return (
     <div className="space-y-10">
+      <RoleRequestsToDecide guildId={guildId} onDecided={refresh} />
       <section className="space-y-4" aria-labelledby="badges-title">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-prose space-y-1">
@@ -80,6 +82,7 @@ export function GuildBadgesSettings({ guildId }: { guildId: string }) {
                         <span className="flex flex-wrap gap-1 text-[11px]">
                           {b.level != null && !SYMBOLIC.has(b.code ?? "") && <Chip>N{b.level}</Chip>}
                           {b.requires_dues && <Chip>{t("guildBadges.dues")}</Chip>}
+                          {b.requestable && <Chip>{t("guildBadges.requestableShort")}</Chip>}
                           {b.duration !== "none" && <Chip>{b.duration === "months" ? t("guildBadges.months", { count: b.duration_months ?? 0 }) : t("guildBadges.onAssignShort")}</Chip>}
                           <Chip muted>{t("guildBadges.held", { count: data?.count.get(b.id) ?? 0 })}</Chip>
                         </span>
@@ -111,7 +114,7 @@ function Chip({ children, muted = false }: { children: React.ReactNode; muted?: 
 
 const EMPTY: Omit<GuildBadge, "id" | "code" | "is_default" | "sort_order"> = {
   name: "", color: COLORS[3], level: null, requires_dues: false, family: null,
-  how_obtained: null, validated_by: null, opens: null, duration: "none", duration_months: null,
+  how_obtained: null, validated_by: null, opens: null, duration: "none", duration_months: null, requestable: false,
 };
 
 function BadgeDialog({ guildId, badge, held, nextSort, onClose, onSaved }: {
@@ -209,6 +212,10 @@ function BadgeDialog({ guildId, badge, held, nextSort, onClose, onSaved }: {
               <span>{t("guildBadges.fields.dues")}{duesFixed && <span className="block text-xs text-muted-foreground">{t("guildBadges.duesFixed")}</span>}</span>
             </label>
           </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5" checked={form.requestable} disabled={symbolic} onChange={(e) => set("requestable", e.target.checked)} />
+            <span>{t("guildBadges.fields.requestable")}<span className="block text-xs text-muted-foreground">{t("guildBadges.requestableHint")}</span></span>
+          </label>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t("guildBadges.fields.duration")}</legend>
             {(["none", "months", "on_assign"] as BadgeDuration[]).map((d) => (

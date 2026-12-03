@@ -14689,7 +14689,8 @@
       "dues": "Only while the membership fee is paid",
       "duration": "Duration",
       "months": "Number of months",
-      "otherColor": "Other colour"
+      "otherColor": "Other colour",
+      "requestable": "Members can request it"
     },
     "placeholders": {
       "howObtained": "E.g. request from the member area",
@@ -14733,7 +14734,9 @@
         "empty": "Pick at least one entity type.",
         "twice": "An entity type can only be in one category."
       }
-    }
+    },
+    "requestableShort": "On request",
+    "requestableHint": "The badge shows on the membership page; an admin accepts or declines each request. No effect for plan badges, which payment grants."
   },
   "guildWhoCan": {
     "title": "Who can…",
@@ -14803,5 +14806,40 @@
     "retiredHint": "They are no longer offered. Memberships already paid with them stay valid until they end.",
     "legacyHint": "Extra amounts carried over from the old plan. Set them to 0 for a single amount.",
     "duplicateCode": "Two plans have the same identifier “{{code}}”: rename one of them."
+  },
+  "roleRequests": {
+    "title": "Request a status",
+    "hint": "These badges give rights in {{guild}}. An admin reviews your request before granting it.",
+    "validatedBy": "approved by {{who}}",
+    "needsDues": "You can request it once your membership is paid.",
+    "ask": "Request",
+    "askAgain": "Request again",
+    "send": "Send request",
+    "cancel": "Withdraw my request",
+    "message": "Message to admins",
+    "messagePlaceholder": "Optional: why this badge, what you already do…",
+    "sent": "Request sent: the admins have been notified",
+    "held": "Granted",
+    "pending": "Awaiting approval",
+    "refusedState": "Declined",
+    "someone": "Someone",
+    "adminTitle_one": "1 badge requested",
+    "adminTitle_other": "{{count}} badges requested",
+    "until": "Until",
+    "accept": "Grant",
+    "refuse": "Decline",
+    "granted": "{{badge}} granted to {{name}}",
+    "refused": "{{name}}'s request declined",
+    "errors": {
+      "not_requestable": "This badge cannot be requested.",
+      "already_held": "You already have this badge.",
+      "follow_first": "Follow the guild first to request a badge.",
+      "dues_required": "Pay your membership first: this badge requires dues in order.",
+      "already_decided": "This request has already been handled.",
+      "end_in_past": "Choose an end date in the future.",
+      "need_end": "This badge needs an end date.",
+      "dues_not_in_order": "This person's dues are not in order: the badge cannot be granted.",
+      "other": "That didn't work. Please try again."
+    }
   }
 }
