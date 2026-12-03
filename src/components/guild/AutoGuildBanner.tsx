@@ -12,13 +12,16 @@ import { ReportTargetType } from "@/types/enums";
 import { toast } from "sonner";
 
 interface Props {
-  guild: { id: string; auto_created_by_agent_id?: string | null; claimed_at?: string | null };
+  guild: { id: string; auto_created_by_agent_id?: string | null; claimed_at?: string | null; is_physical_place?: boolean | null };
   isLoggedIn: boolean;
 }
 
 interface ClaimRequest { id: string; user_id: string; message: string | null; name?: string | null }
 
-/** Shown on a guild created automatically by an external agent, until the coordination hands it to someone who asked. */
+/**
+ * Shown on a guild created automatically by an external agent, until the coordination hands it to someone who asked.
+ * A place comes from an agent's directory (Space2…); an organisation was prepared by ChangeTheGame from public information.
+ */
 export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -27,10 +30,11 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const isAuto = !!guild.auto_created_by_agent_id && !guild.claimed_at;
+  const isPlace = guild.is_physical_place !== false;
 
   const { data: agent } = useQuery({
     queryKey: ["auto-guild-agent", guild.auto_created_by_agent_id],
-    enabled: isAuto,
+    enabled: isAuto && isPlace,
     queryFn: async () => {
       const { data } = await supabase.from("agents").select("name").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
       return data;
@@ -88,7 +92,7 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 p-3">
       <Bot className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
       <p className="flex-1 min-w-[220px] text-sm text-amber-900 dark:text-amber-200">
-        {t("autoGuild.notice", { agent: agent?.name ?? t("autoGuild.anAgent") })}
+        {isPlace ? t("autoGuild.notice", { agent: agent?.name ?? t("autoGuild.anAgent") }) : t("autoGuild.noticeOrganisation")}
       </p>
       {!isLoggedIn ? (
         <Button size="sm" asChild><Link to="/login">{t("autoGuild.loginToClaim")}</Link></Button>
@@ -99,7 +103,8 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
           ) : (
             <>
               <Input value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} className="h-9 w-full sm:w-64"
-                placeholder={t("autoGuild.messagePlaceholder")} aria-label={t("autoGuild.messagePlaceholder")} />
+                placeholder={t(isPlace ? "autoGuild.messagePlaceholder" : "autoGuild.messagePlaceholderOrganisation")}
+                aria-label={t(isPlace ? "autoGuild.messagePlaceholder" : "autoGuild.messagePlaceholderOrganisation")} />
               <Button size="sm" onClick={claim} disabled={busy}>{t("autoGuild.claim")}</Button>
             </>
           )}
