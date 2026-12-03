@@ -13999,7 +13999,9 @@
       "backTo": "Return to {{site}}",
       "toPayment": "Continue to payment on {{site}}",
       "consent": "By continuing, you allow {{client}} to use your changethegame account (name, email, guild membership).",
-      "error": "A step could not be saved. Try again."
+      "error": "A step could not be saved. Try again.",
+      "bySeatHint": "For yourself, a place or an organisation: you then choose the number of seats and pay, then come back here.",
+      "toJoin": "Continue to membership"
     },
     "emailPlaceholder": "name@example.com",
     "sendLink": "Email me a sign-in link",

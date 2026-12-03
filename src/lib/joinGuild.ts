@@ -22,6 +22,13 @@ export function safeSiteReturn(raw: string | null | undefined, website: string |
   return matchGuildByHost([website ?? null, ...otherSites].map((website_url) => ({ website_url })), host) ? new URL(raw).toString() : null;
 }
 
+/**
+ * Retour vers la page de connexion d'un site sœur (accueil d'un site, qui envoie adhérer ici avant de rendre la main
+ * au site). Seulement ce chemin interne, avec un identifiant de demande bien formé.
+ */
+export const consentReturn = (raw: string | null | undefined): string | null =>
+  raw && /^\/\.lovable\/oauth\/consent\?authorization_id=[A-Za-z0-9_-]{1,200}$/.test(raw) ? raw : null;
+
 /** Les autres sites autorisés, tels que saisis : un par ligne, avec ou sans https://. Ce qui n'est pas un site est ignoré. */
 export function parseReturnSites(text: string): string[] {
   const sites = text.split(/[\s,;]+/).map((s) => portalHost(/^https?:\/\//i.test(s) ? s : `https://${s}`)).filter((h): h is string => !!h && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h));
