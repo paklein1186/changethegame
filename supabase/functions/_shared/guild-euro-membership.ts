@@ -194,7 +194,8 @@ export function normalizeCode(raw: unknown): string | null {
 
 /** Formule donnée au bénéficiaire d'une place, d'après la formule du payeur. */
 export function beneficiaryPlan(plan: any, slot: Slot): string | null {
-  if (slot === "extra_person") return plan?.extra_person_plan_code ?? plan?.code ?? null;
+  // Un pack ne se transmet pas lui-même (une place d'organisation ne rend pas lead) : seule sa formule de place compte.
+  if (slot === "extra_person") return plan?.extra_person_plan_code ?? (plan?.pack_type ? null : plan?.code) ?? null;
   if (slot === "small_place") return plan?.small_place_plan_code ?? null;
   return plan?.large_place_plan_code ?? null;
 }
@@ -208,7 +209,7 @@ export async function syncCodes(admin: any, guildId: string, meta: any, subscrip
   if (!slots.extra_person && !slots.small_place && !slots.large_place) return;
   const { data: plan } = await admin
     .from("guild_membership_plans")
-    .select("code, extra_person_plan_code, small_place_plan_code, large_place_plan_code")
+    .select("*") // pack_type compris, sans casser si la migration des packs n'est pas encore passée
     .eq("guild_id", guildId)
     .eq("code", meta.plan_code)
     .maybeSingle();

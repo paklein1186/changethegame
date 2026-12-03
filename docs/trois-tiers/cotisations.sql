@@ -1,3 +1,5 @@
+-- HISTORIQUE : anciennes formules, remplacées par les packs (voir cotisations-euros.md). Ne plus exécuter :
+-- les formules retirées garderaient leur statut, mais celles qui manquent seraient remises en vente.
 -- Formules de cotisation de la guilde Trois-Tiers (montants en centimes d'euro).
 -- À exécuter une fois, dans l'éditeur SQL de Supabase, APRÈS la migration
 -- 20261119150000_guild_euro_membership.sql.

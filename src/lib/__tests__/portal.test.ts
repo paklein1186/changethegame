@@ -80,5 +80,8 @@ describe("portail des sites sœurs", () => {
     const groups = groupPlansByProfile(plans);
     expect(groups.map((g) => g.code)).toEqual(["citoyen_soutenant", "accompagnant", "membre_lieu", "plan:sans_badge"]);
     expect(groups[1].plans.map((p) => p.code)).toEqual(["accompagnant_freelance", "accompagnant_structure"]);
+    // Un pack suit son type, quel que soit son badge.
+    const packs = [{ code: "a", badge_codes: ["x"], pack_type: "adherent" }, { code: "o", badge_codes: ["x"], pack_type: "organisation" }];
+    expect(groupPlansByProfile(packs).map((g) => g.code)).toEqual(["adherent", "organisation"]);
   });
 });

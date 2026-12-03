@@ -68,6 +68,37 @@ window.location.href = data.url; // page de paiement Stripe
 
 Exemple : 350 € + 3 × 60 € + 2 × 100 € = 730 € par an.
 
+## Formule unique « Adhésion » : packs et places (décision du 3/12/2026)
+
+Migration `20261203210000_membership_packs.sql`. Un pack est une formule avec un `pack_type`
+(adhérent, lieu, organisation, réseau, acteur public, acteur privé). Les formules sans type ne changent pas.
+
+- **Montants** : tous réglés par la guilde (Réglages → cotisation en euros). « Ajouter les packs d'adhésion » les
+  préremplit (100 € ; 300 € pour les acteurs), à modifier avant d'enregistrer. Le code n'en fixe aucun.
+- **Prix** = montant de base + prix de la place en plus × (places − places comprises). Calcul commun à l'écran et au
+  serveur : `src/lib/membershipPacks.ts`, copié dans `_shared/membership-packs.ts` (un test vérifie la copie).
+  Avec 0 place comprise, l'adhésion de la personne s'ajoute au pack (300 + 100 = 400 €).
+- **Codes** : la première place revient à la personne qui paie, les autres deviennent des codes ; pour un réseau, toutes
+  les places deviennent des codes. Chaque code donne la formule choisie dans « Adhésion reçue par chaque place transmise ».
+- **Appel** : `guild-euro-checkout` avec `{ plan_code, places }` au lieu de `extra_persons`, `small_places`, `large_places`.
+- **Anciennes formules** : « Retirer les anciennes formules » les enlève de la vente et propose le pack qui remplace chacune.
+- **Adhésions en cours** : « Voir les adhésions à convertir » montre la liste, puis convertit après confirmation
+  (`guild-plan-conversion`, admins de la guilde). Chacun garde sa période payée, au niveau N2. Stripe n'est débité de rien :
+  l'abonnement s'arrête à l'échéance et la personne choisit un pack. Les badges de l'ancienne formule prennent fin, les codes
+  non utilisés donnent le nouveau pack. Relançable ; les paiements en retard sont laissés de côté.
+  Correspondance : citoyen, accompagnant freelance → Adhérent ; lieux → Lieu ; organisation d'accompagnement,
+  partenaire allié → Organisation ; partenaire bénéficiaire → Réseau.
+- **Limite** : une personne convertie qui réactive son renouvellement dans le portail Stripe garde l'ancien prix.
+  Elle ne peut reprendre le même pack qu'après l'échéance : renouvellement anticipé et e-mail d'invitation à l'étape 8.
+
+**Ordre à respecter en production pour Trois-Tiers.** troistiers.space ne connaît que les anciens identifiants
+(`correspondances_ctg` dans `communaute.yaml`) : retirer les formules avant d'adapter le site vide sa page « Adhérer »,
+et un pack inconnu y est lu comme « citoyen ». Adapter le site d'abord, puis ajouter les packs,
+retirer les formules et convertir les adhésions.
+
+Pas encore géré : badges des packs et leur validation (étape 4), espace du lead et places reprises (étape 5),
+changement du nombre de places en cours d'année.
+
 ## Codes d'adhésion : payer pour d'autres (décision du 19/11/2026)
 
 Un payeur (organisation d'accompagnement, GAL partenaire bénéficiaire) paie des places en plus de sa propre adhésion.

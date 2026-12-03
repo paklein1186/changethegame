@@ -120,17 +120,17 @@ export function withSiteNext(redirectUrl: string, sitePath: string | null): stri
   }
 }
 
-export interface ProfilePlan { code: string; badge_codes: string[] | null }
+export interface ProfilePlan { code: string; badge_codes: string[] | null; pack_type?: string | null }
 
 /**
  * Profils proposés à « Qui êtes-vous ? » : un par badge des formules (citoyen, accompagnant, lieu…), dans l'ordre
  * des formules ; chaque profil garde ses formules, seules montrées ensuite à l'adhésion.
- * Une formule sans badge forme son propre profil.
+ * Un pack forme un profil par type (adhérent, lieu, organisation…). Une formule sans badge forme son propre profil.
  */
 export function groupPlansByProfile<T extends ProfilePlan>(plans: T[]): { code: string; plans: T[] }[] {
   const groups = new Map<string, T[]>();
   for (const plan of plans) {
-    const key = plan.badge_codes?.[0] ?? `plan:${plan.code}`;
+    const key = plan.pack_type ?? plan.badge_codes?.[0] ?? `plan:${plan.code}`;
     groups.set(key, [...(groups.get(key) ?? []), plan]);
   }
   return [...groups].map(([code, list]) => ({ code, plans: list }));

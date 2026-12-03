@@ -1,4 +1,3 @@
-import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { GuildPlanConversion } from "@/components/guild/GuildPlanConversion";
 import { useToast } from "@/hooks/use-toast";
+import { MAX_PLACES, PACK_TYPES, packHasPlaces, type PackType } from "@/lib/membershipPacks";
 
 /**
  * Réglage « Cotisation en euros (Stripe) » d'une guilde : activation, compte Stripe,
@@ -31,6 +32,10 @@ interface PlanRow {
   sort_order: number;
   description: string;
   benefits: string; // une ligne par avantage
+  packType: PackType | "";
+  included: string; // places comprises dans le montant de base
+  seatPlan: string; // formule reçue par chaque place transmise
+  replacedBy: string; // pack qui remplace cette formule retirée
   isNew?: boolean;
 }
 
@@ -42,31 +47,25 @@ const toCents = (value: string) => {
 const slug = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60);
 
-/** Modèle tiré de l'expérience de Trois-Tiers (réseau de tiers-lieux), à adapter. */
-const IA = "Usage de base des assistants IA inclus";
-const MODELE_RESEAU: Omit<PlanRow, "sort_order">[] = [
-  { code: "citoyen", get label() { return i18n.t("uiGuildEuroPlansSettings.citoyenSoutenant"); }, billing_interval: "year", base: "60", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les habitants et curieux qui soutiennent l'émergence des lieux sans en porter un.",
-    benefits: ["Accès au commun : bibliothèque, savoirs, outils", "Communauté apprenante et suivi des missions", "Groupes de travail, accueilli par leur lead", IA].join("\n") },
-  { code: "accompagnant_freelance", get label() { return i18n.t("uiGuildEuroPlansSettings.accompagnantFreelance"); }, billing_interval: "year", base: "100", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les professionnels indépendants qui accompagnent des lieux.",
-    benefits: ["Accès complet au commun et à la capitalisation des missions", "Missions facturées via le réseau, ventilées par rôle", "Dossier de mission ouvert le temps de chaque mission", "Peut lancer et animer un groupe de travail", IA].join("\n") },
-  { code: "accompagnant_organisation", get label() { return i18n.t("uiGuildEuroPlansSettings.organisationDAccompagnement"); }, billing_interval: "year", base: "100", perPerson: "50", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les structures dont plusieurs personnes accompagnent des lieux. La structure paie, chaque personne a son accès.",
-    benefits: ["Tout ce qu'ouvre la formule accompagnant, pour chaque personne", "Accès nominatifs pour l'équipe", "Visibilité de la structure dans le réseau", IA].join("\n") },
-  { code: "partenaire_allie", label: "Partenaire allié", billing_interval: "year", base: "350", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les structures qui font le même métier ou un métier complémentaire, et montent des consortiums avec le réseau.",
-    benefits: ["Consortiums et co-candidatures (dont européennes)", "Données de son territoire", "Accès aux projets co-portés, le temps du projet", "Siège consultatif à l'organe d'administration", IA].join("\n") },
-  { code: "partenaire_beneficiaire", label: "Partenaire bénéficiaire", billing_interval: "year", base: "350", perPerson: "0", perSmallPlace: "60", perLargePlace: "100", active: true,
-    description: "Pour les communes, GAL et institutions qui suivent les lieux de leur territoire.",
-    benefits: ["Exploration de l'écosystème dans le commun", "Suivi des lieux de son bassin et données comparées", "Peut porter l'adhésion des lieux de son territoire", "Prestations sur demande (autodiagnostic, formation), payées à part", IA].join("\n") },
-  { code: "lieu_moins_20", label: "Lieu (moins de 20 usagers)", billing_interval: "year", base: "60", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les tiers-lieux existants ou en projet, de moins de 20 usagers réguliers par semaine.",
-    benefits: ["Pairs, expéditions et visites", "Mise en relation besoins et ressources", "Visibilité dans « Lieux à soutenir »", "Accès au commun", IA].join("\n") },
-  { code: "lieu_20_et_plus", label: "Lieu (20 usagers ou plus)", billing_interval: "year", base: "100", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true,
-    description: "Pour les tiers-lieux de 20 usagers réguliers ou plus par semaine.",
-    benefits: ["Pairs, expéditions et visites", "Mise en relation besoins et ressources", "Visibilité dans « Lieux à soutenir »", "Accès au commun", IA].join("\n") },
+/**
+ * Packs du modèle « adhésion unique », ajoutés d'un clic. Les montants ne sont qu'un point de départ :
+ * la guilde les change avant d'enregistrer, et le paiement n'utilise que ce qui est enregistré.
+ */
+const PACK_MODEL: { type: PackType; base: string; perPerson: string; seat: string }[] = [
+  { type: "adherent", base: "100", perPerson: "0", seat: "" },
+  { type: "lieu", base: "100", perPerson: "0", seat: "" },
+  { type: "organisation", base: "100", perPerson: "100", seat: "adherent" },
+  { type: "reseau", base: "100", perPerson: "100", seat: "lieu" },
+  { type: "acteur_public", base: "300", perPerson: "100", seat: "adherent" },
+  { type: "acteur_prive", base: "300", perPerson: "100", seat: "adherent" },
 ];
+
+/** Pack proposé pour les formules de l'ancien modèle « réseau de tiers-lieux » ; l'admin peut en choisir un autre. */
+const OLD_MODEL: Record<string, PackType> = {
+  citoyen: "adherent", citoyen_mensuel: "adherent", accompagnant_freelance: "adherent",
+  accompagnant_organisation: "organisation", partenaire_allie: "organisation", partenaire_beneficiaire: "reseau",
+  lieu_moins_20: "lieu", lieu_20_et_plus: "lieu",
+};
 
 export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId: string }) {
   const { t } = useTranslation();
@@ -106,6 +105,10 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         sort_order: p.sort_order,
         description: p.description ?? "",
         benefits: (p.benefits ?? []).join("\n"),
+        packType: p.pack_type ?? "",
+        included: String(p.included_places ?? 1),
+        seatPlan: p.extra_person_plan_code ?? "",
+        replacedBy: p.replaced_by_plan_code ?? "",
       })),
     );
   }, [plans]);
@@ -113,21 +116,38 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
   const update = (i: number, patch: Partial<PlanRow>) =>
     setRows((r) => r.map((row, j) => (j === i ? { ...row, ...patch } : row)));
 
+  const nextOrder = (r: PlanRow[]) => Math.max(0, ...r.map((x) => x.sort_order)) + 10;
+
   const addRow = () =>
     setRows((r) => [
       ...r,
-      { code: "", label: "", billing_interval: "year", base: "0", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true, sort_order: (r.length + 1) * 10, description: "", benefits: "", isNew: true },
+      { code: "", label: "", billing_interval: "year", base: "0", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true, sort_order: nextOrder(r), description: "", benefits: "", packType: "", included: "1", seatPlan: "", replacedBy: "", isNew: true },
     ]);
 
-  // Ajoute les formules manquantes du modèle et remplit description et avantages vides des formules existantes.
-  const loadModel = () =>
+  // Ajoute les packs que la guilde n'a pas encore ; ne touche pas aux formules existantes.
+  const addPacks = () =>
     setRows((r) => [
-      ...r.map((x) => {
-        const m = MODELE_RESEAU.find((y) => y.code === x.code);
-        return m ? { ...x, description: x.description || m.description, benefits: x.benefits || m.benefits } : x;
-      }),
-      ...MODELE_RESEAU.filter((m) => !r.some((x) => x.code === m.code)).map((m, i) => ({ ...m, sort_order: (r.length + i + 1) * 10, isNew: true })),
+      ...r,
+      ...PACK_MODEL.filter((m) => !r.some((x) => x.code === m.type || x.packType === m.type)).map((m, i): PlanRow => ({
+        code: m.type,
+        label: t(`membershipPacks.types.${m.type}.name`),
+        description: t(`membershipPacks.types.${m.type}.hint`),
+        billing_interval: "year", base: m.base, perPerson: m.perPerson, perSmallPlace: "0", perLargePlace: "0",
+        active: true, sort_order: nextOrder(r) + i * 10, benefits: "", packType: m.type, included: "1", seatPlan: m.seat, replacedBy: "", isNew: true,
+      })),
     ]);
+  const hasOldPlans = rows.some((x) => x.packType) && rows.some((x) => !x.packType && x.active);
+  const retireOldPlans = () =>
+    setRows((r) => r.map((x) => (x.packType ? x : {
+      ...x, active: false, replacedBy: x.replacedBy || (r.find((y) => y.packType && y.packType === OLD_MODEL[x.code])?.code ?? ""),
+    })));
+  // La conversion lit ce qui est enregistré, pas ce qui est affiché : on l'ouvre seulement quand les deux concordent.
+  const savedReplacement = (code: string) => (plans ?? []).find((p: any) => p.code === code)?.replaced_by_plan_code ?? "";
+  const convertible = rows.filter((x) => !x.packType && !x.active && x.replacedBy);
+  const conversionUnsaved = convertible.some((x) => savedReplacement(x.code) !== x.replacedBy || (plans ?? []).find((p: any) => p.code === x.code)?.active);
+
+  // Une place transmise donne une adhésion simple : jamais un autre pack à places.
+  const seatOptions = (row: PlanRow) => rows.filter((x) => x !== row && x.code && x.label.trim() && !(x.packType && packHasPlaces(x.packType)));
 
   const save = async () => {
     if (!/^[A-Z0-9_]{1,40}$/.test(accountRef)) {
@@ -146,15 +166,30 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         toast({ title: `Montant invalide dans « ${row.label} »`, description: "Utilisez des nombres positifs, ex. 60 ou 12,50.", variant: "destructive" });
         return;
       }
+      const multi = row.packType !== "" && packHasPlaces(row.packType);
+      const included = multi ? Number(row.included) : 1;
+      if (!Number.isInteger(included) || included < 0 || included > MAX_PLACES) {
+        toast({ title: t("membershipPacks.settings.includedInvalid", { name: row.label }), variant: "destructive" });
+        return;
+      }
+      if (multi && !seatOptions(row).some((x) => x.code === row.seatPlan)) {
+        toast({ title: t("membershipPacks.settings.seatMissing", { name: row.label }), description: t("membershipPacks.settings.seatMissingHint"), variant: "destructive" });
+        return;
+      }
       payload.push({
         guild_id: guildId,
         code,
         label: row.label.trim(),
         billing_interval: row.billing_interval,
         base_amount_cents: cents[0],
-        per_extra_person_cents: cents[1],
-        per_small_place_cents: cents[2],
-        per_large_place_cents: cents[3],
+        per_extra_person_cents: row.packType && !multi ? 0 : cents[1],
+        per_small_place_cents: row.packType ? 0 : cents[2],
+        per_large_place_cents: row.packType ? 0 : cents[3],
+        pack_type: row.packType || null,
+        included_places: included,
+        replaced_by_plan_code: row.packType || row.active ? null : row.replacedBy || null,
+        // Une formule classique garde la formule de ses personnes supplémentaires, réglée hors de cet écran.
+        extra_person_plan_code: row.packType && !multi ? null : row.seatPlan || null,
         active: row.active,
         sort_order: row.sort_order,
         description: row.description.trim() || null,
@@ -219,10 +254,21 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-sm font-medium">{t("uiGuildEuroPlansSettings.formules")}</p>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={loadModel}>Compléter avec le modèle « réseau de tiers-lieux »</Button>
+            <Button variant="outline" size="sm" onClick={addPacks}>{t("membershipPacks.settings.addPacks")}</Button>
             <Button variant="outline" size="sm" onClick={addRow}><Plus className="h-3.5 w-3.5 mr-1" /> Ajouter une formule</Button>
           </div>
         </div>
+
+        {hasOldPlans && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 p-3">
+            <p className="min-w-0 flex-1 text-xs text-muted-foreground">{t("membershipPacks.settings.retireHint")}</p>
+            <Button variant="outline" size="sm" onClick={retireOldPlans}>{t("membershipPacks.settings.retire")}</Button>
+          </div>
+        )}
+
+        {convertible.length > 0 && (
+          <GuildPlanConversion guildId={guildId} disabled={conversionUnsaved} labels={Object.fromEntries(rows.map((x) => [x.code, x.label]))} />
+        )}
 
         {isLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -234,7 +280,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
               <div className="flex gap-3 items-end flex-wrap">
                 <div className="space-y-1 flex-1 min-w-[180px]">
                   <Label htmlFor={`label-${i}`} className="text-[11px] text-muted-foreground">Nom de la formule</Label>
-                  <Input id={`label-${i}`} value={row.label} onChange={(e) => update(i, { label: e.target.value, ...(row.isNew ? { code: slug(e.target.value) } : {}) })} />
+                  <Input id={`label-${i}`} value={row.label} onChange={(e) => update(i, { label: e.target.value, ...(row.isNew && !row.packType ? { code: slug(e.target.value) } : {}) })} />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`interval-${i}`} className="text-[11px] text-muted-foreground">Périodicité</Label>
@@ -253,11 +299,62 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                 </label>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor={`pack-${i}`} className="text-[11px] text-muted-foreground">{t("membershipPacks.settings.type")}</Label>
+                  <select
+                    id={`pack-${i}`}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={row.packType}
+                    onChange={(e) => update(i, { packType: e.target.value as PlanRow["packType"] })}
+                  >
+                    <option value="">{t("membershipPacks.settings.classic")}</option>
+                    {PACK_TYPES.map((p) => <option key={p} value={p}>{t(`membershipPacks.types.${p}.name`)}</option>)}
+                  </select>
+                </div>
                 {money(i, "base", "Montant de base (€)")}
-                {money(i, "perPerson", "Par personne en plus (€)")}
-                {money(i, "perSmallPlace", "Par lieu < 20 usagers (€)")}
-                {money(i, "perLargePlace", "Par lieu ≥ 20 usagers (€)")}
+                {!row.packType && (
+                  <>
+                    {money(i, "perPerson", "Par personne en plus (€)")}
+                    {money(i, "perSmallPlace", "Par lieu < 20 usagers (€)")}
+                    {money(i, "perLargePlace", "Par lieu ≥ 20 usagers (€)")}
+                  </>
+                )}
+                {row.packType && packHasPlaces(row.packType) && (
+                  <>
+                    <div className="space-y-1">
+                      <Label htmlFor={`included-${i}`} className="text-[11px] text-muted-foreground">{t("membershipPacks.settings.included")}</Label>
+                      <Input id={`included-${i}`} type="number" min={0} max={MAX_PLACES} value={row.included} onChange={(e) => update(i, { included: e.target.value })} />
+                    </div>
+                    {money(i, "perPerson", t("membershipPacks.settings.extraPlace"))}
+                    <div className="col-span-2 space-y-1">
+                      <Label htmlFor={`seat-${i}`} className="text-[11px] text-muted-foreground">{t("membershipPacks.settings.seatPlan")}</Label>
+                      <select
+                        id={`seat-${i}`}
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={row.seatPlan}
+                        onChange={(e) => update(i, { seatPlan: e.target.value })}
+                      >
+                        <option value="">{t("uiGuildEuroMembershipCard.choisir")}</option>
+                        {seatOptions(row).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}
+                      </select>
+                    </div>
+                  </>
+                )}
               </div>
+              {!row.packType && !row.active && rows.some((x) => x.packType) && (
+                <div className="max-w-sm space-y-1">
+                  <Label htmlFor={`replaced-${i}`} className="text-[11px] text-muted-foreground">{t("membershipPacks.settings.replacedBy")}</Label>
+                  <select
+                    id={`replaced-${i}`}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={row.replacedBy}
+                    onChange={(e) => update(i, { replacedBy: e.target.value })}
+                  >
+                    <option value="">{t("membershipPacks.settings.notReplaced")}</option>
+                    {rows.filter((x) => x.packType && x.code).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}
+                  </select>
+                </div>
+              )}
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor={`desc-${i}`} className="text-[11px] text-muted-foreground">Pour qui (description)</Label>

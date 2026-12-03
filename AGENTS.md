@@ -35,6 +35,9 @@
 - A person's guild level is `guild_member_level` (highest of admin/creator 5, unexpired guild-wide roles, active plans, member 2, follower 1); quest access and N2/N3 helpers read only it, never `guilds.quest_access_levels` (deprecated).
 - Plans are cumulative in `user_guild_plans` (one row per plan); `user_guild_memberships` is a DB-maintained summary of the highest active plan. Server code writes plan state to `user_guild_plans` (webhooks, reminders); database triggers keep the two in sync, so never compute membership status from the summary alone.
 
+- Membership packs are `guild_membership_plans` rows with a `pack_type`; every amount is a guild setting, never a constant. Price and places come from `src/lib/membershipPacks.ts`, mirrored byte for byte in `_shared/membership-packs.ts`. A place gives `extra_person_plan_code`, never the payer's own pack, because the pack carries the lead's rights.
+- Converting a retired plan goes through `guild-plan-conversion` (Stripe first, then `convert_guild_plan_row`): renewals re-read `plan_code` from the Stripe subscription metadata, so changing the database alone brings the old plan back.
+
 ## Guild role catalogue
 
 - Guild roles follow troistiers.space badge codes (catalogue in `ensure_guild_default_roles`); `entity_roles.requires_dues` categories count only while `guild_dues_in_order` is true, and the DB refuses manual assignment otherwise: troistiers.space mirrors these badges, so access must match paid-up status.

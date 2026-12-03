@@ -5803,9 +5803,6 @@
   },
   "uiGuildEuroPlansSettings": {
     "parAn": "Par an",
-    "citoyenSoutenant": "Citoyen soutenant",
-    "accompagnantFreelance": "Accompagnant freelance",
-    "organisationDAccompagnement": "Organisation d'accompagnement",
     "enregistrementImpossible": "Enregistrement impossible",
     "cotisationEnEurosStripe": "Cotisation en euros (Stripe)",
     "formules": "Formules",
@@ -14002,6 +13999,30 @@
       "partenaire_territorial": {
         "name": "Collectivité ou institution",
         "hint": "Commune, GAL, institution qui suit les lieux de son territoire."
+      },
+      "adherent": {
+        "name": "Adhérent",
+        "hint": "Pour toute personne, en son nom."
+      },
+      "lieu": {
+        "name": "Lieu",
+        "hint": "Pour un lieu, représenté par une personne."
+      },
+      "organisation": {
+        "name": "Organisation",
+        "hint": "Pour une organisation : vous en devenez le lead et transmettez les places."
+      },
+      "reseau": {
+        "name": "Réseau",
+        "hint": "Pour un GAL ou un réseau local qui fait adhérer ses lieux."
+      },
+      "acteur_public": {
+        "name": "Acteur public",
+        "hint": "Pour une commune, une intercommunalité, une province ou une agence publique."
+      },
+      "acteur_prive": {
+        "name": "Acteur privé",
+        "hint": "Pour une entreprise ou une fondation qui s'engage dans un territoire."
       }
     }
   },
@@ -14057,5 +14078,88 @@
       "resume": "Lien rétabli",
       "remove": "Lien retiré"
     }
+  },
+  "membershipPacks": {
+    "choose": "Votre pack",
+    "from": "à partir de {{price}}",
+    "places": "Nombre de places",
+    "placesNetwork": "Nombre de lieux",
+    "less": "Une place de moins",
+    "more": "Une place de plus",
+    "included_one": "1 place comprise.",
+    "included_many": "{{count}} places comprises.",
+    "included_other": "{{count}} places comprises.",
+    "extra": "{{price}} par place en plus.",
+    "firstIsYours": "La première place est la vôtre.",
+    "codes_one": "Vous recevrez 1 code à transmettre.",
+    "codes_many": "Vous recevrez {{count}} codes à transmettre.",
+    "codes_other": "Vous recevrez {{count}} codes à transmettre.",
+    "types": {
+      "adherent": {
+        "name": "Adhérent",
+        "hint": "Pour toute personne, en son nom."
+      },
+      "lieu": {
+        "name": "Lieu",
+        "hint": "Pour un lieu, représenté par une personne."
+      },
+      "organisation": {
+        "name": "Organisation",
+        "hint": "Pour une organisation : vous en devenez le lead et transmettez les places."
+      },
+      "reseau": {
+        "name": "Réseau",
+        "hint": "Pour un GAL ou un réseau local qui fait adhérer ses lieux."
+      },
+      "acteur_public": {
+        "name": "Acteur public",
+        "hint": "Pour une commune, une intercommunalité, une province ou une agence publique."
+      },
+      "acteur_prive": {
+        "name": "Acteur privé",
+        "hint": "Pour une entreprise ou une fondation qui s'engage dans un territoire."
+      }
+    },
+    "settings": {
+      "type": "Type de pack",
+      "classic": "Formule classique",
+      "included": "Places comprises",
+      "extraPlace": "Par place en plus (€)",
+      "seatPlan": "Adhésion reçue par chaque place transmise",
+      "addPacks": "Ajouter les packs d'adhésion",
+      "retire": "Retirer les anciennes formules",
+      "retireHint": "Les anciennes formules sont encore proposées à côté des packs. Les retirer arrête leur vente ; vous pourrez ensuite convertir les adhésions en cours.",
+      "includedInvalid": "Nombre de places comprises invalide dans « {{name}} »",
+      "seatMissing": "Choisissez l'adhésion reçue par chaque place dans « {{name}} »",
+      "seatMissingHint": "Par exemple Adhérent, ou Lieu pour un réseau.",
+      "replacedBy": "Remplacée par",
+      "notReplaced": "Aucun pack"
+    }
+  },
+  "planConversion": {
+    "hint": "Les adhésions en cours sur les formules retirées peuvent passer aux packs. Rien ne change avant votre confirmation.",
+    "saveFirst": "Enregistrez la cotisation pour pouvoir convertir les adhésions en cours.",
+    "preview": "Voir les adhésions à convertir",
+    "title": "Convertir les adhésions en cours",
+    "text": "Chaque adhésion passe au pack indiqué et garde sa période payée. Le renouvellement à l'ancien prix s'arrête : à l'échéance, la personne choisit son pack. Les badges et le niveau de l'ancienne formule prennent fin tout de suite. Chaque personne reçoit une notification.",
+    "doneTitle": "Conversion terminée",
+    "doneText": "Les adhésions en erreur n'ont pas été converties : vous pouvez relancer la conversion sans risque pour les autres.",
+    "none": "Aucune adhésion en cours à convertir.",
+    "noName": "Sans nom",
+    "until": "jusqu'au {{date}}",
+    "stopped": "renouvellement arrêté",
+    "stripe_error": "Abonnement Stripe inaccessible : adhésion non convertie.",
+    "error": "La conversion a échoué pour cette adhésion.",
+    "converted": "Convertie",
+    "pastDue_one": "1 adhésion en retard de paiement n'est pas convertie. Relancez la conversion quand elle sera réglée.",
+    "pastDue_many": "{{count}} adhésions en retard de paiement ne sont pas converties. Relancez la conversion quand elles seront réglées.",
+    "pastDue_other": "{{count}} adhésions en retard de paiement ne sont pas converties. Relancez la conversion quand elles seront réglées.",
+    "apply_one": "Convertir 1 adhésion",
+    "apply_many": "Convertir {{count}} adhésions",
+    "apply_other": "Convertir {{count}} adhésions",
+    "applyCodes": "Convertir les codes non utilisés",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "failed": "La conversion n'a pas pu se lancer"
   }
 }

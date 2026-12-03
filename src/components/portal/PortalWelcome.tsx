@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { formatPlanPrice, groupPlansByProfile } from "@/lib/portal";
+import { minPlaces, packHasPlaces, packQuote, type PackPricing } from "@/lib/membershipPacks";
 import { cn } from "@/lib/utils";
 
 export interface PortalGuild {
@@ -20,7 +21,7 @@ export interface PortalGuild {
   application_questions: unknown;
 }
 
-interface Plan { id: string; code: string; label: string; description: string | null; base_amount_cents: number | null; currency: string | null; billing_interval: string | null; badge_codes: string[] | null }
+interface Plan { id: string; code: string; label: string; description: string | null; base_amount_cents: number | null; currency: string | null; billing_interval: string | null; badge_codes: string[] | null; pack_type?: PackPricing["pack_type"] | null }
 type Choice = "free" | "member" | "later";
 
 /**
@@ -50,7 +51,7 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
     queryFn: async () => {
       const [plans, profile, member, application] = await Promise.all([
         (supabase as any).from("guild_membership_plans")
-          .select("id, code, label, description, base_amount_cents, currency, billing_interval, badge_codes")
+          .select("*")
           .eq("guild_id", guild.id).eq("active", true).order("sort_order"),
         supabase.from("profiles").select("name").eq("user_id", userId).maybeSingle(),
         supabase.from("guild_members").select("role").eq("guild_id", guild.id).eq("user_id", userId).maybeSingle(),
@@ -90,6 +91,15 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
     : guild.join_policy === "OPEN" ? t("portal.welcome.joinFreeHint")
     : guild.join_policy === "APPROVAL_REQUIRED" ? t("portal.welcome.applyFreeHint")
     : t("portal.welcome.followFreeHint");
+
+  // Un pack à plusieurs places s'affiche « à partir de » : leur nombre se choisit au paiement.
+  const planPrice = (p: Plan) => {
+    const locale = i18n.language || "fr";
+    if (!p.pack_type) return formatPlanPrice(p, locale);
+    const pack = p as Plan & PackPricing;
+    const price = formatPlanPrice({ ...p, base_amount_cents: packQuote(pack, minPlaces(pack))?.amountCents ?? p.base_amount_cents }, locale);
+    return packHasPlaces(p.pack_type) ? t("membershipPacks.from", { price }) : price;
+  };
 
   const goToStep2 = () => {
     // Une seule formule pour ce profil : elle est déjà choisie. Plusieurs : la personne choisit.
@@ -202,7 +212,7 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone }: {
                       {offeredPlans.length > 1 && p.description && <span className="block text-xs text-muted-foreground">{p.description}</span>}
                     </span>
                   </span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{formatPlanPrice(p, i18n.language || "fr")}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{planPrice(p)}</span>
                 </label>
               ))}
             </div>

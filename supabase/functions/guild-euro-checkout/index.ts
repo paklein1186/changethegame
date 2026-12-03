@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { minPlaces, packHasPlaces, packQuote } from "../_shared/membership-packs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -120,11 +121,34 @@ serve(async (req) => {
       .maybeSingle();
     if (!plan) return fail("Membership plan not found", 404);
 
-    const amount =
-      plan.base_amount_cents +
-      plan.per_extra_person_cents * extraPersons +
-      plan.per_small_place_cents * smallPlaces +
-      plan.per_large_place_cents * largePlaces;
+    let amount: number;
+    let places: number | null = null; // nombre de places d'un pack ; null pour une formule classique
+    if (plan.pack_type) {
+      const quote = packQuote(plan, body?.places == null ? minPlaces(plan) : Number(body.places));
+      if (!quote) return fail("Invalid number of places for this pack.");
+      if (packHasPlaces(plan.pack_type)) {
+        // Sans formule pour ses bénéficiaires, une place payée ne servirait à rien : on refuse avant le paiement.
+        const { data: seatPlan } = await admin
+          .from("guild_membership_plans")
+          .select("code")
+          .eq("guild_id", guildId)
+          .eq("code", plan.extra_person_plan_code ?? "")
+          .maybeSingle();
+        if (quote.codes > 0 && !seatPlan) return fail("This pack is not fully configured; contact the guild.", 503);
+        places = quote.places;
+      }
+      amount = quote.amountCents;
+      // Chaque place à transmettre devient un code, comme les personnes supplémentaires des formules classiques.
+      extraPersons = quote.codes;
+      smallPlaces = 0;
+      largePlaces = 0;
+    } else {
+      amount =
+        plan.base_amount_cents +
+        plan.per_extra_person_cents * extraPersons +
+        plan.per_small_place_cents * smallPlaces +
+        plan.per_large_place_cents * largePlaces;
+    }
     if (amount <= 0) return fail("This plan has no amount to pay.");
     if (amount > MAX_AMOUNT_CENTS) return fail("Amount exceeds the allowed maximum; contact the guild.");
 
@@ -168,6 +192,7 @@ serve(async (req) => {
       extra_persons: String(extraPersons),
       small_places: String(smallPlaces),
       large_places: String(largePlaces),
+      ...(places ? { pack_places: String(places) } : {}),
     };
 
     const stripe = new Stripe(secretKey, { apiVersion: "2025-08-27.basil" });
@@ -184,7 +209,9 @@ serve(async (req) => {
             currency: plan.currency,
             unit_amount: amount,
             recurring: { interval: plan.billing_interval },
-            product_data: { name: `${plan.label} – ${guild.name}` },
+            product_data: {
+              name: `${plan.label}${places ? ` (${places} place${places > 1 ? "s" : ""})` : ""} – ${guild.name}`,
+            },
           },
         },
       ],

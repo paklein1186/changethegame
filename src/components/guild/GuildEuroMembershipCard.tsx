@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildMembership } from "@/hooks/useGuildMembership";
 import { useNavigate } from "react-router-dom";
+import { MembershipPackPicker, type PickablePlan } from "@/components/guild/MembershipPackPicker";
+import { minPlaces, packHasPlaces, packQuote, type PackPricing } from "@/lib/membershipPacks";
 
 /**
  * Cotisation de guilde en euros (Stripe), pour les guildes qui ont activé
@@ -20,17 +22,14 @@ import { useNavigate } from "react-router-dom";
  * auprès de guild-euro-confirm, sans attendre le webhook.
  */
 
-interface Plan {
-  code: string;
-  label: string;
-  billing_interval: "month" | "year";
-  base_amount_cents: number;
-  per_extra_person_cents: number;
+interface Plan extends PickablePlan {
+  active: boolean;
   per_small_place_cents: number;
   per_large_place_cents: number;
-  description?: string | null;
   benefits?: string[] | null;
 }
+
+const asPack = (p: Plan | null): (Plan & PackPricing) | null => (p?.pack_type ? (p as Plan & PackPricing) : null);
 
 interface MyPlan {
   plan_code: string;
@@ -50,6 +49,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const navigate = useNavigate();
   const { membership, application, refresh } = useGuildMembership(guild.id);
   const [planCode, setPlanCode] = useState<string>("");
+  const [places, setPlaces] = useState(1);
   const [extraPersons, setExtraPersons] = useState(0);
   const [smallPlaces, setSmallPlaces] = useState(0);
   const [largePlaces, setLargePlaces] = useState(0);
@@ -74,18 +74,19 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     return () => window.clearTimeout(t);
   }, []);
 
-  const { data: plans = [] } = useQuery({
-    queryKey: ["guild-membership-plans", guild.id],
+  // Les formules retirées ne sont lisibles que par leurs titulaires : elles servent à afficher leur nom, pas à l'achat.
+  const { data: readablePlans = [] } = useQuery({
+    queryKey: ["guild-membership-plans", guild.id, session?.user?.id ?? null],
     queryFn: async (): Promise<Plan[]> => {
       const { data } = await supabase
         .from("guild_membership_plans" as any)
-        .select("code, label, billing_interval, base_amount_cents, per_extra_person_cents, per_small_place_cents, per_large_place_cents, description, benefits")
+        .select("*")
         .eq("guild_id", guild.id)
-        .eq("active", true)
         .order("sort_order");
-      return ((data as any) ?? []) as Plan[];
+      return ((data as any) ?? []).map((p: any) => ({ ...p, pack_type: p.pack_type ?? null, included_places: p.included_places ?? 1 })) as Plan[];
     },
   });
+  const plans = readablePlans.filter((p) => p.active);
 
   // Formules déjà souscrites (cumulables) : une ligne par formule.
   const { data: myPlans = [], refetch: refetchMyPlans } = useQuery({
@@ -141,7 +142,10 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   }, [session, guild.id, toast, refresh, refetchMyPlans]);
 
   const plan = plans.find((p) => p.code === planCode) ?? null;
-  const total = plan
+  const pack = asPack(plan);
+  const total = pack
+    ? packQuote(pack, places)?.amountCents ?? 0
+    : plan
     ? plan.base_amount_cents +
       plan.per_extra_person_cents * extraPersons +
       plan.per_small_place_cents * smallPlaces +
@@ -157,6 +161,12 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const isCreator = guild.created_by_user_id === session?.user?.id;
   const blocked = needsApproval && application?.status !== "APPROVED" && !isCreator;
 
+  const choosePlan = (code: string) => {
+    setPlanCode(code);
+    const chosen = asPack(plans.find((p) => p.code === code) ?? null);
+    setPlaces(chosen ? minPlaces(chosen) : 1);
+  };
+
   const pay = async () => {
     if (!plan) return;
     setBusy(true);
@@ -164,9 +174,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       body: {
         guild_id: guild.id,
         plan_code: plan.code,
-        extra_persons: extraPersons,
-        small_places: smallPlaces,
-        large_places: largePlaces,
+        ...(pack ? { places } : { extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces }),
         return_url: window.location.href.split("?")[0],
       },
     });
@@ -226,14 +234,23 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     window.open(url, "_blank", "noopener");
   };
 
-  const priceOf = (p: Plan) =>
-    `${euros(p.base_amount_cents)} / ${p.billing_interval === "month" ? "mois" : "an"}${
+  const priceOf = (p: Plan) => {
+    const pk = asPack(p);
+    const per = p.billing_interval === "month" ? "mois" : "an";
+    if (pk) {
+      const from = packQuote(pk, minPlaces(pk))?.amountCents ?? pk.base_amount_cents;
+      return packHasPlaces(pk.pack_type)
+        ? `${t("membershipPacks.from", { price: `${euros(from)} / ${per}` })} · ${t("membershipPacks.extra", { price: euros(pk.per_extra_person_cents) })}`
+        : `${euros(from)} / ${per}`;
+    }
+    return `${euros(p.base_amount_cents)} / ${p.billing_interval === "month" ? "mois" : "an"}${
       p.per_extra_person_cents ? ` + ${euros(p.per_extra_person_cents)} par personne en plus` : ""
     }${
       p.per_small_place_cents || p.per_large_place_cents
         ? ` + ${euros(p.per_small_place_cents)} ou ${euros(p.per_large_place_cents)} par lieu porté`
         : ""
     }`;
+  };
 
   const count = (value: number, set: (n: number) => void, id: string, label: string) => (
     <div className="space-y-1">
@@ -249,6 +266,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     </div>
   );
 
+  const offered = active ? availablePlans : plans;
   const purchaseForm = (
     <div className="space-y-3">
       {!active && (
@@ -257,28 +275,32 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
           {guild.membership_benefits_text ? ` : ${guild.membership_benefits_text}` : "."}
         </p>
       )}
-      <div className="space-y-1">
-        <Label htmlFor="plan" className="text-xs">Votre profil</Label>
-        <select
-          id="plan"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-          value={planCode}
-          onChange={(e) => setPlanCode(e.target.value)}
-        >
-          <option value="">{t("uiGuildEuroMembershipCard.choisir")}</option>
-          {(active ? availablePlans : plans).map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.label} — {euros(p.base_amount_cents)} / {p.billing_interval === "month" ? "mois" : "an"}
-            </option>
-          ))}
-        </select>
-      </div>
+      {offered.some((p) => p.pack_type) ? (
+        <MembershipPackPicker plans={offered} planCode={planCode} onPlan={choosePlan} places={places} onPlaces={setPlaces} />
+      ) : (
+        <div className="space-y-1">
+          <Label htmlFor="plan" className="text-xs">Votre profil</Label>
+          <select
+            id="plan"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            value={planCode}
+            onChange={(e) => choosePlan(e.target.value)}
+          >
+            <option value="">{t("uiGuildEuroMembershipCard.choisir")}</option>
+            {offered.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.label} — {euros(p.base_amount_cents)} / {p.billing_interval === "month" ? "mois" : "an"}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <button type="button" className="text-xs text-primary underline underline-offset-2" onClick={() => setCompareOpen(true)}>
         Comparer les formules et ce qu'elles ouvrent
       </button>
-      {plan && (plan.description || (plan.benefits ?? []).length > 0) && (
+      {plan && ((!pack && plan.description) || (plan.benefits ?? []).length > 0) && (
         <div className="rounded-md border border-border bg-muted/30 p-2.5 text-xs space-y-1.5">
-          {plan.description && <p>{plan.description}</p>}
+          {!pack && plan.description && <p>{plan.description}</p>}
           {(plan.benefits ?? []).length > 0 && (
             <ul className="space-y-0.5">
               {(plan.benefits ?? []).map((b) => (
@@ -288,11 +310,11 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
           )}
         </div>
       )}
-      {plan && plan.per_extra_person_cents > 0 &&
+      {plan && !pack && plan.per_extra_person_cents > 0 &&
         count(extraPersons, setExtraPersons, "extra", `Personnes supplémentaires (${euros(plan.per_extra_person_cents)} chacune)`)}
-      {plan && plan.per_small_place_cents > 0 &&
+      {plan && !pack && plan.per_small_place_cents > 0 &&
         count(smallPlaces, setSmallPlaces, "small", `Lieux portés de moins de 20 usagers (${euros(plan.per_small_place_cents)})`)}
-      {plan && plan.per_large_place_cents > 0 &&
+      {plan && !pack && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
       <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy}>
         {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
@@ -334,7 +356,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
                 const on = planIsActive(mp);
                 return (
                   <li key={mp.plan_code} className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm">
-                    <span className="min-w-0 truncate">{plans.find((p) => p.code === mp.plan_code)?.label ?? mp.plan_code}</span>
+                    <span className="min-w-0 truncate">{readablePlans.find((p) => p.code === mp.plan_code)?.label ?? mp.plan_code}</span>
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
                       {e && new Date(e).toLocaleDateString("fr-BE")}
                       <Badge variant={on ? "default" : "outline"}>{on ? t("guildPlans.active") : t("guildPlans.ended")}</Badge>
@@ -394,7 +416,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
                     ))}
                   </ul>
                 )}
-                <Button size="sm" variant={p.code === planCode ? "default" : "outline"} className="w-full" onClick={() => { setPlanCode(p.code); setCompareOpen(false); }}>
+                <Button size="sm" variant={p.code === planCode ? "default" : "outline"} className="w-full" onClick={() => { choosePlan(p.code); setCompareOpen(false); }}>
                   {p.code === planCode ? t("uiGuildEuroMembershipCard.formuleChoisie") : "Choisir cette formule"}
                 </Button>
               </div>

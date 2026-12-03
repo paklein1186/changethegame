@@ -5803,9 +5803,6 @@
   },
   "uiGuildEuroPlansSettings": {
     "parAn": "Per year",
-    "citoyenSoutenant": "Supporting citizen",
-    "accompagnantFreelance": "Freelance coach",
-    "organisationDAccompagnement": "Coaching organisation",
     "enregistrementImpossible": "Couldn't save",
     "cotisationEnEurosStripe": "Membership fee in euros (Stripe)",
     "formules": "Plans",
@@ -14002,6 +13999,30 @@
       "partenaire_territorial": {
         "name": "Local authority or institution",
         "hint": "Municipality, LAG or institution following places in its area."
+      },
+      "adherent": {
+        "name": "Member",
+        "hint": "For any person, in their own name."
+      },
+      "lieu": {
+        "name": "Place",
+        "hint": "For a place, represented by one person."
+      },
+      "organisation": {
+        "name": "Organisation",
+        "hint": "For an organisation: you become its lead and pass on the places."
+      },
+      "reseau": {
+        "name": "Network",
+        "hint": "For a LAG or local network enrolling its places."
+      },
+      "acteur_public": {
+        "name": "Public actor",
+        "hint": "For a municipality, intermunicipal body, province or public agency."
+      },
+      "acteur_prive": {
+        "name": "Private actor",
+        "hint": "For a company or foundation committed to a territory."
       }
     }
   },
@@ -14057,5 +14078,88 @@
       "resume": "Link restored",
       "remove": "Link removed"
     }
+  },
+  "membershipPacks": {
+    "choose": "Your pack",
+    "from": "from {{price}}",
+    "places": "Number of places",
+    "placesNetwork": "Number of venues",
+    "less": "One place fewer",
+    "more": "One more place",
+    "included_one": "1 place included.",
+    "included_other": "{{count}} places included.",
+    "extra": "{{price}} per extra place.",
+    "firstIsYours": "The first place is yours.",
+    "codes_one": "You will receive 1 code to pass on.",
+    "codes_other": "You will receive {{count}} codes to pass on.",
+    "types": {
+      "adherent": {
+        "name": "Member",
+        "hint": "For any person, in their own name."
+      },
+      "lieu": {
+        "name": "Place",
+        "hint": "For a place, represented by one person."
+      },
+      "organisation": {
+        "name": "Organisation",
+        "hint": "For an organisation: you become its lead and pass on the places."
+      },
+      "reseau": {
+        "name": "Network",
+        "hint": "For a LAG or local network enrolling its places."
+      },
+      "acteur_public": {
+        "name": "Public actor",
+        "hint": "For a municipality, intermunicipal body, province or public agency."
+      },
+      "acteur_prive": {
+        "name": "Private actor",
+        "hint": "For a company or foundation committed to a territory."
+      }
+    },
+    "settings": {
+      "type": "Pack type",
+      "classic": "Classic plan",
+      "included": "Places included",
+      "extraPlace": "Per extra place (€)",
+      "seatPlan": "Membership given by each place passed on",
+      "addPacks": "Add the membership packs",
+      "retire": "Retire the old plans",
+      "retireHint": "The old plans are still offered alongside the packs. Retiring them stops their sale; you can then convert current memberships.",
+      "includedInvalid": "Invalid number of included places in “{{name}}”",
+      "seatMissing": "Choose the membership given by each place in “{{name}}”",
+      "seatMissingHint": "For example Member, or Place for a network.",
+      "replacedBy": "Replaced by",
+      "notReplaced": "No pack"
+    },
+    "included_many": "{{count}} places included.",
+    "codes_many": "You will receive {{count}} codes to pass on."
+  },
+  "planConversion": {
+    "hint": "Current memberships on retired plans can move to the packs. Nothing changes until you confirm.",
+    "saveFirst": "Save the membership settings before converting current memberships.",
+    "preview": "See memberships to convert",
+    "title": "Convert current memberships",
+    "text": "Each membership moves to the pack shown and keeps its paid period. Renewal at the old price stops: when it ends, the person chooses a pack. The old plan's badges and level end right away. Each person gets a notification.",
+    "doneTitle": "Conversion finished",
+    "doneText": "Memberships with an error were not converted: you can run the conversion again without affecting the others.",
+    "none": "No current membership to convert.",
+    "noName": "No name",
+    "until": "until {{date}}",
+    "stopped": "renewal stopped",
+    "stripe_error": "Stripe subscription unreachable: membership not converted.",
+    "error": "Conversion failed for this membership.",
+    "converted": "Converted",
+    "pastDue_one": "1 membership with a late payment is not converted. Run the conversion again once it is settled.",
+    "pastDue_many": "{{count}} memberships with late payments are not converted. Run the conversion again once they are settled.",
+    "pastDue_other": "{{count}} memberships with late payments are not converted. Run the conversion again once they are settled.",
+    "apply_one": "Convert 1 membership",
+    "apply_many": "Convert {{count}} memberships",
+    "apply_other": "Convert {{count}} memberships",
+    "applyCodes": "Convert unused codes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "The conversion could not start"
   }
 }
