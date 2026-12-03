@@ -7,7 +7,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: "fr" } }),
 }));
 
-const info = { beneficiary: "Trois Tiers ASBL", iban: "BE71096123456769", bic: "GKCCBEBB", instructions: null };
+const info = { beneficiary: "Trois Tiers ASBL", iban: "BE71096123456769", bic: "GKCCBEBB", instructions: null as string | null };
 
 describe("TransferDetails", () => {
   it("donne qui paie, à qui, combien et la communication, avec le code QR", async () => {
