@@ -1963,6 +1963,7 @@ export type Database = {
           name: string
           org_type: string | null
           public_visibility: string
+          registration_number: string | null
           scale_category: string | null
           sector: string | null
           size: string | null
@@ -2003,6 +2004,7 @@ export type Database = {
           name: string
           org_type?: string | null
           public_visibility?: string
+          registration_number?: string | null
           scale_category?: string | null
           sector?: string | null
           size?: string | null
@@ -2042,6 +2044,7 @@ export type Database = {
           name?: string
           org_type?: string | null
           public_visibility?: string
+          registration_number?: string | null
           scale_category?: string | null
           sector?: string | null
           size?: string | null
@@ -4209,6 +4212,64 @@ export type Database = {
         }
         Relationships: []
       }
+      entity_suggestions: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id: string
+          org_kind: string | null
+          status: string
+          territory_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id?: string
+          org_kind?: string | null
+          status?: string
+          territory_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          guild_id?: string
+          id?: string
+          org_kind?: string | null
+          status?: string
+          territory_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_suggestions_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entity_suggestions_territory_id_fkey"
+            columns: ["territory_id"]
+            isOneToOne: false
+            referencedRelation: "territories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       environmental_datasets: {
         Row: {
           api_base_url: string | null
@@ -4623,6 +4684,108 @@ export type Database = {
           },
         ]
       }
+      guild_affiliation_events: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id: string
+          previous_user_id: string | null
+          reason: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id?: string
+          previous_user_id?: string | null
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          guild_id?: string
+          id?: string
+          previous_user_id?: string | null
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_affiliation_events_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_affiliations: {
+        Row: {
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          ends_at: string | null
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id: string
+          role: string
+          source: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          ends_at?: string | null
+          entity_id: string
+          entity_type: string
+          guild_id: string
+          id?: string
+          role?: string
+          source?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          ends_at?: string | null
+          entity_id?: string
+          entity_type?: string
+          guild_id?: string
+          id?: string
+          role?: string
+          source?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_affiliations_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_agent_channels: {
         Row: {
           agent_id: string
@@ -4954,6 +5117,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "guild_applications_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_claim_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          guild_id: string
+          id: string
+          message: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          guild_id: string
+          id?: string
+          message?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          guild_id?: string
+          id?: string
+          message?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_claim_requests_guild_id_fkey"
             columns: ["guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
@@ -5319,6 +5524,28 @@ export type Database = {
           },
         ]
       }
+      guild_expiry_reminders: {
+        Row: {
+          days: number
+          period_end: string
+          sent_at: string
+          subject_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          days: number
+          period_end: string
+          sent_at?: string
+          subject_id: string
+        }
+        Update: {
+          days?: number
+          period_end?: string
+          sent_at?: string
+          subject_id?: string
+        }
+        Relationships: []
+      }
       guild_mcp_tokens: {
         Row: {
           created_at: string
@@ -5404,9 +5631,15 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          destination: string | null
           guild_id: string
           id: string
-          payer_user_id: string
+          occupant_entity_id: string | null
+          occupant_entity_type: string | null
+          order_id: string | null
+          payer_entity_id: string | null
+          payer_entity_type: string | null
+          payer_user_id: string | null
           plan_code: string
           position: number
           redeemed_at: string | null
@@ -5420,9 +5653,15 @@ export type Database = {
         Insert: {
           code: string
           created_at?: string
+          destination?: string | null
           guild_id: string
           id?: string
-          payer_user_id: string
+          occupant_entity_id?: string | null
+          occupant_entity_type?: string | null
+          order_id?: string | null
+          payer_entity_id?: string | null
+          payer_entity_type?: string | null
+          payer_user_id?: string | null
           plan_code: string
           position: number
           redeemed_at?: string | null
@@ -5435,9 +5674,15 @@ export type Database = {
         Update: {
           code?: string
           created_at?: string
+          destination?: string | null
           guild_id?: string
           id?: string
-          payer_user_id?: string
+          occupant_entity_id?: string | null
+          occupant_entity_type?: string | null
+          order_id?: string | null
+          payer_entity_id?: string | null
+          payer_entity_type?: string | null
+          payer_user_id?: string | null
           plan_code?: string
           position?: number
           redeemed_at?: string | null
@@ -5453,6 +5698,13 @@ export type Database = {
             columns: ["guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_membership_codes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "guild_seat_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -5476,9 +5728,11 @@ export type Database = {
           level: number | null
           per_extra_person_cents: number
           per_large_place_cents: number
+          per_seat: boolean
           per_small_place_cents: number
           small_place_plan_code: string | null
           sort_order: number
+          transfer_allowed: boolean
         }
         ComputedFields: never
         Insert: {
@@ -5499,9 +5753,11 @@ export type Database = {
           level?: number | null
           per_extra_person_cents?: number
           per_large_place_cents?: number
+          per_seat?: boolean
           per_small_place_cents?: number
           small_place_plan_code?: string | null
           sort_order?: number
+          transfer_allowed?: boolean
         }
         Update: {
           active?: boolean
@@ -5521,9 +5777,11 @@ export type Database = {
           level?: number | null
           per_extra_person_cents?: number
           per_large_place_cents?: number
+          per_seat?: boolean
           per_small_place_cents?: number
           small_place_plan_code?: string | null
           sort_order?: number
+          transfer_allowed?: boolean
         }
         Relationships: [
           {
@@ -5531,6 +5789,112 @@ export type Database = {
             columns: ["guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_seat_orders: {
+        Row: {
+          amount_due_cents: number | null
+          amount_paid_cents: number | null
+          billing: Json | null
+          cancel_at_period_end: boolean
+          created_at: string
+          currency: string
+          current_period_end: string | null
+          guild_id: string
+          id: string
+          invoice_number: string | null
+          ordered_by: string | null
+          own_seat_pending: boolean
+          payer_entity_id: string | null
+          payer_entity_type: string | null
+          payment_method: string
+          plan_code: string
+          received_at: string | null
+          received_by: string | null
+          reference: string | null
+          renewal_reminder_sent_for: string | null
+          seats_members: number
+          seats_tiers: number
+          solidarity_use_id: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          unit_amount_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due_cents?: number | null
+          amount_paid_cents?: number | null
+          billing?: Json | null
+          cancel_at_period_end?: boolean
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          guild_id: string
+          id?: string
+          invoice_number?: string | null
+          ordered_by?: string | null
+          own_seat_pending?: boolean
+          payer_entity_id?: string | null
+          payer_entity_type?: string | null
+          payment_method?: string
+          plan_code: string
+          received_at?: string | null
+          received_by?: string | null
+          reference?: string | null
+          renewal_reminder_sent_for?: string | null
+          seats_members?: number
+          seats_tiers?: number
+          solidarity_use_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          unit_amount_cents: number
+        }
+        Update: {
+          amount_due_cents?: number | null
+          amount_paid_cents?: number | null
+          billing?: Json | null
+          cancel_at_period_end?: boolean
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          guild_id?: string
+          id?: string
+          invoice_number?: string | null
+          ordered_by?: string | null
+          own_seat_pending?: boolean
+          payer_entity_id?: string | null
+          payer_entity_type?: string | null
+          payment_method?: string
+          plan_code?: string
+          received_at?: string | null
+          received_by?: string | null
+          reference?: string | null
+          renewal_reminder_sent_for?: string | null
+          seats_members?: number
+          seats_tiers?: number
+          solidarity_use_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          unit_amount_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_seat_orders_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_seat_orders_solidarity_use_id_fkey"
+            columns: ["solidarity_use_id"]
+            isOneToOne: false
+            referencedRelation: "guild_solidarity_code_uses"
             referencedColumns: ["id"]
           },
         ]
@@ -5574,6 +5938,115 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_solidarity_code_uses: {
+        Row: {
+          amount_off_cents: number
+          code_id: string
+          created_at: string
+          guild_id: string
+          id: string
+          plan_code: string
+          reserved_until: string
+          status: string
+          stripe_session_id: string | null
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_off_cents: number
+          code_id: string
+          created_at?: string
+          guild_id: string
+          id?: string
+          plan_code: string
+          reserved_until: string
+          status?: string
+          stripe_session_id?: string | null
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_off_cents?: number
+          code_id?: string
+          created_at?: string
+          guild_id?: string
+          id?: string
+          plan_code?: string
+          reserved_until?: string
+          status?: string
+          stripe_session_id?: string | null
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_solidarity_code_uses_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "guild_solidarity_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_solidarity_code_uses_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_solidarity_codes: {
+        Row: {
+          active: boolean
+          amount_off_cents: number
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          guild_id: string
+          id: string
+          max_uses: number | null
+          note: string | null
+          on_renewals: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          amount_off_cents: number
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          guild_id: string
+          id?: string
+          max_uses?: number | null
+          note?: string | null
+          on_renewals?: boolean
+        }
+        Update: {
+          active?: boolean
+          amount_off_cents?: number
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          guild_id?: string
+          id?: string
+          max_uses?: number | null
+          note?: string | null
+          on_renewals?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_solidarity_codes_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
             referencedColumns: ["id"]
           },
         ]
@@ -5648,6 +6121,33 @@ export type Database = {
             columns: ["topic_id"]
             isOneToOne: false
             referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guild_transfer_settings: {
+        Row: {
+          guild_id: string
+          instructions: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          guild_id: string
+          instructions?: string | null
+          updated_at?: string
+        }
+        Update: {
+          guild_id?: string
+          instructions?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_transfer_settings_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: true
+            referencedRelation: "guilds"
             referencedColumns: ["id"]
           },
         ]
@@ -5731,6 +6231,7 @@ export type Database = {
           is_deleted: boolean
           is_draft: boolean
           is_physical_place: boolean
+          join_page: Json | null
           join_policy: Database["public"]["Enums"]["guild_join_policy"]
           joining_fee_credits: number | null
           linkedin_url: string | null
@@ -5810,6 +6311,7 @@ export type Database = {
           is_deleted?: boolean
           is_draft?: boolean
           is_physical_place?: boolean
+          join_page?: Json | null
           join_policy?: Database["public"]["Enums"]["guild_join_policy"]
           joining_fee_credits?: number | null
           linkedin_url?: string | null
@@ -5888,6 +6390,7 @@ export type Database = {
           is_deleted?: boolean
           is_draft?: boolean
           is_physical_place?: boolean
+          join_page?: Json | null
           join_policy?: Database["public"]["Enums"]["guild_join_policy"]
           joining_fee_credits?: number | null
           linkedin_url?: string | null
@@ -12472,6 +12975,11 @@ export type Database = {
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
       can_access_quest_ref: { Args: { _ref: string }; Returns: boolean }
+      can_decide_guild_claim: { Args: { p_guild_id: string }; Returns: boolean }
+      can_decide_suggestion: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
+      }
       can_manage_agent: {
         Args: { _agent_id: string; _user_id: string }
         Returns: boolean
@@ -12483,6 +12991,15 @@ export type Database = {
       can_mark_opportunity_done: {
         Args: { _quest_id: string; _uid: string }
         Returns: boolean
+      }
+      can_order_seats: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_user_id: string
+        }
+        Returns: string
       }
       can_view_quest: { Args: { _quest_id: string }; Returns: boolean }
       cancel_quest_access_request: {
@@ -12508,7 +13025,10 @@ export type Database = {
         Args: { _agent_id: string; _user_id: string }
         Returns: Json
       }
-      claim_auto_guild: { Args: { p_guild_id: string }; Returns: undefined }
+      claim_auto_guild: {
+        Args: { p_guild_id: string; p_message?: string }
+        Returns: undefined
+      }
       cleanup_old_rate_limits: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -12545,6 +13065,22 @@ export type Database = {
       }
       create_eco_quest_otg_edges: {
         Args: { _quest_id: string }
+        Returns: undefined
+      }
+      create_join_entity: {
+        Args: { p_confirm_new?: boolean; p_guild_id: string; p_new: Json }
+        Returns: Json
+      }
+      decide_affiliation: {
+        Args: { p_accept: boolean; p_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      decide_entity_suggestion: {
+        Args: { p_accept: boolean; p_id: string }
+        Returns: undefined
+      }
+      decide_guild_claim: {
+        Args: { p_accept: boolean; p_id: string }
         Returns: undefined
       }
       decide_guild_link: {
@@ -12621,9 +13157,46 @@ export type Database = {
         }
         Returns: Json
       }
+      end_affiliation: {
+        Args: { p_id: string; p_reason?: string }
+        Returns: undefined
+      }
       ensure_guild_default_roles: {
         Args: { _guild_id: string }
         Returns: undefined
+      }
+      entity_has_seats: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
+      }
+      entity_kind: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: string
+      }
+      entity_missing: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: {
+          kind: boolean
+          territory: boolean
+        }[]
+      }
+      entity_referent: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: string
+      }
+      entity_requests: {
+        Args: { p_guild_id: string }
+        Returns: {
+          created_at: string
+          entity_id: string
+          entity_name: string
+          entity_type: string
+          id: string
+          kind: string
+          org_kind: string
+          person: string
+          territory_name: string
+        }[]
       }
       exchange_ctg_to_credits: {
         Args: { p_ctg_amount: number; p_user_id: string }
@@ -12730,8 +13303,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      fill_entity: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_kind: string
+          p_territory_id: string
+        }
+        Returns: undefined
+      }
       find_direct_conversation: {
         Args: { other_user_id: string }
+        Returns: string
+      }
+      find_manual_place: {
+        Args: { p_name: string; p_territory_id: string; p_website: string }
         Returns: string
       }
       get_co_occurring_natural_systems: {
@@ -13117,6 +13703,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      i_can_order_for: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
+      }
       is_company_admin: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
@@ -13173,6 +13763,15 @@ export type Database = {
           p_natural_system_id: string
         }
         Returns: undefined
+      }
+      manages_seat: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_payer_user_id: string
+        }
+        Returns: boolean
       }
       map_territory_to_eco_region: {
         Args: { p_territory_id: string }
@@ -13261,6 +13860,18 @@ export type Database = {
           matched_at_granularity: string
         }[]
       }
+      my_occupied_seats: {
+        Args: { p_guild_id: string }
+        Returns: {
+          destination: string
+          entity_id: string
+          entity_name: string
+          entity_type: string
+          id: string
+          payer_name: string
+          valid_until: string
+        }[]
+      }
       my_quest_access: { Args: { p_quest_id: string }; Returns: Json }
       my_quest_access_levels: {
         Args: { p_quest_ids: string[] }
@@ -13269,6 +13880,23 @@ export type Database = {
           quest_id: string
         }[]
       }
+      my_seat_tokens: {
+        Args: { p_guild_id: string }
+        Returns: {
+          code: string
+          destination: string
+          id: string
+          payer_id: string
+          payer_name: string
+          used: boolean
+        }[]
+      }
+      name_seat_entity: {
+        Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
+        Returns: string
+      }
+      norm_entity_name: { Args: { _s: string }; Returns: string }
+      norm_registration_number: { Args: { _s: string }; Returns: string }
       notify_entity_admins: {
         Args: {
           p_body: string
@@ -13289,6 +13917,11 @@ export type Database = {
           p_users: string[]
         }
         Returns: number
+      }
+      org_type_of_kind: { Args: { _kind: string }; Returns: string }
+      oversees_entity: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
       }
       process_agent_payment: {
         Args: {
@@ -13348,6 +13981,15 @@ export type Database = {
         Args: { p_natural_system_id: string }
         Returns: undefined
       }
+      referent_from_payment: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       refresh_guild_membership_from_plans: {
         Args: { _guild_id: string; _user_id: string }
         Returns: undefined
@@ -13380,6 +14022,10 @@ export type Database = {
           p_user_source: string
         }
         Returns: Json
+      }
+      request_affiliation: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: string
       }
       request_guild_link: {
         Args: {
@@ -13426,6 +14072,26 @@ export type Database = {
           url: string
         }[]
       }
+      search_join_entities: {
+        Args: {
+          p_guild_id: string
+          p_name: string
+          p_number?: string
+          p_website?: string
+        }
+        Returns: {
+          can_order: boolean
+          entity_type: string
+          has_seats: boolean
+          id: string
+          is_mine: boolean
+          kind: string
+          logo_url: string
+          name: string
+          same: boolean
+          town: string
+        }[]
+      }
       set_ctg_exchange_rate: {
         Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
         Returns: Json
@@ -13463,6 +14129,17 @@ export type Database = {
         Args: { p_min_level?: string; p_mode: string; p_quest_id: string }
         Returns: Json
       }
+      set_referent: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_leaves?: boolean
+          p_reason?: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       set_user_role:
         | {
             Args: {
@@ -13481,6 +14158,7 @@ export type Database = {
             }
             Returns: undefined
           }
+      site_host: { Args: { _url: string }; Returns: string }
       spend_user_coins: {
         Args: {
           _amount: number
@@ -13500,6 +14178,16 @@ export type Database = {
           _type: string
         }
         Returns: undefined
+      }
+      suggest_entity_details: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_guild_id: string
+          p_kind?: string
+          p_territory_id?: string
+        }
+        Returns: string
       }
       transfer_credits: {
         Args: {
@@ -13539,6 +14227,22 @@ export type Database = {
           _to_type: Database["public"]["Enums"]["trust_node_type"]
         }
         Returns: string
+      }
+      use_solidarity_code: {
+        Args: {
+          _code: string
+          _guild_id: string
+          _minutes?: number
+          _plan_code: string
+          _reserve: boolean
+          _user_id: string
+        }
+        Returns: {
+          amount_off_cents: number
+          on_renewals: boolean
+          reason: string
+          use_id: string
+        }[]
       }
     }
     Enums: {
