@@ -470,6 +470,13 @@
       "when": 1796337107211,
       "tag": "0066_profile_language_unset",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796337407871,
+      "tag": "0067_guild_member_places",
+      "breakpoints": true
     }
   ]
 }
