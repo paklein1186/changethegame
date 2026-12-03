@@ -37,7 +37,7 @@
 
 ## Guild role catalogue
 
-- Guild roles follow troistiers.space badge codes (catalogue in `ensure_guild_default_roles`); `entity_roles.requires_dues` categories count only while `guild_dues_in_order` is true, and the DB refuses manual assignment otherwise: troistiers.space mirrors these badges, so access must match paid-up status.
+- Guild roles follow troistiers.space badge codes (catalogue in `ensure_guild_default_roles`: observateur, adherent, accompagnant, actif, effectif, source; the pack categories were converted to `adherent`, so never reintroduce them); `entity_roles.requires_dues` categories count only while `guild_dues_in_order` is true, and the DB refuses manual assignment otherwise: troistiers.space mirrors these badges, so access must match paid-up status.
 - Plan categories (`guild_membership_plans.badge_codes`) are synced by the `user_guild_plans` trigger; never expire or grant them by hand in functions.
 - Each guild describes its badges in Settings → Badges (`?tab=roles`): family, texts, level, duration on `entity_roles`, and affiliation categories in `guild_affiliation_categories`. Affiliation badges never grant a level (PA's decision); an entity type outside every category is refused by `request_affiliation` and `can_order_seats`, so check `guild_accepts_entity` before offering one. Rerun `supabase/tests/guild_badges_rls.sql` after touching them.
 

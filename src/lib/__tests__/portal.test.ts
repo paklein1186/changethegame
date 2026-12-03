@@ -81,4 +81,17 @@ describe("portail des sites sœurs", () => {
     expect(groups.map((g) => g.code)).toEqual(["citoyen_soutenant", "accompagnant", "membre_lieu", "plan:sans_badge"]);
     expect(groups[1].plans.map((p) => p.code)).toEqual(["accompagnant_freelance", "accompagnant_structure"]);
   });
+
+  it("après la conversion des packs, les formules « Adhérent » forment un seul profil et l'accompagnement reste à part", () => {
+    // Badges tels que la migration 20261213090000 les laisse (triés) : accompagnant passe avant adherent.
+    const plans = [
+      { code: "citoyen", badge_codes: ["adherent"] },
+      { code: "accompagnant_freelance", badge_codes: ["accompagnant", "adherent"] },
+      { code: "lieu_petit", badge_codes: ["adherent"] },
+      { code: "allie", badge_codes: ["adherent"] },
+    ];
+    const groups = groupPlansByProfile(plans);
+    expect(groups.map((g) => g.code)).toEqual(["adherent", "accompagnant"]);
+    expect(groups[0].plans.map((p) => p.code)).toEqual(["citoyen", "lieu_petit", "allie"]);
+  });
 });
