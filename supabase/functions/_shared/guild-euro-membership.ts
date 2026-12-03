@@ -5,12 +5,8 @@ import { activateOrder } from "./seat-orders.ts";
 
 const BADGE_LABELS: Record<string, string> = {
   observateur: "Observateur",
-  citoyen_soutenant: "Citoyen soutenant",
-  membre_sympathisant: "Membre sympathisant",
-  membre_lieu: "Membre lieu",
+  adherent: "Adhérent",
   accompagnant: "Accompagnant",
-  allie: "Allié",
-  partenaire_territorial: "Partenaire territorial",
   actif: "Actif",
   effectif: "Effectif",
 };

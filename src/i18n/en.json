@@ -13988,6 +13988,10 @@
     "otherEmail": "Use another address",
     "tooSoon": "A link was just sent. Wait a minute before asking for another one.",
     "profiles": {
+      "adherent": {
+        "name": "Member",
+        "hint": "Resident, place, allied organisation or local authority: you then pick your plan."
+      },
       "citoyen_soutenant": {
         "name": "Resident or curious",
         "hint": "You support places emerging, without running one."

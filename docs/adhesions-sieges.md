@@ -222,8 +222,12 @@ badges ; l'appartenance se range en catégories par nature ; elle ne donne aucun
 - **Nature hors catégorie** : `request_affiliation` (donc aussi le siège « tiers ») répond `nature_not_accepted`, et
   `can_order_seats` aussi pour une entité sans siège dans la guilde. Un badge déjà demandé ou confirmé n'est pas touché ; une
   entité qui a des sièges peut en reprendre. Sans aucune catégorie, toutes les natures sont acceptées, comme avant.
-- **À venir** (PR à part, relue) : convertir les catégories héritées des packs. Membre lieu et Partenaire territorial
-  deviennent des catégories d'appartenance ; Citoyen soutenant et Membre sympathisant rejoignent « Adhérent ».
+- **Conversion des catégories des packs** (étape 9, `20261213090000_convert_pack_roles.sql`) : Citoyen soutenant, Membre
+  sympathisant, Membre lieu, Allié et Partenaire territorial deviennent « Adhérent » (statut, N2, cotisation requise), le code
+  que le site Trois-Tiers donne déjà à toutes ces formules. Les porteurs gardent le badge, avec la fin la plus lointaine ; les
+  formules donnent `adherent`. Les anciens rôles et attributions sont archivés (`entity_roles_archive`, motif « conversion des
+  catégories des packs »). L'appartenance d'un lieu ou d'un partenaire passe par les catégories d'appartenance, que chaque
+  guilde règle elle-même. Catalogue d'une guilde : Source, Observateur, Adhérent, Accompagnant, Actif, Effectif.
 
 ## Vérifier et revenir en arrière
 
