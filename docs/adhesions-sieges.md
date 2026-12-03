@@ -26,14 +26,14 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 
 | Action | Fonction | Qui |
 | --- | --- | --- |
-| Demander le badge ou le rôle de référent | `request_affiliation` | Soi-même, dès le niveau 1 ; confirmé tout de suite pour le responsable de la fiche |
+| Devenir référent | `referent_from_payment` | Le serveur, au paiement : qui inscrit l'entité et paie est référent, avec le badge. S'il y en a déjà un, il le reste |
+| Demander le badge | `request_affiliation` | Soi-même, dès le niveau 1 ; confirmé tout de suite pour le responsable de la fiche |
 | Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent |
-| Confirmer un référent demandé | `decide_affiliation` | Responsable de la fiche, admin de la guilde |
 | Nommer ou transmettre le rôle | `set_referent` | Référent en place ; sinon responsable de la fiche ou admin de la guilde, avec un motif |
 | Quitter ou retirer | `end_affiliation` | La personne, ou ceux qui suivent l'entité ; le référent transmet d'abord |
 
-Un seul référent confirmé par entité et par guilde. Le transfert ne touche ni les sièges ni les adhésions. Le référent
-confirmé lit les jetons ; sans référent confirmé, c'est la personne qui a commandé.
+Un seul référent par entité et par guilde. Le transfert ne touche ni les sièges ni les adhésions. Le référent lit les
+jetons ; s'il n'y en a plus, c'est la personne qui a commandé. Être référent ne donne aucun droit sur la fiche de l'entité.
 
 ## Nature et territoire de l'entité
 

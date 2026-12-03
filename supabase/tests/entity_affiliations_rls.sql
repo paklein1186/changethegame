@@ -82,15 +82,15 @@ BEGIN
   -- Se faire référent
   PERFORM pg_temp.expect('écrire son rôle de référent', pg_temp.try_as(2, 'INSERT INTO guild_affiliations (guild_id, user_id, entity_type, entity_id, role, status) VALUES (' || g || ',' || u || '2'',''COMPANY'',' || c1 || ',''referent'',''validated'')'), '42501');
   PERFORM pg_temp.expect('se nommer soi-même', pg_temp.try_as(2, 'SELECT set_referent(' || g || ',''COMPANY'',' || c1 || ',' || u || '2'')'), '42501');
-  PERFORM pg_temp.expect('demander le rôle', pg_temp.try_as(3, 'SELECT request_affiliation(' || g || ',''COMPANY'',' || c1 || ', true)'), 'ok:1');
-  PERFORM pg_temp.expect('le rôle demandé attend', (SELECT string_agg(role || ':' || status, ',' ORDER BY role) FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000003'), 'membre:pending,referent:pending');
-  PERFORM pg_temp.expect('en attendant, qui a commandé lit les jetons', pg_temp.try_as(3, 'SELECT 1 FROM guild_membership_codes'), 'ok:2');
-  SELECT id INTO v FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000003' AND role = 'referent';
-  PERFORM pg_temp.expect('valider son propre rôle', pg_temp.try_as(3, 'SELECT decide_affiliation(''' || v || ''', true)'), '42501');
-  PERFORM pg_temp.expect('le responsable de la fiche accepte', pg_temp.try_as(4, 'SELECT decide_affiliation(''' || v || ''', true)'), 'ok:1');
-  PERFORM pg_temp.expect('le référent a aussi le badge', (SELECT string_agg(role || ':' || status, ',' ORDER BY role) FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000003'), 'membre:validated,referent:validated');
-  PERFORM pg_temp.expect('un référent en place ne se remplace pas par une demande', pg_temp.try_as(5, 'SELECT request_affiliation(' || g || ',''COMPANY'',' || c1 || ', true)'), 'referent_exists');
-  PERFORM pg_temp.expect('le responsable de la fiche non plus', pg_temp.try_as(4, 'SELECT request_affiliation(' || g || ',''COMPANY'',' || c1 || ', true)'), 'referent_exists');
+  PERFORM pg_temp.expect('se déclarer référent par paiement', pg_temp.try_as(2, 'SELECT referent_from_payment(' || g || ',''COMPANY'',' || c1 || ',' || u || '2'')'), '42501');
+  PERFORM pg_temp.expect('sans référent, qui a commandé lit les jetons', pg_temp.try_as(3, 'SELECT 1 FROM guild_membership_codes'), 'ok:2');
+  -- Le serveur a reçu le paiement de la personne 3
+  PERFORM pg_temp.expect('qui paie devient référent', referent_from_payment('c0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'c0000000-0000-4000-8000-0000000000c1', 'c0000000-0000-4000-8000-000000000003')::text, 'c0000000-0000-4000-8000-000000000003');
+  PERFORM referent_from_payment('c0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'c0000000-0000-4000-8000-0000000000c1', 'c0000000-0000-4000-8000-000000000003');
+  PERFORM pg_temp.expect('avec le badge, une seule fois', (SELECT string_agg(role || ':' || status || ':' || source, ',' ORDER BY role) FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000003'), 'membre:validated:order,referent:validated:order');
+  PERFORM pg_temp.expect('un second payeur ne prend pas le rôle', referent_from_payment('c0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'c0000000-0000-4000-8000-0000000000c1', 'c0000000-0000-4000-8000-000000000005')::text, 'c0000000-0000-4000-8000-000000000003');
+  PERFORM pg_temp.expect('il attend la confirmation du badge', (SELECT string_agg(role || ':' || status, ',') FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000005'), 'membre:pending');
+  DELETE FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000005';
 
   -- Référent en place : c'est lui qui confirme, plus l'admin de la guilde
   PERFORM pg_temp.expect('l''admin ne confirme plus', pg_temp.try_as(1, req), '42501');
@@ -117,8 +117,8 @@ BEGIN
   PERFORM pg_temp.expect('personne ne l''écrit', pg_temp.try_as(1, 'INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id) VALUES (' || g || ',''COMPANY'',' || c1 || ',''accepted'',' || u || '5'')'), '42501');
 
   -- Entité sans référent ni responsable : un admin de la guilde confirme
-  PERFORM pg_temp.expect('demande sans référent en place', pg_temp.try_as(5, 'SELECT request_affiliation(' || g || ',''COMPANY'',' || c2 || ', true)'), 'ok:1');
-  SELECT id INTO v FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000005' AND role = 'referent';
+  PERFORM pg_temp.expect('demande sans référent en place', pg_temp.try_as(5, 'SELECT request_affiliation(' || g || ',''COMPANY'',' || c2 || ')'), 'ok:1');
+  SELECT id INTO v FROM guild_affiliations WHERE user_id = 'c0000000-0000-4000-8000-000000000005';
   PERFORM pg_temp.expect('l''admin d''une autre guilde ne décide pas', pg_temp.try_as(6, 'SELECT decide_affiliation(''' || v || ''', true)'), '42501');
   PERFORM pg_temp.expect('l''admin de la guilde accepte', pg_temp.try_as(1, 'SELECT decide_affiliation(''' || v || ''', true)'), 'ok:1');
 
@@ -149,8 +149,9 @@ END $$;
 -- Visiteur non connecté : rien de lisible, rien d'appelable.
 DO $$ BEGIN
   IF has_table_privilege('anon', 'public.guild_affiliations', 'SELECT') OR has_table_privilege('anon', 'public.guild_affiliation_events', 'SELECT')
-    OR has_function_privilege('anon', 'public.request_affiliation(uuid,text,uuid,boolean)', 'EXECUTE')
+    OR has_function_privilege('anon', 'public.request_affiliation(uuid,text,uuid)', 'EXECUTE')
     OR has_function_privilege('anon', 'public.set_referent(uuid,text,uuid,uuid,text,boolean)', 'EXECUTE')
+    OR has_function_privilege('authenticated', 'public.referent_from_payment(uuid,text,uuid,uuid)', 'EXECUTE')
     OR has_function_privilege('authenticated', 'public.entity_referent(uuid,text,uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'ÉCHEC : accès ouvert à un visiteur';
   END IF;
