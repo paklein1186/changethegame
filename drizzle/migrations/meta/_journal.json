@@ -477,6 +477,13 @@
       "when": 1796337407871,
       "tag": "0067_guild_member_places",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796337827485,
+      "tag": "0068_restrict_guild_admin_entities_read",
+      "breakpoints": true
     }
   ]
 }
