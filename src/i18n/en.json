@@ -14036,7 +14036,15 @@
     },
     "titleJoin": "Join {{site}}",
     "oneAccountJoin": "{{site}} uses changethegame for its memberships: your account is created in a moment if you do not have one.",
-    "nextJoin": "Right after, you will pick up your membership where you left off."
+    "nextJoin": "Right after, you will pick up your membership where you left off.",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "signInPassword": "Sign in",
+    "passwordHint": "For accounts that already have a password. No account yet? Get a link instead.",
+    "usePassword": "I already have a password",
+    "useLink": "Get a sign-in link instead",
+    "wrongPassword": "Wrong email or password. No password? Get a sign-in link.",
+    "notConfirmed": "This account is not confirmed yet: get a sign-in link to confirm it."
   },
   "entityLinks": {
     "title": "Linked entities",
