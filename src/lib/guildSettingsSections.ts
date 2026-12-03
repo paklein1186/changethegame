@@ -1,15 +1,19 @@
 /**
- * Rangement des réglages d'une guilde en six rubriques (docs/reglages-guilde.md).
+ * Rangement des réglages d'une guilde (docs/reglages-guilde.md) : « Régler » la guilde, puis « Gérer » ses membres et ses liens.
  * Les pages gardent leur clé d'adresse (`?tab=…`) : des notifications et des liens déjà envoyés s'en servent.
  */
 export const GUILD_SETTINGS_SECTIONS = [
-  { key: "identity", tabs: ["identity", "features", "services", "availability", "documents"] },
-  { key: "membership", tabs: ["membership", "membership-contributions", "adherents", "applications"] },
-  { key: "access", tabs: ["members", "roles", "access", "governance", "defaults"] },
-  { key: "links", tabs: ["partnerships", "seats"] },
-  { key: "integrations", tabs: ["website", "mcp", "agent"] },
-  { key: "economy", tabs: ["billing", "accounting"] },
+  { key: "profile", group: "settings", tabs: ["identity", "documents"] },
+  { key: "membership", group: "settings", tabs: ["membership", "membership-contributions"] },
+  { key: "access", group: "settings", tabs: ["roles", "access"] },
+  { key: "tools", group: "settings", tabs: ["features", "services", "availability"] },
+  { key: "integrations", group: "settings", tabs: ["website", "mcp", "agent"] },
+  { key: "economy", group: "settings", tabs: ["billing", "accounting", "governance", "defaults"] },
+  { key: "people", group: "manage", tabs: ["members", "adherents", "applications"] },
+  { key: "links", group: "manage", tabs: ["partnerships", "seats"] },
 ] as const;
+
+export const GUILD_SETTINGS_GROUPS = ["settings", "manage"] as const;
 
 export type GuildSettingsSection = (typeof GUILD_SETTINGS_SECTIONS)[number];
 export type GuildSettingsTab = GuildSettingsSection["tabs"][number];
@@ -31,4 +35,28 @@ export function guildSettingsSections(
   return GUILD_SETTINGS_SECTIONS.filter((section) =>
     section.key !== "economy" || showEconomy || !hidesInternalEconomy(guild)
     || (section.tabs as readonly string[]).includes(activeTab));
+}
+
+/** Cotisation de la guilde : une seule à la fois. Les euros l'emportent sur les Coins, comme sur la page de la guilde. */
+export type GuildDuesMode = "none" | "euros" | "coins";
+
+export const guildDuesMode = (guild: { euro_membership_enabled?: boolean | null; enable_membership?: boolean | null }): GuildDuesMode =>
+  guild.euro_membership_enabled ? "euros" : guild.enable_membership ? "coins" : "none";
+
+/**
+ * Ce qu'enregistre le choix de cotisation. Passer aux euros ne touche pas `enable_membership` : la page de la guilde
+ * affiche déjà la carte en euros, et le vote réservé aux adhérents en dépend encore (GuildDetail).
+ */
+export function duesModeUpdate(mode: GuildDuesMode): { euro_membership_enabled: boolean; enable_membership?: boolean } {
+  if (mode === "euros") return { euro_membership_enabled: true };
+  return { euro_membership_enabled: false, enable_membership: mode === "coins" };
+}
+
+/** Clés de `features_config` réglées par la page Outils ; les autres (« Qui peut… ») ont leur propre page. */
+export const TOOL_FEATURE_KEYS = ["discussionTab", "docsSpace", "events", "showMemberServices", "rituals"] as const;
+
+/** Ajoute des réglages à `features_config` sans effacer ceux qu'une autre page a enregistrés entre-temps. */
+export function mergeFeatures(current: unknown, patch: Record<string, unknown>): Record<string, unknown> {
+  const base = current && typeof current === "object" && !Array.isArray(current) ? (current as Record<string, unknown>) : {};
+  return { ...base, ...patch };
 }

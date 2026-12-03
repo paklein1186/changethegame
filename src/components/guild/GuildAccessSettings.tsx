@@ -13,10 +13,11 @@ import { searchPattern } from "@/lib/searchText";
 interface AdminEntity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
 
 /**
- * Paramètres de guilde : qui voit ses quêtes par défaut (chaque quête peut s'en écarter), et les entités
- * (autres guildes, organisations) qui l'administrent : leurs admins deviennent admins de la guilde.
+ * Paramètres de guilde, en deux parties affichées sur deux pages : qui voit ses quêtes par défaut (« quests », page
+ * Qui peut…, chaque quête peut s'en écarter), et les entités (autres guildes, organisations) qui l'administrent
+ * (« admins », page Membres et admins) : leurs admins deviennent admins de la guilde.
  */
-export function GuildAccessSettings({ guild }: { guild: any }) {
+export function GuildAccessSettings({ guild, part }: { guild: any; part: "quests" | "admins" }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [value, setValue] = useState<AccessValue>({
@@ -34,6 +35,7 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
 
   const { data: entities = [], refetch } = useQuery({
     queryKey: ["guild-admin-entities", guild.id],
+    enabled: part === "admins",
     queryFn: async (): Promise<AdminEntity[]> => {
       const { data } = await (supabase as any).from("guild_admin_entities").select("entity_type, entity_id").eq("guild_id", guild.id);
       const rows = (data ?? []) as { entity_type: "GUILD" | "COMPANY"; entity_id: string }[];
@@ -50,7 +52,7 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
 
   const { data: candidates = [] } = useQuery({
     queryKey: ["guild-admin-entity-search", search],
-    enabled: search.trim().length >= 2,
+    enabled: part === "admins" && search.trim().length >= 2,
     queryFn: async (): Promise<AdminEntity[]> => {
       const q = searchPattern(search.trim());
       const [g, c] = await Promise.all([
@@ -91,7 +93,7 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
 
   return (
     <div className="space-y-8 max-w-xl">
-      <section className="space-y-3">
+      {part === "quests" && <section className="space-y-3">
         <div>
           <h2 className="text-base font-semibold">{t("questAccess.guildDefault")}</h2>
           <p className="text-sm text-muted-foreground">{t("questAccess.guildDefaultHint")}</p>
@@ -100,9 +102,9 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
         <Button size="sm" onClick={save} disabled={saving}>
           {saving && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />}{t("questAccess.save")}
         </Button>
-      </section>
+      </section>}
 
-      <section className="space-y-2">
+      {part === "admins" && <section className="space-y-2">
         <h2 className="text-base font-semibold">{t("questAccess.adminEntities")}</h2>
         <p className="text-sm text-muted-foreground">{t("questAccess.adminEntitiesHint")}</p>
         {!!entities.length && (
@@ -138,7 +140,7 @@ export function GuildAccessSettings({ guild }: { guild: any }) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

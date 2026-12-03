@@ -43,7 +43,7 @@
 
 ## Guild settings and linked entities
 
-- Guild settings pages are grouped by `src/lib/guildSettingsSections.ts` (inventory in `docs/reglages-guilde.md`); keep every `?tab=` key, because sent notifications link to them. Euro guilds hide the internal economy but must still be able to reach it.
+- Guild settings pages are grouped by `src/lib/guildSettingsSections.ts` (inventory in `docs/reglages-guilde.md`); keep every `?tab=` key, because sent notifications link to them. Euro guilds hide the internal economy but must still be able to reach it. Write `features_config` only through `patchGuildFeatures` with the keys a page owns: the Tools page and « Qui peut… » share that column, and saving the whole object erased the other page's rules.
 - `guild_entity_links` attaches organisations, places, guilds and territories to a guild; `partnerships` holds partners only, because its readers treat every accepted row as a partner. Write links through `request_guild_link` / `decide_guild_link` (or the service key for packs), and never expose `source_user_id` / `source_plan_code`.
 
 ## Seats and affiliations

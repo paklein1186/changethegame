@@ -4532,25 +4532,34 @@
       "failed": "Impossible d'enregistrer le réglage"
     },
     "sections": {
-      "identity": "Identité",
+      "profile": "Profil",
       "membership": "Adhésion",
-      "access": "Membranes et accès",
-      "links": "Entités liées",
+      "access": "Badges et accès",
+      "tools": "Outils",
       "integrations": "Intégrations",
-      "economy": "Économie interne"
+      "economy": "Économie interne",
+      "people": "Membres",
+      "links": "Entités liées"
     },
     "tabs": {
       "partnerships": "Liens et partenariats",
       "accounting": "Contributions et sorties",
-      "seats": "Adhésions aux guildes",
+      "seats": "Adhésions à d'autres guildes",
       "adherents": "Adhérents",
-      "badges": "Badges"
+      "badges": "Badges",
+      "voteWeight": "Poids des votes",
+      "whoCan": "Qui peut…"
     },
     "votes": "Poids des votes",
     "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
     "showEconomy": "Afficher l'économie interne",
-    "membersRights": "Droits et engagements des membres",
-    "membersRightsHint": "Valables avec la cotisation en euros. Les réglages de prix en Coins sont masqués et conservés."
+    "membersRights": "Textes de l'adhésion",
+    "membersRightsHint": "Ce que les adhérents reçoivent et à quoi ils s'engagent, affiché sur la carte d'adhésion de la guilde.",
+    "groups": {
+      "settings": "Régler",
+      "manage": "Gérer"
+    },
+    "whoCanElsewhere": "Qui voit la discussion, qui y publie et qui propose des décisions se règle dans"
   },
   "unitChat": {
     "agentsLabel": "Interroger un agent :",
@@ -5926,7 +5935,7 @@
     "failedToSaveMembershipSettings": "Impossible d'enregistrer les réglages d'adhésion",
     "membershipSettingsSaved": "Réglages d'adhésion enregistrés !",
     "membershipContributions": "Adhésion et contributions",
-    "optionalTurnThisOnIfYou": "Facultatif. Activez-le si vous voulez une couche de membres dans votre guilde.",
+    "optionalTurnThisOnIfYou": "Prix et durée de l'adhésion payée en Coins, puis les textes affichés sur la carte d'adhésion.",
     "addsAMembershipSystemToThis": "Ajoute un système d'adhésion à cette guilde",
     "noMembership": "Pas d'adhésion",
     "coreMembers": "Membres du noyau",
@@ -14691,5 +14700,45 @@
         "twice": "Une nature ne peut être que dans une seule catégorie."
       }
     }
+  },
+  "guildWhoCan": {
+    "title": "Qui peut…",
+    "hint": "Les règles d'action de la guilde, en un seul endroit. Les admins peuvent toujours tout faire.",
+    "rows": {
+      "seeDiscussion": "Voir la discussion",
+      "postDiscussion": "Publier dans la discussion",
+      "proposeDecisions": "Proposer des décisions",
+      "vote": "Voter sur les décisions"
+    },
+    "options": {
+      "public": "Tout le monde",
+      "members": "Les membres",
+      "MEMBER": "Les membres",
+      "ADMIN": "Les admins seulement",
+      "MEMBERS": "Les membres",
+      "ADHERENTS": "Les adhérents à jour de cotisation"
+    },
+    "discussionOff": "La discussion est désactivée dans Outils → Fonctionnalités.",
+    "save": "Enregistrer",
+    "saved": "Règles enregistrées",
+    "saveFailed": "Les règles n'ont pas pu être enregistrées"
+  },
+  "guildDuesMode": {
+    "title": "Cotisation",
+    "hint": "Une seule à la fois. La page n'affiche ensuite que les réglages de celle choisie ; les autres sont conservés.",
+    "modes": {
+      "none": "Aucune",
+      "euros": "En euros",
+      "coins": "En Coins"
+    },
+    "hints": {
+      "none": "On rejoint la guilde sans payer.",
+      "euros": "Formules payées par carte ou virement, sur le compte Stripe de la guilde.",
+      "coins": "Adhésion payée en Coins depuis le portefeuille des membres."
+    },
+    "save": "Changer de cotisation",
+    "consequence": "La page de la guilde affichera aussitôt la nouvelle carte d'adhésion. Les adhésions déjà payées ne changent pas.",
+    "saved": "Cotisation changée",
+    "saveFailed": "La cotisation n'a pas pu être changée"
   }
 }

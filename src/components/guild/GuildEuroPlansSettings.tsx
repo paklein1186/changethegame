@@ -76,7 +76,8 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
   const { t } = useTranslation();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const [enabled, setEnabled] = useState<boolean>(Boolean(guild?.euro_membership_enabled));
+  // Activée par le choix de cotisation (GuildDuesModePicker) : cette page règle le compte et les formules.
+  const enabled = Boolean(guild?.euro_membership_enabled);
   const [accountRef, setAccountRef] = useState<string>(guild?.stripe_account_ref ?? "GUILD");
   const [rows, setRows] = useState<PlanRow[]>([]);
   const [saving, setSaving] = useState(false);
@@ -181,7 +182,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
     setSaving(true);
     const { error: gErr } = await supabase
       .from("guilds")
-      .update({ euro_membership_enabled: enabled, stripe_account_ref: accountRef } as any)
+      .update({ stripe_account_ref: accountRef } as any)
       .eq("id", guildId);
     let pErr = null;
     if (!gErr && payload.length) {
@@ -214,11 +215,9 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
           <h3 className="font-semibold flex items-center gap-2"><Euro className="h-4 w-4" /> {t("uiGuildEuroPlansSettings.cotisationEnEurosStripe")}</h3>
           <p className="text-sm text-muted-foreground mt-1">
             Les membres paient en euros sur le compte Stripe de la guilde, avec une formule par profil.
-            Une fois activée, elle remplace la cotisation en Coins sur la page de la guilde.
             Rejoindre la guilde sans cotiser donne le statut d'observateur.
           </p>
         </div>
-        <Switch checked={enabled} onCheckedChange={setEnabled} aria-label="Activer la cotisation en euros" />
       </div>
 
       <div className="space-y-1 max-w-xs">

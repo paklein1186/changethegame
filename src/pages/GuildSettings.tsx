@@ -72,7 +72,10 @@ import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
 import { ExitProtocolSettings } from "@/components/ocu/ExitProtocolSettings";
 import { matchesSearch } from "@/lib/searchText";
-import { guildSettingsSections, hidesInternalEconomy, resolveGuildSettingsTab, type GuildSettingsTab } from "@/lib/guildSettingsSections";
+import { GUILD_SETTINGS_GROUPS, TOOL_FEATURE_KEYS, guildDuesMode, guildSettingsSections, hidesInternalEconomy, resolveGuildSettingsTab, type GuildSettingsTab } from "@/lib/guildSettingsSections";
+import { patchGuildFeatures } from "@/lib/guildFeatures";
+import { GuildWhoCanSettings } from "@/components/guild/GuildWhoCanSettings";
+import { GuildDuesModePicker } from "@/components/guild/GuildDuesModePicker";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
 import { EntityMemberships } from "@/components/join/EntityMemberships";
@@ -81,7 +84,7 @@ import { EntityMemberships } from "@/components/join/EntityMemberships";
 const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "identity", get label() { return i18n.t("uiGuildSettings.identityProfile"); }, icon: Shield },
   { key: "features", get label() { return i18n.t("uiGuildSettings.features"); }, icon: Puzzle },
-  { key: "governance", get label() { return i18n.t("uiGuildSettings.governance"); }, icon: Vote },
+  { key: "governance", get label() { return i18n.t("guildSettings.tabs.voteWeight"); }, icon: Vote },
   { key: "membership", get label() { return i18n.t("uiGuildSettings.membershipPolicy"); }, icon: ClipboardList },
   { key: "membership-contributions", get label() { return i18n.t("uiGuildSettings.membershipContributions"); }, icon: Users },
   { key: "adherents", get label() { return i18n.t("guildSettings.tabs.adherents"); }, icon: Users },
@@ -90,7 +93,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "roles", get label() { return i18n.t("guildSettings.tabs.badges"); }, icon: Tag },
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
-  { key: "access", get label() { return i18n.t("uiGuildSettings.questAccessCoAdmins"); }, icon: KeyRound },
+  { key: "access", get label() { return i18n.t("guildSettings.tabs.whoCan"); }, icon: KeyRound },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
   { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
@@ -248,7 +251,9 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
   const toggleFeature = (key: string) => setFeaturesConfig((prev: any) => ({ ...prev, [key]: !prev[key] }));
 
   const handleSaveFeatures = async () => {
-    const { error } = await supabase.from("guilds").update({ features_config: featuresConfig as any }).eq("id", guildId);
+    // Seulement les outils : « Qui peut… » écrit les autres clés de la même colonne.
+    const tools = Object.fromEntries(TOOL_FEATURE_KEYS.map((key) => [key, (featuresConfig as any)[key]]));
+    const { error } = await patchGuildFeatures(guildId, tools);
     if (error) { toast({ title: t("uiGuildSettings.failedToSaveFeatures"), variant: "destructive" }); return; }
     qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
     qc.invalidateQueries({ queryKey: ["guild", guildId] });
@@ -442,7 +447,10 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
           <nav className="md:w-52 shrink-0 space-y-1">
-            {sections.map((section) => (
+            {GUILD_SETTINGS_GROUPS.map((group) => (
+              <div key={group} className="pb-2">
+                <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-foreground/70">{t(`guildSettings.groups.${group}`)}</p>
+            {sections.filter((section) => section.group === group).map((section) => (
               <div key={section.key} className="pb-3">
                 <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{t(`guildSettings.sections.${section.key}`)}</h2>
                 {section.tabs.map((key) => TABS.find((tab) => tab.key === key)!).map((tab) => (
@@ -460,6 +468,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     {tab.label}
                   </button>
                 ))}
+              </div>
+            ))}
               </div>
             ))}
             {hidesInternalEconomy(guild) && !sections.some((section) => section.key === "economy") && (
@@ -579,6 +589,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     <p className="text-sm text-muted-foreground mb-4">{t("uiGuildSettings.enableOrDisableToolsForThis")}</p>
                     <div className="space-y-4">
                       {[
+                        { key: "discussionTab", label: t("uiGuildSettings.enableDiscussionTab"), desc: t("uiGuildSettings.showADedicatedDiscussionFeedOn"), icon: CalendarDays },
                         { key: "docsSpace", label: t("uiGuildSettings.docsSpace"), desc: t("uiGuildSettings.notionLikeDocumentsForGuildKnowledge"), icon: FileText },
                         { key: "events", label: t("uiGuildSettings.events"), desc: t("uiGuildSettings.createOnlineOfflineEventsWithAttendees"), icon: CalendarDays },
                         { key: "showMemberServices", label: t("uiGuildSettings.memberServices"), desc: t("uiGuildSettings.displayServicesOfferedByGuildMembers"), icon: Briefcase },
@@ -597,63 +608,10 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                       ))}
                     </div>
                     <Button onClick={handleSaveFeatures} className="w-full mt-4"><Save className="h-4 w-4 mr-2" /> {t("uiGuildSettings.saveFeatures")}</Button>
-                  </Section>
-
-                  {/* Discussion settings */}
-                  <Section title={t("uiGuildSettings.discussionTab")} icon={<CalendarDays className="h-5 w-5" />}>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {t("uiGuildSettings.configureTheGuildSDiscussionBoard")}
+                    <p className="text-xs text-muted-foreground mt-3">
+                      {t("guildSettings.whoCanElsewhere")}{" "}
+                      <button type="button" className="font-medium text-primary underline-offset-4 hover:underline" onClick={() => setActiveTab("access")}>{t("guildSettings.tabs.whoCan")}</button>
                     </p>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
-                        <div className="flex items-center gap-3">
-                          <CalendarDays className="h-5 w-5 text-muted-foreground" />
-                          <div>
-                            <Label className="text-sm font-medium">{t("uiGuildSettings.enableDiscussionTab")}</Label>
-                            <p className="text-xs text-muted-foreground">{t("uiGuildSettings.showADedicatedDiscussionFeedOn")}</p>
-                          </div>
-                        </div>
-                        <Switch checked={(featuresConfig as any).discussionTab} onCheckedChange={() => toggleFeature("discussionTab")} />
-                      </div>
-
-                      {(featuresConfig as any).discussionTab && (
-                        <>
-                          <div>
-                            <Label className="text-sm font-medium mb-1 block">{t("uiGuildSettings.whoCanAccessTheDiscussionTab")}</Label>
-                            <p className="text-xs text-muted-foreground mb-2">
-                              {t("uiGuildSettings.controlWhetherTheTabIsVisible")}
-                            </p>
-                            <Select
-                              value={(featuresConfig as any).discussionAccess || "members"}
-                              onValueChange={(v) => setFeaturesConfig((prev: any) => ({ ...prev, discussionAccess: v }))}
-                            >
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="members">{t("uiGuildSettings.membersOnlyValidated")}</SelectItem>
-                                <SelectItem value="public">{t("uiGuildSettings.publicAnyoneCanView")}</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <Label className="text-sm font-medium mb-1 block">{t("uiGuildSettings.whoCanCreatePosts")}</Label>
-                            <p className="text-xs text-muted-foreground mb-2">
-                              {t("uiGuildSettings.chooseWhetherAllMembersOrOnly")}
-                            </p>
-                            <Select
-                              value={(featuresConfig as any).discussionPostPermission || "MEMBER"}
-                              onValueChange={(v) => setFeaturesConfig((prev: any) => ({ ...prev, discussionPostPermission: v }))}
-                            >
-                              <SelectTrigger><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="ADMIN">{t("uiGuildSettings.adminsOnly")}</SelectItem>
-                                <SelectItem value="MEMBER">{t("uiGuildSettings.allMembers")}</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                    <Button onClick={handleSaveFeatures} className="w-full mt-4"><Save className="h-4 w-4 mr-2" /> {t("uiGuildSettings.saveDiscussionSettings")}</Button>
                   </Section>
 
                   <GuildFeatureSuggestionBox guildId={guildId} userId={currentUser.id} />
@@ -663,35 +621,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {/* ── Governance ── */}
               {activeTab === "governance" && (
                 <div className="space-y-5 max-w-lg">
-                  <Section title={t("uiGuildSettings.governanceDecisions")} icon={<Vote className="h-5 w-5" />}>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      {t("uiGuildSettings.controlHowDecisionsAndProposalsWork")}
-                    </p>
-                    <div className="space-y-4">
-                      <div>
-                        <Label className="text-sm font-medium mb-1 block">{t("uiGuildSettings.whoCanProposeDecisions")}</Label>
-                        <p className="text-xs text-muted-foreground mb-2">
-                          {t("uiGuildSettings.chooseWhichMembersAreAllowedTo")}
-                        </p>
-                        <Select
-                          value={(featuresConfig as any).decisionProposerRole || "ADMIN"}
-                          onValueChange={(v) => setFeaturesConfig((prev: any) => ({ ...prev, decisionProposerRole: v }))}
-                        >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="ADMIN">{t("uiGuildSettings.adminsOnly")}</SelectItem>
-                            <SelectItem value="MEMBER">{t("uiGuildSettings.allMembers")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <Button onClick={handleSaveFeatures} className="w-full mt-4">
-                      <Save className="h-4 w-4 mr-2" /> {t("uiGuildSettings.saveGovernanceSettings")}
-                    </Button>
-                  </Section>
-
-                  <Separator />
-
                   <Section title={t("guildSettings.votes")} icon={<Vote className="h-5 w-5" />}>
                     <div className="space-y-4">
                       <div>
@@ -727,15 +656,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
                     </div>
                   </Section>
-
-                  <Separator />
-
-                  <SourceRoleTransfer
-                    entityType="guild"
-                    entityId={guildId}
-                    members={members}
-                    currentUserId={currentUser.id}
-                  />
                 </div>
               )}
 
@@ -892,21 +812,17 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
               {/* ── Membership & Contributions ── */}
               {activeTab === "membership-contributions" && (
-                // La cotisation qui s'applique vient en premier.
-                guild.euro_membership_enabled ? (
-                  <div className="space-y-8">
+                // Une seule cotisation à la fois : la page n'affiche que les réglages de celle choisie.
+                <div className="space-y-8">
+                  <GuildDuesModePicker guild={guild} />
+                  {guildDuesMode(guild) === "euros" && <>
                     <GuildEuroPlansSettings guild={guild} guildId={guildId} />
                     <GuildJoinPageSettings guild={guild} guildId={guildId} />
                     <GuildSolidarityCodes guildId={guildId} />
                     <GuildTransferOrders guildId={guildId} />
-                    <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
-                  </div>
-                ) : (
-                  <>
-                    <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
-                    <GuildEuroPlansSettings guild={guild} guildId={guildId} />
-                  </>
-                )
+                  </>}
+                  {guildDuesMode(guild) !== "none" && <GuildMembershipSettingsPanel key={guildDuesMode(guild)} guild={guild} guildId={guildId} />}
+                </div>
               )}
 
               {activeTab === "adherents" && <GuildMembershipAdmin guildId={guildId} userId={currentUser.id}/>}
@@ -920,7 +836,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {activeTab === "members" && (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Section title={`Members (${members.length})`} icon={<Users className="h-5 w-5" />}><span /></Section>
+                    <Section title={`${t("uiGuildSettings.membersRoles")} (${members.length})`} icon={<Users className="h-5 w-5" />}><span /></Section>
                     <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
                       <DialogTrigger asChild><Button size="sm"><UserPlus className="h-4 w-4 mr-1" /> {t("uiGuildSettings.addMember")}</Button></DialogTrigger>
                       <DialogContent className="sm:max-w-xl overflow-visible">
@@ -999,6 +915,19 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                         ))}
                       </tbody>
                     </table>
+                  </div>
+
+                  {/* Co-administration et rôle Source : qui administre la guilde, avec ses admins. */}
+                  <div className="pt-6">
+                    <GuildAccessSettings guild={guild} part="admins" />
+                  </div>
+                  <div className="max-w-lg pt-2">
+                    <SourceRoleTransfer
+                      entityType="guild"
+                      entityId={guildId}
+                      members={members}
+                      currentUserId={currentUser.id}
+                    />
                   </div>
                 </div>
               )}
@@ -1149,7 +1078,12 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               )}
 
               {/* ── Website ── */}
-              {activeTab === "access" && <GuildAccessSettings guild={guild} />}
+              {activeTab === "access" && (
+                <div className="space-y-10 max-w-2xl">
+                  <GuildWhoCanSettings guild={guild} />
+                  <GuildAccessSettings guild={guild} part="quests" />
+                </div>
+              )}
 
               {activeTab === "website" && (
                 <div className="space-y-6">
