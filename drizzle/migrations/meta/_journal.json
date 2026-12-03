@@ -463,6 +463,13 @@
       "when": 1796334016876,
       "tag": "0065_guild_members_only_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796337107211,
+      "tag": "0066_profile_language_unset",
+      "breakpoints": true
     }
   ]
 }
