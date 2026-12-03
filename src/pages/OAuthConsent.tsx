@@ -10,8 +10,8 @@ import { clearPortal, matchGuildByHost, portalBaseDomain, portalHost, readPortal
 
 type OAuthNamespace = {
   getAuthorizationDetails: (id: string) => Promise<{ data: any; error: any }>;
-  approveAuthorization: (id: string) => Promise<{ data: any; error: any }>;
-  denyAuthorization: (id: string) => Promise<{ data: any; error: any }>;
+  approveAuthorization: (id: string, options?: { skipBrowserRedirect?: boolean }) => Promise<{ data: any; error: any }>;
+  denyAuthorization: (id: string, options?: { skipBrowserRedirect?: boolean }) => Promise<{ data: any; error: any }>;
 };
 
 const oauth = () => (supabase.auth as unknown as { oauth: OAuthNamespace }).oauth;
@@ -75,9 +75,11 @@ export default function OAuthConsent() {
 
   async function decide(approve: boolean, sitePath: string | null = null) {
     setBusy(true);
+    // Sans skipBrowserRedirect, le client Supabase part tout de suite vers le site, avant qu'on ajoute la suite choisie
+    // (ctg_suite, ex. payer la formule) : la personne arrivait dans son espace sans passer par le paiement.
     const { data, error: err } = approve
-      ? await oauth().approveAuthorization(authorizationId)
-      : await oauth().denyAuthorization(authorizationId);
+      ? await oauth().approveAuthorization(authorizationId, { skipBrowserRedirect: true })
+      : await oauth().denyAuthorization(authorizationId, { skipBrowserRedirect: true });
     if (err) {
       setBusy(false);
       setError(err.message);
