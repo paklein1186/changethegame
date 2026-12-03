@@ -421,6 +421,41 @@
       "when": 1796328881564,
       "tag": "0059_join_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796329224842,
+      "tag": "0060_seat_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796329293297,
+      "tag": "0061_guild_membership_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796329326248,
+      "tag": "0062_member_seat_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796329409142,
+      "tag": "0063_guild_badges",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796329450985,
+      "tag": "0064_convert_pack_roles",
+      "breakpoints": true
     }
   ]
 }
