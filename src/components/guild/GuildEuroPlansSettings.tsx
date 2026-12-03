@@ -28,6 +28,8 @@ interface PlanRow {
   perSmallPlace: string;
   perLargePlace: string;
   active: boolean;
+  /** Prix par siège : « base » est le prix d'un siège, les autres montants ne servent pas. */
+  perSeat?: boolean;
   sort_order: number;
   description: string;
   benefits: string; // une ligne par avantage
@@ -103,6 +105,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         perSmallPlace: toEuros(p.per_small_place_cents),
         perLargePlace: toEuros(p.per_large_place_cents),
         active: p.active,
+        perSeat: Boolean(p.per_seat),
         sort_order: p.sort_order,
         description: p.description ?? "",
         benefits: (p.benefits ?? []).join("\n"),
@@ -146,15 +149,20 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         toast({ title: `Montant invalide dans « ${row.label} »`, description: "Utilisez des nombres positifs, ex. 60 ou 12,50.", variant: "destructive" });
         return;
       }
+      if (row.perSeat && cents[0] <= 0) {
+        toast({ title: t("seatPlans.priceMissing", { name: row.label }), variant: "destructive" });
+        return;
+      }
       payload.push({
         guild_id: guildId,
         code,
         label: row.label.trim(),
         billing_interval: row.billing_interval,
         base_amount_cents: cents[0],
-        per_extra_person_cents: cents[1],
-        per_small_place_cents: cents[2],
-        per_large_place_cents: cents[3],
+        per_seat: Boolean(row.perSeat),
+        per_extra_person_cents: row.perSeat ? 0 : cents[1],
+        per_small_place_cents: row.perSeat ? 0 : cents[2],
+        per_large_place_cents: row.perSeat ? 0 : cents[3],
         active: row.active,
         sort_order: row.sort_order,
         description: row.description.trim() || null,
@@ -251,13 +259,21 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                 <label className="flex items-center gap-2 text-sm pb-2">
                   <Switch checked={row.active} onCheckedChange={(v) => update(i, { active: v })} /> Proposée
                 </label>
+                <label className="flex items-center gap-2 text-sm pb-2">
+                  <Switch checked={Boolean(row.perSeat)} onCheckedChange={(v) => update(i, { perSeat: v })} /> {t("seatPlans.perSeat")}
+                </label>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {money(i, "base", "Montant de base (€)")}
-                {money(i, "perPerson", "Par personne en plus (€)")}
-                {money(i, "perSmallPlace", "Par lieu < 20 usagers (€)")}
-                {money(i, "perLargePlace", "Par lieu ≥ 20 usagers (€)")}
+                {money(i, "base", row.perSeat ? t("seatPlans.seatPrice") : "Montant de base (€)")}
+                {!row.perSeat && (
+                  <>
+                    {money(i, "perPerson", "Par personne en plus (€)")}
+                    {money(i, "perSmallPlace", "Par lieu < 20 usagers (€)")}
+                    {money(i, "perLargePlace", "Par lieu ≥ 20 usagers (€)")}
+                  </>
+                )}
               </div>
+              {row.perSeat && <p className="text-xs text-muted-foreground">{t("seatPlans.help")}</p>}
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor={`desc-${i}`} className="text-[11px] text-muted-foreground">Pour qui (description)</Label>

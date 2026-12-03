@@ -48,4 +48,4 @@
 ## Seats and affiliations
 
 - Only people are members; entities buy seats (`guild_membership_codes`, one row per seat). `guild_affiliations` says who belongs to which entity in a guild and who is its `referent`; the payment link never implies affiliation (a funder must not become the place of those it supports). Model and rules: `docs/adhesions-sieges.md`.
-- Write affiliations only through their RPCs (or the service key for seats), and rerun `supabase/tests/entity_affiliations_rls.sql` after touching them. Reversible migrations keep their undo script in `supabase/rollbacks/`, never in `supabase/migrations/`.
+- Write affiliations only through their RPCs (or the service key for seats), and rerun `supabase/tests/entity_affiliations_rls.sql` after touching them. Seat orders (`guild_seat_orders`) own the Stripe subscription and customer; never store an entity's customer on a person's membership. Amounts come only from `seatQuote` on the server. Reversible migrations keep their undo script in `supabase/rollbacks/`, never in `supabase/migrations/`.

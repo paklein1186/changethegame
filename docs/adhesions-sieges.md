@@ -8,6 +8,7 @@ des réglages (`guild_membership_plans`).
 | --- | --- | --- |
 | Cette entité est-elle liée à la guilde ? | `guild_entity_links` | Type, statut, date de fin ; voir `reglages-guilde.md` |
 | Qui adhère ? | `user_guild_plans` | Écrit par le serveur seulement |
+| Combien de sièges, payés jusqu'à quand ? | `guild_seat_orders` | Une commande par paiement ; elle appartient à l'entité |
 | Qui paie ce siège, pour qui ? | `guild_membership_codes` | Un siège par ligne ; le code est le jeton d'accès |
 | Qui appartient à quelle entité ? | `guild_affiliations` | Une ligne `membre` (le badge), une ligne `referent` en plus pour la personne qui gère |
 | Qui a changé quoi ? | `guild_affiliation_events` | Écrit par les fonctions seulement, ne s'efface pas |
@@ -19,6 +20,28 @@ des réglages (`guild_membership_plans`).
 - `destination` : `membres` donne le badge de l'entité qui paie ; `tiers` ne le donne pas, l'occupant nomme la sienne dans
   `occupant_entity_*`. Vide pour les places achetées avant ce modèle et pour un siège offert entre personnes.
 - Le lien de paiement n'est jamais un lien entre entités : un GAL qui paie ne devient pas le lieu de ceux qu'il soutient.
+
+## Formule et commandes
+
+- Formule par siège : `guild_membership_plans.per_seat`. `base_amount_cents` est le prix d'un siège, réglé par la guilde
+  (Réglages, Adhésion, « Prix par siège »). Les anciennes formules se retirent de la vente avec « Proposée », sans être
+  effacées : qui en a une continue de la voir.
+- `guild-euro-checkout` reçoit `{ guild_id, plan_code, seats_members, seats_tiers, entity_type, entity_id }`. Sans entité,
+  la personne paie son propre siège, plus ceux qu'elle offre (`seats_tiers`). Le montant vient toujours de `seatQuote`
+  (`_shared/seat-orders.ts`), jamais du navigateur.
+- Refus possibles : `referent_exists` (seuls le référent et le responsable de la fiche commandent pour une entité qui a un
+  référent), `own_seat_needed` (qui commande sans être adhérent occupe un siège « membres »), `already_member`,
+  `invalid_quantity`.
+- Au paiement : sièges créés, référent nommé s'il n'y en a pas, siège de la personne qui commande attribué. Tout est
+  rejouable ; la commande ne passe « active » qu'en dernier.
+- Renouvellement automatique : seulement si la personne l'a coché avant de payer (`auto_renew: true`, jamais par défaut).
+  Sinon `applyRenewalChoice` arrête l'abonnement dès le paiement confirmé, une seule fois. Vaut pour toutes les formules en
+  euros et pour tout site qui appelle `guild-euro-checkout` ; le choix reste dans les métadonnées Stripe.
+- L'abonnement et le client Stripe sont ceux de la commande, pas de l'adhésion personnelle du référent. Changer de
+  référent donne la commande au suivant. Le responsable de la fiche la voit aussi : c'est la base de la page « adhésions
+  aux guildes » de l'admin de l'entité (étape 5).
+- Un siège « membres » occupé donne le badge jusqu'à la fin de la période payée ; un renouvellement le prolonge, mais ne
+  rend pas un badge retiré.
 
 ## Appartenances
 
@@ -51,5 +74,5 @@ nature et le territoire à qui crée une fiche, et les complète s'ils manquent 
 
 ## Vérifier et revenir en arrière
 
-- Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql` (transaction annulée à la fin).
-- Retour en arrière : `supabase/rollbacks/20261206090000_entity_affiliations.sql`, à lancer à la main.
+- Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql` et `seat_orders_rls.sql` (transaction annulée à la fin).
+- Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.

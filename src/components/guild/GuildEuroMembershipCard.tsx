@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, CreditCard, CalendarClock, Check, ExternalLink, Settings2, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,6 +54,8 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const [extraPersons, setExtraPersons] = useState(0);
   const [smallPlaces, setSmallPlaces] = useState(0);
   const [largePlaces, setLargePlaces] = useState(0);
+  // Jamais coché d'avance : sans ce choix, la personne paie une seule période.
+  const [autoRenew, setAutoRenew] = useState(false);
   const [busy, setBusy] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
@@ -167,6 +170,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         extra_persons: extraPersons,
         small_places: smallPlaces,
         large_places: largePlaces,
+        auto_renew: autoRenew,
         return_url: window.location.href.split("?")[0],
       },
     });
@@ -294,16 +298,29 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         count(smallPlaces, setSmallPlaces, "small", `Lieux portés de moins de 20 usagers (${euros(plan.per_small_place_cents)})`)}
       {plan && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
+      {plan && total > 0 && (
+        <div className="flex items-start gap-2 rounded-md border border-border p-2.5">
+          <Checkbox id="euro-auto-renew" className="mt-0.5" checked={autoRenew} onCheckedChange={(v) => setAutoRenew(v === true)} aria-describedby="euro-auto-renew-hint" />
+          <div className="space-y-1">
+            <Label htmlFor="euro-auto-renew" className="text-sm leading-snug">{t("euroRenewal.authorise")}</Label>
+            <p id="euro-auto-renew-hint" className="text-xs text-muted-foreground" aria-live="polite">
+              {autoRenew
+                ? t(plan.billing_interval === "month" ? "euroRenewal.onMonth" : "euroRenewal.onYear", { amount: euros(total) })
+                : t("euroRenewal.off")}
+            </p>
+          </div>
+        </div>
+      )}
       <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy}>
         {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-        {plan ? `Payer ${euros(total)} / ${plan.billing_interval === "month" ? "mois" : "an"}` : "Choisissez un profil"}
+        {plan ? `Payer ${euros(total)}${autoRenew ? (plan.billing_interval === "month" ? " / mois" : " / an") : ""}` : "Choisissez un profil"}
       </Button>
       {checkoutUrl && (
         <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">
           La page de paiement ne s'est pas ouverte ? L'ouvrir ici <ExternalLink className="h-3 w-3" />
         </a>
       )}
-      <p className="text-[11px] text-muted-foreground">Paiement sécurisé par Stripe, renouvelé automatiquement avec le même moyen de paiement. Rappel par e-mail une semaine avant chaque renouvellement ; vous pouvez l'arrêter à tout moment.</p>
+      <p className="text-[11px] text-muted-foreground">{t("euroRenewal.secure")}</p>
     </div>
   );
 

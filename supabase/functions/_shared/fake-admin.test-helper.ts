@@ -74,5 +74,8 @@ export function fakeAdmin(tables: Record<string, Row[]>, uniques: Record<string,
     }
     return q;
   }
-  return { from: query, tables };
+  // Appels de fonctions de la base : notés, jamais exécutés.
+  const rpcs: { name: string; args: Row }[] = [];
+  const rpc = (name: string, args: Row) => { rpcs.push({ name, args }); return Promise.resolve({ data: null, error: null }); };
+  return { from: query, tables, rpc, rpcs };
 }
