@@ -12,10 +12,16 @@ type Features = { discussionTab?: boolean; discussionAccess?: string; discussion
 
 /**
  * « Qui peut… » : les règles d'action d'une guilde réunies dans un seul tableau. Chaque ligne garde la colonne où elle
- * était enregistrée (`features_config` ou `members_only_voting`) ; les lecteurs ne changent pas.
+ * était enregistrée (`features_config` ou `members_only_*`). Les règles « adhérents à jour » suivent `guildDuesGate` à
+ * l'écran ; pour les quêtes et les événements, la base les impose aussi (`guild_members_only_allows`).
  * Qui voit les quêtes se règle juste en dessous (GuildQuestAccessSettings), avec ses niveaux.
  */
-export function GuildWhoCanSettings({ guild }: { guild: { id: string; features_config?: unknown; members_only_voting?: boolean | null } }) {
+type WhoCanGuild = {
+  id: string; features_config?: unknown; members_only_voting?: boolean | null; members_only_quests?: boolean | null;
+  members_only_events?: boolean | null; euro_membership_enabled?: boolean | null; enable_membership?: boolean | null;
+};
+
+export function GuildWhoCanSettings({ guild }: { guild: WhoCanGuild }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const saved = (guild.features_config && typeof guild.features_config === "object" ? guild.features_config : {}) as Features;
@@ -23,6 +29,9 @@ export function GuildWhoCanSettings({ guild }: { guild: { id: string; features_c
   const [discussionPost, setDiscussionPost] = useState(saved.discussionPostPermission || "MEMBER");
   const [proposer, setProposer] = useState(saved.decisionProposerRole || "ADMIN");
   const [voting, setVoting] = useState(guild.members_only_voting ? "ADHERENTS" : "MEMBERS");
+  const [quests, setQuests] = useState(guild.members_only_quests ? "ADHERENTS" : "MEMBERS");
+  const [events, setEvents] = useState(guild.members_only_events ? "ADHERENTS" : "MEMBERS");
+  const hasDues = !!(guild.euro_membership_enabled || guild.enable_membership);
   const [saving, setSaving] = useState(false);
   const discussionOn = saved.discussionTab !== false;
 
@@ -32,7 +41,9 @@ export function GuildWhoCanSettings({ guild }: { guild: { id: string; features_c
       discussionAccess, discussionPostPermission: discussionPost, decisionProposerRole: proposer,
     });
     const { error: votingError } = error ? { error: null }
-      : await supabase.from("guilds").update({ members_only_voting: voting === "ADHERENTS" }).eq("id", guild.id);
+      : await supabase.from("guilds").update({
+        members_only_voting: voting === "ADHERENTS", members_only_quests: quests === "ADHERENTS", members_only_events: events === "ADHERENTS",
+      }).eq("id", guild.id);
     setSaving(false);
     if (error || votingError) { toast.error(t("guildWhoCan.saveFailed"), { description: (error ?? votingError)?.message }); return; }
     toast.success(t("guildWhoCan.saved"));
@@ -45,6 +56,8 @@ export function GuildWhoCanSettings({ guild }: { guild: { id: string; features_c
       hint: discussionOn ? undefined : t("guildWhoCan.discussionOff") },
     { key: "postDiscussion", value: discussionPost, set: setDiscussionPost, options: ["MEMBER", "ADMIN"], disabled: !discussionOn },
     { key: "proposeDecisions", value: proposer, set: setProposer, options: ["MEMBER", "ADMIN"] },
+    { key: "createQuests", value: quests, set: setQuests, options: ["MEMBERS", "ADHERENTS"] },
+    { key: "createEvents", value: events, set: setEvents, options: ["MEMBERS", "ADHERENTS"] },
     { key: "vote", value: voting, set: setVoting, options: ["MEMBERS", "ADHERENTS"] },
   ];
 
@@ -53,6 +66,7 @@ export function GuildWhoCanSettings({ guild }: { guild: { id: string; features_c
       <div>
         <h2 id="who-can-title" className="text-base font-semibold">{t("guildWhoCan.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("guildWhoCan.hint")}</p>
+        {!hasDues && <p className="text-xs text-muted-foreground">{t("guildWhoCan.noDues")}</p>}
       </div>
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">

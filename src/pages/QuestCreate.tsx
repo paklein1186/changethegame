@@ -14,6 +14,7 @@ import { translateTopicName } from "@/lib/entityLabels";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { guildDuesErrorKey } from "@/hooks/useGuildMembership";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { usePlanLimits, EXTRA_QUEST_CREDIT_COST } from "@/hooks/usePlanLimits";
@@ -425,7 +426,8 @@ export default function QuestCreate() {
         .single();
 
       if (error) {
-        toast({ title: t("uiQuestCreate.failedToCreateQuest"), description: error.message, variant: "destructive" });
+        const duesKey = guildDuesErrorKey(error.message);
+        toast({ title: t("uiQuestCreate.failedToCreateQuest"), description: duesKey ? t(duesKey) : error.message, variant: "destructive" });
         return;
       }
 

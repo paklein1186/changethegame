@@ -96,7 +96,7 @@ import { GuildContributionMap } from "@/components/ocu/GuildContributionMap";
 import { GuildMonetizationTab } from "@/components/guild/GuildMonetizationTab";
 import { useQuestHostsBatch } from "@/hooks/useQuestHosts";
 import { QuestThumbnail } from "@/components/quest/QuestHostChips";
-import { useGuildMembership, guildVotingAccess, useGuildDuesInOrder } from "@/hooks/useGuildMembership";
+import { useGuildMembership, guildDuesGate, guildHasDuesRules, useGuildDuesInOrder } from "@/hooks/useGuildMembership";
 import { GuildCTGStat } from "@/components/ctg/CTGIntegrationWidgets";
 import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
@@ -199,7 +199,7 @@ function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, c
       </TabsContent>
       <TabsContent value="decisions" className="mt-4">
         {(() => {
-          if (guildVotingAccess(guild, { isAdmin, membership: guildMembership, duesInOrder }) === "dues_required") {
+          if (guildDuesGate(guild, "voting", { isAdmin, duesInOrder }) === "dues_required") {
             return <p className="text-muted-foreground">{t("guildActivity.disabled.membersOnlyGovernance")}</p>;
           }
           if (!isMember) {
@@ -319,7 +319,7 @@ export default function GuildDetail() {
 
   const limits = usePlanLimits();
   const { membership: guildMembership } = useGuildMembership(id);
-  const duesInOrder = useGuildDuesInOrder(id, !!(guild as any)?.euro_membership_enabled && !!(guild as any)?.members_only_voting);
+  const duesInOrder = useGuildDuesInOrder(id, guildHasDuesRules(guild as any));
   
   const [showGuildXpDialog, setShowGuildXpDialog] = useState(false);
   const [guildSp, setGuildSp] = useSearchParams();
@@ -890,7 +890,8 @@ export default function GuildDetail() {
           {(fc as any).events && (
             <section>
               <h3 className="font-display font-semibold flex items-center gap-2 mb-3"><CalendarDays className="h-4 w-4 text-primary" /> {t("uiGuildDetail.events")}</h3>
-              <GuildEvents guildId={guild.id} guildName={guild.name} isMember={isMember} isAdmin={isAdmin} />
+              <GuildEvents guildId={guild.id} guildName={guild.name} isMember={isMember} isAdmin={isAdmin}
+                canCreate={guildDuesGate(guild as any, "events", { isAdmin, duesInOrder }) === "allowed"} />
             </section>
           )}
 
