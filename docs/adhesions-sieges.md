@@ -150,7 +150,8 @@ connectée seulement (`member_seat_profile`, réservée au serveur) :
     "siege": { "destination": "membres", "paye_par": { "type": "entite", "entity_type": "COMPANY", "entity_id": "…", "nom": "…" } }
   },
   "appartenances": [
-    { "entity_type": "COMPANY", "entity_id": "…", "nom": "…", "nature": "association", "territoire": { "id": "…", "nom": "…" },
+    { "entity_type": "COMPANY", "entity_id": "…", "nom": "…", "nature": "association",
+      "categorie": { "id": "…", "nom": "Organisations", "couleur": "#64748b" }, "territoire": { "id": "…", "nom": "…" },
       "statut": "validee", "referent": true, "depuis": "…", "fin": null }
   ],
   "referent_de": [
@@ -163,7 +164,9 @@ connectée seulement (`member_seat_profile`, réservée au serveur) :
 - `adhesion_par` : `null` sans adhésion en cours. `via` vaut `siege` ou `personnelle` ; `siege` est `null` pour une adhésion à
   son nom. `paye_par.type` vaut `entite` ou `personne` (siège offert, avec le nom de qui l'offre).
 - `appartenances` : badges confirmés (`validee`) et demandés (`en_attente`), dans cette guilde seulement. `nature` suit
-  `entity_kind`.
+  `entity_kind` ; `categorie` est celle que la guilde donne à cette nature (« Badges de la guilde » ci-dessous), `null` sinon.
+- `roles` (champ d'avant) : chaque rôle à code porte aussi `name`, `family` (`statut`, `carte`, `fonction`) et `opens`, tels
+  que la guilde les a écrits ; `null` tant qu'elle ne les a pas remplis.
 - `referent_de` : des nombres seulement, ni jetons ni noms d'occupants.
 - Ces trois champs valent `null` si la base n'est pas encore à jour, comme `acces_quetes`.
 - Le site ne gère rien lui-même : il envoie vers `liens.rejoindre`, avec `?retour=` pour revenir.
@@ -203,8 +206,27 @@ fiche dans « Rejoindre » donne sa nature, et son territoire s'il le veut. S'il
 un admin de la plateforme, la coordination de l'agent pour une fiche importée sans responsable, ou les admins d'une guilde à
 laquelle l'entité est déjà reliée (`can_decide_suggestion`). Rien de rempli n'est remplacé.
 
+## Badges de la guilde
+
+Réglages → Accès → Badges (`?tab=roles`, l'adresse ne change pas). Décisions de PA (2026-12-03) : chaque guilde définit ses
+badges ; l'appartenance se range en catégories par nature ; elle ne donne aucun niveau d'accès.
+
+- **Statut, cartes d'accès, fonctions** : les rôles de la guilde (`entity_roles`), décrits comme dans le Handbook : famille
+  (`statut`, `carte`, `fonction`), comment on l'obtient, qui valide, ce qu'il ouvre, niveau (N1 à N3), cotisation requise,
+  durée. Les textes sont lus par les membres et le site ; vides tant que la guilde ne les a pas écrits.
+- **Durée** : sans limite ; un nombre de mois, posé à l'attribution (`apply_role_duration`) ; ou une date de fin choisie à
+  chaque attribution, que la base exige d'un admin (« Actif » est réglé ainsi). Le serveur peut attribuer sans date.
+- **Attribution** : sous les définitions, comme avant (`EntityRolesManager`). Le niveau des formules reste dans « Modèle ».
+- **Catégories d'appartenance** (`guild_affiliation_categories`) : chaque nature d'entité (`entity_kind`) dans une seule
+  catégorie, nom et couleur au choix. Lecture publique ; écriture par `save_affiliation_categories`, admins de la guilde.
+- **Nature hors catégorie** : `request_affiliation` (donc aussi le siège « tiers ») répond `nature_not_accepted`, et
+  `can_order_seats` aussi pour une entité sans siège dans la guilde. Un badge déjà demandé ou confirmé n'est pas touché ; une
+  entité qui a des sièges peut en reprendre. Sans aucune catégorie, toutes les natures sont acceptées, comme avant.
+- **À venir** (PR à part, relue) : convertir les catégories héritées des packs. Membre lieu et Partenaire territorial
+  deviennent des catégories d'appartenance ; Citoyen soutenant et Membre sympathisant rejoignent « Adhérent ».
+
 ## Vérifier et revenir en arrière
 
 - Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql`, `seat_orders_rls.sql`,
-  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql`, `seat_management_rls.sql`, `guild_membership_admin_rls.sql` et `member_seat_profile_rls.sql` (transaction annulée à la fin).
+  `solidarity_and_transfers_rls.sql`, `join_onboarding_rls.sql`, `seat_management_rls.sql`, `guild_membership_admin_rls.sql`, `member_seat_profile_rls.sql` et `guild_badges_rls.sql` (transaction annulée à la fin).
 - Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.

@@ -55,6 +55,7 @@ import { GuildMembershipIncome } from "@/components/guild/GuildMembershipIncome"
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { sendInviteNotification } from "@/lib/inviteNotification";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
+import { GuildBadgesSettings } from "@/components/guild/GuildBadgesSettings";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
 import { useNotifications } from "@/hooks/useNotifications";
 import { SourceRoleTransfer } from "@/components/guild/SourceRoleTransfer";
@@ -86,7 +87,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "adherents", get label() { return i18n.t("guildSettings.tabs.adherents"); }, icon: Users },
   { key: "applications", get label() { return i18n.t("uiGuildSettings.applications"); }, icon: Users },
   { key: "members", get label() { return i18n.t("uiGuildSettings.membersRoles"); }, icon: Users },
-  { key: "roles", get label() { return i18n.t("uiGuildSettings.customRoles"); }, icon: Tag },
+  { key: "roles", get label() { return i18n.t("guildSettings.tabs.badges"); }, icon: Tag },
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
   { key: "services-display", get label() { return i18n.t("uiGuildSettings.servicesDisplay"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
@@ -1032,8 +1033,11 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
               {/* ── Custom Roles ── */}
               {activeTab === "roles" && (
-                <div className="space-y-4 max-w-lg">
-                  <EntityRolesManager entityType="guild" entityId={guildId} members={members} />
+                <div className="space-y-10 max-w-3xl">
+                  <GuildBadgesSettings guildId={guildId} />
+                  <div className="max-w-lg">
+                    <EntityRolesManager entityType="guild" entityId={guildId} members={members} definitions={false} />
+                  </div>
                 </div>
               )}
 
