@@ -99,6 +99,28 @@ retirer les formules et convertir les adhésions.
 Pas encore géré : badges des packs et leur validation (étape 4), espace du lead et places reprises (étape 5),
 changement du nombre de places en cours d'année.
 
+## Codes solidaires et paiement sur facture (étape 3)
+
+Migration `20261204090000_solidarity_codes_and_invoices.sql`. Réglages → cotisation en euros, admins seulement.
+
+**Codes solidaires** (`guild_solidarity_codes`, `guild_solidarity_code_uses`)
+- Réduction en euros, valable pour tous les packs : nombre d'utilisations, date de fin, note. Une utilisation par personne.
+- Première année par défaut ; `on_renewals` garde la réduction aux renouvellements. Montant fixé à la création :
+  pour le changer, suspendre le code et en créer un autre.
+- Le code est réservé pendant le paiement (une heure) et compté quand le paiement est reçu (`use_solidarity_code`).
+- `guild-euro-checkout` accepte `solidarity_code` ; avec `preview: true`, il renvoie seulement
+  `{ amount_cents, renewal_cents, currency }`. Les erreurs portent un `code` (`solidarity_invalid`, `solidarity_exhausted`…).
+
+**Factures** (`guild_invoice_orders`, `guild_invoice_settings`)
+- Formules marquées « Sur facture » (`invoice_allowed`). Bas de facture (IBAN, mention de TVA) et délai : réglés par la guilde.
+- `guild-euro-invoice` : `create` (mêmes champs que le paiement par carte, plus `billing`), `mark_paid` (admin), `cancel` (payeur ou admin).
+- Stripe émet la facture (abonnement `send_invoice`). L'adhésion et les codes des places ne sont créés qu'au paiement :
+  « Virement reçu » par un admin, ou paiement en ligne de la facture. Les 12 mois courent depuis la date de facture.
+- Pas encore géré : suivi des factures de renouvellement dans cette liste et délai de grâce (étape 8).
+
+Fonctions à déployer : `guild-euro-checkout`, `guild-euro-invoice`, `guild-euro-webhook`, `guild-euro-confirm`,
+`guild-membership-redeem`, `guild-membership-reminders`, `guild-plan-conversion`.
+
 ## Codes d'adhésion : payer pour d'autres (décision du 19/11/2026)
 
 Un payeur (organisation d'accompagnement, GAL partenaire bénéficiaire) paie des places en plus de sa propre adhésion.

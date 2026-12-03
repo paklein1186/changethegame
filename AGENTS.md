@@ -37,6 +37,8 @@
 
 - Membership packs are `guild_membership_plans` rows with a `pack_type`; every amount is a guild setting, never a constant. Price and places come from `src/lib/membershipPacks.ts`, mirrored byte for byte in `_shared/membership-packs.ts`. A place gives `extra_person_plan_code`, never the payer's own pack, because the pack carries the lead's rights.
 - Converting a retired plan goes through `guild-plan-conversion` (Stripe first, then `convert_guild_plan_row`): renewals re-read `plan_code` from the Stripe subscription metadata, so changing the database alone brings the old plan back.
+- Card and invoice payments share `_shared/guild-euro-order.ts` (`prepareOrder`): price, places and solidarity code are decided there only. A solidarity use is reserved, then marked used by `activateFromSubscription`; never count it earlier. An invoice gives no membership until it is paid.
+- Call edge functions whose errors matter through `src/lib/callFunction.ts`: `functions.invoke` leaves `data` empty on a non-2xx answer, so `data?.error` never shows.
 
 ## Guild role catalogue
 

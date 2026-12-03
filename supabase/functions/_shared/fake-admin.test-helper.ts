@@ -26,7 +26,7 @@ export function fakeAdmin(tables: Record<string, Row[]>, uniques: Record<string,
   }
   function query(name: string) {
     const filters: ((r: Row) => boolean)[] = [];
-    let op: "select" | "update" | "upsert" | "insert" = "select";
+    let op: "select" | "update" | "upsert" | "insert" | "delete" = "select";
     let patch: Row | Row[] = {};
     let opts: any = {};
     let returning = false;
@@ -39,6 +39,7 @@ export function fakeAdmin(tables: Record<string, Row[]>, uniques: Record<string,
       order() { return q; },
       update(p: Row) { op = "update"; patch = p; return q; },
       upsert(p: Row | Row[], o: any = {}) { op = "upsert"; patch = p; opts = o; return q; },
+      delete() { op = "delete"; return q; },
       insert(p: Row | Row[]) { op = "insert"; patch = p; return q; },
       maybeSingle() { return Promise.resolve(run()).then((r) => ({ data: r.data?.[0] ?? null, error: r.error })); },
       single() { return q.maybeSingle(); },
@@ -48,6 +49,10 @@ export function fakeAdmin(tables: Record<string, Row[]>, uniques: Record<string,
       const rows = t(name);
       const match = (r: Row) => filters.every((f) => f(r));
       if (op === "select") return { data: rows.filter(match).map((r) => ({ ...r })), error: null };
+      if (op === "delete") {
+        tables[name] = rows.filter((r) => !match(r));
+        return { data: null, error: null };
+      }
       if (op === "update") {
         const hit = rows.filter(match);
         hit.forEach((r) => Object.assign(r, patch));

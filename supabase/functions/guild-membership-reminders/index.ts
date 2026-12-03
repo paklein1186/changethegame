@@ -52,6 +52,8 @@ interface Reminder {
   interval: "month" | "year" | null;
   renewsOn: string;
   paymentMethod: string | null;
+  /** Adhésion payée sur facture : rien n'est prélevé, une nouvelle facture est émise. */
+  byInvoice: boolean;
 }
 
 function buildHtml(name: string, r: Reminder): string {
@@ -60,15 +62,20 @@ function buildHtml(name: string, r: Reminder): string {
   return renderBrandEmail({
     lang: "fr",
     heading: name ? `Bonjour ${name},` : "Bonjour,",
-    paragraphs: [
-      `Votre cotisation ${rhythm}à <strong>${esc(r.guildName)}</strong> se renouvelle automatiquement le <strong>${esc(r.renewsOn)}</strong>.`,
-      "Vous n'avez rien à faire pour rester adhérent. Pour changer de carte ou arrêter le renouvellement, c'est ici :",
-    ],
+    paragraphs: r.byInvoice
+      ? [
+          `Votre cotisation ${rhythm}à <strong>${esc(r.guildName)}</strong> arrive à échéance le <strong>${esc(r.renewsOn)}</strong>. Une nouvelle facture sera émise ce jour-là.`,
+          "Rien n'est prélevé : votre adhésion se prolonge quand le paiement est reçu. Pour arrêter le renouvellement, c'est ici :",
+        ]
+      : [
+          `Votre cotisation ${rhythm}à <strong>${esc(r.guildName)}</strong> se renouvelle automatiquement le <strong>${esc(r.renewsOn)}</strong>.`,
+          "Vous n'avez rien à faire pour rester adhérent. Pour changer de carte ou arrêter le renouvellement, c'est ici :",
+        ],
     details: [
       ["Formule", r.planLabel],
       ["Montant", r.amount ?? "inchangé"],
-      ["Prélevé le", r.renewsOn],
-      ["Moyen de paiement", how.replace(/^sur /, "")],
+      [r.byInvoice ? "Facture émise le" : "Prélevé le", r.renewsOn],
+      ["Moyen de paiement", r.byInvoice ? "facture et virement" : how.replace(/^sur /, "")],
     ],
     cta: { label: "Gérer ma cotisation", url: `${BASE_URL}/guilds/${r.guildId}?cotisation=gerer` },
     footer: `Vous recevez cet e-mail parce que vous avez une cotisation active à ${esc(r.guildName)}. Si vous arrêtez le renouvellement, votre adhésion reste valable jusqu'au ${esc(r.renewsOn)}.`,
@@ -134,6 +141,7 @@ serve(async (req) => {
       let currency: string = m.currency ?? "eur";
       let interval: "month" | "year" | null = null;
       let paymentMethod: string | null = null;
+      let byInvoice = false;
 
       // L'abonnement chez Stripe fait foi : montant, rythme, carte, et arrêt demandé depuis Stripe.
       const secret = Deno.env.get(`STRIPE_SECRET_KEY_${guild.stripe_account_ref}`);
@@ -152,6 +160,7 @@ serve(async (req) => {
             report.skipped_cancelled++;
             continue;
           }
+          byInvoice = sub.collection_method === "send_invoice";
           renewsAt = periodEnd(sub) ?? renewsAt;
           const items = sub.items?.data ?? [];
           const total = items.reduce((s: number, it: any) => s + (it.price?.unit_amount ?? 0) * (it.quantity ?? 1), 0);
@@ -182,6 +191,7 @@ serve(async (req) => {
         interval,
         renewsOn: day(renewsAt),
         paymentMethod,
+        byInvoice,
       };
 
       if (dryRun) {

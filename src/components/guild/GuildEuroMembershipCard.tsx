@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildMembership } from "@/hooks/useGuildMembership";
 import { useNavigate } from "react-router-dom";
+import { MembershipInvoiceButton, MyOpenInvoices } from "@/components/guild/MembershipInvoice";
+import { callFunction } from "@/lib/callFunction";
 import { MembershipPackPicker, type PickablePlan } from "@/components/guild/MembershipPackPicker";
 import { minPlaces, packHasPlaces, packQuote, type PackPricing } from "@/lib/membershipPacks";
 
@@ -27,6 +29,7 @@ interface Plan extends PickablePlan {
   per_small_place_cents: number;
   per_large_place_cents: number;
   benefits?: string[] | null;
+  invoice_allowed?: boolean;
 }
 
 const asPack = (p: Plan | null): (Plan & PackPricing) | null => (p?.pack_type ? (p as Plan & PackPricing) : null);
@@ -54,6 +57,10 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const [smallPlaces, setSmallPlaces] = useState(0);
   const [largePlaces, setLargePlaces] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [solidarity, setSolidarity] = useState<{ code: string; key: string; amount: number; renewal: number } | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
@@ -167,24 +174,41 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     setPlaces(chosen ? minPlaces(chosen) : 1);
   };
 
+  // Ce qui est demandé au serveur, par carte ou sur facture. Le code solidaire ne part qu'une fois vérifié pour ce choix.
+  const choice = {
+    guild_id: guild.id,
+    plan_code: plan?.code,
+    ...(pack ? { places } : { extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces }),
+  };
+  const choiceKey = JSON.stringify(choice);
+  const reduction = solidarity?.key === choiceKey ? solidarity : null;
+  const order = { ...choice, ...(reduction ? { solidarity_code: reduction.code } : {}) };
+  const toPay = reduction?.amount ?? total;
+  // Un code tapé mais pas appliqué ferait payer le plein tarif sans prévenir.
+  const codePending = !!codeInput.trim() && !reduction;
+
+  const applyCode = async () => {
+    setCodeBusy(true);
+    const { data, error } = await callFunction<{ amount_cents: number; renewal_cents: number }>("guild-euro-checkout", { ...choice, solidarity_code: codeInput, preview: true });
+    setCodeBusy(false);
+    setCodeError(error ? t(`solidarityCodes.errors.${error.code}`, { defaultValue: t("solidarityCodes.errors.other") }) : null);
+    setSolidarity(data ? { code: codeInput, key: choiceKey, amount: data.amount_cents, renewal: data.renewal_cents } : null);
+  };
+
   const pay = async () => {
     if (!plan) return;
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke("guild-euro-checkout", {
-      body: {
-        guild_id: guild.id,
-        plan_code: plan.code,
-        ...(pack ? { places } : { extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces }),
-        return_url: window.location.href.split("?")[0],
-      },
-    });
-    const url = (data as any)?.url;
-    if (error || !url) {
+    const { data, error } = await callFunction<{ url?: string }>("guild-euro-checkout", { ...order, return_url: window.location.href.split("?")[0] });
+    if (error || !data.url) {
       setBusy(false);
-      toast({ title: "Le paiement n'a pas pu démarrer", description: (data as any)?.error ?? "Réessayez dans un instant.", variant: "destructive" });
+      toast({
+        title: "Le paiement n'a pas pu démarrer",
+        description: t(`solidarityCodes.errors.${error?.code}`, { defaultValue: t(`membershipInvoice.errors.${error?.code}`, { defaultValue: error?.message ?? "Réessayez dans un instant." }) }),
+        variant: "destructive",
+      });
       return;
     }
-    openCheckout(url);
+    openCheckout(data.url);
   };
 
   const openPortal = async () => {
@@ -316,10 +340,32 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         count(smallPlaces, setSmallPlaces, "small", `Lieux portés de moins de 20 usagers (${euros(plan.per_small_place_cents)})`)}
       {plan && !pack && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
-      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy}>
+      {plan && total > 0 && (
+        <div className="space-y-1">
+          <Label htmlFor="solidarity-code" className="text-xs">{t("solidarityCodes.field")}</Label>
+          <div className="flex gap-2">
+            <Input id="solidarity-code" value={codeInput} maxLength={30} autoComplete="off" disabled={codeBusy} onChange={(e) => { setCodeInput(e.target.value.toUpperCase()); setSolidarity(null); setCodeError(null); }} />
+            <Button type="button" variant="outline" className="shrink-0" onClick={applyCode} disabled={codeBusy || !codeInput.trim() || !!reduction}>
+              {codeBusy && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}{t("solidarityCodes.apply")}
+            </Button>
+          </div>
+          {codeError && <p className="text-xs text-destructive" role="alert">{codeError}</p>}
+          {reduction && (
+            <p className="text-xs text-primary" role="status">
+              {t("solidarityCodes.applied", { amount: euros(reduction.amount) })}
+              {reduction.renewal !== reduction.amount && ` ${t("solidarityCodes.thenRenewal", { amount: euros(reduction.renewal) })}`}
+            </p>
+          )}
+          {codePending && !codeBusy && <p className="text-xs text-muted-foreground">{t(solidarity ? "solidarityCodes.reapply" : "solidarityCodes.applyOrClear")}</p>}
+        </div>
+      )}
+      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy || codePending}>
         {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-        {plan ? `Payer ${euros(total)} / ${plan.billing_interval === "month" ? "mois" : "an"}` : "Choisissez un profil"}
+        {plan ? `Payer ${euros(toPay)}${reduction && reduction.renewal !== reduction.amount ? "" : ` / ${plan.billing_interval === "month" ? "mois" : "an"}`}` : "Choisissez un profil"}
       </Button>
+      {plan?.invoice_allowed && session?.user?.email && (
+        <MembershipInvoiceButton guildId={guild.id} userId={session.user.id} email={session.user.email} order={order} total={euros(toPay)} disabled={total <= 0 || busy || codePending} />
+      )}
       {checkoutUrl && (
         <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">
           La page de paiement ne s'est pas ouverte ? L'ouvrir ici <ExternalLink className="h-3 w-3" />
@@ -335,6 +381,10 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4" /> {t("uiGuildEuroMembershipCard.cotisation")}</h3>
         {active && <Badge>Adhérent</Badge>}
       </div>
+
+      {session?.user?.id && (
+        <MyOpenInvoices guildId={guild.id} userId={session.user.id} labels={Object.fromEntries(readablePlans.map((p) => [p.code, p.label]))} />
+      )}
 
       {active ? (
         <div className="space-y-2">

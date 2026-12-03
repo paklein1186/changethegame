@@ -130,6 +130,12 @@ export async function activateFromSubscription(
 
   if (meta.plan_code) await grantBadges(admin, guild.id, meta.user_id, meta.plan_code, end);
 
+  // Code solidaire consommé, facture réglée (sans effet pour un paiement par carte sans code).
+  if (meta.solidarity_use_id) {
+    await admin.from("guild_solidarity_code_uses").update({ status: "used", used_at: now }).eq("id", meta.solidarity_use_id).eq("status", "reserved");
+  }
+  await admin.from("guild_invoice_orders").update({ status: "paid", paid_at: now }).eq("stripe_subscription_id", sub.id).eq("status", "open");
+
   // Places payées pour d'autres : un code par place, puis prolongation des bénéficiaires.
   await syncCodes(admin, guild.id, meta, sub.id, end);
   await extendBeneficiaries(admin, guild.id, meta.user_id, sub.id, end);

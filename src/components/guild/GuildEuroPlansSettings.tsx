@@ -35,6 +35,7 @@ interface PlanRow {
   packType: PackType | "";
   included: string; // places comprises dans le montant de base
   seatPlan: string; // formule reçue par chaque place transmise
+  invoice: boolean; // peut être payée sur facture et par virement
   replacedBy: string; // pack qui remplace cette formule retirée
   isNew?: boolean;
 }
@@ -109,6 +110,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         included: String(p.included_places ?? 1),
         seatPlan: p.extra_person_plan_code ?? "",
         replacedBy: p.replaced_by_plan_code ?? "",
+        invoice: !!p.invoice_allowed,
       })),
     );
   }, [plans]);
@@ -121,7 +123,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
   const addRow = () =>
     setRows((r) => [
       ...r,
-      { code: "", label: "", billing_interval: "year", base: "0", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true, sort_order: nextOrder(r), description: "", benefits: "", packType: "", included: "1", seatPlan: "", replacedBy: "", isNew: true },
+      { code: "", label: "", billing_interval: "year", base: "0", perPerson: "0", perSmallPlace: "0", perLargePlace: "0", active: true, sort_order: nextOrder(r), description: "", benefits: "", packType: "", included: "1", seatPlan: "", replacedBy: "", invoice: false, isNew: true },
     ]);
 
   // Ajoute les packs que la guilde n'a pas encore ; ne touche pas aux formules existantes.
@@ -133,7 +135,8 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         label: t(`membershipPacks.types.${m.type}.name`),
         description: t(`membershipPacks.types.${m.type}.hint`),
         billing_interval: "year", base: m.base, perPerson: m.perPerson, perSmallPlace: "0", perLargePlace: "0",
-        active: true, sort_order: nextOrder(r) + i * 10, benefits: "", packType: m.type, included: "1", seatPlan: m.seat, replacedBy: "", isNew: true,
+        active: true, sort_order: nextOrder(r) + i * 10, benefits: "", packType: m.type, included: "1", seatPlan: m.seat, replacedBy: "",
+        invoice: packHasPlaces(m.type), isNew: true,
       })),
     ]);
   const hasOldPlans = rows.some((x) => x.packType) && rows.some((x) => !x.packType && x.active);
@@ -187,6 +190,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
         per_large_place_cents: row.packType ? 0 : cents[3],
         pack_type: row.packType || null,
         included_places: included,
+        invoice_allowed: row.invoice,
         replaced_by_plan_code: row.packType || row.active ? null : row.replacedBy || null,
         // Une formule classique garde la formule de ses personnes supplémentaires, réglée hors de cet écran.
         extra_person_plan_code: row.packType && !multi ? null : row.seatPlan || null,
@@ -253,7 +257,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-sm font-medium">{t("uiGuildEuroPlansSettings.formules")}</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={addPacks}>{t("membershipPacks.settings.addPacks")}</Button>
             <Button variant="outline" size="sm" onClick={addRow}><Plus className="h-3.5 w-3.5 mr-1" /> Ajouter une formule</Button>
           </div>
@@ -296,6 +300,9 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                 </div>
                 <label className="flex items-center gap-2 text-sm pb-2">
                   <Switch checked={row.active} onCheckedChange={(v) => update(i, { active: v })} /> Proposée
+                </label>
+                <label className="flex items-center gap-2 text-sm pb-2">
+                  <Switch checked={row.invoice} onCheckedChange={(v) => update(i, { invoice: v })} /> {t("invoiceOrders.allowed")}
                 </label>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
