@@ -4519,7 +4519,24 @@
       "help": "Space2 la lit comme un lieu de sa bibliothèque. Cocher cette case partage le nom, la description, les thèmes et le territoire de la guilde avec Space2, même si elle est privée. Décochée, la guilde est quand même partagée si elle est publique et taguée Third Spaces, mais seulement comme organisation : elle nourrit ses réponses sans entrer dans la galerie des lieux.",
       "saved": "Enregistré",
       "failed": "Impossible d'enregistrer le réglage"
-    }
+    },
+    "sections": {
+      "identity": "Identité",
+      "membership": "Adhésion",
+      "access": "Membranes et accès",
+      "links": "Entités liées",
+      "integrations": "Intégrations",
+      "economy": "Économie interne"
+    },
+    "tabs": {
+      "partnerships": "Liens et partenariats",
+      "accounting": "Contributions et sorties"
+    },
+    "votes": "Poids des votes",
+    "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
+    "showEconomy": "Afficher l'économie interne",
+    "membersRights": "Droits et engagements des membres",
+    "membersRightsHint": "Valables avec la cotisation en euros. Les réglages de prix en Coins sont masqués et conservés."
   },
   "unitChat": {
     "agentsLabel": "Interroger un agent :",
@@ -13986,6 +14003,59 @@
         "name": "Collectivité ou institution",
         "hint": "Commune, GAL, institution qui suit les lieux de son territoire."
       }
+    }
+  },
+  "entityLinks": {
+    "title": "Entités liées",
+    "hintGuild": "Les organisations, lieux, guildes et territoires rattachés à cette guilde. Un lien se voit une fois accepté par l'autre côté ; une entité sans responsable est reliée tout de suite.",
+    "hintCompany": "Les guildes auxquelles cette organisation est rattachée. Un lien se voit une fois accepté par l'autre côté.",
+    "inside": "Dans la guilde",
+    "belongsTo": "Fait partie de",
+    "empty": "Aucun lien pour l'instant.",
+    "loadFailed": "Impossible de charger les liens. Rechargez la page.",
+    "addToGuild": "Relier une entité",
+    "joinGuild": "Rejoindre une guilde",
+    "search": "Rechercher par nom",
+    "linkType": "Type de lien",
+    "noResult": "Aucun résultat pour ce nom.",
+    "add": "Relier",
+    "alreadyLinked": "Déjà reliée",
+    "added": "{{name}} est reliée",
+    "requested": "Demande envoyée à {{name}}",
+    "failed": "Le lien n'a pas pu être modifié",
+    "confirmRemove": "Mettre fin au lien avec {{name}} ?",
+    "fromPack": "Créé par une adhésion",
+    "until": "Jusqu'au {{date}}",
+    "endedOn": "Terminé le {{date}}",
+    "entities": {
+      "GUILD": "Guilde",
+      "COMPANY": "Organisation",
+      "TERRITORY": "Territoire"
+    },
+    "types": {
+      "member": "Membre",
+      "territorial_support": "Soutien territorial",
+      "network_place": "Lieu du réseau"
+    },
+    "states": {
+      "pending": "En attente",
+      "validated": "Validé",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "suspend": "Suspendre",
+      "resume": "Rétablir",
+      "remove": "Retirer",
+      "decline": "Refuser",
+      "withdraw": "Annuler la demande"
+    },
+    "done": {
+      "accept": "Lien accepté",
+      "suspend": "Lien suspendu",
+      "resume": "Lien rétabli",
+      "remove": "Lien retiré"
     }
   }
 }

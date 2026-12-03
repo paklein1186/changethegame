@@ -39,3 +39,8 @@
 
 - Guild roles follow troistiers.space badge codes (catalogue in `ensure_guild_default_roles`); `entity_roles.requires_dues` categories count only while `guild_dues_in_order` is true, and the DB refuses manual assignment otherwise: troistiers.space mirrors these badges, so access must match paid-up status.
 - Plan categories (`guild_membership_plans.badge_codes`) are synced by the `user_guild_plans` trigger; never expire or grant them by hand in functions.
+
+## Guild settings and linked entities
+
+- Guild settings pages are grouped by `src/lib/guildSettingsSections.ts` (inventory in `docs/reglages-guilde.md`); keep every `?tab=` key, because sent notifications link to them. Euro guilds hide the internal economy but must still be able to reach it.
+- `guild_entity_links` attaches organisations, places, guilds and territories to a guild; `partnerships` holds partners only, because its readers treat every accepted row as a partner. Write links through `request_guild_link` / `decide_guild_link` (or the service key for packs), and never expose `source_user_id` / `source_plan_code`.

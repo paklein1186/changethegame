@@ -185,6 +185,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
     qc.invalidateQueries({ queryKey: ["guild-membership-plans-admin", guildId] });
     qc.invalidateQueries({ queryKey: ["guild-membership-plans", guildId] });
     qc.invalidateQueries({ queryKey: ["guild", guildId] });
+    qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
   };
 
   const money = (i: number, field: "base" | "perPerson" | "perSmallPlace" | "perLargePlace", label: string) => (

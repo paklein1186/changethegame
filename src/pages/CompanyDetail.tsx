@@ -49,6 +49,7 @@ import { formatDistanceToNow } from "date-fns";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { PartnersBlock } from "@/components/partnership/PartnersBlock";
+import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -333,6 +334,7 @@ export default function CompanyDetail() {
             <div className="rounded-lg border border-border bg-card p-4 text-center"><p className="text-2xl font-bold text-primary">{services.length}</p><p className="text-sm text-muted-foreground">{t("uiCompanyDetail.services2")}</p></div>
           </div>
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
+          <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
         </TabsContent>
 
         {/* Partnerships */}
