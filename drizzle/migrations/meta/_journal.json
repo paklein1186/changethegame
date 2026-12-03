@@ -456,6 +456,13 @@
       "when": 1796329450985,
       "tag": "0064_convert_pack_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796334016876,
+      "tag": "0065_guild_members_only_creation",
+      "breakpoints": true
     }
   ]
 }

@@ -13845,6 +13845,10 @@ export type Database = {
         Args: { _guild_id: string; _user_id: string }
         Returns: number
       }
+      guild_members_only_allows: {
+        Args: { _guild_id: string; _kind: string; _user_id: string }
+        Returns: boolean
+      }
       guild_membership_overview: { Args: { p_guild_id: string }; Returns: Json }
       guild_plan_is_active: {
         Args: { _end: string; _status: string }
