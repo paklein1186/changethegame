@@ -9,7 +9,7 @@ import {
   Users, Briefcase, Settings, CreditCard, Pencil, Plus, Euro,
   Clock, Video, ToggleLeft, ToggleRight, Crown, Hash, MapPin, Tag,
   AlertCircle, Check, Loader2, ClipboardList, X, Handshake, Vote,
-  ChevronUp, ChevronDown, Globe, Eye, EyeOff, ShoppingBag, Search, Plug, KeyRound,
+  ChevronUp, ChevronDown, Globe, Eye, EyeOff, ShoppingBag, Search, Plug, KeyRound, Coins,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +55,7 @@ import { GuildMembershipIncome } from "@/components/guild/GuildMembershipIncome"
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { sendInviteNotification } from "@/lib/inviteNotification";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
+import { GuildBadgesSettings } from "@/components/guild/GuildBadgesSettings";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
 import { useNotifications } from "@/hooks/useNotifications";
 import { SourceRoleTransfer } from "@/components/guild/SourceRoleTransfer";
@@ -62,28 +63,40 @@ import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
 import { GuildMembershipSettingsPanel } from "@/components/guild/GuildMembershipSettingsPanel";
+import { GuildJoinPageSettings } from "@/components/join/GuildJoinPageSettings";
+import { GuildSolidarityCodes } from "@/components/guild/GuildSolidarityCodes";
+import { GuildTransferOrders } from "@/components/guild/GuildTransferOrders";
 import { GuildEuroPlansSettings } from "@/components/guild/GuildEuroPlansSettings";
+import { GuildMembershipAdmin } from "@/components/guild/GuildMembershipAdmin";
 import { GuildMcpTokensPanel } from "@/components/guild/GuildMcpTokensPanel";
 import { GuildAgentSettingsPanel } from "@/components/guild/GuildAgentSettingsPanel";
 import { ExitProtocolSettings } from "@/components/ocu/ExitProtocolSettings";
 import { matchesSearch } from "@/lib/searchText";
+import { guildSettingsSections, hidesInternalEconomy, type GuildSettingsTab } from "@/lib/guildSettingsSections";
+import { territoryChanges } from "@/lib/guildTerritories";
+import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { EntityMemberships } from "@/components/join/EntityMemberships";
 
-const TABS = [
+// Libellés et icônes des pages ; leur rangement en rubriques est dans guildSettingsSections.
+const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "identity", get label() { return i18n.t("uiGuildSettings.identityProfile"); }, icon: Shield },
   { key: "features", get label() { return i18n.t("uiGuildSettings.features"); }, icon: Puzzle },
   { key: "governance", get label() { return i18n.t("uiGuildSettings.governance"); }, icon: Vote },
   { key: "membership", get label() { return i18n.t("uiGuildSettings.membershipPolicy"); }, icon: ClipboardList },
   { key: "membership-contributions", get label() { return i18n.t("uiGuildSettings.membershipContributions"); }, icon: Users },
+  { key: "adherents", get label() { return i18n.t("guildSettings.tabs.adherents"); }, icon: Users },
   { key: "applications", get label() { return i18n.t("uiGuildSettings.applications"); }, icon: Users },
   { key: "members", get label() { return i18n.t("uiGuildSettings.membersRoles"); }, icon: Users },
-  { key: "roles", get label() { return i18n.t("uiGuildSettings.customRoles"); }, icon: Tag },
+  { key: "roles", get label() { return i18n.t("guildSettings.tabs.badges"); }, icon: Tag },
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
   { key: "services-display", get label() { return i18n.t("uiGuildSettings.servicesDisplay"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
   { key: "access", get label() { return i18n.t("uiGuildSettings.questAccessCoAdmins"); }, icon: KeyRound },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
-  { key: "partnerships", get label() { return i18n.t("uiGuildSettings.partnerships"); }, icon: Handshake },
+  { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
+  { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
   { key: "documents", get label() { return i18n.t("uiGuildSettings.documents"); }, icon: Briefcase },
+  { key: "accounting", get label() { return i18n.t("guildSettings.tabs.accounting"); }, icon: Coins },
   { key: "billing", get label() { return i18n.t("uiGuildSettings.unitWallet"); }, icon: CreditCard },
   { key: "website", get label() { return i18n.t("uiGuildSettings.website"); }, icon: Globe },
   { key: "mcp", get label() { return i18n.t("uiGuildSettings.mcpAgents"); }, icon: Plug },
@@ -144,6 +157,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
   const activeTab = searchParams.get("tab") || "identity";
   const setActiveTab = (tab: string) => setSearchParams({ tab });
+  const [showEconomy, setShowEconomy] = useState(false);
+  const sections = guildSettingsSections(guild, { showEconomy, activeTab });
 
   const { data: allTopics = [] } = useTopics();
   const { data: allTerritories = [] } = useTerritories();
@@ -279,12 +294,15 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
         selectedTopics.map((topicId) => ({ guild_id: guildId, topic_id: topicId }))
       );
     }
-    // Sync territories
-    await supabase.from("guild_territories").delete().eq("guild_id", guildId);
-    if (selectedTerritories.length > 0) {
-      await supabase.from("guild_territories").insert(
-        selectedTerritories.map((territoryId) => ({ guild_id: guildId, territory_id: territoryId }))
-      );
+    // Territoires : seulement les ajouts et les retraits, pour garder le territoire principal et le type de lien des autres
+    const { data: savedTerritories, error: territoriesError } = await supabase.from("guild_territories").select("territory_id").eq("guild_id", guildId);
+    if (territoriesError) { toast({ title: t("uiGuildSettings.failedToSave"), variant: "destructive" }); return; }
+    const territories = territoryChanges(savedTerritories.map((row) => row.territory_id), selectedTerritories);
+    if (territories.removed.length > 0) {
+      await supabase.from("guild_territories").delete().eq("guild_id", guildId).in("territory_id", territories.removed);
+    }
+    if (territories.added.length > 0) {
+      await supabase.from("guild_territories").insert(territories.added.map((territoryId) => ({ guild_id: guildId, territory_id: territoryId })));
     }
 
     // Drop stale auto-translations of name/description so the new text shows in every language
@@ -432,20 +450,32 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
           <nav className="md:w-52 shrink-0 space-y-1">
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
-                  activeTab === tab.key
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <tab.icon className="h-4 w-4 shrink-0" />
-                {tab.label}
-              </button>
+            {sections.map((section) => (
+              <div key={section.key} className="pb-3">
+                <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{t(`guildSettings.sections.${section.key}`)}</h2>
+                {section.tabs.map((key) => TABS.find((tab) => tab.key === key)!).map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setActiveTab(tab.key)}
+                    aria-current={activeTab === tab.key ? "page" : undefined}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${
+                      activeTab === tab.key
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    <tab.icon className="h-4 w-4 shrink-0" />
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             ))}
+            {hidesInternalEconomy(guild) && !sections.some((section) => section.key === "economy") && (
+              <div className="px-3 space-y-1">
+                <p className="text-xs text-muted-foreground">{t("guildSettings.economyHidden")}</p>
+                <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setShowEconomy(true)}>{t("guildSettings.showEconomy")}</Button>
+              </div>
+            )}
           </nav>
 
           {/* Content */}
@@ -541,16 +571,6 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     />
                     <p className="text-xs text-muted-foreground mt-2">{t("uiGuildSettings.linksAreSavedWhenYouClick")}</p>
                   </Section>
-
-                  <WebVisibilityEditor
-                    entityId={guildId}
-                    entityTable="guilds"
-                    initialVisibility={(guild as any).public_visibility || "private"}
-                    initialScopes={(guild as any).web_scopes || []}
-                    initialTags={(guild as any).web_tags || []}
-                    initialFeaturedOrder={(guild as any).featured_order ?? null}
-                    onSaved={() => qc.invalidateQueries({ queryKey: ["guild-settings", guildId] })}
-                  />
 
                   <PhysicalPlaceSection
                     guildId={guildId}
@@ -683,34 +703,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
                   <Separator />
 
-                  {/* ── Contribution Accounting ── */}
-                  <Section title={t("uiGuildSettings.contributionAccounting")} icon={<Settings className="h-5 w-5" />}>
+                  <Section title={t("guildSettings.votes")} icon={<Vote className="h-5 w-5" />}>
                     <div className="space-y-4">
-                      <div>
-                        <div className="flex items-center gap-1.5 mb-1">
-                          <Label className="text-sm font-medium">{t("uiGuildSettings.fmvRatePerHalfDay")}</Label>
-                          <span
-                            className="text-muted-foreground cursor-help"
-                            title={t("uiGuildSettings.fairMarketValueRateUsedTo")}
-                          >
-                            <AlertCircle className="h-3.5 w-3.5" />
-                          </span>
-                        </div>
-                        <Input
-                          type="number"
-                          min={10}
-                          max={5000}
-                          defaultValue={(guild as any).fmv_rate_per_half_day ?? 200}
-                          onChange={async (e) => {
-                            const val = Math.max(10, Math.min(5000, Number(e.target.value) || 200));
-                            await supabase.from("guilds").update({ fmv_rate_per_half_day: val } as any).eq("id", guildId);
-                            qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
-                          }}
-                          className="max-w-[200px]"
-                        />
-                        <p className="text-xs text-muted-foreground mt-1">{t("uiGuildSettings.default200Range105000")}</p>
-                      </div>
-
                       <div>
                         <div className="flex items-center gap-1.5 mb-1">
                           <Label className="text-sm font-medium">{t("uiGuildSettings.governanceModel")}</Label>
@@ -761,6 +755,49 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                           </div>
                         </div>
                       )}
+                    </div>
+                  </Section>
+
+                  <Separator />
+
+                  <SourceRoleTransfer
+                    entityType="guild"
+                    entityId={guildId}
+                    members={members}
+                    currentUserId={currentUser.id}
+                  />
+                </div>
+              )}
+
+              {/* ── Contribution accounting (économie interne) ── */}
+              {activeTab === "accounting" && (
+                <div className="space-y-5 max-w-lg">
+                  <Section title={t("uiGuildSettings.contributionAccounting")} icon={<Coins className="h-5 w-5" />}>
+                    <div className="space-y-4">
+                      <div>
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <Label className="text-sm font-medium">{t("uiGuildSettings.fmvRatePerHalfDay")}</Label>
+                          <span
+                            className="text-muted-foreground cursor-help"
+                            title={t("uiGuildSettings.fairMarketValueRateUsedTo")}
+                          >
+                            <AlertCircle className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <Input
+                          type="number"
+                          min={10}
+                          max={5000}
+                          defaultValue={(guild as any).fmv_rate_per_half_day ?? 200}
+                          onChange={async (e) => {
+                            const val = Math.max(10, Math.min(5000, Number(e.target.value) || 200));
+                            await supabase.from("guilds").update({ fmv_rate_per_half_day: val } as any).eq("id", guildId);
+                            qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
+                          }}
+                          className="max-w-[200px]"
+                        />
+                        <p className="text-xs text-muted-foreground mt-1">{t("uiGuildSettings.default200Range105000")}</p>
+                      </div>
 
                       {/* ── Contribution type settings ── */}
                       <div className="space-y-4 border-t border-border/40 pt-4 mt-4">
@@ -861,15 +898,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
                   <Separator />
 
-                  {/* ── Exit Protocol ── */}
                   <ExitProtocolSettings guild={guild} guildId={guildId} />
-
-                  <SourceRoleTransfer
-                    entityType="guild"
-                    entityId={guildId}
-                    members={members}
-                    currentUserId={currentUser.id}
-                  />
                 </div>
               )}
 
@@ -891,11 +920,24 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
               {/* ── Membership & Contributions ── */}
               {activeTab === "membership-contributions" && (
-                <>
-                  <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
-                  <GuildEuroPlansSettings guild={guild} guildId={guildId} />
-                </>
+                // La cotisation qui s'applique vient en premier.
+                guild.euro_membership_enabled ? (
+                  <div className="space-y-8">
+                    <GuildEuroPlansSettings guild={guild} guildId={guildId} />
+                    <GuildJoinPageSettings guild={guild} guildId={guildId} />
+                    <GuildSolidarityCodes guildId={guildId} />
+                    <GuildTransferOrders guildId={guildId} />
+                    <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
+                  </div>
+                ) : (
+                  <>
+                    <GuildMembershipSettingsPanel guild={guild} guildId={guildId} />
+                    <GuildEuroPlansSettings guild={guild} guildId={guildId} />
+                  </>
+                )
               )}
+
+              {activeTab === "adherents" && <GuildMembershipAdmin guildId={guildId} userId={currentUser.id}/>}
 
               {/* ── Applications ── */}
               {activeTab === "applications" && (
@@ -991,8 +1033,11 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
               {/* ── Custom Roles ── */}
               {activeTab === "roles" && (
-                <div className="space-y-4 max-w-lg">
-                  <EntityRolesManager entityType="guild" entityId={guildId} members={members} />
+                <div className="space-y-10 max-w-3xl">
+                  <GuildBadgesSettings guildId={guildId} />
+                  <div className="max-w-lg">
+                    <EntityRolesManager entityType="guild" entityId={guildId} members={members} definitions={false} />
+                  </div>
                 </div>
               )}
 
@@ -1167,8 +1212,12 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               )}
 
               {/* ── Partnerships ── */}
+              {activeTab === "seats" && <EntityMemberships entityType="GUILD" entityId={guildId} />}
               {activeTab === "partnerships" && (
-                <PartnershipsTab entityType="GUILD" entityId={guildId} isAdmin={true} />
+                <div className="space-y-10">
+                  <EntityLinksPanel entityType="GUILD" entityId={guildId} />
+                  <PartnershipsTab entityType="GUILD" entityId={guildId} isAdmin={true} />
+                </div>
               )}
 
               {/* ── Website ── */}

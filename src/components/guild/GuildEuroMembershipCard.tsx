@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, CalendarClock, Check, ExternalLink, Settings2, AlertTriangle } from "lucide-react";
+import { Loader2, CreditCard, CalendarClock, Check, DoorOpen, Settings2, AlertTriangle } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,13 +11,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildMembership } from "@/hooks/useGuildMembership";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { MembershipPayment, openStripePage } from "@/components/guild/MembershipPayment";
+import { MyAwaitedTransfers } from "@/components/guild/MembershipTransfer";
+import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
+import { joinPath, planIsActive } from "@/lib/joinGuild";
 
 /**
  * Cotisation de guilde en euros (Stripe), pour les guildes qui ont activé
  * `euro_membership_enabled`. Remplace la carte d'adhésion en Coins.
- * Au retour de Stripe (?adhesion=ok&session_id=…), confirme le paiement
- * auprès de guild-euro-confirm, sans attendre le webhook.
+ * Le paiement et son retour sont partagés avec la page « Rejoindre » (MembershipPayment, useConfirmGuildPayment).
  */
 
 interface Plan {
@@ -30,6 +33,8 @@ interface Plan {
   per_large_place_cents: number;
   description?: string | null;
   benefits?: string[] | null;
+  transfer_allowed?: boolean;
+  per_seat?: boolean;
 }
 
 interface MyPlan {
@@ -53,12 +58,9 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const [extraPersons, setExtraPersons] = useState(0);
   const [smallPlaces, setSmallPlaces] = useState(0);
   const [largePlaces, setLargePlaces] = useState(0);
-  const [busy, setBusy] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
   const [highlight, setHighlight] = useState(false);
-  const confirmed = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Lien « Gérer ma cotisation » de l'e-mail de rappel (?cotisation=gerer) : on amène la carte à l'écran.
@@ -79,7 +81,8 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
     queryFn: async (): Promise<Plan[]> => {
       const { data } = await supabase
         .from("guild_membership_plans" as any)
-        .select("code, label, billing_interval, base_amount_cents, per_extra_person_cents, per_small_place_cents, per_large_place_cents, description, benefits")
+        // Tout : une colonne pas encore créée en base ne doit pas faire disparaître les formules.
+        .select("*")
         .eq("guild_id", guild.id)
         .eq("active", true)
         .order("sort_order");
@@ -101,44 +104,12 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       return ((data as any) ?? []) as MyPlan[];
     },
   });
-  const planIsActive = (p: MyPlan) => {
-    const e = p.current_period_end ?? p.membership_expires_at;
-    return ["active", "grace"].includes(p.status) && (!e || new Date(e) > new Date());
-  };
-  const activeCodes = new Set(myPlans.filter(planIsActive).map((p) => p.plan_code));
+  const activeCodes = new Set(myPlans.filter((p) => planIsActive(p)).map((p) => p.plan_code));
   const availablePlans = plans.filter((p) => !activeCodes.has(p.code));
   const [addOpen, setAddOpen] = useState(false);
 
-  // Retour de Stripe : on confirme le paiement une seule fois, puis on nettoie l'adresse.
-  useEffect(() => {
-    if (confirmed.current || !session) return;
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session_id");
-    const outcome = params.get("adhesion");
-    if (outcome === "annulee") {
-      toast({ title: "Paiement annulé", description: "Aucun montant n'a été débité." });
-    }
-    if (outcome !== "ok" || !sessionId) return;
-    confirmed.current = true;
-    (async () => {
-      const { data, error } = await supabase.functions.invoke("guild-euro-confirm", {
-        body: { guild_id: guild.id, session_id: sessionId },
-      });
-      if (error || (data as any)?.error) {
-        toast({ title: "Paiement reçu, confirmation en attente", description: "Rechargez la page dans un instant.", variant: "destructive" });
-      } else if ((data as any)?.pending) {
-        toast({ title: "Paiement en cours de validation", description: "Votre adhésion sera activée dès sa confirmation." });
-      } else {
-        toast({ title: "Adhésion activée", description: "Merci ! Votre badge Adhérent est actif." });
-        refresh();
-        refetchMyPlans();
-      }
-      params.delete("session_id");
-      params.delete("adhesion");
-      const rest = params.toString();
-      window.history.replaceState(null, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
-    })();
-  }, [session, guild.id, toast, refresh, refetchMyPlans]);
+  // Retour de Stripe : le paiement est confirmé une seule fois.
+  useConfirmGuildPayment(guild.id, () => { refresh(); refetchMyPlans(); });
 
   const plan = plans.find((p) => p.code === planCode) ?? null;
   const total = plan
@@ -157,27 +128,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   const isCreator = guild.created_by_user_id === session?.user?.id;
   const blocked = needsApproval && application?.status !== "APPROVED" && !isCreator;
 
-  const pay = async () => {
-    if (!plan) return;
-    setBusy(true);
-    const { data, error } = await supabase.functions.invoke("guild-euro-checkout", {
-      body: {
-        guild_id: guild.id,
-        plan_code: plan.code,
-        extra_persons: extraPersons,
-        small_places: smallPlaces,
-        large_places: largePlaces,
-        return_url: window.location.href.split("?")[0],
-      },
-    });
-    const url = (data as any)?.url;
-    if (error || !url) {
-      setBusy(false);
-      toast({ title: "Le paiement n'a pas pu démarrer", description: (data as any)?.error ?? "Réessayez dans un instant.", variant: "destructive" });
-      return;
-    }
-    openCheckout(url);
-  };
+  const choice = { guild_id: guild.id, plan_code: plan?.code, extra_persons: extraPersons, small_places: smallPlaces, large_places: largePlaces };
 
   const openPortal = async () => {
     setPortalBusy(true);
@@ -194,7 +145,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       });
       return;
     }
-    openCheckout(url);
+    openStripePage(url);
     setPortalBusy(false);
   };
 
@@ -204,27 +155,6 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
       Gérer ma cotisation
     </Button>
   );
-
-  /**
-   * Stripe refuse de s'afficher dans une iframe (aperçus Lovable, intégrations) :
-   * on ouvre la page de paiement en pleine fenêtre, sinon dans un nouvel onglet,
-   * et on garde un lien cliquable si le navigateur bloque les deux.
-   */
-  const openCheckout = (url: string) => {
-    setBusy(false);
-    setCheckoutUrl(url);
-    if (window.top === window.self) {
-      window.location.assign(url);
-      return;
-    }
-    try {
-      window.top!.location.href = url;
-      return;
-    } catch {
-      /* navigation de la fenêtre parente interdite : on tente un nouvel onglet */
-    }
-    window.open(url, "_blank", "noopener");
-  };
 
   const priceOf = (p: Plan) =>
     `${euros(p.base_amount_cents)} / ${p.billing_interval === "month" ? "mois" : "an"}${
@@ -294,16 +224,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         count(smallPlaces, setSmallPlaces, "small", `Lieux portés de moins de 20 usagers (${euros(plan.per_small_place_cents)})`)}
       {plan && plan.per_large_place_cents > 0 &&
         count(largePlaces, setLargePlaces, "large", `Lieux portés de 20 usagers ou plus (${euros(plan.per_large_place_cents)})`)}
-      <Button size="sm" className="w-full" onClick={pay} disabled={!plan || total <= 0 || busy}>
-        {busy && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
-        {plan ? `Payer ${euros(total)} / ${plan.billing_interval === "month" ? "mois" : "an"}` : "Choisissez un profil"}
-      </Button>
-      {checkoutUrl && (
-        <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">
-          La page de paiement ne s'est pas ouverte ? L'ouvrir ici <ExternalLink className="h-3 w-3" />
-        </a>
-      )}
-      <p className="text-[11px] text-muted-foreground">Paiement sécurisé par Stripe, renouvelé automatiquement avec le même moyen de paiement. Rappel par e-mail une semaine avant chaque renouvellement ; vous pouvez l'arrêter à tout moment.</p>
+      <MembershipPayment plan={plan} choice={choice} total={total} returnUrl={window.location.href.split("?")[0]} />
     </div>
   );
 
@@ -313,6 +234,16 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
         <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4" /> {t("uiGuildEuroMembershipCard.cotisation")}</h3>
         {active && <Badge>Adhérent</Badge>}
       </div>
+
+      {session?.user?.id && (
+        <MyAwaitedTransfers guildId={guild.id} userId={session.user.id} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />
+      )}
+
+      {plans.some((p) => p.per_seat) && (
+        <Button size="sm" variant="outline" className="h-auto w-full gap-1.5 whitespace-normal py-2" asChild>
+          <Link to={joinPath(guild.id)}><DoorOpen className="h-3.5 w-3.5 shrink-0" /> {t("joinGuild.open")}</Link>
+        </Button>
+      )}
 
       {active ? (
         <div className="space-y-2">

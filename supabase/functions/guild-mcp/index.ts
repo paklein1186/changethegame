@@ -7,6 +7,7 @@ import { Hono } from "npm:hono@4";
 import { McpServer, StreamableHttpTransport } from "npm:mcp-lite@^0.10.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { searchPattern } from "../_shared/search-text.ts";
+import { effectiveScopes, requireEconomy } from "../_shared/mcp-scopes.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -64,10 +65,13 @@ async function authenticate(req: Request): Promise<TokenCtx | null> {
     .eq("id", data.id)
     .then(() => {});
 
+  // Une clé écrit au nom de la personne qui l'a créée : elle perd l'écriture si cette personne n'est plus admin.
+  const { data: creatorIsAdmin } = await admin.rpc("is_guild_admin", { _guild_id: data.guild_id, _user_id: data.created_by });
+
   return {
     guildId: data.guild_id as string,
     tokenId: data.id as string,
-    scopes: (data.scopes as string[]) ?? ["read"],
+    scopes: effectiveScopes(data.scopes as string[], creatorIsAdmin === true),
     createdBy: data.created_by as string,
   };
 }
@@ -82,6 +86,12 @@ async function guildPostScope(guildId: string): Promise<string> {
   const or = [`and(context_type.in.(GUILD,GUILD_DISCUSSION,guild),context_id.eq.${guildId})`];
   if (roomIds.length) or.push(`room_id.in.(${roomIds.join(",")})`);
   return or.join(",");
+}
+
+/** Le message appartient-il à la guilde (sa discussion ou un de ses salons) ? */
+async function postInGuild(guildId: string, postId: string): Promise<boolean> {
+  const { data } = await admin.from("feed_posts").select("id").eq("id", postId).or(await guildPostScope(guildId)).maybeSingle();
+  return !!data;
 }
 
 async function guildRoomIds(guildId: string): Promise<string[]> {
@@ -423,8 +433,12 @@ function buildServer(ctx: TokenCtx) {
           .eq("guild_id", ctx.guildId)
           .maybeSingle();
         if (!data) throw new Error("Quest not in this guild.");
-      } else if (target_type === "guild" && target_id !== ctx.guildId) {
-        throw new Error("Token not authorized for this guild.");
+      } else if (target_type === "guild") {
+        if (target_id !== ctx.guildId) throw new Error("Token not authorized for this guild.");
+      } else if (target_type === "post") {
+        if (!(await postInGuild(ctx.guildId, target_id))) throw new Error("Post not in this guild.");
+      } else {
+        throw new Error("Unknown target_type: use quest, post or guild.");
       }
       const { data, error } = await admin
         .from("attachments")
@@ -898,12 +912,9 @@ function buildServer(ctx: TokenCtx) {
       } else if (target_type === "guild") {
         if (target_id !== ctx.guildId) throw new Error("Guild id mismatch.");
       } else if (target_type === "post") {
-        const { data } = await admin
-          .from("feed_posts")
-          .select("guild_id")
-          .eq("id", target_id)
-          .maybeSingle();
-        if (!data || data.guild_id !== ctx.guildId) throw new Error("Post not in this guild.");
+        if (!(await postInGuild(ctx.guildId, target_id))) throw new Error("Post not in this guild.");
+      } else {
+        throw new Error("Unknown target_type: use quest, post or guild.");
       }
       const { data, error } = await admin
         .from("attachments")
@@ -926,7 +937,7 @@ function buildServer(ctx: TokenCtx) {
   server.tool({
     name: "award_xp",
     description:
-      "Award XP to a guild member. Admin-only (token owner must be guild admin/source). Requires 'write' scope.",
+      "Award XP to a guild member. Admin-only (token owner must be guild admin/source). Requires 'economy' scope.",
     inputSchema: {
       type: "object",
       properties: {
@@ -941,7 +952,7 @@ function buildServer(ctx: TokenCtx) {
       amount,
       reason,
     }: { user_id: string; amount: number; reason?: string }) => {
-      if (!ctx.scopes.includes("write")) throw new Error("Token lacks 'write' scope.");
+      requireEconomy(ctx.scopes);
       await assertGuildAdmin();
       if (!Number.isFinite(amount) || amount <= 0 || amount > 500) {
         throw new Error("amount must be 1..500.");
@@ -983,7 +994,7 @@ function buildServer(ctx: TokenCtx) {
   server.tool({
     name: "transfer_ctg",
     description:
-      "Transfer $CTG from the token owner's wallet to a guild member. Admin-only. Requires 'write' scope.",
+      "Transfer $CTG from the token owner's wallet to a guild member. Admin-only. Requires 'economy' scope.",
     inputSchema: {
       type: "object",
       properties: {
@@ -998,7 +1009,7 @@ function buildServer(ctx: TokenCtx) {
       amount,
       note,
     }: { to_user_id: string; amount: number; note?: string }) => {
-      if (!ctx.scopes.includes("write")) throw new Error("Token lacks 'write' scope.");
+      requireEconomy(ctx.scopes);
       await assertGuildAdmin();
       if (!Number.isFinite(amount) || amount <= 0 || amount > 10000) {
         throw new Error("amount must be 1..10000.");

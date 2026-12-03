@@ -4528,7 +4528,27 @@
       "help": "Space2 la lit comme un lieu de sa bibliothèque. Cocher cette case partage le nom, la description, les thèmes et le territoire de la guilde avec Space2, même si elle est privée. Décochée, la guilde est quand même partagée si elle est publique et taguée Third Spaces, mais seulement comme organisation : elle nourrit ses réponses sans entrer dans la galerie des lieux.",
       "saved": "Enregistré",
       "failed": "Impossible d'enregistrer le réglage"
-    }
+    },
+    "sections": {
+      "identity": "Identité",
+      "membership": "Adhésion",
+      "access": "Membranes et accès",
+      "links": "Entités liées",
+      "integrations": "Intégrations",
+      "economy": "Économie interne"
+    },
+    "tabs": {
+      "partnerships": "Liens et partenariats",
+      "accounting": "Contributions et sorties",
+      "seats": "Adhésions aux guildes",
+      "adherents": "Adhérents",
+      "badges": "Badges"
+    },
+    "votes": "Poids des votes",
+    "economyHidden": "Cette guilde cotise en euros : l'économie interne (Coins, crédits, XP, $CTG) est masquée.",
+    "showEconomy": "Afficher l'économie interne",
+    "membersRights": "Droits et engagements des membres",
+    "membersRightsHint": "Valables avec la cotisation en euros. Les réglages de prix en Coins sont masqués et conservés."
   },
   "unitChat": {
     "agentsLabel": "Interroger un agent :",
@@ -5201,6 +5221,7 @@
     "activityHintSince": "en repartant du",
     "createTitle": "Créer une clé",
     "readOnly": "Lecture seule (recommandé pour un agent qui suit la guilde)",
+    "economy": "Autoriser aussi à distribuer de l'XP et des $CTG (depuis votre portefeuille)",
     "nameLabel": "Nom de la clé",
     "namePlaceholder": "ex. « {{guild}} » — Claude",
     "myGuild": "Ma guilde",
@@ -5215,7 +5236,8 @@
     "revokedBadge": "Révoquée",
     "scope": {
       "read": "lecture",
-      "write": "écriture"
+      "write": "écriture",
+      "economy": "XP et $CTG"
     },
     "copy": "Copier",
     "copied": "Copié dans le presse-papiers",
@@ -13881,7 +13903,9 @@
     "levelFor": "Niveau donné par {{name}}",
     "whoSees": "Une quête réglée sur {{level}} : sa fiche est visible à partir de {{level}} (ici : {{list}}, plus les admins) ; son contenu reste réservé à l'équipe de la quête et aux admins. Chacun a le niveau le plus haut de ses rôles et formules.",
     "nobodyExtra": "aucun rôle ni formule",
-    "requiresDues": "cotisation requise"
+    "requiresDues": "cotisation requise",
+    "badgesMoved": "Le niveau, la cotisation requise et la description de chaque badge se règlent dans",
+    "badgesLink": "Accès → Badges"
   },
   "matchmakerHub": {
     "target": "Chercher pour",
@@ -13924,7 +13948,7 @@
     "none": "Aucune cotisation",
     "required": "Cotisation requise",
     "suspended": "suspendue",
-    "actifEnd": "Date de fin de la mission (AAAA-MM-JJ)"
+    "actifEnd": "Date de fin de ce badge (AAAA-MM-JJ)"
   },
   "portal": {
     "title": "Bienvenue depuis {{site}}",
@@ -13992,6 +14016,671 @@
       "partenaire_territorial": {
         "name": "Collectivité ou institution",
         "hint": "Commune, GAL, institution qui suit les lieux de son territoire."
+      }
+    },
+    "titleJoin": "Rejoindre {{site}}",
+    "oneAccountJoin": "{{site}} utilise changethegame pour ses adhésions : votre compte est créé en un instant si vous n'en avez pas.",
+    "nextJoin": "Juste après, vous reprendrez votre adhésion là où vous en étiez."
+  },
+  "entityLinks": {
+    "title": "Entités liées",
+    "hintGuild": "Les organisations, lieux, guildes et territoires rattachés à cette guilde. Un lien se voit une fois accepté par l'autre côté ; une entité sans responsable est reliée tout de suite.",
+    "hintCompany": "Les guildes auxquelles cette organisation est rattachée. Un lien se voit une fois accepté par l'autre côté.",
+    "inside": "Dans la guilde",
+    "belongsTo": "Fait partie de",
+    "empty": "Aucun lien pour l'instant.",
+    "loadFailed": "Impossible de charger les liens. Rechargez la page.",
+    "addToGuild": "Relier une entité",
+    "joinGuild": "Rejoindre une guilde",
+    "search": "Rechercher par nom",
+    "linkType": "Type de lien",
+    "noResult": "Aucun résultat pour ce nom.",
+    "add": "Relier",
+    "alreadyLinked": "Déjà reliée",
+    "added": "{{name}} est reliée",
+    "requested": "Demande envoyée à {{name}}",
+    "failed": "Le lien n'a pas pu être modifié",
+    "confirmRemove": "Mettre fin au lien avec {{name}} ?",
+    "fromPack": "Créé par une adhésion",
+    "until": "Jusqu'au {{date}}",
+    "endedOn": "Terminé le {{date}}",
+    "entities": {
+      "GUILD": "Guilde",
+      "COMPANY": "Organisation",
+      "TERRITORY": "Territoire"
+    },
+    "types": {
+      "member": "Membre",
+      "territorial_support": "Soutien territorial",
+      "network_place": "Lieu du réseau"
+    },
+    "states": {
+      "pending": "En attente",
+      "validated": "Validé",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "suspend": "Suspendre",
+      "resume": "Rétablir",
+      "remove": "Retirer",
+      "decline": "Refuser",
+      "withdraw": "Annuler la demande"
+    },
+    "done": {
+      "accept": "Lien accepté",
+      "suspend": "Lien suspendu",
+      "resume": "Lien rétabli",
+      "remove": "Lien retiré"
+    }
+  },
+  "seatPlans": {
+    "perSeat": "Prix par siège",
+    "seatPrice": "Prix d'un siège (€)",
+    "help": "Chaque siège fait adhérer une personne. Une entité peut en acheter plusieurs : le serveur multiplie ce prix par le nombre de sièges.",
+    "priceMissing": "Indiquez le prix d'un siège pour « {{name}} ».",
+    "transfer": "Payable par virement"
+  },
+  "euroRenewal": {
+    "authorise": "Autoriser le renouvellement automatique",
+    "onYear": "{{amount}} seront prélevés chaque année avec le même moyen de paiement. Un rappel par e-mail part une semaine avant ; vous pouvez l'arrêter à tout moment.",
+    "onMonth": "{{amount}} seront prélevés chaque mois avec le même moyen de paiement. Vous pouvez l'arrêter à tout moment.",
+    "off": "Facultatif. Sans cette autorisation, vous payez une seule fois et l'adhésion s'arrête à la fin de la période.",
+    "secure": "Paiement sécurisé par Stripe."
+  },
+  "solidarityCodes": {
+    "title": "Codes solidaires",
+    "hint": "Un code réduit le montant total d'un paiement, quel que soit le nombre de sièges. Chaque personne peut utiliser un code une seule fois.",
+    "new": "Nouveau code",
+    "code": "Code (8 caractères au moins)",
+    "amount": "Réduction (€)",
+    "maxUses": "Nombre d'utilisations (vide = sans limite)",
+    "expires": "Valable jusqu'au (vide = sans limite)",
+    "note": "Note pour les admins",
+    "onRenewals": "Garder la réduction aux renouvellements",
+    "onRenewalsHint": "Sinon, la réduction vaut pour la première période et le prix normal s'applique ensuite, si le renouvellement est autorisé.",
+    "create": "Créer le code",
+    "cancel": "Annuler",
+    "empty": "Aucun code solidaire pour l'instant.",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "off": "{{amount}} de réduction",
+    "everyYear": "chaque année",
+    "firstYear": "première année",
+    "usesOf": "{{used}} sur {{max}} utilisés",
+    "uses": "utilisé {{used}} fois",
+    "until": "jusqu'au {{date}}",
+    "usedBy": "Utilisé par : {{names}}",
+    "toggle": "Activer ou suspendre le code {{code}}",
+    "states": {
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "expired": "Expiré",
+      "exhausted": "Épuisé"
+    },
+    "badCode": "Le code doit avoir 8 à 24 lettres ou chiffres",
+    "badAmount": "Réduction invalide",
+    "duplicate": "Ce code existe déjà",
+    "createFailed": "Le code n'a pas pu être créé",
+    "updateFailed": "Le code n'a pas pu être modifié",
+    "field": "Code solidaire (si vous en avez un)",
+    "apply": "Appliquer",
+    "applied": "Code appliqué : {{amount}} à payer.",
+    "reapply": "Votre choix a changé : appliquez le code à nouveau.",
+    "applyOrClear": "Appliquez ce code, ou effacez-le pour payer le prix normal."
+  },
+  "orderErrors": {
+    "solidarity_invalid": "Ce code n'est pas valable.",
+    "solidarity_already_used": "Vous avez déjà utilisé ce code.",
+    "solidarity_exhausted": "Ce code a été utilisé autant de fois que prévu.",
+    "solidarity_too_high": "Ce code dépasse le montant de cette adhésion. Contactez la guilde.",
+    "solidarity_busy": "Ce code sert déjà dans un autre paiement ouvert. Terminez-le, ou réessayez dans une heure.",
+    "already_member": "Vous avez déjà cette adhésion.",
+    "transfer_pending": "Un virement est déjà attendu pour cette adhésion. Attendez sa confirmation ou annulez-le d'abord.",
+    "too_many_transfers": "Vous avez déjà trois virements en attente. Réglez-les ou annulez-les d'abord.",
+    "transfer_not_allowed": "Cette formule ne se paie pas par virement.",
+    "billing_missing": "Indiquez le nom et l'adresse complète.",
+    "referent_exists": "Cette entité a déjà un référent. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel.",
+    "own_seat_needed": "Gardez au moins un siège pour vous.",
+    "invalid_quantity": "Indiquez un nombre de sièges valable.",
+    "not_awaited": "Cette demande n'attend plus de virement.",
+    "no_account": "La personne qui a fait cette demande n'a plus de compte.",
+    "not_matched": "Le paiement n'a pas pu être relié à la guilde. Réessayez.",
+    "other": "L'opération n'a pas abouti. Réessayez dans un instant.",
+    "has_seats": "Cette entité a déjà une adhésion. Utilisez un code d'adhésion de sa part, ou adhérez à titre individuel.",
+    "renews_automatically": "Cette commande se renouvelle déjà automatiquement.",
+    "too_early": "Cette commande se prolonge au plus tôt trois mois avant sa fin.",
+    "nothing_to_renew": "Choisissez au moins un siège à prolonger.",
+    "other_plan": "Cette formule n'est plus celle de la commande.",
+    "nature_not_accepted": "Cette guilde ne décerne pas de badge pour ce type d'entité. Adhérez à titre individuel, ou choisissez une autre entité."
+  },
+  "membershipTransfer": {
+    "button": "Payer par virement, sur facture",
+    "title": "Payer {{total}} par virement",
+    "text": "La guilde vous envoie une facture à cette adresse. L'adhésion commence quand le virement est reçu, pour une période complète, et ne se renouvelle pas toute seule.",
+    "back": "Retour",
+    "submit": "Envoyer la demande",
+    "created": "Demande enregistrée",
+    "createdHint": "Les informations de paiement partent à {{email}} et restent sur cette page.",
+    "failed": "La demande n'a pas pu être envoyée",
+    "pending": "Virement attendu",
+    "communication": "Communication : {{reference}}",
+    "pendingHint": "L'adhésion commencera quand la guilde aura confirmé le virement.",
+    "cancel": "Annuler la demande",
+    "cancelConfirm": "Annuler cette demande ? Si vous avez déjà fait le virement, contactez plutôt la guilde.",
+    "cancelFailed": "La demande n'a pas pu être annulée",
+    "fields": {
+      "name": "Nom de l'organisation ou de la personne",
+      "line1": "Rue et numéro",
+      "postal_code": "Code postal",
+      "city": "Ville",
+      "country": "Pays (2 lettres, ex. BE)",
+      "company_number": "Numéro d'entreprise (facultatif)",
+      "reference": "Votre référence ou bon de commande (facultatif)"
+    }
+  },
+  "transferOrders": {
+    "title": "Virements et factures",
+    "hint": "Pour les formules payables par virement. Émettez la facture dans votre comptabilité avec l'adresse ci-dessous, notez son numéro, puis confirmez le virement à son arrivée : l'adhésion commence ce jour-là.",
+    "instructions": "Informations de paiement, envoyées à la personne qui paie",
+    "instructionsPlaceholder": "Compte bancaire (IBAN), titulaire, délai de paiement…",
+    "save": "Enregistrer",
+    "saved": "Informations de paiement enregistrées",
+    "saveFailed": "Enregistrement impossible",
+    "loadFailed": "Les virements n'ont pas pu être chargés.",
+    "empty": "Aucun virement demandé pour l'instant.",
+    "waiting": "Virement attendu",
+    "received": "Virement reçu",
+    "seats_one": "1 siège",
+    "seats_many": "{{count}} sièges",
+    "seats_other": "{{count}} sièges",
+    "askedOn": "demandé le {{date}}",
+    "receivedOn": "reçu le {{date}}",
+    "invoiceNumber": "N° de facture",
+    "numberSaved": "Numéro de facture enregistré",
+    "confirm": "Virement reçu",
+    "cancel": "Annuler",
+    "confirmTitle": "Confirmer le virement",
+    "confirmText": "Vous confirmez avoir reçu {{amount}} de {{name}} ? L'adhésion commence tout de suite.",
+    "cancelTitle": "Annuler la demande",
+    "cancelText": "La demande de {{name}} ({{amount}}) sera annulée. Si la facture est déjà émise, annulez-la aussi dans votre comptabilité.",
+    "back": "Retour",
+    "confirmed": "Adhésion activée",
+    "canceled": "Demande annulée",
+    "actionFailed": "L'opération n'a pas abouti"
+  },
+  "membershipPayment": {
+    "cancelled": "Paiement annulé",
+    "cancelledHint": "Aucun montant n'a été débité.",
+    "unconfirmed": "Paiement reçu, confirmation en attente",
+    "unconfirmedHint": "Rechargez la page dans un instant.",
+    "processing": "Paiement en cours de validation",
+    "processingHint": "Votre adhésion sera activée dès sa confirmation.",
+    "confirmed": "Adhésion activée",
+    "confirmedHint": "Merci ! Votre adhésion est active.",
+    "notStarted": "Le paiement n'a pas pu démarrer",
+    "pay": "Payer {{amount}}",
+    "payYear": "Payer {{amount}} / an",
+    "payMonth": "Payer {{amount}} / mois",
+    "chooseFirst": "Choisissez un profil",
+    "openHere": "La page de paiement ne s'est pas ouverte ? L'ouvrir ici"
+  },
+  "joinPageSettings": {
+    "title": "Page « Je veux rejoindre »",
+    "hint": "La page d'entrée de la guilde. Mettez son adresse derrière le bouton « Adhérer » de votre site. Elle s'ouvre quand une formule au prix par siège est proposée.",
+    "see": "Voir la page",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "pageTitle": "Titre (vide = titre par défaut)",
+    "intro": "Texte d'accueil",
+    "save": "Enregistrer",
+    "saved": "Page enregistrée",
+    "failed": "La page n'a pas pu être enregistrée",
+    "returnSites": "Autres sites où revenir après l'adhésion (un par ligne)",
+    "returnSitesHint": "Le site web de la guilde est déjà autorisé. Utile pour une version d'essai."
+  },
+  "entityRequests": {
+    "title": "Demandes à examiner",
+    "badge": "{{person}} demande le badge de « {{entity}} ».",
+    "details": "{{person}} propose de compléter la fiche « {{entity}} ».",
+    "someone": "Une personne",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "accepted": "Demande acceptée",
+    "refused": "Demande refusée",
+    "failed": "La réponse n'a pas pu être enregistrée"
+  },
+  "joinGuild": {
+    "title": "Je veux rejoindre {{guild}}",
+    "open": "Adhérer pour une entité ou occuper un siège",
+    "start": "Continuer",
+    "startHint": "Sans mot de passe : un lien de connexion reçu par e-mail, ou votre compte Google.",
+    "back": "Retour",
+    "backTo": "Revenir sur {{site}}",
+    "toGuild": "Aller à la page de {{guild}}",
+    "applicationFirst": "Cette guilde valide les adhésions : envoyez d'abord une candidature depuis sa page.",
+    "applicationPending": "Votre candidature est en cours d'examen. Vous pourrez adhérer dès qu'elle sera acceptée.",
+    "entries": {
+      "title": "Comment voulez-vous commencer ?",
+      "more": "Autre chose ?",
+      "join": {
+        "name": "J'adhère",
+        "hint": "Pour vous, ou au nom d'une entité qui paie des sièges."
+      },
+      "seat": {
+        "name": "J'occupe un siège",
+        "hint": "Vous avez reçu un jeton : l'adhésion est déjà payée."
+      }
+    },
+    "plan": "Formule",
+    "priceYear": "{{amount}} par personne et par an.",
+    "priceMonth": "{{amount}} par personne et par mois.",
+    "who": {
+      "title": "Pour qui ?",
+      "me": {
+        "name": "Pour moi",
+        "hint": "En votre nom."
+      },
+      "entity": {
+        "name": "Au nom d'une entité",
+        "hint": "Vous payez sa cotisation et en devenez le référent : lieu, collectif, réseau, association, entreprise, fondation, acteur public…"
+      }
+    },
+    "seats": {
+      "members": "Sièges pour les membres de « {{entity}} »",
+      "membersHint": "Chaque personne devient adhérente et porte le badge de l'entité. Vous occupez l'un de ces sièges.",
+      "membersHintMember": "Chaque personne devient adhérente et porte le badge de l'entité. Vous êtes déjà adhérent : aucun siège n'est compté pour vous.",
+      "tiers": "Sièges offerts à d'autres",
+      "tiersHint": "Pour des personnes d'autres lieux ou organisations. Elles deviennent adhérentes sans porter le badge de l'entité.",
+      "gift": "Sièges à offrir en plus du vôtre",
+      "giftHint": "Facultatif. Vous recevrez un jeton par siège, à transmettre.",
+      "giftHintMember": "Vous avez déjà cette adhésion : seuls les sièges offerts sont comptés."
+    },
+    "continueFor": "Continuer : {{amount}}",
+    "pay": {
+      "title": "Paiement",
+      "for": "Pour",
+      "seats": "Sièges",
+      "total": "Total",
+      "referent": "Après le paiement, vous devenez le référent de « {{entity}} » : vous recevez les jetons et les transmettez. S'il y en a déjà un, il le reste."
+    },
+    "seat": {
+      "label": "Jeton reçu",
+      "submit": "Occuper ce siège",
+      "done": "Adhésion activée",
+      "errors": {
+        "invalid": "Ce jeton n'existe pas ou n'est plus valable.",
+        "used": "Ce siège est déjà occupé.",
+        "expired": "Ce siège n'est plus payé : sa période est finie.",
+        "already_member": "Vous avez déjà cette adhésion : laissez ce siège à une autre personne.",
+        "own_code": "Ce siège est à transmettre à une autre personne : votre adhésion est déjà active.",
+        "other": "Le siège n'a pas pu être attribué. Réessayez dans un instant."
+      }
+    },
+    "represent": {
+      "title": "Qui représentez-vous ?",
+      "hintPaid": "Votre siège est payé par « {{payer}} ». Indiquez votre propre lieu ou organisation pour en porter le badge. Vous pouvez le faire plus tard.",
+      "hint": "Indiquez votre lieu ou votre organisation pour en porter le badge. Vous pouvez le faire plus tard.",
+      "save": "C'est l'entité que je représente",
+      "payer": "C'est l'entité qui paie ce siège. Indiquez la vôtre."
+    },
+    "badges": {
+      "title": "Vos badges d'appartenance",
+      "add": "Demander le badge d'une entité",
+      "ask": "Demander ce badge",
+      "asked": "Demande envoyée",
+      "active": "Badge actif",
+      "referent": "référent",
+      "pending": "à confirmer",
+      "refused": "refusé"
+    },
+    "mine": {
+      "title": "Votre adhésion",
+      "until": "jusqu'au {{date}}"
+    },
+    "territory": {
+      "label": "Commune ou territoire (facultatif)",
+      "search": "Chercher un territoire",
+      "remove": "Retirer ce territoire"
+    },
+    "missing": {
+      "title": "Il manque des informations sur cette fiche (facultatif)",
+      "save": "Compléter la fiche",
+      "suggest": "Proposer",
+      "saved": "Fiche complétée.",
+      "pending": "Proposition envoyée au responsable de la fiche.",
+      "known": "Ces informations y figurent déjà."
+    },
+    "entity": {
+      "name": "Nom de l'entité",
+      "placeholder": "Cherchez par nom ou par commune",
+      "results": "Fiches trouvées",
+      "mine": "vous en êtes responsable",
+      "hasReferent": "a déjà un référent",
+      "change": "Changer",
+      "create": "Elle n'est pas dans la liste : ajouter « {{name}} »",
+      "add": "Ajouter cette entité",
+      "kind": "Type d'entité",
+      "chooseKind": "Choisir…",
+      "website": "Site web (facultatif)",
+      "number": "Numéro d'entreprise (facultatif)",
+      "duplicate": "Une fiche avec le même nom ou le même site existe déjà. Est-ce l'une de celles-ci ?",
+      "confirmNew": "Non, c'en est une autre : l'ajouter",
+      "sameNumber": "Ce numéro d'entreprise est déjà celui d'une fiche : choisissez-la dans la liste.",
+      "errors": {
+        "kind_missing": "Choisissez le type d'entité.",
+        "name_invalid": "Vérifiez le nom, le site et le numéro.",
+        "territory_missing": "Ce territoire n'existe plus : choisissez-en un autre.",
+        "search": "La recherche n'a pas abouti. Réessayez dans un instant.",
+        "other": "L'enregistrement n'a pas abouti. Réessayez dans un instant.",
+        "nature_not_accepted": "Cette guilde ne décerne pas de badge pour ce type d'entité."
+      },
+      "hasSeats": "a déjà une adhésion",
+      "notAccepted": "Cette guilde ne décerne pas de badge à une entité « {{kind}} »."
+    },
+    "kinds": {
+      "lieu": "Lieu",
+      "collectif": "Guilde ou collectif",
+      "reseau": "Réseau",
+      "partenaire_territorial": "Partenaire territorial",
+      "association": "Association ou ONG",
+      "cooperative": "Coopérative",
+      "acteur_prive": "Entreprise",
+      "acteur_public": "Acteur public",
+      "fondation": "Fondation",
+      "enseignement": "Enseignement ou recherche",
+      "autre": "Autre organisation"
+    },
+    "taken": {
+      "hasSeats": "« {{entity}} » a déjà une adhésion en cours, ou un virement attendu.",
+      "hasReferent": "« {{entity}} » a déjà un référent, mais pas d'adhésion en cours.",
+      "hint": "Avez-vous reçu un code d'adhésion de sa part ? Sinon, adhérez à titre individuel : vous pourrez ensuite demander le badge de l'entité.",
+      "hintMember": "Vous êtes déjà adhérent : demandez simplement le badge de l'entité, dans « Vos badges d'appartenance ».",
+      "code": "J'ai un code",
+      "alone": "Pas de code : adhérer à titre individuel",
+      "addSeats": "« {{entity}} » a déjà une adhésion en cours : les sièges commandés ici s'y ajoutent.",
+      "needAdmin": "Pour renouveler son adhésion et en devenir le référent, il faut être admin de sa fiche : demandez ce droit à un de ses admins."
+    }
+  },
+  "seatSpaces": {
+    "entityTitle": "Adhésions aux guildes",
+    "entityHint": "Les sièges de cette entité, guilde par guilde. Le référent transmet les jetons ; les admins de la fiche peuvent prolonger les sièges et nommer un référent.",
+    "loadFailed": "Les sièges n'ont pas pu être chargés. Rechargez la page.",
+    "none": "Aucune adhésion pour l'instant. Elle se prend sur la page « Rejoindre » d'une guilde, au nom de cette entité.",
+    "gifts": "Sièges que vous offrez",
+    "youReferent": "Vous êtes le référent.",
+    "referent": "Référent : {{name}}",
+    "noReferent": "Pas de référent pour l'instant.",
+    "someone": "Une personne",
+    "noSeats": "Aucun siège en cours.",
+    "hint": "Envoyez un lien par personne : elle se connecte et occupe le siège.",
+    "occupied": "Sièges occupés : {{used}} sur {{total}}",
+    "endsOn": "se termine le {{date}}",
+    "renewsOn": "renouvellement le {{date}}",
+    "ended": "terminé le {{date}}",
+    "pastDue": "paiement en échec",
+    "billing": "Gérer le paiement",
+    "billingFailed": "La gestion du paiement n'a pas pu s'ouvrir. Réessayez dans un instant.",
+    "free": "Siège libre",
+    "since": "depuis le {{date}}",
+    "isReferent": "référent",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "cancel": "Annuler",
+    "destination": {
+      "membres": "membre de l'entité",
+      "tiers": "offert à un tiers"
+    },
+    "seatFrom": "Votre siège est payé par « {{payer}} ».",
+    "seatGift": "Votre siège vous a été offert.",
+    "mail": {
+      "button": "Envoyer le lien {{code}} par e-mail",
+      "subject": "Votre siège à {{guild}}",
+      "body": "Bonjour,\n\nUn siège vous attend à {{guild}}, offert par {{payer}}. Ce lien est pour vous seul :\n{{link}}\n",
+      "bodyGift": "Bonjour,\n\nJe vous offre un siège à {{guild}}. Ce lien est pour vous seul :\n{{link}}\n"
+    },
+    "renew": {
+      "button": "Prolonger",
+      "which": "Quels sièges prolonger ?",
+      "before": "Un seul paiement. La nouvelle période commence le {{date}}, sans coupure : mêmes jetons, mêmes occupants.",
+      "after": "La période recommence au paiement, avec les mêmes sièges et les mêmes occupants.",
+      "total_one": "{{count}} siège à {{unit}} : {{total}}",
+      "total_other": "{{count}} sièges à {{unit}} : {{total}}"
+    },
+    "takeBack": {
+      "button": "Reprendre",
+      "title": "Reprendre le siège de {{name}} ?",
+      "text": "Son adhésion par ce siège s'arrête tout de suite, et cette personne est prévenue. Un nouveau lien est créé pour quelqu'un d'autre.",
+      "confirm": "Reprendre le siège",
+      "done": "Siège repris : un nouveau lien est prêt"
+    },
+    "newLink": {
+      "button": "Remplacer le lien {{code}}",
+      "title": "Remplacer ce lien ?",
+      "text": "L'ancien lien ne marchera plus. Utile s'il a été envoyé à la mauvaise personne.",
+      "confirm": "Remplacer le lien",
+      "done": "Nouveau lien prêt"
+    },
+    "giveBack": {
+      "button": "Rendre ce siège",
+      "title": "Rendre votre siège ?",
+      "text": "Votre adhésion par ce siège s'arrête tout de suite. Vos autres adhésions ne changent pas.",
+      "confirm": "Rendre le siège",
+      "done": "Siège rendu"
+    },
+    "transfer": {
+      "button": "Transmettre le rôle",
+      "name": "Nommer un référent",
+      "title": "Transmettre le rôle de référent",
+      "titleFirst": "Nommer un référent",
+      "text": "Le nouveau référent gère les sièges et leur paiement. Les adhésions continuent sans interruption.",
+      "textFirst": "Cette personne gérera les sièges et leur paiement.",
+      "to": "Nouveau référent",
+      "choose": "Choisir parmi les membres de l'entité…",
+      "reason": "Motif",
+      "leaves": "Je quitte aussi l'entité",
+      "leavesOther": "{{name}} quitte aussi l'entité",
+      "confirm": "Confirmer",
+      "done": "Référent enregistré"
+    },
+    "errors": {
+      "is_referent": "Le référent transmet d'abord son rôle, puis libère son siège.",
+      "not_a_member": "Cette personne ne porte pas le badge de l'entité.",
+      "reason_missing": "Indiquez un motif.",
+      "other": "L'opération n'a pas abouti. Réessayez dans un instant."
+    }
+  },
+  "membershipAdmin": {
+    "title": "Adhérents",
+    "hint": "Qui paie quoi, les sièges et leurs occupants, ce qui attend une décision et ce qui a changé. Les factures restent dans la comptabilité de la guilde.",
+    "loadFailed": "Les adhésions n'ont pas pu être chargées. Rechargez la page.",
+    "someone": "Une personne",
+    "free": "Siège libre",
+    "stats": {
+      "members": "Adhérents",
+      "payers": "Payeurs",
+      "seats": "Sièges payés",
+      "freeSeats": "Sièges libres",
+      "soon": "Fins dans 60 jours",
+      "waiting": "Badges en attente"
+    },
+    "tabs": {
+      "todo": "À traiter",
+      "payers": "Par payeur",
+      "journal": "Journal"
+    },
+    "todo": {
+      "deadlines": "Échéances",
+      "deadlinesHint": "Adhésions qui se terminent dans les 60 jours sans renouvellement automatique, ou terminées depuis peu. Un rappel part déjà un mois, une semaine et un jour avant.",
+      "waiting": "Badges qui attendent leur référent",
+      "waitingHint": "Le référent de l'entité décide. Sans réponse après 14 jours, vous pouvez décider à sa place : la demande passe dans « Demandes à examiner » et il est prévenu.",
+      "waitingLine": "{{person}} demande le badge de « {{entity}} »",
+      "waitingSince": "depuis le {{date}}, référent : {{name}}",
+      "freeSeats": "Sièges libres depuis plus d'un mois",
+      "freeSeatsHint": "Payés mais personne ne les occupe. Le référent a peut-être oublié de transmettre les liens.",
+      "nothing": "Rien à traiter pour l'instant."
+    },
+    "ends": "se termine le {{date}}",
+    "ended": "terminé le {{date}}",
+    "until": "jusqu'au {{date}}",
+    "renewsOn": "renouvellement le {{date}}",
+    "freeSince": "libre depuis le {{date}}",
+    "referent": "référent : {{name}}",
+    "noReferent": "Pas de référent",
+    "occupied": "{{used}}/{{total}} occupés",
+    "kind": {
+      "entity": "Entité",
+      "person": "Personne"
+    },
+    "state": {
+      "renews": "se renouvelle",
+      "soon": "se termine",
+      "ended": "terminé",
+      "later": "en cours",
+      "past_due": "paiement en échec"
+    },
+    "method": {
+      "card": "carte",
+      "transfer": "virement",
+      "coins": "Coins",
+      "manual": "reprise manuelle"
+    },
+    "search": "Chercher un payeur, un référent, un occupant",
+    "filter": {
+      "label": "Afficher",
+      "all": "Tous les payeurs",
+      "entity": "Entités",
+      "person": "Personnes",
+      "attention": "À surveiller"
+    },
+    "export": "Exporter (CSV)",
+    "noMatch": "Aucun payeur ne correspond.",
+    "none": "Aucune adhésion pour l'instant.",
+    "csv": {
+      "payer": "Payeur",
+      "kind": "Type",
+      "referent": "Référent",
+      "plans": "Formules",
+      "seats": "Sièges",
+      "occupied": "Occupés",
+      "ends": "Fin",
+      "state": "État",
+      "method": "Paiement"
+    },
+    "reason": "Motif",
+    "reasonHint": "Obligatoire pour un admin de la guilde. Il est gardé dans le journal.",
+    "referentDialog": {
+      "name": "Nommer le référent",
+      "replace": "Remplacer le référent",
+      "nameTitle": "Nommer le référent de « {{entity}} »",
+      "replaceTitle": "Remplacer le référent de « {{entity}} »",
+      "text": "À faire seulement si l'entité ne peut pas le faire elle-même. Le référent en place et le nouveau sont prévenus. Les adhésions ne changent pas."
+    },
+    "journal": {
+      "none": "Rien pour l'instant.",
+      "gift": "sièges offerts",
+      "by": "par {{name}}",
+      "badge": {
+        "requested": "{{person}} demande le badge de « {{entity}} »",
+        "accepted": "{{person}} porte le badge de « {{entity}} »",
+        "refused": "Badge de « {{entity}} » refusé à {{person}}",
+        "ended": "{{person}} ne porte plus le badge de « {{entity}} »",
+        "referent_set": "{{person}} devient référent de « {{entity}} »",
+        "referent_transferred": "{{previous}} transmet le rôle de référent de « {{entity}} » à {{person}}"
+      },
+      "seat": {
+        "occupied": "{{person}} occupe un siège ({{entity}})",
+        "taken_back": "Siège de {{person}} repris ({{entity}})",
+        "given_back": "{{person}} rend son siège ({{entity}})",
+        "link_renewed": "Lien d'un siège libre remplacé ({{entity}})",
+        "released": "Siège de {{person}} libéré, une autre adhésion prend le relais ({{entity}})"
+      }
+    },
+    "openEntity": "Voir la fiche",
+    "openProfile": "Voir le profil"
+  },
+  "guildBadges": {
+    "title": "Badges de la guilde",
+    "hint": "Ce que la guilde décerne à ses membres : statut, cartes d'accès, fonctions. Les membres lisent ces descriptions ; le niveau ouvre les quêtes réglées sur ce niveau.",
+    "add": "Nouveau badge",
+    "loading": "Chargement…",
+    "families": {
+      "statut": "Statut",
+      "carte": "Cartes d'accès",
+      "fonction": "Fonctions",
+      "none": "À classer"
+    },
+    "familyHints": {
+      "statut": "Suivent la cotisation.",
+      "carte": "Ouvrent une bulle : un projet, un groupe.",
+      "fonction": "Réservés à l'équipe et aux mandats.",
+      "none": "Pas encore rangés dans une famille."
+    },
+    "noOpens": "Ce qu'il ouvre : pas encore décrit",
+    "dues": "cotisation requise",
+    "months_one": "{{count}} mois",
+    "months_other": "{{count}} mois",
+    "onAssignShort": "fin choisie à l'attribution",
+    "held_one": "porté par {{count}} personne",
+    "held_other": "porté par {{count}} personnes",
+    "editTitle": "Badge « {{name}} »",
+    "newTitle": "Nouveau badge",
+    "dialogHint": "Ces textes s'affichent aux membres. Laissez vide ce que la guilde n'a pas encore décidé.",
+    "fields": {
+      "name": "Nom",
+      "color": "Couleur",
+      "family": "Famille",
+      "howObtained": "Comment on l'obtient",
+      "validatedBy": "Qui valide",
+      "opens": "Ce qu'il ouvre",
+      "level": "Niveau d'accès aux quêtes",
+      "dues": "Seulement tant que la cotisation est en ordre",
+      "duration": "Durée",
+      "months": "Nombre de mois",
+      "otherColor": "Autre couleur"
+    },
+    "placeholders": {
+      "howObtained": "Ex. demande depuis l'espace membre",
+      "validatedBy": "Ex. coordination, assemblée générale",
+      "opens": "Ex. le bureau AMO : configurateur, référentiel, missions"
+    },
+    "duesFixed": "Fixé par le modèle de la guilde.",
+    "durations": {
+      "none": "Sans limite",
+      "months": "Un nombre de mois, compté à l'attribution :",
+      "on_assign": "Une date de fin choisie à chaque attribution"
+    },
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer ce badge",
+    "confirmDelete_one": "Confirmer : le retirer à {{count}} personne",
+    "confirmDelete_other": "Confirmer : le retirer à {{count}} personnes",
+    "saved": "Badge enregistré",
+    "saveFailed": "Le badge n'a pas pu être enregistré",
+    "deleted": "Badge supprimé",
+    "deleteFailed": "Le badge n'a pas pu être supprimé",
+    "categories": {
+      "title": "Badges d'appartenance",
+      "hint": "« Membre de » un lieu, une organisation, un réseau… Rangez les natures d'entité dans vos catégories, pour ne pas mélanger lieux et fondations. Ces badges ne donnent aucun niveau d'accès : ils disent qui représente quoi.",
+      "name": "Nom de la catégorie",
+      "namePlaceholder": "Ex. Lieux du réseau",
+      "natures": "Natures rangées dans cette catégorie",
+      "remove": "Retirer la catégorie {{name}}",
+      "elsewhere": "Déjà dans « {{name}} »",
+      "add": "Ajouter une catégorie",
+      "none": "Sans catégorie, la guilde accepte le badge de toute entité.",
+      "unranked": "Hors catégorie, donc refusées pour un nouveau badge ou une première commande : {{list}}.",
+      "allRanked": "Toutes les natures sont rangées.",
+      "save": "Enregistrer les catégories",
+      "reset": "Annuler les changements",
+      "saved": "Catégories enregistrées",
+      "saveFailed": "Les catégories n'ont pas pu être enregistrées",
+      "problems": {
+        "name": "Donnez-lui un nom.",
+        "duplicate": "Une autre catégorie porte déjà ce nom.",
+        "empty": "Choisissez au moins une nature.",
+        "twice": "Une nature ne peut être que dans une seule catégorie."
       }
     }
   }

@@ -39,6 +39,21 @@
 
 - Guild roles follow troistiers.space badge codes (catalogue in `ensure_guild_default_roles`); `entity_roles.requires_dues` categories count only while `guild_dues_in_order` is true, and the DB refuses manual assignment otherwise: troistiers.space mirrors these badges, so access must match paid-up status.
 - Plan categories (`guild_membership_plans.badge_codes`) are synced by the `user_guild_plans` trigger; never expire or grant them by hand in functions.
+- Each guild describes its badges in Settings → Badges (`?tab=roles`): family, texts, level, duration on `entity_roles`, and affiliation categories in `guild_affiliation_categories`. Affiliation badges never grant a level (PA's decision); an entity type outside every category is refused by `request_affiliation` and `can_order_seats`, so check `guild_accepts_entity` before offering one. Rerun `supabase/tests/guild_badges_rls.sql` after touching them.
+
+## Guild settings and linked entities
+
+- Guild settings pages are grouped by `src/lib/guildSettingsSections.ts` (inventory in `docs/reglages-guilde.md`); keep every `?tab=` key, because sent notifications link to them. Euro guilds hide the internal economy but must still be able to reach it.
+- `guild_entity_links` attaches organisations, places, guilds and territories to a guild; `partnerships` holds partners only, because its readers treat every accepted row as a partner. Write links through `request_guild_link` / `decide_guild_link` (or the service key for packs), and never expose `source_user_id` / `source_plan_code`.
+
+## Seats and affiliations
+
+- Only people are members; entities buy seats (`guild_membership_codes`, one row per seat). `guild_affiliations` says who belongs to which entity in a guild and who is its `referent`; the payment link never implies affiliation (a funder must not become the place of those it supports). Model and rules: `docs/adhesions-sieges.md`.
+- Write affiliations only through their RPCs (or the service key for seats), and rerun `supabase/tests/entity_affiliations_rls.sql` after touching them. Seat orders (`guild_seat_orders`) own the Stripe subscription and customer; never store an entity's customer on a person's membership. Amounts come only from `seatQuote` on the server. Reversible migrations keep their undo script in `supabase/rollbacks/`, never in `supabase/migrations/`.
+- Card and bank transfer payments share `prepareOrder` (`_shared/guild-euro-order.ts`): price, seats and solidarity code are decided there only. Invoices belong to the guild's accounting (Odoo for Trois-Tiers), never to this app or Stripe. A transfer order stores `virement_<id>` as its subscription id, an order extended before its end `paiement_<id>`; check the `sub_` prefix before calling Stripe or assuming a renewal.
+- Call edge functions whose errors matter through `src/lib/callFunction.ts`: `functions.invoke` leaves `data` empty on a non-2xx answer, so `data?.error` never shows.
+- The join page `/rejoindre/<guild>` finds an entity before creating one: use `search_join_entities` / `create_join_entity`, never a direct insert, so the same place or organisation is not created twice. Show seat tokens only through `my_seat_tokens`: guild admins can read every row of `guild_membership_codes`. Rerun `supabase/tests/join_onboarding_rls.sql` after touching these. `return_url` and `?retour=` stay checked on an allowlist (`returnUrl` in the checkout, `safeSiteReturn` on the page).
+- Extending an entity order creates a new order that takes over the same seats (`renews_order_id`, `renew_order_seats`); never recreate seats for it, or occupants lose their access. Rerun `supabase/tests/seat_management_rls.sql` after touching seat management.
 
 ## Imported places
 

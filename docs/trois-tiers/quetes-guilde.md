@@ -32,7 +32,8 @@ du défaut, demandes, accès personnels avec date de fin facultative).
 Pour qu'une quête apparaisse sur le site : Paramètres de la quête → onglet Web → **Public**.
 
 Le filtre est fait côté serveur ; la base applique les mêmes règles d'accès (politiques sur les quêtes et leur contenu).
-Remarque : `site-feed` ne tient compte ni de « Public » ni des brouillons ; ne pas l'utiliser pour Trois-Tiers.
+Remarque : `site-feed` n'expose ni brouillon ni quête réservée, mais suit les réglages d'exposition du site et non
+« Public » ; préférer `guild-quests` pour Trois-Tiers.
 
 # Publication automatique depuis troistiers.space (fonction `guild-quest-sync`, palier 2)
 

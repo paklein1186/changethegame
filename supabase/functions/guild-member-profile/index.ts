@@ -8,7 +8,9 @@
 // guilde, adhésion payée (formule la plus haute), formules cumulées (plans), niveau calculé, badges (rôles de guilde à code, avec date de fin et portée) et
 // accès propres aux quêtes reliées aux projets du site (acces_quetes : lecture = accès
 // personnel, equipe = participant, admin = co-admin de la quête ; donnés et retirés sur
-// ChangeTheGame, recopiés par le site). Le site décide ensuite des accès selon sa configuration.
+// ChangeTheGame, recopiés par le site). Adhésion par sièges : comment la personne adhère (adhesion_par), ses badges
+// d'appartenance (appartenances), les entités dont elle est référente (referent_de), et la page où tout se gère (liens).
+// Format détaillé : docs/adhesions-sieges.md. Le site décide ensuite des accès selon sa configuration.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
@@ -60,7 +62,7 @@ serve(async (req) => {
     if (!guild) return json({ error: "Guild not found" }, 404);
 
     // Toutes les formules de la personne (cumulables) et son niveau calculé dans la guilde.
-    const [{ data: planRows }, { data: planDefs }, { data: level }] = await Promise.all([
+    const [{ data: planRows }, { data: planDefs }, { data: level }, { data: seats, error: seatsError }, { data: badgeDefs }] = await Promise.all([
       admin
         .from("user_guild_plans")
         .select("plan_code, status, current_period_end, membership_expires_at")
@@ -68,7 +70,12 @@ serve(async (req) => {
         .eq("user_id", user.id),
       admin.from("guild_membership_plans").select("code, level").eq("guild_id", guildId),
       admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: user.id }),
+      admin.rpc("member_seat_profile", { p_guild_id: guildId, p_user_id: user.id }),
+      // Description des badges (étape 8) : vide si la base n'est pas encore à jour, les rôles restent servis.
+      admin.from("entity_roles").select("code, name, family, opens").eq("entity_type", "guild").eq("entity_id", guildId).not("code", "is", null),
     ]);
+    const badgeDef = new Map(((badgeDefs as any[]) ?? []).map((d) => [d.code as string, d]));
+    if (seatsError) console.log(`[GUILD-MEMBER-PROFILE] sièges indisponibles - ${seatsError.message}`);
     const levelOf = new Map(((planDefs as any[]) ?? []).map((p) => [p.code as string, (p.level as number | null) ?? null]));
 
     // Source des liens quête ↔ projet du site (quest_external_links) ; « trois-tiers » par défaut.
@@ -111,6 +118,10 @@ serve(async (req) => {
       .filter(counts)
       .map((r) => ({
         code: r.entity_roles.code as string,
+        // Nom, famille (statut, carte, fonction) et « ce qu'il ouvre », tels que la guilde les a écrits (Réglages → Badges).
+        name: (badgeDef.get(r.entity_roles.code)?.name as string | undefined) ?? null,
+        family: (badgeDef.get(r.entity_roles.code)?.family as string | null | undefined) ?? null,
+        opens: (badgeDef.get(r.entity_roles.code)?.opens as string | null | undefined) ?? null,
         level: (r.entity_roles.level as number | null) ?? null,
         expires_at: (r.expires_at as string | null) ?? null,
         scope_type: (r.scope_type as string | null) ?? null,
@@ -145,6 +156,12 @@ serve(async (req) => {
           current_period_end: planEnd,
         };
       }),
+      // Sièges : null si indisponible (base pas encore à jour), comme acces_quetes.
+      adhesion_par: seatsError ? null : (seats as any)?.adhesion_par ?? null,
+      appartenances: seatsError ? null : (seats as any)?.appartenances ?? [],
+      referent_de: seatsError ? null : (seats as any)?.referent_de ?? [],
+      // Adhérer, occuper un siège, gérer les sièges et le rôle de référent : tout se fait sur cette page.
+      liens: { rejoindre: `${(Deno.env.get("SITE_URL") ?? "https://changethegame.xyz").replace(/\/$/, "")}/rejoindre/${guild.id}` },
       // Niveau calculé : le plus haut parmi admin (5), rôles, formules, membre (2), suiveur (1) ; 0 sinon.
       niveau: typeof level === "number" ? level : null,
       // null : indisponible (base pas encore à jour) ; [] : aucun accès propre.

@@ -29,6 +29,8 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
   const [name, setName] = useState("");
   // Lecture seule par défaut : un agent qui suit la guilde n'a pas à y écrire.
   const [readOnly, setReadOnly] = useState(true);
+  // Distribuer de l'XP ou des $CTG est un droit à part, jamais inclus dans l'écriture.
+  const [economy, setEconomy] = useState(false);
   const [revealed, setRevealed] = useState<{ name: string; token: string } | null>(null);
 
   const mcpUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/guild-mcp`;
@@ -53,7 +55,7 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
     setCreating(true);
     const { data, error } = await supabase.functions.invoke("guild-mcp-tokens", {
       method: "POST",
-      body: { guild_id: guildId, name: name.trim(), scopes: readOnly ? ["read"] : ["read", "write"] },
+      body: { guild_id: guildId, name: name.trim(), scopes: readOnly ? ["read"] : economy ? ["read", "write", "economy"] : ["read", "write"] },
     });
     setCreating(false);
     if (error || (data as any)?.error) {
@@ -62,6 +64,7 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
     }
     setRevealed({ name: name.trim(), token: (data as any).token });
     setName("");
+    setEconomy(false);
     load();
   };
 
@@ -128,6 +131,12 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
           <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} className="accent-primary" />
           {t("guildMcp.readOnly")}
         </label>
+        {!readOnly && (
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={economy} onChange={(e) => setEconomy(e.target.checked)} className="accent-primary" />
+            {t("guildMcp.economy")}
+          </label>
+        )}
         <div className="flex gap-2">
           <Input
             value={name}

@@ -63,6 +63,7 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { PartnersBlock } from "@/components/partnership/PartnersBlock";
+import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate, useIsGuest } from "@/components/GuestContentGate";
@@ -713,6 +714,7 @@ export default function GuildDetail() {
             ? <GuildEuroMembershipCard guild={guild} />
             : <GuildMembershipCard guild={guild} />}
           <PartnersBlock entityType="GUILD" entityId={guild.id} />
+          <LinkedEntitiesBlock entityType="GUILD" entityId={guild.id} />
         </TabsContent>
 
         {/* ═══════════ NETWORK TAB (Members + Trust) ═══════════ */}
