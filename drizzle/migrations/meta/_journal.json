@@ -484,6 +484,13 @@
       "when": 1796337827485,
       "tag": "0068_restrict_guild_admin_entities_read",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796338100800,
+      "tag": "0069_scope_affiliation_categories_read",
+      "breakpoints": true
     }
   ]
 }
