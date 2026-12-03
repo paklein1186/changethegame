@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, MapPin, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EntityPicker } from "@/components/join/EntityPicker";
+import { TerritoryPick, type PickedTerritory } from "@/components/join/TerritoryPick";
 import { useAffiliationCategories } from "@/hooks/useAffiliationCategories";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,8 +45,31 @@ export function RepresentEntity({ guildId, seat, onDone }: { guildId: string; se
 }
 
 /** Badges d'appartenance de la personne dans cette guilde, et demande d'un badge sans siège, autant que nécessaire. */
-export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: string; badges: MyBadge[]; canAsk: boolean; onChanged: () => void }) {
+export function MyBadges({ guildId, userId, badges, canAsk, onChanged }: { guildId: string; userId: string; badges: MyBadge[]; canAsk: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
+  const qc = useQueryClient();
+  // Territoires de la personne sur changethegame (pas un badge de la guilde) ; repris par l'onboarding complet.
+  const [addingTerritory, setAddingTerritory] = useState(false);
+  const territoriesKey = ["my-territories", userId];
+  const { data: territories = [] } = useQuery({
+    queryKey: territoriesKey,
+    queryFn: async (): Promise<PickedTerritory[]> => {
+      const { data } = await db.from("user_territories").select("territory_id, territories(name)").eq("user_id", userId);
+      return ((data ?? []) as { territory_id: string; territories: { name: string } | null }[])
+        .map((r) => ({ id: r.territory_id, name: r.territories?.name ?? "" })).filter((x) => x.name);
+    },
+  });
+  const addTerritory = async (picked: PickedTerritory | null) => {
+    if (!picked) return;
+    const { error } = await db.from("user_territories").upsert({ user_id: userId, territory_id: picked.id }, { onConflict: "user_id,territory_id", ignoreDuplicates: true });
+    if (error) { toast({ title: t("joinGuild.territories.failed"), variant: "destructive" }); return; }
+    setAddingTerritory(false);
+    qc.invalidateQueries({ queryKey: territoriesKey });
+  };
+  const removeTerritory = async (id: string) => {
+    await db.from("user_territories").delete().eq("user_id", userId).eq("territory_id", id);
+    qc.invalidateQueries({ queryKey: territoriesKey });
+  };
   const { toast } = useToast();
   // Catégorie choisie (ses natures), ou toutes : chaque catégorie de la guilde a son bouton (un lieu, un partenaire…).
   const [open, setOpen] = useState<{ kinds?: EntityKind[] } | null>(null);
@@ -118,6 +142,31 @@ export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: stri
             : <Button size="sm" variant="outline" onClick={() => setOpen({})}>{t("joinGuild.badges.add")}</Button>}
         </div>
       ))}
+      <div className="space-y-2">
+        <h3 className="text-sm font-medium">{t("joinGuild.territories.title")}</h3>
+        {territories.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {territories.map((x) => (
+              <li key={x.id}>
+                <Badge variant="outline" className="gap-1.5 font-normal">
+                  <MapPin className="h-3 w-3" aria-hidden />{x.name}
+                  <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("joinGuild.territory.remove")} onClick={() => removeTerritory(x.id)}><X className="h-3 w-3" /></button>
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+        {addingTerritory ? (
+          <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+            <TerritoryPick id="my-territory" label={t("joinGuild.territories.pick")} value={null} onChange={addTerritory} />
+            <Button size="sm" variant="ghost" onClick={() => setAddingTerritory(false)}>{t("joinGuild.back")}</Button>
+          </div>
+        ) : (
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setAddingTerritory(true)}>
+            <Plus className="h-3.5 w-3.5" /><MapPin className="h-3.5 w-3.5" />{t("joinGuild.territories.add")}
+          </Button>
+        )}
+      </div>
     </section>
   );
 }

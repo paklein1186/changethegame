@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { callFunction } from "@/lib/callFunction";
+import { DiscoverCtg } from "@/components/join/DiscoverCtg";
 import { type BankDetails, epcPayload, formatIban } from "@/lib/sepaTransfer";
 
 export const transfersKey = (guildId: string, userId?: string) => ["guild-transfers", guildId, userId ?? "admin"];
@@ -154,6 +155,7 @@ export function MembershipTransferButton({ guildId, userId, email, order, total,
                 reference={done.reference}
               />
               <p className="text-xs text-muted-foreground">{t("membershipTransfer.pendingHint")}</p>
+              <DiscoverCtg compact />
               <DialogFooter className="gap-2">
                 <Button type="button" variant={after ? "outline" : "default"} onClick={() => { setOpen(false); setDone(null); }}>{t("membershipTransfer.close")}</Button>
                 {after && <Button asChild><a href={after.href}>{after.label}<ExternalLink className="ml-1.5 h-4 w-4" /></a></Button>}

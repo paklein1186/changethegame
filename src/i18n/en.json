@@ -14431,6 +14431,19 @@
       "alone": "No code: join individually",
       "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it.",
       "needAdmin": "To renew its membership and become its contact person, you must be an admin of its page: ask one of its admins for this right."
+    },
+    "discover": {
+      "title": "And on changethegame?",
+      "hint": "Complete your profile: what you gave here is already filled in. Then discover other initiatives, places and territories.",
+      "hintDone": "Discover other initiatives, places and territories.",
+      "complete": "Complete my changethegame profile",
+      "explore": "Discover initiatives and territories"
+    },
+    "territories": {
+      "title": "Your territories on changethegame",
+      "add": "Add a territory",
+      "pick": "Town, region or territory",
+      "failed": "The territory could not be added"
     }
   },
   "seatSpaces": {

@@ -13,7 +13,7 @@ import { searchPattern } from "@/lib/searchText";
 export interface PickedTerritory { id: string; name: string }
 
 /** Choisir un territoire, toujours facultatif : chercher par nom, ou l'ajouter s'il manque. */
-export function TerritoryPick({ id, value, onChange }: { id: string; value: PickedTerritory | null; onChange: (t: PickedTerritory | null) => void }) {
+export function TerritoryPick({ id, value, onChange, label }: { id: string; value: PickedTerritory | null; onChange: (t: PickedTerritory | null) => void; label?: string }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const term = useDebounce(search.trim(), 300);
@@ -27,7 +27,7 @@ export function TerritoryPick({ id, value, onChange }: { id: string; value: Pick
   });
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs">{t("joinGuild.territory.label")}</Label>
+      <Label htmlFor={id} className="text-xs">{label ?? t("joinGuild.territory.label")}</Label>
       {value ? (
         <div className="flex items-center gap-2 text-sm">
           <MapPin className="h-4 w-4 text-primary" /><span className="font-medium">{value.name}</span>
