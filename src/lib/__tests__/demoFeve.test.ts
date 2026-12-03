@@ -76,10 +76,13 @@ describe("jeu de démonstration FEVE (fonction demo-feve-seed)", () => {
     const keys = source.match(/const NATURAL_KEYS[\s\S]*?\};/)?.[0] ?? "";
     // Tout lien que la démo crée a sa clé naturelle : sinon un rattachement fait à la main bloquerait le chargement.
     for (const table of ["user_territories", "quest_territories", "guild_territories", "company_territories", "service_territories",
-      "course_territories", "quest_participants", "quest_hosts", "guild_members", "company_members", "course_enrollments"]) {
+      "course_territories", "quest_participants", "quest_hosts", "course_enrollments", "opportunity_needs", "opportunity_matches"]) {
       expect(keys).toContain(`${table}:`);
       expect(source).toMatch(new RegExp(`row\\("${table}"`));
     }
-    expect(source).toMatch(/if \(existing && existing\.id !== rowId\) \{\s*await register\(table, existing\.id, key\);/);
+    expect(source.match(/const NATURAL_KEYS/g)).toHaveLength(1);
+    expect(source).toContain("if (found && found.id !== rowId)");
+    // Les membres passent par leur propre branche, avec la même règle.
+    expect(source).toContain("if (member && member.id !== rowId)");
   });
 });

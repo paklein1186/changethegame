@@ -10,7 +10,8 @@
     "npm:@types/react@18.3.1": "18.3.1",
     "npm:hono@4": "4.13.23",
     "npm:mcp-lite@0.10": "0.10.0",
-    "npm:react@18.3.1": "18.3.1"
+    "npm:react@18.3.1": "18.3.1",
+    "npm:zod@3.23.8": "3.23.8"
   },
   "jsr": {
     "@std/assert@1.0.19": {
@@ -721,6 +722,9 @@
     },
     "ws@8.23.0": {
       "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="
+    },
+    "zod@3.23.8": {
+      "integrity": "sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5Y0lftuGBq+jyRu/md4WnuxqgP1ubdpNCsYEYPxrzVHD8d6g=="
     }
   },
   "redirects": {
