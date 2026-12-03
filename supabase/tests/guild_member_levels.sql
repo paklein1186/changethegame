@@ -13,7 +13,7 @@ SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%
 INSERT INTO public.guilds (id, name, created_by_user_id, enable_membership)
 VALUES ('b0000000-0000-4000-8000-0000000000a1', 'Guilde de test (niveaux)', 'b0000000-0000-4000-8000-000000000001', true);
 INSERT INTO public.guild_membership_plans (guild_id, code, label, level, badge_codes) VALUES
-  ('b0000000-0000-4000-8000-0000000000a1', 'citoyen', 'Citoyen', 2, ARRAY['citoyen_soutenant']),
+  ('b0000000-0000-4000-8000-0000000000a1', 'citoyen', 'Citoyen', 2, ARRAY['adherent']),
   ('b0000000-0000-4000-8000-0000000000a1', 'accompagnant_freelance', 'Accompagnant', 3, ARRAY['accompagnant']);
 INSERT INTO public.quests (id, title, created_by_user_id, guild_id, owner_type, owner_id, is_draft, access_mode, access_min_level)
 VALUES ('b0000000-0000-4000-8000-0000000000b1', 'Quête N3', 'b0000000-0000-4000-8000-000000000001',
@@ -50,9 +50,9 @@ BEGIN
      OR public.guild_member_level(g, 'b0000000-0000-4000-8000-000000000001') <> 5 THEN
     RAISE EXCEPTION 'ÉCHEC : le créateur devrait détenir Source et être au niveau 5';
   END IF;
-  IF (SELECT count(*) FROM entity_roles WHERE entity_id = g AND code IN ('observateur','citoyen_soutenant','membre_sympathisant',
-      'membre_lieu','accompagnant','allie','partenaire_territorial','actif','effectif')) <> 9
-     OR EXISTS (SELECT 1 FROM entity_roles WHERE entity_id = g AND code IN ('adherent','partenaire','fondateur')) THEN
+  IF (SELECT count(*) FROM entity_roles WHERE entity_id = g AND code IN ('observateur','adherent','accompagnant','actif','effectif')) <> 5
+     OR EXISTS (SELECT 1 FROM entity_roles WHERE entity_id = g AND code IN ('citoyen_soutenant','membre_sympathisant','membre_lieu',
+      'allie','partenaire_territorial','partenaire','fondateur')) THEN
     RAISE EXCEPTION 'ÉCHEC : la guilde devrait avoir exactement le catalogue';
   END IF;
   RAISE NOTICE 'OK : niveaux cumulables conformes.';

@@ -3,6 +3,7 @@
 // the caller's JWT.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { scopesForNewKey } from "../_shared/mcp-scopes.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -76,9 +77,7 @@ Deno.serve(async (req) => {
       const body = await req.json().catch(() => ({}));
       const guildId = body.guild_id as string | undefined;
       const name = (body.name as string | undefined)?.trim();
-      // Seulement « read » et « write » ; « read » toujours inclus.
-      const asked = Array.isArray(body.scopes) ? (body.scopes as unknown[]).filter((x) => x === "read" || x === "write") : ["read", "write"];
-      const scopes = [...new Set(["read", ...asked])] as string[];
+      const scopes = scopesForNewKey(body.scopes);
       if (!guildId || !name) return json({ error: "guild_id and name required" }, 400);
 
       const raw = randomToken();

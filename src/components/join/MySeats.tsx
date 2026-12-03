@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EntityPicker } from "@/components/join/EntityPicker";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { entityPath } from "@/lib/entityLinks";
+import { type JoinEntity } from "@/lib/joinGuild";
+
+const db = supabase as any; // tables et fonctions des étapes 1 à 4, absentes des types générés
+
+export interface OccupiedSeat { id: string; destination: "membres" | "tiers" | null; payer_name: string | null; entity_id: string | null; entity_name: string | null }
+export interface MyBadge { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string; status: "pending" | "validated" | "refused"; referent: boolean }
+
+/** Siège offert à un tiers, pas encore rattaché : « qui je représente ». Peut attendre. */
+export function RepresentEntity({ guildId, seat, onDone }: { guildId: string; seat: OccupiedSeat; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [entity, setEntity] = useState<JoinEntity | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    const { data, error } = await db.rpc("name_seat_entity", { p_seat_id: seat.id, p_entity_type: entity!.entity_type, p_entity_id: entity!.id });
+    setBusy(false);
+    if (error) { toast({ title: t(error.message === "payer_entity" ? "joinGuild.represent.payer" : error.message === "nature_not_accepted" ? "joinGuild.entity.errors.nature_not_accepted" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
+    toast({ title: t(data === "validated" ? "joinGuild.badges.active" : "joinGuild.badges.asked") });
+    onDone();
+  };
+  return (
+    <section className="space-y-3 rounded-xl border border-primary/40 bg-card p-4">
+      <header className="space-y-1">
+        <h2 className="font-display text-lg font-semibold">{t("joinGuild.represent.title")}</h2>
+        <p className="text-sm text-muted-foreground">{seat.payer_name ? t("joinGuild.represent.hintPaid", { payer: seat.payer_name }) : t("joinGuild.represent.hint")}</p>
+      </header>
+      <EntityPicker guildId={guildId} value={entity} onChange={setEntity} />
+      {entity && <Button size="sm" disabled={busy} onClick={save}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}{t("joinGuild.represent.save")}</Button>}
+    </section>
+  );
+}
+
+/** Badges d'appartenance de la personne dans cette guilde, et demande d'un badge sans siège. */
+export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: string; badges: MyBadge[]; canAsk: boolean; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [entity, setEntity] = useState<JoinEntity | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Catégorie de chaque badge, réglée par la guilde (Réglages → Accès → Badges) ; rien si elle n'en a pas.
+  const { data: categories } = useQuery({
+    queryKey: ["my-badge-categories", guildId, badges.map((b) => b.id).join(",")],
+    enabled: badges.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => new Map(await Promise.all(badges.map(async (b) => {
+      const { data } = await db.rpc("affiliation_category", { p_guild_id: guildId, p_entity_type: b.entity_type, p_entity_id: b.entity_id });
+      return [b.id, (data ?? null) as { nom: string; couleur: string } | null] as const;
+    }))),
+  });
+  if (!badges.length && !canAsk) return null;
+  const ask = async () => {
+    setBusy(true);
+    const { data, error } = await db.rpc("request_affiliation", { p_guild_id: guildId, p_entity_type: entity!.entity_type, p_entity_id: entity!.id });
+    setBusy(false);
+    if (error) { toast({ title: t(error.message === "nature_not_accepted" ? "joinGuild.entity.errors.nature_not_accepted" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
+    toast({ title: t(data === "validated" ? "joinGuild.badges.active" : "joinGuild.badges.asked") });
+    setEntity(null);
+    setOpen(false);
+    onChanged();
+  };
+  return (
+    <section className="space-y-3">
+      <h2 className="font-display text-lg font-semibold">{t("joinGuild.badges.title")}</h2>
+      {badges.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {badges.map((b) => (
+            <li key={b.id}>
+              <Badge variant={b.status === "validated" ? "default" : "outline"} className="gap-1.5">
+                {categories?.get(b.id) && (
+                  <span className="inline-flex items-center gap-1 font-normal">
+                    <span className="h-2 w-2 rounded-full ring-1 ring-background" style={{ backgroundColor: categories.get(b.id)!.couleur }} aria-hidden />
+                    {categories.get(b.id)!.nom} ·
+                  </span>
+                )}
+                <Link to={entityPath(b.entity_type, b.entity_id)}>{b.name}</Link>
+                {(b.referent || b.status !== "validated") && <span className="font-normal">· {t(b.referent ? "joinGuild.badges.referent" : `joinGuild.badges.${b.status}`)}</span>}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      {canAsk && (open ? (
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <EntityPicker guildId={guildId} value={entity} onChange={setEntity} />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={!entity || busy} onClick={ask}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}{t("joinGuild.badges.ask")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => { setOpen(false); setEntity(null); }}>{t("joinGuild.back")}</Button>
+          </div>
+        </div>
+      ) : <Button size="sm" variant="outline" onClick={() => setOpen(true)}>{t("joinGuild.badges.add")}</Button>)}
+    </section>
+  );
+}

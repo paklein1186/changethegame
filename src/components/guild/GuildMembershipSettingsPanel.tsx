@@ -119,23 +119,30 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
     if (enableMembership) applyPreset(val);
   };
 
+  // Guilde en euros : les prix en Coins ne s'appliquent pas. On les masque et on ne les réécrit pas.
+  const inEuros = !!guild.euro_membership_enabled;
+
   const handleSave = async () => {
     // Mensuelle ou annuelle : même champs (montant par période), seule la durée change.
     const isMonthly = billingModel === "monthly" || billingModel === "yearly";
     const useRange = priceMode === "range";
+    const shared = {
+      members_only_quests: membersOnlyQuests,
+      members_only_events: membersOnlyEvents,
+      members_only_voting: membersOnlyVoting,
+      membership_benefits_text: benefitsText || null,
+      membership_commitments_text: commitmentsText || null,
+      requires_application_before_payment: requiresApplication,
+    };
     const { error } = await supabase
       .from("guilds")
-      .update({
+      .update((inEuros ? shared : {
+        ...shared,
         enable_membership: enableMembership,
         membership_style: membershipStyle,
         entry_fee_credits: isMonthly ? null : entryFee || null,
         entry_fee_max_credits:
           !isMonthly && useRange && entryFeeMax > entryFee ? entryFeeMax : null,
-        members_only_quests: membersOnlyQuests,
-        members_only_events: membersOnlyEvents,
-        members_only_voting: membersOnlyVoting,
-        membership_benefits_text: benefitsText || null,
-        membership_commitments_text: commitmentsText || null,
         redistribution_percent: redistributionPercent,
         member_xp_bonus_percent: xpBonus,
         membership_duration_months: durationMonths ? parseInt(durationMonths) : null,
@@ -144,8 +151,7 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
         monthly_fee_max_credits:
           isMonthly && useRange && monthlyFeeMax > monthlyFee ? monthlyFeeMax : null,
         joining_fee_credits: isMonthly ? joiningFee || null : null,
-        requires_application_before_payment: requiresApplication,
-      } as any)
+      }) as any)
 
       .eq("id", guildId);
 
@@ -161,23 +167,24 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
   return (
     <div className="space-y-6 max-w-lg">
       <div>
-        <h3 className="text-lg font-semibold mb-1">{t("uiGuildMembershipSettingsPanel.membershipContributions")}</h3>
+        <h3 className="text-lg font-semibold mb-1">{inEuros ? t("guildSettings.membersRights") : t("uiGuildMembershipSettingsPanel.membershipContributions")}</h3>
         <p className="text-sm text-muted-foreground">
-          {t("uiGuildMembershipSettingsPanel.optionalTurnThisOnIfYou")}
+          {inEuros ? t("guildSettings.membersRightsHint") : t("uiGuildMembershipSettingsPanel.optionalTurnThisOnIfYou")}
         </p>
       </div>
 
       {/* Enable toggle */}
-      <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
+      {!inEuros && <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
         <div>
           <Label className="text-sm font-medium">{t("uiGuildMembershipSettingsPanel.enableMembership")}</Label>
           <p className="text-xs text-muted-foreground">{t("uiGuildMembershipSettingsPanel.addsAMembershipSystemToThis")}</p>
         </div>
         <Switch checked={enableMembership} onCheckedChange={setEnableMembership} />
-      </div>
+      </div>}
 
-      {enableMembership && (
+      {(enableMembership || inEuros) && (
         <>
+          {!inEuros && <>
           {/* Membership style */}
           <div>
             <Label className="text-sm font-medium mb-1 block">{t("uiGuildMembershipSettingsPanel.membershipStyle")}</Label>
@@ -311,6 +318,8 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
             );
           })()}
 
+          </>}
+
           {/* Application gating */}
           <div className="flex items-center justify-between rounded-lg border border-border bg-card p-4">
             <div className="pr-3">
@@ -368,16 +377,16 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
             />
           </div>
 
-          {/* Advanced toggle */}
-          <button
+          {/* Advanced toggle (Coins, XP et $CTG) */}
+          {!inEuros && <button
             onClick={() => setShowAdvanced(!showAdvanced)}
             className="flex items-center gap-1 text-sm text-primary hover:underline"
           >
             {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             {showAdvanced ? t("uiGuildMembershipSettingsPanel.hideAdvancedOptions") : t("uiGuildMembershipSettingsPanel.showAdvancedOptions")}
-          </button>
+          </button>}
 
-          {showAdvanced && (
+          {!inEuros && showAdvanced && (
             <div className="space-y-4 pl-2 border-l-2 border-primary/20">
               <div>
                 <Label className="text-sm font-medium mb-1 block">

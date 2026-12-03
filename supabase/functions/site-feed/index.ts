@@ -1,3 +1,5 @@
+import { anonymousLevels, feedQuests, shownInFeed } from "../_shared/site-feed.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -116,10 +118,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const vis = (item: Record<string, unknown>, def: boolean) => {
-      const o = String(item.web_visibility_override || "inherit");
-      return o === "force_visible" ? true : o === "force_hidden" ? false : def;
-    };
+    const vis = shownInFeed;
 
     let services: Record<string, unknown>[] = [];
     if (ownerType !== "territory") {
@@ -175,8 +174,7 @@ Deno.serve(async (req: Request) => {
 
       // Merge & deduplicate
       const allQuests = [...directQuests, ...affiliatedQuests];
-      const seenQ = new Set<unknown>();
-      quests = allQuests.filter(r => { if (seenQ.has(r.id)) return false; seenQ.add(r.id); return vis(r, fp.quests); }).map(r => mapItem(r, "quest"));
+      quests = (await feedQuests(allQuests, fp.quests, anonymousLevels(supabaseUrl, serviceKey))).map(r => mapItem(r, "quest"));
     }
 
     let guilds: Record<string, unknown>[] = [];

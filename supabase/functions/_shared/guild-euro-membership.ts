@@ -1,15 +1,12 @@
 // @ts-nocheck — partagé par guild-euro-webhook et guild-euro-confirm.
 // Active (ou prolonge) une adhésion de guilde payée en euros à partir d'un abonnement Stripe.
 // Idempotent : rejouer la même activation ne change rien de plus.
+import { activateOrder } from "./seat-orders.ts";
 
 const BADGE_LABELS: Record<string, string> = {
   observateur: "Observateur",
-  citoyen_soutenant: "Citoyen soutenant",
-  membre_sympathisant: "Membre sympathisant",
-  membre_lieu: "Membre lieu",
+  adherent: "Adhérent",
   accompagnant: "Accompagnant",
-  allie: "Allié",
-  partenaire_territorial: "Partenaire territorial",
   actif: "Actif",
   effectif: "Effectif",
 };
@@ -79,6 +76,21 @@ export async function activateFromSubscription(
   if (!guild) return null;
   const end = periodEnd(sub);
   const now = new Date().toISOString();
+  // Code solidaire consommé (sans effet s'il l'est déjà).
+  if (meta.solidarity_use_id) {
+    await admin.from("guild_solidarity_code_uses").update({ status: "used", used_at: now }).eq("id", meta.solidarity_use_id).eq("status", "reserved");
+  }
+
+  // Formule par siège : la commande porte l'abonnement. Payée par une entité, ou sans siège pour soi, elle ne touche pas
+  // à l'adhésion personnelle de qui a commandé.
+  if (meta.order_id) {
+    const order = await activateOrder(admin, guild.id, sub, amountCents, currency);
+    if (!order) return null;
+    if (order.payer_entity_id || !order.seats_members) {
+      if (notify && order.status === "pending") await notifyGuildAdmins(admin, guild, meta);
+      return { guild_id: guild.id, user_id: meta.user_id, current_period_end: end };
+    }
+  }
 
   const { data: existing } = await admin
     .from("user_guild_memberships")
@@ -134,29 +146,31 @@ export async function activateFromSubscription(
   await syncCodes(admin, guild.id, meta, sub.id, end);
   await extendBeneficiaries(admin, guild.id, meta.user_id, sub.id, end);
 
-  if (notify && !alreadyDone) {
-    const { data: admins } = await admin
-      .from("guild_members")
-      .select("user_id")
-      .eq("guild_id", guild.id)
-      .eq("role", "ADMIN");
-    const ids = new Set<string>((admins ?? []).map((a: { user_id: string }) => a.user_id));
-    if (guild.created_by_user_id) ids.add(guild.created_by_user_id);
-    if (ids.size) {
-      await admin.from("notifications").insert(
-        [...ids].map((uid) => ({
-          user_id: uid,
-          type: "GUILD_MEMBERSHIP_PAYMENT",
-          title: "Cotisation reçue",
-          body: `Une cotisation (${meta.plan_code ?? "formule"}) a été payée pour ${guild.name}.`,
-          related_entity_type: "guild",
-          related_entity_id: guild.id,
-          deep_link_url: `/guilds/${guild.id}`,
-        })),
-      );
-    }
-  }
+  if (notify && !alreadyDone) await notifyGuildAdmins(admin, guild, meta);
   return { guild_id: guild.id, user_id: meta.user_id, current_period_end: end };
+}
+
+async function notifyGuildAdmins(admin: any, guild: any, meta: any) {
+  const { data: admins } = await admin
+    .from("guild_members")
+    .select("user_id")
+    .eq("guild_id", guild.id)
+    .eq("role", "ADMIN");
+  const ids = new Set<string>((admins ?? []).map((a: { user_id: string }) => a.user_id));
+  if (guild.created_by_user_id) ids.add(guild.created_by_user_id);
+  if (ids.size) {
+    await admin.from("notifications").insert(
+      [...ids].map((uid) => ({
+        user_id: uid,
+        type: "GUILD_MEMBERSHIP_PAYMENT",
+        title: "Cotisation reçue",
+        body: `Une cotisation (${meta.plan_code ?? "formule"}) a été payée pour ${guild.name}.`,
+        related_entity_type: "guild",
+        related_entity_id: guild.id,
+        deep_link_url: `/guilds/${guild.id}`,
+      })),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -239,15 +253,15 @@ export async function syncCodes(admin: any, guildId: string, meta: any, subscrip
 }
 
 /** Renouvellement payé : les bénéficiaires restent adhérents jusqu'à la nouvelle fin de période. */
-export async function extendBeneficiaries(admin: any, guildId: string, payerId: string, subscriptionId: string, end: string | null) {
+export async function extendBeneficiaries(admin: any, guildId: string, payerId: string | null, subscriptionId: string, end: string | null) {
   // Formules des bénéficiaires liées à cet abonnement (la base met leur adhésion globale à jour).
   const { data: rows } = await admin
     .from("user_guild_plans")
     .select("user_id, plan_code")
     .eq("guild_id", guildId)
-    .eq("stripe_subscription_id", subscriptionId)
-    .neq("user_id", payerId);
+    .eq("stripe_subscription_id", subscriptionId);
   for (const r of rows ?? []) {
+    if (r.user_id === payerId) continue;
     await admin
       .from("user_guild_plans")
       .update({ status: "active", current_period_end: end, membership_expires_at: end })
@@ -276,7 +290,8 @@ export async function redeemCode(admin: any, userId: string, raw: unknown): Prom
   const done = (): RedeemResult => ({ ok: true, guild_id: c.guild_id, plan_code: c.plan_code, current_period_end: c.valid_until });
   if (c.redeemed_by_user_id === userId) return done(); // déjà utilisé par cette personne : rien à refaire
   if (c.redeemed_by_user_id) return { ok: false, reason: "used" };
-  if (c.payer_user_id === userId) return { ok: false, reason: "own_code" };
+  // Un siège payé par une entité n'est pas à la personne qui a commandé : elle peut en occuper un.
+  if (c.payer_user_id === userId && !c.payer_entity_id) return { ok: false, reason: "own_code" };
   if (c.valid_until && new Date(c.valid_until).getTime() <= Date.now()) return { ok: false, reason: "expired" };
 
   const { data: existing } = await admin
@@ -334,14 +349,19 @@ export async function redeemCode(admin: any, userId: string, raw: unknown): Prom
     .then(() => undefined, () => undefined);
   await grantBadges(admin, c.guild_id, userId, c.plan_code, c.valid_until);
 
-  await admin.from("notifications").insert({
-    user_id: c.payer_user_id,
+  // Le référent en place, pas la personne qui avait commandé.
+  const { data: referent } = c.payer_entity_id
+    ? await admin.rpc("entity_referent", { p_guild_id: c.guild_id, p_entity_type: c.payer_entity_type, p_entity_id: c.payer_entity_id })
+    : { data: null };
+  const manager = referent ?? c.payer_user_id;
+  if (manager && manager !== userId) await admin.from("notifications").insert({
+    user_id: manager,
     type: "GUILD_MEMBERSHIP_CODE_REDEEMED",
     title: "Code d'adhésion utilisé",
     body: `Un de vos codes d'adhésion (${c.plan_code}) vient d'être activé.`,
     related_entity_type: "guild",
     related_entity_id: c.guild_id,
-    deep_link_url: `/guilds/${c.guild_id}`,
+    deep_link_url: `/rejoindre/${c.guild_id}`,
   }).then(() => undefined, () => undefined);
 
   return done();

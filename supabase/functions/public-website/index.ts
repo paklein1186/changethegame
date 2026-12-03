@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { anonymousLevels, feedQuests, shownInFeed } from "../_shared/site-feed.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -340,10 +341,7 @@ async function handleSiteFeed(url: URL): Promise<Response> {
 
     if (!owner) return json({ error: "Owner not found" }, 404);
 
-    const vis = (item: Record<string, unknown>, def: boolean) => {
-      const o = String(item.web_visibility_override || "inherit");
-      return o === "force_visible" ? true : o === "force_hidden" ? false : def;
-    };
+    const vis = shownInFeed;
 
     let services: Record<string, unknown>[] = [];
     if (ownerType !== "territory") {
@@ -392,7 +390,7 @@ async function handleSiteFeed(url: URL): Promise<Response> {
     if (ownerType !== "territory") {
       const f = ownerType === "user" ? "created_by_user_id" : ownerType === "company" ? "company_id" : "guild_id";
       const d = await sfQuery(supabaseUrl, serviceKey, "quests", `${f}=eq.${ownerId}&is_deleted=eq.false`);
-      quests = d.filter(r => vis(r, fp.quests)).map(r => mapItem(r, "quest"));
+      quests = (await feedQuests(d, fp.quests, anonymousLevels(supabaseUrl, serviceKey))).map(r => mapItem(r, "quest"));
     }
 
     let guilds: Record<string, unknown>[] = [];

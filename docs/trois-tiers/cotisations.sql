@@ -1,3 +1,5 @@
+-- HISTORIQUE : anciennes formules, remplacées par l'adhésion au prix par siège (voir docs/adhesions-sieges.md).
+-- Ne plus exécuter une fois cette formule en vente : les anciennes qui manquent y seraient remises.
 -- Formules de cotisation de la guilde Trois-Tiers (montants en centimes d'euro).
 -- À exécuter une fois, dans l'éditeur SQL de Supabase, APRÈS la migration
 -- 20261119150000_guild_euro_membership.sql.

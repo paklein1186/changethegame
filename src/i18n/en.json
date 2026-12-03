@@ -4530,7 +4530,27 @@
       "help": "Space2 reads it as a place in its library. Ticking this shares the guild's name, description, topics and territory with Space2, even if the guild is private. Left unchecked, the guild is still shared when it is public and tagged Third Spaces, but only as an organisation: it informs answers without entering the gallery of places.",
       "saved": "Saved",
       "failed": "Couldn't save the setting"
-    }
+    },
+    "sections": {
+      "identity": "Identity",
+      "membership": "Membership",
+      "access": "Membranes and access",
+      "links": "Linked entities",
+      "integrations": "Integrations",
+      "economy": "Internal economy"
+    },
+    "tabs": {
+      "partnerships": "Links and partnerships",
+      "accounting": "Contributions and exits",
+      "seats": "Guild memberships",
+      "adherents": "Members",
+      "badges": "Badges"
+    },
+    "votes": "Voting weight",
+    "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
+    "showEconomy": "Show the internal economy",
+    "membersRights": "Member rights and commitments",
+    "membersRightsHint": "These apply to the euro membership. Coins prices are hidden and kept."
   },
   "unitChat": {
     "agentsLabel": "Ask an agent:",
@@ -5203,6 +5223,7 @@
     "activityHintSince": "starting from the",
     "createTitle": "Create a key",
     "readOnly": "Read only (recommended for an agent that follows the guild)",
+    "economy": "Also allow giving XP and $CTG (from your own wallet)",
     "nameLabel": "Key name",
     "namePlaceholder": "e.g. \"{{guild}}\" — Claude",
     "myGuild": "My guild",
@@ -5217,7 +5238,8 @@
     "revokedBadge": "Revoked",
     "scope": {
       "read": "read",
-      "write": "write"
+      "write": "write",
+      "economy": "XP and $CTG"
     },
     "copy": "Copy",
     "copied": "Copied to clipboard",
@@ -13883,7 +13905,9 @@
     "levelFor": "Level given by {{name}}",
     "whoSees": "A quest set to {{level}}: its card is visible from {{level}} up (here: {{list}}, plus admins); its content stays with the quest team and admins. Everyone gets the highest level among their roles and plans.",
     "nobodyExtra": "no role or plan",
-    "requiresDues": "dues required"
+    "requiresDues": "dues required",
+    "badgesMoved": "Each badge's level, fee requirement and description are now set in",
+    "badgesLink": "Access → Badges"
   },
   "matchmakerHub": {
     "target": "Search for",
@@ -13926,7 +13950,7 @@
     "none": "No dues",
     "required": "Dues required",
     "suspended": "suspended",
-    "actifEnd": "Mission end date (YYYY-MM-DD)"
+    "actifEnd": "End date of this badge (YYYY-MM-DD)"
   },
   "portal": {
     "title": "Welcome from {{site}}",
@@ -13975,6 +13999,10 @@
     "otherEmail": "Use another address",
     "tooSoon": "A link was just sent. Wait a minute before asking for another one.",
     "profiles": {
+      "adherent": {
+        "name": "Member",
+        "hint": "Resident, place, allied organisation or local authority: you then pick your plan."
+      },
       "citoyen_soutenant": {
         "name": "Resident or curious",
         "hint": "You support places emerging, without running one."
@@ -13994,6 +14022,671 @@
       "partenaire_territorial": {
         "name": "Local authority or institution",
         "hint": "Municipality, LAG or institution following places in its area."
+      }
+    },
+    "titleJoin": "Join {{site}}",
+    "oneAccountJoin": "{{site}} uses changethegame for its memberships: your account is created in a moment if you do not have one.",
+    "nextJoin": "Right after, you will pick up your membership where you left off."
+  },
+  "entityLinks": {
+    "title": "Linked entities",
+    "hintGuild": "The organisations, places, guilds and territories attached to this guild. A link shows once the other side accepts it; an entity with no one in charge is linked right away.",
+    "hintCompany": "The guilds this organisation is attached to. A link shows once the other side accepts it.",
+    "inside": "In the guild",
+    "belongsTo": "Part of",
+    "empty": "No links yet.",
+    "loadFailed": "Links could not be loaded. Reload the page.",
+    "addToGuild": "Link an entity",
+    "joinGuild": "Join a guild",
+    "search": "Search by name",
+    "linkType": "Link type",
+    "noResult": "No result for this name.",
+    "add": "Link",
+    "alreadyLinked": "Already linked",
+    "added": "{{name}} is linked",
+    "requested": "Request sent to {{name}}",
+    "failed": "The link could not be changed",
+    "confirmRemove": "End the link with {{name}}?",
+    "fromPack": "Created by a membership",
+    "until": "Until {{date}}",
+    "endedOn": "Ended on {{date}}",
+    "entities": {
+      "GUILD": "Guild",
+      "COMPANY": "Organisation",
+      "TERRITORY": "Territory"
+    },
+    "types": {
+      "member": "Member",
+      "territorial_support": "Territorial support",
+      "network_place": "Network place"
+    },
+    "states": {
+      "pending": "Pending",
+      "validated": "Validated",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "actions": {
+      "accept": "Accept",
+      "suspend": "Suspend",
+      "resume": "Restore",
+      "remove": "Remove",
+      "decline": "Decline",
+      "withdraw": "Withdraw request"
+    },
+    "done": {
+      "accept": "Link accepted",
+      "suspend": "Link suspended",
+      "resume": "Link restored",
+      "remove": "Link removed"
+    }
+  },
+  "seatPlans": {
+    "perSeat": "Price per seat",
+    "seatPrice": "Price of one seat (€)",
+    "help": "Each seat makes one person a member. An entity can buy several: the server multiplies this price by the number of seats.",
+    "priceMissing": "Set the price of one seat for “{{name}}”.",
+    "transfer": "Payable by bank transfer"
+  },
+  "euroRenewal": {
+    "authorise": "Allow automatic renewal",
+    "onYear": "{{amount}} will be charged every year to the same payment method. We email you a reminder one week before; you can stop it at any time.",
+    "onMonth": "{{amount}} will be charged every month to the same payment method. You can stop it at any time.",
+    "off": "Optional. Without it, you pay once and the membership ends at the end of the period.",
+    "secure": "Secure payment by Stripe."
+  },
+  "solidarityCodes": {
+    "title": "Solidarity codes",
+    "hint": "A code lowers the total of one payment, whatever the number of seats. Each person can use a code once.",
+    "new": "New code",
+    "code": "Code (at least 8 characters)",
+    "amount": "Reduction (€)",
+    "maxUses": "Number of uses (empty = no limit)",
+    "expires": "Valid until (empty = no limit)",
+    "note": "Note for admins",
+    "onRenewals": "Keep the reduction on renewals",
+    "onRenewalsHint": "Otherwise the reduction covers the first period and the normal price applies afterwards, if renewal is allowed.",
+    "create": "Create code",
+    "cancel": "Cancel",
+    "empty": "No solidarity code yet.",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "off": "{{amount}} off",
+    "everyYear": "every year",
+    "firstYear": "first year",
+    "usesOf": "{{used}} of {{max}} used",
+    "uses": "used {{used}} times",
+    "until": "until {{date}}",
+    "usedBy": "Used by: {{names}}",
+    "toggle": "Enable or suspend code {{code}}",
+    "states": {
+      "active": "Active",
+      "suspended": "Suspended",
+      "expired": "Expired",
+      "exhausted": "Used up"
+    },
+    "badCode": "The code must have 8 to 24 letters or digits",
+    "badAmount": "Invalid reduction",
+    "duplicate": "This code already exists",
+    "createFailed": "The code could not be created",
+    "updateFailed": "The code could not be changed",
+    "field": "Solidarity code (if you have one)",
+    "apply": "Apply",
+    "applied": "Code applied: {{amount}} to pay.",
+    "reapply": "Your choice changed: apply the code again.",
+    "applyOrClear": "Apply this code, or clear it to pay the normal price."
+  },
+  "orderErrors": {
+    "solidarity_invalid": "This code is not valid.",
+    "solidarity_already_used": "You have already used this code.",
+    "solidarity_exhausted": "This code has no uses left.",
+    "solidarity_too_high": "This code is worth more than this membership. Contact the guild.",
+    "solidarity_busy": "This code is already in another open payment. Finish it, or try again in an hour.",
+    "already_member": "You already have this membership.",
+    "transfer_pending": "A bank transfer is already expected for this membership. Wait for confirmation or cancel it first.",
+    "too_many_transfers": "You already have three transfers pending. Pay or cancel them first.",
+    "transfer_not_allowed": "This plan cannot be paid by bank transfer.",
+    "billing_missing": "Enter the name and full address.",
+    "referent_exists": "This entity already has a contact person. Use a membership code from it, or join individually.",
+    "own_seat_needed": "Keep at least one seat for yourself.",
+    "invalid_quantity": "Enter a valid number of seats.",
+    "not_awaited": "This request is no longer waiting for a transfer.",
+    "no_account": "The person who made this request no longer has an account.",
+    "not_matched": "The payment could not be matched to the guild. Try again.",
+    "other": "This did not go through. Try again in a moment.",
+    "has_seats": "This entity already has a membership. Use a membership code from it, or join individually.",
+    "renews_automatically": "This order already renews automatically.",
+    "too_early": "This order can be extended at the earliest three months before it ends.",
+    "nothing_to_renew": "Choose at least one seat to extend.",
+    "other_plan": "This plan no longer matches the order.",
+    "nature_not_accepted": "This guild awards no badge to this kind of entity. Join individually, or choose another entity."
+  },
+  "membershipTransfer": {
+    "button": "Pay by bank transfer, with an invoice",
+    "title": "Pay {{total}} by bank transfer",
+    "text": "The guild sends you an invoice for this address. The membership starts when the transfer is received, for a full period, and does not renew by itself.",
+    "back": "Back",
+    "submit": "Send request",
+    "created": "Request saved",
+    "createdHint": "Payment details are sent to {{email}} and stay on this page.",
+    "failed": "The request could not be sent",
+    "pending": "Transfer expected",
+    "communication": "Payment reference: {{reference}}",
+    "pendingHint": "The membership starts once the guild confirms the transfer.",
+    "cancel": "Cancel request",
+    "cancelConfirm": "Cancel this request? If you have already made the transfer, contact the guild instead.",
+    "cancelFailed": "The request could not be canceled",
+    "fields": {
+      "name": "Name of the organisation or person",
+      "line1": "Street and number",
+      "postal_code": "Postcode",
+      "city": "City",
+      "country": "Country (2 letters, e.g. BE)",
+      "company_number": "Company number (optional)",
+      "reference": "Your reference or purchase order (optional)"
+    }
+  },
+  "transferOrders": {
+    "title": "Bank transfers and invoices",
+    "hint": "For plans payable by bank transfer. Issue the invoice in your accounting with the address below, note its number, then confirm the transfer when it arrives: the membership starts that day.",
+    "instructions": "Payment details, sent to the person paying",
+    "instructionsPlaceholder": "Bank account (IBAN), account holder, payment deadline…",
+    "save": "Save",
+    "saved": "Payment details saved",
+    "saveFailed": "Could not save",
+    "loadFailed": "Transfers could not be loaded.",
+    "empty": "No transfer requested yet.",
+    "waiting": "Transfer expected",
+    "received": "Transfer received",
+    "seats_one": "1 seat",
+    "seats_many": "{{count}} seats",
+    "seats_other": "{{count}} seats",
+    "askedOn": "requested on {{date}}",
+    "receivedOn": "received on {{date}}",
+    "invoiceNumber": "Invoice no.",
+    "numberSaved": "Invoice number saved",
+    "confirm": "Transfer received",
+    "cancel": "Cancel",
+    "confirmTitle": "Confirm the transfer",
+    "confirmText": "Do you confirm receiving {{amount}} from {{name}}? The membership starts right away.",
+    "cancelTitle": "Cancel the request",
+    "cancelText": "The request from {{name}} ({{amount}}) will be canceled. If the invoice is already issued, cancel it in your accounting too.",
+    "back": "Back",
+    "confirmed": "Membership activated",
+    "canceled": "Request canceled",
+    "actionFailed": "This did not go through"
+  },
+  "membershipPayment": {
+    "cancelled": "Payment cancelled",
+    "cancelledHint": "You have not been charged.",
+    "unconfirmed": "Payment received, confirmation pending",
+    "unconfirmedHint": "Reload the page in a moment.",
+    "processing": "Payment being processed",
+    "processingHint": "Your membership will start as soon as it is confirmed.",
+    "confirmed": "Membership active",
+    "confirmedHint": "Thank you! Your membership is active.",
+    "notStarted": "The payment could not start",
+    "pay": "Pay {{amount}}",
+    "payYear": "Pay {{amount}} / year",
+    "payMonth": "Pay {{amount}} / month",
+    "chooseFirst": "Choose a profile",
+    "openHere": "The payment page did not open? Open it here"
+  },
+  "joinPageSettings": {
+    "title": "“I want to join” page",
+    "hint": "The guild's entry page. Put its address behind the “Join” button of your website. It opens once a plan priced per seat is on offer.",
+    "see": "See the page",
+    "copy": "Copy the address",
+    "copied": "Address copied",
+    "pageTitle": "Title (empty = default title)",
+    "intro": "Welcome text",
+    "save": "Save",
+    "saved": "Page saved",
+    "failed": "The page could not be saved",
+    "returnSites": "Other websites to return to after joining (one per line)",
+    "returnSitesHint": "The guild's website is already allowed. Useful for a trial version."
+  },
+  "entityRequests": {
+    "title": "Requests to review",
+    "badge": "{{person}} asks for the badge of “{{entity}}”.",
+    "details": "{{person}} suggests completing the page of “{{entity}}”.",
+    "someone": "Someone",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "accepted": "Request accepted",
+    "refused": "Request refused",
+    "failed": "Your answer could not be saved"
+  },
+  "joinGuild": {
+    "title": "I want to join {{guild}}",
+    "open": "Join for an entity or take a seat",
+    "start": "Continue",
+    "startHint": "No password: a sign-in link by email, or your Google account.",
+    "back": "Back",
+    "backTo": "Back to {{site}}",
+    "toGuild": "Go to the {{guild}} page",
+    "applicationFirst": "This guild reviews memberships: first send an application from its page.",
+    "applicationPending": "Your application is being reviewed. You can join as soon as it is accepted.",
+    "entries": {
+      "title": "How do you want to start?",
+      "more": "Anything else?",
+      "join": {
+        "name": "I'm joining",
+        "hint": "For yourself, or on behalf of an entity that pays for seats."
+      },
+      "seat": {
+        "name": "I'm taking a seat",
+        "hint": "You received a token: the membership is already paid."
+      }
+    },
+    "plan": "Plan",
+    "priceYear": "{{amount}} per person per year.",
+    "priceMonth": "{{amount}} per person per month.",
+    "who": {
+      "title": "For whom?",
+      "me": {
+        "name": "For me",
+        "hint": "In your own name."
+      },
+      "entity": {
+        "name": "On behalf of an entity",
+        "hint": "You pay its membership and become its contact person: place, collective, network, non-profit, company, foundation, public body…"
+      }
+    },
+    "seats": {
+      "members": "Seats for members of “{{entity}}”",
+      "membersHint": "Each person becomes a member and carries the entity's badge. You take one of these seats.",
+      "membersHintMember": "Each person becomes a member and carries the entity's badge. You are already a member: no seat is counted for you.",
+      "tiers": "Seats offered to others",
+      "tiersHint": "For people from other places or organisations. They become members without the entity's badge.",
+      "gift": "Seats to offer on top of yours",
+      "giftHint": "Optional. You will receive one token per seat to pass on.",
+      "giftHintMember": "You already have this membership: only offered seats are counted."
+    },
+    "continueFor": "Continue: {{amount}}",
+    "pay": {
+      "title": "Payment",
+      "for": "For",
+      "seats": "Seats",
+      "total": "Total",
+      "referent": "After payment you become the contact person of “{{entity}}”: you receive the tokens and pass them on. If there already is one, they stay."
+    },
+    "seat": {
+      "label": "Token received",
+      "submit": "Take this seat",
+      "done": "Membership active",
+      "errors": {
+        "invalid": "This token does not exist or is no longer valid.",
+        "used": "This seat is already taken.",
+        "expired": "This seat is no longer paid: its period is over.",
+        "already_member": "You already have this membership: leave this seat to someone else.",
+        "own_code": "This seat is for someone else: your membership is already active.",
+        "other": "The seat could not be assigned. Try again in a moment."
+      }
+    },
+    "represent": {
+      "title": "Whom do you represent?",
+      "hintPaid": "Your seat is paid by “{{payer}}”. Name your own place or organisation to carry its badge. You can do this later.",
+      "hint": "Name your place or organisation to carry its badge. You can do this later.",
+      "save": "This is the entity I represent",
+      "payer": "This entity pays for the seat. Name your own."
+    },
+    "badges": {
+      "title": "Your affiliation badges",
+      "add": "Ask for an entity's badge",
+      "ask": "Ask for this badge",
+      "asked": "Request sent",
+      "active": "Badge active",
+      "referent": "contact person",
+      "pending": "to be confirmed",
+      "refused": "refused"
+    },
+    "mine": {
+      "title": "Your membership",
+      "until": "until {{date}}"
+    },
+    "territory": {
+      "label": "Town or territory (optional)",
+      "search": "Search for a territory",
+      "remove": "Remove this territory"
+    },
+    "missing": {
+      "title": "Some information is missing on this page (optional)",
+      "save": "Complete the page",
+      "suggest": "Suggest",
+      "saved": "Page completed.",
+      "pending": "Suggestion sent to the person in charge of the page.",
+      "known": "This information is already there."
+    },
+    "entity": {
+      "name": "Name of the entity",
+      "placeholder": "Search by name or town",
+      "results": "Pages found",
+      "mine": "you are in charge of it",
+      "hasReferent": "already has a contact person",
+      "change": "Change",
+      "create": "It is not in the list: add “{{name}}”",
+      "add": "Add this entity",
+      "kind": "Type of entity",
+      "chooseKind": "Choose…",
+      "website": "Website (optional)",
+      "number": "Company number (optional)",
+      "duplicate": "A page with the same name or website already exists. Is it one of these?",
+      "confirmNew": "No, it is another one: add it",
+      "sameNumber": "This company number already belongs to a page: choose it in the list.",
+      "errors": {
+        "kind_missing": "Choose the type of entity.",
+        "name_invalid": "Check the name, website and number.",
+        "territory_missing": "This territory no longer exists: choose another one.",
+        "search": "The search did not work. Try again in a moment.",
+        "other": "This could not be saved. Try again in a moment.",
+        "nature_not_accepted": "This guild awards no badge to this kind of entity."
+      },
+      "hasSeats": "already has a membership",
+      "notAccepted": "This guild awards no badge to a “{{kind}}” entity."
+    },
+    "kinds": {
+      "lieu": "Place",
+      "collectif": "Guild or collective",
+      "reseau": "Network",
+      "partenaire_territorial": "Territorial partner",
+      "association": "Non-profit or NGO",
+      "cooperative": "Cooperative",
+      "acteur_prive": "Company",
+      "acteur_public": "Public body",
+      "fondation": "Foundation",
+      "enseignement": "Education or research",
+      "autre": "Other organisation"
+    },
+    "taken": {
+      "hasSeats": "“{{entity}}” already has a current membership, or a bank transfer is awaited.",
+      "hasReferent": "“{{entity}}” already has a contact person, but no current membership.",
+      "hint": "Did you receive a membership code from it? If not, join individually: you can then ask for the entity's badge.",
+      "hintMember": "You are already a member: simply ask for the entity's badge, under “Your affiliation badges”.",
+      "code": "I have a code",
+      "alone": "No code: join individually",
+      "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it.",
+      "needAdmin": "To renew its membership and become its contact person, you must be an admin of its page: ask one of its admins for this right."
+    }
+  },
+  "seatSpaces": {
+    "entityTitle": "Guild memberships",
+    "entityHint": "This entity's seats, guild by guild. The referent hands out the tokens; page admins can extend the seats and name a referent.",
+    "loadFailed": "The seats could not be loaded. Reload the page.",
+    "none": "No membership yet. Take one on a guild's “Join” page, in this entity's name.",
+    "gifts": "Seats you offer",
+    "youReferent": "You are the referent.",
+    "referent": "Referent: {{name}}",
+    "noReferent": "No referent yet.",
+    "someone": "Someone",
+    "noSeats": "No current seat.",
+    "hint": "Send one link per person: they sign in and take the seat.",
+    "occupied": "Seats taken: {{used}} of {{total}}",
+    "endsOn": "ends on {{date}}",
+    "renewsOn": "renews on {{date}}",
+    "ended": "ended on {{date}}",
+    "pastDue": "payment failed",
+    "billing": "Manage payment",
+    "billingFailed": "Payment management could not open. Try again in a moment.",
+    "free": "Free seat",
+    "since": "since {{date}}",
+    "isReferent": "referent",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "cancel": "Cancel",
+    "destination": {
+      "membres": "member of the entity",
+      "tiers": "offered to someone else"
+    },
+    "seatFrom": "Your seat is paid by “{{payer}}”.",
+    "seatGift": "Your seat was offered to you.",
+    "mail": {
+      "button": "Send link {{code}} by e-mail",
+      "subject": "Your seat at {{guild}}",
+      "body": "Hello,\n\nA seat is waiting for you at {{guild}}, offered by {{payer}}. This link is for you only:\n{{link}}\n",
+      "bodyGift": "Hello,\n\nI am offering you a seat at {{guild}}. This link is for you only:\n{{link}}\n"
+    },
+    "renew": {
+      "button": "Extend",
+      "which": "Which seats should be extended?",
+      "before": "A single payment. The new period starts on {{date}}, without a gap: same tokens, same occupants.",
+      "after": "The period restarts on payment, with the same seats and occupants.",
+      "total_one": "{{count}} seat at {{unit}}: {{total}}",
+      "total_other": "{{count}} seats at {{unit}}: {{total}}"
+    },
+    "takeBack": {
+      "button": "Take back",
+      "title": "Take back {{name}}'s seat?",
+      "text": "Their membership through this seat stops right away, and they are told. A new link is created for someone else.",
+      "confirm": "Take the seat back",
+      "done": "Seat taken back: a new link is ready"
+    },
+    "newLink": {
+      "button": "Replace link {{code}}",
+      "title": "Replace this link?",
+      "text": "The old link will stop working. Useful if it went to the wrong person.",
+      "confirm": "Replace the link",
+      "done": "New link ready"
+    },
+    "giveBack": {
+      "button": "Give up this seat",
+      "title": "Give up your seat?",
+      "text": "Your membership through this seat stops right away. Your other memberships do not change.",
+      "confirm": "Give up the seat",
+      "done": "Seat given up"
+    },
+    "transfer": {
+      "button": "Hand over the role",
+      "name": "Name a referent",
+      "title": "Hand over the referent role",
+      "titleFirst": "Name a referent",
+      "text": "The new referent manages the seats and their payment. Memberships continue without interruption.",
+      "textFirst": "This person will manage the seats and their payment.",
+      "to": "New referent",
+      "choose": "Choose among the entity's members…",
+      "reason": "Reason",
+      "leaves": "I am also leaving the entity",
+      "leavesOther": "{{name}} is also leaving the entity",
+      "confirm": "Confirm",
+      "done": "Referent saved"
+    },
+    "errors": {
+      "is_referent": "The referent hands over the role first, then frees their seat.",
+      "not_a_member": "This person does not carry the entity's badge.",
+      "reason_missing": "Give a reason.",
+      "other": "This did not work. Try again in a moment."
+    }
+  },
+  "membershipAdmin": {
+    "title": "Members",
+    "hint": "Who pays for what, seats and their occupants, what awaits a decision and what changed. Invoices stay in the guild's accounting.",
+    "loadFailed": "Memberships could not be loaded. Reload the page.",
+    "someone": "Someone",
+    "free": "Free seat",
+    "stats": {
+      "members": "Members",
+      "payers": "Payers",
+      "seats": "Paid seats",
+      "freeSeats": "Free seats",
+      "soon": "Ending within 60 days",
+      "waiting": "Pending badges"
+    },
+    "tabs": {
+      "todo": "To do",
+      "payers": "By payer",
+      "journal": "Log"
+    },
+    "todo": {
+      "deadlines": "Deadlines",
+      "deadlinesHint": "Memberships ending within 60 days without automatic renewal, or recently ended. A reminder already goes out one month, one week and one day before.",
+      "waiting": "Badges waiting for their referent",
+      "waitingHint": "The entity's referent decides. With no answer after 14 days, you can decide instead: the request moves to the requests to review, and the referent is told.",
+      "waitingLine": "{{person}} asks for the “{{entity}}” badge",
+      "waitingSince": "since {{date}}, referent: {{name}}",
+      "freeSeats": "Seats free for more than a month",
+      "freeSeatsHint": "Paid but nobody holds them. The referent may have forgotten to send the links.",
+      "nothing": "Nothing to do for now."
+    },
+    "ends": "ends on {{date}}",
+    "ended": "ended on {{date}}",
+    "until": "until {{date}}",
+    "renewsOn": "renews on {{date}}",
+    "freeSince": "free since {{date}}",
+    "referent": "referent: {{name}}",
+    "noReferent": "No referent",
+    "occupied": "{{used}}/{{total}} taken",
+    "kind": {
+      "entity": "Entity",
+      "person": "Person"
+    },
+    "state": {
+      "renews": "renews",
+      "soon": "ending",
+      "ended": "ended",
+      "later": "current",
+      "past_due": "payment failed"
+    },
+    "method": {
+      "card": "card",
+      "transfer": "bank transfer",
+      "coins": "Coins",
+      "manual": "manual import"
+    },
+    "search": "Search a payer, referent or occupant",
+    "filter": {
+      "label": "Show",
+      "all": "All payers",
+      "entity": "Entities",
+      "person": "People",
+      "attention": "Needs attention"
+    },
+    "export": "Export (CSV)",
+    "noMatch": "No payer matches.",
+    "none": "No membership yet.",
+    "csv": {
+      "payer": "Payer",
+      "kind": "Type",
+      "referent": "Referent",
+      "plans": "Plans",
+      "seats": "Seats",
+      "occupied": "Taken",
+      "ends": "End",
+      "state": "State",
+      "method": "Payment"
+    },
+    "reason": "Reason",
+    "reasonHint": "Required for a guild admin. It is kept in the log.",
+    "referentDialog": {
+      "name": "Name the referent",
+      "replace": "Replace the referent",
+      "nameTitle": "Name the referent of “{{entity}}”",
+      "replaceTitle": "Replace the referent of “{{entity}}”",
+      "text": "Only if the entity cannot do it itself. The current and new referents are told. Memberships do not change."
+    },
+    "journal": {
+      "none": "Nothing yet.",
+      "gift": "offered seats",
+      "by": "by {{name}}",
+      "badge": {
+        "requested": "{{person}} asks for the “{{entity}}” badge",
+        "accepted": "{{person}} carries the “{{entity}}” badge",
+        "refused": "“{{entity}}” badge refused to {{person}}",
+        "ended": "{{person}} no longer carries the “{{entity}}” badge",
+        "referent_set": "{{person}} becomes referent of “{{entity}}”",
+        "referent_transferred": "{{previous}} hands the “{{entity}}” referent role to {{person}}"
+      },
+      "seat": {
+        "occupied": "{{person}} takes a seat ({{entity}})",
+        "taken_back": "{{person}}'s seat taken back ({{entity}})",
+        "given_back": "{{person}} gives up their seat ({{entity}})",
+        "link_renewed": "Link of a free seat replaced ({{entity}})",
+        "released": "{{person}}'s seat released, another membership takes over ({{entity}})"
+      }
+    },
+    "openEntity": "Open the page",
+    "openProfile": "Open the profile"
+  },
+  "guildBadges": {
+    "title": "Guild badges",
+    "hint": "What the guild awards its members: status, access cards, functions. Members read these descriptions; the level opens quests set to that level.",
+    "add": "New badge",
+    "loading": "Loading…",
+    "families": {
+      "statut": "Status",
+      "carte": "Access cards",
+      "fonction": "Functions",
+      "none": "Not sorted yet"
+    },
+    "familyHints": {
+      "statut": "Follow the membership fee.",
+      "carte": "Open a bubble: a project, a group.",
+      "fonction": "Reserved for the team and mandates.",
+      "none": "Not yet in a family."
+    },
+    "noOpens": "What it opens: not described yet",
+    "dues": "fee required",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "onAssignShort": "end chosen when awarded",
+    "held_one": "held by {{count}} person",
+    "held_other": "held by {{count}} people",
+    "editTitle": "Badge “{{name}}”",
+    "newTitle": "New badge",
+    "dialogHint": "Members see these texts. Leave empty what the guild has not decided yet.",
+    "fields": {
+      "name": "Name",
+      "color": "Colour",
+      "family": "Family",
+      "howObtained": "How to get it",
+      "validatedBy": "Who approves",
+      "opens": "What it opens",
+      "level": "Quest access level",
+      "dues": "Only while the membership fee is paid",
+      "duration": "Duration",
+      "months": "Number of months",
+      "otherColor": "Other colour"
+    },
+    "placeholders": {
+      "howObtained": "E.g. request from the member area",
+      "validatedBy": "E.g. coordination, general assembly",
+      "opens": "E.g. the support office: configurator, framework, missions"
+    },
+    "duesFixed": "Set by the guild model.",
+    "durations": {
+      "none": "No limit",
+      "months": "A number of months, from the day it is awarded:",
+      "on_assign": "An end date chosen each time it is awarded"
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete this badge",
+    "confirmDelete_one": "Confirm: remove it from {{count}} person",
+    "confirmDelete_other": "Confirm: remove it from {{count}} people",
+    "saved": "Badge saved",
+    "saveFailed": "The badge could not be saved",
+    "deleted": "Badge deleted",
+    "deleteFailed": "The badge could not be deleted",
+    "categories": {
+      "title": "Affiliation badges",
+      "hint": "“Member of” a place, an organisation, a network… Sort entity types into your categories, so places and foundations are not mixed. These badges give no access level: they say who represents what.",
+      "name": "Category name",
+      "namePlaceholder": "E.g. Network places",
+      "natures": "Entity types in this category",
+      "remove": "Remove category {{name}}",
+      "elsewhere": "Already in “{{name}}”",
+      "add": "Add a category",
+      "none": "Without categories, the guild accepts the badge of any entity.",
+      "unranked": "Not in any category, so refused for a new badge or a first order: {{list}}.",
+      "allRanked": "Every entity type is sorted.",
+      "save": "Save categories",
+      "reset": "Discard changes",
+      "saved": "Categories saved",
+      "saveFailed": "The categories could not be saved",
+      "problems": {
+        "name": "Give it a name.",
+        "duplicate": "Another category already has this name.",
+        "empty": "Pick at least one entity type.",
+        "twice": "An entity type can only be in one category."
       }
     }
   }

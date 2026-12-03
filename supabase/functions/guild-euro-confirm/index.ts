@@ -9,6 +9,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { activateFromSubscription } from "../_shared/guild-euro-membership.ts";
+import { activateSinglePayment } from "../_shared/membership-transfer.ts";
+import { applyRenewalChoice } from "../_shared/renewal-choice.ts";
 import { grantCreditsFromSession } from "../_shared/guild-credits.ts";
 
 const corsHeaders = {
@@ -61,6 +63,11 @@ serve(async (req) => {
     if (session.status !== "complete" || !["paid", "no_payment_required"].includes(session.payment_status)) {
       return json({ ok: false, pending: true, status: session.status, payment_status: session.payment_status });
     }
+    if (session.mode === "payment" && session.metadata?.kind === "guild_membership") {
+      const renewed = await activateSinglePayment(admin, guild.stripe_account_ref, session);
+      if (!renewed) return fail("This payment could not be matched to the guild.", 409);
+      return json({ ok: true, current_period_end: renewed.current_period_end });
+    }
     if (session.mode === "payment") {
       const achat = await grantCreditsFromSession(admin, guild.stripe_account_ref, session);
       if (!achat) return fail("This payment could not be matched to the guild.", 409);
@@ -69,9 +76,9 @@ serve(async (req) => {
     }
     if (!session.subscription) return fail("No subscription on this payment.");
 
-    const sub = await stripe.subscriptions.retrieve(
+    const sub = await applyRenewalChoice(stripe, await stripe.subscriptions.retrieve(
       typeof session.subscription === "string" ? session.subscription : session.subscription.id,
-    );
+    ));
     const result = await activateFromSubscription(
       admin, guild.stripe_account_ref, sub, session.amount_total ?? null, session.currency ?? null,
     );

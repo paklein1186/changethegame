@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { GUILD_SETTINGS_SECTIONS, guildSettingsSections } from "../guildSettingsSections";
+import { territoryChanges } from "../guildTerritories";
+import { linkActions, linkSide, linkState, linkTypesFor, otherEnd } from "../entityLinks";
+
+const keys = (guild: { euro_membership_enabled?: boolean }, showEconomy = false, activeTab = "identity") =>
+  guildSettingsSections(guild, { showEconomy, activeTab }).map((s) => s.key);
+
+describe("rubriques des réglages de guilde", () => {
+  it("garde toutes les pages d'avant, chacune dans une seule rubrique", () => {
+    const tabs = GUILD_SETTINGS_SECTIONS.flatMap((s) => [...s.tabs] as string[]);
+    expect(new Set(tabs).size).toBe(tabs.length);
+    for (const tab of ["identity", "features", "governance", "membership", "membership-contributions", "adherents", "applications", "members", "roles", "services",
+      "services-display", "availability", "access", "defaults", "partnerships", "seats", "documents", "billing", "website", "mcp", "agent"]) expect(tabs).toContain(tab);
+  });
+
+  it("masque l'économie interne d'une guilde en euros, sans la rendre inaccessible", () => {
+    expect(keys({ euro_membership_enabled: false })).toContain("economy");
+    expect(keys({ euro_membership_enabled: true })).not.toContain("economy");
+    expect(keys({ euro_membership_enabled: true }, true)).toContain("economy");
+    expect(keys({ euro_membership_enabled: true }, false, "billing")).toContain("economy");
+  });
+
+  it("ne touche qu'aux territoires ajoutés ou retirés", () => {
+    expect(territoryChanges(["a", "b"], ["b", "c"])).toEqual({ added: ["c"], removed: ["a"] });
+    expect(territoryChanges(["a"], ["a"])).toEqual({ added: [], removed: [] });
+  });
+});
+
+describe("entités liées", () => {
+  const link = { status: "pending", requested_by: "guild", from_pack: false } as const;
+
+  it("laisse accepter le côté qui n'a pas demandé", () => {
+    expect(linkActions(link, "guild")).toEqual(["remove"]);
+    expect(linkActions(link, "entity")).toEqual(["accept", "remove"]);
+    expect(linkActions({ ...link, requested_by: "entity" }, "guild")).toEqual(["accept", "remove"]);
+  });
+
+  it("réserve la suspension à la guilde et protège les liens créés par un pack", () => {
+    expect(linkActions({ ...link, status: "validated" }, "guild")).toEqual(["suspend", "remove"]);
+    expect(linkActions({ ...link, status: "validated", from_pack: true }, "guild")).toEqual(["suspend"]);
+    expect(linkActions({ ...link, status: "suspended" }, "entity")).toEqual([]);
+    expect(linkActions({ ...link, status: "suspended" }, "guild")).toEqual(["resume", "remove"]);
+  });
+
+  it("termine un lien validé à sa date de fin", () => {
+    const now = Date.parse("2027-01-01T00:00:00Z");
+    expect(linkState({ status: "validated", ends_at: "2026-12-31T00:00:00Z" }, now)).toBe("ended");
+    expect(linkState({ status: "validated", ends_at: "2027-01-02T00:00:00Z" }, now)).toBe("validated");
+    expect(linkState({ status: "suspended", ends_at: "2026-12-31T00:00:00Z" }, now)).toBe("suspended");
+  });
+
+  it("trouve l'autre bout du lien selon le côté", () => {
+    const l = { guild_id: "g1", entity_type: "GUILD", entity_id: "g2" } as const;
+    expect(otherEnd(l, linkSide(l, "GUILD", "g1"))).toEqual({ type: "GUILD", id: "g2" });
+    expect(otherEnd(l, linkSide(l, "GUILD", "g2"))).toEqual({ type: "GUILD", id: "g1" });
+    expect(linkTypesFor("TERRITORY")).toEqual(["territorial_support"]);
+  });
+});
