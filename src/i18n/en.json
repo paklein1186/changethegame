@@ -14003,7 +14003,10 @@
         "name": "Local authority or institution",
         "hint": "Municipality, LAG or institution following places in its area."
       }
-    }
+    },
+    "titleJoin": "Join {{site}}",
+    "oneAccountJoin": "{{site}} uses changethegame for its memberships: your account is created in a moment if you do not have one.",
+    "nextJoin": "Right after, you will pick up your membership where you left off."
   },
   "entityLinks": {
     "title": "Linked entities",
@@ -14186,5 +14189,194 @@
     "confirmed": "Membership activated",
     "canceled": "Request canceled",
     "actionFailed": "This did not go through"
+  },
+  "membershipPayment": {
+    "cancelled": "Payment cancelled",
+    "cancelledHint": "You have not been charged.",
+    "unconfirmed": "Payment received, confirmation pending",
+    "unconfirmedHint": "Reload the page in a moment.",
+    "processing": "Payment being processed",
+    "processingHint": "Your membership will start as soon as it is confirmed.",
+    "confirmed": "Membership active",
+    "confirmedHint": "Thank you! Your membership is active.",
+    "notStarted": "The payment could not start",
+    "pay": "Pay {{amount}}",
+    "payYear": "Pay {{amount}} / year",
+    "payMonth": "Pay {{amount}} / month",
+    "chooseFirst": "Choose a profile",
+    "openHere": "The payment page did not open? Open it here"
+  },
+  "joinPageSettings": {
+    "title": "“I want to join” page",
+    "hint": "The guild's entry page. Put its address behind the “Join” button of your website. It opens once a plan priced per seat is on offer.",
+    "see": "See the page",
+    "copy": "Copy the address",
+    "copied": "Address copied",
+    "pageTitle": "Title (empty = default title)",
+    "intro": "Welcome text",
+    "save": "Save",
+    "saved": "Page saved",
+    "failed": "The page could not be saved",
+    "returnSites": "Other websites to return to after joining (one per line)",
+    "returnSitesHint": "The guild's website is already allowed. Useful for a trial version."
+  },
+  "entityRequests": {
+    "title": "Requests to review",
+    "badge": "{{person}} asks for the badge of “{{entity}}”.",
+    "details": "{{person}} suggests completing the page of “{{entity}}”.",
+    "someone": "Someone",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "accepted": "Request accepted",
+    "refused": "Request refused",
+    "failed": "Your answer could not be saved"
+  },
+  "joinGuild": {
+    "title": "I want to join {{guild}}",
+    "open": "Join for an entity or take a seat",
+    "start": "Continue",
+    "startHint": "No password: a sign-in link by email, or your Google account.",
+    "back": "Back",
+    "backTo": "Back to {{site}}",
+    "toGuild": "Go to the {{guild}} page",
+    "applicationFirst": "This guild reviews memberships: first send an application from its page.",
+    "applicationPending": "Your application is being reviewed. You can join as soon as it is accepted.",
+    "entries": {
+      "title": "How do you want to start?",
+      "more": "Anything else?",
+      "join": {
+        "name": "I'm joining",
+        "hint": "For yourself, or on behalf of an entity that pays for seats."
+      },
+      "seat": {
+        "name": "I'm taking a seat",
+        "hint": "You received a token: the membership is already paid."
+      }
+    },
+    "plan": "Plan",
+    "priceYear": "{{amount}} per person per year.",
+    "priceMonth": "{{amount}} per person per month.",
+    "who": {
+      "title": "For whom?",
+      "me": {
+        "name": "For me",
+        "hint": "In your own name."
+      },
+      "entity": {
+        "name": "On behalf of an entity",
+        "hint": "Place, collective, network, non-profit, company, foundation, public body…"
+      }
+    },
+    "seats": {
+      "members": "Seats for members of “{{entity}}”",
+      "membersHint": "Each person becomes a member and carries the entity's badge. You take one of these seats.",
+      "membersHintMember": "Each person becomes a member and carries the entity's badge. You are already a member: no seat is counted for you.",
+      "tiers": "Seats offered to others",
+      "tiersHint": "For people from other places or organisations. They become members without the entity's badge.",
+      "gift": "Seats to offer on top of yours",
+      "giftHint": "Optional. You will receive one token per seat to pass on.",
+      "giftHintMember": "You already have this membership: only offered seats are counted."
+    },
+    "continueFor": "Continue: {{amount}}",
+    "pay": {
+      "title": "Payment",
+      "for": "For",
+      "seats": "Seats",
+      "total": "Total",
+      "referent": "After payment you become the contact person of “{{entity}}”: you receive the tokens and pass them on. If there already is one, they stay."
+    },
+    "seat": {
+      "label": "Token received",
+      "submit": "Take this seat",
+      "done": "Membership active",
+      "errors": {
+        "invalid": "This token does not exist or is no longer valid.",
+        "used": "This seat is already taken.",
+        "expired": "This seat is no longer paid: its period is over.",
+        "already_member": "You already have this membership: leave this seat to someone else.",
+        "own_code": "This seat is for someone else: your membership is already active.",
+        "other": "The seat could not be assigned. Try again in a moment."
+      }
+    },
+    "represent": {
+      "title": "Whom do you represent?",
+      "hintPaid": "Your seat is paid by “{{payer}}”. Name your own place or organisation to carry its badge. You can do this later.",
+      "hint": "Name your place or organisation to carry its badge. You can do this later.",
+      "save": "This is the entity I represent",
+      "payer": "This entity pays for the seat. Name your own."
+    },
+    "badges": {
+      "title": "Your affiliation badges",
+      "add": "Ask for an entity's badge",
+      "ask": "Ask for this badge",
+      "asked": "Request sent",
+      "active": "Badge active",
+      "referent": "contact person",
+      "pending": "to be confirmed",
+      "refused": "refused"
+    },
+    "tokens": {
+      "title": "Your seats to pass on",
+      "hint": "Send one link per person. They sign in and take the seat.",
+      "used": "Seats taken: {{used}} of {{total}}",
+      "copy": "Copy the link",
+      "copied": "Link copied",
+      "membres": "for a member of the entity",
+      "tiers": "offered"
+    },
+    "mine": {
+      "title": "Your membership",
+      "until": "until {{date}}"
+    },
+    "territory": {
+      "label": "Town or territory (optional)",
+      "search": "Search for a territory",
+      "remove": "Remove this territory"
+    },
+    "missing": {
+      "title": "Some information is missing on this page (optional)",
+      "save": "Complete the page",
+      "suggest": "Suggest",
+      "saved": "Page completed.",
+      "pending": "Suggestion sent to the person in charge of the page.",
+      "known": "This information is already there."
+    },
+    "entity": {
+      "name": "Name of the entity",
+      "placeholder": "Search by name or town",
+      "results": "Pages found",
+      "mine": "you are in charge of it",
+      "hasReferent": "This entity already has a contact person: ask them for a seat.",
+      "change": "Change",
+      "create": "It is not in the list: add “{{name}}”",
+      "add": "Add this entity",
+      "kind": "Type of entity",
+      "chooseKind": "Choose…",
+      "website": "Website (optional)",
+      "number": "Company number (optional)",
+      "duplicate": "A page with the same name or website already exists. Is it one of these?",
+      "confirmNew": "No, it is another one: add it",
+      "sameNumber": "This company number already belongs to a page: choose it in the list.",
+      "errors": {
+        "kind_missing": "Choose the type of entity.",
+        "name_invalid": "Check the name, website and number.",
+        "territory_missing": "This territory no longer exists: choose another one.",
+        "search": "The search did not work. Try again in a moment.",
+        "other": "This could not be saved. Try again in a moment."
+      }
+    },
+    "kinds": {
+      "lieu": "Place",
+      "collectif": "Guild or collective",
+      "reseau": "Network",
+      "partenaire_territorial": "Territorial partner",
+      "association": "Non-profit or NGO",
+      "cooperative": "Cooperative",
+      "acteur_prive": "Company",
+      "acteur_public": "Public body",
+      "fondation": "Foundation",
+      "enseignement": "Education or research",
+      "autre": "Other organisation"
+    }
   }
 }

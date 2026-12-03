@@ -43,6 +43,27 @@ des réglages (`guild_membership_plans`).
 - Un siège « membres » occupé donne le badge jusqu'à la fin de la période payée ; un renouvellement le prolonge, mais ne
   rend pas un badge retiré.
 
+## Page « Rejoindre »
+
+`/rejoindre/<guilde>` (`src/pages/JoinGuild.tsx`), ouverte dès qu'une formule par siège est proposée. Textes et sites de retour :
+`guilds.join_page` (Réglages, Adhésion).
+
+- `?retour=<adresse>` : page du site de la guilde où revenir à la fin. Acceptée en https seulement, sur le site de la guilde,
+  un site ajouté par ses admins, ou un de leurs sous-domaines (`safeSiteReturn`).
+- `?siege=<jeton>` : lien transmis par le référent, jeton déjà rempli.
+- Sans compte : `/portail` (lien par e-mail ou Google), puis retour à la même adresse (`isSafePortalNext`).
+- « J'adhère » : pour soi ou au nom d'une entité, sièges, puis `MembershipPayment`, partagé avec la carte de cotisation de la
+  guilde (code solidaire, renouvellement jamais coché d'avance, carte, virement). `seatTotal` annonce, `seatQuote` décide.
+- « J'occupe un siège » : `guild-membership-redeem`, puis « qui je représente » pour un siège `tiers` (`name_seat_entity`), qui
+  peut attendre et refuse l'entité qui paie.
+- Une fois adhérente, la personne y trouve ses badges, ses sièges à transmettre (`my_seat_tokens`) et les demandes qu'elle peut
+  décider (`entity_requests`). Les notifications y mènent.
+
+Entités : `search_join_entities` cherche d'abord (nom, commune, site, numéro d'entreprise) parmi guildes et organisations ;
+`create_join_entity` ne crée qu'ensuite, refuse toujours un numéro déjà connu, et demande de confirmer un même nom ou un même
+site. Qui crée la fiche en est responsable. Il n'y a pas d'appel direct à Space2, trop lent pour un écran : `agent-sync` importe
+ses lieux, et relie un lieu créé ici au lieu d'en faire un double (`find_manual_place`).
+
 ## Codes solidaires
 
 - `guild_solidarity_codes` : réduction en euros sur le total d'un paiement, créée et suivie par les admins (Réglages, Adhésion).
@@ -85,6 +106,9 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 | Nommer ou transmettre le rôle | `set_referent` | Référent en place ; sinon responsable de la fiche ou admin de la guilde, avec un motif |
 | Quitter ou retirer | `end_affiliation` | La personne, ou ceux qui suivent l'entité ; le référent transmet d'abord |
 
+Un badge demandé prévient le référent ; sans référent, le responsable de la fiche et les admins de la guilde. Un référent nommé
+par un paiement prévient le responsable de la fiche et les admins de la guilde (`notify_affiliation`).
+
 Un seul référent par entité et par guilde. Le transfert ne touche ni les sièges ni les adhésions. Le référent lit les
 jetons ; s'il n'y en a plus, c'est la personne qui a commandé. Être référent ne donne aucun droit sur la fiche de l'entité.
 
@@ -99,10 +123,14 @@ jetons ; s'il n'y en a plus, c'est la personne qui a commandé. Être référent
 | Autre guilde | `collectif` |
 | Organisation (`org_type`) | `fondation`, `acteur_public`, `acteur_prive`, `cooperative`, `association`, `enseignement`, `partenaire_territorial`, `autre` |
 
-Le territoire est aussi celui de la fiche (`guild_territories`, `company_territories`). À l'étape 4, l'onboarding demande la
-nature et le territoire à qui crée une fiche, et les complète s'ils manquent sur une fiche existante.
+Le territoire est aussi celui de la fiche (`guild_territories`, `company_territories`). Qui crée une
+fiche dans « Rejoindre » donne sa nature, et son territoire s'il le veut. S'ils manquent sur une fiche existante
+(`suggest_entity_details`), le responsable les complète tout de suite et toute autre personne propose. Décident : le responsable,
+un admin de la plateforme, la coordination de l'agent pour une fiche importée sans responsable, ou les admins d'une guilde à
+laquelle l'entité est déjà reliée (`can_decide_suggestion`). Rien de rempli n'est remplacé.
 
 ## Vérifier et revenir en arrière
 
-- Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql` et `seat_orders_rls.sql` (transaction annulée à la fin).
+- Tests de sécurité : `supabase/tests/entity_affiliations_rls.sql`, `seat_orders_rls.sql`,
+  `solidarity_and_transfers_rls.sql` et `join_onboarding_rls.sql` (transaction annulée à la fin).
 - Retour en arrière : `supabase/rollbacks/`, à lancer à la main, du plus récent au plus ancien.

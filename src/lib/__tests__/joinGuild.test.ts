@@ -1,0 +1,58 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { seatQuote } from "../../../supabase/functions/_shared/seat-orders";
+import fr from "../../i18n/fr.json";
+import { cleanSeatCode, ENTITY_KINDS, joinPath, ORGANISATION_KINDS, parseReturnSites, planIsActive, safeSiteReturn, seatTotal } from "../joinGuild";
+import { isSafePortalNext, portalJoinGuildId } from "../portal";
+
+const G = "0b1c2d3e-0000-4000-8000-000000000001";
+const SQL = readFileSync("supabase/migrations/20261208090000_join_onboarding.sql", "utf8");
+
+describe("rejoindre une guilde", () => {
+  it("ne renvoie que vers le site de la guilde, en https", () => {
+    const site = "https://www.exemple.org";
+    expect(safeSiteReturn("https://exemple.org/adherer?x=1", site)).toBe("https://exemple.org/adherer?x=1");
+    expect(safeSiteReturn("https://new.exemple.org/", site)).toBe("https://new.exemple.org/");
+    for (const bad of ["http://exemple.org/", "https://exemple.org.evil.net/", "https://exemple.org@evil.net/", "javascript:alert(1)", null]) expect(safeSiteReturn(bad, site)).toBeNull();
+    expect(safeSiteReturn("https://exemple.org/", null)).toBeNull();
+    // Sites ajoutés par les admins : « org » seul n'en est pas un, il ouvrirait tous les sites en .org.
+    const others = parseReturnSites("essai.net\nhttps://www.Autre.be/page, org  essai.net");
+    expect(others).toEqual(["https://essai.net", "https://autre.be"]);
+    expect(safeSiteReturn("https://essai.net/membre", site, others)).toBe("https://essai.net/membre");
+    expect(safeSiteReturn("https://faux-essai.net/", site, others)).toBeNull();
+  });
+
+  it("reprend la page après le lien de connexion, avec le siège et le retour, et rien d'autre", () => {
+    const retour = "https://exemple.org/merci?a=1&b=2";
+    for (const next of [joinPath(G), joinPath(G, { retour }), joinPath(G, { siege: "ABCD-EFGH-JKMN" }), joinPath(G, { siege: "ABCD-EFGH-JKMN", retour })]) {
+      expect(isSafePortalNext(next)).toBe(true);
+      expect(portalJoinGuildId(next)).toBe(G);
+    }
+    expect(new URLSearchParams(joinPath(G, { siege: "AB", retour }).split("?")[1]).get("retour")).toBe(retour);
+    for (const bad of [`/rejoindre/${G}/../../settings`, `//evil.net/rejoindre/${G}`, `/rejoindre/${G}?autre=1`]) expect(isSafePortalNext(bad)).toBe(false);
+    expect(portalJoinGuildId("/.lovable/oauth/consent?authorization_id=abc")).toBeNull();
+    expect(isSafePortalNext(joinPath(G, { siege: cleanSeatCode(" abcd-efgh<script>&x=1 ") }))).toBe(true);
+  });
+
+  it("annonce le même montant que le serveur", () => {
+    for (const forEntity of [true, false]) for (const alreadyMember of [true, false]) for (const members of [0, 1, 4]) for (const tiers of [0, 3, 500]) {
+      const shown = seatTotal(10000, { forEntity, members, tiers, alreadyMember });
+      const server = seatQuote(10000, { hasEntity: forEntity, members, tiers, alreadyMember });
+      expect(shown.ok).toBe(server.ok);
+      if (server.ok) expect([shown.quantity, shown.amountCents]).toEqual([server.quantity, server.amountCents]);
+    }
+  });
+
+  it("propose les natures que la base accepte, toutes traduites", () => {
+    for (const k of ENTITY_KINDS) expect(fr.joinGuild.kinds[k]).toBeTruthy();
+    for (const k of ORGANISATION_KINDS) expect(SQL).toContain(`WHEN '${k}' THEN '`);
+    expect(SQL).toContain("v_kind IN ('lieu', 'reseau', 'collectif')");
+  });
+
+  it("reconnaît une formule en cours", () => {
+    const p = { status: "active", current_period_end: "2027-01-01T00:00:00Z", membership_expires_at: null as string | null };
+    expect(planIsActive(p, Date.parse("2026-12-03"))).toBe(true);
+    expect(planIsActive(p, Date.parse("2027-01-02"))).toBe(false);
+    expect(planIsActive({ ...p, status: "canceled" }, Date.parse("2026-12-03"))).toBe(false);
+  });
+});
