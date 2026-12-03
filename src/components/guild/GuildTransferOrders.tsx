@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { callFunction } from "@/lib/callFunction";
+import { bicIsValid, formatIban, ibanIsValid, normalizeBic, normalizeIban } from "@/lib/sepaTransfer";
 import { orderMoney, transfersKey } from "@/components/guild/MembershipTransfer";
 
 interface Billing { name?: string; line1?: string; postal_code?: string; city?: string; country?: string; company_number?: string; reference?: string; email?: string }
@@ -23,6 +24,7 @@ export function GuildTransferOrders({ guildId }: { guildId: string }) {
   const locale = i18n.language || "fr";
   const db = supabase as any; // tables ajoutées à l'étape 3, absentes des types générés
   const [instructions, setInstructions] = useState("");
+  const [bank, setBank] = useState({ beneficiary: "", iban: "", bic: "" });
   const [saving, setSaving] = useState(false);
   const [numbers, setNumbers] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ order: Order; action: "confirm" | "cancel" } | null>(null);
@@ -30,10 +32,18 @@ export function GuildTransferOrders({ guildId }: { guildId: string }) {
 
   const { data: settings } = useQuery({
     queryKey: ["guild-transfer-settings", guildId],
-    queryFn: async (): Promise<{ instructions: string | null } | null> =>
-      (await db.from("guild_transfer_settings").select("instructions").eq("guild_id", guildId).maybeSingle()).data,
+    queryFn: async (): Promise<{ instructions: string | null; beneficiary: string | null; iban: string | null; bic: string | null } | null> =>
+      (await db.from("guild_transfer_settings").select("instructions, beneficiary, iban, bic").eq("guild_id", guildId).maybeSingle()).data,
   });
-  useEffect(() => { if (settings) setInstructions(settings.instructions ?? ""); }, [settings]);
+  useEffect(() => {
+    if (!settings) return;
+    setInstructions(settings.instructions ?? "");
+    setBank({ beneficiary: settings.beneficiary ?? "", iban: settings.iban ? formatIban(settings.iban) : "", bic: settings.bic ?? "" });
+  }, [settings]);
+  const ibanWrong = !!bank.iban.trim() && !ibanIsValid(bank.iban);
+  const bicWrong = !!bank.bic.trim() && !bicIsValid(bank.bic);
+  // Le code QR a besoin des deux : un IBAN sans titulaire ne peut pas être payé depuis une app bancaire.
+  const bankIncomplete = !!bank.iban.trim() !== !!bank.beneficiary.trim();
 
   const { data: orders = [], isLoading, isError, refetch } = useQuery({
     queryKey: transfersKey(guildId),
@@ -51,7 +61,13 @@ export function GuildTransferOrders({ guildId }: { guildId: string }) {
 
   const saveSettings = async () => {
     setSaving(true);
-    const { error } = await db.from("guild_transfer_settings").upsert({ guild_id: guildId, instructions: instructions.trim() || null }, { onConflict: "guild_id" });
+    const { error } = await db.from("guild_transfer_settings").upsert({
+      guild_id: guildId,
+      instructions: instructions.trim() || null,
+      beneficiary: bank.beneficiary.trim().slice(0, 70) || null,
+      iban: bank.iban.trim() ? normalizeIban(bank.iban) : null,
+      bic: bank.bic.trim() ? normalizeBic(bank.bic) : null,
+    }, { onConflict: "guild_id" });
     setSaving(false);
     toast(error ? { title: t("transferOrders.saveFailed"), description: error.message, variant: "destructive" } : { title: t("transferOrders.saved") });
   };
@@ -83,10 +99,35 @@ export function GuildTransferOrders({ guildId }: { guildId: string }) {
         <p className="mt-1 text-sm text-muted-foreground">{t("transferOrders.hint")}</p>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
+        <div>
+          <p className="text-sm font-medium">{t("transferOrders.bankTitle")}</p>
+          <p className="text-xs text-muted-foreground">{t("transferOrders.bankHint")}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-[2fr_3fr_1.4fr]">
+          <div className="space-y-1">
+            <Label htmlFor="transfer-beneficiary" className="text-xs">{t("transferOrders.beneficiary")}</Label>
+            <Input id="transfer-beneficiary" maxLength={70} autoComplete="off" value={bank.beneficiary} onChange={(e) => setBank((b) => ({ ...b, beneficiary: e.target.value }))} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="transfer-iban" className="text-xs">IBAN</Label>
+            <Input id="transfer-iban" className="font-mono uppercase" maxLength={42} autoComplete="off" spellCheck={false} aria-invalid={ibanWrong}
+              value={bank.iban} onChange={(e) => setBank((b) => ({ ...b, iban: e.target.value }))} onBlur={() => !ibanWrong && bank.iban.trim() && setBank((b) => ({ ...b, iban: formatIban(b.iban) }))} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="transfer-bic" className="text-xs">{t("transferOrders.bic")}</Label>
+            <Input id="transfer-bic" className="font-mono uppercase" maxLength={14} autoComplete="off" spellCheck={false} aria-invalid={bicWrong}
+              value={bank.bic} onChange={(e) => setBank((b) => ({ ...b, bic: e.target.value }))} />
+          </div>
+        </div>
+        {(ibanWrong || bicWrong || bankIncomplete) && (
+          <p className="text-xs text-destructive" role="alert">
+            {t(ibanWrong ? "transferOrders.ibanWrong" : bicWrong ? "transferOrders.bicWrong" : "transferOrders.bankIncomplete")}
+          </p>
+        )}
         <Label htmlFor="transfer-instructions" className="text-xs">{t("transferOrders.instructions")}</Label>
         <Textarea id="transfer-instructions" rows={3} maxLength={2000} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder={t("transferOrders.instructionsPlaceholder")} />
-        <Button size="sm" variant="outline" onClick={saveSettings} disabled={saving}>{saving && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}{t("transferOrders.save")}</Button>
+        <Button size="sm" variant="outline" onClick={saveSettings} disabled={saving || ibanWrong || bicWrong || bankIncomplete}>{saving && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}{t("transferOrders.save")}</Button>
       </div>
 
       {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : isError ? (

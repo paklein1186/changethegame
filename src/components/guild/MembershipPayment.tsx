@@ -29,13 +29,15 @@ export function openStripePage(url: string) {
  * `once` : paiement unique (prolonger avant la fin), sans renouvellement possible.
  * `choice` : ce qui est demandé au serveur (guild_id, plan_code, sièges…), qui recalcule toujours le montant.
  */
-export function MembershipPayment({ plan, choice, total, returnUrl, disabled = false, once = false }: {
+export function MembershipPayment({ plan, choice, total, returnUrl, disabled = false, once = false, after = null }: {
   plan: { billing_interval: string; transfer_allowed?: boolean } | null;
   choice: { guild_id: string; plan_code?: string } & Record<string, unknown>;
   total: number;
   returnUrl: string;
   disabled?: boolean;
   once?: boolean;
+  /** Après une demande de virement : revenir au site d'origine (le paiement par carte y revient seul). */
+  after?: { href: string; label: string } | null;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -116,7 +118,7 @@ export function MembershipPayment({ plan, choice, total, returnUrl, disabled = f
           : t("membershipPayment.chooseFirst")}
       </Button>
       {plan?.transfer_allowed && session?.user?.email && (
-        <MembershipTransferButton guildId={choice.guild_id} userId={session.user.id} email={session.user.email} order={order} total={euros(toPay)} disabled={blocked} />
+        <MembershipTransferButton guildId={choice.guild_id} userId={session.user.id} email={session.user.email} order={order} total={euros(toPay)} disabled={blocked} after={after} />
       )}
       {checkoutUrl && (
         <a href={checkoutUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 text-xs text-primary underline underline-offset-2">

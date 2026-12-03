@@ -14174,14 +14174,11 @@
   "membershipTransfer": {
     "button": "Pay by bank transfer, with an invoice",
     "title": "Pay {{total}} by bank transfer",
-    "text": "The guild sends you an invoice for this address. The membership starts when the transfer is received, for a full period, and does not renew by itself.",
+    "text": "You get the transfer details right away, and the guild sends an invoice to this address. Membership starts when the transfer arrives, for a full period, and does not renew by itself.",
     "back": "Back",
     "submit": "Send request",
-    "created": "Request saved",
-    "createdHint": "Payment details are sent to {{email}} and stay on this page.",
     "failed": "The request could not be sent",
     "pending": "Transfer expected",
-    "communication": "Payment reference: {{reference}}",
     "pendingHint": "The membership starts once the guild confirms the transfer.",
     "cancel": "Cancel request",
     "cancelConfirm": "Cancel this request? If you have already made the transfer, contact the guild instead.",
@@ -14194,13 +14191,24 @@
       "country": "Country (2 letters, e.g. BE)",
       "company_number": "Company number (optional)",
       "reference": "Your reference or purchase order (optional)"
-    }
+    },
+    "doneTitle": "Request saved: the transfer is all that's left",
+    "doneText": "These details are also sent to {{email}} and stay on the membership page.",
+    "payer": "Paid by",
+    "amount": "Amount",
+    "beneficiary": "Beneficiary",
+    "reference": "Reference",
+    "qr": "Scan with your banking app",
+    "qrAlt": "Transfer QR code",
+    "copy": "Copy",
+    "noDetails": "The guild will send you an invoice with its bank details.",
+    "close": "Close"
   },
   "transferOrders": {
     "title": "Bank transfers and invoices",
     "hint": "For plans payable by bank transfer. Issue the invoice in your accounting with the address below, note its number, then confirm the transfer when it arrives: the membership starts that day.",
-    "instructions": "Payment details, sent to the person paying",
-    "instructionsPlaceholder": "Bank account (IBAN), account holder, payment deadline…",
+    "instructions": "Other payment information (optional)",
+    "instructionsPlaceholder": "Payment terms, invoice contact…",
     "save": "Save",
     "saved": "Payment details saved",
     "saveFailed": "Could not save",
@@ -14224,7 +14232,14 @@
     "back": "Back",
     "confirmed": "Membership activated",
     "canceled": "Request canceled",
-    "actionFailed": "This did not go through"
+    "actionFailed": "This did not go through",
+    "bankTitle": "Bank details",
+    "bankHint": "With the beneficiary and IBAN, payers see a QR code: their banking app fills in the transfer.",
+    "beneficiary": "Beneficiary (account holder)",
+    "bic": "BIC (optional)",
+    "ibanWrong": "This IBAN is not valid: check the digits.",
+    "bicWrong": "This BIC is not valid (8 or 11 characters).",
+    "bankIncomplete": "Enter the beneficiary and the IBAN together."
   },
   "membershipPayment": {
     "cancelled": "Payment cancelled",
@@ -14296,7 +14311,8 @@
       "title": "For whom?",
       "me": {
         "name": "For me",
-        "hint": "In your own name."
+        "hint": "In your own name.",
+        "already": "You already have this membership. For other people, join on behalf of your place or organisation."
       },
       "entity": {
         "name": "On behalf of an entity",
@@ -14306,12 +14322,7 @@
     "seats": {
       "members": "Seats for members of “{{entity}}”",
       "membersHint": "Each person becomes a member and carries the entity's badge. You take one of these seats.",
-      "membersHintMember": "Each person becomes a member and carries the entity's badge. You are already a member: no seat is counted for you.",
-      "tiers": "Seats offered to others",
-      "tiersHint": "For people from other places or organisations. They become members without the entity's badge.",
-      "gift": "Seats to offer on top of yours",
-      "giftHint": "Optional. You will receive one token per seat to pass on.",
-      "giftHintMember": "You already have this membership: only offered seats are counted."
+      "membersHintMember": "Each person becomes a member and carries the entity's badge. You are already a member: no seat is counted for you."
     },
     "continueFor": "Continue: {{amount}}",
     "pay": {
@@ -14349,7 +14360,10 @@
       "active": "Badge active",
       "referent": "contact person",
       "pending": "to be confirmed",
-      "refused": "refused"
+      "refused": "refused",
+      "hint": "Each place or organisation you belong to gives you a badge. Add as many as you need.",
+      "addPlace": "Add a third place I belong to",
+      "addIn": "Add: {{category}}"
     },
     "mine": {
       "title": "Your membership",

@@ -2,14 +2,15 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EntityPicker } from "@/components/join/EntityPicker";
+import { useAffiliationCategories } from "@/hooks/useAffiliationCategories";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { entityPath } from "@/lib/entityLinks";
-import { type JoinEntity } from "@/lib/joinGuild";
+import { type EntityKind, type JoinEntity } from "@/lib/joinGuild";
 
 const db = supabase as any; // tables et fonctions des étapes 1 à 4, absentes des types générés
 
@@ -42,11 +43,13 @@ export function RepresentEntity({ guildId, seat, onDone }: { guildId: string; se
   );
 }
 
-/** Badges d'appartenance de la personne dans cette guilde, et demande d'un badge sans siège. */
+/** Badges d'appartenance de la personne dans cette guilde, et demande d'un badge sans siège, autant que nécessaire. */
 export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: string; badges: MyBadge[]; canAsk: boolean; onChanged: () => void }) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  // Catégorie choisie (ses natures), ou toutes : chaque catégorie de la guilde a son bouton (un lieu, un partenaire…).
+  const [open, setOpen] = useState<{ kinds?: EntityKind[] } | null>(null);
+  const { data: guildCategories = [] } = useAffiliationCategories(guildId);
   const [entity, setEntity] = useState<JoinEntity | null>(null);
   const [busy, setBusy] = useState(false);
   // Catégorie de chaque badge, réglée par la guilde (Réglages → Accès → Badges) ; rien si elle n'en a pas.
@@ -67,12 +70,15 @@ export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: stri
     if (error) { toast({ title: t(error.message === "nature_not_accepted" ? "joinGuild.entity.errors.nature_not_accepted" : "joinGuild.entity.errors.other"), variant: "destructive" }); return; }
     toast({ title: t(data === "validated" ? "joinGuild.badges.active" : "joinGuild.badges.asked") });
     setEntity(null);
-    setOpen(false);
+    setOpen(null);
     onChanged();
   };
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-lg font-semibold">{t("joinGuild.badges.title")}</h2>
+      <header className="space-y-1">
+        <h2 className="font-display text-lg font-semibold">{t("joinGuild.badges.title")}</h2>
+        {canAsk && <p className="text-sm text-muted-foreground">{t("joinGuild.badges.hint")}</p>}
+      </header>
       {badges.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {badges.map((b) => (
@@ -93,13 +99,25 @@ export function MyBadges({ guildId, badges, canAsk, onChanged }: { guildId: stri
       )}
       {canAsk && (open ? (
         <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-          <EntityPicker guildId={guildId} value={entity} onChange={setEntity} />
+          <EntityPicker guildId={guildId} value={entity} onChange={setEntity} kinds={open.kinds} />
           <div className="flex flex-wrap gap-2">
             <Button size="sm" disabled={!entity || busy} onClick={ask}>{busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}{t("joinGuild.badges.ask")}</Button>
-            <Button size="sm" variant="ghost" onClick={() => { setOpen(false); setEntity(null); }}>{t("joinGuild.back")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => { setOpen(null); setEntity(null); }}>{t("joinGuild.back")}</Button>
           </div>
         </div>
-      ) : <Button size="sm" variant="outline" onClick={() => setOpen(true)}>{t("joinGuild.badges.add")}</Button>)}
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {guildCategories.length
+            ? guildCategories.map((c) => (
+              <Button key={c.id} size="sm" variant="outline" className="gap-1.5" onClick={() => setOpen({ kinds: c.natures })}>
+                <Plus className="h-3.5 w-3.5" />
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
+                {c.natures.length === 1 && c.natures[0] === "lieu" ? t("joinGuild.badges.addPlace") : t("joinGuild.badges.addIn", { category: c.name })}
+              </Button>
+            ))
+            : <Button size="sm" variant="outline" onClick={() => setOpen({})}>{t("joinGuild.badges.add")}</Button>}
+        </div>
+      ))}
     </section>
   );
 }

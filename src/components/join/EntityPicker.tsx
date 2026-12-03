@@ -21,8 +21,10 @@ const db = supabase as any; // fonctions de l'étape 4, absentes des types gén�
  * si rien ne correspond. `forOrder` : on commande pour elle, la liste signale celles qui ont déjà une adhésion ou un référent.
  * Les natures que la guilde ne range dans aucune catégorie de badges ne sont ni choisies ni créées (la base refuse aussi).
  */
-export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
+export function EntityPicker({ guildId, value, onChange, forOrder = false, kinds }: {
   guildId: string; value: JoinEntity | null; onChange: (e: JoinEntity | null) => void; forOrder?: boolean;
+  /** Natures proposées à la création (une catégorie de badges) ; la recherche garde toutes celles de la guilde. */
+  kinds?: EntityKind[];
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -119,7 +121,7 @@ export function EntityPicker({ guildId, value, onChange, forOrder = false }: {
       )}
       {creating && (
         <div className="space-y-3 rounded-md border border-border p-3">
-          <KindSelect id={`${uid}-kind`} value={kind} onChange={setKind} kinds={accepted ?? ENTITY_KINDS} />
+          <KindSelect id={`${uid}-kind`} value={kind} onChange={setKind} kinds={kinds?.length ? kinds : accepted ?? ENTITY_KINDS} />
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor={`${uid}-site`} className="text-xs">{t("joinGuild.entity.website")}</Label>

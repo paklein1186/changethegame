@@ -58,11 +58,21 @@ serve(async (req) => {
           `<strong>${esc(guild.name)}</strong> vous enverra une facture. L'adhésion commence quand le virement est reçu, pour une période complète.`,
           ...(r.instructions ? [esc(r.instructions).replace(/\n/g, "<br>")] : []),
         ],
-        details: [["Formule", plan.label], ["Montant", amount], ["Communication", `${r.reference}, ou celle de la facture`]],
+        details: [
+          ["Formule", plan.label], ["Montant", amount],
+          ...(r.bank.beneficiary ? [["Bénéficiaire", r.bank.beneficiary]] : []),
+          ...(r.bank.iban ? [["IBAN", r.bank.iban.replace(/(.{4})/g, "$1 ").trim()]] : []),
+          ...(r.bank.bic ? [["BIC", r.bank.bic]] : []),
+          ["Communication", `${r.reference}, ou celle de la facture`],
+        ],
         cta: { label: "Voir ma demande", url: `${BASE_URL}/guilds/${guild.id}?cotisation=gerer` },
         footer: `Vous recevez cet e-mail parce que vous avez demandé à payer votre adhésion à ${esc(guild.name)} par virement.`,
       })).catch(() => false);
-      return json({ ok: true, order_id: r.id, reference: r.reference, amount_cents: r.amount_cents, currency: plan.currency });
+      // De quoi faire le virement tout de suite, sans attendre l'e-mail ni la facture.
+      return json({
+        ok: true, order_id: r.id, reference: r.reference, amount_cents: r.amount_cents, currency: plan.currency,
+        payer: r.billing.name, instructions: r.instructions, ...r.bank,
+      });
     }
 
     if (!["confirm", "invoice", "cancel"].includes(body?.action)) return json({ error: "Unknown action" }, 400);
