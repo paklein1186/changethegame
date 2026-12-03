@@ -5826,9 +5826,6 @@
   },
   "uiGuildEuroPlansSettings": {
     "parAn": "Per year",
-    "citoyenSoutenant": "Supporting citizen",
-    "accompagnantFreelance": "Freelance coach",
-    "organisationDAccompagnement": "Coaching organisation",
     "enregistrementImpossible": "Couldn't save",
     "cotisationEnEurosStripe": "Membership fee in euros (Stripe)",
     "formules": "Plans",
@@ -14748,5 +14745,26 @@
     "questsRefused": "In this guild, only members whose dues are paid create quests. Join from the guild page, or create the quest outside the guild.",
     "eventsRefused": "In this guild, only members whose dues are paid create events.",
     "eventsAdherentsOnly": "Only members whose dues are paid create events here."
+  },
+  "euroPlans": {
+    "add": "Add a plan",
+    "addAdhesion": "Add the “Membership” plan (€100 a year, per seat)",
+    "hint": "A plan is a name and an amount. Add one per amount; retire the ones you no longer offer.",
+    "none": "No plan offered yet.",
+    "name": "Plan name",
+    "amount": "Amount (€)",
+    "interval": "Billing",
+    "monthly": "Per month",
+    "perYear": "per year",
+    "perMonth": "per month",
+    "seats": "An organisation can pay for seats",
+    "retire": "Retire",
+    "remove": "Delete",
+    "restore": "Offer again",
+    "retiredTitle_one": "{{count}} retired plan",
+    "retiredTitle_other": "{{count}} retired plans",
+    "retiredHint": "They are no longer offered. Memberships already paid with them stay valid until they end.",
+    "legacyHint": "Extra amounts carried over from the old plan. Set them to 0 for a single amount.",
+    "duplicateCode": "Two plans have the same identifier “{{code}}”: rename one of them."
   }
 }

@@ -5826,9 +5826,6 @@
   },
   "uiGuildEuroPlansSettings": {
     "parAn": "Par an",
-    "citoyenSoutenant": "Citoyen soutenant",
-    "accompagnantFreelance": "Accompagnant freelance",
-    "organisationDAccompagnement": "Organisation d'accompagnement",
     "enregistrementImpossible": "Enregistrement impossible",
     "cotisationEnEurosStripe": "Cotisation en euros (Stripe)",
     "formules": "Formules",
@@ -14748,5 +14745,26 @@
     "questsRefused": "Dans cette guilde, seuls les adhérents à jour de cotisation créent des quêtes. Adhérez depuis la page de la guilde, ou créez la quête hors de la guilde.",
     "eventsRefused": "Dans cette guilde, seuls les adhérents à jour de cotisation créent des événements.",
     "eventsAdherentsOnly": "Seuls les adhérents à jour de cotisation créent des événements ici."
+  },
+  "euroPlans": {
+    "add": "Ajouter une formule",
+    "addAdhesion": "Ajouter la formule « Adhésion » (100 € par an, par siège)",
+    "hint": "Une formule = un nom et un montant. Ajoutez-en autant que de montants différents ; retirez celles que vous ne proposez plus.",
+    "none": "Aucune formule proposée pour l'instant.",
+    "name": "Nom de la formule",
+    "amount": "Montant (€)",
+    "interval": "Périodicité",
+    "monthly": "Par mois",
+    "perYear": "par an",
+    "perMonth": "par mois",
+    "seats": "Une structure peut payer des sièges",
+    "retire": "Retirer",
+    "remove": "Supprimer",
+    "restore": "Proposer à nouveau",
+    "retiredTitle_one": "{{count}} formule retirée",
+    "retiredTitle_other": "{{count}} formules retirées",
+    "retiredHint": "Elles ne sont plus proposées. Les adhésions déjà payées avec elles restent valables jusqu'à leur échéance.",
+    "legacyHint": "Montants supplémentaires hérités de l'ancienne formule. Mettez-les à 0 pour un montant unique.",
+    "duplicateCode": "Deux formules ont le même identifiant « {{code}} » : changez le nom de l'une d'elles."
   }
 }
