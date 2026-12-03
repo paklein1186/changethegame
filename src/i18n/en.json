@@ -4519,7 +4519,24 @@
       "help": "Space2 reads it as a place in its library. Ticking this shares the guild's name, description, topics and territory with Space2, even if the guild is private. Left unchecked, the guild is still shared when it is public and tagged Third Spaces, but only as an organisation: it informs answers without entering the gallery of places.",
       "saved": "Saved",
       "failed": "Couldn't save the setting"
-    }
+    },
+    "sections": {
+      "identity": "Identity",
+      "membership": "Membership",
+      "access": "Membranes and access",
+      "links": "Linked entities",
+      "integrations": "Integrations",
+      "economy": "Internal economy"
+    },
+    "tabs": {
+      "partnerships": "Links and partnerships",
+      "accounting": "Contributions and exits"
+    },
+    "votes": "Voting weight",
+    "economyHidden": "This guild charges membership in euros: the internal economy (Coins, credits, XP, $CTG) is hidden.",
+    "showEconomy": "Show the internal economy",
+    "membersRights": "Member rights and commitments",
+    "membersRightsHint": "These apply to the euro membership. Coins prices are hidden and kept."
   },
   "unitChat": {
     "agentsLabel": "Ask an agent:",
@@ -13986,6 +14003,59 @@
         "name": "Local authority or institution",
         "hint": "Municipality, LAG or institution following places in its area."
       }
+    }
+  },
+  "entityLinks": {
+    "title": "Linked entities",
+    "hintGuild": "The organisations, places, guilds and territories attached to this guild. A link shows once the other side accepts it; an entity with no one in charge is linked right away.",
+    "hintCompany": "The guilds this organisation is attached to. A link shows once the other side accepts it.",
+    "inside": "In the guild",
+    "belongsTo": "Part of",
+    "empty": "No links yet.",
+    "loadFailed": "Links could not be loaded. Reload the page.",
+    "addToGuild": "Link an entity",
+    "joinGuild": "Join a guild",
+    "search": "Search by name",
+    "linkType": "Link type",
+    "noResult": "No result for this name.",
+    "add": "Link",
+    "alreadyLinked": "Already linked",
+    "added": "{{name}} is linked",
+    "requested": "Request sent to {{name}}",
+    "failed": "The link could not be changed",
+    "confirmRemove": "End the link with {{name}}?",
+    "fromPack": "Created by a membership",
+    "until": "Until {{date}}",
+    "endedOn": "Ended on {{date}}",
+    "entities": {
+      "GUILD": "Guild",
+      "COMPANY": "Organisation",
+      "TERRITORY": "Territory"
+    },
+    "types": {
+      "member": "Member",
+      "territorial_support": "Territorial support",
+      "network_place": "Network place"
+    },
+    "states": {
+      "pending": "Pending",
+      "validated": "Validated",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "actions": {
+      "accept": "Accept",
+      "suspend": "Suspend",
+      "resume": "Restore",
+      "remove": "Remove",
+      "decline": "Decline",
+      "withdraw": "Withdraw request"
+    },
+    "done": {
+      "accept": "Link accepted",
+      "suspend": "Link suspended",
+      "resume": "Link restored",
+      "remove": "Link removed"
     }
   }
 }
