@@ -171,6 +171,13 @@ connectée seulement (`member_seat_profile`, réservée au serveur) :
 - Ces trois champs valent `null` si la base n'est pas encore à jour, comme `acces_quetes`.
 - Le site ne gère rien lui-même : il envoie vers `liens.rejoindre`, avec `?retour=` pour revenir.
 
+
+**Lieux adhérents** (`guild_member_places(p_guild_id)`, migration `20261214090000_guild_member_places.sql`, lecture anonyme par
+PostgREST : `POST /rest/v1/rpc/guild_member_places` avec la clé publique) : les fiches de nature « lieu » dont au moins une
+personne porte le badge d'appartenance confirmé et en cours, et est en règle dans la guilde (`guild_member_level` ≥ 2).
+Renvoie `entity_type`, `entity_id`, `nom`, `territoire`, `categorie` ; jamais de personne, de nombre de membres ni de siège.
+Sert à « Lieux à soutenir » du site Trois-Tiers (Handbook du 3/12, option A de PA).
+
 ## Appartenances
 
 Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
