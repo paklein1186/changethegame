@@ -25,6 +25,8 @@ export interface GuildBadge {
   opens: string | null;
   duration: BadgeDuration;
   duration_months: number | null;
+  /** Les membres peuvent le demander depuis /rejoindre ; un admin valide (request_guild_role). */
+  requestable: boolean;
 }
 
 /** Badges rangés par famille, dans l'ordre du Handbook ; ceux qui n'en ont pas encore viennent à la fin. */
@@ -37,7 +39,7 @@ export function badgesByFamily<T extends Pick<GuildBadge, "family" | "sort_order
 }
 
 /** Champs envoyés à la base : textes vides → null, durée cohérente avec le nombre de mois. */
-export function badgePatch(b: Pick<GuildBadge, "name" | "color" | "family" | "how_obtained" | "validated_by" | "opens" | "level" | "requires_dues" | "duration" | "duration_months">) {
+export function badgePatch(b: Pick<GuildBadge, "name" | "color" | "family" | "how_obtained" | "validated_by" | "opens" | "level" | "requires_dues" | "duration" | "duration_months" | "requestable">) {
   const text = (s: string | null | undefined, max: number) => (s ?? "").trim().slice(0, max) || null;
   const asked = b.duration_months == null || !Number.isFinite(Number(b.duration_months)) ? 12 : Number(b.duration_months);
   const months = b.duration === "months" ? Math.min(60, Math.max(1, Math.round(asked))) : null;
@@ -52,6 +54,7 @@ export function badgePatch(b: Pick<GuildBadge, "name" | "color" | "family" | "ho
     requires_dues: b.requires_dues,
     duration: b.duration,
     duration_months: months,
+    requestable: b.requestable,
   };
 }
 

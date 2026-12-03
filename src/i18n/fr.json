@@ -14689,7 +14689,8 @@
       "dues": "Seulement tant que la cotisation est en ordre",
       "duration": "Durée",
       "months": "Nombre de mois",
-      "otherColor": "Autre couleur"
+      "otherColor": "Autre couleur",
+      "requestable": "Les membres peuvent le demander"
     },
     "placeholders": {
       "howObtained": "Ex. demande depuis l'espace membre",
@@ -14733,7 +14734,9 @@
         "empty": "Choisissez au moins une nature.",
         "twice": "Une nature ne peut être que dans une seule catégorie."
       }
-    }
+    },
+    "requestableShort": "Sur demande",
+    "requestableHint": "Le badge apparaît sur la page d'adhésion ; un admin accepte ou refuse chaque demande. Sans effet pour les badges des formules, que le paiement donne."
   },
   "guildWhoCan": {
     "title": "Qui peut…",
@@ -14803,5 +14806,40 @@
     "retiredHint": "Elles ne sont plus proposées. Les adhésions déjà payées avec elles restent valables jusqu'à leur échéance.",
     "legacyHint": "Montants supplémentaires hérités de l'ancienne formule. Mettez-les à 0 pour un montant unique.",
     "duplicateCode": "Deux formules ont le même identifiant « {{code}} » : changez le nom de l'une d'elles."
+  },
+  "roleRequests": {
+    "title": "Demander un statut",
+    "hint": "Ces badges donnent des droits dans {{guild}}. Un admin examine votre demande avant de l'accorder.",
+    "validatedBy": "validé par {{who}}",
+    "needsDues": "Demande possible une fois votre adhésion payée.",
+    "ask": "Demander",
+    "askAgain": "Redemander",
+    "send": "Envoyer la demande",
+    "cancel": "Retirer ma demande",
+    "message": "Message aux admins",
+    "messagePlaceholder": "Facultatif : pourquoi ce badge, ce que vous faites déjà…",
+    "sent": "Demande envoyée : les admins sont prévenus",
+    "held": "Obtenu",
+    "pending": "En attente de validation",
+    "refusedState": "Refusée",
+    "someone": "Quelqu'un",
+    "adminTitle_one": "1 badge demandé",
+    "adminTitle_other": "{{count}} badges demandés",
+    "until": "Jusqu'au",
+    "accept": "Accorder",
+    "refuse": "Refuser",
+    "granted": "{{badge}} accordé à {{name}}",
+    "refused": "Demande de {{name}} refusée",
+    "errors": {
+      "not_requestable": "Ce badge ne se demande pas.",
+      "already_held": "Vous avez déjà ce badge.",
+      "follow_first": "Suivez d'abord la guilde pour demander un badge.",
+      "dues_required": "Payez d'abord votre adhésion : ce badge demande une cotisation en ordre.",
+      "already_decided": "Cette demande a déjà été traitée.",
+      "end_in_past": "Choisissez une date de fin à venir.",
+      "need_end": "Ce badge demande une date de fin.",
+      "dues_not_in_order": "Cette personne n'a pas de cotisation en ordre : le badge ne peut pas être accordé.",
+      "other": "L'opération n'a pas abouti. Réessayez."
+    }
   }
 }
