@@ -22,15 +22,14 @@ describe("packs d'adhésion", () => {
     expect(packQuote(pack({}), 3)).toEqual({ places: 3, amountCents: 30000, codes: 2 });
   });
 
-  it("réseau : toutes les places vont aux lieux", () => {
-    expect(packQuote(pack({ pack_type: "reseau" }), 8)).toEqual({ places: 8, amountCents: 80000, codes: 8 });
+  it("réseau : la personne qui paie compte aussi, huit lieux font neuf places", () => {
+    expect(packQuote(pack({ pack_type: "reseau" }), 9)).toEqual({ places: 9, amountCents: 90000, codes: 8 });
   });
 
-  it("acteur : la guilde décide si une place est comprise dans le montant", () => {
+  it("acteur : le montant comprend la personne qui paie", () => {
     const acteur = pack({ pack_type: "acteur_public", base_amount_cents: 30000 });
     expect(packQuote(acteur, 1)?.amountCents).toBe(30000);
     expect(packQuote(acteur, 2)?.amountCents).toBe(40000);
-    expect(packQuote({ ...acteur, included_places: 0 }, 1)?.amountCents).toBe(40000);
   });
 
   it("on prend au moins les places comprises, et un nombre entier raisonnable", () => {

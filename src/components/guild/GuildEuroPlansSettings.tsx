@@ -168,7 +168,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
       }
       const multi = row.packType !== "" && packHasPlaces(row.packType);
       const included = multi ? Number(row.included) : 1;
-      if (!Number.isInteger(included) || included < 0 || included > MAX_PLACES) {
+      if (!Number.isInteger(included) || included < 1 || included > MAX_PLACES) {
         toast({ title: t("membershipPacks.settings.includedInvalid", { name: row.label }), variant: "destructive" });
         return;
       }
@@ -323,7 +323,7 @@ export function GuildEuroPlansSettings({ guild, guildId }: { guild: any; guildId
                   <>
                     <div className="space-y-1">
                       <Label htmlFor={`included-${i}`} className="text-[11px] text-muted-foreground">{t("membershipPacks.settings.included")}</Label>
-                      <Input id={`included-${i}`} type="number" min={0} max={MAX_PLACES} value={row.included} onChange={(e) => update(i, { included: e.target.value })} />
+                      <Input id={`included-${i}`} type="number" min={1} max={MAX_PLACES} value={row.included} onChange={(e) => update(i, { included: e.target.value })} />
                     </div>
                     {money(i, "perPerson", t("membershipPacks.settings.extraPlace"))}
                     <div className="col-span-2 space-y-1">

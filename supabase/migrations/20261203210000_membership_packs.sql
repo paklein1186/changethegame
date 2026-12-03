@@ -13,11 +13,11 @@ ALTER TABLE public.guild_membership_plans ADD CONSTRAINT guild_membership_plans_
 
 ALTER TABLE public.guild_membership_plans DROP CONSTRAINT IF EXISTS guild_membership_plans_included_places_check;
 ALTER TABLE public.guild_membership_plans ADD CONSTRAINT guild_membership_plans_included_places_check
-  CHECK (included_places BETWEEN 0 AND 500);
+  CHECK (included_places BETWEEN 1 AND 500);
 
 COMMENT ON COLUMN public.guild_membership_plans.pack_type IS 'Type de pack ; vide = formule classique';
 COMMENT ON COLUMN public.guild_membership_plans.included_places IS
-  'Places comprises dans le montant de base ; les suivantes coûtent per_extra_person_cents';
+  'Places comprises dans le montant de base, dont celle de la personne qui paie ; les suivantes coûtent per_extra_person_cents';
 
 -- Une formule qui n'est plus proposée reste lisible par les personnes qui l'ont encore (son nom s'affiche sur leur adhésion).
 DROP POLICY IF EXISTS "People read the plans they hold" ON public.guild_membership_plans;

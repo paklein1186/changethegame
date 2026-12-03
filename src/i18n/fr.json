@@ -14083,7 +14083,7 @@
     "choose": "Votre pack",
     "from": "à partir de {{price}}",
     "places": "Nombre de places",
-    "placesNetwork": "Nombre de lieux",
+    "placesNetwork": "Nombre de places (vous et vos lieux)",
     "less": "Une place de moins",
     "more": "Une place de plus",
     "included_one": "1 place comprise.",

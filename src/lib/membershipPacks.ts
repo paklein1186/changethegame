@@ -13,7 +13,7 @@ export interface PackPricing {
   pack_type: PackType;
   base_amount_cents: number;
   per_extra_person_cents: number;
-  /** Places comprises dans le montant de base. */
+  /** Places comprises dans le montant de base, celle de la personne qui paie incluse : au moins 1. */
   included_places: number;
 }
 
@@ -29,12 +29,7 @@ export function packHasPlaces(type: PackType): boolean {
   return type !== "adherent" && type !== "lieu";
 }
 
-/** La première place revient à la personne qui paie, sauf pour un réseau : toutes ses places vont à ses lieux. */
-export function payerTakesPlace(type: PackType): boolean {
-  return type !== "reseau";
-}
-
-/** On prend au moins les places comprises dans le prix, et jamais moins d'une. */
+/** On prend au moins les places comprises dans le prix ; la première est toujours celle de la personne qui paie. */
 export function minPlaces(plan: PackPricing): number {
   return packHasPlaces(plan.pack_type) ? Math.max(1, plan.included_places) : 1;
 }
@@ -48,6 +43,6 @@ export function packQuote(plan: PackPricing, places: number): PackQuote | null {
   return {
     places,
     amountCents: plan.base_amount_cents + plan.per_extra_person_cents * Math.max(0, places - plan.included_places),
-    codes: payerTakesPlace(plan.pack_type) ? places - 1 : places,
+    codes: places - 1,
   };
 }

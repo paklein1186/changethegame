@@ -3,7 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MAX_PLACES, minPlaces, packHasPlaces, packQuote, payerTakesPlace, type PackPricing } from "@/lib/membershipPacks";
+import { MAX_PLACES, minPlaces, packHasPlaces, packQuote, type PackPricing } from "@/lib/membershipPacks";
 import { formatPlanPrice } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
@@ -70,9 +70,9 @@ export function MembershipPackPicker({ plans, planCode, onPlan, places, onPlaces
             <Button type="button" size="icon" variant="outline" className="h-9 w-9" aria-label={t("membershipPacks.more")} disabled={places >= MAX_PLACES} onClick={() => setPlaces(places + 1)}><Plus className="h-4 w-4" /></Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            {withPlaces.included_places > 0 && `${t("membershipPacks.included", { count: withPlaces.included_places })} `}
+            {t("membershipPacks.included", { count: withPlaces.included_places })}{" "}
             {t("membershipPacks.extra", { price: price(withPlaces, withPlaces.per_extra_person_cents) })}
-            {payerTakesPlace(withPlaces.pack_type) && ` ${t("membershipPacks.firstIsYours")}`}
+            {` ${t("membershipPacks.firstIsYours")}`}
             {quote && quote.codes > 0 && ` ${t("membershipPacks.codes", { count: quote.codes })}`}
           </p>
         </div>

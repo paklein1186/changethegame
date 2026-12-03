@@ -77,9 +77,9 @@ Migration `20261203210000_membership_packs.sql`. Un pack est une formule avec un
   préremplit (100 € ; 300 € pour les acteurs), à modifier avant d'enregistrer. Le code n'en fixe aucun.
 - **Prix** = montant de base + prix de la place en plus × (places − places comprises). Calcul commun à l'écran et au
   serveur : `src/lib/membershipPacks.ts`, copié dans `_shared/membership-packs.ts` (un test vérifie la copie).
-  Avec 0 place comprise, l'adhésion de la personne s'ajoute au pack (300 + 100 = 400 €).
-- **Codes** : la première place revient à la personne qui paie, les autres deviennent des codes ; pour un réseau, toutes
-  les places deviennent des codes. Chaque code donne la formule choisie dans « Adhésion reçue par chaque place transmise ».
+  La cotisation comprend toujours la personne qui paie, même si elle représente une organisation (décision du 3/12).
+- **Codes** : la première place revient à la personne qui paie, les autres deviennent des codes, pour un réseau
+  aussi (huit lieux = neuf places). Chaque code donne la formule choisie dans « Adhésion reçue par chaque place transmise ».
 - **Appel** : `guild-euro-checkout` avec `{ plan_code, places }` au lieu de `extra_persons`, `small_places`, `large_places`.
 - **Anciennes formules** : « Retirer les anciennes formules » les enlève de la vente et propose le pack qui remplace chacune.
 - **Adhésions en cours** : « Voir les adhésions à convertir » montre la liste, puis convertit après confirmation
