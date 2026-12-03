@@ -14387,7 +14387,8 @@
       "hintMember": "You are already a member: simply ask for the entity's badge, under “Your affiliation badges”.",
       "code": "I have a code",
       "alone": "No code: join individually",
-      "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it."
+      "addSeats": "“{{entity}}” already has a current membership: the seats ordered here are added to it.",
+      "needAdmin": "To renew its membership and become its contact person, you must be an admin of its page: ask one of its admins for this right."
     }
   }
 }

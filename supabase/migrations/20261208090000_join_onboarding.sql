@@ -55,6 +55,53 @@ $$;
 REVOKE ALL ON FUNCTION public.can_order_seats(uuid, text, uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.can_order_seats(uuid, text, uuid, uuid) TO service_role;
 
+-- Qui paie devient référent s'il n'y en a pas (20261206090000). En plus ici : si l'adhésion de l'entité a expiré, un admin de sa
+-- fiche qui la paie à nouveau remplace l'ancien référent. Sans ces droits, la commande est refusée avant (can_order_seats).
+CREATE OR REPLACE FUNCTION public.referent_from_payment(p_guild_id uuid, p_entity_type text, p_entity_id uuid, p_user_id uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_referent uuid; v_previous uuid; v_rows int;
+BEGIN
+  -- Une décision à la fois par entité : deux paiements simultanés ne nomment pas deux référents.
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_guild_id::text || p_entity_type || p_entity_id::text, 0));
+  v_referent := public.entity_referent(p_guild_id, p_entity_type, p_entity_id);
+  IF v_referent = p_user_id THEN RETURN v_referent; END IF;
+  -- Adhésion de l'entité expirée, payée à nouveau par un admin de sa fiche. Les sièges de la commande encore « pending » sont
+  -- ceux de ce paiement : ils ne comptent pas.
+  IF v_referent IS NOT NULL AND (CASE p_entity_type WHEN 'GUILD' THEN public.is_guild_admin(p_entity_id, p_user_id)
+      ELSE public.is_company_admin(p_entity_id, p_user_id) END)
+    AND NOT EXISTS (SELECT 1 FROM guild_membership_codes s LEFT JOIN guild_seat_orders o ON o.id = s.order_id
+      WHERE s.guild_id = p_guild_id AND s.payer_entity_type = p_entity_type AND s.payer_entity_id = p_entity_id
+        AND s.revoked_at IS NULL AND (s.valid_until IS NULL OR s.valid_until > now()) AND o.status IS DISTINCT FROM 'pending') THEN
+    v_previous := v_referent;
+    v_referent := NULL;
+    DELETE FROM guild_affiliations WHERE guild_id = p_guild_id AND entity_type = p_entity_type AND entity_id = p_entity_id AND role = 'referent';
+  END IF;
+
+  INSERT INTO guild_affiliations (guild_id, user_id, entity_type, entity_id, status, source, confirmed_at)
+  VALUES (p_guild_id, p_user_id, p_entity_type, p_entity_id, CASE WHEN v_referent IS NULL THEN 'validated' ELSE 'pending' END,
+    CASE WHEN v_referent IS NULL THEN 'order' ELSE 'request' END, CASE WHEN v_referent IS NULL THEN now() END)
+  ON CONFLICT (guild_id, user_id, entity_type, entity_id, role) DO UPDATE SET status = EXCLUDED.status, source = EXCLUDED.source,
+    confirmed_by = NULL, confirmed_at = EXCLUDED.confirmed_at, ends_at = NULL
+  -- Une appartenance en cours n'est pas remise en attente, une demande refusée n'est pas relancée par un paiement.
+  WHERE v_referent IS NULL AND NOT (guild_affiliations.status = 'validated' AND guild_affiliations.ends_at IS NULL);
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_referent IS NOT NULL THEN
+    IF v_rows > 0 THEN
+      INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id, actor_user_id)
+      VALUES (p_guild_id, p_entity_type, p_entity_id, 'requested', p_user_id, p_user_id);
+    END IF;
+    RETURN v_referent;
+  END IF;
+
+  -- Le journal d'abord : notify_affiliation y lit l'ancien référent.
+  INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id, previous_user_id, actor_user_id, reason)
+  VALUES (p_guild_id, p_entity_type, p_entity_id, CASE WHEN v_previous IS NULL THEN 'referent_set' ELSE 'referent_transferred' END,
+    p_user_id, v_previous, p_user_id, 'Paiement');
+  INSERT INTO guild_affiliations (guild_id, user_id, entity_type, entity_id, role, status, source, confirmed_at)
+  VALUES (p_guild_id, p_user_id, p_entity_type, p_entity_id, 'referent', 'validated', 'order', now());
+  RETURN p_user_id;
+END $$;
+
 -- La personne connectée peut-elle commander des sièges pour cette entité ? (can_order_seats, pour elle-même seulement)
 CREATE OR REPLACE FUNCTION public.i_can_order_for(p_guild_id uuid, p_entity_type text, p_entity_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -395,6 +442,11 @@ BEGIN
     UNION
     SELECT cm.user_id FROM company_members cm WHERE (v_order OR v_referent IS NULL) AND NEW.entity_type = 'COMPANY'
       AND cm.company_id = NEW.entity_id AND upper(cm.role) IN ('ADMIN', 'OWNER')
+    UNION
+    -- L'ancien référent remplacé par ce paiement : now() est l'heure de la transaction.
+    SELECT e.previous_user_id FROM guild_affiliation_events e WHERE v_order AND e.guild_id = NEW.guild_id AND e.entity_type = NEW.entity_type
+      AND e.entity_id = NEW.entity_id AND e.action = 'referent_transferred' AND e.user_id = NEW.user_id AND e.created_at = now()
+      AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = e.previous_user_id)
   ) x WHERE x.user_id <> NEW.user_id;
   RETURN NULL;
 END $$;

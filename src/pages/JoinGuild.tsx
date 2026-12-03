@@ -304,6 +304,7 @@ function JoinForm({ guildId, userId, name: savedName, plans, active, onHaveCode,
         <div className="space-y-3 rounded-xl border border-primary/40 bg-card p-4 text-sm" role="status">
           <p className="font-medium">{t(entity!.has_seats ? "joinGuild.taken.hasSeats" : "joinGuild.taken.hasReferent", { entity: entity!.name })}</p>
           <p className="text-muted-foreground">{t(active.length ? "joinGuild.taken.hintMember" : "joinGuild.taken.hint", { entity: entity!.name })}</p>
+          {!entity!.has_seats && <p className="text-muted-foreground">{t("joinGuild.taken.needAdmin")}</p>}
           {!active.length && (
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={onHaveCode}>{t("joinGuild.taken.code")}</Button>

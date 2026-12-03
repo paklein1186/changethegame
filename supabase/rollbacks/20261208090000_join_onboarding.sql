@@ -31,6 +31,38 @@ RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
       ELSE public.is_company_admin(p_entity_id, p_user_id) END THEN 'ok'
     ELSE 'referent_exists' END
 $$;
+-- Référent nommé au paiement : règle de 20261206090000_entity_affiliations.sql, à l'identique.
+CREATE OR REPLACE FUNCTION public.referent_from_payment(p_guild_id uuid, p_entity_type text, p_entity_id uuid, p_user_id uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_referent uuid; v_rows int;
+BEGIN
+  -- Une décision à la fois par entité : deux paiements simultanés ne nomment pas deux référents.
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_guild_id::text || p_entity_type || p_entity_id::text, 0));
+  v_referent := public.entity_referent(p_guild_id, p_entity_type, p_entity_id);
+  IF v_referent = p_user_id THEN RETURN v_referent; END IF;
+
+  INSERT INTO guild_affiliations (guild_id, user_id, entity_type, entity_id, status, source, confirmed_at)
+  VALUES (p_guild_id, p_user_id, p_entity_type, p_entity_id, CASE WHEN v_referent IS NULL THEN 'validated' ELSE 'pending' END,
+    CASE WHEN v_referent IS NULL THEN 'order' ELSE 'request' END, CASE WHEN v_referent IS NULL THEN now() END)
+  ON CONFLICT (guild_id, user_id, entity_type, entity_id, role) DO UPDATE SET status = EXCLUDED.status, source = EXCLUDED.source,
+    confirmed_by = NULL, confirmed_at = EXCLUDED.confirmed_at, ends_at = NULL
+  -- Une appartenance en cours n'est pas remise en attente, une demande refusée n'est pas relancée par un paiement.
+  WHERE v_referent IS NULL AND NOT (guild_affiliations.status = 'validated' AND guild_affiliations.ends_at IS NULL);
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_referent IS NOT NULL THEN
+    IF v_rows > 0 THEN
+      INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id, actor_user_id)
+      VALUES (p_guild_id, p_entity_type, p_entity_id, 'requested', p_user_id, p_user_id);
+    END IF;
+    RETURN v_referent;
+  END IF;
+
+  INSERT INTO guild_affiliations (guild_id, user_id, entity_type, entity_id, role, status, source, confirmed_at)
+  VALUES (p_guild_id, p_user_id, p_entity_type, p_entity_id, 'referent', 'validated', 'order', now());
+  INSERT INTO guild_affiliation_events (guild_id, entity_type, entity_id, action, user_id, actor_user_id, reason)
+  VALUES (p_guild_id, p_entity_type, p_entity_id, 'referent_set', p_user_id, p_user_id, 'Paiement');
+  RETURN p_user_id;
+END $$;
 DROP FUNCTION IF EXISTS public.entity_has_seats(uuid, text, uuid);
 DROP FUNCTION IF EXISTS public.norm_registration_number(text);
 DROP FUNCTION IF EXISTS public.site_host(text);

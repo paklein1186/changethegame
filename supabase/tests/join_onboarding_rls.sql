@@ -123,6 +123,30 @@ BEGIN
     (SELECT string_agg(right(user_id::text, 1), ',' ORDER BY user_id) FROM notifications WHERE type = 'GUILD_REFERENT_SET'), '1,3');
   PERFORM pg_temp.expect('les jetons passent au référent', pg_temp.ask(4, 'SELECT count(*) FROM my_seat_tokens(' || g || ')') || pg_temp.ask(3, 'SELECT count(*) FROM my_seat_tokens(' || g || ')'), '20');
   PERFORM pg_temp.expect('une autre personne ne peut plus commander pour l''entité', pg_temp.ask(2, find || '''gal rejoindre'')'), 'GAL de test rejoindre:false:false:false:true');
+
+  -- Le référent (4) n'est pas admin de la fiche ; 3 l'est. Une commande en attente porte déjà ses sièges, comme pendant un paiement.
+  PERFORM pg_temp.expect('adhésion en cours : un admin de la fiche qui ajoute des sièges ne prend pas le rôle',
+    right(referent_from_payment('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '3')::uuid)::text, 1), '4');
+  UPDATE guild_membership_codes SET valid_until = now() - interval '1 day' WHERE payer_entity_id = 'f0000000-0000-4000-8000-0000000000c1';
+  INSERT INTO guild_seat_orders (id, guild_id, plan_code, payer_entity_type, payer_entity_id, ordered_by, seats_members, unit_amount_cents)
+  VALUES ('f0000000-0000-4000-8000-0000000000d1', 'f0000000-0000-4000-8000-0000000000a1', 'adhesion', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '3')::uuid, 1, 10000);
+  INSERT INTO guild_membership_codes (guild_id, code, slot, position, plan_code, payer_user_id, stripe_subscription_id, payer_entity_type, payer_entity_id, destination, valid_until, order_id)
+  VALUES ('f0000000-0000-4000-8000-0000000000a1', 'TEST-REJO-0003', 'extra_person', 1, 'adhesion', (p || '3')::uuid, 'sub_test_rejoindre_2',
+    'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', 'membres', now() + interval '300 days', 'f0000000-0000-4000-8000-0000000000d1');
+  PERFORM pg_temp.expect('adhésion expirée : sans droits sur la fiche, pas de commande',
+    can_order_seats('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '2')::uuid), 'referent_exists');
+  PERFORM pg_temp.expect('adhésion expirée : sans droits sur la fiche, un paiement ne donne pas le rôle',
+    right(referent_from_payment('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '2')::uuid)::text, 1), '4');
+  DELETE FROM notifications WHERE type = 'GUILD_REFERENT_SET';
+  PERFORM pg_temp.expect('adhésion expirée : un admin de la fiche commande et devient référent',
+    can_order_seats('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '3')::uuid) || ':'
+    || right(referent_from_payment('f0000000-0000-4000-8000-0000000000a1', 'COMPANY', 'f0000000-0000-4000-8000-0000000000c1', (p || '3')::uuid)::text, 1), 'ok:3');
+  PERFORM pg_temp.expect('l''ancien référent et l''admin de la guilde sont prévenus',
+    (SELECT string_agg(right(user_id::text, 1), ',' ORDER BY user_id) FROM notifications WHERE type = 'GUILD_REFERENT_SET'), '1,4');
+  PERFORM pg_temp.expect('un seul référent, remplacement au journal, ancien badge gardé',
+    (SELECT count(*) FROM guild_affiliations WHERE entity_id = 'f0000000-0000-4000-8000-0000000000c1' AND role = 'referent') || ':'
+    || (SELECT count(*) FROM guild_affiliation_events WHERE entity_id = 'f0000000-0000-4000-8000-0000000000c1' AND action = 'referent_transferred' AND previous_user_id = (p || '4')::uuid) || ':'
+    || (SELECT status FROM guild_affiliations WHERE entity_id = 'f0000000-0000-4000-8000-0000000000c1' AND role = 'membre' AND user_id = (p || '4')::uuid), '1:1:validated');
 END $$;
 SELECT 'Page Rejoindre : tous les tests passent' AS resultat;
 ROLLBACK;

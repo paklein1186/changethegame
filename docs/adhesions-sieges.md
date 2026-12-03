@@ -32,6 +32,8 @@ des réglages (`guild_membership_plans`).
 - Le référent est la personne qui souhaite payer la cotisation de l'entité. Si l'entité a déjà un référent (`referent_exists`)
   ou des sièges payés, ou un virement attendu (`has_seats`), seuls son référent et le responsable de sa fiche commandent. La page
   « Rejoindre » le dit aux autres et leur propose un code d'adhésion de l'entité, sinon une adhésion individuelle.
+- Adhésion de l'entité expirée : un admin de sa fiche (créateur, ou nommé par un autre admin) peut la payer à nouveau et
+  devient référent à la place de l'ancien, qui est prévenu. Sans ces droits, la commande est refusée (`referent_exists`).
 - Autres refus possibles : `own_seat_needed` (qui commande sans être adhérent occupe un siège « membres »), `already_member`,
   `invalid_quantity`.
 - Au paiement : sièges créés, référent nommé s'il n'y en a pas, siège de la personne qui commande attribué. Tout est
@@ -102,14 +104,14 @@ Par guilde : un badge confirmé dans une guilde ne vaut pas dans une autre.
 
 | Action | Fonction | Qui |
 | --- | --- | --- |
-| Devenir référent | `referent_from_payment` | Le serveur, au paiement : qui inscrit l'entité et paie est référent, avec le badge. S'il y en a déjà un, il le reste |
+| Devenir référent | `referent_from_payment` | Le serveur, au paiement : qui inscrit l'entité et paie est référent, avec le badge. S'il y en a déjà un, il le reste, sauf si l'adhésion de l'entité a expiré et qu'un admin de sa fiche paie |
 | Demander le badge | `request_affiliation` | Soi-même, dès le niveau 1 ; confirmé tout de suite pour le responsable de la fiche |
 | Confirmer un badge | `decide_affiliation` | Référent, responsable de la fiche ; un admin de la guilde s'il n'y a pas de référent |
 | Nommer ou transmettre le rôle | `set_referent` | Référent en place ; sinon responsable de la fiche ou admin de la guilde, avec un motif |
 | Quitter ou retirer | `end_affiliation` | La personne, ou ceux qui suivent l'entité ; le référent transmet d'abord |
 
 Un badge demandé prévient le référent ; sans référent, le responsable de la fiche et les admins de la guilde. Un référent nommé
-par un paiement prévient le responsable de la fiche et les admins de la guilde (`notify_affiliation`).
+par un paiement prévient le responsable de la fiche, les admins de la guilde et l'ancien référent (`notify_affiliation`).
 
 Un seul référent par entité et par guilde. Le transfert ne touche ni les sièges ni les adhésions. Le référent lit les
 jetons ; s'il n'y en a plus, c'est la personne qui a commandé. Être référent ne donne aucun droit sur la fiche de l'entité.
