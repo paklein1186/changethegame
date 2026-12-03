@@ -70,10 +70,11 @@ serve(async (req) => {
   }
 
   // Une formule par abonnement : on met à jour la ligne de la formule (la base recalcule
-  // l'adhésion globale), et l'adhésion globale si elle porte encore cet abonnement.
+  // l'adhésion globale), l'adhésion globale si elle porte encore cet abonnement, et la commande de sièges.
   const setStatus = async (subscriptionId: string, patch: Record<string, unknown>) => {
     await admin.from("user_guild_plans").update(patch).eq("stripe_subscription_id", subscriptionId);
     await admin.from("user_guild_memberships").update(patch).eq("stripe_subscription_id", subscriptionId);
+    await admin.from("guild_seat_orders").update(patch).eq("stripe_subscription_id", subscriptionId);
   };
 
   try {

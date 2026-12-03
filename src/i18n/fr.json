@@ -14057,5 +14057,11 @@
       "resume": "Lien rétabli",
       "remove": "Lien retiré"
     }
+  },
+  "seatPlans": {
+    "perSeat": "Prix par siège",
+    "seatPrice": "Prix d'un siège (€)",
+    "help": "Chaque siège fait adhérer une personne. Une entité peut en acheter plusieurs : le serveur multiplie ce prix par le nombre de sièges.",
+    "priceMissing": "Indiquez le prix d'un siège pour « {{name}} »."
   }
 }

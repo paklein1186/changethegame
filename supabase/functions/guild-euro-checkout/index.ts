@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { seatQuote } from "../_shared/seat-orders.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -120,7 +121,39 @@ serve(async (req) => {
       .maybeSingle();
     if (!plan) return fail("Membership plan not found", 404);
 
-    const amount =
+    const { data: myPlans } = await admin
+      .from("user_guild_plans")
+      .select("plan_code, status, current_period_end, stripe_subscription_id")
+      .eq("user_id", user.id)
+      .eq("guild_id", guildId);
+    const running = (p: any, statuses: string[]) =>
+      statuses.includes(p.status ?? "") && (!p.current_period_end || new Date(p.current_period_end).getTime() > Date.now());
+
+    // Formule par siège : { seats_members, seats_tiers, entity_type, entity_id }. Sans entité, la personne paie pour elle.
+    let seats: any = null;
+    let entity: { type: string; id: string } | null = null;
+    if (plan.per_seat) {
+      if (body?.entity_id != null || body?.entity_type != null) {
+        if (!["GUILD", "COMPANY"].includes(body.entity_type) || !/^[0-9a-f-]{36}$/i.test(String(body.entity_id))) return fail("Invalid entity");
+        entity = { type: body.entity_type, id: body.entity_id };
+        const { data: can, error } = await admin.rpc("can_order_seats", {
+          p_guild_id: guildId, p_entity_type: entity.type, p_entity_id: entity.id, p_user_id: user.id,
+        });
+        if (error) throw error;
+        if (can === "not_found") return fail("Entity not found", 404);
+        if (can !== "ok") return fail("referent_exists", 409);
+      }
+      seats = seatQuote(plan.base_amount_cents, {
+        hasEntity: !!entity,
+        members: body?.seats_members,
+        tiers: body?.seats_tiers,
+        // Pour soi : seule la même formule en cours compte. Au nom d'une entité : toute adhésion en cours suffit.
+        alreadyMember: (myPlans ?? []).some((p: any) => running(p, entity ? ["active", "grace"] : ["active", "grace", "past_due"]) && (entity || p.plan_code === planCode)),
+      });
+      if (!seats.ok) return fail(seats.reason, seats.reason === "already_member" ? 409 : 400);
+    }
+
+    const amount = seats ? seats.amountCents :
       plan.base_amount_cents +
       plan.per_extra_person_cents * extraPersons +
       plan.per_small_place_cents * smallPlaces +
@@ -136,18 +169,8 @@ serve(async (req) => {
       .maybeSingle();
 
     // Les formules se cumulent : seule la même formule encore en cours est refusée.
-    const { data: samePlan } = await admin
-      .from("user_guild_plans")
-      .select("status, current_period_end, stripe_subscription_id")
-      .eq("user_id", user.id)
-      .eq("guild_id", guildId)
-      .eq("plan_code", planCode)
-      .maybeSingle();
-    if (
-      samePlan?.stripe_subscription_id &&
-      ["active", "grace", "past_due"].includes(samePlan.status ?? "") &&
-      (!samePlan.current_period_end || new Date(samePlan.current_period_end).getTime() > Date.now())
-    ) {
+    const samePlan = (myPlans ?? []).find((p: any) => p.plan_code === planCode);
+    if (!seats && samePlan?.stripe_subscription_id && running(samePlan, ["active", "grace", "past_due"])) {
       return fail("You already have this plan.", 409);
     }
 
@@ -159,7 +182,28 @@ serve(async (req) => {
       return x.toString();
     };
 
+    let orderId: string | null = null;
+    let customerId = membership?.stripe_customer_id ?? null;
+    if (seats) {
+      if (entity) {
+        // Le client Stripe d'une entité n'est jamais celui d'une personne : il suit l'entité quand le référent change.
+        const { data: previous } = await admin.from("guild_seat_orders").select("stripe_customer_id")
+          .eq("guild_id", guildId).eq("payer_entity_type", entity.type).eq("payer_entity_id", entity.id)
+          .not("stripe_customer_id", "is", null).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        customerId = previous?.stripe_customer_id ?? null;
+      }
+      const { data: order, error } = await admin.from("guild_seat_orders").insert({
+        guild_id: guildId, plan_code: planCode, ordered_by: user.id,
+        payer_entity_type: entity?.type ?? null, payer_entity_id: entity?.id ?? null,
+        seats_members: seats.members, seats_tiers: seats.tiers, own_seat_pending: !!entity && seats.ownSeat,
+        unit_amount_cents: plan.base_amount_cents, currency: plan.currency,
+      }).select("id").single();
+      if (error) throw error;
+      orderId = order.id;
+    }
+
     const metadata = {
+      ...(orderId ? { order_id: orderId } : {}),
       kind: "guild_membership",
       guild_id: guildId,
       user_id: user.id,
@@ -173,16 +217,14 @@ serve(async (req) => {
     const stripe = new Stripe(secretKey, { apiVersion: "2025-08-27.basil" });
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      ...(membership?.stripe_customer_id
-        ? { customer: membership.stripe_customer_id }
-        : { customer_email: user.email }),
+      ...(customerId ? { customer: customerId } : { customer_email: user.email }),
       client_reference_id: user.id,
       line_items: [
         {
-          quantity: 1,
+          quantity: seats ? seats.quantity : 1,
           price_data: {
             currency: plan.currency,
-            unit_amount: amount,
+            unit_amount: seats ? plan.base_amount_cents : amount,
             recurring: { interval: plan.billing_interval },
             product_data: { name: `${plan.label} – ${guild.name}` },
           },

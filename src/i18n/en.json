@@ -14057,5 +14057,11 @@
       "resume": "Link restored",
       "remove": "Link removed"
     }
+  },
+  "seatPlans": {
+    "perSeat": "Price per seat",
+    "seatPrice": "Price of one seat (€)",
+    "help": "Each seat makes one person a member. An entity can buy several: the server multiplies this price by the number of seats.",
+    "priceMissing": "Set the price of one seat for “{{name}}”."
   }
 }
