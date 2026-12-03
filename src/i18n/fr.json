@@ -5192,6 +5192,7 @@
     "activityHintSince": "en repartant du",
     "createTitle": "Créer une clé",
     "readOnly": "Lecture seule (recommandé pour un agent qui suit la guilde)",
+    "economy": "Autoriser aussi à distribuer de l'XP et des $CTG (depuis votre portefeuille)",
     "nameLabel": "Nom de la clé",
     "namePlaceholder": "ex. « {{guild}} » — Claude",
     "myGuild": "Ma guilde",
@@ -5206,7 +5207,8 @@
     "revokedBadge": "Révoquée",
     "scope": {
       "read": "lecture",
-      "write": "écriture"
+      "write": "écriture",
+      "economy": "XP et $CTG"
     },
     "copy": "Copier",
     "copied": "Copié dans le presse-papiers",
