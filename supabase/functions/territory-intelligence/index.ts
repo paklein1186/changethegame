@@ -213,7 +213,11 @@ serve(async (req) => {
   // --- End auth check ---
 
   try {
-    const { territoryId, analysisPrompt, action } = await req.json();
+    const { territoryId, analysisPrompt, action, language } = await req.json();
+    // Answer in the screen language of the person asking (French by default for this platform).
+    const answerIn = language === "en" || String(language ?? "").startsWith("en-")
+      ? "\n\nWrite your whole answer in English."
+      : "\n\nRédige toute ta réponse en français, quelle que soit la langue du contexte. En JSON, garde les clés et les valeurs imposées (high, medium, low, user-user…) telles quelles ; seul le texte libre est en français.";
     if (!territoryId) {
       return new Response(JSON.stringify({ error: "Missing territoryId" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -244,7 +248,7 @@ serve(async (req) => {
         body: JSON.stringify({
           model: "google/gemini-3-flash-preview",
           messages: [
-            { role: "system", content: SUMMARY_SYSTEM_PROMPT },
+            { role: "system", content: SUMMARY_SYSTEM_PROMPT + answerIn },
             { role: "user", content: userContent },
           ],
         }),
@@ -341,7 +345,7 @@ serve(async (req) => {
       body: JSON.stringify({
         model: "google/gemini-3-flash-preview",
         messages: [
-          { role: "system", content: systemPrompt },
+          { role: "system", content: systemPrompt + answerIn },
           { role: "user", content: userContent },
         ],
       }),

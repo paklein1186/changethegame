@@ -1,6 +1,8 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import { setDefaultOptions } from "date-fns";
+import { enUS, fr as frLocale } from "date-fns/locale";
 
 import en from "./en.json";
 import fr from "./fr.json";
@@ -34,5 +36,11 @@ const applyDocumentLanguage = (lng: string) => {
 };
 applyDocumentLanguage(i18n.language || "en");
 i18n.on("languageChanged", applyDocumentLanguage);
+
+// Dates in the screen language everywhere ("il y a 3 jours", "4 déc."), including the many
+// format/formatDistanceToNow calls that pass no locale of their own.
+const applyDateLocale = (lng: string) => setDefaultOptions({ locale: lng?.startsWith("fr") ? frLocale : enUS });
+applyDateLocale(i18n.language || "en");
+i18n.on("languageChanged", applyDateLocale);
 
 export default i18n;

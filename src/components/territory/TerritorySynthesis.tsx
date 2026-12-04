@@ -58,11 +58,32 @@ function formatSynthesisContent(content: string): string {
     "key takeaways": "📌",
     "lessons": "📝",
     "key lessons": "📝",
+    // Titres des synthèses rédigées en français
+    "vue densemble": "🌍",
+    "contexte": "📍",
+    "acteurs cles": "🎭",
+    "paysage economique": "💰",
+    "forces": "💪",
+    "atouts": "💪",
+    "opportunites": "🚀",
+    "defis": "⚡",
+    "defis et risques": "⚡",
+    "risques": "⚠️",
+    "recommandations": "💡",
+    "prochaines etapes": "👣",
+    "synthese": "📋",
+    "ecosysteme": "🌱",
+    "communaute": "👥",
+    "economie": "💰",
+    "gouvernance": "⚖️",
+    "environnement": "🌿",
+    "partenariats": "🤝",
+    "lacunes": "🧩",
   };
 
   // Process each line - add emoji to markdown headers that match known sections
   formatted = formatted.replace(/^(#{1,3})\s+(.+)$/gm, (match, hashes, title) => {
-    const lower = title.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+    const lower = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s]/g, "").replace(/\s+/g, " ").trim();
     // Don't add emoji if it already starts with one
     if (/^[\u{1F000}-\u{1FFFF}]/u.test(title)) return match;
     const emoji = sectionEmojis[lower];
@@ -102,17 +123,10 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
     enabled: !!summary?.generated_by,
   });
 
-  const sectionTitle = persona === "CREATIVE" ? "World Synthesis" : persona === "IMPACT" ? "Territory Synthesis" : "Resilience Synthesis";
-  const contributorsTitle = persona === "CREATIVE"
-    ? "World-builders of this territory"
-    : persona === "IMPACT"
-    ? "Knowledge contributors"
-    : "Weavers of this territory";
-  const contributorsDesc = persona === "CREATIVE"
-    ? "These creators have been weaving the story of this place."
-    : persona === "IMPACT"
-    ? "These practitioners and operators feed the intelligence of this territory."
-    : "These people contribute data, stories and insights for territorial resilience.";
+  const variant = persona === "CREATIVE" ? "Creative" : persona === "IMPACT" ? "Impact" : "Default";
+  const sectionTitle = t(`uiTerritorySynthesis.title${variant}`);
+  const contributorsTitle = t(`uiTerritorySynthesis.contributors${variant}`);
+  const contributorsDesc = t(`uiTerritorySynthesis.contributorsDesc${variant}`);
 
   return (
     <div className="space-y-5">
@@ -143,7 +157,7 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
                         </Link>
                       )}
                       <span>· {formatDistanceToNow(new Date(summary.generated_at), { addSuffix: true })}</span>
-                      <span>· {contributors.length} contributor{contributors.length !== 1 ? "s" : ""}</span>
+                      <span>· {t("uiTerritorySynthesis.contributors", { count: contributors.length })}</span>
                     </p>
                   )}
                 </div>
@@ -230,7 +244,7 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{c.name}</p>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{c.entry_count} {c.entry_count === 1 ? "entry" : "entries"}</span>
+                    <span>{t("uiTerritorySynthesis.entries", { count: c.entry_count })}</span>
                     {c.total_ai_score > 0 && (
                       <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
                         {t("uiTerritorySynthesis.score")} {Math.round(c.total_ai_score)}

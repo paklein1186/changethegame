@@ -40,7 +40,7 @@ export function TerritoryAIAnalyst({ territoryId, territoryName }: Props) {
     setResponse(null);
     try {
       const { data, error } = await supabase.functions.invoke("territory-intelligence", {
-        body: { territoryId, analysisPrompt: prompt },
+        body: { territoryId, analysisPrompt: prompt, language: i18n.language },
       });
       if (error) throw error;
       if (data?.error) {

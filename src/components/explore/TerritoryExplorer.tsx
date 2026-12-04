@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/config";
 import { useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -239,7 +240,7 @@ export function TerritoryExplorer() {
       // Use the first selected territory for intelligence (or could merge multiple)
       const primaryId = ids[0];
       const { data: res, error: fnErr } = await supabase.functions.invoke("territory-intelligence", {
-        body: { territoryId: primaryId },
+        body: { territoryId: primaryId, language: i18n.language },
       });
       if (fnErr) throw fnErr;
       if (res?.error) {
