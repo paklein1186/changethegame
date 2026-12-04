@@ -15046,5 +15046,33 @@
     "open": "Without dues, the guild stays open and participative. Until you choose, a reminder is sent 7 days after creation.",
     "noDuesSaved": "No dues: noted, no more reminders.",
     "failed": "The choice was not saved"
+  },
+  "questCompletion": {
+    "markCompleted": "Mark as completed",
+    "title": "Complete the quest",
+    "editTitle": "Who completed the quest?",
+    "intro": "Tick the people who completed the quest. They will appear on its page, under “Completed by”.",
+    "noReward": "Only the status changes: no reward is paid at this step.",
+    "confirm": "Complete the quest",
+    "saveList": "Save",
+    "cancel": "Cancel",
+    "completed": "Quest completed",
+    "listSaved": "List saved",
+    "notSaved": "Not saved",
+    "completedBadge": "Quest completed",
+    "doneBy": "Completed by",
+    "editList": "Edit",
+    "addList": "Say who completed it",
+    "unnamed": "No name",
+    "reasons": {
+      "creator": "created the quest",
+      "participant": "participant",
+      "pending": "participation request pending",
+      "subtasks_one": "{{count}} subtask done",
+      "subtasks_other": "{{count}} subtasks done",
+      "contributions_one": "{{count}} contribution",
+      "contributions_other": "{{count}} contributions",
+      "assigned": "assigned to a subtask"
+    }
   }
 }

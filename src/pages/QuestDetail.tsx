@@ -95,6 +95,7 @@ import { QuestLivingTab } from "@/components/living/QuestLivingTab";
 import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/ExternalLinksPanel";
 import { Leaf } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
+import { CompleteQuestButton, QuestCompletedBy } from "@/components/quest/QuestCompletion";
 
 const updateIcons: Record<string, typeof Sparkles> = {
   MILESTONE: Sparkles,
@@ -462,6 +463,8 @@ export default function QuestDetail() {
     return false;
   })();
   const canPostUpdate = isOwner || isCollaborator || isHostAdmin;
+  // Responsables de la quête selon la base (créateur, co-responsables, admins des entités qui la portent).
+  const canAdminQuest = isOwner || !!myAccess?.is_admin;
 
   const isPaidQuest = quest && quest.price_fiat > 0;
 
@@ -770,6 +773,8 @@ export default function QuestDetail() {
           </div>
         </div>
 
+        {quest.status === "COMPLETED" && <QuestCompletedBy questId={quest.id} canEdit={canAdminQuest} />}
+
         {/* Mission Budget & Economy Bar */}
         {((quest as any).mission_budget_min || (quest as any).mission_budget_max || quest.credit_reward > 0 || (quest as any).credit_budget > 0) && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 mb-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
@@ -819,11 +824,6 @@ export default function QuestDetail() {
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgBudget")}</p>
                 <p className="text-lg font-bold">{(quest as any).credit_budget} $CTG</p>
                 <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.fundedByQuestCreator")}</p>
-              </div>
-            )}
-            {quest.status === "COMPLETED" && (
-              <div className="md:col-span-full">
-                <Badge variant="default" className="bg-green-600 text-white">{t("uiQuestDetail.completedRewardsDistributed")}</Badge>
               </div>
             )}
           </div>
@@ -909,10 +909,11 @@ export default function QuestDetail() {
               </Button>
             )}
             <ShareLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />
+            {canAdminQuest && !isCancelled && quest.status !== "COMPLETED" && !quest.is_draft && <CompleteQuestButton questId={quest.id} />}
             {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}
             {isLoggedIn && <ReportButton targetType={ReportTargetType.QUEST} targetId={quest.id} />}
             {canPostUpdate && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
-            {isOwner && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
+            {canAdminQuest && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
               const entityPinned = !!(quest as any).pinned_at;

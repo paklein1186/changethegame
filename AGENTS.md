@@ -61,6 +61,10 @@
 
 - A person writes to a guild only through `message_guild` (one conversation per person and guild, `conversations.guild_inbox_id`); every guild admin reads it, and `sync_guild_inbox_readers` adds new admins and removes former ones (PA's decision, 2026-12-04). Never add participants to these conversations by hand: the restrictive policies refuse it, because `cp_insert_restricted` would otherwise let any participant invite strangers into a member's messages.
 
+## Quest completion
+
+- A quest's responsables (`is_quest_admin`) declare it finished through `complete_quest`, which also sets « Réalisée par » (`quest_completion_credits`) among the people `quest_completion_candidates` links to the quest; it pays nothing (PA's decision, 2026-12-04): rewards will come from a separate database function, never from the browser of whoever clicks.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
