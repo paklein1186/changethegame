@@ -52,6 +52,19 @@ export async function accessEnforced(admin: any): Promise<boolean> {
   }
 }
 
+/**
+ * L'adresse de retour appartient-elle au site ? Une origine de SITE_SYNC_ORIGINS, avec ou sans « www. » :
+ * troistiers.space redirige vers www.troistiers.space, et une liste posée sans « www. » refusait en silence
+ * toute publication du site (422 invalid_face), alors que la lecture des quêtes marchait.
+ */
+export function siteOrigin(origine: string, origins: string[]): boolean {
+  if (!origine) return false;
+  if (origins.includes(origine)) return true;
+  const sansWww = (o: string) => { try { const u = new URL(o); return `${u.protocol}//${u.host.replace(/^www\./i, "")}`; } catch { return ""; } };
+  const cible = sansWww(origine);
+  return !!cible && origins.some((o) => sansWww(o) === cible);
+}
+
 /** Traduit la face envoyée par le site en champs de quête, en refusant tout ce qui sort du cadre. */
 export function questFields(face: Face, origins: string[]): Row {
   const titre = typeof face.titre === "string" ? face.titre.trim() : "";
@@ -63,7 +76,7 @@ export function questFields(face: Face, origins: string[]): Row {
   const lien = typeof face.lien_retour === "string" ? face.lien_retour : "";
   let origine = "";
   try { origine = new URL(lien).origin; } catch { /* refusé plus bas */ }
-  if (!origins.includes(origine)) throw new SyncError("invalid_face", "adresse de retour hors du site");
+  if (!siteOrigin(origine, origins)) throw new SyncError("invalid_face", "adresse de retour hors du site");
   const etiquettes = Array.isArray(face.etiquettes)
     ? face.etiquettes.filter((e) => typeof e === "string" && e.trim()).map((e) => (e as string).trim().slice(0, 60)).slice(0, 20)
     : [];

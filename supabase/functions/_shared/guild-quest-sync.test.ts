@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "jsr:@std/assert@1";
-import { accessEnforced, createQuest, publishNews, questFields, sameKey, SyncError, updateQuest, visibilityFields, withdrawQuest } from "./guild-quest-sync.ts";
+import { accessEnforced, createQuest, publishNews, questFields, sameKey, siteOrigin, SyncError, updateQuest, visibilityFields, withdrawQuest } from "./guild-quest-sync.ts";
 import { fakeAdmin } from "./fake-admin.test-helper.ts";
 
 const G = "4964c699-4684-43a9-b508-cee21c77e24e";
@@ -22,6 +22,14 @@ Deno.test("face : seuls les champs de présentation, besoins dans la description
 Deno.test("face : refuse nature inconnue, adresse hors du site, titre vide ; audience guilde → privée", () => {
   assertThrows(() => questFields(face({ nature: "ACHIEVEMENT" }), ORIG), SyncError);
   assertThrows(() => questFields(face({ lien_retour: "https://evil.example/projets/x" }), ORIG), SyncError);
+  // Le site est servi sur www. : une liste posée sans www. (ou l'inverse) l'accepte, sans ouvrir d'autre site.
+  assertEquals(questFields(face({ lien_retour: `https://www.troistiers.space/projets/${P}` }), ORIG).website_url, `https://www.troistiers.space/projets/${P}`);
+  assertEquals(siteOrigin("https://troistiers.space", ["https://www.troistiers.space"]), true);
+  assertEquals(siteOrigin("http://www.troistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://wwwtroistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://evil.troistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://troistiers.space.evil.example", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("", ["https://troistiers.space"]), false);
   assertThrows(() => questFields(face({ titre: " " }), ORIG), SyncError);
   assertEquals(questFields(face({ audience: "guilde" }), ORIG).public_visibility, "private");
 });
