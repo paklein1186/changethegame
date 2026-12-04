@@ -17,6 +17,7 @@ export function useEntityLinks(entityType: "GUILD" | "COMPANY", entityId: string
     queryFn: async (): Promise<ResolvedLink[]> => {
       const asEntity = `and(entity_type.eq.${entityType},entity_id.eq.${entityId})`;
       const { data, error } = await (supabase as any).from("guild_entity_links").select(LINK_COLUMNS)
+        .is("quest_id", null) // liens de la guilde seulement : ceux d'une quête vivent dans son registre
         .or(entityType === "GUILD" ? `guild_id.eq.${entityId},${asEntity}` : asEntity)
         .order("created_at");
       if (error) throw error;
