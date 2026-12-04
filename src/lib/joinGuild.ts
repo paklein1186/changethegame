@@ -60,3 +60,23 @@ export function planIsActive(p: { status: string; current_period_end: string | n
   const end = p.current_period_end ?? p.membership_expires_at;
   return ["active", "grace"].includes(p.status) && (!end || Date.parse(end) > now);
 }
+
+/** Une formule de « Mon adhésion » (/rejoindre), telle que la personne la voit. */
+export interface MembershipPlanRow {
+  plan_code: string; status: string; current_period_end: string | null; membership_expires_at: string | null;
+  cancel_at_period_end?: boolean | null; stripe_subscription_id?: string | null; payer_user_id?: string | null;
+}
+
+/**
+ * Comment se termine une formule : renouvelée par carte (la personne qui paie peut l'arrêter), arrêtée (elle peut la
+ * reprendre), ou valable jusqu'à une date (virement, code, siège : rien ne se renouvelle tout seul).
+ */
+export function planRenewal(p: MembershipPlanRow, userId: string): { kind: "renews" | "stops" | "until" | "open"; end: string | null; canToggle: boolean } {
+  const end = p.current_period_end ?? p.membership_expires_at;
+  const card = !!p.stripe_subscription_id?.startsWith("sub_");
+  const canToggle = card && p.payer_user_id === userId && p.status !== "grace";
+  if (!end) return { kind: "open", end: null, canToggle: false };
+  if (card && !p.cancel_at_period_end) return { kind: "renews", end, canToggle };
+  if (card) return { kind: "stops", end, canToggle };
+  return { kind: "until", end, canToggle: false };
+}

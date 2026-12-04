@@ -13,7 +13,8 @@ import { EntityPicker } from "@/components/join/EntityPicker";
 import { EntityRequests } from "@/components/join/EntityRequests";
 import { MyBadges, RepresentEntity, type MyBadge, type OccupiedSeat } from "@/components/join/MySeats";
 import { DiscoverCtg } from "@/components/join/DiscoverCtg";
-import { RequestRoles } from "@/components/join/RequestRoles";
+import { GuildBadgesForMe } from "@/components/join/GuildBadgesForMe";
+import { MyMembership } from "@/components/join/MyMembership";
 import { OccupiedSeats, SeatSpaces, seatSpacesKey } from "@/components/join/SeatSpaces";
 import { useAuth } from "@/hooks/useAuth";
 import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
@@ -21,7 +22,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/callFunction";
-import { cleanSeatCode, consentReturn, joinPath, planIsActive, safeSiteReturn, seatTotal, type JoinEntity } from "@/lib/joinGuild";
+import { cleanSeatCode, consentReturn, joinPath, planIsActive, safeSiteReturn, seatTotal, type JoinEntity, type MembershipPlanRow } from "@/lib/joinGuild";
 import { clearPortal, portalHost, savePortal } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ interface Guild {
   requires_application_before_payment: boolean | null; euro_membership_enabled: boolean | null; join_page?: { title?: string; intro?: string; return_sites?: string[] } | null;
 }
 interface SeatPlan { code: string; label: string; description: string | null; active: boolean; per_seat?: boolean; billing_interval: string; base_amount_cents: number; currency: string; transfer_allowed?: boolean }
-interface MyPlan { plan_code: string; status: string; current_period_end: string | null; membership_expires_at: string | null }
+type MyPlan = MembershipPlanRow;
 
 /**
  * /rejoindre/:guildId, page d'entrée d'une guilde. On y arrive de son site (?retour=…), de sa fiche, ou avec un siège reçu
@@ -73,7 +74,7 @@ export default function JoinGuild() {
     enabled: !!userId,
     queryFn: async () => {
       const [myPlans, seats, rows, profile, application, level] = await Promise.all([
-        db.from("user_guild_plans").select("plan_code, status, current_period_end, membership_expires_at").eq("guild_id", guildId).eq("user_id", userId),
+        db.from("user_guild_plans").select("plan_code, status, current_period_end, membership_expires_at, cancel_at_period_end, stripe_subscription_id, payer_user_id").eq("guild_id", guildId).eq("user_id", userId),
         db.rpc("my_occupied_seats", { p_guild_id: guildId }),
         db.from("guild_affiliations").select("id, entity_type, entity_id, role, status, ends_at").eq("guild_id", guildId).eq("user_id", userId),
         supabase.from("profiles").select("name").eq("user_id", userId!).maybeSingle(),
@@ -157,29 +158,22 @@ export default function JoinGuild() {
           {guild.join_page?.intro?.trim() && <p className="whitespace-pre-line text-muted-foreground">{guild.join_page.intro.trim()}</p>}
         </header>
 
-        {active.length > 0 && (
-          <section className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
-            <h2 className="font-display text-lg font-semibold">{t("joinGuild.mine.title")}</h2>
-            <ul className="space-y-1">
-              {active.map((p) => {
-                const end = p.current_period_end ?? p.membership_expires_at;
-                return <li key={p.plan_code}>{[plans.find((x) => x.code === p.plan_code)?.label ?? p.plan_code, end && t("joinGuild.mine.until", { date: new Date(end).toLocaleDateString(i18n.language) })].filter(Boolean).join(" · ")}</li>;
-              })}
-            </ul>
-            {userId && mine && <OccupiedSeats userId={userId} seats={mine.seats} onChanged={refresh} />}
+        {active.length > 0 && userId && mine && (
+          <MyMembership guildId={guildId} userId={userId} plans={active} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} onChanged={refresh}>
+            <OccupiedSeats userId={userId} seats={mine.seats} onChanged={refresh} />
             <Button size="sm" asChild>
               {back
                 ? <a href={back}>{t("joinGuild.backTo", { site })}<ExternalLink className="ml-1.5 h-4 w-4" /></a>
                 : <Link to={`/guilds/${guildId}`}>{t("joinGuild.toGuild", { guild: guild.name })}<ArrowRight className="ml-1.5 h-4 w-4" /></Link>}
             </Button>
-          </section>
+          </MyMembership>
         )}
         {toName && <RepresentEntity key={toName.id} guildId={guildId} seat={toName} onDone={refresh} />}
         {userId && <EntityRequests guildId={guildId} userId={userId} />}
         {userId && <MyAwaitedTransfers guildId={guildId} userId={userId} labels={Object.fromEntries(plans.map((p) => [p.code, p.label]))} />}
         {userId && <SeatSpaces guildId={guildId} userId={userId} returnUrl={returnUrl} onChanged={refresh} />}
+        {mine && userId && <GuildBadgesForMe guildId={guildId} userId={userId} guildName={guild.name} canAsk={mine.level >= 1} />}
         {mine && userId && <MyBadges guildId={guildId} userId={userId} badges={mine.badges} canAsk={mine.level >= 1} onChanged={refresh} />}
-        {mine && userId && mine.level >= 1 && <RequestRoles guildId={guildId} userId={userId} guildName={guild.name} />}
 
         <section className="space-y-5">
           <fieldset className="grid gap-2 sm:grid-cols-2">
