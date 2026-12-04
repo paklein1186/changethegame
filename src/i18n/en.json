@@ -13762,7 +13762,8 @@
     "keyCtg": "?key=ctg_…"
   },
   "uiGuildAdherentBadge": {
-    "observateur": "Observer"
+    "observateur": "Observer",
+    "adherent": "Member"
   },
   "uiGuildEuroMembershipCard": {
     "cotisation": "Membership fee",
