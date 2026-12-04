@@ -13392,6 +13392,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      close_quest: {
+        Args: { p_quest_id: string; p_remaining?: string }
+        Returns: Json
+      }
       comment_target_quest: {
         Args: { _target_id: string; _target_type: string }
         Returns: string
