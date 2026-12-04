@@ -1250,7 +1250,8 @@
       "TRUST_EDGE_OUTDATED": "Trust attestation expired",
       "milestone_completed": "Milestone reached: {{name}}",
       "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description",
-      "GUILD_INBOX_MESSAGE": "Message to the guild"
+      "GUILD_INBOX_MESSAGE": "Message to the guild",
+      "GUILD_DUES_REMINDER": "Membership dues to decide"
     },
     "bulkXp": {
       "title": "{{count}} milestones reached",
@@ -7115,7 +7116,9 @@
     "squareLogo256256Recommended": "Square logo, 256×256 recommended",
     "bannerOptional": "Banner (optional)",
     "wideBanner1200400Recommended": "Wide banner, 1200×400 recommended",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "createNow": "Create now",
+    "createNowHint": "With just this name: set the rest later"
   },
   "uiGiveBackSettingsSection": {
     "addAtLeastOneRecipient": "Add at least one recipient",
@@ -14931,7 +14934,9 @@
     "save": "Change dues",
     "consequence": "The guild page will show the new membership card right away. Memberships already paid do not change.",
     "saved": "Dues changed",
-    "saveFailed": "Dues could not be changed"
+    "saveFailed": "Dues could not be changed",
+    "confirmNone": "Confirm: no dues",
+    "confirmNoneHint": "Stops the reminders. The guild stays open and participative."
   },
   "guildDuesRules": {
     "questsRefused": "In this guild, only members whose dues are paid create quests. Join from the guild page, or create the quest outside the guild.",
@@ -15026,5 +15031,19 @@
       "too_many_messages": "Too many messages sent in an hour: try again later.",
       "other": "The message was not sent. Try again."
     }
+  },
+  "guildFirstSteps": {
+    "title": "First steps for {{guild}}",
+    "hint": "Your guild is created. These steps are optional: do them whenever you like.",
+    "type": "Set the guild type",
+    "territory": "Add a territory",
+    "dues": "Choose the membership dues",
+    "set": "Set",
+    "noDues": "No dues",
+    "euros": "In euros",
+    "coins": "In Coins",
+    "open": "Without dues, the guild stays open and participative. Until you choose, a reminder is sent 7 days after creation.",
+    "noDuesSaved": "No dues: noted, no more reminders.",
+    "failed": "The choice was not saved"
   }
 }

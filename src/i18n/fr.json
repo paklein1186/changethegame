@@ -1250,7 +1250,8 @@
       "TRUST_EDGE_OUTDATED": "Attestation de confiance expirée",
       "milestone_completed": "Étape franchie : {{name}}",
       "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}} : lieux sans présentation",
-      "GUILD_INBOX_MESSAGE": "Message à la guilde"
+      "GUILD_INBOX_MESSAGE": "Message à la guilde",
+      "GUILD_DUES_REMINDER": "Cotisation à décider"
     },
     "bulkXp": {
       "title": "{{count}} étapes franchies",
@@ -7115,7 +7116,9 @@
     "squareLogo256256Recommended": "Logo carré, 256×256 recommandé",
     "bannerOptional": "Bannière (facultative)",
     "wideBanner1200400Recommended": "Bannière large, 1200×400 recommandé",
-    "untitled": "Sans titre"
+    "untitled": "Sans titre",
+    "createNow": "Créer maintenant",
+    "createNowHint": "Avec ce nom seulement : le reste se règle ensuite"
   },
   "uiGiveBackSettingsSection": {
     "addAtLeastOneRecipient": "Ajoutez au moins un bénéficiaire",
@@ -14931,7 +14934,9 @@
     "save": "Changer de cotisation",
     "consequence": "La page de la guilde affichera aussitôt la nouvelle carte d'adhésion. Les adhésions déjà payées ne changent pas.",
     "saved": "Cotisation changée",
-    "saveFailed": "La cotisation n'a pas pu être changée"
+    "saveFailed": "La cotisation n'a pas pu être changée",
+    "confirmNone": "Confirmer : pas de cotisation",
+    "confirmNoneHint": "Arrête les rappels. La guilde reste ouverte et participative."
   },
   "guildDuesRules": {
     "questsRefused": "Dans cette guilde, seuls les adhérents à jour de cotisation créent des quêtes. Adhérez depuis la page de la guilde, ou créez la quête hors de la guilde.",
@@ -15026,5 +15031,19 @@
       "too_many_messages": "Trop de messages envoyés en une heure : réessayez plus tard.",
       "other": "Le message n'est pas parti. Réessayez."
     }
+  },
+  "guildFirstSteps": {
+    "title": "Premiers pas de {{guild}}",
+    "hint": "Votre guilde est créée. Ces étapes sont facultatives : faites-les quand vous voulez.",
+    "type": "Préciser le type de guilde",
+    "territory": "Ajouter un territoire",
+    "dues": "Choisir la cotisation",
+    "set": "Régler",
+    "noDues": "Pas de cotisation",
+    "euros": "En euros",
+    "coins": "En Coins",
+    "open": "Sans cotisation, la guilde reste ouverte et participative. Tant que rien n'est choisi, un rappel part 7 jours après la création.",
+    "noDuesSaved": "Pas de cotisation : c'est noté, plus de rappel.",
+    "failed": "Le choix n'a pas été enregistré"
   }
 }

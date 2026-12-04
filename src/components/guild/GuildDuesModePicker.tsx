@@ -10,7 +10,7 @@ import { duesModeUpdate, guildDuesMode, type GuildDuesMode } from "@/lib/guildSe
 const MODES: GuildDuesMode[] = ["none", "euros", "coins"];
 
 /** Une seule cotisation à la fois : aucune, en euros ou en Coins. La page n'affiche ensuite que les réglages utiles. */
-export function GuildDuesModePicker({ guild }: { guild: { id: string; euro_membership_enabled?: boolean | null; enable_membership?: boolean | null } }) {
+export function GuildDuesModePicker({ guild }: { guild: { id: string; euro_membership_enabled?: boolean | null; enable_membership?: boolean | null; dues_reminder_at?: string | null } }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const current = guildDuesMode(guild);
@@ -18,9 +18,10 @@ export function GuildDuesModePicker({ guild }: { guild: { id: string; euro_membe
   const [saving, setSaving] = useState(false);
   useEffect(() => setMode(current), [current]);
 
+  // Tout choix enregistré arrête les relances de cotisation (20261220090000_guild_dues_reminder.sql).
   const save = async () => {
     setSaving(true);
-    const { error } = await supabase.from("guilds").update(duesModeUpdate(mode)).eq("id", guild.id);
+    const { error } = await supabase.from("guilds").update({ ...duesModeUpdate(mode), dues_reminder_at: null } as never).eq("id", guild.id);
     setSaving(false);
     if (error) { toast.error(t("guildDuesMode.saveFailed"), { description: error.message }); return; }
     toast.success(t("guildDuesMode.saved"));
@@ -45,6 +46,14 @@ export function GuildDuesModePicker({ guild }: { guild: { id: string; euro_membe
           </label>
         ))}
       </div>
+      {mode === current && current === "none" && guild.dues_reminder_at && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="sm" variant="outline" onClick={save} disabled={saving}>
+            {saving && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}{t("guildDuesMode.confirmNone")}
+          </Button>
+          <p className="text-xs text-muted-foreground">{t("guildDuesMode.confirmNoneHint")}</p>
+        </div>
+      )}
       {mode !== current && (
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm" onClick={save} disabled={saving}>
