@@ -3,8 +3,13 @@
 //   POST /functions/v1/guild-quest-sync
 //   X-Site-Key: <clé du site>                                (toujours)
 //   Authorization: Bearer <jeton CTG de la personne>         (création seulement : admin de la guilde)
-//   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
-//     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } }
+//   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide"
+//              | "tasks_push" | "register_push" | "changes", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
+//     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
+//     "classe"?: "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | … }
+//
+// Décision de PA du 4/12 : la base Trois-Tiers pousse les tâches (tasks_push), la classe et le registre (register_push),
+// et lit ce qui a bougé sur CTG depuis une date (changes : sans projet_id, toutes les quêtes reliées).
 //
 // Chaque réponse porte "visibilite_appliquee_par_la_base" : vrai seulement si la base empêche vraiment la lecture
 // des quêtes réservées (mesuré à chaque appel). Tant qu'il est faux, une visibilité « membres » est refusée (422).
@@ -17,6 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, sameKey, SyncError, updateQuest, visibilityFields, withdrawQuest } from "../_shared/guild-quest-sync.ts";
 import { isGuildAdmin } from "../_shared/guild-quests.ts";
 import { decideProposal, listNeeds, listProposals, pushNeeds } from "../_shared/guild-quest-needs.ts";
+import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild-quest-tasks.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -40,6 +46,13 @@ serve(async (req) => {
     if (body?.action === "status") return reply({ ok: true });
     // Quêtes de la guilde pour la file « à classer » du site (B5) : clé du site seule, lecture seule.
     if (body?.action === "guild_quests") return reply(await guildQuestsForSite(admin, guildId));
+    // Ce qui a changé depuis une date (résumé hebdomadaire du site) : clé du site seule, lecture seule.
+    if (body?.action === "changes") {
+      const p = body?.projet_id === undefined ? undefined : String(body.projet_id);
+      const q = body?.quest_id === undefined ? undefined : String(body.quest_id);
+      if ((p !== undefined && !UUID.test(p)) || (q !== undefined && !UUID.test(q))) return reply({ error: "invalid id" }, 400);
+      return reply(await changesSince(admin, guildId, body?.depuis, p, q));
+    }
     const projetId = String(body?.projet_id ?? "");
     if (!UUID.test(projetId)) return reply({ error: "invalid projet_id" }, 400);
     if (body?.action === "withdraw") {
@@ -54,9 +67,11 @@ serve(async (req) => {
       return reply(await publishNews(admin, guildId, projetId, questId, body?.nouvelle ?? {}, body?.auteur));
     }
     // Besoins et propositions d'aide (B4) : clé du site seule, sur une quête reliée au projet.
-    if (["needs", "needs_push", "proposals", "proposal_decide"].includes(body?.action)) {
+    if (["needs", "needs_push", "proposals", "proposal_decide", "tasks_push", "register_push"].includes(body?.action)) {
       const questId = String(body?.quest_id ?? "");
       if (!UUID.test(questId)) return reply({ error: "invalid quest_id" }, 400);
+      if (body.action === "tasks_push") return reply(await pushTasks(admin, guildId, projetId, questId, body?.taches));
+      if (body.action === "register_push") return reply(await pushRegister(admin, guildId, projetId, questId, body?.personnes, body?.classe));
       if (body.action === "needs") return reply(await listNeeds(admin, guildId, projetId, questId));
       if (body.action === "needs_push") return reply(await pushNeeds(admin, guildId, projetId, questId, body?.besoins, body?.auteur));
       if (body.action === "proposals") return reply(await listProposals(admin, guildId, projetId, questId));
@@ -66,10 +81,11 @@ serve(async (req) => {
     }
     const visibility = visibilityFields(body?.visibilite);
     // Une quête réservée aux membres n'est publiée que si la base en empêche vraiment la lecture.
-    if (visibility?.access_mode === "members" && !enforced) {
+    if ((visibility?.access_mode === "members" || visibility?.access_mode === "hidden") && !enforced) {
       return reply({ error: "visibility_not_enforced", detail: "la base ne protège pas encore les quêtes réservées" }, 422);
     }
-    const fields = { ...questFields(body?.face ?? {}, origins), ...(visibility ?? {}) };
+    const fields: Record<string, unknown> = { ...questFields(body?.face ?? {}, origins), ...(visibility ?? {}) };
+    if (body?.classe !== undefined) fields.class_id = body.classe === null ? null : await classId(admin, guildId, body.classe);
 
     if (body?.action === "create") {
       const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -78,8 +94,8 @@ serve(async (req) => {
       const user = data?.user;
       if (!user) return reply({ error: "Not authenticated" }, 401);
       if (!(await isGuildAdmin(admin, guildId, user.id))) return reply({ error: "guild admin only" }, 403);
-      if (fields.public_visibility !== "public" && fields.access_mode !== "members") {
-        return reply({ error: "only a public or members-only face can be published" }, 422);
+      if (fields.public_visibility !== "public" && fields.access_mode !== "members" && fields.access_mode !== "hidden") {
+        return reply({ error: "only a public, members-only or team-only face can be published" }, 422);
       }
       return reply(await createQuest(admin, guildId, user.id, projetId, fields));
     }
@@ -90,8 +106,10 @@ serve(async (req) => {
     if (body?.action === "create_auto") {
       const publique = body?.visibilite?.mode === "public" && fields.public_visibility === "public" && fields.access_mode === "public";
       const membres = body?.visibilite?.mode === "membres" && fields.access_mode === "members";
-      if (!publique && !membres) return reply({ error: "invalid_visibility", detail: "face publique ou réservée aux membres attendue" }, 422);
-      if (membres && !enforced) return reply({ error: "visibility_not_enforced", detail: "la base ne protège pas encore les quêtes réservées" }, 422);
+      // Opérationnel du socle (4/12) : quête réservée à l'équipe, jamais en attente (personne d'autre ne la voit).
+      const equipe = body?.visibilite?.mode === "equipe" && fields.access_mode === "hidden";
+      if (!publique && !membres && !equipe) return reply({ error: "invalid_visibility", detail: "face publique, réservée aux membres ou à l'équipe attendue" }, 422);
+      if ((membres || equipe) && !enforced) return reply({ error: "visibility_not_enforced", detail: "la base ne protège pas encore les quêtes réservées" }, 422);
       const enAttente = membres && body?.en_attente === true;
       const auteur = typeof body?.auteur === "string" && UUID.test(body.auteur) && (await isGuildAdmin(admin, guildId, body.auteur))
         ? body.auteur : null;

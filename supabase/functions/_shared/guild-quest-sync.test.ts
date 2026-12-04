@@ -72,6 +72,7 @@ Deno.test("visibilité : public, membres N2 / N3 ; tout le reste refusé ; absen
   assertThrows(() => visibilityFields({ mode: "membres" }), SyncError);
   assertThrows(() => visibilityFields({ mode: "membres", niveau_minimum: "N4" }), SyncError);
   assertThrows(() => visibilityFields({ mode: "cache" }), SyncError);
+  assertEquals(visibilityFields({ mode: "equipe" }), { access_mode: "hidden", public_visibility: "private" });
   assertEquals(visibilityFields(undefined), null);
 });
 

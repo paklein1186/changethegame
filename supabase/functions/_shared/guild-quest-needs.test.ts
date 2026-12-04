@@ -38,6 +38,7 @@ Deno.test("besoins : création reliée, une seule fois ; reprise d'un besoin né
   assertEquals(r1.besoins.map((b: any) => b.id), ["b1", "b2"]);
   assertEquals(r1.besoins[1].need_id, "bbbbbbbb-0000-0000-0000-00000000c7c1");
   const cree = a.tables.quest_needs.find((n: any) => n.title === "Bénévoles")!;
+  assertEquals(cree.is_public, true);
   assertEquals([cree.category, cree.created_by_user_id, cree.quest_id], ["VOLUNTEER", U, Q]);
   assertEquals(a.tables.quest_needs.find((n: any) => n.id === "bbbbbbbb-0000-0000-0000-00000000c7c1")!.title, "Une grande salle");
   await pushNeeds(a, G, P, Q, [{ id: "b1", titre: "Bénévoles (10)", categorie: "VOLUNTEER" }]);

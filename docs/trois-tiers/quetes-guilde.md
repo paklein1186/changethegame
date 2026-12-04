@@ -141,3 +141,34 @@ possible. Une NOUVELLE mission semi-sensible du site :
   `withdraw` avec `prive: true` (reste brouillon, sortie de l'attente). Le site relit la décision prise ici
   (`guild_quests` renvoie `en_attente` et `decision`).
 Une quête en attente n'est jamais republiée par une mise à jour du site tant qu'elle n'est pas validée.
+
+## Classes, registre et tâches (décision de PA du 4/12)
+
+La base Trois-Tiers tient la classe, le registre et les tâches de chaque projet-quête ; elle les pousse ici et l'emporte
+en cas de conflit. Elle lit d'abord ce qui a bougé sur ChangeTheGame (`changes`) pour le reprendre. Toujours par
+`guild-quest-sync`, clé du site seule, sur une quête reliée au projet.
+
+- `visibilite: { mode: "equipe" }` (création, `create_auto`, `update`) : quête **réservée à l'équipe** (opérationnel
+  du socle), invisible hors du registre (équipe, lead) et des admins. Comme « membres », refusée tant que la base
+  n'applique pas l'accès.
+- `classe` (création, `create_auto`, `update`, `register_push`) : code d'une classe de la guilde (`missions`,
+  `projet_structurant`, `groupe_de_travail`, `socle`). La visibilité envoyée reste celle de la quête.
+- `register_push` `{ personnes: [{ profil_id, niveau: "suivi" | "contributeur" | "equipe" | "lead" | null, fin? }], classe? }` :
+  inscrit ou retire (`niveau: null`) des personnes. Réponse par personne : `etat` = `inscrit`, `retire`,
+  `retire_par_la_personne` (elle a quitté la quête elle-même : jamais réinscrite) ou `hors_guilde` (aucun lien avec la
+  guilde). La personne qui a créé la quête en reste responsable sur CTG. Niveaux : suivi = la face (fiche, besoins
+  publics, nouvelles publiques, tâches ouvertes) ; contributeur = le contenu (salons, messages, décisions, heures) ;
+  équipe = les tâches internes ; lead = responsable. Trois mois de lecture après la clôture, sans écriture.
+- `tasks_push` `{ taches: [{ id, titre, description?, sous_taches?: [string | { titre, faite }], statut?, visibilite:
+  "interne" | "ouverte", ordre?, echeance?, assignes?: [profil_id], supprime? }] }` : une tâche par `id` de la base
+  (jamais de doublon). Les sous-tâches deviennent des lignes de la tâche. Sans `assignes`, les personnes qui l'ont prise
+  sur CTG restent. Une tâche retirée est effacée, sauf si des heures y sont déclarées (`raison: "heures_declarees"`).
+- `needs_push` marque les besoins envoyés **publics** : ils se voient sur la face d'une quête réservée.
+- `changes` `{ depuis, projet_id?, quest_id? }` : ce qui a changé depuis une date (92 jours au plus), pour toutes les
+  quêtes reliées de la guilde ou pour une seule. Par quête : tâches prises ou cochées sur CTG (pas celles que le site
+  vient d'écrire), heures déclarées, décisions, nouvelles, messages et réponses (extraits de 500 caractères), avec nom
+  et identifiant de profil, jamais d'e-mail. Chaque élément porte `niveau` (`suivi`, `contributeur`, `equipe`, `lead`) :
+  le résumé hebdomadaire n'en montre à chacun que ce que son niveau permet.
+
+Sur CTG, prendre une tâche ouverte (`take_quest_task`) et y déclarer des heures (`log_task_hours`) passent par la base ;
+les heures entrent dans le suivi des contributions, en attente de validation. Prendre une tâche n'inscrit pas au registre.
