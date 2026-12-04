@@ -363,7 +363,7 @@ export default function NotificationsCenter() {
                       {notification.createdAt && (
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                           {(() => {
-                            try { return format(parseISO(notification.createdAt), "h:mm a"); } catch { return ""; }
+                            try { return format(parseISO(notification.createdAt), "p"); } catch { return ""; }
                           })()}
                         </p>
                       )}
@@ -485,7 +485,7 @@ function BulkXpCard({
                 </div>
                 <span className="text-[11px] text-muted-foreground shrink-0">
                   {(() => {
-                    try { return format(parseISO(n.createdAt), "h:mm a"); } catch { return ""; }
+                    try { return format(parseISO(n.createdAt), "p"); } catch { return ""; }
                   })()}
                 </span>
               </Link>

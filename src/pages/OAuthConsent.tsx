@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import logoImg from "@/assets/logo.png";
 import { PortalWelcome, type PortalGuild } from "@/components/portal/PortalWelcome";
 import { joinPath } from "@/lib/joinGuild";
-import { clearPortal, matchGuildByHost, portalBaseDomain, portalHost, readPortal, savePortal, withSiteNext } from "@/lib/portal";
+import { clearPortal, isStaleAuthorization, matchGuildByHost, portalBaseDomain, portalHost, portalKnownMember, readPortal, savePortal, withSiteNext } from "@/lib/portal";
 
 type OAuthNamespace = {
   getAuthorizationDetails: (id: string) => Promise<{ data: any; error: any }>;
@@ -35,7 +35,8 @@ export default function OAuthConsent() {
   // Guilde du site sœur qui demande la connexion (reconnue à son adresse de retour) : accueil dédié.
   const [portalGuild, setPortalGuild] = useState<PortalGuild | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [backFromJoin, setBackFromJoin] = useState(false);
+  // Rendre la main au site sans rien redemander : retour de /rejoindre, ou personne déjà membre de la guilde.
+  const [autoApprove, setAutoApprove] = useState<"join" | "member" | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export default function OAuthConsent() {
       const { data, error: err } = await oauth().getAuthorizationDetails(authorizationId);
       if (!active) return;
       if (err) {
-        setError(err.message);
+        setError(isStaleAuthorization(err.message) ? t("uiOAuthConsent.staleAuthorization") : err.message);
         return;
       }
       const immediate = data?.redirect_url ?? data?.redirect_to;
@@ -74,23 +75,36 @@ export default function OAuthConsent() {
           .select("id, name, logo_url, website_url, join_policy, euro_membership_enabled, application_questions")
           .ilike("website_url", `%${portalBaseDomain(host)}%`).eq("is_deleted", false).limit(5);
         const guild = matchGuildByHost((guilds ?? []) as any[], host);
-        if (!active) return;
-        if (guild) setPortalGuild(guild as PortalGuild);
+        if (guild) {
+          // Le site à relancer si la demande expire (le referrer manque quand la personne était déjà connectée).
+          savePortal({ next: window.location.pathname + window.location.search, host });
+          // Déjà membre ou adhérente, nom donné : l'accueil (nom, « devenir membre ») ne lui apprend rien.
+          // Sans ce raccourci, une demande expirée pendant le paiement faisait tout rejouer au retour du site.
+          const uid = sess.session.user.id;
+          const [{ data: level }, { data: profile }] = await Promise.all([
+            (supabase as any).rpc("guild_member_level", { _guild_id: guild.id, _user_id: uid }),
+            supabase.from("profiles").select("name").eq("user_id", uid).maybeSingle(),
+          ]);
+          if (!active) return;
+          setPortalGuild(guild as PortalGuild);
+          if (portalKnownMember(level, profile?.name)) setAutoApprove("member");
+        }
       }
+      if (!active) return;
       setDetails(data);
-      if (readAfterJoin() === authorizationId) setBackFromJoin(true);
+      if (readAfterJoin() === authorizationId) setAutoApprove("join");
     })();
     return () => {
       active = false;
     };
   }, [authorizationId]);
 
-  // Retour de /rejoindre (adhésion payée, ou abandonnée) : la personne a déjà répondu, on rend la main au site.
+  // Retour de /rejoindre (adhésion payée, ou abandonnée) ou personne déjà membre : on rend la main au site.
   useEffect(() => {
-    if (!backFromJoin) return;
+    if (!autoApprove || !details) return;
     writeAfterJoin(null);
     void decide(true);
-  }, [backFromJoin]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoApprove, details]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function decide(approve: boolean, sitePath: string | null = null) {
     setBusy(true);
@@ -134,9 +148,12 @@ export default function OAuthConsent() {
               <Button asChild className="w-full"><a href={`https://${portalReturn}`} onClick={() => clearPortal()}>{t("uiOAuthConsent.backToSite", { site: portalReturn })}</a></Button>
             )}
           </div>
-        ) : !details || backFromJoin ? (
+        ) : !details || autoApprove ? (
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Loader2 className="h-4 w-4 animate-spin" /> {t("uiOAuthConsent.loadingAuthorizationRequest")}
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {autoApprove === "member" && portalGuild
+              ? t("uiOAuthConsent.alreadyMember", { guild: portalGuild.name, site: clientName })
+              : t("uiOAuthConsent.loadingAuthorizationRequest")}
           </div>
         ) : portalGuild && userId ? (
           <PortalWelcome

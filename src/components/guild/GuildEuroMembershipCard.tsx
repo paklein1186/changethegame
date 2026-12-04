@@ -49,7 +49,8 @@ const euros = (cents: number) =>
   (cents / 100).toLocaleString("fr-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 
 export function GuildEuroMembershipCard({ guild }: { guild: any }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const day = (d: string) => new Date(d).toLocaleDateString(i18n.language);
   const { session } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -231,8 +232,8 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
   return (
     <div ref={cardRef} className={`rounded-lg border bg-card p-4 space-y-3 transition-shadow ${highlight ? "border-primary ring-2 ring-primary/40" : "border-border"}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4" /> {t("uiGuildEuroMembershipCard.cotisation")}</h3>
-        {active && <Badge>Adhérent</Badge>}
+        <h3 className="font-semibold flex items-center gap-2"><CreditCard className="h-4 w-4" /> {t(active ? "uiGuildEuroMembershipCard.myMembership" : "uiGuildEuroMembershipCard.cotisation")}</h3>
+        {active && <Badge>{t("uiGuildEuroMembershipCard.memberBadge")}</Badge>}
       </div>
 
       {session?.user?.id && (
@@ -241,7 +242,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
 
       {plans.some((p) => p.per_seat) && (
         <Button size="sm" variant="outline" className="h-auto w-full gap-1.5 whitespace-normal py-2" asChild>
-          <Link to={joinPath(guild.id)}><DoorOpen className="h-3.5 w-3.5 shrink-0" /> {t("joinGuild.open")}</Link>
+          <Link to={joinPath(guild.id)}><DoorOpen className="h-3.5 w-3.5 shrink-0" /> {t(active ? "uiGuildEuroMembershipCard.viewMine" : "joinGuild.open")}</Link>
         </Button>
       )}
 
@@ -251,11 +252,11 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
             <CalendarClock className="h-4 w-4 mt-0.5 shrink-0" />
             <span>
               {!end
-                ? "Adhésion active."
+                ? t("uiGuildEuroMembershipCard.activeOpen")
                 : isPayer && !membership?.cancel_at_period_end
-                  ? `Adhésion active, renouvelée automatiquement le ${new Date(end).toLocaleDateString("fr-BE")}. Un rappel vous est envoyé par e-mail une semaine avant.`
-                  : `Adhésion active jusqu'au ${new Date(end).toLocaleDateString("fr-BE")}.`}
-              {membership?.cancel_at_period_end ? " Le renouvellement est arrêté." : ""}
+                  ? t("uiGuildEuroMembershipCard.activeRenews", { date: day(end) })
+                  : t("uiGuildEuroMembershipCard.activeUntil", { date: day(end) })}
+              {membership?.cancel_at_period_end ? ` ${t("uiGuildEuroMembershipCard.renewalStopped")}` : ""}
             </span>
           </p>
           {myPlans.length > 0 && (
@@ -267,7 +268,7 @@ export function GuildEuroMembershipCard({ guild }: { guild: any }) {
                   <li key={mp.plan_code} className="flex items-center justify-between gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm">
                     <span className="min-w-0 truncate">{plans.find((p) => p.code === mp.plan_code)?.label ?? mp.plan_code}</span>
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                      {e && new Date(e).toLocaleDateString("fr-BE")}
+                      {e && day(e)}
                       <Badge variant={on ? "default" : "outline"}>{on ? t("guildPlans.active") : t("guildPlans.ended")}</Badge>
                     </span>
                   </li>

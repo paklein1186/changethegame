@@ -46,6 +46,7 @@ import { useOpenChatBubble } from "@/hooks/useOpenChatBubble";
 import { MessageSquare } from "lucide-react";
 import { ProfileQuestsTab } from "@/components/profile/ProfileQuestsTab";
 import { ProfileTerritoriesTab } from "@/components/profile/ProfileTerritoriesTab";
+import { ProfileMemberships } from "@/components/profile/ProfileMemberships";
 import { FollowersDialog } from "@/components/FollowersDialog";
 import { FollowedEntitiesDialog, useFollowedEntityCount } from "@/components/FollowedEntitiesDialog";
 import { ProfileListDialog } from "@/components/ProfileListDialog";
@@ -927,6 +928,7 @@ function UserProfileInner() {
         {/* ─── Entities ─── */}
         <TabsContent value="entities">
           <div className="space-y-8">
+            <ProfileMemberships userId={id!} />
             {/* Roles cloud */}
             {userCrossRoles.length > 0 && (
               <section>

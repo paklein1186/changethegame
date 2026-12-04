@@ -230,7 +230,7 @@ export function useGenerateTerritorySummary() {
   return useMutation({
     mutationFn: async (territoryId: string) => {
       const { data, error } = await supabase.functions.invoke("territory-intelligence", {
-        body: { territoryId, action: "generate-summary" },
+        body: { territoryId, action: "generate-summary", language: i18n.language },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
