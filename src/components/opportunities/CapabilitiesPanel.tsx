@@ -24,10 +24,12 @@ interface Capability {
  * "What I can offer": capabilities inferred from activity (tasks, projects, services, courses, attestations, CV),
  * to confirm or dismiss, plus manual additions. Visitors only see confirmed capabilities.
  */
-export function CapabilitiesPanel({ ownerType, ownerId, canManage }: {
+export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportunities }: {
   ownerType: "profile" | "guild" | "company";
   ownerId: string;
   canManage: boolean;
+  /** Par capacité à confirmer : opportunités que sa confirmation montrerait aux visiteurs (guildes). */
+  hiddenOpportunities?: Record<string, number>;
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -59,7 +61,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage }: {
   });
   useEffect(() => { if (savedCv !== undefined) setCv(savedCv ?? ""); }, [savedCv]);
 
-  const refresh = () => qc.invalidateQueries({ queryKey: key });
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: ["guild-capabilities-to-confirm"] });
+    qc.invalidateQueries({ queryKey: ["opportunities"] });
+  };
   const setStatus = async (id: string, status: Capability["status"]) => {
     const { error } = await (supabase as any).from("capabilities").update({ status }).eq("id", id);
     if (error) toast.error(t("capabilities.saveFailed")); else refresh();
@@ -171,6 +177,9 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage }: {
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{c.label} <span className="text-[10px] text-muted-foreground">· {t(`matchOpportunities.category.${c.category}`, c.category)}</span></p>
                         {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
+                        {!!hiddenOpportunities?.[c.id] && (
+                          <p className="mt-1 text-[11px] font-medium text-primary">{t("guildCapabilitiesToConfirm.perCapability", { count: hiddenOpportunities[c.id] })}</p>
+                        )}
                         {c.evidence?.length > 0 && (
                           <ul className="mt-1.5 space-y-0.5">
                             {c.evidence.slice(0, 3).map((e, i) => (

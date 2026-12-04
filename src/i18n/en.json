@@ -8712,6 +8712,7 @@
     "showMyContributionIndexOnMy": "Show my contribution index on my profile",
     "showMyAchievementsOnMyProfile": "Show my achievements on my profile",
     "showServicesIOfferOnMy": "Show services I offer on my public profile",
+    "showMeOnPublicSites": "Appear on public websites (a guild's website, partners page) with my name, photo and headline",
     "allowPeopleToFollowMe": "Allow people to follow me",
     "allowCommentsOnMyProfileWall": "Allow comments on my profile wall",
     "hiddenProfileActivity": "Hidden Profile Activity",
@@ -11759,7 +11760,9 @@
     "thisApplication": "this application",
     "missingAuthorization": "This sign-in request is incomplete. Start again from the site that sent you here.",
     "noRedirect": "The authorization server did not say where to return. Start again from the site that sent you here.",
-    "backToSite": "Start again from {{site}}"
+    "backToSite": "Start again from {{site}}",
+    "staleAuthorization": "This sign-in request expired while you were on changethegame. Sign in again from the site: your membership and profile are kept, you will not have to enter anything again.",
+    "alreadyMember": "You are already a member of {{guild}}: returning to {{site}}…"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",
@@ -13762,7 +13765,8 @@
     "keyCtg": "?key=ctg_…"
   },
   "uiGuildAdherentBadge": {
-    "observateur": "Observer"
+    "observateur": "Observer",
+    "adherent": "Member"
   },
   "uiGuildEuroMembershipCard": {
     "cotisation": "Membership fee",
@@ -14848,6 +14852,14 @@
       "dues_not_in_order": "This person's dues are not in order: the badge cannot be granted.",
       "other": "That didn't work. Please try again."
     }
+  },
+  "guildCapabilitiesToConfirm": {
+    "hint_one": "{{count}} opportunity is visible only to you: the guild capability that answers it is not confirmed yet.",
+    "hint_other": "{{count}} opportunities are visible only to you: {{capabilities}} guild capabilities that answer them are not confirmed yet. Confirm them to show them to visitors.",
+    "action_one": "See the capability to confirm",
+    "action_other": "See the capabilities to confirm",
+    "perCapability_one": "Confirming it shows {{count}} opportunity to visitors",
+    "perCapability_other": "Confirming it shows {{count}} opportunities to visitors"
   },
   "profileMemberships": {
     "title_one": "Active membership",

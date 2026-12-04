@@ -8712,6 +8712,7 @@
     "showMyContributionIndexOnMy": "Afficher mon indice de contribution sur mon profil",
     "showMyAchievementsOnMyProfile": "Afficher mes réalisations sur mon profil",
     "showServicesIOfferOnMy": "Afficher les services que je propose sur mon profil public",
+    "showMeOnPublicSites": "Apparaître sur les sites publics (site d'une guilde, page des partenaires) avec mon nom, ma photo et mon accroche",
     "allowPeopleToFollowMe": "Permettre qu'on me suive",
     "allowCommentsOnMyProfileWall": "Autoriser les commentaires sur mon mur",
     "hiddenProfileActivity": "Activité masquée du profil",
@@ -11759,7 +11760,9 @@
     "thisApplication": "cette application",
     "missingAuthorization": "Cette demande de connexion est incomplète. Repartez du site qui vous a envoyé ici.",
     "noRedirect": "Le serveur d'autorisation n'a pas indiqué où revenir. Repartez du site qui vous a envoyé ici.",
-    "backToSite": "Recommencer depuis {{site}}"
+    "backToSite": "Recommencer depuis {{site}}",
+    "staleAuthorization": "Cette demande de connexion a expiré pendant votre passage sur changethegame. Relancez la connexion depuis le site : votre adhésion et votre profil sont gardés, vous n'aurez rien à ressaisir.",
+    "alreadyMember": "Vous êtes déjà membre de {{guild}} : retour sur {{site}}…"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",
@@ -13762,7 +13765,8 @@
     "keyCtg": "?key=ctg_…"
   },
   "uiGuildAdherentBadge": {
-    "observateur": "Observateur"
+    "observateur": "Observateur",
+    "adherent": "Adhérent"
   },
   "uiGuildEuroMembershipCard": {
     "cotisation": "Cotisation",
@@ -14848,6 +14852,14 @@
       "dues_not_in_order": "Cette personne n'a pas de cotisation en ordre : le badge ne peut pas être accordé.",
       "other": "L'opération n'a pas abouti. Réessayez."
     }
+  },
+  "guildCapabilitiesToConfirm": {
+    "hint_one": "{{count}} opportunité n'est visible que par vous : la capacité de la guilde qui y répond n'est pas encore confirmée.",
+    "hint_other": "{{count}} opportunités ne sont visibles que par vous : {{capabilities}} capacités de la guilde qui y répondent ne sont pas encore confirmées. Confirmez-les pour les montrer aux visiteurs.",
+    "action_one": "Voir la capacité à confirmer",
+    "action_other": "Voir les capacités à confirmer",
+    "perCapability_one": "La confirmer montre {{count}} opportunité aux visiteurs",
+    "perCapability_other": "La confirmer montre {{count}} opportunités aux visiteurs"
   },
   "profileMemberships": {
     "title_one": "Adhésion à jour",
