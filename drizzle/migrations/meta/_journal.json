@@ -526,6 +526,69 @@
       "when": 1796384306207,
       "tag": "0074_ctg_reward_proposal_evidence_type",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796395373615,
+      "tag": "0075_role_end_date_from_badge",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796395410190,
+      "tag": "0076_guild_inbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796395456323,
+      "tag": "0077_guild_member_organisations",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796395499139,
+      "tag": "0078_guild_dues_reminder",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796395529659,
+      "tag": "0079_profile_active_memberships",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796395566912,
+      "tag": "0080_guild_memberships_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1796395577979,
+      "tag": "0081_guild_capabilities_to_confirm",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796395782042,
+      "tag": "0082_quest_classes_register",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796395813816,
+      "tag": "0083_quest_task_sync",
+      "breakpoints": true
     }
   ]
 }
