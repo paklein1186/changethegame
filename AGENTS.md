@@ -57,6 +57,10 @@
 - The join page `/rejoindre/<guild>` finds an entity before creating one: use `search_join_entities` / `create_join_entity`, never a direct insert, so the same place or organisation is not created twice. Show seat tokens only through `my_seat_tokens`: guild admins can read every row of `guild_membership_codes`. Rerun `supabase/tests/join_onboarding_rls.sql` after touching these. `return_url` and `?retour=` stay checked on an allowlist (`returnUrl` in the checkout, `safeSiteReturn` on the page).
 - Extending an entity order creates a new order that takes over the same seats (`renews_order_id`, `renew_order_seats`); never recreate seats for it, or occupants lose their access. Rerun `supabase/tests/seat_management_rls.sql` after touching seat management.
 
+## Guild messages
+
+- A person writes to a guild only through `message_guild` (one conversation per person and guild, `conversations.guild_inbox_id`); every guild admin reads it, and `sync_guild_inbox_readers` adds new admins and removes former ones (PA's decision, 2026-12-04). Never add participants to these conversations by hand: the restrictive policies refuse it, because `cp_insert_restricted` would otherwise let any participant invite strangers into a member's messages.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.

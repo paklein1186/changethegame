@@ -416,6 +416,11 @@ export default function InboxPage() {
   };
 
   const getConversationName = (conv: typeof conversations[0]) => {
+    // Message à une guilde (guild_inbox_id) : la personne voit la guilde, les admins voient qui écrit.
+    if ((conv as any).guild_inbox_id && conv.created_by !== userId) {
+      const author = conv.participants.find((p) => p.user_id === conv.created_by)?.name;
+      return author ? `${author} → ${(conv as any).sender_label ?? conv.title ?? ""}` : (conv as any).sender_label ?? conv.title ?? "Conversation";
+    }
     if ((conv as any).sender_label) return (conv as any).sender_label;
     if (conv.title) return conv.title;
     const others = conv.participants.filter((p) => p.user_id !== userId);

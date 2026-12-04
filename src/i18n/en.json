@@ -1249,7 +1249,8 @@
       "TRUST_RENEWAL_DUE": "Trust renewal due",
       "TRUST_EDGE_OUTDATED": "Trust attestation expired",
       "milestone_completed": "Milestone reached: {{name}}",
-      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description"
+      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description",
+      "GUILD_INBOX_MESSAGE": "Message to the guild"
     },
     "bulkXp": {
       "title": "{{count}} milestones reached",
@@ -15006,5 +15007,24 @@
     "title_other": "Active memberships",
     "badge": "Paid-up member",
     "until": "until {{date}}"
+  },
+  "guildInbox": {
+    "title": "A question for {{guild}}?",
+    "intro": "A correction, a badge, a question: your messages reach all admins, and the answer comes back to your inbox.",
+    "write": "Write to {{guild}}",
+    "hint": "All the guild's admins read this message. You will find the conversation in your inbox.",
+    "message": "Your message",
+    "placeholder": "Hello, I would like…",
+    "send": "Send",
+    "sent": "Message sent: the admins have been notified.",
+    "open": "Open in my inbox",
+    "askShort": "Ask",
+    "askBadge": "Hello, I would like to receive the “{{badge}}” badge. ",
+    "errors": {
+      "invalid_message": "Write a message (4,000 characters at most).",
+      "unknown_guild": "This guild no longer exists.",
+      "too_many_messages": "Too many messages sent in an hour: try again later.",
+      "other": "The message was not sent. Try again."
+    }
   }
 }

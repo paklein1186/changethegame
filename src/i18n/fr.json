@@ -1249,7 +1249,8 @@
       "TRUST_RENEWAL_DUE": "Renouvellement de confiance",
       "TRUST_EDGE_OUTDATED": "Attestation de confiance expirée",
       "milestone_completed": "Étape franchie : {{name}}",
-      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}} : lieux sans présentation"
+      "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}} : lieux sans présentation",
+      "GUILD_INBOX_MESSAGE": "Message à la guilde"
     },
     "bulkXp": {
       "title": "{{count}} étapes franchies",
@@ -15006,5 +15007,24 @@
     "title_other": "Adhésions à jour",
     "badge": "Adhérent à jour",
     "until": "jusqu'au {{date}}"
+  },
+  "guildInbox": {
+    "title": "Une question pour {{guild}} ?",
+    "intro": "Une correction, un badge, une précision : vos messages arrivent à tous les admins, et la réponse revient dans votre messagerie.",
+    "write": "Écrire à {{guild}}",
+    "hint": "Tous les admins de la guilde lisent ce message. Vous retrouvez l'échange dans votre messagerie.",
+    "message": "Votre message",
+    "placeholder": "Bonjour, je voudrais…",
+    "send": "Envoyer",
+    "sent": "Message envoyé : les admins sont prévenus.",
+    "open": "Voir dans ma messagerie",
+    "askShort": "Demander",
+    "askBadge": "Bonjour, je souhaiterais recevoir le badge « {{badge}} ». ",
+    "errors": {
+      "invalid_message": "Écrivez un message (4000 caractères au plus).",
+      "unknown_guild": "Cette guilde n'existe plus.",
+      "too_many_messages": "Trop de messages envoyés en une heure : réessayez plus tard.",
+      "other": "Le message n'est pas parti. Réessayez."
+    }
   }
 }

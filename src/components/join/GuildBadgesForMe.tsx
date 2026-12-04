@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { WriteToGuild } from "@/components/guild/WriteToGuild";
 import { badgesByFamily } from "@/lib/guildBadges";
 import { type GuildBadgeForMe, type MyRoleRequest, badgeForMe, roleRequestError } from "@/lib/roleRequests";
 
@@ -103,7 +104,13 @@ export function GuildBadgesForMe({ guildId, userId, guildName, canAsk }: { guild
                         </>
                       )}
                       {state === "viaPlan" && <span>{t("joinGuild.guildBadges.viaPlan")}</span>}
-                      {state === "byGuild" && <span>{t("joinGuild.guildBadges.byGuild")}</span>}
+                      {state === "byGuild" && (
+                        <>
+                          <span>{t("joinGuild.guildBadges.byGuild")}</span>
+                          <WriteToGuild guildId={guildId} guildName={guildName} prefill={t("guildInbox.askBadge", { badge: r.name })}
+                            trigger={(open) => <Button size="sm" variant="ghost" className="h-7 px-2" onClick={open}>{t("guildInbox.askShort")}</Button>} />
+                        </>
+                      )}
                       {state === "pending" && (
                         <>
                           <Badge variant="outline">{t("roleRequests.pending")}</Badge>

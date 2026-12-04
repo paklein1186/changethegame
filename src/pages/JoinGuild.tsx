@@ -15,6 +15,7 @@ import { MyBadges, RepresentEntity, type MyBadge, type OccupiedSeat } from "@/co
 import { DiscoverCtg } from "@/components/join/DiscoverCtg";
 import { GuildBadgesForMe } from "@/components/join/GuildBadgesForMe";
 import { MyMembership } from "@/components/join/MyMembership";
+import { WriteToGuild } from "@/components/guild/WriteToGuild";
 import { OccupiedSeats, SeatSpaces, seatSpacesKey } from "@/components/join/SeatSpaces";
 import { useAuth } from "@/hooks/useAuth";
 import { useConfirmGuildPayment } from "@/hooks/useConfirmGuildPayment";
@@ -201,6 +202,13 @@ export default function JoinGuild() {
             }} />
           )}
         </section>
+        {userId && (
+          <section className="space-y-2 rounded-xl border border-border bg-card p-4" aria-labelledby="write-guild-title">
+            <h2 id="write-guild-title" className="font-display text-lg font-semibold">{t("guildInbox.title", { guild: guild.name })}</h2>
+            <p className="text-sm text-muted-foreground">{t("guildInbox.intro")}</p>
+            <WriteToGuild guildId={guildId} guildName={guild.name} />
+          </section>
+        )}
         {/* Envoyée par la connexion d'un site sœur : d'abord rendre la main au site (la demande de connexion expire),
             le profil se complète ensuite depuis changethegame. */}
         {userId && !toConsent && <DiscoverCtg />}
