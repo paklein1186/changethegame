@@ -9574,7 +9574,16 @@
     "submitApplication": "Submit application",
     "join": "Join",
     "applicationSubmitted": "Application submitted!",
-    "adminsWillReviewIt": "Admins will review it."
+    "adminsWillReviewIt": "Admins will review it.",
+    "joinGuild": "Join guild",
+    "joinPod": "Join pod",
+    "joinCompany": "Join organization",
+    "joinedGuild": "You joined the guild",
+    "joinedPod": "You joined the pod",
+    "joinedCompany": "You joined the organization",
+    "kindGuild": "the guild",
+    "kindPod": "the pod",
+    "kindCompany": "the organization"
   },
   "uiEntityQuestsFilters": {
     "draft": "Draft",

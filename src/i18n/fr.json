@@ -9574,7 +9574,16 @@
     "submitApplication": "Envoyer la candidature",
     "join": "Rejoindre",
     "applicationSubmitted": "Candidature envoyée !",
-    "adminsWillReviewIt": "Les admins vont l'examiner."
+    "adminsWillReviewIt": "Les admins vont l'examiner.",
+    "joinGuild": "Rejoindre la guilde",
+    "joinPod": "Rejoindre le pod",
+    "joinCompany": "Rejoindre l'organisation",
+    "joinedGuild": "Vous avez rejoint la guilde",
+    "joinedPod": "Vous avez rejoint le pod",
+    "joinedCompany": "Vous avez rejoint l'organisation",
+    "kindGuild": "la guilde",
+    "kindPod": "le pod",
+    "kindCompany": "l'organisation"
   },
   "uiEntityQuestsFilters": {
     "draft": "Brouillon",
