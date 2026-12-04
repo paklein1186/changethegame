@@ -24,3 +24,9 @@
 - [x] Faire suivre 3 guildes et conserver leurs raccourcis sur l’accueil.
 - [x] Tester les règles de sélection, les traductions et la compilation.
 - [ ] Vérifier le parcours connecté (bloqué par l’indisponibilité du service de compte temporaire).
+
+# Sécurité et crédit des tokens de contribution
+
+- [x] Sécuriser les émissions et réserver Commons Pulse aux admins de la plateforme.
+- [x] Créditer réellement le token d’une contribution liée à une sous-tâche.
+- [x] Tester les droits, les crédits et l’absence de double récompense (transaction annulée et parcours connecté temporaire).

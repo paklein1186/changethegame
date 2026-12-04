@@ -59,7 +59,7 @@ export function LogContributionDialog({ open, onOpenChange, questId, guildId, te
     enabled: open,
   });
 
-  const multiplier = DIFFICULTY_OPTIONS.find((d) => d.value === difficulty)!.multiplier;
+  const multiplier = DIFFICULTY_OPTIONS.find((d) => d.value === difficulty)?.multiplier ?? 1;
   const parsedHalfDays = Math.max(0.5, parseFloat(halfDays) || 0.5);
   const fmvValue = useMemo(
     () => Math.round(parsedHalfDays * fmvRate * multiplier * 100) / 100,
@@ -101,21 +101,10 @@ export function LogContributionDialog({ open, onOpenChange, questId, guildId, te
       return;
     }
 
-    // If subtask linked, emit 1 $CTG
-    if (subtaskId && subtaskId !== "__none__") {
-      await supabase.from("ctg_transactions" as any).insert({
-        user_id: currentUser.id,
-        amount: 1,
-        balance_after: 0, // will be corrected by wallet logic
-        type: "emission",
-        note: `Subtask linked to contribution: ${title.trim()}`,
-        related_entity_id: subtaskId,
-        related_entity_type: "subtask",
-      } as any);
-    }
-
     toast({ title: t("logContribution.toast.submitted") });
     qc.invalidateQueries({ queryKey: ["contribution-logs"] });
+    qc.invalidateQueries({ queryKey: ["ctg-summary"] });
+    qc.invalidateQueries({ queryKey: ["ctg-transactions"] });
 
     // Reset
     setTitle("");
