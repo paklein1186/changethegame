@@ -3234,6 +3234,7 @@ export type Database = {
           note: string | null
           related_entity_id: string | null
           related_entity_type: string | null
+          reward_key: string | null
           type: string
           user_id: string
         }
@@ -3247,6 +3248,7 @@ export type Database = {
           note?: string | null
           related_entity_id?: string | null
           related_entity_type?: string | null
+          reward_key?: string | null
           type: string
           user_id: string
         }
@@ -3259,6 +3261,7 @@ export type Database = {
           note?: string | null
           related_entity_id?: string | null
           related_entity_type?: string | null
+          reward_key?: string | null
           type?: string
           user_id?: string
         }

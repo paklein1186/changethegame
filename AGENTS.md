@@ -68,3 +68,8 @@
 ## Language
 
 - `profiles.preferred_language` stays empty until the person chooses: at first sign-in the app saves the screen language (`profileLanguageSync` in `src/lib/language.ts`). Never give it a default again: with `'en'` by default, every account created in French from a guild site switched to English.
+
+## Contribution tokens
+
+- Mint CTG only through evidence-checked, idempotent database functions; credit linked-subtask bonuses atomically with contribution logging, never through a client transaction insert, because an entry alone does not credit a wallet.
+- Commons Pulse requires a platform admin or service role and locks the commons wallet during distribution, because concurrent or unprivileged calls must not spend the pool.

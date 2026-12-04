@@ -505,6 +505,27 @@
       "when": 1796341373076,
       "tag": "0071_guild_role_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796384097774,
+      "tag": "0072_ctg_reward_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1796384185096,
+      "tag": "0073_ctg_contribution_trigger_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796384306207,
+      "tag": "0074_ctg_reward_proposal_evidence_type",
+      "breakpoints": true
     }
   ]
 }
