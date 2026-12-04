@@ -13767,7 +13767,14 @@
   "uiGuildEuroMembershipCard": {
     "cotisation": "Membership fee",
     "choisir": "Choose…",
-    "formuleChoisie": "Chosen plan"
+    "formuleChoisie": "Chosen plan",
+    "myMembership": "My membership",
+    "viewMine": "View my membership",
+    "memberBadge": "Member",
+    "activeOpen": "Membership active.",
+    "activeRenews": "Membership active, renewed automatically on {{date}}. You get an email reminder a week before.",
+    "activeUntil": "Membership active until {{date}}.",
+    "renewalStopped": "Renewal is stopped."
   },
   "uiAdminEconomyTreasury": {
     "treasuryRevenue": "Treasury & Revenue"
@@ -14841,5 +14848,11 @@
       "dues_not_in_order": "This person's dues are not in order: the badge cannot be granted.",
       "other": "That didn't work. Please try again."
     }
+  },
+  "profileMemberships": {
+    "title_one": "Active membership",
+    "title_other": "Active memberships",
+    "badge": "Paid-up member",
+    "until": "until {{date}}"
   }
 }

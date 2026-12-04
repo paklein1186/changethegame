@@ -13767,7 +13767,14 @@
   "uiGuildEuroMembershipCard": {
     "cotisation": "Cotisation",
     "choisir": "Choisir…",
-    "formuleChoisie": "Formule choisie"
+    "formuleChoisie": "Formule choisie",
+    "myMembership": "Mon adhésion",
+    "viewMine": "Consulter mon adhésion",
+    "memberBadge": "Adhérent",
+    "activeOpen": "Adhésion active.",
+    "activeRenews": "Adhésion active, renouvelée automatiquement le {{date}}. Un rappel vous est envoyé par e-mail une semaine avant.",
+    "activeUntil": "Adhésion active jusqu'au {{date}}.",
+    "renewalStopped": "Le renouvellement est arrêté."
   },
   "uiAdminEconomyTreasury": {
     "treasuryRevenue": "Trésorerie et revenus"
@@ -14841,5 +14848,11 @@
       "dues_not_in_order": "Cette personne n'a pas de cotisation en ordre : le badge ne peut pas être accordé.",
       "other": "L'opération n'a pas abouti. Réessayez."
     }
+  },
+  "profileMemberships": {
+    "title_one": "Adhésion à jour",
+    "title_other": "Adhésions à jour",
+    "badge": "Adhérent à jour",
+    "until": "jusqu'au {{date}}"
   }
 }
