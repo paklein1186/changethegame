@@ -26,6 +26,15 @@ import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+// Chaque refus laisse une ligne dans les journaux : sans elle, un envoi du site refusé (clé, adresse de retour, droits)
+// ne laissait aucune trace et on ne pouvait pas savoir si l'appel arrivait. Jamais la clé ni le contenu du projet :
+// l'action, le code, le détail et l'origine de l'adresse de retour seulement.
+const refusal = (status: number, action: unknown, body: Record<string, unknown>, lien?: unknown) => {
+  let origine = "";
+  try { origine = typeof lien === "string" ? new URL(lien).origin : ""; } catch { origine = "illisible"; }
+  console.log(`[GUILD-QUEST-SYNC] refus ${status} action=${typeof action === "string" ? action.slice(0, 40) : "?"}`
+    + ` erreur=${String(body.error ?? "")}${body.detail ? ` detail=${String(body.detail).slice(0, 120)}` : ""}${origine ? ` retour=${origine}` : ""}`);
+};
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 serve(async (req) => {
@@ -33,15 +42,28 @@ serve(async (req) => {
   const key = Deno.env.get("SITE_SYNC_KEY") ?? "";
   const guildId = Deno.env.get("SITE_SYNC_GUILD_ID") ?? "";
   const origins = (Deno.env.get("SITE_SYNC_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
-  if (key.length < 32 || !UUID.test(guildId) || !origins.length) return json({ error: "disabled" }, 503);
-  if (!sameKey(req.headers.get("x-site-key") ?? "", key)) return json({ error: "Not authenticated" }, 401);
+  if (key.length < 32 || !UUID.test(guildId) || !origins.length) {
+    refusal(503, undefined, { error: "disabled" });
+    return json({ error: "disabled" }, 503);
+  }
+  if (!sameKey(req.headers.get("x-site-key") ?? "", key)) {
+    refusal(401, undefined, { error: "Not authenticated", detail: req.headers.get("x-site-key") ? "clé du site différente" : "clé du site absente" });
+    return json({ error: "Not authenticated" }, 401);
+  }
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
   const enforced = await accessEnforced(admin);
-  const reply = (body: Record<string, unknown>, status = 200) => json({ ...body, visibilite_appliquee_par_la_base: enforced }, status);
+  let body: any = null;
+  const reply = (out: Record<string, unknown>, status = 200) => {
+    if (status >= 400) refusal(status, body?.action, out, body?.face?.lien_retour);
+    else if (["create", "create_auto", "update", "withdraw"].includes(body?.action)) {
+      console.log(`[GUILD-QUEST-SYNC] ok action=${body.action} quest=${String(out.quest_id ?? "")}`);
+    }
+    return json({ ...out, visibilite_appliquee_par_la_base: enforced }, status);
+  };
   try {
-    const body = await req.json().catch(() => null);
+    body = await req.json().catch(() => null);
     // Lire seulement l'état de la protection, sans rien publier.
     if (body?.action === "status") return reply({ ok: true });
     // Quêtes de la guilde pour la file « à classer » du site (B5) : clé du site seule, lecture seule.
