@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { closingSummary, isQuestClosed, isSubtaskBlocked } from "../questClosing";
+
+describe("clôture d'une quête", () => {
+  it("compte les sous-tâches à trancher, sans celles du site de la guilde", () => {
+    const s = closingSummary([
+      { status: "DONE" }, { status: "TODO" }, { status: "IN_PROGRESS" }, { status: "TODO", external_source: "trois-tiers" },
+    ]);
+    expect(s).toEqual({ total: 4, done: 1, remaining: 2, synced: 1 });
+    expect(closingSummary([])).toEqual({ total: 0, done: 0, remaining: 0, synced: 0 });
+  });
+
+  it("une sous-tâche pas faite d'une quête close est bloquée", () => {
+    expect(isSubtaskBlocked({ status: "TODO" }, true)).toBe(true);
+    expect(isSubtaskBlocked({ status: "DONE" }, true)).toBe(false);
+    expect(isSubtaskBlocked({ status: "TODO" }, false)).toBe(false);
+  });
+
+  it("une quête terminée, annulée ou datée est close", () => {
+    expect(isQuestClosed({ status: "COMPLETED" })).toBe(true);
+    expect(isQuestClosed({ status: "CANCELLED" })).toBe(true);
+    expect(isQuestClosed({ status: "ACTIVE", closed_at: "2026-12-04T10:00:00Z" })).toBe(true);
+    expect(isQuestClosed({ status: "ACTIVE" })).toBe(false);
+    expect(isQuestClosed(null)).toBe(false);
+  });
+});

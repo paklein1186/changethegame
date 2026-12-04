@@ -10,7 +10,7 @@ import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestTeaser } from "@/components/quest/QuestTeaser";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { motion } from "framer-motion";
-import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut } from "lucide-react";
+import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 
@@ -94,6 +94,8 @@ import { TopTrustedMembers } from "@/components/trust/TopTrustedMembers";
 import { QuestLivingTab } from "@/components/living/QuestLivingTab";
 import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/ExternalLinksPanel";
 import { Leaf } from "lucide-react";
+import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
+import { isQuestClosed } from "@/lib/questClosing";
 import { useNotifications } from "@/hooks/useNotifications";
 
 const updateIcons: Record<string, typeof Sparkles> = {
@@ -347,6 +349,7 @@ export default function QuestDetail() {
   });
 
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
   const [uTitle, setUTitle] = useState("");
   const [uContent, setUContent] = useState("");
   const [uType, setUType] = useState("GENERAL");
@@ -919,6 +922,12 @@ export default function QuestDetail() {
               }}>
                 {isPaidQuest ? <><Lock className="h-4 w-4 mr-1" /> {t("uiQuestDetail.payJoin")} {toCoins(quest.price_fiat / 100).toLocaleString()} {t("uiQuestDetail.coins")}</> : <><UserPlus className="h-4 w-4 mr-1" /> {t("uiQuestDetail.joinQuest")}</>}
               </Button>
+            )}
+            {(isOwner || !!myAccess?.is_admin) && !isQuestClosed(quest as any) && (
+              <>
+                <Button size="sm" variant="outline" onClick={() => setCloseOpen(true)}><Flag className="h-4 w-4 mr-1" />{t("questClosing.action")}</Button>
+                <CloseQuestDialog quest={quest as any} open={closeOpen} onOpenChange={setCloseOpen} />
+              </>
             )}
             {isParticipant && !isOwner && (
               <Button size="sm" variant="ghost" onClick={leaveQuest}><LogOut className="h-4 w-4 mr-1" />{t("questRegister.leave")}</Button>

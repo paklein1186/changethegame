@@ -14,12 +14,13 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plus, GripVertical, Trash2, CalendarDays, Undo2, Eye, EyeOff } from "lucide-react";
+import { Plus, GripVertical, Trash2, CalendarDays, Undo2, Eye, EyeOff, Lock } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PriorityPicker, type Priority } from "@/components/PriorityPicker";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
+import { isSubtaskBlocked } from "@/lib/questClosing";
 
 interface QuestSubtasksProps {
   questId: string;
@@ -29,6 +30,8 @@ interface QuestSubtasksProps {
   questCoinBudget?: number;
   valuePieCalculated?: boolean;
   coinBudget?: number;
+  /** Quête close : tout se fige ; les sous-tâches pas faites se lisent « bloquées ». */
+  questClosed?: boolean;
 }
 
 const STATUS_OPTIONS = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE"] as const;
@@ -39,7 +42,8 @@ const STATUS_COLORS: Record<string, string> = {
   DONE: "bg-emerald-500/10 text-emerald-600",
 };
 
-export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, questCoinBudget = 0, valuePieCalculated = false, coinBudget = 0 }: QuestSubtasksProps) {
+export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canManageQuest, questCoinBudget = 0, valuePieCalculated = false, coinBudget = 0, questClosed = false }: QuestSubtasksProps) {
+  const canManage = canManageQuest && !questClosed;
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { toast } = useToast();
@@ -353,7 +357,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
   const totalCount = subtasks.length;
 
   const canEditSubtask = (subtask: any) =>
-    canManage || (subtask.assignee_user_ids || []).includes(currentUser.id);
+    !questClosed && (canManage || (subtask.assignee_user_ids || []).includes(currentUser.id));
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("uiQuestSubtasks.loadingSubtasks")}</p>;
 
@@ -430,7 +434,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
                 {subtaskTrMap.get(subtask.id) || subtask.title}
               </span>
             )}
-            <SubtaskSharing questId={questId} subtask={subtask} userId={currentUser.id} canManage={canManage} />
+            {isSubtaskBlocked(subtask, questClosed) && (
+              <Badge variant="outline" className="text-[10px] gap-1 shrink-0" title={t("questClosing.blockedHint")}>
+                <Lock className="h-2.5 w-2.5" />{t("questClosing.blocked")}
+              </Badge>
+            )}
+            <SubtaskSharing questId={questId} subtask={subtask} userId={currentUser.id} canManage={canManage} questClosed={questClosed} />
             {canEditSubtask(subtask) && (
               <Select value={subtask.status} onValueChange={(v) => handleSubtaskStatusChange(subtask.id, v, subtask.status)}>
                 <SelectTrigger className="w-[110px] h-7 text-xs">

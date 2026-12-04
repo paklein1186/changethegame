@@ -17,6 +17,7 @@ import { ContractWizard } from "@/components/quest/ContractWizard";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { isQuestClosed } from "@/lib/questClosing";
 
 interface QuestWorkTabProps {
   quest: any;
@@ -200,6 +201,7 @@ export function QuestWorkTab({
               questOwnerId={quest.created_by_user_id}
               guildId={quest.guild_id}
               canManage={isOwner || isCollaborator}
+              questClosed={isQuestClosed(quest)}
             />
           </AccordionContent>
         </AccordionItem>
