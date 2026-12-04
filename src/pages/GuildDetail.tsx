@@ -522,7 +522,7 @@ export default function GuildDetail() {
               </Button>
               {!isMember && (
                 isLoggedIn ? (
-                  <div className="flex flex-col gap-1 items-end">
+                  <div className="flex flex-col gap-1 sm:items-stretch [&>button]:w-full">
                     <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={(guild.application_questions as string[]) || []} currentUserId={currentUser.id} currentUserName={currentUser.name} membershipHint={((guild as any).euro_membership_enabled || guild.enable_membership) ? "Cette guilde propose une adhésion avec cotisation : vous êtes observateur jusqu'à votre adhésion (carte Cotisation, onglet Overview)." : undefined} onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
                     <PlanLimitBadge limitReached={limits.guildLimitReached} xpCost={EXTRA_GUILD_CREDIT_COST} itemLabel="guild slot" compact />
                   </div>

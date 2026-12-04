@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n/config";
 import { useState, useRef, useEffect } from "react";
 import { compressImage } from "@/lib/compressImage";
 import { motion } from "framer-motion";
@@ -180,6 +181,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
       const { data, error } = await supabase.functions.invoke("territory-intelligence", {
         body: {
           territoryId,
+          language: i18n.language,
           analysisPrompt: isKnowledge
             ? `The user has contributed the following knowledge to the territory "${territoryName}": "${promptContent}"${fileData ? ` (with attached file: ${fileData.name})` : ""}. Acknowledge the contribution, summarize what it adds to the territory's knowledge, and suggest whether it should be saved as a Library excerpt.`
             : `The user is asking about the territory "${territoryName}": "${promptContent}". Answer using all available territory memory and context. Be helpful and specific.`,

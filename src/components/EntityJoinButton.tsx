@@ -32,11 +32,8 @@ const TABLE_MAP = {
   company: { applications: "company_applications", members: "company_members", idCol: "company_id", memberRole: "MEMBER" },
 } as const;
 
-const LABELS = {
-  guild: "guild",
-  pod: "pod",
-  company: "organization",
-};
+// Clés de traduction par type : « Rejoindre la guilde », « Rejoindre l'organisation »… (le genre change en français).
+const KEY_SUFFIX = { guild: "Guild", pod: "Pod", company: "Company" } as const;
 
 export function EntityJoinButton({
   entityType,
@@ -59,7 +56,8 @@ export function EntityJoinButton({
   const [answers, setAnswers] = useState<string[]>([]);
 
   const cfg = TABLE_MAP[entityType];
-  const label = LABELS[entityType];
+  const suffix = KEY_SUFFIX[entityType];
+  const label = entityName || t(`uiEntityJoinButton.kind${suffix}`);
 
   useEffect(() => {
     if (joinPolicy !== "APPROVAL_REQUIRED") {
@@ -88,7 +86,7 @@ export function EntityJoinButton({
     if (error) {
       toast({ title: t("uiEntityJoinButton.failedToJoin"), description: error.message, variant: "destructive" });
     } else {
-      toast({ title: `Joined ${label}!`, description: membershipHint });
+      toast({ title: t(`uiEntityJoinButton.joined${suffix}`), description: membershipHint });
       onJoined?.();
     }
   };
@@ -115,7 +113,7 @@ export function EntityJoinButton({
     } else {
       setPendingApp(true);
       setApplyOpen(false);
-      toast({ title: t("uiEntityJoinButton.applicationSubmitted"), description: membershipHint ? `Admins will review it. ${membershipHint}` : t("uiEntityJoinButton.adminsWillReviewIt") });
+      toast({ title: t("uiEntityJoinButton.applicationSubmitted"), description: membershipHint ? `${t("uiEntityJoinButton.adminsWillReviewIt")} ${membershipHint}` : t("uiEntityJoinButton.adminsWillReviewIt") });
       // Notify admins about the join request
       notifyJoinRequest({ entityType, entityId, entityName: entityName || label, applicantName: currentUserName || "Someone" });
     }
@@ -127,7 +125,7 @@ export function EntityJoinButton({
     return (
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Lock className="h-4 w-4" />
-        <span>{t("uiEntityJoinButton.inviteOnly")} {label}</span>
+        <span>{t("uiEntityJoinButton.inviteOnly")}</span>
       </div>
     );
   }
@@ -192,7 +190,7 @@ export function EntityJoinButton({
   return (
     <Button size="sm" variant="outline" onClick={handleOpenJoin} disabled={loading}>
       {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <UserPlus className="h-4 w-4 mr-1" />}
-      {t("uiEntityJoinButton.join")} {label}
+      {t(`uiEntityJoinButton.join${suffix}`)}
     </Button>
   );
 }
