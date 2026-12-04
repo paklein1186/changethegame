@@ -14361,21 +14361,43 @@
       "payer": "C'est l'entité qui paie ce siège. Indiquez la vôtre."
     },
     "badges": {
-      "title": "Vos badges d'appartenance",
-      "add": "Demander le badge d'une entité",
-      "ask": "Demander ce badge",
+      "title": "Vos lieux et organisations",
+      "add": "Ajouter un lieu ou une organisation",
+      "ask": "Demander ce rattachement",
       "asked": "Demande envoyée",
-      "active": "Badge actif",
+      "active": "Rattachement actif",
       "referent": "référent",
       "pending": "à confirmer",
       "refused": "refusé",
-      "hint": "Chaque lieu ou organisation dont vous faites partie vous donne un badge. Ajoutez-en autant que nécessaire.",
+      "hint": "Les lieux et organisations dont vous faites partie, connus de la guilde. Ils ne donnent aucun niveau d'accès. Ajoutez-en autant que nécessaire.",
       "addPlace": "Ajouter un tiers-lieu auquel je suis rattaché·e",
       "addIn": "Ajouter : {{category}}"
     },
     "mine": {
-      "title": "Votre adhésion",
-      "until": "jusqu'au {{date}}"
+      "title": "Mon adhésion",
+      "active": "Active",
+      "grace": "Délai de grâce",
+      "stop": "Arrêter le renouvellement",
+      "resume": "Renouveler automatiquement",
+      "renewalOn": "Renouvellement automatique repris",
+      "renewalOff": "Renouvellement arrêté : rien ne sera prélevé à l'échéance",
+      "renewalFailed": "Le renouvellement n'a pas pu être changé",
+      "portal": "Gérer ma carte et mes factures",
+      "portalFailed": "Impossible d'ouvrir la gestion du paiement",
+      "changeHint": "Changer de formule ou retirer des sièges prend effet à l'échéance : arrêtez le renouvellement, puis choisissez la nouvelle formule ci-dessous.",
+      "errors": {
+        "not_the_payer": "Seule la personne qui paie cette adhésion peut changer son renouvellement.",
+        "not_a_card_subscription": "Cette adhésion n'est pas payée par carte : elle ne se renouvelle pas toute seule.",
+        "subscription_ended": "Cet abonnement est déjà terminé.",
+        "payments_not_configured": "Les paiements de la guilde ne sont pas encore configurés."
+      },
+      "until": "jusqu'au {{date}}",
+      "ends": {
+        "renews": "Renouvelée automatiquement le {{date}}. Un rappel vous est envoyé une semaine avant.",
+        "stops": "Renouvellement arrêté : l'adhésion se termine le {{date}}.",
+        "until": "Valable jusqu'au {{date}}. Elle ne se renouvelle pas toute seule.",
+        "open": "Sans date de fin."
+      }
     },
     "territory": {
       "label": "Commune ou territoire (facultatif)",
@@ -14452,6 +14474,13 @@
       "add": "Ajouter un territoire",
       "pick": "Commune, région ou territoire",
       "failed": "Le territoire n'a pas pu être ajouté"
+    },
+    "guildBadges": {
+      "title": "Vos badges dans {{guild}}",
+      "hint": "Ce que la guilde décerne : statut, cartes d'accès, fonctions. Certains viennent avec l'adhésion, d'autres se demandent et un admin les examine.",
+      "viaPlan": "Avec l'adhésion",
+      "byGuild": "Attribué par la guilde",
+      "joinToAsk": "Suivez ou rejoignez la guilde pour le demander"
     }
   },
   "seatSpaces": {

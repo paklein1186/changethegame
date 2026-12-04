@@ -14361,21 +14361,43 @@
       "payer": "This entity pays for the seat. Name your own."
     },
     "badges": {
-      "title": "Your affiliation badges",
-      "add": "Ask for an entity's badge",
-      "ask": "Ask for this badge",
+      "title": "Your places and organisations",
+      "add": "Add a place or organisation",
+      "ask": "Request this affiliation",
       "asked": "Request sent",
-      "active": "Badge active",
+      "active": "Active affiliation",
       "referent": "contact person",
       "pending": "to be confirmed",
       "refused": "refused",
-      "hint": "Each place or organisation you belong to gives you a badge. Add as many as you need.",
+      "hint": "The places and organisations you belong to, known to the guild. They give no access level. Add as many as you need.",
       "addPlace": "Add a third place I belong to",
       "addIn": "Add: {{category}}"
     },
     "mine": {
-      "title": "Your membership",
-      "until": "until {{date}}"
+      "title": "My membership",
+      "active": "Active",
+      "grace": "Grace period",
+      "stop": "Stop renewal",
+      "resume": "Renew automatically",
+      "renewalOn": "Automatic renewal resumed",
+      "renewalOff": "Renewal stopped: nothing will be charged at the end date",
+      "renewalFailed": "Renewal could not be changed",
+      "portal": "Manage my card and invoices",
+      "portalFailed": "Could not open payment settings",
+      "changeHint": "Changing plan or removing seats takes effect at the end date: stop the renewal, then choose the new plan below.",
+      "errors": {
+        "not_the_payer": "Only the person paying for this membership can change its renewal.",
+        "not_a_card_subscription": "This membership is not paid by card: it does not renew by itself.",
+        "subscription_ended": "This subscription has already ended.",
+        "payments_not_configured": "The guild's payments are not configured yet."
+      },
+      "until": "until {{date}}",
+      "ends": {
+        "renews": "Renews automatically on {{date}}. You get a reminder a week before.",
+        "stops": "Renewal stopped: membership ends on {{date}}.",
+        "until": "Valid until {{date}}. It does not renew by itself.",
+        "open": "No end date."
+      }
     },
     "territory": {
       "label": "Town or territory (optional)",
@@ -14452,6 +14474,13 @@
       "add": "Add a territory",
       "pick": "Town, region or territory",
       "failed": "The territory could not be added"
+    },
+    "guildBadges": {
+      "title": "Your badges in {{guild}}",
+      "hint": "What the guild awards: status, access cards, roles. Some come with membership, others can be requested and an admin reviews them.",
+      "viaPlan": "Comes with membership",
+      "byGuild": "Awarded by the guild",
+      "joinToAsk": "Follow or join the guild to request it"
     }
   },
   "seatSpaces": {

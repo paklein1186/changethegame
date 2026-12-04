@@ -26,3 +26,21 @@ export function roleRequestState(roleId: string, held: Set<string>, requests: My
   if (last?.status === "refused") return "refused";
   return "open";
 }
+
+export interface GuildBadgeForMe extends RequestableRole {
+  code: string | null; family: "statut" | "carte" | "fonction" | null; requestable: boolean; is_default: boolean; sort_order: number;
+}
+export type BadgeForMeState = "held" | "pending" | "refused" | "open" | "viaPlan" | "byGuild";
+
+/**
+ * Sur /rejoindre, chaque badge de la guilde : obtenu, venu avec une formule, à demander (avec l'état de la demande)
+ * ou attribué par la guilde seule. Une demande en attente reste visible même si la guilde a décoché « demandable ».
+ */
+export function badgeForMe(role: Pick<GuildBadgeForMe, "id" | "code" | "requestable" | "is_default">, held: Set<string>, requests: MyRoleRequest[], planCodes: Set<string>): BadgeForMeState {
+  if (held.has(role.id)) return "held";
+  if (role.code && planCodes.has(role.code)) return "viaPlan";
+  const state = roleRequestState(role.id, held, requests);
+  if (state === "pending") return state;
+  if (!role.requestable || role.is_default) return "byGuild";
+  return state;
+}
