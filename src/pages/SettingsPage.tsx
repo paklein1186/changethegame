@@ -272,6 +272,19 @@ export default function SettingsPage() {
   const [showServices, setShowServices] = useState(currentUser.showServicesPublicly !== false);
   const [allowFollow, setAllowFollow] = useState(currentUser.allowFollows !== false);
   const [allowWallComments, setAllowWallComments] = useState(currentUser.allowProfileComments !== false);
+  // Visible sur les sites publics (site d'une guilde, page Partenaires) : profiles.public_visibility, privé par défaut.
+  const [onPublicSites, setOnPublicSites] = useState(false);
+  useEffect(() => {
+    if (!currentUser.id) return;
+    supabase.from("profiles").select("public_visibility").eq("user_id", currentUser.id).maybeSingle()
+      .then(({ data }) => setOnPublicSites((data as any)?.public_visibility === "public"));
+  }, [currentUser.id]);
+  const updatePublicSites = async (value: boolean) => {
+    setOnPublicSites(value);
+    if (currentUser.id) {
+      await supabase.from("profiles").update({ public_visibility: value ? "public" : "private" } as any).eq("user_id", currentUser.id);
+    }
+  };
 
   // Sync privacy changes to DB + local state
   const updatePrivacy = async (field: keyof typeof currentUser, value: boolean, setter: (v: boolean) => void, dbColumn?: string) => {
@@ -858,6 +871,7 @@ export default function SettingsPage() {
                 <div className="space-y-6">
                   <Section title={t("uiSettingsPage.profileVisibility")} icon={<Eye className="h-5 w-5" />}>
                     <div className="space-y-3">
+                      <NotifToggle label={t("uiSettingsPage.showMeOnPublicSites")} checked={onPublicSites} onChange={updatePublicSites} />
                       <NotifToggle label={t("uiSettingsPage.showMyXpPubliclyOnMy")} checked={showXp} onChange={(v) => updatePrivacy("showXpPublicly", v, setShowXp)} />
                       <NotifToggle label={t("uiSettingsPage.showMyContributionIndexOnMy")} checked={showCi} onChange={(v) => updatePrivacy("showContributionIndexPublicly", v, setShowCi)} />
                       <NotifToggle label={t("uiSettingsPage.showMyAchievementsOnMyProfile")} checked={showAchievements} onChange={(v) => updatePrivacy("showAchievementsPublicly", v, setShowAchievements)} />
