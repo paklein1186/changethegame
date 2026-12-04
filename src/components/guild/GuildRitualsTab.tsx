@@ -21,6 +21,7 @@ import {
   ThumbsUp, ThumbsDown, UserCheck, Share2, Check, Copy,
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { ritualText, splitOccurrences } from "@/lib/ritualOccurrences";
 import { RITUAL_SESSION_TYPES, RITUAL_FREQUENCIES, RITUAL_ACCESS_TYPES, GOVERNANCE_IMPACT_COLORS, type RitualSessionTypeKey } from "@/lib/ritualConfig";
 import { CreateRitualDialog } from "./CreateRitualDialog";
 
@@ -191,11 +192,10 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
 
   const profileMap = Object.fromEntries(attendeeProfiles.map((p: any) => [p.user_id, p]));
 
-  const upcomingOccurrences = occurrences.filter((o: any) =>
-    o.status === "scheduled" || o.status === "in_progress"
-  );
-  const pastOccurrences = occurrences.filter((o: any) =>
-    o.status === "completed" || o.status === "cancelled"
+  // Une séance programmée dont l'heure est passée n'est plus « à venir », même si personne ne l'a clôturée.
+  const { upcoming: upcomingOccurrences, past: pastOccurrences } = splitOccurrences(
+    occurrences as any[],
+    (o: any) => rituals.find((r: any) => r.id === o.ritual_id)?.duration_minutes ?? 60,
   );
 
   const handleRsvp = async (occurrenceId: string, rsvpStatus: "attending" | "declined") => {
@@ -314,9 +314,10 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                         <Icon className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <CardTitle className="text-base">{ritual.title}</CardTitle>
+                        <CardTitle className="text-base">{ritualText(ritual.title)}</CardTitle>
                         <CardDescription className="text-xs">
-                          {config?.label || ritual.session_type}
+                          {/* Titre resté celui du modèle : le sous-titre du modèle plutôt que le même nom deux fois. */}
+                          {(config && ritualText(ritual.title) === config.label ? config.subtitle : config?.label) || ritual.session_type}
                         </CardDescription>
                       </div>
                     </div>
@@ -327,7 +328,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {ritual.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2">{ritual.description}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-2">{ritualText(ritual.description)}</p>
                   )}
                   <div className="flex flex-wrap gap-2 text-xs">
                     <Badge variant="secondary" className="gap-1">
@@ -352,7 +353,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                       <div className="space-y-0.5">
                         {(ritual.program_segments as any[]).slice(0, 4).map((seg: any, i: number) => (
                           <div key={i} className="flex items-center justify-between text-xs">
-                            <span className="text-foreground/80">{seg.title}</span>
+                            <span className="text-foreground/80">{ritualText(seg.title)}</span>
                             <span className="text-muted-foreground">{seg.minutes}′</span>
                           </div>
                         ))}
@@ -450,9 +451,9 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                           <Icon className="h-5 w-5 text-primary" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm">{ritual?.title || t("guildRituals.ritualFallback")}</p>
+                          <p className="font-medium text-sm">{ritual?.title ? ritualText(ritual.title) : t("guildRituals.ritualFallback")}</p>
                           <p className="text-xs text-muted-foreground">
-                            {format(new Date(occ.scheduled_at), "EEEE, MMMM d · HH:mm")}
+                            {format(new Date(occ.scheduled_at), "EEEE d MMMM · HH:mm")}
                             {" · "}
                             {formatDistanceToNow(new Date(occ.scheduled_at), { addSuffix: true })}
                           </p>
@@ -471,7 +472,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                                 variant="ghost"
                                 className="h-8 w-8"
                                 onClick={() => downloadRitualIcs(
-                                  ritual?.title || "Ritual",
+                                  ritual?.title ? ritualText(ritual.title) : t("guildRituals.ritualFallback"),
                                   occ.scheduled_at,
                                   ritual?.duration_minutes || 60,
                                   occ.visio_link
@@ -489,7 +490,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                           </Button>
 
                           {/* Share call link for non-members */}
-                          <ShareCallButton occurrenceId={occ.id} visioLink={occ.visio_link} ritualTitle={ritual?.title} />
+                          <ShareCallButton occurrenceId={occ.id} visioLink={occ.visio_link} ritualTitle={ritual?.title ? ritualText(ritual.title) : undefined} />
 
                           {/* Admin complete */}
                           {isAdmin && occ.status === "scheduled" && (
@@ -586,16 +587,16 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                           <Icon className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm">{ritual?.title || t("guildRituals.ritualFallback")}</p>
+                          <p className="font-medium text-sm">{ritual?.title ? ritualText(ritual.title) : t("guildRituals.ritualFallback")}</p>
                           <p className="text-xs text-muted-foreground">
-                            {format(new Date(occ.scheduled_at), "MMMM d, yyyy · HH:mm")}
+                            {format(new Date(occ.scheduled_at), "PPP · HH:mm")}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Users className="h-3.5 w-3.5" /> {t("guildRituals.attendedCount", { count: attendees.length })}
                         </div>
-                        <Badge variant={occ.status === "completed" ? "default" : "destructive"} className="text-xs">
-                          {t(`guildRituals.occurrenceStatuses.${occ.status}`, { defaultValue: occ.status })}
+                        <Badge variant={occ.displayStatus === "completed" ? "default" : occ.displayStatus === "missed" ? "outline" : "destructive"} className="text-xs">
+                          {t(`guildRituals.occurrenceStatuses.${occ.displayStatus}`, { defaultValue: occ.displayStatus })}
                         </Badge>
                       </div>
                       {/* Attendee avatars */}
