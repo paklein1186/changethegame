@@ -314,7 +314,14 @@
     "passwordsDontMatch": "Passwords don't match",
     "passwordMinLength": "Password must be at least 6 characters",
     "imEcosystemBuilder": "I'm an ecosystem builder",
-    "referredBonus": "You were referred! Complete onboarding to earn bonus XP."
+    "referredBonus": "You were referred! Complete onboarding to earn bonus XP.",
+    "magicLink": {
+      "button": "Email me a sign-in link",
+      "hint": "No password needed: handy if you joined a guild from its website.",
+      "needEmail": "Enter your email address first",
+      "sent": "If an account exists for {{email}}, a sign-in link has just been sent. Open it on this device.",
+      "tooSoon": "A link was just sent. Wait a minute before asking for another one."
+    }
   },
   "language": {
     "switcher": "Language",
