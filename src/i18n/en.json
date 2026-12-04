@@ -4248,7 +4248,8 @@
       "completed": "completed",
       "cancelled": "cancelled",
       "scheduled": "scheduled",
-      "in_progress": "in progress"
+      "in_progress": "in progress",
+      "missed": "past, not closed"
     },
     "toast": {
       "linkCopied": "Call link copied!",

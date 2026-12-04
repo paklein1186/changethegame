@@ -4248,7 +4248,8 @@
       "completed": "terminé",
       "cancelled": "annulé",
       "scheduled": "programmé",
-      "in_progress": "en cours"
+      "in_progress": "en cours",
+      "missed": "passée, non clôturée"
     },
     "toast": {
       "linkCopied": "Lien de l'appel copié !",
