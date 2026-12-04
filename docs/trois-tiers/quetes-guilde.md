@@ -49,6 +49,12 @@ Le site publie la face publique d'un projet en quête de la guilde, puis la tien
 - **Retrait** : clé du site seule ; si la face du projet n'est plus publique, la quête repasse en brouillon privé, sans
   qu'aucun contenu du projet soit envoyé. Une face redevenue publique la remet en ligne.
 
+**Adresse de retour.** Chaque création ou mise à jour porte `face.lien_retour`, dont l'origine doit être dans
+`SITE_SYNC_ORIGINS` (avec ou sans `www.`, le reste exact : schéma, domaine, port). Sinon la fonction répond 422
+`invalid_face` « adresse de retour hors du site » et rien n'est publié, alors que la lecture (`guild_quests`,
+`changes`) continue de marcher : c'est le signe à chercher si les quêtes de CTG s'affichent sur le site mais pas
+l'inverse.
+
 **Fermée par défaut.** Elle ne s'ouvre qu'avec trois secrets Supabase (à poser après la convention
 Trois-Tiers × ChangeTheGame) :
 
@@ -56,7 +62,7 @@ Trois-Tiers × ChangeTheGame) :
 | --- | --- |
 | `SITE_SYNC_KEY` | clé longue (32 caractères au moins), la même que `CTG_SITE_SYNC_KEY` dans le `.env` du site |
 | `SITE_SYNC_GUILD_ID` | `4964c699-4684-43a9-b508-cee21c77e24e` |
-| `SITE_SYNC_ORIGINS` | `https://troistiers.space` (et `http://localhost:4321` pour les essais) |
+| `SITE_SYNC_ORIGINS` | `https://www.troistiers.space,https://troistiers.space` (et `http://localhost:4321` pour les essais) |
 
 ## Publication et accès propres (`guild-quest-sync`, `guild-member-profile`)
 
