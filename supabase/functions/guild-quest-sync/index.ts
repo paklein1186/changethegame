@@ -3,7 +3,7 @@
 //   POST /functions/v1/guild-quest-sync
 //   X-Site-Key: <clé du site>                                (toujours)
 //   Authorization: Bearer <jeton CTG de la personne>         (création seulement : admin de la guilde)
-//   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
+//   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide" | "class" | "tasks_push" | "register_push", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } }
 //
 // Chaque réponse porte "visibilite_appliquee_par_la_base" : vrai seulement si la base empêche vraiment la lecture
@@ -17,6 +17,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, sameKey, SyncError, updateQuest, visibilityFields, withdrawQuest } from "../_shared/guild-quest-sync.ts";
 import { isGuildAdmin } from "../_shared/guild-quests.ts";
 import { decideProposal, listNeeds, listProposals, pushNeeds } from "../_shared/guild-quest-needs.ts";
+import { pushRegister, pushTasks, setQuestClass } from "../_shared/guild-quest-tasks.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -63,6 +64,14 @@ serve(async (req) => {
       const proposalId = String(body?.proposal_id ?? "");
       if (!UUID.test(proposalId)) return reply({ error: "invalid proposal_id" }, 400);
       return reply(await decideProposal(admin, guildId, projetId, questId, proposalId, body?.decision, body?.auteur));
+    }
+    // Perméabilité, étape 2 (4/12) : classe, tâches et registre d'une quête reliée au projet ; clé du site seule.
+    if (["class", "tasks_push", "register_push"].includes(body?.action)) {
+      const questId = String(body?.quest_id ?? "");
+      if (!UUID.test(questId)) return reply({ error: "invalid quest_id" }, 400);
+      if (body.action === "class") return reply(await setQuestClass(admin, guildId, projetId, questId, body?.classe));
+      if (body.action === "tasks_push") return reply(await pushTasks(admin, guildId, projetId, questId, body?.taches));
+      return reply(await pushRegister(admin, guildId, projetId, questId, body?.registre, body?.retires ?? []));
     }
     const visibility = visibilityFields(body?.visibilite);
     // Une quête réservée aux membres n'est publiée que si la base en empêche vraiment la lecture.

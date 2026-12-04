@@ -141,3 +141,22 @@ possible. Une NOUVELLE mission semi-sensible du site :
   `withdraw` avec `prive: true` (reste brouillon, sortie de l'attente). Le site relit la décision prise ici
   (`guild_quests` renvoie `en_attente` et `decision`).
 Une quête en attente n'est jamais republiée par une mise à jour du site tant qu'elle n'est pas validée.
+
+## Classe, tâches et registre depuis le site (perméabilité, étape 2 du 4/12)
+
+Clé du site seule, sur une quête reliée au projet (`quest_external_links`), dans la guilde :
+
+- `{ "action": "class", "projet_id", "quest_id", "classe": "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | null }`
+  pose `quests.class_id` (classe de la guilde, non archivée).
+- `{ "action": "tasks_push", "projet_id", "quest_id", "taches": [{ "ref", "titre", "visibilite": "interne" | "ouverte", "statut", "echeance", "ordre", "responsables": [user_id] }] }`
+  écrit les tâches du projet comme sous-tâches de la quête (`external_source = 'trois-tiers'`, `external_ref` = identifiant
+  de la tâche dans la base). La liste est complète : une tâche du site absente est retirée (les heures déjà déclarées
+  restent). Rien d'autre que ces champs (jamais les notes). Les sous-tâches nées sur CTG ne sont pas touchées.
+- `{ "action": "register_push", "projet_id", "quest_id", "registre": [{ "user_id", "niveau": "suivi" | "contributeur" | "equipe" | "lead", "fin" }], "retires": [user_id] }`
+  écrit le registre (`quest_participants.access_level`, `ends_at`). Les personnes sans compte sont ignorées.
+
+La base Trois-Tiers l'emporte, avec trois exceptions tant que le retour (étape 3) n'existe pas : une tâche cochée ici
+reste faite (sauf si le site l'envoie faite) ; les personnes qui ont pris une tâche ici restent assignées ; une personne
+arrivée ici sans niveau au registre n'est jamais rétrogradée ni retirée par le site.
+Qui voit quoi est appliqué par la base (migration `20261225090000_quest_classes_register.sql`) : tâche interne = équipe
+de la quête (N4), tâche ouverte = toute personne qui voit la quête, qui peut la prendre (`take_quest_task`).
