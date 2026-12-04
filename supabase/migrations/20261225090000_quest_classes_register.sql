@@ -432,16 +432,33 @@ DROP POLICY IF EXISTS "Quest access: contributions" ON public.contribution_logs;
 CREATE POLICY "Quest access: contributions" ON public.contribution_logs AS RESTRICTIVE FOR SELECT
   USING (quest_id IS NULL OR user_id = auth.uid() OR public.can_access_quest(quest_id));
 
--- Écrire dans la discussion d'une quête demande d'en voir le contenu.
+-- Une quête close se lit encore (trois mois pour le registre) mais ne reçoit plus de messages, de réponses ni de
+-- décisions, sauf de ses responsables (référence du 4/12 : « lecture trois mois après la clôture »).
+CREATE OR REPLACE FUNCTION public.quest_accepts_writes(_quest_id uuid, _user_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM public.quests q WHERE q.id = _quest_id AND q.closed_at IS NULL)
+      OR public.is_quest_admin(_quest_id, _user_id)
+      OR public.is_platform_superadmin(_user_id)
+$$;
+
+-- Écrire dans la discussion d'une quête demande d'en voir le contenu, et que la quête soit ouverte.
 DROP POLICY IF EXISTS "Quest access: write discussions" ON public.feed_posts;
 CREATE POLICY "Quest access: write discussions" ON public.feed_posts AS RESTRICTIVE FOR INSERT
   WITH CHECK (upper(coalesce(context_type, '')) NOT IN ('QUEST', 'QUEST_DISCUSSION') OR context_id IS NULL
-              OR public.can_access_quest(context_id));
+              OR (public.can_access_quest(context_id) AND public.quest_accepts_writes(context_id, auth.uid())));
 
 -- Créer une décision sur une quête : même règle.
 DROP POLICY IF EXISTS "Quest access: create decisions" ON public.decision_polls;
 CREATE POLICY "Quest access: create decisions" ON public.decision_polls AS RESTRICTIVE FOR INSERT
-  WITH CHECK (upper(entity_type) <> 'QUEST' OR public.can_access_quest(entity_id));
+  WITH CHECK (upper(entity_type) <> 'QUEST'
+              OR (public.can_access_quest(entity_id) AND public.quest_accepts_writes(entity_id, auth.uid())));
+
+-- Commenter une quête, une nouvelle ou une proposition : même règle.
+DROP POLICY IF EXISTS "Quest access: write comments" ON public.comments;
+CREATE POLICY "Quest access: write comments" ON public.comments AS RESTRICTIVE FOR INSERT
+  WITH CHECK (upper(target_type) NOT IN ('QUEST', 'QUEST_UPDATE', 'QUEST_PROPOSAL')
+              OR (public.can_access_quest(public.comment_target_quest(target_type, target_id))
+                  AND public.quest_accepts_writes(public.comment_target_quest(target_type, target_id), auth.uid())));
 
 -- Salons de quête : visibles (et ouverts aux messages) pour qui voit le contenu de la quête.
 CREATE OR REPLACE FUNCTION public.room_allows(p_room_id uuid, p_user_id uuid, p_action text)
@@ -459,7 +476,8 @@ BEGIN
     RETURN false;
   END IF;
   IF r.scope_type = 'QUEST' THEN
-    RETURN public.quest_access_level(r.scope_id, p_user_id) = 'full';
+    RETURN public.quest_access_level(r.scope_id, p_user_id) = 'full'
+      AND (p_action = 'view' OR public.quest_accepts_writes(r.scope_id, p_user_id));
   END IF;
   IF r.scope_type <> 'GUILD' THEN
     RETURN true;
@@ -534,6 +552,40 @@ BEGIN
     WHEN 'admins' THEN v_member_role = 'ADMIN'
     ELSE false
   END;
+END;
+$$;
+
+-- Répondre à un message de quête : seulement tant que la quête est ouverte (ou par ses responsables).
+CREATE OR REPLACE FUNCTION public.feed_post_allows(p_post_id text, p_user_id uuid, p_action text DEFAULT 'view')
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  fp record;
+BEGIN
+  IF p_post_id IS NULL OR p_post_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN false;
+  END IF;
+  SELECT id, room_id, context_type, context_id, visibility, is_deleted, author_user_id
+    INTO fp FROM public.feed_posts WHERE id = p_post_id::uuid;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+  IF NOT ((NOT fp.is_deleted AND public.feed_post_readable(fp.room_id, fp.context_type, fp.context_id, fp.visibility, p_user_id))
+          OR (p_user_id IS NOT NULL AND fp.author_user_id = p_user_id)) THEN
+    RETURN false;
+  END IF;
+  IF p_action = 'reply' AND upper(coalesce(fp.context_type, '')) IN ('QUEST', 'QUEST_DISCUSSION') AND fp.context_id IS NOT NULL
+     AND NOT public.quest_accepts_writes(fp.context_id, p_user_id) THEN
+    RETURN false;
+  END IF;
+  IF p_action = 'reply' AND fp.room_id IS NOT NULL THEN
+    RETURN public.room_allows(fp.room_id, p_user_id, 'reply');
+  END IF;
+  RETURN true;
 END;
 $$;
 
@@ -863,6 +915,7 @@ REVOKE ALL ON FUNCTION public.guard_quest_participant() FROM PUBLIC, anon, authe
 GRANT EXECUTE ON FUNCTION public.quest_register_level(uuid, uuid) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.quest_member_level(uuid, uuid) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.can_read_quest_task(uuid, text, uuid) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.quest_accepts_writes(uuid, uuid) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.set_quest_register_entry(uuid, uuid, text, timestamptz) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.take_quest_task(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.log_task_hours(uuid, numeric, text) TO authenticated;

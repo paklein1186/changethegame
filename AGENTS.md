@@ -64,7 +64,7 @@
 ## Quest classes and register
 
 - A guild's quest classes (`guild_quest_classes`) set the default access of their quests (members = semi-sensitive, hidden = team only); a quest's own `access_mode` still wins. Access is decided by `quest_access_level` from the register (`quest_participants.access_level`: suivi sees the face, contributeur the content, equipe the internal tasks, lead administers), never by the screen. A row without `access_level` is a participant from before the register and keeps its old rights (équipe, admin for ADMIN/OWNER/HOST/CO_HOST).
-- Write the register only through `set_quest_register_entry`; `guard_quest_participant` refuses that anyone gives themselves a role, a level, an end date or an acceptance, because the old policies let anyone join a public quest as ADMIN. Expiry (`ends_at`, closure + 3 months) applies only to explicit levels.
+- Write the register only through `set_quest_register_entry`; `guard_quest_participant` refuses that anyone gives themselves a role, a level, an end date or an acceptance, because the old policies let anyone join a public quest as ADMIN. Expiry (`ends_at`, closure + 3 months) applies only to explicit levels; a closed quest is read-only except for its leads (`quest_accepts_writes`: messages, replies, comments, decisions, rooms).
 - Quest links (place concerned, partner, funder, sponsor) are `guild_entity_links` rows with `quest_id`; every reader of guild links filters `quest_id IS NULL`. Rerun `supabase/tests/quest_register_rls.sql` and `supabase/tests/quest_access_levels.sql` after touching any of this.
 
 ## Imported places

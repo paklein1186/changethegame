@@ -6,6 +6,10 @@ DROP TRIGGER IF EXISTS trg_quests_class_and_closure ON public.quests;
 DROP POLICY IF EXISTS "Quest access: contributions" ON public.contribution_logs;
 DROP POLICY IF EXISTS "Quest access: write discussions" ON public.feed_posts;
 DROP POLICY IF EXISTS "Quest access: create decisions" ON public.decision_polls;
+DROP POLICY IF EXISTS "Quest access: write comments" ON public.comments;
+CREATE POLICY "Quest access: write comments" ON public.comments AS RESTRICTIVE FOR INSERT
+  WITH CHECK (upper(target_type) NOT IN ('QUEST', 'QUEST_UPDATE', 'QUEST_PROPOSAL')
+              OR public.can_access_quest(public.comment_target_quest(target_type, target_id)));
 
 DROP POLICY IF EXISTS "Quest access: needs" ON public.quest_needs;
 CREATE POLICY "Quest access: needs" ON public.quest_needs AS RESTRICTIVE FOR SELECT
@@ -232,6 +236,35 @@ BEGIN
     WHEN 'admins' THEN v_member_role = 'ADMIN'
     ELSE false
   END;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.feed_post_allows(p_post_id text, p_user_id uuid, p_action text DEFAULT 'view')
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  fp record;
+BEGIN
+  IF p_post_id IS NULL OR p_post_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN false;
+  END IF;
+  SELECT id, room_id, context_type, context_id, visibility, is_deleted, author_user_id
+    INTO fp FROM public.feed_posts WHERE id = p_post_id::uuid;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+  IF NOT ((NOT fp.is_deleted AND public.feed_post_readable(fp.room_id, fp.context_type, fp.context_id, fp.visibility, p_user_id))
+          OR (p_user_id IS NOT NULL AND fp.author_user_id = p_user_id)) THEN
+    RETURN false;
+  END IF;
+  IF p_action = 'reply' AND fp.room_id IS NOT NULL THEN
+    RETURN public.room_allows(fp.room_id, p_user_id, 'reply');
+  END IF;
+  RETURN true;
 END;
 $$;
 
@@ -472,6 +505,7 @@ BEGIN
   RETURN 'pending';
 END $$;
 
+DROP FUNCTION IF EXISTS public.quest_accepts_writes(uuid, uuid);
 DROP FUNCTION IF EXISTS public.can_read_quest_task(uuid, text, uuid);
 DROP FUNCTION IF EXISTS public.quest_member_level(uuid, uuid);
 DROP FUNCTION IF EXISTS public.quest_register_level(uuid, uuid);
