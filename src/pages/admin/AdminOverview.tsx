@@ -86,7 +86,7 @@ export default function AdminOverview() {
                     {n.body && <p className="text-xs text-muted-foreground truncate">{n.body}</p>}
                   </div>
                   <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
-                    {(() => { try { return format(parseISO(n.created_at), "MMM d, h:mm a"); } catch { return ""; } })()}
+                    {(() => { try { return format(parseISO(n.created_at), "PP p"); } catch { return ""; } })()}
                   </span>
                   <Badge variant="outline" className="text-[9px] shrink-0">{n.type.replace("SYSTEM_", "").replace(/_/g, " ")}</Badge>
                 </Link>

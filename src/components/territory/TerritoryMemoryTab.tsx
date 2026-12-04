@@ -54,8 +54,8 @@ export function TerritoryMemoryTab({ territoryId, territoryName, isMember }: Pro
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(MEMORY_CATEGORIES.map(c => c.value)));
 
   // Persona-adaptive labels
-  const tabTitle = persona === "CREATIVE" ? "Lore & World Knowledge" : persona === "IMPACT" ? "Territory Intelligence" : "Resilience Engine";
-  const addLabel = persona === "CREATIVE" ? "Add lore entry" : "Add data to this territory";
+  const tabTitle = t(persona === "CREATIVE" ? "uiTerritoryMemoryTab.titleCreative" : persona === "IMPACT" ? "uiTerritoryMemoryTab.titleImpact" : "uiTerritoryMemoryTab.titleDefault");
+  const addLabel = t(persona === "CREATIVE" ? "uiTerritoryMemoryTab.addLore" : "uiTerritoryMemoryTab.addData");
 
   // Memory IDs used in current summary
   const summaryMemoryIds = useMemo(() => {
@@ -107,9 +107,7 @@ export function TerritoryMemoryTab({ territoryId, territoryName, isMember }: Pro
             <Brain className="h-5 w-5 text-primary" /> {tabTitle}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            {persona === "CREATIVE"
-              ? `Collective lore and world-building knowledge for ${territoryName}`
-              : `Structured intelligence and knowledge base for ${territoryName}`}
+            {t(persona === "CREATIVE" ? "uiTerritoryMemoryTab.descCreative" : "uiTerritoryMemoryTab.descDefault", { name: territoryName })}
           </p>
         </div>
         {isMember && isLoggedIn && (

@@ -43,6 +43,7 @@ interface Props {
   userId?: string;
 }
 
+// Stored values stay in English (admins' notification reads them back); labels follow the screen language.
 const REPORT_REASONS = [
   "Spam or irrelevant",
   "Offensive or harmful",
@@ -50,6 +51,13 @@ const REPORT_REASONS = [
   "Copyright violation",
   "Other",
 ];
+const REASON_KEYS: Record<string, string> = {
+  "Spam or irrelevant": "reasonSpam",
+  "Offensive or harmful": "reasonOffensive",
+  Misinformation: "reasonMisinformation",
+  "Copyright violation": "reasonCopyright",
+  Other: "reasonOther",
+};
 
 function ReportPopover({ excerptId, userId }: { excerptId: string; userId: string }) {
   const { t } = useTranslation();
@@ -83,7 +91,7 @@ function ReportPopover({ excerptId, userId }: { excerptId: string; userId: strin
           {REPORT_REASONS.map(r => (
             <div key={r} className="flex items-center gap-2">
               <RadioGroupItem value={r} id={`report-${r}`} />
-              <Label htmlFor={`report-${r}`} className="text-xs cursor-pointer">{r}</Label>
+              <Label htmlFor={`report-${r}`} className="text-xs cursor-pointer">{t(`uiTerritoryLibraryTab.${REASON_KEYS[r]}`)}</Label>
             </div>
           ))}
         </RadioGroup>

@@ -314,7 +314,14 @@
     "passwordsDontMatch": "Passwords don't match",
     "passwordMinLength": "Password must be at least 6 characters",
     "imEcosystemBuilder": "I'm an ecosystem builder",
-    "referredBonus": "You were referred! Complete onboarding to earn bonus XP."
+    "referredBonus": "You were referred! Complete onboarding to earn bonus XP.",
+    "magicLink": {
+      "button": "Email me a sign-in link",
+      "hint": "No password needed: handy if you joined a guild from its website.",
+      "needEmail": "Enter your email address first",
+      "sent": "If an account exists for {{email}}, a sign-in link has just been sent. Open it on this device.",
+      "tooSoon": "A link was just sent. Wait a minute before asking for another one."
+    }
   },
   "language": {
     "switcher": "Language",
@@ -1243,6 +1250,7 @@
       "TRUST_EDGE_OUTDATED": "Trust attestation expired",
       "milestone_completed": "Milestone reached: {{name}}",
       "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description",
+      "GUILD_INBOX_MESSAGE": "Message to the guild",
       "GUILD_DUES_REMINDER": "Membership dues to decide"
     },
     "bulkXp": {
@@ -1270,7 +1278,33 @@
       "applicationRejected": "Your application to join {{entity}} was not accepted",
       "trustRenewalDue": "Do you still vouch for {{name}}? Renew or retract your attestation.",
       "trustEdgeOutdated": "Your trust attestation for {{name}} has expired. You can reactivate it from your network dashboard.",
-      "placesWithoutPresentation": "{{count}} place(s) received from {{agent}} have no public description: {{names}}"
+      "placesWithoutPresentation": "{{count}} place(s) received from {{agent}} have no public description: {{names}}",
+      "roleAssigned": "You were assigned the “{{role}}” role",
+      "partnershipAccepted": "Your partnership with {{name}} was accepted",
+      "creditsReceived": "You received {{amount}} credits.",
+      "reportReason": "Reason: {{reason}}",
+      "paidCoinsToJoin": "{{name}} paid {{amount}} Coins to join {{guild}}.",
+      "invitedTo": "{{name}} invited you to “{{entity}}”",
+      "trustScore": "Trust score is now {{score}}. Keep it up!",
+      "partnershipProposed": "“{{from}}” wants to partner with “{{to}}”",
+      "questAffiliationApproved": "Your quest has been accepted by {{name}}",
+      "questAffiliationDeclined": "Your affiliation request was declined by {{name}}",
+      "questAffiliationRequest": "The quest “{{quest}}” wants to affiliate with “{{entity}}”",
+      "created": "“{{title}}” has been created",
+      "nowAvailable": "“{{title}}” is now available",
+      "bookASession": "“{{title}}” — book a session",
+      "hasNewMember": "{{name}} has a new member",
+      "followedGuildUpdated": "The guild you follow has new information",
+      "followedOrgUpdated": "The organization you follow has new information",
+      "replied": "{{actor}} replied: “{{snippet}}”",
+      "commented": "{{actor}} commented: “{{snippet}}”",
+      "mentionedYou": "{{actor}} mentioned you in a comment on a {{entity}}: “{{snippet}}”",
+      "mentionedAll": "{{actor}} mentioned @{{who}} in a comment: “{{snippet}}”",
+      "mentionedEntity": "{{actor}} mentioned {{entity}} in a comment: “{{snippet}}”",
+      "newQuest": "A new quest “{{quest}}” was created",
+      "forNote": "For: {{note}}",
+      "contributionLogged": "{{amount}} {{unit}} logged for “{{quest}}” in {{entity}}",
+      "boughtCredits": "{{name}} bought {{amount}} credits ({{bundle}}) for {{paid}}"
     },
     "categories": {
       "Quests": "Quests",
@@ -1282,6 +1316,50 @@
       "XP & Achievements": "XP & Achievements",
       "System": "System",
       "Admin (Unit)": "Admin (Unit)"
+    },
+    "storedTitles": {
+      "roleAssigned": "New role assigned",
+      "partnershipAccepted": "Partnership accepted",
+      "contributionRecorded": "Contribution recorded",
+      "newDecisionIn": "New decision in {{name}}",
+      "newRitualIn": "New ritual in {{name}}",
+      "newPostIn": "New post in {{name}}",
+      "newEventIn": "New event in {{name}}",
+      "newServiceIn": "New service in {{name}}",
+      "profileUpdated": "{{name}} updated their profile",
+      "newCourseFrom": "New course from {{name}}",
+      "newServiceFrom": "New service from {{name}}",
+      "allMembersMentioned": "All members were mentioned",
+      "allFollowersMentioned": "All followers were mentioned",
+      "mentionedYou": "You were mentioned in a comment",
+      "entityMentioned": "Your entity was mentioned in a comment",
+      "membershipRequest": "New membership request",
+      "partnershipProposal": "New partnership proposal",
+      "affiliationApproved": "Affiliation approved",
+      "affiliationDeclined": "Affiliation declined",
+      "questAffiliationRequest": "Quest affiliation request",
+      "ctgEarned": "🌱 +{{amount}} $CTG earned!",
+      "paidMembership": "New paid membership",
+      "creditPurchase": "💰 Credit purchase: {{name}}",
+      "questFromFollowed": "New quest from someone you follow",
+      "creditsReceived": "+{{amount}} credits received"
+    },
+    "words": {
+      "spam": "Spam or irrelevant",
+      "offensive": "Offensive or harmful",
+      "misinformation": "Misinformation",
+      "copyright": "Copyright violation",
+      "other": "Other",
+      "quest": "quest",
+      "guild": "guild",
+      "company": "organization",
+      "post": "post",
+      "event": "event",
+      "service": "service",
+      "course": "course",
+      "pod": "pod",
+      "comment": "comment",
+      "territory": "territory"
     }
   },
   "errors": {
@@ -6542,7 +6620,12 @@
     "mostValued": "Most valued",
     "mostRecent": "Most recent",
     "synthesisKeyInsight": "Synthesis / Key insight",
-    "sourceFullPromptOptional": "Source / Full prompt (optional)"
+    "sourceFullPromptOptional": "Source / Full prompt (optional)",
+    "reasonSpam": "Spam or irrelevant",
+    "reasonOffensive": "Offensive or harmful",
+    "reasonMisinformation": "Misinformation",
+    "reasonCopyright": "Copyright violation",
+    "reasonOther": "Other"
   },
   "uiTerritoryMemoryDialog": {
     "title": "Title",
@@ -6577,7 +6660,14 @@
     "territoryMembersCanContributeKnowledgeHere": "Territory members can contribute knowledge here.",
     "aiOnly": "AI only",
     "category": "Category",
-    "score": "Score:"
+    "score": "Score:",
+    "titleCreative": "Lore & World Knowledge",
+    "titleImpact": "Territory Intelligence",
+    "titleDefault": "Resilience Engine",
+    "addLore": "Add lore entry",
+    "addData": "Add data to this territory",
+    "descCreative": "Collective lore and world-building knowledge for {{name}}",
+    "descDefault": "Structured intelligence and knowledge base for {{name}}"
   },
   "uiTerritoryOverviewTab": {
     "relatedTerritories": "Related Territories",
@@ -6635,7 +6725,20 @@
     "generating": "Generating…",
     "regenerate": "Regenerate",
     "generate": "Generate",
-    "score": "Score"
+    "score": "Score",
+    "titleCreative": "World Synthesis",
+    "titleImpact": "Territory Synthesis",
+    "titleDefault": "Resilience Synthesis",
+    "contributorsCreative": "World-builders of this territory",
+    "contributorsImpact": "Knowledge contributors",
+    "contributorsDefault": "Weavers of this territory",
+    "contributorsDescCreative": "These creators have been weaving the story of this place.",
+    "contributorsDescImpact": "These practitioners and operators feed the intelligence of this territory.",
+    "contributorsDescDefault": "These people contribute data, stories and insights for territorial resilience.",
+    "contributors_one": "{{count}} contributor",
+    "contributors_other": "{{count}} contributors",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entries"
   },
   "uiDestinationPostComposer": {
     "myWall": "My Wall",
@@ -8715,6 +8818,7 @@
     "showMyContributionIndexOnMy": "Show my contribution index on my profile",
     "showMyAchievementsOnMyProfile": "Show my achievements on my profile",
     "showServicesIOfferOnMy": "Show services I offer on my public profile",
+    "showMeOnPublicSites": "Appear on public websites (a guild's website, partners page) with my name, photo and headline",
     "allowPeopleToFollowMe": "Allow people to follow me",
     "allowCommentsOnMyProfileWall": "Allow comments on my profile wall",
     "hiddenProfileActivity": "Hidden Profile Activity",
@@ -9482,7 +9586,16 @@
     "submitApplication": "Submit application",
     "join": "Join",
     "applicationSubmitted": "Application submitted!",
-    "adminsWillReviewIt": "Admins will review it."
+    "adminsWillReviewIt": "Admins will review it.",
+    "joinGuild": "Join guild",
+    "joinPod": "Join pod",
+    "joinCompany": "Join organization",
+    "joinedGuild": "You joined the guild",
+    "joinedPod": "You joined the pod",
+    "joinedCompany": "You joined the organization",
+    "kindGuild": "the guild",
+    "kindPod": "the pod",
+    "kindCompany": "the organization"
   },
   "uiEntityQuestsFilters": {
     "draft": "Draft",
@@ -11762,7 +11875,9 @@
     "thisApplication": "this application",
     "missingAuthorization": "This sign-in request is incomplete. Start again from the site that sent you here.",
     "noRedirect": "The authorization server did not say where to return. Start again from the site that sent you here.",
-    "backToSite": "Start again from {{site}}"
+    "backToSite": "Start again from {{site}}",
+    "staleAuthorization": "This sign-in request expired while you were on changethegame. Sign in again from the site: your membership and profile are kept, you will not have to enter anything again.",
+    "alreadyMember": "You are already a member of {{guild}}: returning to {{site}}…"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",
@@ -13765,12 +13880,20 @@
     "keyCtg": "?key=ctg_…"
   },
   "uiGuildAdherentBadge": {
-    "observateur": "Observer"
+    "observateur": "Observer",
+    "adherent": "Member"
   },
   "uiGuildEuroMembershipCard": {
     "cotisation": "Membership fee",
     "choisir": "Choose…",
-    "formuleChoisie": "Chosen plan"
+    "formuleChoisie": "Chosen plan",
+    "myMembership": "My membership",
+    "viewMine": "View my membership",
+    "memberBadge": "Member",
+    "activeOpen": "Membership active.",
+    "activeRenews": "Membership active, renewed automatically on {{date}}. You get an email reminder a week before.",
+    "activeUntil": "Membership active until {{date}}.",
+    "renewalStopped": "Renewal is stopped."
   },
   "uiAdminEconomyTreasury": {
     "treasuryRevenue": "Treasury & Revenue"
@@ -14364,21 +14487,43 @@
       "payer": "This entity pays for the seat. Name your own."
     },
     "badges": {
-      "title": "Your affiliation badges",
-      "add": "Ask for an entity's badge",
-      "ask": "Ask for this badge",
+      "title": "Your places and organisations",
+      "add": "Add a place or organisation",
+      "ask": "Request this affiliation",
       "asked": "Request sent",
-      "active": "Badge active",
+      "active": "Active affiliation",
       "referent": "contact person",
       "pending": "to be confirmed",
       "refused": "refused",
-      "hint": "Each place or organisation you belong to gives you a badge. Add as many as you need.",
+      "hint": "The places and organisations you belong to, known to the guild. They give no access level. Add as many as you need.",
       "addPlace": "Add a third place I belong to",
       "addIn": "Add: {{category}}"
     },
     "mine": {
-      "title": "Your membership",
-      "until": "until {{date}}"
+      "title": "My membership",
+      "active": "Active",
+      "grace": "Grace period",
+      "stop": "Stop renewal",
+      "resume": "Renew automatically",
+      "renewalOn": "Automatic renewal resumed",
+      "renewalOff": "Renewal stopped: nothing will be charged at the end date",
+      "renewalFailed": "Renewal could not be changed",
+      "portal": "Manage my card and invoices",
+      "portalFailed": "Could not open payment settings",
+      "changeHint": "Changing plan or removing seats takes effect at the end date: stop the renewal, then choose the new plan below.",
+      "errors": {
+        "not_the_payer": "Only the person paying for this membership can change its renewal.",
+        "not_a_card_subscription": "This membership is not paid by card: it does not renew by itself.",
+        "subscription_ended": "This subscription has already ended.",
+        "payments_not_configured": "The guild's payments are not configured yet."
+      },
+      "until": "until {{date}}",
+      "ends": {
+        "renews": "Renews automatically on {{date}}. You get a reminder a week before.",
+        "stops": "Renewal stopped: membership ends on {{date}}.",
+        "until": "Valid until {{date}}. It does not renew by itself.",
+        "open": "No end date."
+      }
     },
     "territory": {
       "label": "Town or territory (optional)",
@@ -14455,6 +14600,13 @@
       "add": "Add a territory",
       "pick": "Town, region or territory",
       "failed": "The territory could not be added"
+    },
+    "guildBadges": {
+      "title": "Your badges in {{guild}}",
+      "hint": "What the guild awards: status, access cards, roles. Some come with membership, others can be requested and an admin reviews them.",
+      "viaPlan": "Comes with membership",
+      "byGuild": "Awarded by the guild",
+      "joinToAsk": "Follow or join the guild to request it"
     }
   },
   "seatSpaces": {
@@ -14845,6 +14997,39 @@
       "need_end": "This badge needs an end date.",
       "dues_not_in_order": "This person's dues are not in order: the badge cannot be granted.",
       "other": "That didn't work. Please try again."
+    }
+  },
+  "guildCapabilitiesToConfirm": {
+    "hint_one": "{{count}} opportunity is visible only to you: the guild capability that answers it is not confirmed yet.",
+    "hint_other": "{{count}} opportunities are visible only to you: {{capabilities}} guild capabilities that answer them are not confirmed yet. Confirm them to show them to visitors.",
+    "action_one": "See the capability to confirm",
+    "action_other": "See the capabilities to confirm",
+    "perCapability_one": "Confirming it shows {{count}} opportunity to visitors",
+    "perCapability_other": "Confirming it shows {{count}} opportunities to visitors"
+  },
+  "profileMemberships": {
+    "title_one": "Active membership",
+    "title_other": "Active memberships",
+    "badge": "Paid-up member",
+    "until": "until {{date}}"
+  },
+  "guildInbox": {
+    "title": "A question for {{guild}}?",
+    "intro": "A correction, a badge, a question: your messages reach all admins, and the answer comes back to your inbox.",
+    "write": "Write to {{guild}}",
+    "hint": "All the guild's admins read this message. You will find the conversation in your inbox.",
+    "message": "Your message",
+    "placeholder": "Hello, I would like…",
+    "send": "Send",
+    "sent": "Message sent: the admins have been notified.",
+    "open": "Open in my inbox",
+    "askShort": "Ask",
+    "askBadge": "Hello, I would like to receive the “{{badge}}” badge. ",
+    "errors": {
+      "invalid_message": "Write a message (4,000 characters at most).",
+      "unknown_guild": "This guild no longer exists.",
+      "too_many_messages": "Too many messages sent in an hour: try again later.",
+      "other": "The message was not sent. Try again."
     }
   },
   "guildFirstSteps": {

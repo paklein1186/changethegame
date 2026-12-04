@@ -101,6 +101,7 @@ import { useGuildMembership, guildDuesGate, guildHasDuesRules, useGuildDuesInOrd
 import { GuildCTGStat } from "@/components/ctg/CTGIntegrationWidgets";
 import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { GUILD_CAPABILITIES_ANCHOR, HiddenOpportunitiesHint, useGuildCapabilitiesToConfirm } from "@/components/opportunities/GuildCapabilitiesToConfirm";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
 /** Extracted tabs bar with admin-reorderable tabs — order stored in guild features_config */
 function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig }: {
@@ -371,6 +372,10 @@ export default function GuildDetail() {
   );
   const { data: recentHosts } = useQuestHostsBatch(recentQuests.map((q: any) => q.id));
 
+  // Capacités de la guilde à confirmer (admins) : avant les retours anticipés, règle des hooks.
+  const adminOfGuild = !!currentUser.id && (guild?.guild_members || []).some((gm: any) => gm.user_id === currentUser.id && gm.role === "ADMIN");
+  const { data: capabilitiesToConfirm } = useGuildCapabilitiesToConfirm(guild?.id ?? "", adminOfGuild && !!guild?.id);
+
   if (isLoading) return <PageShell><p>{t("guildHeader.loading")}</p></PageShell>;
   if (!guild) return <PageShell><p>{t("guildHeader.notFound")}</p></PageShell>;
   if (guild.is_deleted && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("guildHeader.removed")}</p></PageShell>;
@@ -518,7 +523,7 @@ export default function GuildDetail() {
               </Button>
               {!isMember && (
                 isLoggedIn ? (
-                  <div className="flex flex-col gap-1 items-end">
+                  <div className="flex flex-col gap-1 sm:items-stretch [&>button]:w-full">
                     <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={(guild.application_questions as string[]) || []} currentUserId={currentUser.id} currentUserName={currentUser.name} membershipHint={((guild as any).euro_membership_enabled || guild.enable_membership) ? "Cette guilde propose une adhésion avec cotisation : vous êtes observateur jusqu'à votre adhésion (carte Cotisation, onglet Overview)." : undefined} onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
                     <PlanLimitBadge limitReached={limits.guildLimitReached} xpCost={EXTRA_GUILD_CREDIT_COST} itemLabel="guild slot" compact />
                   </div>
@@ -624,7 +629,12 @@ export default function GuildDetail() {
           )}
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
-          {isAdmin && <CapabilitiesPanel ownerType="guild" ownerId={guild.id} canManage />}
+          {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}
+          {isAdmin && (
+            <div id={GUILD_CAPABILITIES_ANCHOR} className="scroll-mt-24">
+              <CapabilitiesPanel ownerType="guild" ownerId={guild.id} canManage hiddenOpportunities={capabilitiesToConfirm} />
+            </div>
+          )}
 
           <div>
             <h3 className="font-display font-semibold mb-2">{t("uiGuildDetail.details")}</h3>

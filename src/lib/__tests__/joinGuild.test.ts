@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seatQuote } from "../../../supabase/functions/_shared/seat-orders";
 import fr from "../../i18n/fr.json";
-import { cleanSeatCode, consentReturn, ENTITY_KINDS, joinPath, ORGANISATION_KINDS, parseReturnSites, planIsActive, safeSiteReturn, seatTotal } from "../joinGuild";
+import { cleanSeatCode, consentReturn, ENTITY_KINDS, joinPath, ORGANISATION_KINDS, parseReturnSites, planIsActive, planRenewal, safeSiteReturn, seatTotal, type MembershipPlanRow } from "../joinGuild";
 import { isSafePortalNext, portalJoinGuildId } from "../portal";
 
 const G = "0b1c2d3e-0000-4000-8000-000000000001";
@@ -66,4 +66,18 @@ describe("retour vers l'accueil d'un site sœur", () => {
     expect(consentReturn("/me")).toBeNull();
     expect(consentReturn(null)).toBeNull();
   });
+});
+
+describe("planRenewal", () => {
+  const base: MembershipPlanRow = { plan_code: "citoyen", status: "active", current_period_end: "2027-01-10T00:00:00Z", membership_expires_at: null };
+  it("carte, payée par moi : renouvelée, je peux l'arrêter", () =>
+    expect(planRenewal({ ...base, stripe_subscription_id: "sub_1", payer_user_id: "me", cancel_at_period_end: false }, "me")).toMatchObject({ kind: "renews", canToggle: true }));
+  it("carte arrêtée : je peux la reprendre", () =>
+    expect(planRenewal({ ...base, stripe_subscription_id: "sub_1", payer_user_id: "me", cancel_at_period_end: true }, "me")).toMatchObject({ kind: "stops", canToggle: true }));
+  it("carte payée par quelqu'un d'autre : pas de bouton", () =>
+    expect(planRenewal({ ...base, stripe_subscription_id: "sub_1", payer_user_id: "other" }, "me").canToggle).toBe(false));
+  it("virement : valable jusqu'à la date, jamais renouvelé", () =>
+    expect(planRenewal({ ...base, stripe_subscription_id: "virement_9", payer_user_id: "me", cancel_at_period_end: true }, "me")).toMatchObject({ kind: "until", canToggle: false }));
+  it("sans date de fin", () =>
+    expect(planRenewal({ ...base, current_period_end: null }, "me")).toMatchObject({ kind: "open", canToggle: false }));
 });

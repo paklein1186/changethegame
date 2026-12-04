@@ -132,7 +132,7 @@ export default function AdminFeatureSuggestions() {
                   )}
                 </div>
                 <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
-                  {(() => { try { return format(parseISO(s.created_at), "MMM d, h:mm a"); } catch { return ""; } })()}
+                  {(() => { try { return format(parseISO(s.created_at), "PP p"); } catch { return ""; } })()}
                 </span>
               </div>
 

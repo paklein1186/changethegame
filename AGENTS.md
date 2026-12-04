@@ -34,6 +34,7 @@
 
 - A person's guild level is `guild_member_level` (highest of admin/creator 5, unexpired guild-wide roles, active plans, member 2, follower 1); quest access and N2/N3 helpers read only it, never `guilds.quest_access_levels` (deprecated).
 - Plans are cumulative in `user_guild_plans` (one row per plan); `user_guild_memberships` is a DB-maintained summary of the highest active plan. Server code writes plan state to `user_guild_plans` (webhooks, reminders); database triggers keep the two in sync, so never compute membership status from the summary alone.
+- `user_guild_memberships` and `user_guild_plans` hold amounts and Stripe ids: only the person, their payer and the guild's admins read them. Show someone else's membership through `guild_adherent_ids` (member badges) or `profile_active_memberships` (profile), which return no amount, plan or Stripe id; never reopen the table to every signed-in user.
 
 ## Guild role catalogue
 
@@ -55,6 +56,10 @@
 - Call edge functions whose errors matter through `src/lib/callFunction.ts`: `functions.invoke` leaves `data` empty on a non-2xx answer, so `data?.error` never shows.
 - The join page `/rejoindre/<guild>` finds an entity before creating one: use `search_join_entities` / `create_join_entity`, never a direct insert, so the same place or organisation is not created twice. Show seat tokens only through `my_seat_tokens`: guild admins can read every row of `guild_membership_codes`. Rerun `supabase/tests/join_onboarding_rls.sql` after touching these. `return_url` and `?retour=` stay checked on an allowlist (`returnUrl` in the checkout, `safeSiteReturn` on the page).
 - Extending an entity order creates a new order that takes over the same seats (`renews_order_id`, `renew_order_seats`); never recreate seats for it, or occupants lose their access. Rerun `supabase/tests/seat_management_rls.sql` after touching seat management.
+
+## Guild messages
+
+- A person writes to a guild only through `message_guild` (one conversation per person and guild, `conversations.guild_inbox_id`); every guild admin reads it, and `sync_guild_inbox_readers` adds new admins and removes former ones (PA's decision, 2026-12-04). Never add participants to these conversations by hand: the restrictive policies refuse it, because `cp_insert_restricted` would otherwise let any participant invite strangers into a member's messages.
 
 ## Imported places
 

@@ -2,6 +2,102 @@ import type { TFunction } from "i18next";
 import type { Notification } from "@/types";
 
 /**
+ * Titres anglais enregistrés tels quels (anciennes notifications, déclencheurs SQL, fonctions) :
+ * on les reconnaît pour les afficher dans la langue de l'écran. Les groupes deviennent les variables nommées.
+ */
+const TITLE_PATTERNS: [RegExp, string, string[]][] = [
+  [/^New role assigned$/, "roleAssigned", []],
+  [/^Partnership accepted!?$/, "partnershipAccepted", []],
+  [/^Contribution recorded$/, "contributionRecorded", []],
+  [/^New decision in (.+)$/, "newDecisionIn", ["name"]],
+  [/^New ritual in (.+)$/, "newRitualIn", ["name"]],
+  [/^New post in (.+)$/, "newPostIn", ["name"]],
+  [/^New event in (.+)$/, "newEventIn", ["name"]],
+  [/^New service in (.+)$/, "newServiceIn", ["name"]],
+  [/^(.+) updated their profile$/, "profileUpdated", ["name"]],
+  [/^New course from (.+)$/, "newCourseFrom", ["name"]],
+  [/^New service from (.+)$/, "newServiceFrom", ["name"]],
+  [/^All members were mentioned$/, "allMembersMentioned", []],
+  [/^All followers were mentioned$/, "allFollowersMentioned", []],
+  [/^You were mentioned in a comment$/, "mentionedYou", []],
+  [/^Your entity was mentioned in a comment$/, "entityMentioned", []],
+  [/^New membership request$/, "membershipRequest", []],
+  [/^New partnership proposal$/, "partnershipProposal", []],
+  [/^Affiliation approved$/, "affiliationApproved", []],
+  [/^Affiliation declined$/, "affiliationDeclined", []],
+  [/^Quest affiliation request$/, "questAffiliationRequest", []],
+  [/^🌱 \+([\d.,]+) \$CTG earned!$/, "ctgEarned", ["amount"]],
+  [/^New paid membership$/, "paidMembership", []],
+  [/^💰 Credit purchase: (.+)$/, "creditPurchase", ["name"]],
+  [/^New quest from someone you follow$/, "questFromFollowed", []],
+  [/^\+(\d+) credits received$/, "creditsReceived", ["amount"]],
+];
+
+/**
+ * Corps anglais enregistrés : même principe. Les plus précis d'abord.
+ */
+const BODY_PATTERNS: [RegExp, string, string[]][] = [
+  [/^You were assigned the "(.+)" role$/, "roleAssigned", ["role"]],
+  [/^Your partnership with (.+) was accepted$/, "partnershipAccepted", ["name"]],
+  [/^You received (\d+) credits\.?\s*(.*)$/, "creditsReceived", ["amount", "source"]],
+  [/^Reason: (.+?)(?: — (.+))?$/, "reportReason", ["reason", "detail"]],
+  [/^(.+) paid (\d+) Coins to join (.+?)\.?$/, "paidCoinsToJoin", ["name", "amount", "guild"]],
+  [/^(.+) invited you to "(.+)"$/, "invitedTo", ["name", "entity"]],
+  [/^Trust score is now ([\d.,]+)\. Keep it up!?$/, "trustScore", ["score"]],
+  [/^Your trust attestation for (.+) has been marked as outdated/, "trustEdgeOutdated", ["name"]],
+  [/^"(.+)" wants to partner with "(.+)"$/, "partnershipProposed", ["from", "to"]],
+  [/^Your quest has been accepted by (.+)$/, "questAffiliationApproved", ["name"]],
+  [/^Your affiliation request was declined by (.+)$/, "questAffiliationDeclined", ["name"]],
+  [/^The quest "(.+)" wants to affiliate with "(.+)"$/, "questAffiliationRequest", ["quest", "entity"]],
+  [/^"(.+)" has been created$/, "created", ["title"]],
+  [/^"(.+)" is now available$/, "nowAvailable", ["title"]],
+  [/^"(.+)" — book a session$/, "bookASession", ["title"]],
+  [/^(.+) has a new member$/, "hasNewMember", ["name"]],
+  [/^The guild you follow has new information$/, "followedGuildUpdated", []],
+  [/^The organization you follow has new information$/, "followedOrgUpdated", []],
+  [/^(.+?) replied: "(.+)"$/, "replied", ["actor", "snippet"]],
+  [/^(.+?) commented: "(.+)"$/, "commented", ["actor", "snippet"]],
+  [/^(.+?) mentioned you in a comment on a (.+?): "(.+)"$/, "mentionedYou", ["actor", "entity", "snippet"]],
+  [/^(.+?) mentioned @(members|followers) in a comment: "(.+)"$/, "mentionedAll", ["actor", "who", "snippet"]],
+  [/^(.+?) mentioned (.+?) in a comment: "(.+)"$/, "mentionedEntity", ["actor", "entity", "snippet"]],
+  [/^A new quest "(.+)" was created$/, "newQuest", ["quest"]],
+  [/^For: (.+)$/, "forNote", ["note"]],
+  [/^([\d.,]+) (.+?) logged for "(.+)" in (.+)$/, "contributionLogged", ["amount", "unit", "quest", "entity"]],
+  [/^(.+) bought (\d+) credits \((.+)\) for (.+)$/, "boughtCredits", ["name", "amount", "bundle", "paid"]],
+];
+
+/** Valeurs enregistrées en anglais (motif de signalement, genre d'objet commenté) traduites à l'affichage. */
+const STORED_WORDS: Record<string, string> = {
+  "Spam or irrelevant": "spam", "Offensive or harmful": "offensive", Misinformation: "misinformation",
+  "Copyright violation": "copyright", Other: "other",
+  quest: "quest", guild: "guild", company: "company", post: "post", event: "event", service: "service",
+  course: "course", pod: "pod", comment: "comment", territory: "territory", "feed post": "post",
+};
+const TRANSLATED_VARS = new Set(["reason", "entity"]);
+
+function storedWord(name: string, value: string, t: TFunction): string {
+  return TRANSLATED_VARS.has(name) && STORED_WORDS[value] ? t(`notifications.words.${STORED_WORDS[value]}`) : value;
+}
+
+function fromPatterns(text: string, patterns: [RegExp, string, string[]][], prefix: string, t: TFunction): string | null {
+  for (const [re, key, names] of patterns) {
+    const m = text.match(re);
+    if (!m) continue;
+    const vars: Record<string, string> = {};
+    names.forEach((name, i) => {
+      const v = (m[i + 1] ?? "").trim();
+      vars[name] = storedWord(name, v, t);
+    });
+    const out = t(`${prefix}.${key}`, vars);
+    // Morceaux facultatifs (« — détail », source des crédits) : on les ajoute seulement s'ils existent.
+    if (key === "reportReason" && vars.detail) return `${out} — ${vars.detail}`;
+    if (key === "creditsReceived" && prefix.endsWith("bodies") && vars.source) return `${out} ${vars.source}`;
+    return out;
+  }
+  return null;
+}
+
+/**
  * Translate a notification's title based on its type using i18n keys.
  * Falls back to the stored title if no translation key exists.
  */
@@ -40,7 +136,8 @@ export function translateNotificationTitle(n: Notification, t: TFunction): strin
     return translated;
   }
 
-  return n.title || t("nav.notifications");
+  if (n.title) return fromPatterns(n.title, TITLE_PATTERNS, "notifications.storedTitles", t) ?? n.title;
+  return t("nav.notifications");
 }
 
 
@@ -83,7 +180,7 @@ export function translateNotificationBody(n: Notification, t: TFunction): string
   // "X commented on your entity: "snippet""
   const commentMatch = body.match(/^(.+?) commented on your (.+?): "(.+)"$/);
   if (commentMatch) {
-    return t("notifications.bodies.commentedOn", { actor: commentMatch[1], entity: commentMatch[2], snippet: commentMatch[3] });
+    return t("notifications.bodies.commentedOn", { actor: commentMatch[1], entity: storedWord("entity", commentMatch[2], t), snippet: commentMatch[3] });
   }
 
   // "X upvoted your comment: "snippet""
@@ -176,6 +273,6 @@ export function translateNotificationBody(n: Notification, t: TFunction): string
     return t("notifications.bodies.trustEdgeOutdated", { name: trustOutdatedMatch[1] });
   }
 
-  // No pattern matched — return original body
-  return body;
+  // Other stored English bodies (table above); otherwise the original body
+  return fromPatterns(body, BODY_PATTERNS, "notifications.bodies", t) ?? body;
 }

@@ -143,3 +143,19 @@ export function groupPlansByProfile<T extends ProfilePlan>(plans: T[]): { code: 
   }
   return [...groups].map(([code, list]) => ({ code, plans: list }));
 }
+
+/**
+ * Personne déjà connue de la guilde du site sœur (membre ou adhérente, nom donné) : la page de consentement
+ * rend la main au site sans rejouer l'accueil (nom, « devenir membre »). Seuil : niveau 2 de `guild_member_level`.
+ */
+export function portalKnownMember(level: unknown, name: string | null | undefined): boolean {
+  return typeof level === "number" && level >= 2 && !!name?.trim();
+}
+
+/**
+ * Demande de connexion périmée ou déjà utilisée : le serveur répond « authorization not found » (ou « expired »).
+ * Le plus souvent après un détour long (paiement, profil) : il suffit de relancer la connexion depuis le site.
+ */
+export function isStaleAuthorization(message: string | null | undefined): boolean {
+  return !!message && /not found|expired|already (been )?(used|approved|processed)|invalid authorization/i.test(message);
+}
