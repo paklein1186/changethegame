@@ -21,9 +21,11 @@ export interface Face {
 /**
  * Visibilité envoyée par le site (contrat commun, docs/quetes/visibilite.md du site) :
  *   { "mode": "public" }                              → quête ouverte à tous, exposée sur le web ;
- *   { "mode": "membres", "niveau_minimum": "N2"|"N3" } → fiche visible des membres à partir de ce niveau, contenu à
- *                                                        l'équipe ; jamais exposée sur les pages publiques.
- * Le site n'envoie jamais « caché » : une mission devenue sensible est retirée (withdraw).
+ *   { "mode": "membres", "niveau_minimum": "N2"|"N3" } → fiche visible des membres à partir de ce niveau, contenu au
+ *                                                        registre (contributeur et plus) ; jamais sur les pages publiques.
+ *   { "mode": "equipe" }                              → quête réservée à l'équipe (opérationnel du socle) : invisible
+ *                                                        hors du registre (équipe, lead) et des admins.
+ * Une mission devenue sensible est retirée (withdraw) ou passée en « equipe ».
  * Sans `visibilite` (ancien format), l'accès n'est pas touché et seule `face.audience` compte.
  */
 export function visibilityFields(v: unknown): Row | null {
@@ -35,7 +37,9 @@ export function visibilityFields(v: unknown): Row | null {
     if (niveau !== "N2" && niveau !== "N3") throw new SyncError("invalid_visibility", "niveau_minimum : N2 ou N3");
     return { access_mode: "members", access_min_level: niveau, public_visibility: "private" };
   }
-  throw new SyncError("invalid_visibility", "mode : public ou membres");
+  // Réservée à l'équipe (opérationnel du socle, 4/12) : seuls le registre (équipe, lead) et les admins la voient.
+  if (mode === "equipe") return { access_mode: "hidden", public_visibility: "private" };
+  throw new SyncError("invalid_visibility", "mode : public, membres ou equipe");
 }
 
 /** La base applique-t-elle vraiment l'accès aux quêtes ? Mesuré par la base elle-même ; faux si on ne sait pas. */
@@ -133,7 +137,7 @@ export async function updateQuest(admin: any, guildId: string, projetId: string,
       .eq("quest_id", questId).eq("source", SOURCE);
   }
   const enAttente = Boolean(lien?.pending_validation) && !validee;
-  const republish = !enAttente && (fields.public_visibility === "public" || fields.access_mode === "members")
+  const republish = !enAttente && (fields.public_visibility === "public" || fields.access_mode === "members" || fields.access_mode === "hidden")
     ? { is_draft: false } : {};
   const { error } = await admin.from("quests").update({ ...fields, ...republish, updated_at: new Date().toISOString() }).eq("id", questId);
   if (error) throw new SyncError("db", error.message ?? "update failed", 500);
