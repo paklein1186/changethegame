@@ -13771,7 +13771,14 @@
   "uiGuildEuroMembershipCard": {
     "cotisation": "Membership fee",
     "choisir": "Choose…",
-    "formuleChoisie": "Chosen plan"
+    "formuleChoisie": "Chosen plan",
+    "myMembership": "My membership",
+    "viewMine": "View my membership",
+    "memberBadge": "Member",
+    "activeOpen": "Membership active.",
+    "activeRenews": "Membership active, renewed automatically on {{date}}. You get an email reminder a week before.",
+    "activeUntil": "Membership active until {{date}}.",
+    "renewalStopped": "Renewal is stopped."
   },
   "uiAdminEconomyTreasury": {
     "treasuryRevenue": "Treasury & Revenue"
@@ -14853,5 +14860,11 @@
     "action_other": "See the capabilities to confirm",
     "perCapability_one": "Confirming it shows {{count}} opportunity to visitors",
     "perCapability_other": "Confirming it shows {{count}} opportunities to visitors"
+  },
+  "profileMemberships": {
+    "title_one": "Active membership",
+    "title_other": "Active memberships",
+    "badge": "Paid-up member",
+    "until": "until {{date}}"
   }
 }
