@@ -15158,5 +15158,26 @@
     "declare": "Déclarer",
     "hoursLogged": "{{hours}} h déclarées.",
     "hoursInvalid": "Indiquez entre 0,25 et 24 heures."
+  },
+  "questClosing": {
+    "action": "Clôturer la quête",
+    "title": "Clôturer la quête",
+    "hint": "La quête passe à terminée. Elle se lit encore, mais seuls ses responsables peuvent y écrire.",
+    "noTasks": "Aucune sous-tâche.",
+    "summary": "Sous-tâches faites : {{done}} sur {{total}}.",
+    "remaining": "Sous-tâches pas faites : {{count}}. Que deviennent-elles ?",
+    "validate": "Toutes validées",
+    "validateHint": "Elles passent à faites. Leurs porteurs reçoivent la contribution habituelle, comme s'ils les avaient cochées. Une tâche sans porteur ne crée pas de contribution.",
+    "block": "Toutes bloquées",
+    "blockHint": "Elles restent non faites et se figent avec la quête, marquées « bloquée ».",
+    "synced": "Sous-tâches tenues par le site de la guilde, laissées telles quelles : {{count}}.",
+    "after": "Les récompenses de fin de quête sont versées comme d'habitude. Pour rouvrir la quête, changez son statut dans ses paramètres.",
+    "cancel": "Annuler",
+    "confirm": "Clôturer",
+    "failed": "La quête n'a pas été clôturée",
+    "done": "Quête clôturée",
+    "doneDetail": "Validées : {{validated}} · bloquées : {{blocked}} · contributions enregistrées : {{contributions}}",
+    "blocked": "Bloquée",
+    "blockedHint": "Pas faite à la clôture de la quête."
   }
 }

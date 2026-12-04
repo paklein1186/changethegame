@@ -15158,5 +15158,26 @@
     "declare": "Log",
     "hoursLogged": "{{hours}} h logged.",
     "hoursInvalid": "Enter between 0.25 and 24 hours."
+  },
+  "questClosing": {
+    "action": "Close quest",
+    "title": "Close quest",
+    "hint": "The quest becomes completed. It can still be read, but only its leads can write in it.",
+    "noTasks": "No subtasks.",
+    "summary": "Subtasks done: {{done}} of {{total}}.",
+    "remaining": "Subtasks not done: {{count}}. What happens to them?",
+    "validate": "Validate all",
+    "validateHint": "They become done. Their assignees get the usual contribution, as if they had ticked them. A task with no assignee creates no contribution.",
+    "block": "Block all",
+    "blockHint": "They stay not done and freeze with the quest, marked “blocked”.",
+    "synced": "Subtasks kept by the guild's website, left as they are: {{count}}.",
+    "after": "End-of-quest rewards are paid as usual. To reopen the quest, change its status in its settings.",
+    "cancel": "Cancel",
+    "confirm": "Close",
+    "failed": "The quest was not closed",
+    "done": "Quest closed",
+    "doneDetail": "Validated: {{validated}} · blocked: {{blocked}} · contributions logged: {{contributions}}",
+    "blocked": "Blocked",
+    "blockedHint": "Not done when the quest was closed."
   }
 }
