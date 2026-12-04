@@ -201,8 +201,8 @@ export function EntityRolesManager({ entityType, entityId, members, definitions 
                             disabled={blocked}
                             onCheckedChange={(checked) => {
                               if (!checked) { removeRoleAssignment(role.id, m.user_id); return; }
-                              if ((role as any).duration === "on_assign" || (role as any).code === "actif") {
-                                // Badge à date choisie (« Actif » : le temps d'une mission) : la base refuse sans date de fin.
+                              if ((role as any).duration === "on_assign") {
+                                // Badge à date choisie (Réglages → Badges, durée « à l'attribution ») : la base refuse sans date de fin.
                                 const d = window.prompt(t("roleDues.actifEnd"), "");
                                 if (!d || Number.isNaN(Date.parse(d))) return;
                                 assignRole(role.id, m.user_id, new Date(d).toISOString());
