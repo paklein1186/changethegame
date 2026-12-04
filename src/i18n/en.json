@@ -14845,5 +14845,13 @@
       "dues_not_in_order": "This person's dues are not in order: the badge cannot be granted.",
       "other": "That didn't work. Please try again."
     }
+  },
+  "guildCapabilitiesToConfirm": {
+    "hint_one": "{{count}} opportunity is visible only to you: the guild capability that answers it is not confirmed yet.",
+    "hint_other": "{{count}} opportunities are visible only to you: {{capabilities}} guild capabilities that answer them are not confirmed yet. Confirm them to show them to visitors.",
+    "action_one": "See the capability to confirm",
+    "action_other": "See the capabilities to confirm",
+    "perCapability_one": "Confirming it shows {{count}} opportunity to visitors",
+    "perCapability_other": "Confirming it shows {{count}} opportunities to visitors"
   }
 }

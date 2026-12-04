@@ -100,6 +100,7 @@ import { useGuildMembership, guildDuesGate, guildHasDuesRules, useGuildDuesInOrd
 import { GuildCTGStat } from "@/components/ctg/CTGIntegrationWidgets";
 import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { GUILD_CAPABILITIES_ANCHOR, HiddenOpportunitiesHint, useGuildCapabilitiesToConfirm } from "@/components/opportunities/GuildCapabilitiesToConfirm";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
 /** Extracted tabs bar with admin-reorderable tabs — order stored in guild features_config */
 function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig }: {
@@ -370,6 +371,10 @@ export default function GuildDetail() {
   );
   const { data: recentHosts } = useQuestHostsBatch(recentQuests.map((q: any) => q.id));
 
+  // Capacités de la guilde à confirmer (admins) : avant les retours anticipés, règle des hooks.
+  const adminOfGuild = !!currentUser.id && (guild?.guild_members || []).some((gm: any) => gm.user_id === currentUser.id && gm.role === "ADMIN");
+  const { data: capabilitiesToConfirm } = useGuildCapabilitiesToConfirm(guild?.id ?? "", adminOfGuild && !!guild?.id);
+
   if (isLoading) return <PageShell><p>{t("guildHeader.loading")}</p></PageShell>;
   if (!guild) return <PageShell><p>{t("guildHeader.notFound")}</p></PageShell>;
   if (guild.is_deleted && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("guildHeader.removed")}</p></PageShell>;
@@ -622,7 +627,12 @@ export default function GuildDetail() {
           )}
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
-          {isAdmin && <CapabilitiesPanel ownerType="guild" ownerId={guild.id} canManage />}
+          {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}
+          {isAdmin && (
+            <div id={GUILD_CAPABILITIES_ANCHOR} className="scroll-mt-24">
+              <CapabilitiesPanel ownerType="guild" ownerId={guild.id} canManage hiddenOpportunities={capabilitiesToConfirm} />
+            </div>
+          )}
 
           <div>
             <h3 className="font-display font-semibold mb-2">{t("uiGuildDetail.details")}</h3>

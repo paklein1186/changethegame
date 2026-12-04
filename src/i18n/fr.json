@@ -14845,5 +14845,13 @@
       "dues_not_in_order": "Cette personne n'a pas de cotisation en ordre : le badge ne peut pas être accordé.",
       "other": "L'opération n'a pas abouti. Réessayez."
     }
+  },
+  "guildCapabilitiesToConfirm": {
+    "hint_one": "{{count}} opportunité n'est visible que par vous : la capacité de la guilde qui y répond n'est pas encore confirmée.",
+    "hint_other": "{{count}} opportunités ne sont visibles que par vous : {{capabilities}} capacités de la guilde qui y répondent ne sont pas encore confirmées. Confirmez-les pour les montrer aux visiteurs.",
+    "action_one": "Voir la capacité à confirmer",
+    "action_other": "Voir les capacités à confirmer",
+    "perCapability_one": "La confirmer montre {{count}} opportunité aux visiteurs",
+    "perCapability_other": "La confirmer montre {{count}} opportunités aux visiteurs"
   }
 }
