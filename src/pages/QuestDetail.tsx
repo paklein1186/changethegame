@@ -10,7 +10,7 @@ import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestTeaser } from "@/components/quest/QuestTeaser";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { motion } from "framer-motion";
-import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart } from "lucide-react";
+import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 
@@ -486,6 +486,18 @@ export default function QuestDetail() {
     toast({ title: t("uiQuestDetail.joinedQuest") });
   };
 
+  // Quitter la quête (décision du 26/11 : chacun peut se retirer). La base mémorise le retrait pour que la
+  // synchronisation du registre ne réinscrive pas la personne ; la personne qui a créé la quête ne la quitte pas.
+  const leaveQuest = async () => {
+    if (!confirm(t("questRegister.leaveConfirm"))) return;
+    const { data, error } = await supabase.from("quest_participants").delete()
+      .eq("quest_id", quest.id).eq("user_id", currentUser.id).select("user_id");
+    if (error || !data?.length) { toast({ title: t("questRegister.leaveFailed"), variant: "destructive" }); return; }
+    qc.invalidateQueries({ queryKey: ["quest-participants", id] });
+    qc.invalidateQueries({ queryKey: ["my-quest-access", quest.id] });
+    toast({ title: t("questRegister.left") });
+  };
+
   const postUpdate = async () => {
     if (!uTitle.trim() || !uContent.trim()) return;
     if (editingUpdateId) {
@@ -907,6 +919,9 @@ export default function QuestDetail() {
               }}>
                 {isPaidQuest ? <><Lock className="h-4 w-4 mr-1" /> {t("uiQuestDetail.payJoin")} {toCoins(quest.price_fiat / 100).toLocaleString()} {t("uiQuestDetail.coins")}</> : <><UserPlus className="h-4 w-4 mr-1" /> {t("uiQuestDetail.joinQuest")}</>}
               </Button>
+            )}
+            {isParticipant && !isOwner && (
+              <Button size="sm" variant="ghost" onClick={leaveQuest}><LogOut className="h-4 w-4 mr-1" />{t("questRegister.leave")}</Button>
             )}
             <ShareLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />
             {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}

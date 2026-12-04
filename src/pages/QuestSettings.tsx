@@ -7,7 +7,7 @@ import {
   ArrowLeft, Save, Trash2, Puzzle, Calendar,
   ListChecks, MessageCircle, AlertTriangle, Ban, Loader2,
   Plus, Pencil, X, Lightbulb, Globe, Link2, Info,
-  PieChart, FileText, LogOut, Snowflake, Hash, MapPin, Building2, KeyRound,
+  PieChart, FileText, LogOut, Snowflake, Hash, MapPin, Building2, KeyRound, Users,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ImageUpload";
@@ -51,6 +51,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestAccessSettings } from "@/components/quest/QuestAccessSettings";
+import { QuestRegisterSettings } from "@/components/quest/QuestRegisterSettings";
 
 const ALL_TABS = [
   { key: "general", get label() { return i18n.t("uiQuestSettings.general"); }, icon: Pencil },
@@ -62,6 +63,7 @@ const ALL_TABS = [
   { key: "needs", get label() { return i18n.t("uiQuestSettings.needs"); }, icon: Lightbulb },
   { key: "features", get label() { return i18n.t("uiQuestSettings.features"); }, icon: Puzzle },
   { key: "access", get label() { return i18n.t("uiQuestSettings.access"); }, icon: KeyRound },
+  { key: "register", get label() { return i18n.t("questRegister.tab"); }, icon: Users },
   { key: "web", get label() { return i18n.t("uiQuestSettings.webVisibility"); }, icon: Globe },
   { key: "danger", get label() { return i18n.t("uiQuestSettings.dangerZone"); }, icon: AlertTriangle },
 ];
@@ -1030,6 +1032,9 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
 
               {/* ── Access ── */}
               {activeTab === "access" && <QuestAccessSettings questId={questId} />}
+
+              {/* ── Registre : classe, personnes et niveaux, entités liées ── */}
+              {activeTab === "register" && <QuestRegisterSettings questId={questId} />}
 
               {/* ── Web Visibility ── */}
               {activeTab === "web" && (

@@ -79,6 +79,7 @@ import { GuildDuesModePicker } from "@/components/guild/GuildDuesModePicker";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
 import { EntityMemberships } from "@/components/join/EntityMemberships";
+import { GuildQuestClassesSettings } from "@/components/guild/GuildQuestClassesSettings";
 
 // Libellés et icônes des pages ; leur rangement en rubriques est dans guildSettingsSections.
 const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
@@ -94,6 +95,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
   { key: "access", get label() { return i18n.t("guildSettings.tabs.whoCan"); }, icon: KeyRound },
+  { key: "quest-classes", get label() { return i18n.t("questClasses.tab"); }, icon: ClipboardList },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
   { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
@@ -1084,6 +1086,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                   <GuildAccessSettings guild={guild} part="quests" />
                 </div>
               )}
+
+              {activeTab === "quest-classes" && <GuildQuestClassesSettings guildId={guildId} />}
 
               {activeTab === "website" && (
                 <div className="space-y-6">
