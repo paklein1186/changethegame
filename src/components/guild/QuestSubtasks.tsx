@@ -19,6 +19,7 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PriorityPicker, type Priority } from "@/components/PriorityPicker";
 import { AIWriterButton } from "@/components/AIWriterButton";
+import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
 
 interface QuestSubtasksProps {
   questId: string;
@@ -429,6 +430,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
                 {subtaskTrMap.get(subtask.id) || subtask.title}
               </span>
             )}
+            <SubtaskSharing questId={questId} subtask={subtask} userId={currentUser.id} canManage={canManage} />
             {canEditSubtask(subtask) && (
               <Select value={subtask.status} onValueChange={(v) => handleSubtaskStatusChange(subtask.id, v, subtask.status)}>
                 <SelectTrigger className="w-[110px] h-7 text-xs">

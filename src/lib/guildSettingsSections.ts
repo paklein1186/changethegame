@@ -5,7 +5,7 @@
 export const GUILD_SETTINGS_SECTIONS = [
   { key: "profile", group: "settings", tabs: ["identity", "documents"] },
   { key: "membership", group: "settings", tabs: ["membership", "membership-contributions"] },
-  { key: "access", group: "settings", tabs: ["roles", "access"] },
+  { key: "access", group: "settings", tabs: ["roles", "access", "quest-classes"] },
   { key: "tools", group: "settings", tabs: ["features", "services", "availability"] },
   { key: "integrations", group: "settings", tabs: ["website", "mcp", "agent"] },
   { key: "economy", group: "settings", tabs: ["billing", "accounting", "governance", "defaults"] },

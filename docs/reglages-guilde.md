@@ -12,7 +12,7 @@ un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul ch
 | --- | --- | --- | --- |
 | Régler | Profil | `identity`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; documents |
 | Régler | Adhésion | `membership`, `membership-contributions` | Entrée libre, sur candidature ou sur invitation, questions, candidature avant de cotiser ; choix de cotisation (aucune, euros ou Coins) puis seulement ses réglages : formules, page Rejoindre, codes solidaires, virements, ou prix en Coins ; textes de l'adhésion (`adhesions-sieges.md`) |
-| Régler | Badges et accès | `roles`, `access` | Badges (description, niveau, durée), catégories d'appartenance, modèle de la guilde et niveau des formules, attribution ; « Qui peut… » (voir et publier dans la discussion, proposer des décisions, voter) puis qui voit les quêtes |
+| Régler | Badges et accès | `roles`, `access`, `quest-classes` | Badges (description, niveau, durée), catégories d'appartenance, modèle de la guilde et niveau des formules, attribution ; « Qui peut… » (voir et publier dans la discussion, proposer des décisions, voter) puis qui voit les quêtes ; classes de quêtes (accès par défaut de chaque classe, quête au long cours, retrait) |
 | Régler | Outils | `features`, `services`, `availability` | Outils de la page (discussion, documents, événements, services des membres, rituels) ; services de la guilde et de ses membres ; disponibilités |
 | Régler | Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
 | Régler | Économie interne | `billing`, `accounting`, `governance`, `defaults` | Coins et crédits, valeur des contributions, sorties, poids des votes, OCU par défaut des quêtes |

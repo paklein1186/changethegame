@@ -21,6 +21,8 @@ export interface MyQuestAccess {
   access_mode: AccessMode | null;
   pending_request: boolean;
   has_grant: boolean;
+  /** Niveau dans la quête (registre) : 5 lead/admin, 4 équipe, 3 contributeur, 2 suivi, 0 rien. */
+  quest_level?: number;
 }
 
 /** Ce que la personne connectée peut voir et faire sur une quête (calculé par la base). */
