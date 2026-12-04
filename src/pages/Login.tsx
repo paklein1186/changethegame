@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogIn, Loader2, ArrowLeft } from "lucide-react";
+import { LogIn, Loader2, ArrowLeft, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import logoImg from "@/assets/logo.png";
@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { lovable } from "@/integrations/lovable/index";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Login() {
   const { signIn, user } = useAuth();
@@ -24,6 +25,8 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     if (redirectTo) sessionStorage.setItem("postAuthRedirect", redirectTo);
@@ -39,6 +42,25 @@ export default function Login() {
     if (error) {
       toast({ title: t("auth.loginFailed"), description: error, variant: "destructive" });
     }
+  };
+
+  // Comptes créés depuis le site d'une guilde (/portail) : connectés par lien e-mail, ils n'ont pas de mot de passe.
+  // Le lien ne crée jamais de compte ici, et la réponse est la même que l'adresse existe ou non.
+  const sendLink = async () => {
+    const address = email.trim();
+    if (!address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      toast({ title: t("auth.magicLink.needEmail"), variant: "destructive" });
+      document.getElementById("email")?.focus();
+      return;
+    }
+    setLinkBusy(true);
+    const { error } = await supabase.auth.signInWithOtp({ email: address, options: { emailRedirectTo: window.location.origin, shouldCreateUser: false } });
+    setLinkBusy(false);
+    if (error && /rate|security purposes|seconds/i.test(error.message)) {
+      toast({ title: t("auth.magicLink.tooSoon"), variant: "destructive" });
+      return;
+    }
+    setLinkSentTo(address);
   };
 
   return (
@@ -105,6 +127,18 @@ export default function Login() {
               {t("auth.signIn")}
             </Button>
           </form>
+
+          {linkSentTo ? (
+            <p className="rounded-lg bg-muted/60 p-3 text-sm" role="status">{t("auth.magicLink.sent", { email: linkSentTo })}</p>
+          ) : (
+            <div className="space-y-1.5 text-center">
+              <Button type="button" variant="ghost" className="w-full" disabled={linkBusy} onClick={sendLink}>
+                {linkBusy ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Mail className="h-4 w-4 mr-2" />}
+                {t("auth.magicLink.button")}
+              </Button>
+              <p className="text-xs text-muted-foreground">{t("auth.magicLink.hint")}</p>
+            </div>
+          )}
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
