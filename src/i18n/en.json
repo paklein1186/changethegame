@@ -11759,7 +11759,9 @@
     "thisApplication": "this application",
     "missingAuthorization": "This sign-in request is incomplete. Start again from the site that sent you here.",
     "noRedirect": "The authorization server did not say where to return. Start again from the site that sent you here.",
-    "backToSite": "Start again from {{site}}"
+    "backToSite": "Start again from {{site}}",
+    "staleAuthorization": "This sign-in request expired while you were on changethegame. Sign in again from the site: your membership and profile are kept, you will not have to enter anything again.",
+    "alreadyMember": "You are already a member of {{guild}}: returning to {{site}}…"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",

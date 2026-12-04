@@ -11759,7 +11759,9 @@
     "thisApplication": "cette application",
     "missingAuthorization": "Cette demande de connexion est incomplète. Repartez du site qui vous a envoyé ici.",
     "noRedirect": "Le serveur d'autorisation n'a pas indiqué où revenir. Repartez du site qui vous a envoyé ici.",
-    "backToSite": "Recommencer depuis {{site}}"
+    "backToSite": "Recommencer depuis {{site}}",
+    "staleAuthorization": "Cette demande de connexion a expiré pendant votre passage sur changethegame. Relancez la connexion depuis le site : votre adhésion et votre profil sont gardés, vous n'aurez rien à ressaisir.",
+    "alreadyMember": "Vous êtes déjà membre de {{guild}} : retour sur {{site}}…"
   },
   "uiOpenValueNetworkPage": {
     "xp": "⭐ XP",

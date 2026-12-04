@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
-  PORTAL_STORAGE_KEY, clearPortal, formatPlanPrice, groupPlansByProfile, portalBaseDomain, isSafePortalNext, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext,
+  PORTAL_STORAGE_KEY, clearPortal, formatPlanPrice, groupPlansByProfile, isStaleAuthorization, portalBaseDomain, portalKnownMember, isSafePortalNext, matchGuildByHost, portalHost, readPortal, savePortal, withSiteNext,
 } from "../portal";
 
 const consent = "/.lovable/oauth/consent?authorization_id=abc-123";
@@ -93,5 +93,22 @@ describe("portail des sites sœurs", () => {
     const groups = groupPlansByProfile(plans);
     expect(groups.map((g) => g.code)).toEqual(["adherent", "accompagnant"]);
     expect(groups[0].plans.map((p) => p.code)).toEqual(["citoyen", "lieu_petit", "allie"]);
+  });
+});
+
+describe("retour vers un site sœur", () => {
+  it("ne rejoue l'accueil que pour qui n'est pas encore membre avec un nom", () => {
+    expect(portalKnownMember(2, "Camille")).toBe(true);
+    expect(portalKnownMember(5, "Camille")).toBe(true);
+    expect(portalKnownMember(1, "Camille")).toBe(false);
+    expect(portalKnownMember(2, "  ")).toBe(false);
+    expect(portalKnownMember(null, "Camille")).toBe(false);
+  });
+
+  it("reconnaît une demande de connexion périmée", () => {
+    expect(isStaleAuthorization("authorization not found")).toBe(true);
+    expect(isStaleAuthorization("Authorization request has expired")).toBe(true);
+    expect(isStaleAuthorization("network error")).toBe(false);
+    expect(isStaleAuthorization(null)).toBe(false);
   });
 });

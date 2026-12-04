@@ -69,6 +69,8 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone, onJoin 
   });
 
   useEffect(() => { if (data && !name) setName(data.name); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nom déjà donné et aucun profil à choisir : l'étape 1 ne demanderait rien de nouveau.
+  const [skippedNameStep, setSkippedNameStep] = useState(false);
 
   const plans = data?.plans ?? [];
   // Formules par siège : la même cotisation pour tous ; « qui adhère » (soi, un lieu, une organisation) se dit sur /rejoindre.
@@ -133,6 +135,12 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone, onJoin 
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!data || skippedNameStep) return;
+    setSkippedNameStep(true);
+    if (data.name.trim() && (data.plans.length === 0 || bySeat)) goToStep2();
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading || !data) {
     return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {t("portal.welcome.loading")}</div>;
