@@ -844,9 +844,17 @@ Respond ONLY in this exact JSON format, no markdown:
                 {t("uiEntityCreationWizard.create")} {kind && t(KIND_CONFIG[kind].labelKey)}
               </Button>
             ) : (
-              <Button onClick={goNext} disabled={!canProceed()}>
-                {t("common.next")} <ArrowRight className="h-4 w-4 ml-1" />
-              </Button>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {kind === "guild" && step === "details" && (
+                  <Button variant="outline" onClick={handleSubmit} disabled={!name.trim() || isSubmitting} title={t("uiEntityCreationWizard.createNowHint")}>
+                    {isSubmitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Check className="h-4 w-4 mr-2" />}
+                    {t("uiEntityCreationWizard.createNow")}
+                  </Button>
+                )}
+                <Button onClick={goNext} disabled={!canProceed()}>
+                  {t("common.next")} <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </div>
             )}
           </div>
         )}

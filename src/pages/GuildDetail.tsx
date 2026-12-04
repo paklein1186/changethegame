@@ -70,6 +70,7 @@ import { GuestContentGate, useIsGuest } from "@/components/GuestContentGate";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
+import { GuildFirstSteps } from "@/components/guild/GuildFirstSteps";
 import { TrustNodeType } from "@/types/enums";
 import { TopTrustedMembers } from "@/components/trust/TopTrustedMembers";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
@@ -542,6 +543,7 @@ export default function GuildDetail() {
         <div className="mt-3">
           <SocialLinksDisplay data={{ websiteUrl: guild.website_url, twitterUrl: guild.twitter_url, linkedinUrl: guild.linkedin_url, instagramUrl: guild.instagram_url }} />
         </div>
+        {isAdmin && <GuildFirstSteps guild={guild as any} hasTerritory={territories.length > 0} />}
       </motion.div>
 
       <SectionBanner {...HINTS.banners.guildFirst} />
