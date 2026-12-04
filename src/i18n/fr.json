@@ -15046,5 +15046,33 @@
     "open": "Sans cotisation, la guilde reste ouverte et participative. Tant que rien n'est choisi, un rappel part 7 jours après la création.",
     "noDuesSaved": "Pas de cotisation : c'est noté, plus de rappel.",
     "failed": "Le choix n'a pas été enregistré"
+  },
+  "questCompletion": {
+    "markCompleted": "Marquer comme terminée",
+    "title": "Terminer la quête",
+    "editTitle": "Qui a réalisé la quête ?",
+    "intro": "Cochez les personnes qui ont réalisé la quête. Elles apparaîtront sur sa fiche, dans « Réalisée par ».",
+    "noReward": "Seul le statut change : aucune récompense n'est versée à cette étape.",
+    "confirm": "Terminer la quête",
+    "saveList": "Enregistrer",
+    "cancel": "Annuler",
+    "completed": "Quête terminée",
+    "listSaved": "Liste enregistrée",
+    "notSaved": "Non enregistré",
+    "completedBadge": "Quête terminée",
+    "doneBy": "Réalisée par",
+    "editList": "Modifier",
+    "addList": "Indiquer qui l'a réalisée",
+    "unnamed": "Sans nom",
+    "reasons": {
+      "creator": "a créé la quête",
+      "participant": "participant·e",
+      "pending": "demande de participation en attente",
+      "subtasks_one": "{{count}} sous-tâche faite",
+      "subtasks_other": "{{count}} sous-tâches faites",
+      "contributions_one": "{{count}} contribution",
+      "contributions_other": "{{count}} contributions",
+      "assigned": "assigné·e à une sous-tâche"
+    }
   }
 }
