@@ -207,7 +207,9 @@ export default function JoinGuild() {
             }} />
           )}
         </section>
-        {userId && <DiscoverCtg />}
+        {/* Envoyée par la connexion d'un site sœur : d'abord rendre la main au site (la demande de connexion expire),
+            le profil se complète ensuite depuis changethegame. */}
+        {userId && !toConsent && <DiscoverCtg />}
       </div>
     </main>
   );
