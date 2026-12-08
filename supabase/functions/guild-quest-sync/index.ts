@@ -2,7 +2,7 @@
 //
 //   POST /functions/v1/guild-quest-sync
 //   X-Site-Key: <clé du site>                                (toujours)
-//   Authorization: Bearer <jeton CTG de la personne>         (création seulement : admin de la guilde)
+//   Authorization: Bearer <jeton CTG de la personne>         (création seulement : coordination, ou référent attesté)
 //   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide"
 //              | "tasks_push" | "register_push" | "changes", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
@@ -15,13 +15,14 @@
 // Chaque réponse porte "visibilite_appliquee_par_la_base" : vrai seulement si la base empêche vraiment la lecture
 // des quêtes réservées (mesuré à chaque appel). Tant qu'il est faux, une visibilité « membres » est refusée (422).
 //
-// Création : au nom de la personne de la coordination qui clique « Publier ». Mises à jour : par la clé du site seule,
+// Création (activation explicite d'un chantier) : au nom de la personne qui active, admin de la guilde (coordination)
+// ou référent·e que le site atteste ("referent": true), validé·e par la coordination sur le site et membre de la
+// guilde ; le ou la référent·e entre au registre comme lead. Mises à jour : par la clé du site seule,
 // et seulement sur une quête que cette fonction a reliée au projet (quest_external_links), dans la guilde.
 // Fermée tant que SITE_SYNC_KEY, SITE_SYNC_GUILD_ID et SITE_SYNC_ORIGINS ne sont pas posés.
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
-import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, sameKey, SyncError, updateQuest, visibilityFields, withdrawQuest } from "../_shared/guild-quest-sync.ts";
-import { isGuildAdmin } from "../_shared/guild-quests.ts";
+import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, registerLead, sameKey, SyncError, updateQuest, visibilityFields, whoActivates, withdrawQuest } from "../_shared/guild-quest-sync.ts";
 import { decideProposal, listNeeds, listProposals, pushNeeds } from "../_shared/guild-quest-needs.ts";
 import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild-quest-tasks.ts";
 
@@ -121,11 +122,16 @@ serve(async (req) => {
       const { data } = token ? await anon.auth.getUser(token) : { data: null };
       const user = data?.user;
       if (!user) return reply({ error: "Not authenticated" }, 401);
-      if (!(await isGuildAdmin(admin, guildId, user.id))) return reply({ error: "guild admin only" }, 403);
+      const qui = await whoActivates(admin, guildId, user.id, body?.referent === true);
+      if (!qui) {
+        return reply({ error: "coordination_ou_referent", detail: "activation réservée à la coordination ou au référent attesté par le site, membre de la guilde" }, 403);
+      }
       if (fields.public_visibility !== "public" && fields.access_mode !== "members" && fields.access_mode !== "hidden") {
         return reply({ error: "only a public, members-only or team-only face can be published" }, 422);
       }
-      return reply(await createQuest(admin, guildId, user.id, projetId, fields));
+      const out = await createQuest(admin, guildId, user.id, projetId, fields);
+      if (qui === "referent" && out.created) await registerLead(admin, out.quest_id, user.id);
+      return reply({ ...out, active_par: qui });
     }
     if (body?.action === "update") {
       const questId = String(body?.quest_id ?? "");

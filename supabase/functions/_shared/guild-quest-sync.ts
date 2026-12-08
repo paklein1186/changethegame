@@ -2,7 +2,7 @@
 // Utilisé par guild-quest-sync. Le site reste maître du contenu ; CTG n'en reçoit que la face publique, et la
 // fonction n'écrit que des champs de présentation sur des quêtes de la guilde qu'elle a reliées elle-même.
 
-import { guildQuests } from "./guild-quests.ts";
+import { guildQuests, isGuildAdmin } from "./guild-quests.ts";
 
 type Row = Record<string, any>;
 export const SOURCE = "trois-tiers";
@@ -99,6 +99,26 @@ export async function linkedQuest(admin: any, projetId: string): Promise<string 
   const { data } = await admin.from("quest_external_links").select("quest_id")
     .eq("source", SOURCE).eq("external_id", projetId).maybeSingle();
   return data?.quest_id ?? null;
+}
+
+/**
+ * Qui active un projet en quête (décision de PA du 8/12) : la coordination (admin de la guilde), ou le ou la
+ * référent·e que le site atteste. Les référents sont validés par la coordination sur le site : CTG ne demande pas de
+ * seconde validation, seulement un lien avec la guilde (même règle que le registre : jamais quelqu'un hors guilde).
+ */
+export async function whoActivates(admin: any, guildId: string, userId: string, referentAtteste: boolean): Promise<"coordination" | "referent" | null> {
+  if (await isGuildAdmin(admin, guildId, userId)) return "coordination";
+  if (!referentAtteste) return null;
+  const { data: lien } = await admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: userId });
+  return Number(lien ?? 0) >= 1 ? "referent" : null;
+}
+
+/** Le ou la référent·e qui active entre au registre comme lead (la création fait déjà d'elle une responsable). */
+export async function registerLead(admin: any, questId: string, userId: string) {
+  const { error } = await admin.from("quest_participants").insert({
+    quest_id: questId, user_id: userId, role: "COLLABORATOR", status: "ACCEPTED", access_level: "lead",
+  });
+  if (error && error.code !== "23505") throw new SyncError("db", error.message ?? "register failed", 500);
 }
 
 /** Crée la quête (ou renvoie celle déjà reliée à ce projet : jamais de doublon). */

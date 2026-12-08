@@ -39,8 +39,12 @@ Remarque : `site-feed` n'expose ni brouillon ni quête réservée, mais suit les
 
 Le site publie la face publique d'un projet en quête de la guilde, puis la tient à jour.
 
-- **Création** : clé du site (`X-Site-Key`) + jeton CTG d'un·e admin de la guilde. La quête est créée au nom de cette
-  personne, dans la guilde, publique, et reliée au projet dans `quest_external_links` (un projet = une quête :
+- **Création** (activation explicite d'un chantier, process du 8/12) : clé du site (`X-Site-Key`) + jeton CTG de la
+  personne qui active : un·e admin de la guilde (coordination), ou le ou la référent·e du chantier, avec
+  `"referent": true`. Le site l'atteste : ses référents sont validés par la coordination, donc CTG ne demande pas de
+  seconde validation, seulement un lien avec la guilde (refus `coordination_ou_referent`, 403). Le ou la référent·e
+  entre au registre comme lead ; la réponse porte `active_par` (`coordination` ou `referent`). La quête est créée au
+  nom de cette personne, dans la guilde, publique, et reliée au projet dans `quest_external_links` (un projet = une quête :
   une seconde publication renvoie la même quête). Seule une face publique peut être publiée.
 - **Mises à jour** : clé du site seule, et seulement sur la quête que la fonction a reliée au projet, dans la guilde.
   Champs touchés : titre, description (résumé validé + besoins publics), nature, statut, adresse de la fiche,
