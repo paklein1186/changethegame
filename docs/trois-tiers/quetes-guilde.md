@@ -126,19 +126,18 @@ tout le monde, même pour une quête réservée).
 publication automatique. Le site range les autres dans sa file « à classer » : la coordination les relie à un projet,
 les accueille comme projet ou les écarte. Rien n'est adopté sans décision, et aucune quête n'est jamais recréée.
 
-## Création automatique des projets transparents (décision de PA du 28/11, option C)
+## Création automatique : retirée (process des chantiers du 8/12)
 
-`guild-quest-sync` `{ "action": "create_auto", "projet_id", "face", "visibilite": { "mode": "public" }, "auteur"? }`,
-clé du site seule : crée la quête d'un projet **transparent** dont le résumé est validé, sans clic de la coordination.
-Refusé (422 `public_only`) pour toute face qui n'est pas publique : une quête réservée aux membres passe toujours par
-`create`, avec le jeton d'un·e admin de la guilde. Auteur : `auteur` s'il administre la guilde, sinon la personne qui a
-créé la guilde. Jamais de doublon (même lien `quest_external_links` que `create`).
+`create_auto` répond **410 `action_retiree`**. Une quête ne naît plus automatiquement : elle naît d'une activation
+explicite sur troistiers.space, par le référent d'un chantier qualifié ou par la coordination, avec un cadre publié, au
+nom de la personne qui active. Les quêtes déjà créées par `create_auto` restent reliées à leur projet.
 
 ## Salle d'attente des missions semi-sensibles (décisions de PA du 28/11)
 
 Les missions semi-sensibles existantes sont considérées comme validées par la coordination (PA), avec retour en arrière
-possible. Une NOUVELLE mission semi-sensible du site :
-- arrive par `create_auto` avec `visibilite: { mode: "membres", … }` et `en_attente: true` : la quête est créée en
+possible. Depuis le retrait de `create_auto` (8/12), plus aucune mission n'y arrive automatiquement ; celles qui y sont
+encore se décident comme avant. Une mission semi-sensible du site, du temps de `create_auto` :
+- arrivait par `create_auto` avec `visibilite: { mode: "membres", … }` et `en_attente: true` : la quête est créée en
   **brouillon**, réservée aux membres selon son niveau, marquée `pending_validation` (`quest_external_links`) ; les admins
   de la guilde reçoivent une notification « Mission à valider » ;
 - apparaît dans l'onglet **Travail** de la guilde, section « Missions en attente de validation » (admins seulement,
@@ -148,27 +147,26 @@ possible. Une NOUVELLE mission semi-sensible du site :
   (`guild_quests` renvoie `en_attente` et `decision`).
 Une quête en attente n'est jamais republiée par une mise à jour du site tant qu'elle n'est pas validée.
 
-## Classes, registre et tâches (décision de PA du 4/12)
+## Registre et tâches (process des chantiers du 8/12, remplace le 4/12)
 
-La base Trois-Tiers tient la classe, le registre et les tâches de chaque projet-quête ; elle les pousse ici et l'emporte
-en cas de conflit. Elle lit d'abord ce qui a bougé sur ChangeTheGame (`changes`) pour le reprendre. Toujours par
-`guild-quest-sync`, clé du site seule, sur une quête reliée au projet.
+Une fois la quête activée, **c'est elle qui fait foi** : ce qui est fait sur ChangeTheGame n'est jamais écrasé par la
+base Trois-Tiers. Toujours par `guild-quest-sync`, clé du site seule, sur une quête reliée au projet.
 
-- `visibilite: { mode: "equipe" }` (création, `create_auto`, `update`) : quête **réservée à l'équipe** (opérationnel
-  du socle), invisible hors du registre (équipe, lead) et des admins. Comme « membres », refusée tant que la base
-  n'applique pas l'accès.
-- `classe` (création, `create_auto`, `update`, `register_push`) : code d'une classe de la guilde (`missions`,
-  `projet_structurant`, `groupe_de_travail`, `socle`). La visibilité envoyée reste celle de la quête.
-- `register_push` `{ personnes: [{ profil_id, niveau: "suivi" | "contributeur" | "equipe" | "lead" | null, fin? }], classe? }` :
-  inscrit ou retire (`niveau: null`) des personnes. Réponse par personne : `etat` = `inscrit`, `retire`,
-  `retire_par_la_personne` (elle a quitté la quête elle-même : jamais réinscrite) ou `hors_guilde` (aucun lien avec la
-  guilde). La personne qui a créé la quête en reste responsable sur CTG. Niveaux : suivi = la face (fiche, besoins
-  publics, nouvelles publiques, tâches ouvertes) ; contributeur = le contenu (salons, messages, décisions, heures) ;
-  équipe = les tâches internes ; lead = responsable. Trois mois de lecture après la clôture, sans écriture.
+- `visibilite: { mode: "equipe" }` (création, `update`) : quête **réservée à l'équipe**, invisible hors du registre
+  (équipe, lead) et des admins. Comme « membres », refusée tant que la base n'applique pas l'accès.
+- `classe` : plus aucune classe n'est imposée depuis le 8/12 ; `register_push` l'ignore.
+- `register_push` `{ personnes: [{ profil_id, niveau: "suivi" | "contributeur" | "equipe" | "lead" | null, fin? }] }` :
+  **ajout seul**. Une partie prenante ajoutée sur le site entre dans la quête avec ce niveau. Une personne déjà inscrite
+  garde le sien (`deja_inscrit`), `niveau: null` ne retire personne (`ignore` : la coordination décide sur CTG). Jamais
+  réinscrit : qui a quitté la quête elle-même (`retire_par_la_personne`) ou n'a aucun lien avec la guilde
+  (`hors_guilde`). Niveaux : suivi = la face ; contributeur = le contenu ; équipe = les tâches internes ; lead =
+  responsable. Trois mois de lecture après la clôture, sans écriture.
 - `tasks_push` `{ taches: [{ id, titre, description?, sous_taches?: [string | { titre, faite }], statut?, visibilite:
-  "interne" | "ouverte", ordre?, echeance?, assignes?: [profil_id], supprime? }] }` : une tâche par `id` de la base
-  (jamais de doublon). Les sous-tâches deviennent des lignes de la tâche. Sans `assignes`, les personnes qui l'ont prise
-  sur CTG restent. Une tâche retirée est effacée, sauf si des heures y sont déclarées (`raison: "heures_declarees"`).
+  "interne" | "ouverte", ordre?, echeance?, estimation_minutes?, assignes?: [profil_id] }] }` : **déménagement**, à
+  l'activation. Une tâche absente de la quête est créée et reliée à son `id` dans la base (`creee`) ; une tâche déjà
+  dans la quête n'est jamais modifiée ni supprimée (`deja_dans_la_quete`), donc l'appel se rejoue sans doublon.
+  `supprime` est ignoré. Les changements suivants sont proposés au référent, qui les valide et les écrit au nom de la
+  personne (MCP, avec contrôle de version).
 - `needs_push` marque les besoins envoyés **publics** : ils se voient sur la face d'une quête réservée.
 - `changes` `{ depuis, projet_id?, quest_id? }` : ce qui a changé depuis une date (92 jours au plus), pour toutes les
   quêtes reliées de la guilde ou pour une seule. Par quête : tâches prises ou cochées sur CTG (pas celles que le site
