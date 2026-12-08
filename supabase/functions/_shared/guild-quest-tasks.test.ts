@@ -38,20 +38,23 @@ Deno.test("sous-tâches de la base : lignes de la tâche", () => {
   assertEquals(taskDescription("", []), null);
 });
 
-Deno.test("tâches : créées une fois, reliées, la base l'emporte ; personnes gardées sans liste", async () => {
+Deno.test("tâches : déménagées une fois, jamais modifiées ensuite (la quête fait foi)", async () => {
   const a = base();
-  await pushTasks(a, G, P, Q, [{ id: "t1", titre: "Ouvrir la salle", visibilite: "ouverte" }, { id: "t2", titre: "Budget", visibilite: "interne" }]);
+  const r = await pushTasks(a, G, P, Q, [
+    { id: "t1", titre: "Ouvrir la salle", visibilite: "ouverte", estimation_minutes: 90, assignes: [DEHORS, MEMBRE] },
+    { id: "t2", titre: "Budget", visibilite: "interne", statut: "DONE" },
+  ]);
+  assertEquals(r.taches.map((t: any) => t.etat), ["creee", "creee"]);
   assertEquals(a.tables.quest_subtasks.length, 2);
   const t1 = a.tables.quest_subtasks.find((t: any) => t.external_ref === "t1")!;
-  assertEquals([t1.visibility, t1.status, t1.external_source], ["ouverte", "TODO", SOURCE]);
-  t1.assignee_user_ids = [MEMBRE]; // prise sur CTG
-  await pushTasks(a, G, P, Q, [{ id: "t1", titre: "Ouvrir la grande salle", visibilite: "ouverte", statut: "DONE" }]);
-  assertEquals(a.tables.quest_subtasks.length, 2);
-  assertEquals([t1.title, t1.status, t1.assignee_user_ids], ["Ouvrir la grande salle", "DONE", [MEMBRE]]);
-  assert(t1.completed_at);
-  // Avec une liste : remplacée, sans personne hors du registre et de la guilde.
-  await pushTasks(a, G, P, Q, [{ id: "t1", titre: "Ouvrir la grande salle", visibilite: "ouverte", assignes: [DEHORS, CREATEUR] }]);
-  assertEquals([t1.assignee_user_ids, t1.assignee_user_id, t1.completed_at], [[CREATEUR], CREATEUR, null]);
+  assertEquals([t1.visibility, t1.status, t1.external_source, t1.estimated_minutes, t1.assignee_user_ids],
+    ["ouverte", "TODO", SOURCE, 90, [MEMBRE]]);
+  assert(a.tables.quest_subtasks.find((t: any) => t.external_ref === "t2")!.completed_at);
+  // Cochée et prise sur CTG : un nouvel envoi de la base ne l'écrase pas, ne la duplique pas.
+  t1.status = "DONE"; t1.assignee_user_ids = [CREATEUR];
+  const r2 = await pushTasks(a, G, P, Q, [{ id: "t1", titre: "Ouvrir la grande salle", visibilite: "ouverte", statut: "TODO", assignes: [] }]);
+  assertEquals(r2.taches[0].etat, "deja_dans_la_quete");
+  assertEquals([a.tables.quest_subtasks.length, t1.title, t1.status, t1.assignee_user_ids], [2, "Ouvrir la salle", "DONE", [CREATEUR]]);
 });
 
 Deno.test("tâches : visibilité et statut obligatoires et connus ; quête d'un autre projet refusée", async () => {
@@ -60,35 +63,35 @@ Deno.test("tâches : visibilité et statut obligatoires et connus ; quête d'un 
   await assertRejects(() => pushTasks(base(), G, P, AUTRE_Q, [{ id: "t1", titre: "X", visibilite: "ouverte" }]), SyncError);
 });
 
-Deno.test("tâches : retirée = effacée, sauf si des heures y sont déclarées", async () => {
+Deno.test("tâches : une demande de suppression ne retire rien de la quête", async () => {
   const a = base();
-  await pushTasks(a, G, P, Q, [{ id: "t1", titre: "A", visibilite: "ouverte" }, { id: "t2", titre: "B", visibilite: "ouverte" }]);
-  const t2 = a.tables.quest_subtasks.find((t: any) => t.external_ref === "t2")!;
-  a.tables.contribution_logs.push({ id: "h1", subtask_id: t2.id, quest_id: Q, hours_logged: 2 });
-  const r = await pushTasks(a, G, P, Q, [{ id: "t1", supprime: true }, { id: "t2", supprime: true }]);
-  assertEquals(r.taches.map((t: any) => t.supprimee), [true, false]);
-  assertEquals(a.tables.quest_subtasks.map((t: any) => t.external_ref), ["t2"]);
+  await pushTasks(a, G, P, Q, [{ id: "t1", titre: "A", visibilite: "ouverte" }]);
+  const r = await pushTasks(a, G, P, Q, [{ id: "t1", supprime: true }, { id: "t9", supprime: true }]);
+  assertEquals(r.taches.map((t: any) => t.etat), ["deja_dans_la_quete", "ignoree"]);
+  assertEquals(a.tables.quest_subtasks.map((t: any) => t.external_ref), ["t1"]);
 });
 
-Deno.test("registre : inscrit les membres, jamais qui s'est retiré ni qui est hors de la guilde ; classe par code", async () => {
+Deno.test("registre : ajout seul ; jamais qui s'est retiré ni qui est hors de la guilde ; aucune classe imposée", async () => {
   const a = base();
   const r = await pushRegister(a, G, P, Q, [
     { profil_id: MEMBRE, niveau: "contributeur", fin: "2027-06-30" },
     { profil_id: PARTI, niveau: "equipe" },
     { profil_id: DEHORS, niveau: "suivi" },
-    { profil_id: CREATEUR, niveau: "equipe" },
+    { profil_id: CREATEUR, niveau: "suivi" },
   ], "missions");
-  assertEquals(r.personnes.map((p: any) => p.etat), ["inscrit", "retire_par_la_personne", "hors_guilde", "inscrit"]);
+  assertEquals(r.personnes.map((p: any) => p.etat), ["inscrit", "retire_par_la_personne", "hors_guilde", "deja_inscrit"]);
   const m = a.tables.quest_participants.find((p: any) => p.user_id === MEMBRE)!;
   assertEquals([m.access_level, m.role, m.status, m.ends_at.slice(0, 10)], ["contributeur", "COLLABORATOR", "ACCEPTED", "2027-06-30"]);
-  assertEquals(a.tables.quest_participants.find((p: any) => p.user_id === CREATEUR)!.role, "OWNER");
+  const c = a.tables.quest_participants.find((p: any) => p.user_id === CREATEUR)!;
+  assertEquals([c.role, c.access_level], ["OWNER", undefined]);
   assert(!a.tables.quest_participants.some((p: any) => p.user_id === PARTI || p.user_id === DEHORS));
-  assertEquals(a.tables.quests.find((q: any) => q.id === Q)!.class_id, "classe-missions");
-  // Retirer : la ligne s'efface, sauf celle de la personne qui a créé la quête.
-  await pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: null }, { profil_id: CREATEUR, niveau: null }]);
-  assertEquals(a.tables.quest_participants.map((p: any) => p.user_id), [CREATEUR]);
+  assertEquals(a.tables.quests.find((q: any) => q.id === Q)!.class_id, undefined);
+  // Niveau changé sur CTG : la base ne le baisse pas ; niveau null : personne n'est retiré.
+  m.access_level = "equipe";
+  const r2 = await pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "suivi" }, { profil_id: CREATEUR, niveau: null }]);
+  assertEquals(r2.personnes.map((p: any) => p.etat), ["deja_inscrit", "deja_inscrit"]);
+  assertEquals([m.access_level, a.tables.quest_participants.length], ["equipe", 2]);
   await assertRejects(() => pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "admin" }]), SyncError);
-  await assertRejects(() => pushRegister(a, G, P, Q, [], "inconnue"), SyncError);
 });
 
 Deno.test("depuis : passé, 92 jours au plus", () => {
