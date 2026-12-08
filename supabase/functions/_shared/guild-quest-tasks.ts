@@ -1,9 +1,13 @@
-// Tâches, registre et résumé des quêtes reliées aux projets du site Trois-Tiers (décision de PA du 4/12/2026).
+// Tâches, registre et résumé des quêtes reliées aux projets du site Trois-Tiers.
 // Utilisé par guild-quest-sync, avec la clé du site seule.
 //
-// - La base Trois-Tiers est maître des tâches, de la classe et du registre : elle les pousse ici, et l'emporte en cas
-//   de conflit. Elle lit d'abord ce qui a bougé sur CTG (changesSince : tâche prise, cochée, heures) pour le reprendre.
-// - Une personne qui s'est retirée elle-même d'une quête n'y est jamais réinscrite par la synchronisation.
+// Process des chantiers du 8/12/2026 (remplace le 4/12) : une fois la quête activée, c'est elle qui fait foi.
+// - tasks_push déménage : il crée les tâches qui ne sont pas encore dans la quête (repérées par leur origine, jamais
+//   en double si l'appel est rejoué) et ne modifie ni ne supprime jamais une tâche qui y est déjà. Les changements
+//   suivants passent par la validation du référent, au nom de la personne.
+// - register_push ajoute : les parties prenantes ajoutées sur le site entrent dans la quête ; personne n'en est retiré,
+//   aucun niveau n'est changé et aucune classe n'est imposée. Ce qui est fait sur CTG n'est jamais écrasé.
+// - Une personne qui s'est retirée elle-même d'une quête n'y est jamais réinscrite.
 // - changesSince ne lit que les quêtes que cette fonction a reliées aux projets du site, dans sa guilde. Chaque élément
 //   porte le niveau à partir duquel il se lit (suivi, contributeur, equipe) : le site filtre son résumé avec.
 import { questOf } from "./guild-quest-needs.ts";
@@ -21,6 +25,7 @@ const LIMITE = 500;
 export interface TacheSite {
   id?: unknown; titre?: unknown; description?: unknown; statut?: unknown; visibilite?: unknown;
   sous_taches?: unknown; ordre?: unknown; echeance?: unknown; assignes?: unknown; supprime?: unknown;
+  estimation_minutes?: unknown;
 }
 
 /** Les sous-tâches de la base (deux niveaux) deviennent des lignes de la tâche (un seul niveau sur CTG). */
@@ -45,9 +50,9 @@ async function assignables(admin: any, guildId: string, questId: string, ids: st
 }
 
 /**
- * Écrit les tâches envoyées par le site (version retenue par la base, qui l'emporte). Une tâche est reliée par son
- * identifiant dans la base (external_ref) : jamais de doublon. Sans `assignes`, les personnes qui l'ont prise sur CTG
- * restent ; avec, la liste les remplace. Une tâche retirée (supprime) est effacée, sauf si des heures y sont déclarées.
+ * Déménage les tâches envoyées par le site dans la quête : une tâche absente est créée, reliée à son identifiant dans
+ * la base (external_ref) ; une tâche déjà dans la quête n'est jamais modifiée ni supprimée (la quête fait foi).
+ * `supprime` est ignoré pour la même raison.
  */
 export async function pushTasks(admin: any, guildId: string, projetId: string, questId: string, liste: TacheSite[]) {
   await questOf(admin, guildId, projetId, questId);
@@ -56,16 +61,10 @@ export async function pushTasks(admin: any, guildId: string, projetId: string, q
   for (const t of liste) {
     const ref = txt(t?.id, 120);
     if (!REF.test(ref)) throw new SyncError("invalid_tasks", "identifiant de tâche de la base attendu");
-    const { data: existante } = await admin.from("quest_subtasks").select("id, quest_id, status, completed_at")
+    const { data: existante } = await admin.from("quest_subtasks").select("id")
       .eq("quest_id", questId).eq("external_source", SOURCE).eq("external_ref", ref).maybeSingle();
-    if (t?.supprime === true) {
-      if (!existante) { out.push({ id: ref, subtask_id: null, supprimee: true }); continue; }
-      const { data: heures } = await admin.from("contribution_logs").select("id").eq("subtask_id", existante.id).limit(1);
-      if (heures?.length) { out.push({ id: ref, subtask_id: existante.id, supprimee: false, raison: "heures_declarees" }); continue; }
-      await admin.from("quest_subtasks").delete().eq("id", existante.id);
-      out.push({ id: ref, subtask_id: existante.id, supprimee: true });
-      continue;
-    }
+    if (existante) { out.push({ id: ref, subtask_id: existante.id, etat: "deja_dans_la_quete" }); continue; }
+    if (t?.supprime === true) { out.push({ id: ref, subtask_id: null, etat: "ignoree" }); continue; }
     const titre = txt(t?.titre, 200);
     if (!titre) throw new SyncError("invalid_tasks", "titre de la tâche attendu");
     const statut = String(t?.statut ?? "TODO").toUpperCase();
@@ -74,37 +73,31 @@ export async function pushTasks(admin: any, guildId: string, projetId: string, q
     if (!VISIBILITES.has(visibilite)) throw new SyncError("invalid_tasks", "visibilite : interne ou ouverte");
     const echeance = typeof t?.echeance === "string" && /^\d{4}-\d{2}-\d{2}/.test(t.echeance) ? t.echeance.slice(0, 10) : null;
     const maj = new Date().toISOString();
-    const patch: Row = {
+    const ligne: Row = {
+      quest_id: questId, external_source: SOURCE, external_ref: ref,
       title: titre, description: taskDescription(t?.description, t?.sous_taches), status: statut, visibility: visibilite,
-      due_date: echeance, external_synced_at: maj, updated_at: maj,
+      due_date: echeance, external_synced_at: maj,
     };
-    if (Number.isInteger(t?.ordre)) patch.order_index = t.ordre;
-    if (statut === "DONE" && !existante?.completed_at) patch.completed_at = maj;
-    if (statut !== "DONE") { patch.completed_at = null; patch.completed_by_user_id = null; }
+    if (Number.isInteger(t?.ordre)) ligne.order_index = t.ordre;
+    if (Number.isInteger(t?.estimation_minutes) && (t.estimation_minutes as number) > 0) ligne.estimated_minutes = t.estimation_minutes;
+    if (statut === "DONE") ligne.completed_at = maj;
     if (Array.isArray(t?.assignes)) {
       const demandes = [...new Set(t.assignes.filter((a: unknown) => typeof a === "string" && UUID.test(a)))] as string[];
       const ok = await assignables(admin, guildId, questId, demandes);
       const gardes = demandes.filter((a) => ok.has(a));
-      patch.assignee_user_ids = gardes;
-      patch.assignee_user_id = gardes[0] ?? null;
+      ligne.assignee_user_ids = gardes;
+      ligne.assignee_user_id = gardes[0] ?? null;
     }
-    if (existante) {
-      const { error } = await admin.from("quest_subtasks").update(patch).eq("id", existante.id);
-      if (error) throw new SyncError("db", error.message ?? "update failed", 500);
-      out.push({ id: ref, subtask_id: existante.id, maj_le: maj });
-      continue;
-    }
-    const { data: cree, error } = await admin.from("quest_subtasks")
-      .insert({ ...patch, quest_id: questId, external_source: SOURCE, external_ref: ref }).select("id").single();
+    const { data: cree, error } = await admin.from("quest_subtasks").insert(ligne).select("id").single();
     if (error?.code === "23505") {
       // Créée en même temps par un autre appel : on renvoie la gagnante.
       const { data: g } = await admin.from("quest_subtasks").select("id")
         .eq("quest_id", questId).eq("external_source", SOURCE).eq("external_ref", ref).maybeSingle();
-      out.push({ id: ref, subtask_id: g?.id ?? null, maj_le: maj });
+      out.push({ id: ref, subtask_id: g?.id ?? null, etat: "deja_dans_la_quete" });
       continue;
     }
     if (error || !cree) throw new SyncError("db", error?.message ?? "insert failed", 500);
-    out.push({ id: ref, subtask_id: cree.id, maj_le: maj });
+    out.push({ id: ref, subtask_id: cree.id, etat: "creee" });
   }
   return { quest_id: questId, taches: out };
 }
@@ -112,19 +105,13 @@ export async function pushTasks(admin: any, guildId: string, projetId: string, q
 export interface PersonneSite { profil_id?: unknown; niveau?: unknown; fin?: unknown }
 
 /**
- * Écrit la classe et le registre de la quête, tenus par la base. `niveau: null` retire la personne. Une personne qui
- * s'est retirée elle-même n'est pas réinscrite ; une personne hors de la guilde (sans aucun lien avec elle) non plus.
- * La personne qui a créé la quête en reste responsable sur CTG, quel que soit son niveau.
+ * Ajoute à la quête les parties prenantes envoyées par le site. Ajout seul : une personne déjà inscrite garde son
+ * niveau, `niveau: null` ne retire personne (la coordination décide sur CTG) et `classe` est ignorée (plus de classe
+ * imposée depuis le 8/12). Jamais réinscrit : qui s'est retiré soi-même, qui n'a aucun lien avec la guilde.
  */
 export async function pushRegister(admin: any, guildId: string, projetId: string, questId: string,
-  personnes: PersonneSite[] | undefined, classe?: unknown) {
-  const q = await questOf(admin, guildId, projetId, questId);
-  let classeAppliquee: string | null | undefined;
-  if (classe !== undefined) {
-    classeAppliquee = classe === null ? null : await classId(admin, guildId, classe);
-    const { error } = await admin.from("quests").update({ class_id: classeAppliquee }).eq("id", questId);
-    if (error) throw new SyncError("db", error.message ?? "update failed", 500);
-  }
+  personnes: PersonneSite[] | undefined, _classe?: unknown) {
+  await questOf(admin, guildId, projetId, questId);
   const liste = personnes ?? [];
   if (!Array.isArray(liste) || liste.length > 300) throw new SyncError("invalid_register", "liste de personnes attendue (300 au plus)");
   const ids = liste.map((p) => String(p?.profil_id ?? ""));
@@ -132,41 +119,28 @@ export async function pushRegister(admin: any, guildId: string, projetId: string
   const { data: retraits } = ids.length
     ? await admin.from("quest_register_optouts").select("user_id").eq("quest_id", questId).in("user_id", ids) : { data: [] };
   const retires = new Set((retraits ?? []).map((r: Row) => r.user_id));
-  const dansGuilde = new Set<string>();
-  for (const id of ids) {
-    const { data: niveau } = await admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: id });
-    if (Number(niveau ?? 0) >= 1) dansGuilde.add(id);
-  }
   const { data: lignes } = ids.length
-    ? await admin.from("quest_participants").select("user_id, role").eq("quest_id", questId).in("user_id", ids) : { data: [] };
-  const existantes = new Map((lignes ?? []).map((l: Row) => [l.user_id, l]));
+    ? await admin.from("quest_participants").select("user_id").eq("quest_id", questId).in("user_id", ids) : { data: [] };
+  const inscrites = new Set((lignes ?? []).map((l: Row) => l.user_id));
   const out: Row[] = [];
   for (const p of liste) {
     const id = String(p.profil_id);
     const niveau = p?.niveau ?? null;
     if (niveau !== null && !NIVEAUX.has(String(niveau))) throw new SyncError("invalid_register", "niveau : suivi, contributeur, equipe, lead ou null");
-    const fin = typeof p?.fin === "string" && !Number.isNaN(Date.parse(p.fin)) ? new Date(p.fin).toISOString() : null;
-    const ligne = existantes.get(id) as Row | undefined;
-    if (niveau === null) {
-      if (ligne && id !== q.created_by_user_id) await admin.from("quest_participants").delete().eq("quest_id", questId).eq("user_id", id);
-      out.push({ profil_id: id, niveau: null, etat: "retire" });
-      continue;
-    }
+    if (inscrites.has(id)) { out.push({ profil_id: id, niveau, etat: "deja_inscrit" }); continue; }
+    if (niveau === null) { out.push({ profil_id: id, niveau: null, etat: "ignore" }); continue; }
     if (retires.has(id)) { out.push({ profil_id: id, niveau, etat: "retire_par_la_personne" }); continue; }
-    if (!dansGuilde.has(id) && !ligne) { out.push({ profil_id: id, niveau, etat: "hors_guilde" }); continue; }
-    const valeurs: Row = { access_level: niveau, ends_at: fin, status: "ACCEPTED" };
-    if (ligne) {
-      // Le rôle d'origine (OWNER de la personne qui a créé la quête…) reste ; seul le niveau compte pour l'accès.
-      const { error } = await admin.from("quest_participants").update(valeurs).eq("quest_id", questId).eq("user_id", id);
-      if (error) throw new SyncError("db", error.message ?? "update failed", 500);
-    } else {
-      const { error } = await admin.from("quest_participants")
-        .insert({ ...valeurs, quest_id: questId, user_id: id, role: niveau === "lead" ? "LEAD" : "COLLABORATOR" });
-      if (error && error.code !== "23505") throw new SyncError("db", error.message ?? "insert failed", 500);
-    }
+    const { data: lien } = await admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: id });
+    if (Number(lien ?? 0) < 1) { out.push({ profil_id: id, niveau, etat: "hors_guilde" }); continue; }
+    const fin = typeof p?.fin === "string" && !Number.isNaN(Date.parse(p.fin)) ? new Date(p.fin).toISOString() : null;
+    const { error } = await admin.from("quest_participants").insert({
+      quest_id: questId, user_id: id, access_level: niveau, ends_at: fin, status: "ACCEPTED",
+      role: niveau === "lead" ? "LEAD" : "COLLABORATOR",
+    });
+    if (error && error.code !== "23505") throw new SyncError("db", error.message ?? "insert failed", 500);
     out.push({ profil_id: id, niveau, fin, etat: "inscrit" });
   }
-  return { quest_id: questId, ...(classeAppliquee !== undefined ? { classe: classe ?? null } : {}), personnes: out };
+  return { quest_id: questId, personnes: out };
 }
 
 /** Identifiant d'une classe de la guilde, par son code (missions, projet_structurant, groupe_de_travail, socle…). */

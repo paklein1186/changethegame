@@ -8,8 +8,9 @@
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
 //     "classe"?: "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | … }
 //
-// Décision de PA du 4/12 : la base Trois-Tiers pousse les tâches (tasks_push), la classe et le registre (register_push),
-// et lit ce qui a bougé sur CTG depuis une date (changes : sans projet_id, toutes les quêtes reliées).
+// Process des chantiers du 8/12 (remplace le 4/12) : la quête fait foi une fois activée. tasks_push déménage les tâches
+// absentes sans jamais modifier celles de la quête ; register_push ajoute les parties prenantes sans retirer personne ni
+// imposer de classe ; create_auto est retirée (410). changes lit ce qui a bougé sur CTG depuis une date.
 //
 // Chaque réponse porte "visibilite_appliquee_par_la_base" : vrai seulement si la base empêche vraiment la lecture
 // des quêtes réservées (mesuré à chaque appel). Tant qu'il est faux, une visibilité « membres » est refusée (422).
@@ -66,6 +67,11 @@ serve(async (req) => {
     body = await req.json().catch(() => null);
     // Lire seulement l'état de la protection, sans rien publier.
     if (body?.action === "status") return reply({ ok: true });
+    // Création automatique : retirée par le process des chantiers du 8/12. Une quête ne naît que d'une activation
+    // explicite (référent ou coordination, avec un cadre publié), au nom de la personne qui active.
+    if (body?.action === "create_auto") {
+      return reply({ error: "action_retiree", detail: "create_auto est retirée (process du 8/12) : une quête naît d'une activation explicite" }, 410);
+    }
     // Quêtes de la guilde pour la file « à classer » du site (B5) : clé du site seule, lecture seule.
     if (body?.action === "guild_quests") return reply(await guildQuestsForSite(admin, guildId));
     // Ce qui a changé depuis une date (résumé hebdomadaire du site) : clé du site seule, lecture seule.
@@ -120,25 +126,6 @@ serve(async (req) => {
         return reply({ error: "only a public, members-only or team-only face can be published" }, 422);
       }
       return reply(await createQuest(admin, guildId, user.id, projetId, fields));
-    }
-    // Création automatique (décisions de PA du 28/11) : clé du site seule. Publique (projet transparent) : créée et
-    // publiée. Réservée aux membres (semi-sensible) : seulement si la base applique la visibilité ; publiée si la
-    // coordination l'a validée sur le site, sinon brouillon « en attente » notifié aux admins (salle d'attente).
-    // Auteur : `auteur` s'il administre la guilde, sinon la personne qui a créé la guilde.
-    if (body?.action === "create_auto") {
-      const publique = body?.visibilite?.mode === "public" && fields.public_visibility === "public" && fields.access_mode === "public";
-      const membres = body?.visibilite?.mode === "membres" && fields.access_mode === "members";
-      // Opérationnel du socle (4/12) : quête réservée à l'équipe, jamais en attente (personne d'autre ne la voit).
-      const equipe = body?.visibilite?.mode === "equipe" && fields.access_mode === "hidden";
-      if (!publique && !membres && !equipe) return reply({ error: "invalid_visibility", detail: "face publique, réservée aux membres ou à l'équipe attendue" }, 422);
-      if ((membres || equipe) && !enforced) return reply({ error: "visibility_not_enforced", detail: "la base ne protège pas encore les quêtes réservées" }, 422);
-      const enAttente = membres && body?.en_attente === true;
-      const auteur = typeof body?.auteur === "string" && UUID.test(body.auteur) && (await isGuildAdmin(admin, guildId, body.auteur))
-        ? body.auteur : null;
-      const { data: g } = await admin.from("guilds").select("created_by_user_id").eq("id", guildId).maybeSingle();
-      const author = auteur ?? g?.created_by_user_id;
-      if (!author) return reply({ error: "no_author", detail: "guilde sans créateur" }, 409);
-      return reply(await createQuest(admin, guildId, author, projetId, fields, enAttente));
     }
     if (body?.action === "update") {
       const questId = String(body?.quest_id ?? "");
