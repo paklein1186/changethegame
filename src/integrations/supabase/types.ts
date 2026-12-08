@@ -14560,6 +14560,11 @@ export type Database = {
         Returns: string
       }
       revoke_quest_access: { Args: { p_grant_id: string }; Returns: undefined }
+      ritual_occurrence_quest_id: {
+        Args: { _occurrence_id: string }
+        Returns: string
+      }
+      ritual_quest_id: { Args: { _ritual_id: string }; Returns: string }
       room_allows: {
         Args: { p_action: string; p_room_id: string; p_user_id: string }
         Returns: boolean
