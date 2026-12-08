@@ -21,6 +21,7 @@ import { FileText, Check, X, Clock, ChevronDown, Plus, AlertTriangle, Pencil, In
 
 import { computeVoteWeights, GOVERNANCE_MODELS, type GovernanceModel } from "@/lib/governanceWeights";
 import { formatDistanceToNow, format } from "date-fns";
+import { contractSignatoryIds } from "@/lib/contractSignatories";
 
 // ── Types ─────────────────────────────────────────────────────
 interface Props {
@@ -163,10 +164,11 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
     queryFn: async () => {
       const { data } = await supabase
         .from("quest_participants" as any)
-        .select("user_id")
+        .select("user_id, status, access_level, ends_at")
         .eq("quest_id", quest.id);
-      if (!data || data.length === 0) return [];
-      const userIds = (data as any[]).map((d) => d.user_id);
+      // Signataires possibles : membres actifs, contributeur et plus (la base refuse le suivi).
+      const userIds = contractSignatoryIds(data as any[]);
+      if (userIds.length === 0) return [];
       const { data: profiles } = await supabase
         .from("profiles_public")
         .select("user_id, name, avatar_url")
@@ -258,12 +260,13 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
 
       // Insert signatories
       if (selectedSignatories.length > 0 && newContract) {
-        await supabase.from("contract_signatories").insert(
+        const { error: sigError } = await supabase.from("contract_signatories").insert(
           selectedSignatories.map((uid) => ({
             contract_id: newContract.id,
             user_id: uid,
           }))
         );
+        if (sigError) throw sigError;
 
         // Notify signatories
         for (const uid of selectedSignatories) {
