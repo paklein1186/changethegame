@@ -4,7 +4,7 @@
 //   X-Site-Key: <clé du site>                                (toujours)
 //   Authorization: Bearer <jeton CTG de la personne>         (création seulement : coordination, ou référent attesté)
 //   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide"
-//              | "tasks_push" | "register_push" | "changes", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
+//              | "tasks_push" | "register_push" | "changes" | "notify", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
 //     "classe"?: "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | … }
 //
@@ -25,6 +25,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, registerLead, sameKey, SyncError, updateQuest, visibilityFields, whoActivates, withdrawQuest } from "../_shared/guild-quest-sync.ts";
 import { decideProposal, listNeeds, listProposals, pushNeeds } from "../_shared/guild-quest-needs.ts";
 import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild-quest-tasks.ts";
+import { pushSiteNotifications } from "../_shared/guild-site-notify.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -82,6 +83,8 @@ serve(async (req) => {
       if ((p !== undefined && !UUID.test(p)) || (q !== undefined && !UUID.test(q))) return reply({ error: "invalid id" }, 400);
       return reply(await changesSince(admin, guildId, body?.depuis, p, q));
     }
+    // Rappels « À valider » (décision du 8/12) : clé du site seule ; membres de la guilde, liens du site, une clé = une fois.
+    if (body?.action === "notify") return reply(await pushSiteNotifications(admin, guildId, origins, body?.notifications));
     const projetId = String(body?.projet_id ?? "");
     if (!UUID.test(projetId)) return reply({ error: "invalid projet_id" }, 400);
     if (body?.action === "withdraw") {
