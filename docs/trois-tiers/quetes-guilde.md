@@ -286,12 +286,13 @@ acceptée de chaque partie prenante, puis `needs_push` et `tasks_push`.
 - Sans version acceptée, un membre d'une quête à cadre lit sans écrire jusqu'à accepter le cadre sur CTG.
 - Tout est vérifié avant d'écrire : une personne mal décrite refuse tout l'appel.
 
-### Réunions et décisions depuis le site (point 3, PR suivante)
+### Réunions et décisions depuis le site (point 3, feu vert de PA du 9/12)
 
-Proposition retenue, à construire dans une PR à part (migration : identifiant du site sur les réunions et les
-décisions) : actions `meeting` et `decision` de `guild-quest-sync`, avec la clé du site **et le jeton CTG de la
-personne** ; l'écriture se fait avec ce jeton, donc les règles de la base s'appliquent (responsable de la quête,
-lecture seule, quête close), et la réunion ou la décision a un vrai auteur.
+Actions `meeting` et `decision` de `guild-quest-sync`, avec la clé du site **et**
+`Authorization: Bearer <jeton CTG de la personne>`, sur une quête reliée au projet. L'écriture se fait avec ce jeton
+(`site_quest_meeting`, `site_quest_decision`) : la base vérifie que la personne est responsable de la quête (référent,
+lead) ou de sa coordination, et qu'elle peut y écrire (lecture seule, quête close). La réunion ou la décision a donc un
+vrai auteur.
 
 ```json
 { "action": "meeting", "projet_id": "…", "quest_id": "…", "ref": "<id du site>",
@@ -300,9 +301,18 @@ lecture seule, quête close), et la réunion ou la décision a un vrai auteur.
   "decision": { "titre": "…", "description": "…", "options": ["…", "…"], "echeance": "ISO", "choix_multiple": false } }
 ```
 
-Réponse : `{ etat: "creee" | "deja_creee", reunion_id | decision_id }` ; rejouer avec le même `ref` ne crée rien.
-Des créneaux à choisir (« créneaux » au lieu de `debut`) deviendraient une décision « Quelle date ? » : à confirmer
-avec le site.
+- `ref` : lettres, chiffres, `_ . : -`, 120 caractères au plus ; rejouer avec le même `ref` ne crée rien
+  (`deja_creee`, même identifiant).
+- Réunion : titre 1–200, description ≤ 5000, `debut` à venir (dans les deux ans), durée 15–720 minutes (60 par
+  défaut), visio en https. Elle devient une réunion de quête ponctuelle avec une seule date, visible avec le contenu
+  de la quête. Réponse : `{ etat: "creee" | "deja_creee", reunion_id, occurrence_id }`.
+- Décision : titre 1–300, description ≤ 5000 ; `options` de 2 à 10 (1–200 caractères), sinon vote Pour / Contre /
+  Abstention ; `echeance` à venir ; `choix_multiple` avec des options seulement. Vote de quête ouvert, lu et voté selon
+  les règles des décisions de quête. Réponse : `{ etat: "creee" | "deja_creee", decision_id }`.
+- Créneaux à choisir : pas encore (`422 creneaux_non_pris_en_charge`) ; en attendant, une décision dont les options
+  sont les dates.
+- Refus : 401 sans jeton ou jeton refusé, 403 `pas_autorise` (pas responsable, ou lecture seule), 409 quête non reliée,
+  410 quête supprimée, 422 champ invalide (le détail dit lequel).
 
 ## Rappels « À valider » (décision de PA du 8/12, 3A + B)
 
