@@ -176,3 +176,45 @@ base Trois-Tiers. Toujours par `guild-quest-sync`, clé du site seule, sur une q
 
 Sur CTG, prendre une tâche ouverte (`take_quest_task`) et y déclarer des heures (`log_task_hours`) passent par la base ;
 les heures entrent dans le suivi des contributions, en attente de validation. Prendre une tâche n'inscrit pas au registre.
+
+## Cadre pour rejoindre (décisions de PA du 8/12, option B)
+
+Le site tient le cadre avant la quête ; à l'activation, il le verse **une seule fois** ; ensuite le cadre vit sur
+ChangeTheGame. Le cadre sert à entrer ; le contrat de quête (`quest_contracts`) vient ensuite, pour partager de l'argent
+ou de la valeur, et part de l'intention et des modalités du cadre.
+
+Base (migration `20261230090000_quest_cadre.sql`, test `supabase/tests/quest_cadre_rls.sql`) :
+
+- `quest_cadres` : une ligne par version (`version`, `intention` ≤ 2000, `modalites`, `pressenties`, `published_at`,
+  `source` = `ctg` ou `site`). Une version publiée ne change plus ; une nouvelle dépasse toujours la dernière.
+  `modalites` n'accepte que les rubriques du site : `reunions` (aucune, ponctuelles, regulieres), `reunions_note`,
+  `enveloppe` (absente, prevue), `attentes`, `confidentialite_niveau` (ouverte, interne, intime), `confidentialite`,
+  `type_groupe` (transparent, semi_transparent, ferme), `qui_peut_entrer`, `duree`, `sortie` ; textes de 2000
+  caractères au plus. Une clé inconnue est refusée.
+- `quests.entry_mode` : `ouvert` (membre dès le cadre validé), `sous_validation` (le référent accepte ou refuse),
+  `ferme` (invitations seulement). Vide : comme avant (publique : ouverte ; sinon sur demande).
+- Registre (`quest_participants`) : `intention` (300 caractères au plus, vérifiés par la base, affichée sous le nom),
+  `can_edit` (édition par défaut ; lecture si le référent le décide), `cadre_version` et `cadre_accepted_at`,
+  `edit_waiver_version` (édition rendue par le référent pour une version pas encore acceptée).
+- Lecture seule : un membre qui n'a pas accepté le cadre en vigueur, ou que le référent a mis en lecture, n'écrit plus
+  rien (messages, réponses, décisions, votes, salons, tâches, heures) ; `quest_accepts_writes` le vérifie.
+- Administration : référent ou lead de la quête, coordination (admins de la guilde), personne d'autre.
+
+Fonctions (au nom de la personne connectée, donc par le MCP pour le site) :
+
+| Fonction | Qui | Effet |
+|---|---|---|
+| `quest_cadre(quest)` | qui voit la face | mode d'entrée, cadre en vigueur (personnes pressenties pour le contenu seulement), situation de la personne |
+| `join_quest(quest, version, intention)` | qui voit la face | ouvert : membre (contributeur) ; sous validation : demande ; fermé : refus. `version` = la version en vigueur, sinon « Cadre périmé » |
+| `accept_quest_cadre(quest, version)` | membre | accepte la version en vigueur |
+| `set_quest_intention(quest, intention)` | membre | change son intention |
+| `publish_quest_cadre(quest, intention, modalites, pressenties, version_de_base)` | référent, coordination | nouvelle version ; « Cadre périmé » si une autre est sortie entre-temps ; membres prévenus |
+| `set_quest_entry_mode(quest, mode)` | référent, coordination | règle le mode d'entrée |
+| `decide_quest_join(demande, accepter)` | référent, coordination | accepte (contributeur, avec l'intention et la version de la demande) ou refuse |
+| `set_quest_member_edit(quest, personne, edition)` | référent, coordination | édition ou lecture ; rendre l'édition vaut pour la version en vigueur |
+| `quest_cadre_members(quest)` | référent, coordination | membres, version acceptée, lecture seule : la liste du tableau de coordination |
+
+Versement à l'activation (clé de service) : une ligne `quest_cadres` avec `source = 'site'`, le numéro de version du
+site et `published_at` = `publie_le` ; `quests.entry_mode` = le mode du chantier. Les versions suivantes, publiées sur
+CTG, continuent la numérotation. Reste à faire dans `guild-quest-sync` : ce versement, et l'intention et la version
+acceptée des parties prenantes dans `register_push`.
