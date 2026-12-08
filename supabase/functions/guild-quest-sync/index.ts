@@ -4,11 +4,13 @@
 //   X-Site-Key: <clé du site>                                (toujours)
 //   Authorization: Bearer <jeton CTG de la personne>         (création seulement : coordination, ou référent attesté)
 //   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide"
-//              | "tasks_push" | "register_push" | "cadre_push" | "changes" | "notify", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
+//              | "tasks_push" | "register_push" | "cadre_push" | "liens_push" | "changes" | "notify", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
 //     "classe"?: "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | …,
-//     "cadre"?: { version, intention, modalites, pressenties, publie_le }, "mode_entree"?: "ouvert" | "sous_validation" | "ferme" }
-// Le cadre se verse une seule fois, avec create (activation) ou cadre_push (quête déjà activée sans cadre).
+//     "cadre"?: { version, intention, modalites, pressenties, publie_le }, "mode_entree"?: "ouvert" | "sous_validation" | "ferme",
+//     "face.territoires"?: [id], "face.entites"?: [{ type: "GUILD" | "COMPANY", id, role }] }
+// Le cadre se verse une seule fois, avec create (activation) ou cadre_push (quête déjà activée sans cadre). Lieux,
+// organisations et territoires (identifiants CTG seulement) : dans la face, avec create ou liens_push, ajout seul.
 //
 // Process des chantiers du 8/12 (remplace le 4/12) : la quête fait foi une fois activée. tasks_push déménage les tâches
 // absentes sans jamais modifier celles de la quête ; register_push ajoute les parties prenantes sans retirer personne ni
@@ -27,6 +29,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFields, registerLead, sameKey, SyncError, updateQuest, visibilityFields, whoActivates, withdrawQuest } from "../_shared/guild-quest-sync.ts";
 import { decideProposal, listNeeds, listProposals, pushNeeds, questOf } from "../_shared/guild-quest-needs.ts";
 import { parseEntryMode, parseSiteCadre, pushCadre } from "../_shared/guild-quest-cadre.ts";
+import { parseSiteLinks, pushLinks } from "../_shared/guild-quest-links.ts";
 import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild-quest-tasks.ts";
 import { pushSiteNotifications } from "../_shared/guild-site-notify.ts";
 
@@ -102,14 +105,20 @@ serve(async (req) => {
       return reply(await publishNews(admin, guildId, projetId, questId, body?.nouvelle ?? {}, body?.auteur));
     }
     // Besoins et propositions d'aide (B4) : clé du site seule, sur une quête reliée au projet.
-    if (["needs", "needs_push", "proposals", "proposal_decide", "tasks_push", "register_push", "cadre_push"].includes(body?.action)) {
+    if (["needs", "needs_push", "proposals", "proposal_decide", "tasks_push", "register_push", "cadre_push", "liens_push"].includes(body?.action)) {
       const questId = String(body?.quest_id ?? "");
       if (!UUID.test(questId)) return reply({ error: "invalid quest_id" }, 400);
       if (body.action === "cadre_push") {
         const cadre = parseSiteCadre(body?.cadre);
-        const mode = parseEntryMode(body?.mode_entree);
+        const mode = parseEntryMode(body?.mode_entree) ?? cadre.mode_entree;
+        const q = await questOf(admin, guildId, projetId, questId);
+        // Sans personne qui active : le brouillon de contrat revient à qui a créé la quête.
+        return reply({ quest_id: questId, cadre: await pushCadre(admin, questId, cadre, mode, null, q.created_by_user_id ?? null) });
+      }
+      if (body.action === "liens_push") {
+        const liens = parseSiteLinks(body?.face?.entites ?? [], body?.face?.territoires, guildId)!;
         await questOf(admin, guildId, projetId, questId);
-        return reply({ quest_id: questId, cadre: await pushCadre(admin, questId, cadre, mode, null) });
+        return reply({ quest_id: questId, ...(await pushLinks(admin, guildId, questId, liens, null)) });
       }
       if (body.action === "tasks_push") return reply(await pushTasks(admin, guildId, projetId, questId, body?.taches));
       if (body.action === "register_push") return reply(await pushRegister(admin, guildId, projetId, questId, body?.personnes, body?.classe));
@@ -131,7 +140,8 @@ serve(async (req) => {
     if (body?.action === "create") {
       // Cadre et mode vérifiés avant tout : un cadre refusé ne laisse pas de quête sans cadre.
       const cadre = body?.cadre === undefined ? null : parseSiteCadre(body.cadre);
-      const mode = parseEntryMode(body?.mode_entree);
+      const mode = parseEntryMode(body?.mode_entree) ?? cadre?.mode_entree ?? null;
+      const liens = parseSiteLinks(body?.face?.entites, body?.face?.territoires, guildId);
       const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
       const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", { auth: { persistSession: false } });
       const { data } = token ? await anon.auth.getUser(token) : { data: null };
@@ -147,7 +157,8 @@ serve(async (req) => {
       const out = await createQuest(admin, guildId, user.id, projetId, fields);
       if (qui === "referent" && out.created) await registerLead(admin, out.quest_id, user.id);
       const versement = cadre ? await pushCadre(admin, out.quest_id, cadre, mode, user.id) : null;
-      return reply({ ...out, active_par: qui, ...(versement ? { cadre: versement } : {}) });
+      const relies = liens ? await pushLinks(admin, guildId, out.quest_id, liens, user.id) : null;
+      return reply({ ...out, active_par: qui, ...(versement ? { cadre: versement } : {}), ...(relies ?? {}) });
     }
     if (body?.action === "update") {
       const questId = String(body?.quest_id ?? "");

@@ -98,17 +98,22 @@ Deno.test("registre : intention et cadre accepté sur le site entrent avec la pe
   const a = base();
   a.tables.quest_cadres = [{ quest_id: Q, version: 2, source: "site" }];
   const r = await pushRegister(a, G, P, Q, [
-    { profil_id: MEMBRE, niveau: "contributeur", intention: "  Je tiens la cartographie  ", cadre_version: 2, cadre_accepte_le: "2026-12-07T09:00:00Z" },
+    { profil_id: MEMBRE, niveau: "contributeur", intention: "  Je tiens la cartographie  ", cadre_version: 2, accepte_le: "2026-12-07T09:00:00Z" },
     { profil_id: CREATEUR, niveau: null, intention: "Je coordonne", cadre_version: 2 },
   ]);
   assertEquals(r.personnes.map((p: any) => p.etat), ["inscrit", "deja_inscrit"]);
-  assertEquals(r.personnes[1].complete, ["intention", "cadre_version"]);
+  assertEquals(r.personnes[1].mis_a_jour, ["intention", "cadre_version"]);
   const m = a.tables.quest_participants.find((p: any) => p.user_id === MEMBRE)!;
   assertEquals([m.intention, m.cadre_version, m.cadre_accepted_at], ["Je tiens la cartographie", 2, "2026-12-07T09:00:00.000Z"]);
   // Changée sur CTG par la personne : un nouvel envoi du site ne la remplace pas.
   m.intention = "Écrite sur CTG";
   const r2 = await pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "contributeur", intention: "Ancienne", cadre_version: 2 }]);
-  assertEquals([r2.personnes[0].complete, m.intention], [undefined, "Écrite sur CTG"]);
+  assertEquals([r2.personnes[0].mis_a_jour, m.intention], [undefined, "Écrite sur CTG"]);
+  // Version : monte seulement (v3 publiée sur CTG et acceptée là-bas ; le site renvoie v2 : rien ne change).
+  a.tables.quest_cadres.push({ quest_id: Q, version: 3, source: "ctg" });
+  m.cadre_version = 3;
+  const r3 = await pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "contributeur", cadre_version: 2 }]);
+  assertEquals([r3.personnes[0].mis_a_jour, m.cadre_version], [undefined, 3]);
   // Tout est vérifié avant d'écrire : intention trop longue ou version inconnue refusent l'appel entier.
   const NOUVELLE = "00000000-0000-0000-0000-0000000000d3";
   a.tables.guild_members.push({ guild_id: G, user_id: NOUVELLE });
@@ -116,7 +121,7 @@ Deno.test("registre : intention et cadre accepté sur le site entrent avec la pe
   await assertRejects(() => pushRegister(a, G, P, Q, [
     { profil_id: NOUVELLE, niveau: "contributeur" }, { profil_id: DEHORS, niveau: "suivi", intention: "x".repeat(301) },
   ]), SyncError);
-  await assertRejects(() => pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "contributeur", cadre_version: 3 }]), SyncError);
+  await assertRejects(() => pushRegister(a, G, P, Q, [{ profil_id: MEMBRE, niveau: "contributeur", cadre_version: 9 }]), SyncError);
   assertEquals(a.tables.quest_participants.length, avant);
 });
 

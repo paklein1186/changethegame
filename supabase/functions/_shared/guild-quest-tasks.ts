@@ -7,8 +7,8 @@
 //   suivants passent par la validation du référent, au nom de la personne.
 // - register_push ajoute : les parties prenantes ajoutées sur le site entrent dans la quête ; personne n'en est retiré,
 //   aucun niveau n'est changé et aucune classe n'est imposée. Ce qui est fait sur CTG n'est jamais écrasé.
-//   L'intention et la version du cadre acceptée sur le site entrent avec la personne ; pour qui est déjà inscrit, elles
-//   ne remplissent que ce qui est vide.
+//   L'intention et la version du cadre acceptée sur le site entrent avec la personne ; pour qui est déjà inscrit,
+//   l'intention ne remplit qu'une intention vide et la version ne fait que monter.
 // - Une personne qui s'est retirée elle-même d'une quête n'y est jamais réinscrite.
 // - changesSince ne lit que les quêtes que cette fonction a reliées aux projets du site, dans sa guilde. Chaque élément
 //   porte le niveau à partir duquel il se lit (suivi, contributeur, equipe) : le site filtre son résumé avec.
@@ -106,13 +106,14 @@ export async function pushTasks(admin: any, guildId: string, projetId: string, q
 
 export interface PersonneSite {
   profil_id?: unknown; niveau?: unknown; fin?: unknown;
-  intention?: unknown; cadre_version?: unknown; cadre_accepte_le?: unknown;
+  intention?: unknown; cadre_version?: unknown; accepte_le?: unknown; cadre_accepte_le?: unknown;
 }
 
 /**
  * Ajoute au registre les parties prenantes venues du site, avec leur intention (300 caractères au plus) et la version
- * du cadre qu'elles ont acceptée sur le site. Personne n'est retiré ni changé de niveau ; pour qui est déjà inscrit,
- * l'intention et le cadre accepté ne remplissent que ce qui est vide, jamais ce que la personne a écrit sur CTG.
+ * du cadre qu'elles ont acceptée sur le site. Personne n'est retiré ni changé de niveau. Pour qui est déjà inscrit :
+ * l'intention ne remplit qu'une intention vide (jamais ce que la personne a écrit sur CTG) ; la version acceptée ne
+ * fait que monter, jamais redescendre sous ce que la personne a accepté sur CTG.
  * Tout est vérifié avant d'écrire : une personne mal décrite refuse tout l'appel.
  */
 export async function pushRegister(admin: any, guildId: string, projetId: string, questId: string,
@@ -141,8 +142,9 @@ export async function pushRegister(admin: any, guildId: string, projetId: string
         throw new SyncError("invalid_register", "cadre_version : une version du cadre versé dans la quête", 422);
       }
       cadre = p.cadre_version as number;
-      const t = typeof p?.cadre_accepte_le === "string" ? Date.parse(p.cadre_accepte_le) : now;
-      if (Number.isNaN(t) || t > now + 5 * 60_000) throw new SyncError("invalid_register", "cadre_accepte_le : date ISO passée");
+      const brut = p?.accepte_le ?? p?.cadre_accepte_le;
+      const t = typeof brut === "string" ? Date.parse(brut) : brut == null ? now : NaN;
+      if (Number.isNaN(t) || t > now + 5 * 60_000) throw new SyncError("invalid_register", "accepte_le : date ISO passée");
       accepte = new Date(t).toISOString();
     }
     const fin = typeof p?.fin === "string" && !Number.isNaN(Date.parse(p.fin)) ? new Date(p.fin).toISOString() : null;
@@ -162,12 +164,12 @@ export async function pushRegister(admin: any, guildId: string, projetId: string
     if (ligne) {
       const complete: Row = {};
       if (p.intention && !ligne.intention) complete.intention = p.intention;
-      if (p.cadre && ligne.cadre_version == null) { complete.cadre_version = p.cadre; complete.cadre_accepted_at = p.accepte; }
+      if (p.cadre && p.cadre > Number(ligne.cadre_version ?? 0)) { complete.cadre_version = p.cadre; complete.cadre_accepted_at = p.accepte; }
       if (Object.keys(complete).length) {
         const { error } = await admin.from("quest_participants").update(complete).eq("quest_id", questId).eq("user_id", id);
         if (error) throw new SyncError("db", error.message ?? "update failed", 500);
       }
-      out.push({ profil_id: id, niveau, etat: "deja_inscrit", ...(Object.keys(complete).length ? { complete: Object.keys(complete).filter((k) => k !== "cadre_accepted_at") } : {}) });
+      out.push({ profil_id: id, niveau, etat: "deja_inscrit", ...(Object.keys(complete).length ? { mis_a_jour: Object.keys(complete).filter((k) => k !== "cadre_accepted_at") } : {}) });
       continue;
     }
     if (niveau === null) { out.push({ profil_id: id, niveau: null, etat: "ignore" }); continue; }
