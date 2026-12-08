@@ -30,3 +30,10 @@
 - [x] Sécuriser les émissions et réserver Commons Pulse aux admins de la plateforme.
 - [x] Créditer réellement le token d’une contribution liée à une sous-tâche.
 - [x] Tester les droits, les crédits et l’absence de double récompense (transaction annulée et parcours connecté temporaire).
+
+# Mise en production PR 95–98
+
+- [x] Confirmer main 7cda9438 et la clôture incluant les tâches du site déjà appliquée.
+- [x] Appliquer les migrations cadre, contrats et rappels du site, puis vérifier leurs objets en production.
+- [x] Redéployer guild-quest-sync sans lancer de synchronisation ni envoyer de rappel.
+- [ ] Republier le frontend et contrôler le résultat de publication.

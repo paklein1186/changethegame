@@ -610,6 +610,27 @@
       "when": 1796764238189,
       "tag": "0086_close_quest_site_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1796771500025,
+      "tag": "0087_quest_cadre",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796771536100,
+      "tag": "0088_quest_contracts_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796771548023,
+      "tag": "0089_site_sync_notifications",
+      "breakpoints": true
     }
   ]
 }
