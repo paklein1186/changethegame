@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Clock, Hand, Loader2, Lock, RefreshCw, Users } from "lucide-react";
+import { Clock, Hand, Loader2, Lock, ArrowDownToLine, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -73,8 +73,8 @@ export function SubtaskSharing({ questId, subtask, userId, canManage, questClose
 
   return (
     <div className="flex items-center gap-1 shrink-0">
-      {synced && <span title={t("questTasks.syncedHint")}><RefreshCw className="h-3 w-3 text-muted-foreground" aria-label={t("questTasks.synced")} /></span>}
-      {canManage && !synced ? (
+      {synced && <span title={t("questTasks.syncedHint")}><ArrowDownToLine className="h-3 w-3 text-muted-foreground" aria-label={t("questTasks.synced")} /></span>}
+      {canManage ? (
         <Select value={subtask.visibility ?? UNSET} onValueChange={setVisibility} disabled={busy === "vis"}>
           <SelectTrigger className="h-7 w-[96px] text-[11px]" aria-label={t("questTasks.visibility")}><SelectValue /></SelectTrigger>
           <SelectContent>
