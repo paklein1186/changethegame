@@ -112,7 +112,7 @@ function actionSummary(action: ProposedAction): string {
 const CONTEXT_HINTS: Record<string, string> = {
   global: "Describe what you want to achieve and I'll propose quests, guilds, or services.",
   onboarding: "Tell me about your work, your territory and the kind of missions you are looking for.",
-  guild: "Explain what this guild should coordinate and I'll propose quests, services and rituals.",
+  guild: "Explain what this guild should coordinate and I'll propose quests, services and meetings.",
   quest: "Describe the quest in your own words (goals, people, timing, resources) and I'll refine it.",
   territory: "Tell me about this territory (actors, lands, challenges) and I'll sketch quests, entities and living systems.",
 };

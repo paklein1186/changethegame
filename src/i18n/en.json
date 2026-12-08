@@ -869,7 +869,7 @@
         "p3d": "An Open Trust Graph: peer attestations, endorsements, and memory that survives departures.",
         "p4t": "Organise",
         "p4s": "Rooted and federated communities of practice",
-        "p4d": "Guilds, pods and rituals to structure the collective and fill the missing skills of a quest.",
+        "p4d": "Guilds, pods and meetings to structure the collective and fill the missing skills of a quest.",
         "p5t": "Augment",
         "p5s": "AI as a territorial companion",
         "p5d": "An AI attached to the territory, not to the founder: memory, synthesis and matchmaking in service of human cooperation.",
@@ -1322,7 +1322,7 @@
       "partnershipAccepted": "Partnership accepted",
       "contributionRecorded": "Contribution recorded",
       "newDecisionIn": "New decision in {{name}}",
-      "newRitualIn": "New ritual in {{name}}",
+      "newRitualIn": "New meeting in {{name}}",
       "newPostIn": "New post in {{name}}",
       "newEventIn": "New event in {{name}}",
       "newServiceIn": "New service in {{name}}",
@@ -1963,9 +1963,9 @@
       {
         "title": "A Collective Organizing Its Actions",
         "audience": "Collectives",
-        "description": "A community, choir, DAO, or citizen group creates a guild to access rituals & online gatherings, internal and public quests, shared task management, a co-financing pool (fiat + credits), and partnerships with other guilds.",
+        "description": "A community, choir, DAO, or citizen group creates a guild to access meetings & online gatherings, internal and public quests, shared task management, a co-financing pool (fiat + credits), and partnerships with other guilds.",
         "features": [
-          "Rituals & gatherings",
+          "Meetings & gatherings",
           "Internal quests",
           "Shared tasks",
           "Co-financing",
@@ -2008,10 +2008,10 @@
       {
         "title": "Real-World Community Activation",
         "audience": "Citizens",
-        "description": "Users with shared motivations meet physically, organize walk-throughs, workshops, hackathons and rituals, sync events with guild calendars, and create local micro-communities inside larger guilds. A bridge between digital commons and real territory life.",
+        "description": "Users with shared motivations meet physically, organize walk-throughs, workshops, hackathons and meetings, sync events with guild calendars, and create local micro-communities inside larger guilds. A bridge between digital commons and real territory life.",
         "features": [
           "Physical meetups",
-          "Events & rituals",
+          "Events & meetings",
           "Calendar sync",
           "Local micro-communities"
         ]
@@ -2107,19 +2107,19 @@
       },
       {
         "title": "Guilds — Communities Designed for Action",
-        "description": "Autonomous communities with rituals & gatherings, members & roles, internal quests, partnerships, collective funding, shared knowledge and distributed governance.",
+        "description": "Autonomous communities with meetings & gatherings, members & roles, internal quests, partnerships, collective funding, shared knowledge and distributed governance.",
         "aiFeatures": [
           "Publish public quests",
           "Onboard organizations",
           "Co-finance missions",
           "Co-create learning environments",
-          "Define rules, traditions & rituals"
+          "Define rules, traditions & meetings"
         ],
         "goal": "Structure communities so they can act with clarity, agency and collective intelligence."
       },
       {
         "title": "Quests — The Engine of Value and Impact",
-        "description": "Professional missions, community challenges, territorial actions, rituals, learning pathways, creative explorations and transition projects.",
+        "description": "Professional missions, community challenges, territorial actions, meetings, learning pathways, creative explorations and transition projects.",
         "aiFeatures": [
           "Funded via fiat, credits, XP sponsorship, guild or territorial funds",
           "Quest templates for structured missions",
@@ -2142,7 +2142,7 @@
         "aiFeatures": [
           "Augmented messaging (AI summaries, actions, recommendations)",
           "In-person meetings and explorations",
-          "Hybrid events (rituals, masterclasses, gatherings)",
+          "Hybrid events (meetings, masterclasses, gatherings)",
           "Cross-territory learning loops"
         ],
         "goal": "Weave meaningful networks of practice, purpose and mutual support."
@@ -2163,7 +2163,7 @@
     "aiRoleItems": [
       "Structure ideas into quests",
       "Generate bios & proposals",
-      "Summarize rituals & meetings",
+      "Summarize meetings",
       "Suggest connections & opportunities",
       "Diagnose territories",
       "Align tasks with missions",
@@ -2542,8 +2542,8 @@
       "discoverGuilds": "Discover guilds",
       "myTerritory": "My territory",
       "meetPeople": "Meet people",
-      "eventsRituals": "Events & rituals",
-      "eventsRitualsPrompt": "I want to find upcoming events, rituals, or workshops in my territory or guilds. What's happening soon?",
+      "eventsRituals": "Events & meetings",
+      "eventsRitualsPrompt": "I want to find upcoming events, meetings, or workshops in my territory or guilds. What's happening soon?",
       "coursesLearning": "Courses & learning",
       "globalSearch": "Global search"
     },
@@ -2884,7 +2884,7 @@
       "deliverablesTitle": "4. Deliverables",
       "deliverablesBody": "[List key deliverables expected from contributors.]",
       "disputeTitle": "5. Dispute Resolution",
-      "disputeBody": "Disputes are resolved through the guild's conflict resolution ritual. Any contributor may raise a dispute via the Discussions panel.",
+      "disputeBody": "Disputes are resolved through the guild's conflict resolution meeting. Any contributor may raise a dispute via the Discussions panel.",
       "exitTitle": "6. Exit Conditions",
       "exitBody": "[Define conditions under which a contributor may exit and what happens to their share.]"
     }
@@ -3967,12 +3967,12 @@
       "discussions": "Discussions",
       "docs": "Docs",
       "decisions": "Decisions",
-      "rituals": "Rituals"
+      "rituals": "Meetings"
     },
     "disabled": {
       "discussions": "Discussions are disabled for this guild.",
       "docs": "Docs space is disabled for this guild.",
-      "rituals": "Rituals are disabled for this guild.",
+      "rituals": "Meetings are disabled for this guild.",
       "membersOnlyGovernance": "Only members whose dues are paid take part in decisions. Join from the Membership card.",
       "joinToParticipate": "Join the guild to participate in decisions."
     }
@@ -4209,10 +4209,10 @@
     "notMet": "Not met"
   },
   "guildRituals": {
-    "title": "Rituals",
+    "title": "Meetings",
     "subtitle": "Periodic collective synchronization — governance, culture, and coordination cadence.",
-    "createRitual": "Create Ritual",
-    "loading": "Loading rituals…",
+    "createRitual": "Create Meeting",
+    "loading": "Loading meetings…",
     "share": "Share",
     "shareCallLink": "Share call link",
     "shareLinkHint": "Anyone with this link can join the call — no account needed.",
@@ -4224,15 +4224,15 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "scheduleNext": "Schedule Next Occurrence",
-    "emptyNoAdmin": "No rituals have been set up for this guild yet.",
-    "emptyAdmin": "Create your first ritual to establish a collective cadence.",
+    "emptyNoAdmin": "No meetings have been set up for this guild yet.",
+    "emptyAdmin": "Create your first meeting to establish a collective cadence.",
     "tabs": {
       "upcoming": "Upcoming ({{count}})",
       "archive": "Archive ({{count}})"
     },
-    "noUpcoming": "No upcoming rituals scheduled.",
-    "noCompleted": "No completed rituals yet.",
-    "ritualFallback": "Ritual",
+    "noUpcoming": "No upcoming meetings scheduled.",
+    "noCompleted": "No completed meetings yet.",
+    "ritualFallback": "Meeting",
     "durationMin": "Duration: {{minutes}} min",
     "addToCalendar": "Add to calendar (.ics)",
     "joinCall": "Join Call",
@@ -4259,8 +4259,8 @@
       "declined": "Declined",
       "selectDateTime": "Please select date and time",
       "scheduleFailed": "Failed to schedule",
-      "occurrenceScheduled": "Ritual occurrence scheduled",
-      "markedCompleted": "Ritual marked as completed"
+      "occurrenceScheduled": "Meeting date scheduled",
+      "markedCompleted": "Meeting marked as completed"
     }
   },
   "opportunities": {
@@ -4675,7 +4675,7 @@
     "overview": "Overview",
     "updates": "Updates",
     "discussion": "Discussion",
-    "rituals": "Rituals",
+    "rituals": "Meetings",
     "decisions": "Decisions",
     "opportunities": "Opportunities",
     "documents": "Documents",
@@ -5781,9 +5781,9 @@
   },
   "uiCreateRitualDialog": {
     "titleIsRequired": "Title is required",
-    "failedToCreateRitual": "Failed to create ritual",
+    "failedToCreateRitual": "Failed to create meeting",
     "title": "Title",
-    "ritualName": "Ritual name",
+    "ritualName": "Meeting name",
     "description": "Description",
     "purposeAndContext": "Purpose and context…",
     "addSegment": "Add Segment",
@@ -5802,11 +5802,11 @@
     "back": "Back",
     "next": "Next",
     "chooseSessionType": "Choose Session Type",
-    "ritualDetails": "Ritual Details",
+    "ritualDetails": "Meeting Details",
     "reviewCreate": "Review & Create",
     "no": "No",
-    "createRitual": "Create Ritual",
-    "ritualCreated": "Ritual created",
+    "createRitual": "Create Meeting",
+    "ritualCreated": "Meeting created",
     "programStructure": "Program Structure",
     "accessRewards": "Access & Rewards",
     "frequency": "Frequency",
@@ -5923,9 +5923,9 @@
     "cancel": "Cancel",
     "cancelEvent": "Cancel Event",
     "loadingEvents": "Loading events…",
-    "eventsRituals": "Events & Rituals",
+    "eventsRituals": "Events & Meetings",
     "createEvent": "Create Event",
-    "noEventsOrRitualsScheduledYet": "No events or rituals scheduled yet.",
+    "noEventsOrRitualsScheduledYet": "No events or meetings scheduled yet.",
     "title": "Title",
     "eventTitle": "Event title",
     "description": "Description",
@@ -5935,7 +5935,7 @@
     "publicAnyoneWithLink": "Public (anyone with link)",
     "paidEvent": "Paid Event",
     "addedToWaitlist": "Added to waitlist",
-    "ritual": "Ritual",
+    "ritual": "Meeting",
     "registered": "Registered!",
     "registrationSubmitted": "Registration submitted",
     "buyTicket": "Buy Ticket",
@@ -8071,7 +8071,7 @@
     "kanbanBoard": "Kanban Board",
     "docsSpace": "Docs Space",
     "applicationProcess": "Application Process",
-    "rituals": "Rituals",
+    "rituals": "Meetings",
     "discussionTab": "Discussion Tab",
     "enableDiscussionTab": "Enable Discussion Tab",
     "adminsOnly": "Admins only",
@@ -8690,7 +8690,7 @@
     "freezePie": "Freeze Pie",
     "directTopUp": "Direct Top-Up",
     "allowCommunityFundraising": "Allow community fundraising",
-    "rituals": "Rituals",
+    "rituals": "Meetings",
     "discussion": "Discussion",
     "insufficientCtgBalance": "Insufficient $CTG balance.",
     "campaigns": "Campaigns",
@@ -9463,7 +9463,7 @@
     "ctgProduce": "produce",
     "ctgCirculatory": "(circulatory)",
     "earnedService": "Earned (Service)",
-    "earnedRitual": "Earned (Ritual)",
+    "earnedRitual": "Earned (Meeting)",
     "earnedGovernance": "Earned (Governance)",
     "earnedMentorship": "Earned (Mentorship)",
     "received": "Received",
@@ -9768,11 +9768,11 @@
   },
   "uiIcsFeedsManager": {
     "allMyCtgEvents": "All my CTG events",
-    "bookingsRitualsAndGuildEventsYou": "Bookings, rituals, and guild events you attend",
+    "bookingsRitualsAndGuildEventsYou": "Bookings, meetings, and guild events you attend",
     "onlyMyBookings": "Only my bookings",
     "serviceBookingsWhereYouAreProvider": "Service bookings where you are provider or client",
-    "onlyRitualsEvents": "Only rituals & events",
-    "ritualSessionsAndGuildEventsYou": "Ritual sessions and guild events you attend",
+    "onlyRitualsEvents": "Only meetings & events",
+    "ritualSessionsAndGuildEventsYou": "Meetings and guild events you attend",
     "icsUrlCopiedToClipboard": "ICS URL copied to clipboard",
     "theOldUrlIsNowInvalid": "The old URL is now invalid.",
     "subscribeToYourChangethegameEventsIn": "Subscribe to your changethegame events in Google Calendar, Apple Calendar, Outlook, or any tool that supports ICS feeds. These feeds are read-only and automatically refresh.",
@@ -10611,7 +10611,7 @@
     "nonTransferableReputationScoreReflectingYour": "— Non-transferable reputation score reflecting your mastery & commitment.",
     "yourFiatEarningsFromPaidServices": "Your fiat earnings from paid services and bookings. Managed via Stripe.",
     "nonMonetaryUtilityCreditsForPlatform": "Non-monetary utility credits for platform features and quotas. Subject to 1%/month fade to encourage circulation.",
-    "ctgWhatYouProduceForThe": "🌱 $CTG = what you produce for the commons. Earned through contributions (quests, rituals, governance, documentation). Fades 1%/month. Cannot be purchased. Transfer to collaborators or exchange for Credits.",
+    "ctgWhatYouProduceForThe": "🌱 $CTG = what you produce for the commons. Earned through contributions (quests, meetings, governance, documentation). Fades 1%/month. Cannot be purchased. Transfer to collaborators or exchange for Credits.",
     "viewWallet": "View Wallet",
     "xpLevel": "XP Level",
     "viewXpLadder": "View XP Ladder",
@@ -10762,7 +10762,7 @@
   "uiWorkCalendarTab": {
     "noTitle": "(No title)",
     "next": "Next →",
-    "noUpcomingEventsOrRitualsYou": "No upcoming events or rituals you're attending.",
+    "noUpcomingEventsOrRitualsYou": "No upcoming events or meetings you're attending.",
     "join": "Join",
     "goTo": "Go to",
     "joinCall": "Join call",
@@ -12218,9 +12218,9 @@
     "callLinkCopied": "Call link copied!",
     "anyoneWithThisLinkCanJoin": "Anyone with this link can join — no account needed.",
     "failedToCopy": "Failed to copy",
-    "loadingRitualCall": "Loading ritual call…",
-    "ritualNotFound": "Ritual not found",
-    "thisRitualOccurrenceDoesnTExist": "This ritual occurrence doesn't exist or has been removed.",
+    "loadingRitualCall": "Loading meeting call…",
+    "ritualNotFound": "Meeting not found",
+    "thisRitualOccurrenceDoesnTExist": "This meeting doesn't exist or has been removed.",
     "back": "Back",
     "guild": "Guild",
     "quest": "Quest",
@@ -12234,10 +12234,10 @@
     "takeNotesDuringTheSession": "Take notes during the session…",
     "declined": "Declined",
     "work": "Work",
-    "rituals": "Rituals",
+    "rituals": "Meetings",
     "call": "Call",
     "scheduled": "Scheduled",
-    "ritual": "Ritual",
+    "ritual": "Meeting",
     "schedule": "Schedule",
     "minSession": "min session",
     "attending": "Attending",
