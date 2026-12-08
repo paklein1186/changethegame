@@ -134,6 +134,12 @@ Le seul cas que (b) traiterait mieux, un champ discret sur une face visible, se 
 4. **Déplacement des tâches.** L'origine tient dans les colonnes `external_source` (`pilote` ou `3ts`) et `external_ref` (identifiant d'origine). L'index unique existant (`quest_id`, `external_source`, `external_ref`) empêche les doublons quand l'appel est rejoué.
 5. **Contrôle de version.** La mise à jour d'une sous-tâche reçoit le `updated_at` lu au moment de la proposition. Ce champ est déjà tenu par un déclencheur. Si la valeur a changé, l'appel échoue avec le code `stale`, et 3TS marque la proposition « périmée ».
 
+### Le chemin d'une tâche (décisions de PA du 8/12)
+
+- **Avant la quête** : une tâche repérée par le Pilote est proposée au référent ; validée, elle devient une « prochaine action » du chantier dans 3TS. Elle n'apparaît **pas** dans ChangeTheGame, ni dans l'onglet Travail des parties prenantes : des tâches qui engagent plusieurs personnes sont le signe qu'il faut activer la quête.
+- **À l'activation** : les tâches non faites sont déplacées une seule fois dans la quête (porteurs, échéance, estimation, origine). Leurs porteurs les retrouvent dans leur onglet Travail.
+- **Ensuite** : une tâche repérée par le Pilote est proposée au référent, qui la valide ; elle est écrite dans la quête en son nom (contrôle de version : périmée si la tâche a changé entre-temps). Aucune recopie continue.
+
 ## 8. Ce que le 8/12 rend caduc
 
 Ces éléments, construits pour le message du 4/12, contredisent le process du 8/12 :
