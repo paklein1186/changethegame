@@ -165,6 +165,7 @@ base Trois-Tiers. Toujours par `guild-quest-sync`, clé du site seule, sur une q
   réinscrit : qui a quitté la quête elle-même (`retire_par_la_personne`) ou n'a aucun lien avec la guilde
   (`hors_guilde`). Niveaux : suivi = la face ; contributeur = le contenu ; équipe = les tâches internes ; lead =
   responsable. Trois mois de lecture après la clôture, sans écriture.
+  Intention et cadre accepté : voir « Intention et cadre accepté des membres » plus bas.
 - `tasks_push` `{ taches: [{ id, titre, description?, sous_taches?: [string | { titre, faite }], statut?, visibilite:
   "interne" | "ouverte", ordre?, echeance?, estimation_minutes?, assignes?: [profil_id] }] }` : **déménagement**, à
   l'activation. Une tâche absente de la quête est créée et reliée à son `id` dans la base (`creee`) ; une tâche déjà
@@ -218,10 +219,90 @@ Fonctions (au nom de la personne connectée, donc par le MCP pour le site) :
 | `set_quest_member_edit(quest, personne, edition)` | référent, coordination | édition ou lecture ; rendre l'édition vaut pour la version en vigueur |
 | `quest_cadre_members(quest)` | référent, coordination | membres, version acceptée, lecture seule : la liste du tableau de coordination |
 
-Versement à l'activation (clé de service) : une ligne `quest_cadres` avec `source = 'site'`, le numéro de version du
-site et `published_at` = `publie_le` ; `quests.entry_mode` = le mode du chantier. Les versions suivantes, publiées sur
-CTG, continuent la numérotation. Reste à faire dans `guild-quest-sync` : ce versement, et l'intention et la version
-acceptée des parties prenantes dans `register_push`.
+### Activation : cadre, contrat en brouillon, entités et territoires (`guild-quest-sync`)
+
+Contrat retenu pour les points 1 et 4 du site (9/12). Tout passe par `create` (au nom de la personne qui active).
+Pour une quête activée avant, `cadre_push` et `liens_push` font de même (clé du site seule, `projet_id` et
+`quest_id` d'une quête reliée).
+
+```json
+{ "action": "create", "projet_id": "…", "referent": true,
+  "face": { "titre": "…", "…": "…",
+            "territoires": ["<id de territories>"],
+            "entites": [{ "type": "GUILD" | "COMPANY", "id": "<id CTG>", "role": "lieu_concerne" | "partenaire" | "financeur" | "commanditaire" }] },
+  "cadre": { "version": 1, "intention": "…", "personnes_pressenties": ["…"], "publie_le": "2026-12-08T18:00:00Z",
+             "modalites": { "reunions": "regulieres", "reunions_note": "…", "enveloppe": "prevue", "attentes": "…",
+                            "confidentialite_niveau": "interne", "confidentialite": "…", "type_groupe": "semi_transparent",
+                            "qui_peut_entrer": "…", "duree": "…", "sortie": "…", "mode_entree": "sous_validation" } } }
+```
+
+**Cadre**
+- `version` (1 par défaut), `publie_le` (maintenant par défaut), `pressenties` ou `personnes_pressenties`
+  (100 noms au plus). `mode_entree` dans `modalites` ou à côté du cadre.
+- Rubriques de `modalites` : exactement celles listées ci-dessus (celles de la migration du site
+  `cadre_modalites`), textes de 2000 caractères au plus ; une rubrique inconnue est refusée.
+- Une ligne `quest_cadres` avec `source = 'site'`, la version et la date du site, et la personne qui active.
+- **Une seule fois** : si la quête a déjà un cadre, rien ne change (`cadre.etat = "deja_verse"`), mode compris.
+  Ensuite tout se règle sur CTG ; les versions suivantes y sont publiées et continuent la numérotation.
+
+**Contrat en brouillon** (décision de PA : le cadre est l'antichambre du contrat)
+- Avec le cadre versé, un `quest_contracts` en `draft`, au nom de la personne qui active (avec `cadre_push`, de qui a
+  créé la quête) : titre « Contrat — <quête> », intention et modalités du cadre, enveloppe et répartition à décider.
+  Les personnes pressenties n'y sont pas recopiées : les signataires se choisissent dans le contrat.
+- Seul son auteur le modifie puis l'envoie à la signature (règles du contrat, PR 97). Pas de second brouillon si la
+  quête a déjà un contrat (`contrat.etat = "deja_un_contrat"`).
+
+**Entités et territoires** (identifiants CTG seulement, rien n'est créé à partir d'un nom)
+- `entites` : fiches de guilde (lieux…) et organisations, rôle `lieu_concerne`, `partenaire`, `financeur`,
+  `commanditaire` (ou `place_concerned`, `partner`, `funder`, `sponsor`). Lien de quête dans `guild_entity_links`.
+  Mêmes règles que sur CTG : **l'entité donne son accord**. Le lien est validé d'emblée si la personne qui active est
+  responsable de l'entité ; sinon il attend (`en_attente`) et les responsables de l'entité sont prévenus. Un lien
+  validé se lit avec le contenu de la quête.
+- `territoires` : `quest_territories`, qui se lisent avec la face de la quête ; pas d'accord à demander.
+- Un identifiant introuvable sur CTG ne bloque pas l'activation : il est signalé (`inconnu`). Une liste mal formée
+  (type, rôle, identifiant) refuse l'appel avant d'écrire. Ajout seul : rien n'est retiré ni changé ensuite.
+
+**Vérifié avant d'écrire, et avant de créer la quête** : un cadre ou une liste refusés (422 `invalid_cadre`,
+`invalid_liens`) ne laissent ni quête ni cadre à moitié.
+
+**Réponse de `create`** : `quest_id`, `created`, `active_par`, et selon ce qui est envoyé
+`cadre: { etat: "verse" | "deja_verse", version, mode_entree, contrat: { etat: "brouillon" | "deja_un_contrat", id } }`,
+`entites: [{ type, id, role, etat: "valide" | "en_attente" | "deja_lie" | "inconnu" }]`,
+`territoires: [{ id, etat: "ajoute" | "deja_lie" | "inconnu" }]`.
+
+**Ordre conseillé** : `create` (face, cadre, entités, territoires), puis `register_push` avec l'intention et la version
+acceptée de chaque partie prenante, puis `needs_push` et `tasks_push`.
+
+### Intention et cadre accepté des membres (`register_push`, point 2)
+
+`personnes: [{ profil_id, niveau, fin?, intention?, cadre_version?, accepte_le? }]`
+- `intention` : une phrase de 300 caractères au plus (la base le vérifie aussi), affichée sous le nom (tagline).
+- `cadre_version` : une version versée dans la quête ; `accepte_le` : date ISO (maintenant par défaut).
+- Nouvelle personne : elle entre avec les deux. Déjà inscrite : la version acceptée **monte seulement** (jamais
+  sous ce que la personne a accepté sur CTG) ; l'intention **remplit seulement une intention vide**. Écart avec la
+  proposition du site : une intention réécrite sur le site ne remplace pas celle de CTG, parce que seule la personne
+  écrit son intention (décision du 8/12) et qu'une fois la quête activée, elle le fait sur CTG (ou par le MCP, à son
+  nom). `mis_a_jour` dit ce qui a été complété.
+- Sans version acceptée, un membre d'une quête à cadre lit sans écrire jusqu'à accepter le cadre sur CTG.
+- Tout est vérifié avant d'écrire : une personne mal décrite refuse tout l'appel.
+
+### Réunions et décisions depuis le site (point 3, PR suivante)
+
+Proposition retenue, à construire dans une PR à part (migration : identifiant du site sur les réunions et les
+décisions) : actions `meeting` et `decision` de `guild-quest-sync`, avec la clé du site **et le jeton CTG de la
+personne** ; l'écriture se fait avec ce jeton, donc les règles de la base s'appliquent (responsable de la quête,
+lecture seule, quête close), et la réunion ou la décision a un vrai auteur.
+
+```json
+{ "action": "meeting", "projet_id": "…", "quest_id": "…", "ref": "<id du site>",
+  "reunion": { "titre": "…", "description": "…", "debut": "ISO", "duree_minutes": 60, "lien_visio": "https://…" } }
+{ "action": "decision", "projet_id": "…", "quest_id": "…", "ref": "<id du site>",
+  "decision": { "titre": "…", "description": "…", "options": ["…", "…"], "echeance": "ISO", "choix_multiple": false } }
+```
+
+Réponse : `{ etat: "creee" | "deja_creee", reunion_id | decision_id }` ; rejouer avec le même `ref` ne crée rien.
+Des créneaux à choisir (« créneaux » au lieu de `debut`) deviendraient une décision « Quelle date ? » : à confirmer
+avec le site.
 
 ## Rappels « À valider » (décision de PA du 8/12, 3A + B)
 

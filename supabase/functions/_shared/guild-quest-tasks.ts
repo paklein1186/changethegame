@@ -7,6 +7,8 @@
 //   suivants passent par la validation du référent, au nom de la personne.
 // - register_push ajoute : les parties prenantes ajoutées sur le site entrent dans la quête ; personne n'en est retiré,
 //   aucun niveau n'est changé et aucune classe n'est imposée. Ce qui est fait sur CTG n'est jamais écrasé.
+//   L'intention et la version du cadre acceptée sur le site entrent avec la personne ; pour qui est déjà inscrit,
+//   l'intention ne remplit qu'une intention vide et la version ne fait que monter.
 // - Une personne qui s'est retirée elle-même d'une quête n'y est jamais réinscrite.
 // - changesSince ne lit que les quêtes que cette fonction a reliées aux projets du site, dans sa guilde. Chaque élément
 //   porte le niveau à partir duquel il se lit (suivi, contributeur, equipe) : le site filtre son résumé avec.
@@ -102,43 +104,85 @@ export async function pushTasks(admin: any, guildId: string, projetId: string, q
   return { quest_id: questId, taches: out };
 }
 
-export interface PersonneSite { profil_id?: unknown; niveau?: unknown; fin?: unknown }
+export interface PersonneSite {
+  profil_id?: unknown; niveau?: unknown; fin?: unknown;
+  intention?: unknown; cadre_version?: unknown; accepte_le?: unknown; cadre_accepte_le?: unknown;
+}
 
 /**
- * Ajoute à la quête les parties prenantes envoyées par le site. Ajout seul : une personne déjà inscrite garde son
- * niveau, `niveau: null` ne retire personne (la coordination décide sur CTG) et `classe` est ignorée (plus de classe
- * imposée depuis le 8/12). Jamais réinscrit : qui s'est retiré soi-même, qui n'a aucun lien avec la guilde.
+ * Ajoute au registre les parties prenantes venues du site, avec leur intention (300 caractères au plus) et la version
+ * du cadre qu'elles ont acceptée sur le site. Personne n'est retiré ni changé de niveau. Pour qui est déjà inscrit :
+ * l'intention ne remplit qu'une intention vide (jamais ce que la personne a écrit sur CTG) ; la version acceptée ne
+ * fait que monter, jamais redescendre sous ce que la personne a accepté sur CTG.
+ * Tout est vérifié avant d'écrire : une personne mal décrite refuse tout l'appel.
  */
 export async function pushRegister(admin: any, guildId: string, projetId: string, questId: string,
-  personnes: PersonneSite[] | undefined, _classe?: unknown) {
+  personnes: PersonneSite[] | undefined, _classe?: unknown, now = Date.now()) {
   await questOf(admin, guildId, projetId, questId);
   const liste = personnes ?? [];
   if (!Array.isArray(liste) || liste.length > 300) throw new SyncError("invalid_register", "liste de personnes attendue (300 au plus)");
-  const ids = liste.map((p) => String(p?.profil_id ?? ""));
-  if (ids.some((id) => !UUID.test(id))) throw new SyncError("invalid_register", "profil_id attendu pour chaque personne");
+  const { data: cadres } = await admin.from("quest_cadres").select("version").eq("quest_id", questId);
+  const versions = new Set((cadres ?? []).map((c: Row) => c.version));
+  const prevues = liste.map((p) => {
+    const id = String(p?.profil_id ?? "");
+    if (!UUID.test(id)) throw new SyncError("invalid_register", "profil_id attendu pour chaque personne");
+    const niveau = p?.niveau ?? null;
+    if (niveau !== null && !NIVEAUX.has(String(niveau))) throw new SyncError("invalid_register", "niveau : suivi, contributeur, equipe, lead ou null");
+    let intention: string | null = null;
+    if (p?.intention !== undefined && p?.intention !== null) {
+      if (typeof p.intention !== "string" || p.intention.trim().length > 300) {
+        throw new SyncError("invalid_register", "intention : une phrase de 300 caractères au plus");
+      }
+      intention = p.intention.trim() || null;
+    }
+    let cadre: number | null = null;
+    let accepte: string | null = null;
+    if (p?.cadre_version !== undefined && p?.cadre_version !== null) {
+      if (!Number.isInteger(p.cadre_version) || !versions.has(p.cadre_version)) {
+        throw new SyncError("invalid_register", "cadre_version : une version du cadre versé dans la quête", 422);
+      }
+      cadre = p.cadre_version as number;
+      const brut = p?.accepte_le ?? p?.cadre_accepte_le;
+      const t = typeof brut === "string" ? Date.parse(brut) : brut == null ? now : NaN;
+      if (Number.isNaN(t) || t > now + 5 * 60_000) throw new SyncError("invalid_register", "accepte_le : date ISO passée");
+      accepte = new Date(t).toISOString();
+    }
+    const fin = typeof p?.fin === "string" && !Number.isNaN(Date.parse(p.fin)) ? new Date(p.fin).toISOString() : null;
+    return { id, niveau, intention, cadre, accepte, fin };
+  });
+  const ids = prevues.map((p) => p.id);
   const { data: retraits } = ids.length
     ? await admin.from("quest_register_optouts").select("user_id").eq("quest_id", questId).in("user_id", ids) : { data: [] };
   const retires = new Set((retraits ?? []).map((r: Row) => r.user_id));
   const { data: lignes } = ids.length
-    ? await admin.from("quest_participants").select("user_id").eq("quest_id", questId).in("user_id", ids) : { data: [] };
-  const inscrites = new Set((lignes ?? []).map((l: Row) => l.user_id));
+    ? await admin.from("quest_participants").select("user_id, intention, cadre_version").eq("quest_id", questId).in("user_id", ids) : { data: [] };
+  const inscrites = new Map<string, Row>((lignes ?? []).map((l: Row) => [l.user_id, l]));
   const out: Row[] = [];
-  for (const p of liste) {
-    const id = String(p.profil_id);
-    const niveau = p?.niveau ?? null;
-    if (niveau !== null && !NIVEAUX.has(String(niveau))) throw new SyncError("invalid_register", "niveau : suivi, contributeur, equipe, lead ou null");
-    if (inscrites.has(id)) { out.push({ profil_id: id, niveau, etat: "deja_inscrit" }); continue; }
+  for (const p of prevues) {
+    const { id, niveau } = p;
+    const ligne = inscrites.get(id);
+    if (ligne) {
+      const complete: Row = {};
+      if (p.intention && !ligne.intention) complete.intention = p.intention;
+      if (p.cadre && p.cadre > Number(ligne.cadre_version ?? 0)) { complete.cadre_version = p.cadre; complete.cadre_accepted_at = p.accepte; }
+      if (Object.keys(complete).length) {
+        const { error } = await admin.from("quest_participants").update(complete).eq("quest_id", questId).eq("user_id", id);
+        if (error) throw new SyncError("db", error.message ?? "update failed", 500);
+      }
+      out.push({ profil_id: id, niveau, etat: "deja_inscrit", ...(Object.keys(complete).length ? { mis_a_jour: Object.keys(complete).filter((k) => k !== "cadre_accepted_at") } : {}) });
+      continue;
+    }
     if (niveau === null) { out.push({ profil_id: id, niveau: null, etat: "ignore" }); continue; }
     if (retires.has(id)) { out.push({ profil_id: id, niveau, etat: "retire_par_la_personne" }); continue; }
     const { data: lien } = await admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: id });
     if (Number(lien ?? 0) < 1) { out.push({ profil_id: id, niveau, etat: "hors_guilde" }); continue; }
-    const fin = typeof p?.fin === "string" && !Number.isNaN(Date.parse(p.fin)) ? new Date(p.fin).toISOString() : null;
     const { error } = await admin.from("quest_participants").insert({
-      quest_id: questId, user_id: id, access_level: niveau, ends_at: fin, status: "ACCEPTED",
+      quest_id: questId, user_id: id, access_level: niveau, ends_at: p.fin, status: "ACCEPTED",
       role: niveau === "lead" ? "LEAD" : "COLLABORATOR",
+      intention: p.intention, cadre_version: p.cadre, cadre_accepted_at: p.accepte,
     });
     if (error && error.code !== "23505") throw new SyncError("db", error.message ?? "insert failed", 500);
-    out.push({ profil_id: id, niveau, fin, etat: "inscrit" });
+    out.push({ profil_id: id, niveau, fin: p.fin, etat: "inscrit" });
   }
   return { quest_id: questId, personnes: out };
 }
