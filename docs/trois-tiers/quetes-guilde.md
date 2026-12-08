@@ -222,3 +222,22 @@ Versement à l'activation (clé de service) : une ligne `quest_cadres` avec `sou
 site et `published_at` = `publie_le` ; `quests.entry_mode` = le mode du chantier. Les versions suivantes, publiées sur
 CTG, continuent la numérotation. Reste à faire dans `guild-quest-sync` : ce versement, et l'intention et la version
 acceptée des parties prenantes dans `register_push`.
+
+## Rappels « À valider » (décision de PA du 8/12, 3A + B)
+
+Le site affiche ce que le Pilote a repéré à valider ; il n'a pas de service d'e-mail, donc c'est ChangeTheGame qui le
+rappelle aux référent·es, une fois par semaine. Action `notify` de `guild-quest-sync`, clé du site seule :
+
+```
+{ "action": "notify",
+  "notifications": [{ "profil_id": "<uuid CTG>", "titre": "3 nouveautés à valider", "texte": "…",
+                      "lien": "https://troistiers.space/membre/projets/<id>#a-valider", "cle": "a-valider:2026-W50:<profil>" }] }
+```
+
+- 200 notifications au plus par appel ; `titre` 140 caractères, `texte` (facultatif) 1000, `cle` 200.
+- `lien` : une adresse `https` du site (`SITE_SYNC_ORIGINS`, avec ou sans « www. »), jamais ailleurs.
+- Une notification mal formée refuse tout l'appel (400 `invalid_notification`), sans rien écrire.
+- Réponse : `{ "notifications": [{ "cle", "etat": "envoyee" | "deja_envoyee" | "hors_guilde" }] }`. Une même clé ne
+  notifie qu'une fois (table `site_sync_notifications`), même après effacement de la notification ; une personne sans
+  lien avec la guilde n'est pas notifiée.
+- Type `GUILD_SITE_TO_VALIDATE` ; le titre et le texte s'affichent tels quels ; un clic ouvre le lien du site.
