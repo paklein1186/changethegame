@@ -948,7 +948,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         entityName,
         actorUserId: creatorUserId,
         notifType: "ENTITY_NEW_RITUAL",
-        title: `New ritual in ${entityName}`,
+        title: `New meeting in ${entityName}`,
         body: `"${ritualTitle}"`,
         deepLinkUrl: deepLink,
       });

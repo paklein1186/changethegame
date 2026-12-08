@@ -869,7 +869,7 @@
         "p3d": "Un Open Trust Graph : attestations entre pairs, endossements, mémoire qui survit aux départs.",
         "p4t": "Organiser",
         "p4s": "Communautés de pratique ancrées et fédérées",
-        "p4d": "Guildes, pods et rituels pour structurer le collectif et combler les compétences manquantes d'une quête.",
+        "p4d": "Guildes, pods et réunions pour structurer le collectif et combler les compétences manquantes d'une quête.",
         "p5t": "Augmenter",
         "p5s": "L'IA comme compagne territoriale",
         "p5d": "Une IA attachée au territoire, pas au fondateur : mémoire, synthèse et mise en relation au service de la coopération humaine.",
@@ -1322,7 +1322,7 @@
       "partnershipAccepted": "Partenariat accepté",
       "contributionRecorded": "Contribution enregistrée",
       "newDecisionIn": "Nouvelle décision dans {{name}}",
-      "newRitualIn": "Nouveau rituel dans {{name}}",
+      "newRitualIn": "Nouvelle réunion dans {{name}}",
       "newPostIn": "Nouvelle publication dans {{name}}",
       "newEventIn": "Nouvel événement dans {{name}}",
       "newServiceIn": "Nouveau service dans {{name}}",
@@ -1963,9 +1963,9 @@
       {
         "title": "Un Collectif organisant ses actions",
         "audience": "Collectifs",
-        "description": "Une communauté, chorale, DAO ou groupe citoyen crée une guilde pour accéder aux rituels et rassemblements en ligne, quêtes internes et publiques, gestion partagée des tâches, pool de co-financement et partenariats.",
+        "description": "Une communauté, chorale, DAO ou groupe citoyen crée une guilde pour accéder aux réunions et rassemblements en ligne, quêtes internes et publiques, gestion partagée des tâches, pool de co-financement et partenariats.",
         "features": [
-          "Rituels & rassemblements",
+          "Réunions & rassemblements",
           "Quêtes internes",
           "Tâches partagées",
           "Co-financement",
@@ -2008,10 +2008,10 @@
       {
         "title": "Activation communautaire dans le monde réel",
         "audience": "Citoyens",
-        "description": "Des utilisateurs aux motivations partagées se rencontrent physiquement, organisent des parcours, ateliers, hackathons et rituels, synchronisent les événements avec les calendriers de guildes et créent des micro-communautés locales.",
+        "description": "Des utilisateurs aux motivations partagées se rencontrent physiquement, organisent des parcours, ateliers, hackathons et réunions, synchronisent les événements avec les calendriers de guildes et créent des micro-communautés locales.",
         "features": [
           "Rencontres physiques",
-          "Événements & rituels",
+          "Événements & réunions",
           "Synchronisation calendrier",
           "Micro-communautés locales"
         ]
@@ -2107,19 +2107,19 @@
       },
       {
         "title": "Guildes — Communautés Conçues pour l'Action",
-        "description": "Communautés autonomes avec rituels et rassemblements, membres et rôles, quêtes internes, partenariats, financement collectif, savoir partagé et gouvernance distribuée.",
+        "description": "Communautés autonomes avec réunions et rassemblements, membres et rôles, quêtes internes, partenariats, financement collectif, savoir partagé et gouvernance distribuée.",
         "aiFeatures": [
           "Publier des quêtes publiques",
           "Intégrer des organisations",
           "Co-financer des missions",
           "Co-créer des environnements d'apprentissage",
-          "Définir règles, traditions et rituels"
+          "Définir règles, traditions et réunions"
         ],
         "goal": "Structurer les communautés pour qu'elles agissent avec clarté, agentivité et intelligence collective."
       },
       {
         "title": "Quêtes — Le Moteur de Valeur et d'Impact",
-        "description": "Missions professionnelles, défis communautaires, actions territoriales, rituels, parcours d'apprentissage, explorations créatives et projets de transition.",
+        "description": "Missions professionnelles, défis communautaires, actions territoriales, réunions, parcours d'apprentissage, explorations créatives et projets de transition.",
         "aiFeatures": [
           "Financées via fiat, crédits, sponsoring XP, fonds de guilde ou territoriaux",
           "Modèles de quêtes pour des missions structurées",
@@ -2142,7 +2142,7 @@
         "aiFeatures": [
           "Messagerie augmentée (résumés IA, actions, recommandations)",
           "Rencontres et explorations en personne",
-          "Événements hybrides (rituels, masterclasses, rassemblements)",
+          "Événements hybrides (réunions, masterclasses, rassemblements)",
           "Boucles d'apprentissage inter-territoires"
         ],
         "goal": "Tisser des réseaux significatifs de pratique, de sens et de soutien mutuel."
@@ -2163,7 +2163,7 @@
     "aiRoleItems": [
       "Structurer des idées en quêtes",
       "Générer des bios et propositions",
-      "Résumer des rituels et réunions",
+      "Résumer des réunions",
       "Suggérer des connexions et opportunités",
       "Diagnostiquer des territoires",
       "Aligner les tâches aux missions",
@@ -2542,8 +2542,8 @@
       "discoverGuilds": "Découvrir des guildes",
       "myTerritory": "Mon territoire",
       "meetPeople": "Rencontrer des gens",
-      "eventsRituals": "Événements & rituels",
-      "eventsRitualsPrompt": "Je veux trouver les prochains événements, rituels ou ateliers dans mon territoire ou mes guildes. Qu'est-ce qui se passe bientôt ?",
+      "eventsRituals": "Événements & réunions",
+      "eventsRitualsPrompt": "Je veux trouver les prochains événements, réunions ou ateliers dans mon territoire ou mes guildes. Qu'est-ce qui se passe bientôt ?",
       "coursesLearning": "Cours & formations",
       "globalSearch": "Recherche globale"
     },
@@ -2884,7 +2884,7 @@
       "deliverablesTitle": "4. Livrables",
       "deliverablesBody": "[Lister les livrables clés attendus des contributeurs.]",
       "disputeTitle": "5. Résolution des différends",
-      "disputeBody": "Les différends sont résolus via le rituel de résolution de conflit de la guilde. Tout contributeur peut soulever un différend via le panneau Discussions.",
+      "disputeBody": "Les différends sont résolus via la réunion de résolution de conflit de la guilde. Tout contributeur peut soulever un différend via le panneau Discussions.",
       "exitTitle": "6. Conditions de sortie",
       "exitBody": "[Définir les conditions dans lesquelles un contributeur peut sortir et ce qu'il advient de sa part.]"
     }
@@ -3967,12 +3967,12 @@
       "discussions": "Discussions",
       "docs": "Docs",
       "decisions": "Décisions",
-      "rituals": "Rituels"
+      "rituals": "Réunions"
     },
     "disabled": {
       "discussions": "Les discussions sont désactivées pour cette guilde.",
       "docs": "L'espace Docs est désactivé pour cette guilde.",
-      "rituals": "Les rituels sont désactivés pour cette guilde.",
+      "rituals": "Les réunions sont désactivées pour cette guilde.",
       "membersOnlyGovernance": "Seuls les adhérents à jour de cotisation participent aux décisions. Adhérez depuis la carte Adhésion.",
       "joinToParticipate": "Rejoignez la guilde pour participer aux décisions."
     }
@@ -4209,10 +4209,10 @@
     "notMet": "Non atteint"
   },
   "guildRituals": {
-    "title": "Rituels",
+    "title": "Réunions",
     "subtitle": "Synchronisation collective périodique — cadence de gouvernance, de culture et de coordination.",
-    "createRitual": "Créer un rituel",
-    "loading": "Chargement des rituels…",
+    "createRitual": "Créer une réunion",
+    "loading": "Chargement des réunions…",
     "share": "Partager",
     "shareCallLink": "Partager le lien de l'appel",
     "shareLinkHint": "Toute personne disposant de ce lien peut rejoindre l'appel — aucun compte nécessaire.",
@@ -4224,15 +4224,15 @@
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "scheduleNext": "Planifier la prochaine occurrence",
-    "emptyNoAdmin": "Aucun rituel n'a encore été mis en place pour cette guilde.",
-    "emptyAdmin": "Créez votre premier rituel pour établir une cadence collective.",
+    "emptyNoAdmin": "Aucune réunion n'a encore été mise en place pour cette guilde.",
+    "emptyAdmin": "Créez votre première réunion pour établir une cadence collective.",
     "tabs": {
       "upcoming": "À venir ({{count}})",
       "archive": "Archives ({{count}})"
     },
-    "noUpcoming": "Aucun rituel à venir programmé.",
-    "noCompleted": "Aucun rituel terminé pour le moment.",
-    "ritualFallback": "Rituel",
+    "noUpcoming": "Aucune réunion à venir programmée.",
+    "noCompleted": "Aucune réunion terminée pour le moment.",
+    "ritualFallback": "Réunion",
     "durationMin": "Durée : {{minutes}} min",
     "addToCalendar": "Ajouter au calendrier (.ics)",
     "joinCall": "Rejoindre l'appel",
@@ -4259,8 +4259,8 @@
       "declined": "Décliné",
       "selectDateTime": "Veuillez sélectionner une date et une heure",
       "scheduleFailed": "Échec de la planification",
-      "occurrenceScheduled": "Occurrence du rituel planifiée",
-      "markedCompleted": "Rituel marqué comme terminé"
+      "occurrenceScheduled": "Date de réunion planifiée",
+      "markedCompleted": "Réunion marquée comme terminée"
     }
   },
   "opportunities": {
@@ -4675,7 +4675,7 @@
     "overview": "Vue d'ensemble",
     "updates": "Mises à jour",
     "discussion": "Discussion",
-    "rituals": "Rituels",
+    "rituals": "Réunions",
     "decisions": "Décisions",
     "opportunities": "Opportunités",
     "documents": "Documents",
@@ -5781,9 +5781,9 @@
   },
   "uiCreateRitualDialog": {
     "titleIsRequired": "Le titre est obligatoire",
-    "failedToCreateRitual": "Impossible de créer le rituel",
+    "failedToCreateRitual": "Impossible de créer la réunion",
     "title": "Titre",
-    "ritualName": "Nom du rituel",
+    "ritualName": "Nom de la réunion",
     "description": "Description",
     "purposeAndContext": "Objet et contexte…",
     "addSegment": "Ajouter une séquence",
@@ -5802,11 +5802,11 @@
     "back": "Retour",
     "next": "Suivant",
     "chooseSessionType": "Choisir le type de séance",
-    "ritualDetails": "Détails du rituel",
+    "ritualDetails": "Détails de la réunion",
     "reviewCreate": "Vérifier et créer",
     "no": "Non",
-    "createRitual": "Créer le rituel",
-    "ritualCreated": "Rituel créé",
+    "createRitual": "Créer la réunion",
+    "ritualCreated": "Réunion créée",
     "programStructure": "Structure du programme",
     "accessRewards": "Accès et récompenses",
     "frequency": "Fréquence",
@@ -5923,9 +5923,9 @@
     "cancel": "Annuler",
     "cancelEvent": "Annuler l'événement",
     "loadingEvents": "Chargement des événements…",
-    "eventsRituals": "Événements et rituels",
+    "eventsRituals": "Événements et réunions",
     "createEvent": "Créer un événement",
-    "noEventsOrRitualsScheduledYet": "Aucun événement ni rituel prévu pour l'instant.",
+    "noEventsOrRitualsScheduledYet": "Aucun événement ni aucune réunion prévus pour l'instant.",
     "title": "Titre",
     "eventTitle": "Titre de l'événement",
     "description": "Description",
@@ -5935,7 +5935,7 @@
     "publicAnyoneWithLink": "Public (toute personne ayant le lien)",
     "paidEvent": "Événement payant",
     "addedToWaitlist": "Ajouté à la liste d'attente",
-    "ritual": "Rituel",
+    "ritual": "Réunion",
     "registered": "Inscrit !",
     "registrationSubmitted": "Inscription envoyée",
     "buyTicket": "Acheter un billet",
@@ -8071,7 +8071,7 @@
     "kanbanBoard": "Tableau kanban",
     "docsSpace": "Espace documents",
     "applicationProcess": "Processus de candidature",
-    "rituals": "Rituels",
+    "rituals": "Réunions",
     "discussionTab": "Onglet Discussion",
     "enableDiscussionTab": "Activer l'onglet Discussion",
     "adminsOnly": "Admins seulement",
@@ -8690,7 +8690,7 @@
     "freezePie": "Figer le partage",
     "directTopUp": "Recharge directe",
     "allowCommunityFundraising": "Autoriser le financement par la communauté",
-    "rituals": "Rituels",
+    "rituals": "Réunions",
     "discussion": "Discussion",
     "insufficientCtgBalance": "Solde de $CTG insuffisant.",
     "campaigns": "Campagnes",
@@ -9463,7 +9463,7 @@
     "ctgProduce": "produisez",
     "ctgCirculatory": "(circulant)",
     "earnedService": "Gagnés (service)",
-    "earnedRitual": "Gagnés (rituel)",
+    "earnedRitual": "Gagnés (réunion)",
     "earnedGovernance": "Gagnés (gouvernance)",
     "earnedMentorship": "Gagnés (mentorat)",
     "received": "Reçus",
@@ -9768,11 +9768,11 @@
   },
   "uiIcsFeedsManager": {
     "allMyCtgEvents": "Tous mes événements CTG",
-    "bookingsRitualsAndGuildEventsYou": "Réservations, rituels et événements de guilde auxquels vous participez",
+    "bookingsRitualsAndGuildEventsYou": "Réservations, réunions et événements de guilde auxquels vous participez",
     "onlyMyBookings": "Seulement mes réservations",
     "serviceBookingsWhereYouAreProvider": "Réservations de services où vous êtes prestataire ou client",
-    "onlyRitualsEvents": "Seulement les rituels et événements",
-    "ritualSessionsAndGuildEventsYou": "Séances de rituels et événements de guilde auxquels vous participez",
+    "onlyRitualsEvents": "Seulement les réunions et événements",
+    "ritualSessionsAndGuildEventsYou": "Réunions et événements de guilde auxquels vous participez",
     "icsUrlCopiedToClipboard": "Adresse ICS copiée dans le presse-papiers",
     "theOldUrlIsNowInvalid": "L'ancienne adresse n'est plus valable.",
     "subscribeToYourChangethegameEventsIn": "Abonnez-vous à vos événements changethegame dans Google Agenda, Apple Calendrier, Outlook ou tout outil compatible ICS. Ces flux sont en lecture seule et s'actualisent tout seuls.",
@@ -10611,7 +10611,7 @@
     "nonTransferableReputationScoreReflectingYour": "— score de réputation non transférable qui reflète votre maîtrise et votre engagement.",
     "yourFiatEarningsFromPaidServices": "Vos revenus en euros des services et réservations payants. Gérés via Stripe.",
     "nonMonetaryUtilityCreditsForPlatform": "Crédits d'usage non monétaires pour les fonctionnalités et quotas de la plateforme. Ils décroissent de 1 % par mois pour encourager la circulation.",
-    "ctgWhatYouProduceForThe": "🌱 $CTG = ce que vous produisez pour les communs. Gagnés par les contributions (quêtes, rituels, gouvernance, documentation). Décroissent de 1 % par mois. Ne s'achètent pas. À transférer à des collaborateurs ou à échanger contre des crédits.",
+    "ctgWhatYouProduceForThe": "🌱 $CTG = ce que vous produisez pour les communs. Gagnés par les contributions (quêtes, réunions, gouvernance, documentation). Décroissent de 1 % par mois. Ne s'achètent pas. À transférer à des collaborateurs ou à échanger contre des crédits.",
     "viewWallet": "Voir le portefeuille",
     "xpLevel": "Niveau d'XP",
     "viewXpLadder": "Voir l'échelle des XP",
@@ -10762,7 +10762,7 @@
   "uiWorkCalendarTab": {
     "noTitle": "(Sans titre)",
     "next": "Suivant →",
-    "noUpcomingEventsOrRitualsYou": "Aucun événement ni rituel à venir auquel vous participez.",
+    "noUpcomingEventsOrRitualsYou": "Aucun événement ni aucune réunion à venir auxquels vous participez.",
     "join": "Rejoindre",
     "goTo": "Aller à",
     "joinCall": "Rejoindre l'appel",
@@ -12218,9 +12218,9 @@
     "callLinkCopied": "Lien de l'appel copié !",
     "anyoneWithThisLinkCanJoin": "Toute personne ayant ce lien peut rejoindre — sans compte.",
     "failedToCopy": "Impossible de copier",
-    "loadingRitualCall": "Chargement de l'appel du rituel…",
-    "ritualNotFound": "Rituel introuvable",
-    "thisRitualOccurrenceDoesnTExist": "Cette séance de rituel n'existe pas ou a été supprimée.",
+    "loadingRitualCall": "Chargement de l'appel de la réunion…",
+    "ritualNotFound": "Réunion introuvable",
+    "thisRitualOccurrenceDoesnTExist": "Cette réunion n'existe pas ou a été supprimée.",
     "back": "Retour",
     "guild": "Guilde",
     "quest": "Quête",
@@ -12234,10 +12234,10 @@
     "takeNotesDuringTheSession": "Prenez des notes pendant la séance…",
     "declined": "Refusé",
     "work": "Travail",
-    "rituals": "Rituels",
+    "rituals": "Réunions",
     "call": "Appel",
     "scheduled": "Planifié",
-    "ritual": "Rituel",
+    "ritual": "Réunion",
     "schedule": "Planning",
     "minSession": "min de séance",
     "attending": "Participe",

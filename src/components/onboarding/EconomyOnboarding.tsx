@@ -83,7 +83,7 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     borderColor: "border-emerald-200 dark:border-emerald-800",
     badge: "Commons token",
     tagline: "Earned by doing, not by buying.",
-    howEarned: "Completing quests & subtasks, governance votes, rituals, mentorship, documentation",
+    howEarned: "Completing quests & subtasks, governance votes, meetings, mentorship, documentation",
     howSpent: "P2P transfer to collaborators. Use as quest incentive pool (frozen from demurrage in escrow). Demurrage resumes in your wallet.",
     decays: true,
     withdrawable: false,
