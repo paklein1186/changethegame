@@ -2,9 +2,10 @@
 //
 //   POST /functions/v1/guild-quest-sync
 //   X-Site-Key: <clé du site>                                (toujours)
-//   Authorization: Bearer <jeton CTG de la personne>         (création seulement : coordination, ou référent attesté)
+//   Authorization: Bearer <jeton CTG de la personne>         (create : coordination, ou référent attesté ;
+//                                                             meeting, decision : responsable de la quête ou coordination)
 //   { "action": "create" | "update" | "withdraw" | "status" | "guild_quests" | "create_auto" | "news" | "needs" | "needs_push" | "proposals" | "proposal_decide"
-//              | "tasks_push" | "register_push" | "cadre_push" | "liens_push" | "changes" | "notify", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
+//              | "tasks_push" | "register_push" | "cadre_push" | "liens_push" | "meeting" | "decision" | "changes" | "notify", "projet_id": "<uuid>", "quest_id"?: "<uuid>", "face": { … },
 //     "visibilite"?: { "mode": "public" } | { "mode": "membres", "niveau_minimum": "N2" | "N3" } | { "mode": "equipe" },
 //     "classe"?: "missions" | "projet_structurant" | "groupe_de_travail" | "socle" | …,
 //     "cadre"?: { version, intention, modalites, pressenties, publie_le }, "mode_entree"?: "ouvert" | "sous_validation" | "ferme",
@@ -30,6 +31,7 @@ import { accessEnforced, createQuest, guildQuestsForSite, publishNews, questFiel
 import { decideProposal, listNeeds, listProposals, pushNeeds, questOf } from "../_shared/guild-quest-needs.ts";
 import { parseEntryMode, parseSiteCadre, pushCadre } from "../_shared/guild-quest-cadre.ts";
 import { parseSiteLinks, pushLinks } from "../_shared/guild-quest-links.ts";
+import { parseDecision, parseMeeting, parseRef, writeAsPerson } from "../_shared/guild-quest-meetings.ts";
 import { changesSince, classId, pushRegister, pushTasks } from "../_shared/guild-quest-tasks.ts";
 import { pushSiteNotifications } from "../_shared/guild-site-notify.ts";
 
@@ -105,9 +107,23 @@ serve(async (req) => {
       return reply(await publishNews(admin, guildId, projetId, questId, body?.nouvelle ?? {}, body?.auteur));
     }
     // Besoins et propositions d'aide (B4) : clé du site seule, sur une quête reliée au projet.
-    if (["needs", "needs_push", "proposals", "proposal_decide", "tasks_push", "register_push", "cadre_push", "liens_push"].includes(body?.action)) {
+    if (["needs", "needs_push", "proposals", "proposal_decide", "tasks_push", "register_push", "cadre_push", "liens_push",
+         "meeting", "decision"].includes(body?.action)) {
       const questId = String(body?.quest_id ?? "");
       if (!UUID.test(questId)) return reply({ error: "invalid quest_id" }, 400);
+      // Réunion ou décision (point 3) : écrite avec le jeton de la personne, la base applique ses règles.
+      if (body.action === "meeting" || body.action === "decision") {
+        const ref = parseRef(body?.ref);
+        const args = body.action === "meeting" ? parseMeeting(body?.reunion) : parseDecision(body?.decision);
+        const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+        if (!token) return reply({ error: "Not authenticated", detail: "jeton CTG de la personne attendu" }, 401);
+        await questOf(admin, guildId, projetId, questId);
+        const personne = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
+          auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const fn = body.action === "meeting" ? "site_quest_meeting" : "site_quest_decision";
+        return reply({ quest_id: questId, ref, ...(await writeAsPerson(personne, fn, questId, ref, args)) });
+      }
       if (body.action === "cadre_push") {
         const cadre = parseSiteCadre(body?.cadre);
         const mode = parseEntryMode(body?.mode_entree) ?? cadre.mode_entree;
