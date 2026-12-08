@@ -36,4 +36,4 @@
 - [x] Confirmer main 7cda9438 et la clôture incluant les tâches du site déjà appliquée.
 - [x] Appliquer les migrations cadre, contrats et rappels du site, puis vérifier leurs objets en production.
 - [x] Redéployer guild-quest-sync sans lancer de synchronisation ni envoyer de rappel.
-- [ ] Republier le frontend et contrôler le résultat de publication.
+- [x] Demander la republication du frontend (publication acceptée, mise en ligne en cours).
