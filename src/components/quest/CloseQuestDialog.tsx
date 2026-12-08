@@ -23,7 +23,6 @@ interface Props {
 interface CloseResult {
   validated: { id: string; title: string; credit_reward: number; people: string[] }[];
   blocked: number;
-  synced: number;
   contributions: number;
 }
 
@@ -46,9 +45,9 @@ export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props)
     enabled: open,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("quest_subtasks")
-        .select("id, status, external_source").eq("quest_id", quest.id);
+        .select("id, status").eq("quest_id", quest.id);
       if (error) throw error;
-      return (data ?? []) as { id: string; status: string | null; external_source: string | null }[];
+      return (data ?? []) as { id: string; status: string | null }[];
     },
   });
   const summary = closingSummary(tasks);
@@ -123,7 +122,6 @@ export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props)
                 </RadioGroup>
               </div>
             )}
-            {summary.synced > 0 && <p className="text-xs text-muted-foreground">{t("questClosing.synced", { count: summary.synced })}</p>}
             <p className="text-xs text-muted-foreground">{t("questClosing.after")}</p>
           </div>
         )}

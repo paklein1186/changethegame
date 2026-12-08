@@ -1,16 +1,14 @@
 /**
- * Clôture d'une quête (close_quest) : les sous-tâches pas faites sont toutes validées ou toutes bloquées ; celles
- * synchronisées depuis le site d'une guilde ne bougent pas (le site en reste maître).
+ * Clôture d'une quête (close_quest) : les sous-tâches pas faites sont toutes validées ou toutes bloquées, celles venues
+ * du site d'une guilde comprises (process du 8/12 : une fois déménagée dans la quête, une tâche lui appartient).
  */
 export type RemainingChoice = "validate" | "block";
 
-interface TaskLike { status?: string | null; external_source?: string | null }
+interface TaskLike { status?: string | null }
 
 export function closingSummary(tasks: TaskLike[]) {
   const done = tasks.filter((x) => x.status === "DONE").length;
-  const open = tasks.filter((x) => x.status !== "DONE");
-  const synced = open.filter((x) => !!x.external_source).length;
-  return { total: tasks.length, done, remaining: open.length - synced, synced };
+  return { total: tasks.length, done, remaining: tasks.length - done };
 }
 
 /** Une sous-tâche pas faite d'une quête close est bloquée : elle se lit, elle ne bouge plus. */
