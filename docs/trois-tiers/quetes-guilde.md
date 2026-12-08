@@ -165,6 +165,12 @@ base Trois-Tiers. Toujours par `guild-quest-sync`, clé du site seule, sur une q
   réinscrit : qui a quitté la quête elle-même (`retire_par_la_personne`) ou n'a aucun lien avec la guilde
   (`hors_guilde`). Niveaux : suivi = la face ; contributeur = le contenu ; équipe = les tâches internes ; lead =
   responsable. Trois mois de lecture après la clôture, sans écriture.
+  Chaque personne peut porter son `intention` (une phrase, 300 caractères au plus) et la version du cadre acceptée sur
+  le site (`cadre_version`, une version versée dans la quête ; `cadre_accepte_le`, date ISO, maintenant par défaut).
+  Elles entrent avec la personne ; pour qui est déjà inscrit, elles ne remplissent que ce qui est vide (`complete`
+  dit lesquelles) et jamais ce que la personne a écrit sur CTG. Sans version acceptée, un membre d'une quête à cadre
+  lit sans écrire jusqu'à accepter le cadre sur CTG. Tout est vérifié avant d'écrire : une personne mal décrite
+  refuse tout l'appel.
 - `tasks_push` `{ taches: [{ id, titre, description?, sous_taches?: [string | { titre, faite }], statut?, visibilite:
   "interne" | "ouverte", ordre?, echeance?, estimation_minutes?, assignes?: [profil_id] }] }` : **déménagement**, à
   l'activation. Une tâche absente de la quête est créée et reliée à son `id` dans la base (`creee`) ; une tâche déjà
@@ -218,10 +224,26 @@ Fonctions (au nom de la personne connectée, donc par le MCP pour le site) :
 | `set_quest_member_edit(quest, personne, edition)` | référent, coordination | édition ou lecture ; rendre l'édition vaut pour la version en vigueur |
 | `quest_cadre_members(quest)` | référent, coordination | membres, version acceptée, lecture seule : la liste du tableau de coordination |
 
-Versement à l'activation (clé de service) : une ligne `quest_cadres` avec `source = 'site'`, le numéro de version du
-site et `published_at` = `publie_le` ; `quests.entry_mode` = le mode du chantier. Les versions suivantes, publiées sur
-CTG, continuent la numérotation. Reste à faire dans `guild-quest-sync` : ce versement, et l'intention et la version
-acceptée des parties prenantes dans `register_push`.
+### Versement du cadre à l'activation (`guild-quest-sync`)
+
+Le site joint le cadre et le mode d'entrée du chantier à l'activation (`create`), ou les verse avec `cadre_push`
+(clé du site seule, `projet_id` et `quest_id` d'une quête reliée) pour une quête activée avant :
+
+```json
+{ "cadre": { "version": 3, "intention": "…", "modalites": { "reunions": "regulieres", "type_groupe": "semi_transparent", "…": "…" },
+             "pressenties": ["…"], "publie_le": "2026-12-08T18:00:00Z" },
+  "mode_entree": "ouvert" | "sous_validation" | "ferme" }
+```
+
+- Une ligne `quest_cadres` avec `source = 'site'`, le numéro de version du site, `published_at` = `publie_le` et,
+  à l'activation, `published_by` = la personne qui active ; `quests.entry_mode` = le mode du chantier.
+- Vérifié avant d'écrire, et avant de créer la quête : rubriques et valeurs du tableau ci-dessus, textes de 2000
+  caractères au plus, 100 noms pressentis au plus, `publie_le` passée. Refus : 422 `invalid_cadre`, rien n'est écrit.
+- **Une seule fois** : si la quête a déjà un cadre, rien ne change (`cadre: { etat: "deja_verse" }`), mode compris.
+  Ensuite tout se règle sur CTG ; les versions suivantes y sont publiées et continuent la numérotation.
+- Réponse : `cadre: { etat: "verse", version, mode_entree }`.
+- Ordre conseillé à l'activation : `create` avec le cadre, puis `register_push` avec l'intention et la version
+  acceptée de chaque partie prenante, puis `tasks_push`.
 
 ## Rappels « À valider » (décision de PA du 8/12, 3A + B)
 
