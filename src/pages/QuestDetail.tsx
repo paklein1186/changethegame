@@ -744,7 +744,7 @@ export default function QuestDetail() {
               <span className="inline-flex items-center gap-1">
                 <Badge variant="outline" className={QUEST_NATURE_COLORS[(quest as any).quest_nature as QuestNature] || ''}>
                   {QUEST_NATURE_ICONS[(quest as any).quest_nature as QuestNature]}{" "}
-                  {QUEST_NATURE_LABELS[(quest as any).quest_nature as QuestNature]}
+                  {t(`questNature.${(quest as any).quest_nature}`, { defaultValue: QUEST_NATURE_LABELS[(quest as any).quest_nature as QuestNature] })}
                 </Badge>
                 <HintTooltip {...HINTS.tooltips.questType} />
               </span>

@@ -314,7 +314,7 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
                   <SelectContent>
                     <SelectItem value="all">{t("filters.allTypes")}</SelectItem>
                     {(Object.values(QuestNature) as QuestNature[]).map(n => (
-                      <SelectItem key={n} value={n}>{QUEST_NATURE_LABELS[n]}</SelectItem>
+                      <SelectItem key={n} value={n}>{t(`questNature.${n}`, { defaultValue: QUEST_NATURE_LABELS[n] })}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

@@ -15178,5 +15178,17 @@
     "doneDetail": "Validated: {{validated}} · blocked: {{blocked}} · contributions logged: {{contributions}}",
     "blocked": "Blocked",
     "blockedHint": "Not done when the quest was closed."
+  },
+  "questNature": {
+    "IDEA": "Idea",
+    "PROJECT": "Project",
+    "MISSION": "Mission",
+    "METHODOLOGY": "Methodology"
+  },
+  "methodologyQuests": {
+    "title": "Methodologies",
+    "subtitle": "Quests that share a method, open to everyone or to their guild's members.",
+    "badge": "Quest · methodology",
+    "membersOnly": "Guild members"
   }
 }

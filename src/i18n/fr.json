@@ -15178,5 +15178,17 @@
     "doneDetail": "Validées : {{validated}} · bloquées : {{blocked}} · contributions enregistrées : {{contributions}}",
     "blocked": "Bloquée",
     "blockedHint": "Pas faite à la clôture de la quête."
+  },
+  "questNature": {
+    "IDEA": "Idée",
+    "PROJECT": "Projet",
+    "MISSION": "Mission",
+    "METHODOLOGY": "Méthodologie"
+  },
+  "methodologyQuests": {
+    "title": "Méthodologies",
+    "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
+    "badge": "Quête · méthodologie",
+    "membersOnly": "Membres de la guilde"
   }
 }
