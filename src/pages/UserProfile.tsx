@@ -64,6 +64,7 @@ import { LivingTab } from "@/components/living/LivingTab";
 import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
+import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
 // ─── Persona badge helper ──────────────────────────────────
 const PERSONA_META: Record<string, { label: string; color: string }> = {
@@ -704,8 +705,13 @@ function UserProfileInner() {
             {isLoggedIn && profile?.userId && (
               <CapabilitiesPanel ownerType="profile" ownerId={profile.userId} canManage={isOwnProfile} />
             )}
-            {/* Entities preview — shown first */}
-            {totalEntities > 0 && (
+            {/* Own profile: the same synchronized favorite-guild shortcuts as Home */}
+            {isOwnProfile && currentUser.id && (
+              <HomeOnboardingModules userId={currentUser.id} guildsOnly />
+            )}
+
+            {/* Other profiles: entities preview — shown first */}
+            {!isOwnProfile && totalEntities > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-display font-semibold">{t("uiUserProfile.entities2")}{totalEntities})</h3>
