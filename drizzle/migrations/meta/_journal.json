@@ -631,6 +631,13 @@
       "when": 1796771548023,
       "tag": "0089_site_sync_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796926178470,
+      "tag": "0090_territories_names_official_codes",
+      "breakpoints": true
     }
   ]
 }
