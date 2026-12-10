@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { capabilityLabel } from "@/lib/capabilityText";
 import { useTranslation } from "react-i18next";
 import { Sparkles, HandHeart, Clock, X, ArrowRight, MapPin, Map as MapIcon, CalendarCheck, Send, Check, Loader2, CircleCheckBig, Shield, Shuffle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,6 +56,8 @@ export interface Opportunity {
   capability_service_url?: string | null;
   capability_service_title?: string | null;
   capability_id?: string;
+  /** Traductions du libellé de la compétence, lues à part (get_opportunities ne les renvoie pas). */
+  capability_label_i18n?: Record<string, string>;
   /** A help request has already been sent by me for this opportunity. */
   request_sent?: boolean;
   /** I take part in the quest: I can say the help was actually delivered. */
@@ -127,12 +130,23 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
         p_limit: 120,
       });
       if (error) throw error;
-      return (data ?? []) as Opportunity[];
+      const rows = (data ?? []) as Opportunity[];
+      // Compétences dans la langue de l'interface : leurs traductions, quand la base les a.
+      const ids = [...new Set(rows.map((o) => o.capability_id).filter(Boolean))] as string[];
+      if (ids.length) {
+        const { data: caps } = await (supabase as any).from("capabilities").select("id, label_i18n").in("id", ids);
+        const byId = new Map<string, Record<string, string>>((caps ?? []).map((c: any) => [c.id, c.label_i18n]));
+        for (const o of rows) if (o.capability_id) o.capability_label_i18n = byId.get(o.capability_id);
+      }
+      return rows;
     },
     staleTime: 60_000,
   });
 
-  const rows = useMemo(() => data.filter((o) => o.my_verdict !== "not_relevant" && (!questId || o.quest_id === questId)), [data, questId]);
+  const rows = useMemo(() => data
+    .filter((o) => o.my_verdict !== "not_relevant" && (!questId || o.quest_id === questId))
+    .map((o) => o.capability_label_i18n ? { ...o, capability_label: capabilityLabel({ label: o.capability_label, label_i18n: o.capability_label_i18n }, i18n.language) } : o),
+  [data, questId, i18n.language]);
   const orderedRows = useMemo(() => asDigest || varySelection ? diversifyFirst(digestSelection(rows, selectionSeed), digestKey) : rows, [rows, asDigest, varySelection, selectionSeed]);
   const categories = useMemo(() => [...new Set(rows.map((o) => o.need_category))].sort(), [rows]);
   const places = useMemo(() => [...new Set(rows.flatMap((o) => o.territory_names ?? []))].sort(), [rows]);

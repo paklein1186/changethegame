@@ -72,6 +72,10 @@
 - Quest contracts (`quest_contracts`, signatories, amendments, votes) are read like the quest's content; only its responsables create one, and signatories are its members (contributeur and above), added by the responsables or by themselves: the original policies let every signed-in user read every contract and refused other signatories, so contracts left without them. Filter candidates with `contractSignatoryIds` (a refused row fails the whole insert) and rerun `supabase/tests/quest_contracts_rls.sql` after touching them.
 - Quest links (place concerned, partner, funder, sponsor) are `guild_entity_links` rows with `quest_id`; every reader of guild links filters `quest_id IS NULL`. The site's activation (`guild-quest-sync`) adds them by CTG id only, pending until the entity agrees unless the activating person manages it, because a guild must not name an organisation its funder without its consent. Rerun `supabase/tests/quest_register_rls.sql` and `supabase/tests/quest_access_levels.sql` after touching any of this.
 
+## Capabilities
+
+- A capability keeps its original `label` (how the engine recognises it) and its translations in `label_i18n` / `description_i18n` ({fr, en}); screens show the interface language through `src/lib/capabilityText.ts` and group the same capability found in both languages, so a removal dismisses the whole group. `opportunity-engine` writes the translations when it analyses, fills missing ones (manual additions included) and matches existing capabilities by any of their labels (`_shared/capability-i18n.ts`), so it never recreates one in the other language.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
