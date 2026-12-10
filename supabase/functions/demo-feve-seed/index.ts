@@ -284,7 +284,7 @@ serve(async (req) => {
         ["Ariège", 42.95, 1.50, "Territoire des cas anonymisés La Grange.", null],
         ["Vaucluse", 44.00, 5.15, "Territoire des cas anonymisés La Grange.", null],
         ["Côte-d'Or (Dijon)", 47.32, 5.04, "Territoire des cas anonymisés La Grange.", null],
-        ["Bourgogne-Franche-Comté", 47.20, 5.00, "Réseau fictif de lieux nourriciers.", null],
+        ["Bourgogne-Franche-Comté (démo)", 47.20, 5.00, "Réseau fictif de lieux nourriciers.", null],
         ["Wallonie", 50.50, 4.70, "Réseau fictif de lieux nourriciers.", null],
       ] as const;
       const territories: Record<string, string> = {};
@@ -462,8 +462,8 @@ serve(async (req) => {
       }
 
       const places = [
-        { key: "grange-bocage", name: "La Grange du Bocage (fictif)", territory: "Bourgogne-Franche-Comté", service: "Résidence d’installation agricole", target: "couple-dijon" },
-        { key: "couveuse-vallee", name: "La Couveuse de la Vallée (fictif)", territory: "Bourgogne-Franche-Comté", service: "Couveuse agricole et formation à l’installation", target: "ecovillage-30" },
+        { key: "grange-bocage", name: "La Grange du Bocage (fictif)", territory: "Bourgogne-Franche-Comté (démo)", service: "Résidence d’installation agricole", target: "couple-dijon" },
+        { key: "couveuse-vallee", name: "La Couveuse de la Vallée (fictif)", territory: "Bourgogne-Franche-Comté (démo)", service: "Couveuse agricole et formation à l’installation", target: "ecovillage-30" },
         { key: "atelier-wallonie", name: "L’Atelier des Cultures (fictif)", territory: "Wallonie", service: "Résidence d’installation et essai d’activité", target: "paysans-90" },
         { key: "maison-semences", name: "La Maison des Semences (fictif)", territory: "Wallonie", service: "Formation à la paysannerie-boulangerie", target: "fournil-experimente" },
       ];
