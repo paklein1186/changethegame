@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
  */
 
 import { coverCreditText, type CoverCredit } from "@/lib/coverCredit";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -199,7 +200,7 @@ export function TerritoryPortalHero({
                   to={`/territories/${a.slug ?? a.id}`}
                   className="hover:text-foreground transition-colors"
                 >
-                  {a.name}
+                  <TerritoryLabel territory={a} />
                 </Link>
               </span>
             ))}

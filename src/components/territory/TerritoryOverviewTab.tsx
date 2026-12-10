@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,7 +86,7 @@ function TerritoryChip({ territory }: { territory: RelatedTerritory }) {
         className="cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors gap-1.5 py-1 px-2.5"
       >
         <MapPin className="h-3 w-3 shrink-0" />
-        <span>{territory.name}</span>
+        <span><TerritoryLabel territory={territory} /></span>
         {territory.level && (
           <span className="text-[9px] text-muted-foreground ml-0.5">
             {LEVEL_LABELS[territory.level]?.split(" ")[0] || ""}
