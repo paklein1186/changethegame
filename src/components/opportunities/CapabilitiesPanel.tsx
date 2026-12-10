@@ -66,9 +66,24 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     qc.invalidateQueries({ queryKey: ["guild-capabilities-to-confirm"] });
     qc.invalidateQueries({ queryKey: ["opportunities"] });
   };
+  const [saving, setSaving] = useState<string | null>(null);
+  // Une mise à jour refusée par les règles de la base ne renvoie pas d'erreur, seulement aucune ligne :
+  // on lit la ligne modifiée pour ne jamais laisser un clic sans réponse.
   const setStatus = async (id: string, status: Capability["status"]) => {
-    const { error } = await (supabase as any).from("capabilities").update({ status }).eq("id", id);
-    if (error) toast.error(t("capabilities.saveFailed")); else refresh();
+    if (saving) return;
+    setSaving(id);
+    try {
+      const { data, error } = await (supabase as any).from("capabilities").update({ status }).eq("id", id).select("id, status");
+      if (error || !data?.length) {
+        console.error("capabilities.update", error ?? "aucune ligne modifiée", { id, status });
+        toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
+        return;
+      }
+      if (status === "confirmed") toast.success(t("capabilities.confirmed"));
+      refresh();
+    } finally {
+      setSaving(null);
+    }
   };
   const add = async () => {
     const label = newLabel.trim();
@@ -192,8 +207,10 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                         )}
                       </div>
                       <div className="flex shrink-0 gap-1">
-                        <Button size="sm" className="h-7 text-xs gap-1" onClick={() => setStatus(c.id, "confirmed")}><Check className="h-3.5 w-3.5" /> {t("capabilities.confirm")}</Button>
-                        <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setStatus(c.id, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => setStatus(c.id, "confirmed")}>
+                          {saving === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.confirm")}
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => setStatus(c.id, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
                       </div>
                     </div>
                   </li>

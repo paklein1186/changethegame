@@ -5020,7 +5020,9 @@
     "add": "Ajouter",
     "cvToggle": "Coller mon CV ou mon profil LinkedIn",
     "cvPlaceholder": "Collez le texte de votre CV ou de votre profil LinkedIn (export en PDF, puis copier le texte).",
-    "cvPrivacy": "Privé : vous seul voyez ce texte. Il sert uniquement à proposer ce que vous pouvez offrir, quand vous lancez l'analyse."
+    "cvPrivacy": "Privé : vous seul voyez ce texte. Il sert uniquement à proposer ce que vous pouvez offrir, quand vous lancez l'analyse.",
+    "confirmed": "Compétence confirmée : elle est maintenant visible sur votre profil.",
+    "notAllowed": "La confirmation n'a pas été enregistrée : vous ne pouvez pas modifier cette fiche. Rechargez la page, puis réessayez."
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
