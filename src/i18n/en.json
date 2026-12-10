@@ -5037,6 +5037,80 @@
     "add": "Add",
     "dismiss": "Dismiss"
   },
+  "integrationReview": {
+    "kicker": "Integration prepared by an AI",
+    "title": "Review the integration of “{{name}}”",
+    "preparedBy": "Prepared by {{assistant}} on {{date}}.",
+    "anAssistant": "an AI assistant",
+    "nothingYet": "Nothing is created on changethegame before you validate.",
+    "expires": "Only you can see this dossier. It will be deleted on {{date}} unless validated.",
+    "notFoundTitle": "Dossier not found",
+    "notFound": "This dossier does not exist, has expired, was already validated, or was sent from another account. Ask your assistant to send it again.",
+    "invalidTitle": "This dossier cannot be read",
+    "invalid": "It does not follow the expected format. Ask your assistant to read the format again (describe_integration_format tool) and send it again.",
+    "source": "Source: {{source}}",
+    "state": {
+      "new": "New",
+      "exist": "Already exists",
+      "claim": "To claim",
+      "gap": "Not found"
+    },
+    "orgType": {
+      "reseau_apprenant": "Learning network",
+      "association": "Association",
+      "cooperative": "Cooperative",
+      "collectif": "Collective",
+      "entreprise": "Company",
+      "autre": "Organisation"
+    },
+    "org": {
+      "link": "This network already exists and you administer it: the quests are added to it, nothing is created twice.",
+      "claim": "An imported page already exists for this network. Claim it first; you can then validate this dossier.",
+      "askAdmins": "This network already exists on changethegame and you do not administer it. Only its administrators can add quests to it: write to them from its page.",
+      "openGuild": "Open the guild's page",
+      "closeTitle": "Some guilds have a similar name. Is it one of them?",
+      "createNew": "No, create a new guild",
+      "presentation": "Use this presentation"
+    },
+    "territory": {
+      "link": "Link to the territory",
+      "notFound": "Territory “{{name}}” not found: you can add it from the guild's settings."
+    },
+    "quests": {
+      "title": "Projects proposed as quests ({{count}})",
+      "none": "The assistant proposed no project.",
+      "include": "Create this quest",
+      "noDescription": "No description found",
+      "visible": "Visible right away",
+      "hidden": "As a draft, visible later"
+    },
+    "questState": {
+      "en_cours": "In progress",
+      "ouverte": "Open for contributions",
+      "idee": "Idea"
+    },
+    "missing": "Not found by the assistant, left empty:",
+    "later": "This dossier also contains {{items}}: they will be handled in a later version.",
+    "laterKeys": {
+      "savoir_faire": "know-how",
+      "cercles": "circles of practice",
+      "rencontres": "meetings",
+      "lieux": "places",
+      "invitations": "invitations"
+    },
+    "summary": "{{quests}} quest(s) and {{needs}} need(s) will be created.",
+    "cannotValidate": "This dossier cannot be validated from your account.",
+    "creating": "Creating: {{done}} of {{total}}",
+    "validate": "Validate and create",
+    "validateLink": "Validate and add",
+    "done": "Your network is on changethegame.",
+    "failed": "Something went wrong. What was already created is kept: you can validate again.",
+    "delete": "Delete the dossier",
+    "deleteTitle": "Delete this dossier?",
+    "deleteText": "The dossier is deleted for good. Nothing was created on changethegame.",
+    "deleted": "Dossier deleted.",
+    "cancel": "Cancel"
+  },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
     "title": "Projects that care for people and the living world grow better together.",

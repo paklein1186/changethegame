@@ -5037,6 +5037,80 @@
     "add": "Ajouter",
     "dismiss": "Écarter"
   },
+  "integrationReview": {
+    "kicker": "Intégration préparée par une IA",
+    "title": "Vérifier l'intégration de « {{name}} »",
+    "preparedBy": "Préparé par {{assistant}} le {{date}}.",
+    "anAssistant": "un assistant IA",
+    "nothingYet": "Rien n'est créé sur changethegame avant votre validation.",
+    "expires": "Seul vous voyez ce dossier. Il sera supprimé le {{date}} s'il n'est pas validé.",
+    "notFoundTitle": "Dossier introuvable",
+    "notFound": "Ce dossier n'existe pas, a expiré, a déjà été validé, ou a été déposé depuis un autre compte. Demandez à votre assistant de le déposer à nouveau.",
+    "invalidTitle": "Ce dossier ne peut pas être lu",
+    "invalid": "Il ne respecte pas le format attendu. Demandez à votre assistant de relire le format (outil describe_integration_format) et de le déposer à nouveau.",
+    "source": "Source : {{source}}",
+    "state": {
+      "new": "Nouveau",
+      "exist": "Existe déjà",
+      "claim": "À revendiquer",
+      "gap": "Introuvable"
+    },
+    "orgType": {
+      "reseau_apprenant": "Réseau apprenant",
+      "association": "Association",
+      "cooperative": "Coopérative",
+      "collectif": "Collectif",
+      "entreprise": "Entreprise",
+      "autre": "Organisation"
+    },
+    "org": {
+      "link": "Ce réseau existe déjà et vous l'administrez : les quêtes s'y ajoutent, rien n'est recréé.",
+      "claim": "Une fiche importée existe déjà pour ce réseau. Revendiquez-la d'abord ; vous pourrez ensuite valider ce dossier.",
+      "askAdmins": "Ce réseau existe déjà sur changethegame et vous ne l'administrez pas. Seuls ses administrateurs peuvent y ajouter des quêtes : écrivez-leur depuis sa page.",
+      "openGuild": "Ouvrir la page de la guilde",
+      "closeTitle": "Des guildes portent un nom proche. Est-ce l'une d'elles ?",
+      "createNew": "Non, créer une nouvelle guilde",
+      "presentation": "Reprendre cette présentation"
+    },
+    "territory": {
+      "link": "Relier au territoire",
+      "notFound": "Territoire « {{name}} » introuvable : vous pourrez l'ajouter depuis les réglages de la guilde."
+    },
+    "quests": {
+      "title": "Projets proposés comme quêtes ({{count}})",
+      "none": "L'assistant n'a proposé aucun projet.",
+      "include": "Créer cette quête",
+      "noDescription": "Pas de description trouvée",
+      "visible": "Visible tout de suite",
+      "hidden": "En brouillon, visible plus tard"
+    },
+    "questState": {
+      "en_cours": "En cours",
+      "ouverte": "Ouverte aux contributions",
+      "idee": "Idée"
+    },
+    "missing": "Non trouvé par l'assistant, laissé vide :",
+    "later": "Ce dossier contient aussi {{items}} : ils seront pris en compte dans une prochaine version.",
+    "laterKeys": {
+      "savoir_faire": "des savoir-faire",
+      "cercles": "des cercles de pratique",
+      "rencontres": "des rencontres",
+      "lieux": "des lieux",
+      "invitations": "des invitations"
+    },
+    "summary": "{{quests}} quête(s) et {{needs}} besoin(s) seront créés.",
+    "cannotValidate": "Ce dossier ne peut pas être validé depuis votre compte.",
+    "creating": "Création en cours : {{done}} sur {{total}}",
+    "validate": "Valider et créer",
+    "validateLink": "Valider et ajouter",
+    "done": "Votre réseau est sur changethegame.",
+    "failed": "Une erreur est survenue. Ce qui a déjà été créé est gardé : vous pouvez relancer la validation.",
+    "delete": "Supprimer le dossier",
+    "deleteTitle": "Supprimer ce dossier ?",
+    "deleteText": "Le dossier est supprimé définitivement. Rien n'a été créé sur changethegame.",
+    "deleted": "Dossier supprimé.",
+    "cancel": "Annuler"
+  },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
     "title": "Les projets qui prennent soin des humains et du vivant grandissent mieux ensemble.",

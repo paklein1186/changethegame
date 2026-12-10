@@ -100,6 +100,7 @@ import ShareRedirect from "./pages/ShareRedirect";
 import OAuthConsent from "./pages/OAuthConsent";
 import PortalAuth from "./pages/PortalAuth";
 import JoinGuild from "./pages/JoinGuild";
+import IntegrationReview from "./pages/IntegrationReview";
 
 import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
@@ -246,6 +247,7 @@ const App = () => (
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/portail" element={<PortalAuth />} />
                 <Route path="/rejoindre/:guildId" element={<JoinGuild />} />
+                <Route path="/integrer/:draftId" element={<RequireAuth><IntegrationReview /></RequireAuth>} />
 
 
                 {/* Public pages */}

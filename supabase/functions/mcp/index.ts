@@ -386,13 +386,180 @@ var get_guild_activity_default = defineTool9({
   }
 });
 
+// src/lib/mcp/tools/describe-integration-format.ts
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.24.0";
+
+// src/lib/integration/format.ts
+import { z as z9 } from "npm:zod@^3.25.76";
+var INTEGRATION_FORMAT = "ctg-integration/0.1";
+var NEED_CATEGORY_VALUES = ["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
+var ORGANISATION_TYPES = ["reseau_apprenant", "association", "cooperative", "collectif", "entreprise", "autre"];
+var QUEST_STATES = ["en_cours", "ouverte", "idee"];
+var source = z9.string().trim().max(300).optional().describe("Where this comes from: a document name, page or URL. Every item should cite one.");
+var required = (max = 200) => z9.string().trim().min(1).max(max);
+var needSchema = z9.object({
+  titre: required(200).describe("What the project is looking for, in the network's own words."),
+  description: z9.string().trim().max(2e3).optional(),
+  categorie: z9.enum(NEED_CATEGORY_VALUES).default("GENERAL"),
+  source
+});
+var questSchema = z9.object({
+  titre: required(200),
+  description: z9.string().trim().max(4e3).optional().describe("Taken from the network's documents, never invented."),
+  statut: z9.enum(QUEST_STATES).default("en_cours"),
+  source,
+  besoins: z9.array(needSchema).max(20).default([]).describe("Needs written in the documents only: the platform suggests the others itself.")
+});
+var integrationSchema = z9.object({
+  format: z9.literal(INTEGRATION_FORMAT),
+  prepare_par: z9.object({
+    assistant: z9.string().trim().max(60).optional().describe("Name of the AI assistant that prepared the dossier."),
+    le: z9.string().trim().max(30).optional()
+  }).optional(),
+  organisation: z9.object({
+    nom: required(200),
+    type: z9.enum(ORGANISATION_TYPES).default("reseau_apprenant"),
+    site: z9.string().trim().url().max(300).optional(),
+    presentation: z9.object({ texte: required(4e3), source }).optional().describe("A presentation found in the network's own documents or website. Leave it out rather than write one."),
+    territoire: z9.object({
+      nom: z9.string().trim().min(1).max(120).optional(),
+      code: z9.string().trim().max(20).optional().describe("Official code when known: ISO 3166-2 (BE-WNA, FR-BFC) or FR:89206 for a French commune."),
+      source
+    }).optional()
+  }),
+  quetes: z9.array(questSchema).max(30).default([]),
+  manquant: z9.array(z9.string().trim().min(1).max(120)).max(30).default([]).describe("What was looked for and not found (logo, budget\u2026). Those fields stay empty on the platform.")
+}).passthrough();
+var INTEGRATION_EXAMPLE = {
+  format: INTEGRATION_FORMAT,
+  prepare_par: { assistant: "Claude", le: "2026-12-10" },
+  organisation: {
+    nom: "R\xE9seau apprenant (exemple)",
+    type: "reseau_apprenant",
+    site: "https://exemple.org",
+    presentation: { texte: "Texte repris de la page \xAB Qui sommes-nous \xBB du site.", source: "exemple.org/qui-sommes-nous" },
+    territoire: { nom: "Province de Namur", code: "BE-WNA" }
+  },
+  quetes: [{
+    titre: "Jardins-\xE9coles dans 5 communes",
+    description: "R\xE9sum\xE9 repris du rapport d'activit\xE9.",
+    statut: "en_cours",
+    source: "rapport-2026.pdf, p. 4",
+    besoins: [{ titre: "Animateur\xB7rice nature, 2 jours par mois", categorie: "SKILLS", source: "note-jardins-ecoles.docx" }]
+  }],
+  manquant: ["logo", "budget par projet"]
+};
+var INTEGRATION_GUIDE = [
+  `Format ${INTEGRATION_FORMAT}: a dossier that brings a learning network (or another organisation) onto changethegame.`,
+  "You prepare it from the person's own documents, website and notes; the person then reviews it on changethegame, and nothing is created before they validate it.",
+  "Rules:",
+  "1. Only write what you found. Every presentation, quest and need cites its source (document, page or URL).",
+  "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
+  "3. Quests are the network's projects or learning communities that are active or about to start. Needs are what those projects say they are looking for.",
+  "4. Do not include people's personal details. Invitations, places, know-how and meetings come in later versions of the format and are ignored for now.",
+  "5. Call find_existing first: if the network, a guild of it or its territory already exists, reuse its exact name and the territory's official code.",
+  "6. Then call propose_integration with the dossier and give the person the review link it returns.",
+  `Need categories: ${NEED_CATEGORY_VALUES.join(", ")}. Organisation types: ${ORGANISATION_TYPES.join(", ")}. Quest states: ${QUEST_STATES.join(", ")}.`
+].join("\n");
+
+// src/lib/mcp/tools/describe-integration-format.ts
+var describe_integration_format_default = defineTool10({
+  name: "describe_integration_format",
+  title: "Describe the network integration dossier",
+  description: "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules and an example. Call this before preparing a dossier for find_existing and propose_integration.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_args, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const text = `${INTEGRATION_GUIDE}
+
+Example:
+${JSON.stringify(INTEGRATION_EXAMPLE, null, 2)}`;
+    return {
+      content: [{ type: "text", text }],
+      structuredContent: { format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, example: INTEGRATION_EXAMPLE }
+    };
+  }
+});
+
+// src/lib/mcp/tools/find-existing.ts
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z10 } from "npm:zod@^3.25.76";
+var find_existing_default = defineTool11({
+  name: "find_existing",
+  title: "Find what already exists",
+  description: "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name) and find its territory by official code or name. Reuse what exists rather than duplicating it.",
+  inputSchema: {
+    name: z10.string().trim().min(2).max(200).describe("The network or organisation name."),
+    website: z10.string().trim().max(300).optional().describe("Its website, if known."),
+    territory_name: z10.string().trim().max(120).optional().describe("Where it works: a commune, province, region or country."),
+    territory_code: z10.string().trim().max(20).optional().describe("Official code if known, e.g. BE-WNA, FR-BFC, FR:89206.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ name, website, territory_name, territory_code }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const { data: guilds, error } = await supabase.rpc("find_integration_matches", { p_name: name, p_website: website ?? null });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const code = (territory_code ?? "").trim().toUpperCase();
+    const place = (territory_name ?? "").trim();
+    const byCode = code ? (await supabase.from("territories").select("id, name, level, official_code").eq("official_code", code).eq("is_deleted", false).limit(1)).data ?? [] : [];
+    const territories = byCode.length || !place ? byCode : (await supabase.from("territories").select("id, name, level, official_code").ilike("name", place.replace(/[\\%_]/g, (c) => `\\${c}`)).eq("is_deleted", false).limit(5)).data ?? [];
+    const payload = {
+      guilds: (guilds ?? []).map((g) => ({
+        id: g.id,
+        name: g.name,
+        website: g.website_url,
+        town: g.town,
+        same: g.same,
+        you_administer_it: g.i_am_admin,
+        imported_page_to_claim: g.claimable
+      })),
+      territories,
+      advice: (guilds ?? []).some((g) => g.same) ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one." : "No guild with this name or website: the review page will create one. Close names are listed in case one of them is the same network."
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
+// src/lib/mcp/tools/propose-integration.ts
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.24.0";
+var SITE = "https://changethegame.xyz";
+var propose_integration_default = defineTool12({
+  name: "propose_integration",
+  title: "Propose a network integration",
+  description: "Save an integration dossier (format ctg-integration/0.1, see describe_integration_format) as a draft that only the signed-in person can read, for 30 days. Nothing is created on changethegame until they review and validate it: give them the returned review link. Sending a new dossier for the same organisation replaces the previous draft.",
+  inputSchema: {
+    dossier: integrationSchema.describe("The dossier, as described by describe_integration_format.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ dossier }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data: id, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("save_integration_draft", { p_payload: dossier, p_assistant: dossier.prepare_par?.assistant ?? null });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const url = `${SITE}/integrer/${id}`;
+    const quests = dossier.quetes?.length ?? 0;
+    const needs = (dossier.quetes ?? []).reduce((n, q) => n + (q.besoins?.length ?? 0), 0);
+    return {
+      content: [{
+        type: "text",
+        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url}`
+      }],
+      structuredContent: { draft_id: id, review_url: url, quests, needs }
+    };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, and `get_guild_activity` to follow everything new in one of their guilds since a date. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -406,7 +573,10 @@ var mcp_default = defineMcp({
     list_my_tasks_default,
     create_personal_task_default,
     update_personal_task_default,
-    get_guild_activity_default
+    get_guild_activity_default,
+    describe_integration_format_default,
+    find_existing_default,
+    propose_integration_default
   ]
 });
 
