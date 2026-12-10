@@ -11380,6 +11380,8 @@ export type Database = {
           logo_url: string | null
           longitude: number | null
           name: string
+          name_i18n: Json
+          official_code: string | null
           parent_id: string | null
           precision_level: Database["public"]["Enums"]["territorial_precision_level"]
           public_visibility: string
@@ -11419,6 +11421,8 @@ export type Database = {
           logo_url?: string | null
           longitude?: number | null
           name: string
+          name_i18n?: Json
+          official_code?: string | null
           parent_id?: string | null
           precision_level?: Database["public"]["Enums"]["territorial_precision_level"]
           public_visibility?: string
@@ -11457,6 +11461,8 @@ export type Database = {
           logo_url?: string | null
           longitude?: number | null
           name?: string
+          name_i18n?: Json
+          official_code?: string | null
           parent_id?: string | null
           precision_level?: Database["public"]["Enums"]["territorial_precision_level"]
           public_visibility?: string

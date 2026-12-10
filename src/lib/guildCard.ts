@@ -63,9 +63,12 @@ export function cleanDescription(text: string | null | undefined): string {
   return (text ?? "").replace(PLACEHOLDER, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-export function guildLocation(rows: GuildCardSource["guild_territories"]): string[] {
+export function guildLocation(
+  rows: GuildCardSource["guild_territories"],
+  label: (t: Omit<GuildCardTerritory, "is_primary">) => string = (t) => t.name,
+): string[] {
   const list: GuildCardTerritory[] = [];
-  for (const r of rows ?? []) if (r.territories?.name) list.push({ ...r.territories, is_primary: r.is_primary });
+  for (const r of rows ?? []) if (r.territories?.name) list.push({ ...r.territories, name: label(r.territories) || r.territories.name, is_primary: r.is_primary });
   const rank = (t: GuildCardTerritory) => (t.is_primary ? -1 : LEVEL_RANK[(t.level ?? "").toUpperCase()] ?? 1);
   const sorted = [...list].sort((a, b) => rank(a) - rank(b));
   const names: string[] = [];
@@ -82,7 +85,7 @@ export function sharedTopicIds(guilds: GuildCardSource[]): Set<string> {
 
 export function guildCardView(
   guild: GuildCardSource,
-  opts: { hideTopicIds?: Iterable<string>; maxTopics?: number } = {},
+  opts: { hideTopicIds?: Iterable<string>; maxTopics?: number; territoryLabel?: (t: Omit<GuildCardTerritory, "is_primary">) => string } = {},
 ): GuildCardView {
   const hide = new Set(opts.hideTopicIds ?? []);
   const maxTopics = opts.maxTopics ?? 4;
@@ -96,7 +99,7 @@ export function guildCardView(
     logoUrl: photoAsCover ? null : logo,
     initials: guildInitials(guild.name),
     isPlace: !!guild.is_physical_place,
-    location: guildLocation(guild.guild_territories),
+    location: guildLocation(guild.guild_territories, opts.territoryLabel),
     description: cleanDescription(guild.description),
     topics: topics.slice(0, maxTopics),
     hiddenTopicCount: Math.max(0, topics.length - maxTopics),

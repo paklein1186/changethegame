@@ -2,6 +2,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useTranslation } from "react-i18next";
+import { uiLanguage } from "@/lib/language";
+import { localizeTerritories } from "@/lib/territoryName";
 
 // ─── Topics ──────────────────────────────────────────────────
 export function useTopics() {
@@ -31,7 +34,10 @@ export function useTopicsByUniverse(universeMode: "creative" | "impact" | "both"
 }
 
 // ─── Territories ─────────────────────────────────────────────
+// `name` est le nom affiché dans la langue de l'interface ; `reference_name` garde le nom de référence.
 export function useTerritories() {
+  const { i18n } = useTranslation();
+  const language = uiLanguage(i18n.language);
   return useQuery({
     queryKey: ["territories"],
     queryFn: async () => {
@@ -43,6 +49,7 @@ export function useTerritories() {
       if (error) throw error;
       return data;
     },
+    select: (rows) => localizeTerritories(rows ?? [], language),
   });
 }
 

@@ -6589,7 +6589,12 @@
     "summary": "Résumé",
     "granularity": "Granularité",
     "coordinates": "Coordonnées",
-    "creating": "Création…"
+    "creating": "Création…",
+    "placedUnder": "Rangé sous",
+    "noParentFound": "Introuvable : choisissez le lieu sur la carte pour le ranger sous sa région et son pays",
+    "alreadyExists": "« {{name}} » existe déjà : il sera ouvert au lieu d’en créer un doublon.",
+    "openExisting": "Ouvrir le territoire existant",
+    "alreadyExistsOpened": "Ce territoire existait déjà : le voici."
   },
   "uiTerritoryLibraryTab": {
     "reportThisExcerpt": "Signaler cet extrait",

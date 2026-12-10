@@ -4,10 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
+import { uiLanguage } from "@/lib/language";
+import { localizeTerritory } from "@/lib/territoryName";
 
 /* ───── Territory detail ───── */
 
+// `name` est affiché dans la langue de l'interface ; `reference_name` garde le nom de référence.
 export function useTerritoryDetail(id: string | undefined) {
+  const { i18n } = useTranslation();
+  const language = uiLanguage(i18n.language);
   const isUuid = !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   return useQuery({
     queryKey: ["territory-detail", id],
@@ -21,8 +26,17 @@ export function useTerritoryDetail(id: string | undefined) {
         if (error) throw error;
         return data;
       }
-      // Fallback: lookup by name (supports AI-generated routes like /territories/Toulouse)
+      // Adresse lisible : d'abord l'adresse du territoire (/territories/bourgogne-franche-comte, liens des publications),
+      // puis son nom (routes générées comme /territories/Toulouse).
       const decoded = decodeURIComponent(id!);
+      const { data: bySlug } = await supabase
+        .from("territories")
+        .select("*")
+        .eq("slug", decoded.toLowerCase())
+        .eq("is_deleted", false)
+        .limit(1)
+        .maybeSingle();
+      if (bySlug) return bySlug;
       const { data, error } = await supabase
         .from("territories")
         .select("*")
@@ -32,6 +46,7 @@ export function useTerritoryDetail(id: string | undefined) {
       if (error) throw error;
       return data;
     },
+    select: (data) => (data ? localizeTerritory(data, language) : data),
     enabled: !!id,
   });
 }

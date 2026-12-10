@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -311,7 +312,7 @@ function OverviewTerritories({ territories, topics, activity }: { territories: a
                 const a = activity[t.territoryId];
                 return (
                   <Link key={t.territoryId} to={`/territories/${t.territoryId}`} className="rounded-lg border border-border bg-card px-3 py-2 block hover:border-primary/40 transition-all">
-                    <span className="text-sm font-medium flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-primary" />{t.territory?.name}</span>
+                    <span className="text-sm font-medium flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-primary" /><TerritoryLabel territory={t.territory} /></span>
                     {a && <span className="text-[10px] text-muted-foreground block mt-0.5">{a.guilds}g · {a.companies}c · {a.quests}q</span>}
                    </Link>
                 );
@@ -521,7 +522,7 @@ function TerritoriesTab({ territories, topics, activity, loadingT, loadingH }: {
                   className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
                   <div className="flex items-center gap-2 mb-2">
                     <MapPin className="h-4 w-4 text-primary" />
-                    <span className="font-display font-semibold">{t.territory?.name}</span>
+                    <span className="font-display font-semibold"><TerritoryLabel territory={t.territory} /></span>
                     <Badge variant="outline" className="text-[10px] ml-auto capitalize">{t.attachmentType?.toLowerCase()}</Badge>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
