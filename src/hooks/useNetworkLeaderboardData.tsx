@@ -69,60 +69,15 @@ export function useTerritoryLeaderboard(enabled = true) {
       if (error) throw error;
       if (!territories || territories.length === 0) return [];
 
-      const tIds = territories.map((t) => t.id);
       const tMap = new Map(territories.map((t) => [t.id, t]));
 
-      // Fetch activity counts in parallel
-      const [questLinks, guildLinks, companyLinks, podLinks, memoryEntries, topicLinks] =
-        await Promise.all([
-          supabase.from("quest_territories").select("territory_id, quest_id").in("territory_id", tIds),
-          supabase.from("guild_territories").select("territory_id").in("territory_id", tIds),
-          supabase.from("company_territories").select("territory_id").in("territory_id", tIds),
-          supabase.from("pod_territories").select("territory_id").in("territory_id", tIds),
-          supabase.from("territory_memory").select("territory_id").in("territory_id", tIds),
-          supabase.from("quest_territories").select("territory_id, quests!inner(id, quest_topics(topic_id, topics(name)))").in("territory_id", tIds),
-        ]);
-
-      // Count per territory
-      const questCount: Record<string, number> = {};
-      const entityCount: Record<string, number> = {};
-      const memoryCount: Record<string, number> = {};
-      const topicsByTerritory: Record<string, Map<string, number>> = {};
-
-      tIds.forEach((id) => {
-        questCount[id] = 0;
-        entityCount[id] = 0;
-        memoryCount[id] = 0;
-        topicsByTerritory[id] = new Map();
-      });
-
-      (questLinks.data ?? []).forEach((r: any) => {
-        if (questCount[r.territory_id] !== undefined) questCount[r.territory_id]++;
-      });
-      (guildLinks.data ?? []).forEach((r: any) => {
-        if (entityCount[r.territory_id] !== undefined) entityCount[r.territory_id]++;
-      });
-      (companyLinks.data ?? []).forEach((r: any) => {
-        if (entityCount[r.territory_id] !== undefined) entityCount[r.territory_id]++;
-      });
-      (podLinks.data ?? []).forEach((r: any) => {
-        if (entityCount[r.territory_id] !== undefined) entityCount[r.territory_id]++;
-      });
-      (memoryEntries.data ?? []).forEach((r: any) => {
-        if (memoryCount[r.territory_id] !== undefined) memoryCount[r.territory_id]++;
-      });
-
-      // Extract top topics per territory
-      (topicLinks.data ?? []).forEach((r: any) => {
-        const tId = r.territory_id;
-        const topics = r.quests?.quest_topics ?? [];
-        topics.forEach((qt: any) => {
-          const name = qt.topics?.name;
-          if (name && topicsByTerritory[tId]) {
-            topicsByTerritory[tId].set(name, (topicsByTerritory[tId].get(name) ?? 0) + 1);
-          }
-        });
-      });
+      // Comptes calculés par la base en une requête (territory_activity_counts), au lieu de télécharger
+      // toutes les lignes de six tables de liens pour les compter ici.
+      const { data: counts, error: countError } = await supabase.rpc("territory_activity_counts" as any);
+      if (countError) throw countError;
+      const activity = new Map<string, { quests: number; entities: number; memories: number; top_topics: string[] }>(
+        ((counts ?? []) as any[]).map((c) => [c.territory_id, c]),
+      );
 
       // Build parent name map
       const parentNames: Record<string, string | null> = {};
@@ -132,21 +87,15 @@ export function useTerritoryLeaderboard(enabled = true) {
 
       // Build items
       const items: TerritoryLeaderboardItem[] = territories.map((t) => {
-        const topTopicsMap = topicsByTerritory[t.id] ?? new Map();
-        const topTopics = [...topTopicsMap.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 3)
-          .map(([name]) => name);
-
         const base = {
           id: t.id,
           name: t.name,
           level: t.level,
           parent_name: parentNames[t.id],
-          quests: questCount[t.id] ?? 0,
-          entities: entityCount[t.id] ?? 0,
-          memoryContributions: memoryCount[t.id] ?? 0,
-          topTopics,
+          quests: activity.get(t.id)?.quests ?? 0,
+          entities: activity.get(t.id)?.entities ?? 0,
+          memoryContributions: activity.get(t.id)?.memories ?? 0,
+          topTopics: activity.get(t.id)?.top_topics ?? [],
           cover_url: ((t as any).stats as any)?.cover_url ?? null,
           cover_credit: ((t as any).stats as any)?.cover_credit ?? null,
           logo_url: (t as any).logo_url ?? null,
