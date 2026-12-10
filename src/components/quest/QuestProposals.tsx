@@ -23,6 +23,7 @@ import { CommentTargetType } from "@/types/enums";
 import { formatDistanceToNow } from "date-fns";
 import { ProposalEvaluator } from "./ProposalEvaluator";
 import { QuestNeedsManager } from "./QuestNeedsManager";
+import { NeedSuggestionsPanel } from "@/components/opportunities/NeedSuggestionsPanel";
 
 interface QuestProposalsProps {
   questId: string;
@@ -330,6 +331,8 @@ export function QuestProposals({
         <h3 className="font-display font-semibold flex items-center gap-2 text-sm">
           <Lightbulb className="h-4 w-4 text-primary" /> {t("uiQuestProposals.whatThisQuestNeeds")}
         </h3>
+        {/* Les besoins supposés par le moteur, que l'équipe confirme ou écarte ici, à côté de « Qui pourrait aider » */}
+        <NeedSuggestionsPanel questId={questId} />
         <QuestNeedsManager questId={questId} questOwnerId={questOwnerId} />
       </div>
 
