@@ -6761,6 +6761,8 @@
   },
   "uiTerritoryPortalHero": {
     "back": "Retour",
+    "photoCredit": "Crédit photo",
+    "photoSource": "Source de la photo",
     "unchartedTerritory": "Territoire inexploré",
     "thisTerritoryHasNoStewardYet": "Ce territoire n'a pas encore de steward",
     "beTheFirstToPlantRoots": "Soyez la première personne à vous y ancrer. Débloquez ce territoire, configurez son portail et gagnez le badge Pionnier.",

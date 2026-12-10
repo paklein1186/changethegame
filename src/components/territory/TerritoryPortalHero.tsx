@@ -12,10 +12,12 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   MapPin, Heart, ChevronRight, Users, Compass, Shield,
   Leaf, Sprout, Star, ArrowLeft, Globe, Mountain, TreePine, Building2,
-  Loader2,
+  Loader2, Info, ExternalLink,
 } from "lucide-react";
 import { useFollow } from "@/hooks/useFollow";
 import { FollowTargetType } from "@/types/enums";
@@ -160,25 +162,48 @@ export function TerritoryPortalHero({
             </div>
           </div>
         )}
-        {cover && (
-          <a href={cover.credit.source_url} target="_blank" rel="noopener noreferrer"
-            className="absolute bottom-2 right-3 z-10 text-[10px] text-white/80 hover:text-white bg-black/30 backdrop-blur-sm rounded px-2 py-0.5">
-            {coverCreditText(cover.credit)}
-          </a>
-        )}
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+          {isPioneerTerritory && (
+            <Badge className="gap-1.5 bg-amber-500/90 text-white border-0 backdrop-blur-sm">
+              <Star className="h-3 w-3 fill-white" /> {t("uiTerritoryPortalHero.unchartedTerritory")}
+            </Badge>
+          )}
+          {cover && (
+            <Popover>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <Button variant="secondary" size="icon" aria-label={t("uiTerritoryPortalHero.photoCredit")} className="h-8 w-8 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background">
+                      <Info className="h-4 w-4" />
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="end" className="max-w-[min(20rem,calc(100vw-2rem))] break-words">
+                  {coverCreditText(cover.credit)}
+                </TooltipContent>
+              </Tooltip>
+              <PopoverContent side="bottom" align="end" className="space-y-3 text-xs">
+                <p className="break-words">{coverCreditText(cover.credit)}</p>
+                <div className="flex flex-wrap gap-3">
+                  <a href={cover.credit.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                    {t("uiTerritoryPortalHero.photoSource")} <ExternalLink className="h-3 w-3" />
+                  </a>
+                  {cover.credit.license_url && (
+                    <a href={cover.credit.license_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                      {cover.credit.license} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
         <button
           onClick={onBack}
           className="absolute top-4 left-4 inline-flex items-center gap-1 text-xs text-white/80 hover:text-white bg-black/30 backdrop-blur-sm rounded-lg px-3 py-1.5 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {t("uiTerritoryPortalHero.back")}
         </button>
-        {isPioneerTerritory && (
-          <div className="absolute top-4 right-4">
-            <Badge className="gap-1.5 bg-amber-500/90 text-white border-0 backdrop-blur-sm">
-              <Star className="h-3 w-3 fill-white" /> {t("uiTerritoryPortalHero.unchartedTerritory")}
-            </Badge>
-          </div>
-        )}
       </div>
 
       {/* ── Content area ── */}

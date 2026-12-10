@@ -6761,6 +6761,8 @@
   },
   "uiTerritoryPortalHero": {
     "back": "Back",
+    "photoCredit": "Photo credit",
+    "photoSource": "Photo source",
     "unchartedTerritory": "Uncharted Territory",
     "thisTerritoryHasNoStewardYet": "This territory has no steward yet",
     "beTheFirstToPlantRoots": "Be the first to plant roots here. Unlock this territory, set up its portal, and earn the Pioneer badge.",
