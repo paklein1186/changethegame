@@ -132,13 +132,19 @@ serve(async (req) => {
       return rowId;
     }
 
+    // Les territoires de la démo portent tous « (démo) » : le chargeur les retrouve par leur nom, et sans
+    // cette mention il prendrait la vraie région du même nom (Wallonie, Bourgogne-Franche-Comté…) et y
+    // rattacherait des lieux fictifs.
+    const demoTerritoryName = (name: string) => (name.endsWith("(démo)") ? name : `${name} (démo)`);
+
     async function ensureTerritory(name: string, lat: number, lng: number, summary: string, parentId: string | null = null) {
+      const label = demoTerritoryName(name);
       const { data: existing, error } = await admin.from("territories").select("id,parent_id")
-        .eq("name", name).eq("is_deleted", false).limit(1).maybeSingle();
-      if (error) throw new Error(`territoire/${name}: ${error.message}`);
+        .eq("name", label).eq("is_deleted", false).limit(1).maybeSingle();
+      if (error) throw new Error(`territoire/${label}: ${error.message}`);
       if (existing) return existing.id as string;
       return row("territories", `territory:${slug(name)}`, {
-        name, level: "LOCALITY", parent_id: parentId, slug: `${slug(name)}-demo-feve`, summary,
+        name: label, level: "LOCALITY", parent_id: parentId, slug: `${slug(name)}-demo-feve`, summary,
         latitude: lat, longitude: lng, public_visibility: "private", web_tags: TAGS,
         precision_level: "PERIMETER_MATCH", granularity: "CUSTOM_PERIMETER",
       });
@@ -284,7 +290,7 @@ serve(async (req) => {
         ["Ariège", 42.95, 1.50, "Territoire des cas anonymisés La Grange.", null],
         ["Vaucluse", 44.00, 5.15, "Territoire des cas anonymisés La Grange.", null],
         ["Côte-d'Or (Dijon)", 47.32, 5.04, "Territoire des cas anonymisés La Grange.", null],
-        ["Bourgogne-Franche-Comté (démo)", 47.20, 5.00, "Réseau fictif de lieux nourriciers.", null],
+        ["Bourgogne-Franche-Comté", 47.20, 5.00, "Réseau fictif de lieux nourriciers.", null],
         ["Wallonie", 50.50, 4.70, "Réseau fictif de lieux nourriciers.", null],
       ] as const;
       const territories: Record<string, string> = {};
@@ -462,8 +468,8 @@ serve(async (req) => {
       }
 
       const places = [
-        { key: "grange-bocage", name: "La Grange du Bocage (fictif)", territory: "Bourgogne-Franche-Comté (démo)", service: "Résidence d’installation agricole", target: "couple-dijon" },
-        { key: "couveuse-vallee", name: "La Couveuse de la Vallée (fictif)", territory: "Bourgogne-Franche-Comté (démo)", service: "Couveuse agricole et formation à l’installation", target: "ecovillage-30" },
+        { key: "grange-bocage", name: "La Grange du Bocage (fictif)", territory: "Bourgogne-Franche-Comté", service: "Résidence d’installation agricole", target: "couple-dijon" },
+        { key: "couveuse-vallee", name: "La Couveuse de la Vallée (fictif)", territory: "Bourgogne-Franche-Comté", service: "Couveuse agricole et formation à l’installation", target: "ecovillage-30" },
         { key: "atelier-wallonie", name: "L’Atelier des Cultures (fictif)", territory: "Wallonie", service: "Résidence d’installation et essai d’activité", target: "paysans-90" },
         { key: "maison-semences", name: "La Maison des Semences (fictif)", territory: "Wallonie", service: "Formation à la paysannerie-boulangerie", target: "fournil-experimente" },
       ];
