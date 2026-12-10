@@ -35,6 +35,12 @@ export function useTopicsByUniverse(universeMode: "creative" | "impact" | "both"
 
 // ─── Territories ─────────────────────────────────────────────
 // `name` est le nom affiché dans la langue de l'interface ; `reference_name` garde le nom de référence.
+/**
+ * Toutes les colonnes sauf `geojson` (les contours, plus de la moitié des 450 Ko de la liste) : aucun lecteur
+ * de cette liste ne s'en sert, et la carte charge ses contours elle-même.
+ */
+const TERRITORY_LIST_COLUMNS = "id, name, name_i18n, slug, level, parent_id, official_code, latitude, longitude, granularity, precision_level, public_visibility, summary, stats, logo_url, featured_order, custom_perimeter_name, auto_expand_perimeter, value_factor, coins_balance, gameb_tokens_balance, web_scopes, web_tags, allow_agent_crawling, allow_agent_subscription, feedpoint_default_guilds, feedpoint_default_partner_entities, feedpoint_default_posts, feedpoint_default_quests, feedpoint_default_services, created_by_user_id, created_at, updated_at, is_deleted, deleted_at" as const;
+
 export function useTerritories() {
   const { i18n } = useTranslation();
   const language = uiLanguage(i18n.language);
@@ -43,7 +49,7 @@ export function useTerritories() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("territories")
-        .select("*")
+        .select(TERRITORY_LIST_COLUMNS)
         .eq("is_deleted", false)
         .order("name");
       if (error) throw error;
