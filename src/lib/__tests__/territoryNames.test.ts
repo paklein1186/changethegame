@@ -48,6 +48,24 @@ describe("placementFromOsm", () => {
     const p = placementFromOsm({ addresstype: "county", address: { "ISO3166-2-lvl6": "FR-23", "ISO3166-2-lvl4": "FR-NAQ", country_code: "fr" }, namedetails: { name: "Creuse" } });
     expect(p).toMatchObject({ level: "PROVINCE", name: "Creuse", officialCode: "FR-23", parentCodes: ["FR-NAQ", "FR"] });
   });
+  it("reconnaît une région rendue comme limite administrative ou comté", () => {
+    const guadeloupe = placementFromOsm({
+      addresstype: "administrative", place_rank: 12, name: "Guadeloupe",
+      address: { "ISO3166-2-lvl6": "FR-971", "ISO3166-2-lvl4": "FR-971", "ISO3166-2-lvl3": "FR-971", country_code: "fr" },
+      extratags: { "ref:INSEE": "971" },
+    });
+    expect(guadeloupe).toMatchObject({ level: "REGION", officialCode: "FR-971", parentCodes: ["FR"] });
+    const bruxelles = placementFromOsm({ addresstype: "county", place_rank: 12, address: { "ISO3166-2-lvl4": "BE-BRU", country_code: "be" } });
+    expect(bruxelles).toMatchObject({ level: "REGION", officialCode: "BE-BRU", parentCodes: ["BE"] });
+  });
+  it("range un comté cérémoniel sous sa région sans lui prendre son code", () => {
+    const devon = placementFromOsm({ addresstype: "ceremonial", place_rank: 25, name: "Devon", address: { "ISO3166-2-lvl4": "GB-ENG", country_code: "gb" } });
+    expect(devon).toMatchObject({ level: "PROVINCE", officialCode: null, parentCodes: ["GB-ENG", "GB"] });
+  });
+  it("traite une limite administrative fine comme une commune", () => {
+    const p = placementFromOsm({ addresstype: "administrative", place_rank: 16, address: { "ISO3166-2-lvl6": "FR-89", "ISO3166-2-lvl4": "FR-BFC", country_code: "fr" }, extratags: { "ref:INSEE": "89206" } });
+    expect(p).toMatchObject({ level: "TOWN", officialCode: "FR:89206", parentCodes: ["FR-89", "FR-BFC", "FR"] });
+  });
   it("donne le code ISO d'un pays", () => {
     expect(placementFromOsm({ addresstype: "country", address: { country_code: "ch" }, namedetails: { name: "Schweiz/Suisse/Svizzera/Svizra" } }).officialCode).toBe("CH");
   });

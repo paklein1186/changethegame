@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { nominatimSearchUrl, placementFromOsm, type Placement } from "@/lib/territoryPlacement";
+import { levelFromOsm, nominatimSearchUrl, placementFromOsm, type Placement } from "@/lib/territoryPlacement";
 import { findExistingTerritory, findParentTerritory } from "@/lib/territoryLookup";
 import { territoryName } from "@/lib/territoryName";
 import {
@@ -174,11 +174,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
 
   // Auto-infer level from geocode result
   const inferLevelFromGeo = useCallback((result: any) => {
-    const type = result.addresstype || result.type;
-    if (type === "country") setLevel("NATIONAL");
-    else if (type === "state" || type === "region") setLevel("REGION");
-    else if (type === "county" || type === "province") setLevel("PROVINCE");
-    else setLevel("TOWN");
+    setLevel(levelFromOsm(result));
   }, []);
 
   const handleSelectGeo = useCallback((result: any) => {

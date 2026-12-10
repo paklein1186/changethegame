@@ -18,6 +18,7 @@ export interface OsmPlace {
   display_name?: string;
   lat?: string;
   lon?: string;
+  place_rank?: number | string;
   address?: Record<string, string>;
   namedetails?: Record<string, string>;
   extratags?: Record<string, string>;
@@ -42,22 +43,42 @@ export function isOfficialCode(code: string | null | undefined): boolean {
   return !!code && (COUNTRY.test(code) || SUBDIVISION.test(code) || LOCAL.test(code));
 }
 
-export function levelFromOsm(p: OsmPlace): PlacedLevel {
-  const type = p.addresstype || p.type;
-  if (type === "country") return "NATIONAL";
-  if (type === "state" || type === "region") return "REGION";
-  if (type === "county" || type === "province" || type === "state_district") return "PROVINCE";
-  return "TOWN";
-}
-
-/** Codes ISO 3166-2 de l'adresse, du plus fin (lvl6) au plus large (lvl3). */
-function subdivisionCodes(address: Record<string, string>): string[] {
+/** Codes ISO 3166-2 de l'adresse avec leur niveau OpenStreetMap, du plus fin (lvl6) au plus large (lvl3). */
+function subdivisionEntries(address: Record<string, string>) {
   return Object.entries(address)
     .map(([key, value]) => ({ lvl: Number(/^ISO3166-2-lvl(\d+)$/.exec(key)?.[1]), code: String(value).toUpperCase() }))
     .filter((c) => Number.isFinite(c.lvl) && SUBDIVISION.test(c.code))
-    .sort((a, b) => b.lvl - a.lvl)
-    .map((c) => c.code)
-    .filter((code, i, all) => all.indexOf(code) === i);
+    .sort((a, b) => b.lvl - a.lvl);
+}
+
+function subdivisionCodes(address: Record<string, string>): string[] {
+  return subdivisionEntries(address).map((c) => c.code).filter((code, i, all) => all.indexOf(code) === i);
+}
+
+const SUBDIVISION_TYPES = new Set(["state", "region", "county", "province", "state_district", "administrative"]);
+
+/**
+ * Niveau d'un résultat. Une limite administrative est une région si son code figure au niveau 4 de l'adresse
+ * (Guadeloupe, à la fois région et département ; Bruxelles-Capitale, rendue comme « county »), une province sinon
+ * (Creuse, FR-23). Une limite « administrative » plus fine que le département est une commune ; un comté
+ * cérémoniel (Devon) est une province sans code à lui.
+ */
+export function levelFromOsm(p: OsmPlace): PlacedLevel {
+  const type = p.addresstype || p.type || "";
+  if (type === "country") return "NATIONAL";
+  if (type === "ceremonial") return "PROVINCE";
+  if (!SUBDIVISION_TYPES.has(type)) return "TOWN";
+  const rank = Number(p.place_rank);
+  if (type === "administrative" && (!Number.isFinite(rank) || rank > 12)) return "TOWN";
+  const entries = subdivisionEntries(p.address ?? {});
+  const own = entries[0]?.code;
+  if (!own) return type === "state" || type === "region" ? "REGION" : "PROVINCE";
+  return entries.some((e) => e.code === own && e.lvl <= 4) ? "REGION" : "PROVINCE";
+}
+
+/** Le résultat est-il lui-même la subdivision dont le code est le plus fin de l'adresse ? */
+function ownsDeepestCode(p: OsmPlace): boolean {
+  return (p.addresstype || p.type) !== "ceremonial";
 }
 
 /** Code national d'une commune, quand OpenStreetMap le connaît. */
@@ -90,9 +111,11 @@ export function placementFromOsm(p: OsmPlace, chosenLevel?: string): Placement {
   if (level === "NATIONAL") {
     own = countryCode;
   } else if (level === "REGION" || level === "PROVINCE") {
-    // Pour une région ou un département, son propre code est le plus fin de l'adresse.
-    own = subdivisions[0] ?? null;
-    parents = [...subdivisions.slice(1), ...(countryCode ? [countryCode] : [])];
+    // Pour une région ou un département, son propre code est le plus fin de l'adresse
+    // (sauf un comté cérémoniel, dont l'adresse ne porte que le code de ses parents).
+    const owns = ownsDeepestCode(p);
+    own = owns ? subdivisions[0] ?? null : null;
+    parents = [...(owns ? subdivisions.slice(1) : subdivisions), ...(countryCode ? [countryCode] : [])];
   } else {
     own = municipalityCode(countryCode, p.extratags ?? {});
     parents = [...subdivisions, ...(countryCode ? [countryCode] : [])];
