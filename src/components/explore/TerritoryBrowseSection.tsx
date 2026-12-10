@@ -149,7 +149,7 @@ const BIOREGION_LEVELS = new Set(["BIOREGION"]);
 export function TerritoryBrowseSection() {
   const { t } = useTranslation();
   const [sort, setSort] = useState<SortMode>("activity");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [search, setSearch] = useState("");
   const { gridClassName } = useContext(GridDensityContext);
@@ -220,6 +220,8 @@ export function TerritoryBrowseSection() {
               className="h-7 w-7 p-0"
               onClick={() => setViewMode("grid")}
               title={t("territoryBrowse.gridView")}
+              aria-label={t("territoryBrowse.gridView")}
+              aria-pressed={viewMode === "grid"}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
             </Button>
@@ -229,6 +231,8 @@ export function TerritoryBrowseSection() {
               className="h-7 w-7 p-0"
               onClick={() => setViewMode("map")}
               title={t("territoryBrowse.mapView")}
+              aria-label={t("territoryBrowse.mapView")}
+              aria-pressed={viewMode === "map"}
             >
               <Map className="h-3.5 w-3.5" />
             </Button>
