@@ -76,6 +76,11 @@
 
 - A territory's `name` is its reference name in the place's own language (Wallonie, Bruxelles, España); its translations live in `name_i18n` ({fr, en}), shown through `src/lib/territoryName.ts` (`useTerritories`, `useTerritoryDetail` and `TerritoryLabel` already translate). Administrative territories carry a unique `official_code` (ISO 3166-1 country, ISO 3166-2 region/province/département, `FR:89206`-style for communes): creation goes through `src/lib/territoryPlacement.ts` / `territoryLookup.ts`, which reuse an existing territory and place a new one under its département, region or country, because territories created without a parent or twice (Switzerland, Brussels, a demo « Bourgogne-Franche-Comté ») made regional pages show 0. Never rename or merge a territory the FEVE demo seed finds by name (`ensureTerritory`) without updating the seed.
 
+## Network integration by AI
+
+- A person's AI assistant prepares an integration dossier (`ctg-integration/0.1`, `src/lib/integration/format.ts`, spec in `docs/integration-reseau.md`) through the MCP tools `describe_integration_format`, `find_existing` and `propose_integration`; it only ever writes a draft (`save_integration_draft`). Drafts hold extracts of internal documents: only their author reads them, for 30 days, and validation deletes them (PA's decisions, 2026-12-10). Never let an assistant create guilds, quests or needs directly.
+- Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.

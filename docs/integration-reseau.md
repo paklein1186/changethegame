@@ -1,0 +1,64 @@
+# Intégrer un réseau par son IA
+
+Une personne demande à son assistant IA (Claude, ChatGPT, Le Chat… tout assistant compatible MCP) de faire entrer son réseau apprenant sur changethegame. L'assistant lit les documents de la personne avec ses propres accès, prépare un **dossier d'intégration** et le dépose comme brouillon par le connecteur changethegame. La personne le vérifie sur `/integrer/<id>` : rien n'est créé avant sa validation.
+
+Lot 1 (ce document) : l'organisation, son territoire, ses projets comme quêtes et leurs besoins. Les savoir-faire, cercles de pratique, rencontres (lot 2), lieux et invitations (lot 3) restent dans le dossier mais ne sont pas encore créés ; la page les signale.
+
+## Décisions (PA, 10 décembre 2026)
+
+- **Qui peut intégrer un réseau.** Tout le monde peut préparer un dossier. Si le réseau existe déjà, seuls ses administrateurs le complètent ; une fiche importée se revendique d'abord (`claim_auto_guild`). Sinon la personne crée la guilde et en devient l'administratrice ; la guilde reste « intégrée par un membre » (`integration_records.confirmed_by` vide) jusqu'à ce qu'une deuxième personne du réseau confirme, dans un lot suivant.
+- **Savoir-faire** : entreront « à confirmer », comme les capacités que le moteur déduit (lot 2).
+- **Quêtes** : visibles tout de suite avec l'accès par défaut de la guilde ; la personne peut en garder une en brouillon ligne par ligne.
+- **Brouillons** : lus par la seule personne qui les a déposés, 30 jours au plus (nettoyage quotidien), supprimés à la validation.
+- **Format** : publié sous licence libre une fois le lot 1 essayé avec un vrai réseau.
+
+## Le format `ctg-integration/0.1`
+
+Schéma de référence : `src/lib/integration/format.ts` (zod), partagé par le connecteur et la page.
+
+```json
+{
+  "format": "ctg-integration/0.1",
+  "prepare_par": { "assistant": "Claude", "le": "2026-12-10" },
+  "organisation": {
+    "nom": "Réseau apprenant (exemple)",
+    "type": "reseau_apprenant",
+    "site": "https://exemple.org",
+    "presentation": { "texte": "Texte repris du site.", "source": "exemple.org/qui-sommes-nous" },
+    "territoire": { "nom": "Province de Namur", "code": "BE-WNA" }
+  },
+  "quetes": [{
+    "titre": "Jardins-écoles dans 5 communes",
+    "description": "Résumé repris du rapport d'activité.",
+    "statut": "en_cours",
+    "source": "rapport-2026.pdf, p. 4",
+    "besoins": [{ "titre": "Animateur·rice nature, 2 jours par mois", "categorie": "SKILLS", "source": "note-jardins-ecoles.docx" }]
+  }],
+  "manquant": ["logo", "budget par projet"]
+}
+```
+
+| Champ | Règle |
+|---|---|
+| `organisation.type` | `reseau_apprenant` (guilde NETWORK), `collectif` (COLLECTIVE), `association`, `cooperative`, `entreprise`, `autre` (GUILD) |
+| `organisation.territoire.code` | code officiel du référentiel des territoires (ISO 3166-2, `FR:89206`) ; sinon le nom exact. Un territoire introuvable n'est pas créé. |
+| `quetes[].statut` | `en_cours` → IN_PROGRESS, `ouverte` → OPEN, `idee` → IDEA |
+| `besoins[].categorie` | les catégories des besoins saisis à la main (GENERAL, SKILLS, FUNDING, TOOLS, MENTORSHIP, VISIBILITY, PARTNERSHIPS, VOLUNTEER) |
+| `source` | chaque présentation, quête et besoin cite le document ou la page d'où il vient |
+| `manquant` | ce que l'assistant a cherché sans le trouver : ces champs restent vides, jamais de texte de remplissage |
+
+Limites : 30 quêtes, 20 besoins par quête, 200 Ko par dossier, 5 dossiers en attente par personne. Aucune donnée personnelle dans le lot 1.
+
+## Le connecteur
+
+Trois outils s'ajoutent au serveur MCP personnel (`src/lib/mcp/`, OAuth : ils agissent comme la personne connectée, sous ses règles d'accès) :
+
+- `describe_integration_format` : le format, ses règles et l'exemple.
+- `find_existing` : guildes de même nom ou même site (`find_integration_matches`), noms proches, et territoire par code ou nom.
+- `propose_integration` : valide le dossier, l'enregistre par `save_integration_draft` (un nouvel envoi pour la même organisation remplace le brouillon) et renvoie le lien de vérification.
+
+## La validation
+
+La page `/integrer/<id>` (`src/pages/IntegrationReview.tsx`) calcule l'état de chaque ligne (`src/lib/integration/plan.ts`), laisse corriger titres et descriptions, puis crée tout avec les écritures d'une création à la main (`src/lib/integration/apply.ts`) : guilde et administratrice, territoire, quêtes (hôte et affiliation de la guilde), besoins. L'avancement est noté dans le brouillon après chaque écriture : une reprise après une erreur ne recrée rien. `finish_integration` garde la trace dans `integration_records` (ids créés et leurs sources, assistant, personne qui a validé, jamais le contenu du dossier) et supprime le brouillon.
+
+Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/IntegrationReview.test.tsx`, et `supabase/tests/integration_drafts_rls.sql` sur une base de test.
