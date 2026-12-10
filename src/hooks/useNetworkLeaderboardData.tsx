@@ -1,3 +1,4 @@
+import { coverPhotos, randomCover } from "@/lib/coverCredit";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -87,6 +88,7 @@ export function useTerritoryLeaderboard(enabled = true) {
 
       // Build items
       const items: TerritoryLeaderboardItem[] = territories.map((t) => {
+        const cover = randomCover(coverPhotos((t as any).stats));
         const base = {
           id: t.id,
           name: t.name,
@@ -96,8 +98,9 @@ export function useTerritoryLeaderboard(enabled = true) {
           entities: activity.get(t.id)?.entities ?? 0,
           memoryContributions: activity.get(t.id)?.memories ?? 0,
           topTopics: activity.get(t.id)?.top_topics ?? [],
-          cover_url: ((t as any).stats as any)?.cover_url ?? null,
-          cover_credit: ((t as any).stats as any)?.cover_credit ?? null,
+          // A free photo drawn at random each time the list is loaded (never an AI-generated picture).
+          cover_url: cover?.url ?? null,
+          cover_credit: cover?.credit ?? null,
           logo_url: (t as any).logo_url ?? null,
         };
 

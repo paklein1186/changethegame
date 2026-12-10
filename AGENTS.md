@@ -75,6 +75,7 @@
 ## Territories
 
 - A territory's `name` is its reference name in the place's own language (Wallonie, Bruxelles, España); its translations live in `name_i18n` ({fr, en}), shown through `src/lib/territoryName.ts` (`useTerritories`, `useTerritoryDetail` and `TerritoryLabel` already translate). Administrative territories carry a unique `official_code` (ISO 3166-1 country, ISO 3166-2 region/province/département, `FR:89206`-style for communes): creation goes through `src/lib/territoryPlacement.ts` / `territoryLookup.ts`, which reuse an existing territory and place a new one under its département, region or country, because territories created without a parent or twice (Switzerland, Brussels, a demo « Bourgogne-Franche-Comté ») made regional pages show 0. Never rename or merge a territory the FEVE demo seed finds by name (`ensureTerritory`) without updating the seed.
+- Territory banners are free-licence photos of the place only (Wikidata's hand-picked pictures, then Commons photos taken inside it), stored with their credit in `stats.cover_photos` by `generate-territory-cover` and drawn at random on each visit (`coverPhotos` / `randomCover` in `src/lib/coverCredit.ts`); without one the page shows a plain background. Never generate a territory picture with AI again (PA's decision, 2026-12-11): it passed an invention off as the place.
 
 ## Network integration by AI
 
