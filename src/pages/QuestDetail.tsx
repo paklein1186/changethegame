@@ -905,7 +905,7 @@ export default function QuestDetail() {
         )}
         <div className="flex flex-wrap gap-1.5 mt-3">
           {topics.map((topic: any) => <Badge key={topic.id} variant="secondary">{translateTopicName(topic.name, t)}</Badge>)}
-          {territories.map((t: any) => <Badge key={t.id} variant="outline">{territoryLabel(t)}</Badge>)}
+          {territories.map((t: any) => <Link key={t.id} to={`/territories/${t.id}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Badge variant="outline" className="cursor-pointer hover:bg-accent hover:text-accent-foreground">{territoryLabel(t)}</Badge></Link>)}
         </div>
 
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />

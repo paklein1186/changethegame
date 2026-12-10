@@ -543,7 +543,7 @@ export default function GuildDetail() {
         </div>
         <div className="flex flex-wrap gap-1.5 mt-3">
           {topics.map((topic: any) => <Link key={topic.id} to={`/topics/${topic.slug}`}><Badge variant="secondary" className="text-xs cursor-pointer hover:bg-secondary/80"><Hash className="h-3 w-3 mr-0.5" />{translateTopicName(topic.name, t)}</Badge></Link>)}
-          {territories.map((t: any) => <Badge key={t.id} variant="outline" className="text-xs"><MapPin className="h-3 w-3 mr-0.5" />{t.name}</Badge>)}
+          {territories.map((t: any) => <Link key={t.id} to={`/territories/${t.id}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent hover:text-accent-foreground"><MapPin className="h-3 w-3 mr-0.5" />{t.name}</Badge></Link>)}
         </div>
         <div className="mt-3">
           <SocialLinksDisplay data={{ websiteUrl: guild.website_url, twitterUrl: guild.twitter_url, linkedinUrl: guild.linkedin_url, instagramUrl: guild.instagram_url }} />
