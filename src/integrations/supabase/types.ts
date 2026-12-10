@@ -15017,6 +15017,16 @@ export type Database = {
         Returns: undefined
       }
       take_quest_task: { Args: { p_subtask_id: string }; Returns: undefined }
+      territory_activity_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entities: number
+          memories: number
+          quests: number
+          territory_id: string
+          top_topics: string[]
+        }[]
+      }
       transfer_credits: {
         Args: {
           _amount: number
