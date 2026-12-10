@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { Switch } from "@/components/ui/switch";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -26,6 +27,7 @@ import { useTranslation } from "react-i18next";
 
 export default function GuildsList({ bare, hideFilters, externalFilters, externalHouseFilter, externalCreateOpen, onExternalCreateOpenChange }: { bare?: boolean; hideFilters?: boolean; externalFilters?: ExploreFilterValues; externalHouseFilter?: ReturnType<typeof useHouseFilter>; externalCreateOpen?: boolean; onExternalCreateOpenChange?: (open: boolean) => void }) {
   const { t } = useTranslation();
+  const territoryLabel = useTerritoryLabel();
   const { gridClassName } = useExploreGridDensity();
   const currentUser = useCurrentUser();
   const { session } = useAuth();
@@ -165,7 +167,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
 
       <div className={gridClassName}>
         {filtered.map((guild, i) => {
-          const view = guildCardView(guild, { hideTopicIds: [...activeFilters.topicIds, ...redundantTopicIds] });
+          const view = guildCardView(guild, { hideTopicIds: [...activeFilters.topicIds, ...redundantTopicIds], territoryLabel });
           return (
             <motion.div key={guild.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.04 }}>
               <GuildListCard guildId={guild.id} name={guild.name} type={guild.type} view={view} isLoggedIn={isLoggedIn} />

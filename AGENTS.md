@@ -72,6 +72,10 @@
 - Quest contracts (`quest_contracts`, signatories, amendments, votes) are read like the quest's content; only its responsables create one, and signatories are its members (contributeur and above), added by the responsables or by themselves: the original policies let every signed-in user read every contract and refused other signatories, so contracts left without them. Filter candidates with `contractSignatoryIds` (a refused row fails the whole insert) and rerun `supabase/tests/quest_contracts_rls.sql` after touching them.
 - Quest links (place concerned, partner, funder, sponsor) are `guild_entity_links` rows with `quest_id`; every reader of guild links filters `quest_id IS NULL`. The site's activation (`guild-quest-sync`) adds them by CTG id only, pending until the entity agrees unless the activating person manages it, because a guild must not name an organisation its funder without its consent. Rerun `supabase/tests/quest_register_rls.sql` and `supabase/tests/quest_access_levels.sql` after touching any of this.
 
+## Territories
+
+- A territory's `name` is its reference name in the place's own language (Wallonie, Bruxelles, España); its translations live in `name_i18n` ({fr, en}), shown through `src/lib/territoryName.ts` (`useTerritories`, `useTerritoryDetail` and `TerritoryLabel` already translate). Administrative territories carry a unique `official_code` (ISO 3166-1 country, ISO 3166-2 region/province/département, `FR:89206`-style for communes): creation goes through `src/lib/territoryPlacement.ts` / `territoryLookup.ts`, which reuse an existing territory and place a new one under its département, region or country, because territories created without a parent or twice (Switzerland, Brussels, a demo « Bourgogne-Franche-Comté ») made regional pages show 0. Never rename or merge a territory the FEVE demo seed finds by name (`ensureTerritory`) without updating the seed.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.

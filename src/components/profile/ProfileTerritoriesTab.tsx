@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useTranslation } from "react-i18next";
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -244,7 +245,7 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
                         </div>
                         <div className="min-w-0">
                           <h5 className="font-display font-semibold text-sm truncate group-hover:text-primary transition-colors">
-                            {t.territory?.name}
+                            <TerritoryLabel territory={t.territory} />
                           </h5>
                           {t.territory?.level && (
                             <Badge variant="outline" className="text-[10px] capitalize mt-0.5">

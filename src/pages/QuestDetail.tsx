@@ -1,4 +1,5 @@
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
@@ -219,6 +220,7 @@ function QuestFollowersSection({ questId, participantUserIds }: { questId: strin
 
 export default function QuestDetail() {
   const { t } = useTranslation();
+  const territoryLabel = useTerritoryLabel();
   const { id } = useParams<{ id: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: quest, isLoading } = useQuestById(id);
@@ -903,7 +905,7 @@ export default function QuestDetail() {
         )}
         <div className="flex flex-wrap gap-1.5 mt-3">
           {topics.map((topic: any) => <Badge key={topic.id} variant="secondary">{translateTopicName(topic.name, t)}</Badge>)}
-          {territories.map((t: any) => <Badge key={t.id} variant="outline">{t.name}</Badge>)}
+          {territories.map((t: any) => <Badge key={t.id} variant="outline">{territoryLabel(t)}</Badge>)}
         </div>
 
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />

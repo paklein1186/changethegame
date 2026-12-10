@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { isProfileSparse } from "@/lib/homeOnboarding";
 import { useParams, Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -199,7 +200,7 @@ function TerritoryLine({ territories }: { territories: any[] }) {
               className="hover:underline text-primary"
               onClick={(e) => e.stopPropagation()}
             >
-              {t.territory?.name}
+              <TerritoryLabel territory={t.territory} />
             </Link>
           </span>
         ))}

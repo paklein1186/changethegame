@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { TerritoryLevel, TerritorialGranularity } from "@/types/enums";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { nominatimSearchUrl, placementFromOsm, type OsmPlace } from "@/lib/territoryPlacement";
+import { findExistingTerritory, findParentTerritory } from "@/lib/territoryLookup";
 
 interface Props {
   onCreated: (territoryId: string) => void;
@@ -26,24 +28,20 @@ export function AddTerritoryDialog({ onCreated }: Props) {
   const [level, setLevel] = useState<TerritoryLevel>(TerritoryLevel.TOWN);
   const [granularity, setGranularity] = useState<string>("");
   const [geocoding, setGeocoding] = useState(false);
-  const [geocoded, setGeocoded] = useState<{ lat: number; lng: number; display: string } | null>(null);
+  const [geocoded, setGeocoded] = useState<{ lat: number; lng: number; display: string; place: OsmPlace } | null>(null);
   const { toast } = useToast();
   const qc = useQueryClient();
 
   const handleGeocode = useCallback(async () => {
-    const query = postalCode.trim() || name.trim();
+    const query = [postalCode.trim(), name.trim()].filter(Boolean).join(" ");
     if (!query) return;
     setGeocoding(true);
     setGeocoded(null);
     try {
-      const params = new URLSearchParams({ q: query, format: "json", limit: "1" });
-      if (postalCode.trim()) params.set("postalcode", postalCode.trim());
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-        headers: { "Accept-Language": "en" },
-      });
+      const res = await fetch(nominatimSearchUrl(query, 1));
       const data = await res.json();
       if (data?.[0]) {
-        setGeocoded({ lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), display: data[0].display_name });
+        setGeocoded({ lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), display: data[0].display_name, place: data[0] });
       } else {
         toast({ title: t("uiAddTerritoryDialog.couldNotFindLocation"), description: t("uiAddTerritoryDialog.tryADifferentNameOrPostal"), variant: "destructive" });
       }
@@ -58,14 +56,11 @@ export function AddTerritoryDialog({ onCreated }: Props) {
     const trimmed = name.trim();
     if (!trimmed) return;
 
-    // Check for duplicate
-    const { data: existing } = await supabase
-      .from("territories")
-      .select("id")
-      .ilike("name", trimmed)
-      .eq("level", level as any)
-      .eq("is_deleted", false)
-      .maybeSingle();
+    // Même lieu déjà présent (même code officiel, ou même nom au même niveau) : on le reprend.
+    const placement = geocoded ? placementFromOsm(geocoded.place, level) : null;
+    const existing = await findExistingTerritory({
+      officialCode: placement?.officialCode ?? null, level: level as any, name: trimmed, names: placement?.names ?? {},
+    });
 
     if (existing) {
       onCreated(existing.id);
@@ -76,8 +71,12 @@ export function AddTerritoryDialog({ onCreated }: Props) {
     }
 
     const { data: authData } = await supabase.auth.getUser();
+    const parent = placement ? await findParentTerritory(placement.parentCodes) : null;
     const insertData: Record<string, unknown> = {
       name: trimmed,
+      name_i18n: placement?.names ?? {},
+      official_code: placement?.officialCode ?? null,
+      parent_id: parent?.id ?? null,
       level: level as any,
       latitude: geocoded?.lat ?? null,
       longitude: geocoded?.lng ?? null,
