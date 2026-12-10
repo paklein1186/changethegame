@@ -6798,6 +6798,91 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_drafts: {
+        Row: {
+          assistant: string | null
+          created_at: string
+          expires_at: string
+          format: string
+          id: string
+          org_key: string
+          payload: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant?: string | null
+          created_at?: string
+          expires_at?: string
+          format: string
+          id?: string
+          org_key: string
+          payload: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assistant?: string | null
+          created_at?: string
+          expires_at?: string
+          format?: string
+          id?: string
+          org_key?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      integration_records: {
+        Row: {
+          assistant: string | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created: NonNullable<Json>
+          format: string
+          guild_created: boolean
+          guild_id: string
+          id: string
+          validated_at: string
+          validated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created?: NonNullable<Json>
+          format: string
+          guild_created?: boolean
+          guild_id: string
+          id?: string
+          validated_at?: string
+          validated_by: string
+        }
+        Update: {
+          assistant?: string | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created?: NonNullable<Json>
+          format?: string
+          guild_created?: boolean
+          guild_id?: string
+          id?: string
+          validated_at?: string
+          validated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_records_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_position_territories: {
         Row: {
           id: string
@@ -13805,8 +13890,24 @@ export type Database = {
         Args: { other_user_id: string }
         Returns: string
       }
+      find_integration_matches: {
+        Args: { p_name: string; p_website?: string }
+        Returns: {
+          claimable: boolean
+          i_am_admin: boolean
+          id: string
+          name: string
+          same: boolean
+          town: string
+          website_url: string
+        }[]
+      }
       find_manual_place: {
         Args: { p_name: string; p_territory_id: string; p_website: string }
+        Returns: string
+      }
+      finish_integration: {
+        Args: { p_created: Json; p_draft_id: string; p_guild_id: string }
         Returns: string
       }
       get_co_occurring_natural_systems: {
@@ -14567,6 +14668,10 @@ export type Database = {
         }
         Returns: number
       }
+      purge_integration_drafts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       quest_accepts_writes: {
         Args: { _quest_id: string; _user_id: string }
         Returns: boolean
@@ -14737,6 +14842,10 @@ export type Database = {
       save_affiliation_categories: {
         Args: { p_categories: Json; p_guild_id: string }
         Returns: undefined
+      }
+      save_integration_draft: {
+        Args: { p_assistant?: string; p_payload: Json }
+        Returns: string
       }
       search_index_keyword: {
         Args: {

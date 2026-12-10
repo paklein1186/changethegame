@@ -327,6 +327,275 @@
           "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
+      },
+      {
+        "name": "describe_integration_format",
+        "title": "Describe the network integration dossier",
+        "description": "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules and an example. Call this before preparing a dossier for find_existing and propose_integration.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_existing",
+        "title": "Find what already exists",
+        "description": "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name) and find its territory by official code or name. Reuse what exists rather than duplicating it.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "description": "The network or organisation name."
+            },
+            "website": {
+              "type": "string",
+              "maxLength": 300,
+              "description": "Its website, if known."
+            },
+            "territory_name": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Where it works: a commune, province, region or country."
+            },
+            "territory_code": {
+              "type": "string",
+              "maxLength": 20,
+              "description": "Official code if known, e.g. BE-WNA, FR-BFC, FR:89206."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_integration",
+        "title": "Propose a network integration",
+        "description": "Save an integration dossier (format ctg-integration/0.1, see describe_integration_format) as a draft that only the signed-in person can read, for 30 days. Nothing is created on changethegame until they review and validate it: give them the returned review link. Sending a new dossier for the same organisation replaces the previous draft.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "dossier": {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "type": "string",
+                  "const": "ctg-integration/0.1"
+                },
+                "prepare_par": {
+                  "type": "object",
+                  "properties": {
+                    "assistant": {
+                      "type": "string",
+                      "maxLength": 60,
+                      "description": "Name of the AI assistant that prepared the dossier."
+                    },
+                    "le": {
+                      "type": "string",
+                      "maxLength": 30
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "organisation": {
+                  "type": "object",
+                  "properties": {
+                    "nom": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "reseau_apprenant",
+                        "association",
+                        "cooperative",
+                        "collectif",
+                        "entreprise",
+                        "autre"
+                      ],
+                      "default": "reseau_apprenant"
+                    },
+                    "site": {
+                      "type": "string",
+                      "format": "uri",
+                      "maxLength": 300
+                    },
+                    "presentation": {
+                      "type": "object",
+                      "properties": {
+                        "texte": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "source": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "description": "Where this comes from: a document name, page or URL. Every item should cite one."
+                        }
+                      },
+                      "required": [
+                        "texte"
+                      ],
+                      "additionalProperties": false,
+                      "description": "A presentation found in the network's own documents or website. Leave it out rather than write one."
+                    },
+                    "territoire": {
+                      "type": "object",
+                      "properties": {
+                        "nom": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "code": {
+                          "type": "string",
+                          "maxLength": 20,
+                          "description": "Official code when known: ISO 3166-2 (BE-WNA, FR-BFC) or FR:89206 for a French commune."
+                        },
+                        "source": {
+                          "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "nom"
+                  ],
+                  "additionalProperties": false
+                },
+                "quetes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "titre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 4000,
+                        "description": "Taken from the network's documents, never invented."
+                      },
+                      "statut": {
+                        "type": "string",
+                        "enum": [
+                          "en_cours",
+                          "ouverte",
+                          "idee"
+                        ],
+                        "default": "en_cours"
+                      },
+                      "source": {
+                        "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                      },
+                      "besoins": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "titre": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "description": "What the project is looking for, in the network's own words."
+                            },
+                            "description": {
+                              "type": "string",
+                              "maxLength": 2000
+                            },
+                            "categorie": {
+                              "type": "string",
+                              "enum": [
+                                "GENERAL",
+                                "SKILLS",
+                                "FUNDING",
+                                "TOOLS",
+                                "MENTORSHIP",
+                                "VISIBILITY",
+                                "PARTNERSHIPS",
+                                "VOLUNTEER"
+                              ],
+                              "default": "GENERAL"
+                            },
+                            "source": {
+                              "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                            }
+                          },
+                          "required": [
+                            "titre"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 20,
+                        "default": [],
+                        "description": "Needs written in the documents only: the platform suggests the others itself."
+                      }
+                    },
+                    "required": [
+                      "titre"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 30,
+                  "default": []
+                },
+                "manquant": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "maxItems": 30,
+                  "default": [],
+                  "description": "What was looked for and not found (logo, budget…). Those fields stay empty on the platform."
+                }
+              },
+              "required": [
+                "format",
+                "organisation"
+              ],
+              "additionalProperties": true,
+              "description": "The dossier, as described by describe_integration_format."
+            }
+          },
+          "required": [
+            "dossier"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
       }
     ]
   }
