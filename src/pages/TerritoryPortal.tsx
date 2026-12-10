@@ -187,11 +187,12 @@ function useTerritoryNaturalSystemCount(territoryId: string | undefined) {
       const { getAllTerritoryIds } = await import("@/lib/territoryIds");
       const ids = await getAllTerritoryIds(territoryId!);
 
-      // Count from natural_system_territories
-      const { data: nstData } = await (supabase
-        .from("natural_system_territories" as any)
-        .select("natural_system_id") as any)
-        .in("territory_id", ids);
+      // Systèmes naturels placés dans le territoire ou ses sous-territoires
+      const { data: nstData } = await supabase
+        .from("natural_systems")
+        .select("natural_system_id:id")
+        .in("territory_id", ids)
+        .eq("is_deleted", false);
 
       // Count from natural_system_links
       const { data: nslData } = await (supabase

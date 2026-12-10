@@ -15,6 +15,7 @@
  */
 
 import { Link, useNavigate } from "react-router-dom";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useTranslation } from "react-i18next";
 import { GuestContentGate } from "@/components/GuestContentGate";
 import { useQuery } from "@tanstack/react-query";
@@ -57,17 +58,17 @@ function useGuestPortalData(territoryId: string) {
     queryKey: ["territory-guest-portal", territoryId],
     queryFn: async () => {
       const [featuredQuestsRes, featuredPeopleRes, subTerritoriesRes, guildsRes] = await Promise.all([
-        (supabase
-          .from("quest_territories" as any)
-          .select("quest_id, quests(id, title, description, quest_nature, xp_reward, status)") as any)
+        supabase
+          .from("quest_territories")
+          .select("quest_id, quests!inner(id, title, description, quest_nature, xp_reward:reward_xp, status, is_deleted, is_draft)")
           .eq("territory_id", territoryId)
-          .limit(3),
+          .eq("quests.is_deleted", false)
+          .eq("quests.is_draft", false)
+          .limit(6),
 
-        (supabase
-          .from("profiles")
-          .select("user_id, name, avatar_url, headline, persona_type") as any)
-          .eq("territory_id", territoryId)
-          .limit(8),
+        // Les personnes rattachées au territoire ne sont pas montrées aux visiteurs : profiles n'a pas de
+        // territoire, et les montrer depuis user_territories est une décision sur les données (à prendre avec PA).
+        Promise.resolve({ data: [] as any[] }),
 
         supabase
           .from("territories")
@@ -79,18 +80,19 @@ function useGuestPortalData(territoryId: string) {
 
         supabase
           .from("guild_territories")
-          .select("guild_id, guilds(id, name, description, avatar_url, member_count)")
+          .select("guild_id, guilds(id, name, description, avatar_url:logo_url, is_deleted)")
           .eq("territory_id", territoryId)
           .limit(4),
       ]);
 
       const quests = (featuredQuestsRes.data ?? [])
         .map((r: any) => r.quests)
-        .filter((q: any) => q && (q.status === "ACTIVE" || q.status === "OPEN" || q.status === "PUBLISHED"));
+        .filter((q: any) => q && ["OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "IN_PROGRESS"].includes(q.status))
+        .slice(0, 3);
 
       const people = featuredPeopleRes.data ?? [];
       const subTerritories = subTerritoriesRes.data ?? [];
-      const guilds = (guildsRes.data ?? []).map((r: any) => r.guilds).filter(Boolean);
+      const guilds = (guildsRes.data ?? []).map((r: any) => r.guilds).filter((g: any) => g && !g.is_deleted);
 
       return { quests, people, subTerritories, guilds };
     },
@@ -361,7 +363,7 @@ export function TerritoryGuestPortal({
               >
                 <MapPin className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
                 <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors truncate">
-                  {t.name}
+                  <TerritoryLabel territory={t} />
                 </span>
               </Link>
             ))}
