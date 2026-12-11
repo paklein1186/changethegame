@@ -3371,6 +3371,8 @@ export type Database = {
           eligible_roles: Json | null
           entity_id: string
           entity_type: string
+          external_ref: string | null
+          external_source: string | null
           id: string
           multi_select: boolean
           opens_at: string | null
@@ -3403,6 +3405,8 @@ export type Database = {
           eligible_roles?: Json | null
           entity_id: string
           entity_type: string
+          external_ref?: string | null
+          external_source?: string | null
           id?: string
           multi_select?: boolean
           opens_at?: string | null
@@ -3434,6 +3438,8 @@ export type Database = {
           eligible_roles?: Json | null
           entity_id?: string
           entity_type?: string
+          external_ref?: string | null
+          external_source?: string | null
           id?: string
           multi_select?: boolean
           opens_at?: string | null
@@ -10678,6 +10684,8 @@ export type Database = {
           default_visio_link: string | null
           description: string | null
           duration_minutes: number
+          external_ref: string | null
+          external_source: string | null
           facilitator_xp_bonus: number
           frequency: Database["public"]["Enums"]["ritual_frequency"]
           guild_id: string | null
@@ -10706,6 +10714,8 @@ export type Database = {
           default_visio_link?: string | null
           description?: string | null
           duration_minutes?: number
+          external_ref?: string | null
+          external_source?: string | null
           facilitator_xp_bonus?: number
           frequency?: Database["public"]["Enums"]["ritual_frequency"]
           guild_id?: string | null
@@ -10733,6 +10743,8 @@ export type Database = {
           default_visio_link?: string | null
           description?: string | null
           duration_minutes?: number
+          external_ref?: string | null
+          external_source?: string | null
           facilitator_xp_bonus?: number
           frequency?: Database["public"]["Enums"]["ritual_frequency"]
           guild_id?: string | null
@@ -14982,6 +14994,36 @@ export type Database = {
             Returns: undefined
           }
       site_host: { Args: { _url: string }; Returns: string }
+      site_quest_decision: {
+        Args: {
+          p_closes_at?: string
+          p_description: string
+          p_multi_select?: boolean
+          p_options?: string[]
+          p_quest_id: string
+          p_ref: string
+          p_source: string
+          p_title: string
+        }
+        Returns: Json
+      }
+      site_quest_meeting: {
+        Args: {
+          p_description: string
+          p_duration_minutes?: number
+          p_quest_id: string
+          p_ref: string
+          p_source: string
+          p_starts_at: string
+          p_title: string
+          p_visio_link?: string
+        }
+        Returns: Json
+      }
+      site_quest_write_check: {
+        Args: { p_quest_id: string; p_ref: string; p_source: string }
+        Returns: string
+      }
       spend_user_coins: {
         Args: {
           _amount: number
