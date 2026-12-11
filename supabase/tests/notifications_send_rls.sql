@@ -1,4 +1,4 @@
--- Notifications envoyées par les écrans (20270113100000_notifications_send_barrier.sql).
+-- Notifications envoyées par les écrans (20270113100000_notifications_send_barrier.sql, 20270113120000_notifications_close_remaining_insert.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notifications_send_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -42,6 +42,8 @@ CREATE FUNCTION pg_temp.send(n int, r int, p_type text, p_extra text DEFAULT '')
 $$;
 
 -- La porte
+SELECT pg_temp.expect('aucune politique d''insertion sur notifications, quel que soit son nom',
+  (SELECT count(*)::text FROM pg_policies WHERE schemaname = 'public' AND tablename = 'notifications' AND cmd IN ('INSERT', 'ALL')), '0');
 SELECT pg_temp.expect('plus d''insertion directe par un compte connecté',
   pg_temp.ask(3, $q$INSERT INTO notifications (user_id, type, title) VALUES ('f9100000-0000-4000-8000-000000000002', 'GUILD_ROLE_CHANGED', 'Hameçon') RETURNING id::text$q$), '42501');
 SELECT pg_temp.expect('un visiteur non connecté n''appelle pas la fonction',
