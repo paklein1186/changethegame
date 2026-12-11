@@ -2,11 +2,14 @@
 -- distribution et le garde du séquestre, remet notify_quest_distribution du lot 4 et les anciennes
 -- contraintes. À n'utiliser qu'avec le retour en arrière du code client (l'ancien écran écrit le
 -- séquestre directement).
--- Les distributions, mises en séquestre, transactions et débits du rattrapage $CTG déjà écrits restent :
--- ce sont des mouvements réels. Les contraintes remises sont NOT VALID pour ne pas refuser ces lignes ; seules les nouvelles
+-- Les distributions, mises en séquestre, transactions, débits du rattrapage $CTG et Coins remis dans
+-- les séquestres restent : ce sont des mouvements réels. La table quest_escrow_restorations reste aussi,
+-- exprès : elle dit quelles quêtes ont déjà reçu leurs Coins, pour qu'une réapplication ne les remette
+-- pas une seconde fois. Les contraintes remises sont NOT VALID pour ne pas refuser ces lignes ; seules les nouvelles
 -- écritures retrouvent l'ancienne règle. La colonne ctg_transactions.reward_key reste (elle existait
 -- déjà en production).
 
+DROP FUNCTION IF EXISTS public.restore_quest_coins_escrow();
 DROP FUNCTION IF EXISTS public.backfill_quest_ctg_escrow();
 DROP FUNCTION IF EXISTS public.distribute_quest_escrow(uuid, text, text, jsonb, uuid);
 DROP FUNCTION IF EXISTS public.fund_quest_escrow(uuid, text, numeric, uuid);

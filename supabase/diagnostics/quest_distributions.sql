@@ -1,5 +1,5 @@
--- Diagnostic des distributions de quête passées : LECTURE SEULE, ne répare rien (le rattrapage $CTG
--- décidé par PA est fait par la migration ; la requête 4 en donne l'aperçu).
+-- Diagnostic des distributions de quête passées : LECTURE SEULE, ne répare rien (le rattrapage $CTG et
+-- la remise des Coins décidés par PA sont faits par la migration ; les requêtes 4 et 5 en donnent l'aperçu).
 -- À lancer en production AVANT de fusionner 20270113200000_quest_distribution.sql (il ne lit que des
 -- tables et colonnes qui existent déjà), une requête à la fois.
 --
@@ -117,3 +117,41 @@ FROM quests q
 WHERE q.ctg_escrow > 0 AND NOT EXISTS (SELECT 1 FROM quest_funding_contributions fc
                                        WHERE fc.quest_id = q.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL)
 ORDER BY 1, 3;
+
+-- 5. Aperçu de la remise des Coins que la migration fera à la fusion (décision de PA : remettre dans le
+--    séquestre les Coins débités du financeur, sortis du séquestre et versés à personne). Par quête :
+--    ce que l'ancien écran a fait sortir (journal), ce qu'il a réellement versé (coin_transactions), les
+--    compensations inscrites (toujours 0 : la ligne était refusée ; elles ne versent d'ailleurs aucun
+--    Coin), ce que les financeurs ont été débités, et le séquestre avant et après. « sera_remis » est
+--    plafonné pour que le séquestre ne dépasse jamais les Coins débités moins ceux déjà versés : une
+--    quête dont le séquestre ne vient d'aucun débit inscrit (ancien budget) ne reçoit rien.
+--    Valable avant la fusion seulement (après, la table quest_escrow_restorations dit ce qui a été fait).
+WITH a AS (
+  SELECT target_id::text AS quest_id, count(*) AS n,
+    sum(coalesce(nullif(metadata->>'total_coins', '')::numeric, 0)) AS perdu
+  FROM activity_log
+  WHERE action_type = 'quest_distribution' AND coalesce(nullif(metadata->>'total_coins', '')::numeric, 0) > 0
+  GROUP BY 1
+), c AS (
+  SELECT quest_id::text AS quest_id,
+    coalesce(sum(amount) FILTER (WHERE type = 'QUEST_DISTRIBUTION' AND amount > 0), 0) AS verse,
+    coalesce(-sum(amount) FILTER (WHERE type = 'QUEST_BUDGET_ALLOCATED' AND amount < 0), 0) AS debite
+  FROM coin_transactions WHERE quest_id IS NOT NULL GROUP BY 1
+), k AS (
+  SELECT quest_id::text AS quest_id, count(*) AS n, sum(amount_coins) AS coins
+  FROM contribution_compensations WHERE quest_id IS NOT NULL GROUP BY 1
+), r AS (
+  SELECT q.title, q.id, a.n, a.perdu, coalesce(c.verse, 0) AS verse, coalesce(k.n, 0) AS compensations,
+    coalesce(k.coins, 0) AS coins_compenses, coalesce(c.debite, 0) AS debite, q.coins_escrow, q.coins_escrow_status
+  FROM a JOIN quests q ON q.id::text = a.quest_id
+  LEFT JOIN c ON c.quest_id = a.quest_id
+  LEFT JOIN k ON k.quest_id = a.quest_id
+)
+SELECT title AS quete, id AS quete_id, n AS distributions, perdu AS coins_sortis_du_sequestre,
+  verse AS coins_verses, compensations AS compensations_inscrites, coins_compenses,
+  greatest(perdu - verse, 0) AS jamais_verses, debite AS coins_debites_des_financeurs,
+  coins_escrow AS sequestre_avant, coins_escrow_status AS etat_avant,
+  least(greatest(perdu - verse, 0), greatest(debite - verse - coins_escrow, 0)) AS sera_remis,
+  coins_escrow + least(greatest(perdu - verse, 0), greatest(debite - verse - coins_escrow, 0)) AS sequestre_apres
+FROM r
+ORDER BY title;

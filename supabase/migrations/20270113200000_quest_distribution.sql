@@ -24,6 +24,8 @@
 --   - backfill_quest_ctg_escrow (lancée une fois à la fin) débite les financeurs des $CTG que l'ancien
 --     écran avait mis en séquestre sans débit, et ramène chaque séquestre à ce qui est adossé
 --     (décision de PA du 2026-12-11).
+--   - restore_quest_coins_escrow (lancée une fois à la fin) remet dans le séquestre les Coins que l'ancien
+--     écran en avait fait sortir sans les verser à personne (décision de PA du 2026-12-11).
 -- contribution_compensations n'est pas écrite : personne ne la lit, et la ligne de l'écran était
 -- toujours refusée (contribution_id doit désigner une contribution, pas une quête). La distribution et
 -- ses transactions sont la trace.
@@ -460,3 +462,97 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.backfill_quest_ctg_escrow() FROM PUBLIC, anon, authenticated;
 SELECT public.backfill_quest_ctg_escrow() AS rattrapage_ctg;
+
+-- 9. Remise dans le séquestre des Coins que l'ancien écran a fait sortir sans les verser
+-- (décision de PA du 2026-12-11 : les remettre). L'ancien écran baissait coins_escrow du total distribué,
+-- mais ne créditait personne, sauf le responsable qui se distribuait à lui-même. Ses lignes
+-- quest_distributions et contribution_compensations étaient toujours refusées (aucune règle
+-- d'insertion ; contribution_id pointait vers une quête) : ce qui est sorti du séquestre se lit dans
+-- activity_log (total_coins de chaque distribution), ce qui a été versé dans coin_transactions
+-- (QUEST_DISTRIBUTION de la quête). Pour chaque quête :
+--   perdu   = somme des total_coins des distributions de l'ancien écran ;
+--   versé   = somme des Coins QUEST_DISTRIBUTION inscrits par l'ancien écran (hors nouvelle fonction) ;
+--   remis   = perdu - versé, plafonné pour que le séquestre ne dépasse jamais ce que les financeurs
+--             ont réellement été débités pour cette quête (QUEST_BUDGET_ALLOCATED) moins tout ce qui en
+--             a été versé : on remet des Coins débités, on n'en crée pas.
+-- Chaque quête traitée est inscrite dans quest_escrow_restorations (même quand rien n'est remis) et n'est
+-- plus jamais retraitée : une seconde exécution ne remet rien, même si un écran resté ouvert sur l'ancienne
+-- version écrit encore une ligne activity_log (le séquestre, lui, lui est désormais fermé).
+CREATE TABLE IF NOT EXISTS public.quest_escrow_restorations (
+  quest_id uuid PRIMARY KEY REFERENCES public.quests(id) ON DELETE CASCADE,
+  distributions int NOT NULL,
+  coins_lost numeric NOT NULL,
+  coins_paid numeric NOT NULL,
+  coins_debited numeric NOT NULL,
+  coins_restored numeric NOT NULL,
+  escrow_before numeric NOT NULL,
+  escrow_after numeric NOT NULL,
+  restored_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.quest_escrow_restorations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.quest_escrow_restorations FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.restore_quest_coins_escrow()
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  q record;
+  v_n int;
+  v_lost numeric;
+  v_paid numeric;
+  v_paid_all numeric;
+  v_debited numeric;
+  v_restored numeric;
+  v_quests int := 0;
+  v_total numeric := 0;
+BEGIN
+  FOR q IN
+    SELECT qq.id, qq.coins_escrow FROM quests qq
+    WHERE NOT EXISTS (SELECT 1 FROM quest_escrow_restorations r WHERE r.quest_id = qq.id)
+      AND EXISTS (
+        SELECT 1 FROM activity_log a
+        WHERE a.action_type = 'quest_distribution' AND a.target_id::text = qq.id::text
+          AND coalesce(nullif(a.metadata->>'total_coins', '')::numeric, 0) > 0
+          AND NOT EXISTS (SELECT 1 FROM quest_distributions d
+                          WHERE d.id::text = a.metadata->>'distribution_id' AND d.request_id IS NOT NULL))
+    ORDER BY qq.id
+    FOR UPDATE
+  LOOP
+    -- Sorti du séquestre par l'ancien écran.
+    SELECT count(*), coalesce(sum(coalesce(nullif(a.metadata->>'total_coins', '')::numeric, 0)), 0)
+      INTO v_n, v_lost
+    FROM activity_log a
+    WHERE a.action_type = 'quest_distribution' AND a.target_id::text = q.id::text
+      AND coalesce(nullif(a.metadata->>'total_coins', '')::numeric, 0) > 0
+      AND NOT EXISTS (SELECT 1 FROM quest_distributions d
+                      WHERE d.id::text = a.metadata->>'distribution_id' AND d.request_id IS NOT NULL);
+    -- Réellement versé : par l'ancien écran, puis en tout (nouvelle fonction comprise).
+    SELECT coalesce(sum(c.amount) FILTER (WHERE NOT EXISTS (
+             SELECT 1 FROM quest_distributions d
+             WHERE d.request_id IS NOT NULL AND c.source = 'quest_distribution:' || d.id)), 0),
+           coalesce(sum(c.amount), 0)
+      INTO v_paid, v_paid_all
+    FROM coin_transactions c
+    WHERE c.quest_id = q.id AND c.type = 'QUEST_DISTRIBUTION' AND c.amount > 0;
+    -- Réellement débité des financeurs pour cette quête.
+    SELECT coalesce(-sum(c.amount), 0) INTO v_debited
+    FROM coin_transactions c
+    WHERE c.quest_id = q.id AND c.type = 'QUEST_BUDGET_ALLOCATED' AND c.amount < 0;
+
+    v_restored := least(greatest(v_lost - v_paid, 0),
+                        greatest(v_debited - v_paid_all - q.coins_escrow, 0));
+    IF v_restored > 0 THEN
+      PERFORM set_config('ctg.quest_escrow_rpc', 'on', true);
+      UPDATE quests SET coins_escrow = coins_escrow + v_restored, coins_escrow_status = 'active'
+      WHERE id = q.id;
+      PERFORM set_config('ctg.quest_escrow_rpc', '', true);
+    END IF;
+    INSERT INTO quest_escrow_restorations (quest_id, distributions, coins_lost, coins_paid, coins_debited,
+                                           coins_restored, escrow_before, escrow_after)
+    VALUES (q.id, v_n, v_lost, v_paid, v_debited, v_restored, q.coins_escrow, q.coins_escrow + v_restored);
+    v_quests := v_quests + 1;
+    v_total := v_total + v_restored;
+  END LOOP;
+  RETURN jsonb_build_object('quests', v_quests, 'coins_restored', trim_scale(v_total));
+END $$;
+REVOKE ALL ON FUNCTION public.restore_quest_coins_escrow() FROM PUBLIC, anon, authenticated;
+SELECT public.restore_quest_coins_escrow() AS remise_coins;

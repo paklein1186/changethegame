@@ -88,6 +88,49 @@ SELECT pg_temp.expect('le rattrapage ne débite pas deux fois', pg_temp.backfill
 SELECT pg_temp.expect('personne d''autre ne lance le rattrapage',
   (SELECT CASE WHEN has_function_privilege('authenticated', 'public.backfill_quest_ctg_escrow()', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
 
+-- Coins que l'ancien écran a fait sortir du séquestre sans les verser (décision de PA : les remettre)
+-- c1 : 300 débités ; distribution de 200 dont 100 versés (au financeur, qui se les était distribués) → 100 remis, séquestre 200
+-- c2 : 100 débités ; distribution de 100 jamais versée, séquestre libéré → 100 remis, séquestre 100
+-- c3 : séquestre ancien sans débit inscrit ; distribution de 50 non versée → rien remis (pas de Coins débités)
+-- c4 : 100 débités ; distribution de 80 non versée, mais séquestre déjà à 50 → 50 remis seulement (plafond)
+INSERT INTO public.quests (id, title, created_by_user_id, coins_escrow, coins_escrow_status) VALUES
+  ('f9600000-0000-4000-8000-0000000000c1', 'Ancienne quête Coins 1', pg_temp.user(1), 100, 'active'),
+  ('f9600000-0000-4000-8000-0000000000c2', 'Ancienne quête Coins 2', pg_temp.user(1), 0, 'released'),
+  ('f9600000-0000-4000-8000-0000000000c3', 'Ancienne quête Coins 3', pg_temp.user(1), 0, 'released'),
+  ('f9600000-0000-4000-8000-0000000000c4', 'Ancienne quête Coins 4', pg_temp.user(1), 50, 'active');
+INSERT INTO public.coin_transactions (user_id, amount, type, quest_id, source) VALUES
+  (pg_temp.user(6), -300, 'QUEST_BUDGET_ALLOCATED', 'f9600000-0000-4000-8000-0000000000c1', 'Quest budget: Ancienne quête Coins 1'),
+  (pg_temp.user(6), 100, 'QUEST_DISTRIBUTION', 'f9600000-0000-4000-8000-0000000000c1', 'quest_distribution:undefined'),
+  (pg_temp.user(6), -100, 'QUEST_BUDGET_ALLOCATED', 'f9600000-0000-4000-8000-0000000000c2', NULL),
+  (pg_temp.user(6), -100, 'QUEST_BUDGET_ALLOCATED', 'f9600000-0000-4000-8000-0000000000c4', NULL);
+INSERT INTO public.activity_log (actor_user_id, action_type, target_type, target_id, target_name, metadata) VALUES
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c1', 'Ancienne quête Coins 1', '{"mode":"equal","total_coins":200,"total_ctg":0}'),
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c2', 'Ancienne quête Coins 2', '{"mode":"manual","total_coins":60,"total_ctg":0}'),
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c2', 'Ancienne quête Coins 2', '{"mode":"manual","total_coins":40,"total_ctg":0}'),
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c3', 'Ancienne quête Coins 3', '{"mode":"equal","total_coins":50,"total_ctg":0}'),
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c4', 'Ancienne quête Coins 4', '{"mode":"equal","total_coins":80,"total_ctg":0}');
+SELECT pg_temp.expect('la remise rend ce qui a été débité et jamais versé',
+  (SELECT x::text FROM public.restore_quest_coins_escrow() AS x), '{"quests": 4, "coins_restored": 250}');
+CREATE FUNCTION pg_temp.restore_state() RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(trim_scale(coins_escrow)::text || ' ' || coins_escrow_status, ', ' ORDER BY id) FROM public.quests
+  WHERE id IN ('f9600000-0000-4000-8000-0000000000c1', 'f9600000-0000-4000-8000-0000000000c2',
+               'f9600000-0000-4000-8000-0000000000c3', 'f9600000-0000-4000-8000-0000000000c4')
+$$;
+SELECT pg_temp.expect('séquestres en Coins après la remise', pg_temp.restore_state(), '200 active, 100 active, 0 released, 100 active');
+SELECT pg_temp.expect('chaque quête traitée est notée',
+  (SELECT string_agg(distributions || ':' || trim_scale(coins_lost) || '-' || trim_scale(coins_paid) || '→' || trim_scale(coins_restored), ' ' ORDER BY quest_id)
+   FROM public.quest_escrow_restorations WHERE quest_id::text LIKE 'f9600000-0000-4000-8000-0000000000c%'),
+  '1:200-100→100 2:100-0→100 1:50-0→0 1:80-0→50');
+SELECT pg_temp.expect('aucun solde ne bouge', pg_temp.coins(1) || ' / ' || pg_temp.coins(6), '1000 / 0');
+INSERT INTO public.activity_log (actor_user_id, action_type, target_type, target_id, target_name, metadata) VALUES
+  (pg_temp.user(1), 'quest_distribution', 'quest', 'f9600000-0000-4000-8000-0000000000c2', 'Ancienne quête Coins 2', '{"mode":"manual","total_coins":30,"total_ctg":0}');
+SELECT pg_temp.expect('une seconde exécution ne remet rien, même avec une ligne de journal en plus',
+  (SELECT x::text FROM public.restore_quest_coins_escrow() AS x) || ' | ' || pg_temp.restore_state(),
+  '{"quests": 0, "coins_restored": 0} | 200 active, 100 active, 0 released, 100 active');
+SELECT pg_temp.expect('personne d''autre ne lance la remise ni ne lit son relevé',
+  (SELECT CASE WHEN has_function_privilege('authenticated', 'public.restore_quest_coins_escrow()', 'EXECUTE')
+                 OR has_table_privilege('authenticated', 'public.quest_escrow_restorations', 'SELECT') THEN 'oui' ELSE 'non' END), 'non');
+
 -- Droits
 SELECT pg_temp.expect('un visiteur non connecté ne distribue pas',
   (SELECT CASE WHEN has_function_privilege('anon', 'public.distribute_quest_escrow(uuid, text, text, jsonb, uuid)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
@@ -183,6 +226,10 @@ SELECT pg_temp.expect('plus rien à distribuer',
 SELECT pg_temp.expect('total : rien de créé ni de perdu',
   (SELECT trim_scale(sum(coins_balance))::text FROM public.profiles WHERE user_id IN (pg_temp.user(1), pg_temp.user(2), pg_temp.user(3)))
   || ' + ' || (SELECT trim_scale(coins_escrow)::text FROM public.quests WHERE id = 'f9600000-0000-4000-8000-0000000000a1'), '1000 + 0');
+
+SELECT pg_temp.expect('les distributions de la nouvelle fonction ne sont pas prises pour des pertes',
+  (SELECT x::text FROM public.restore_quest_coins_escrow() AS x) || ' | ' || pg_temp.escrow(),
+  '{"quests": 0, "coins_restored": 0} | 0 Coins released / 125 CTG active');
 
 -- Les écritures directes restent refusées
 SELECT pg_temp.expect('pas de transaction en Coins au nom d''autrui',
