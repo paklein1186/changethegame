@@ -8,6 +8,7 @@ import { INTEGRATION_EXAMPLE } from "@/lib/integration/format";
 const calls: { table: string; op: string; values?: any }[] = [];
 const draft = { id: "d1", assistant: "Claude", payload: INTEGRATION_EXAMPLE, created_at: "2026-12-10T08:00:00Z", updated_at: "2026-12-10T08:00:00Z", expires_at: "2027-01-09T08:00:00Z" };
 let matches: any[] = [];
+let projectFound: any[] = [];
 function builder(table: string) {
   let op = "select"; let values: any;
   const answer = (): { data: any; error: any } => {
@@ -30,6 +31,8 @@ function builder(table: string) {
 const rpc = vi.fn(async (name: string, args: any) => {
   calls.push({ table: `rpc:${name}`, op: "rpc", values: args });
   if (name === "find_integration_matches") return { data: matches, error: null };
+  if (name === "find_integration_project_matches") return { data: projectFound, error: null };
+  if (name === "request_quest_link") return { data: "pending", error: null };
   if (name === "finish_integration") return { data: "r1", error: null };
   return { data: null, error: null };
 });
@@ -61,7 +64,7 @@ function show() {
 
 describe("IntegrationReview", () => {
   it("montre le dossier puis crée la guilde, son territoire, la quête et son besoin", async () => {
-    calls.length = 0; matches = [];
+    calls.length = 0; matches = []; projectFound = [];
     show();
     expect(await screen.findByDisplayValue("Jardins-écoles dans 5 communes")).toBeTruthy();
     expect(screen.getByText("Animateur·rice nature, 2 jours par mois")).toBeTruthy();
@@ -70,7 +73,7 @@ describe("IntegrationReview", () => {
 
     fireEvent.click(screen.getByText("integrationReview.validate"));
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
-    const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && c.table !== "rpc:find_integration_matches").map((c) => c.table);
+    const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !["rpc:find_integration_matches", "rpc:find_integration_project_matches"].includes(c.table)).map((c) => c.table);
     expect(writes).toEqual([
       "guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories",
       "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs", "rpc:finish_integration",
@@ -90,5 +93,21 @@ describe("IntegrationReview", () => {
     show();
     expect(await screen.findByText("integrationReview.org.askAdmins", { exact: false })).toBeTruthy();
     expect((screen.getByText("integrationReview.validate").closest("button") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("rattache un projet qui existe déjà comme quête au lieu de le recréer, sans toucher à ses besoins", async () => {
+    calls.length = 0; matches = [];
+    projectFound = [{ idx: 0, kind: "quest", id: "q9", name: "Jardins-écoles dans 5 communes", status: "OPEN", i_am_admin: false }];
+    show();
+    expect(await screen.findByText("integrationReview.project.ask", { exact: false })).toBeTruthy();
+    expect(screen.getByText("integrationReview.project.needsElsewhere", { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByText("integrationReview.validate"));
+    expect(await screen.findByText("page de la guilde")).toBeTruthy();
+    const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !["rpc:find_integration_matches", "rpc:find_integration_project_matches"].includes(c.table)).map((c) => c.table);
+    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:finish_integration"]);
+    expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "q9", p_entity_type: "GUILD", p_entity_id: "guilds-1", p_link_type: "partner" });
+    const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
+    expect(finish.p_created.linked).toEqual([{ kind: "quest", id: "q9", status: "pending", source: "rapport-2026.pdf, p. 4" }]);
+    expect(finish.p_created.quests).toEqual([]);
   });
 });

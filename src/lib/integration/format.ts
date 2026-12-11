@@ -67,6 +67,8 @@ export interface IntegrationProgress {
   territory_linked?: boolean;
   quests?: Record<string, string>;
   needs?: Record<string, string>;
+  /** Projets rattachés à une quête ou une guilde existante : « quest|guild:id:statut du lien ». */
+  links?: Record<string, string>;
 }
 
 /** Lit un brouillon : le dossier validé par le schéma, ou la liste des problèmes. */
@@ -124,7 +126,7 @@ export const INTEGRATION_GUIDE = [
   "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
   "3. Quests are the network's projects or learning communities that are active or about to start. Needs are what those projects say they are looking for.",
   "4. Do not include people's personal details. Invitations, places, know-how and meetings come in later versions of the format and are ignored for now.",
-  "5. Call find_existing first: if the network, a guild of it or its territory already exists, reuse its exact name and the territory's official code.",
+  "5. Call find_existing first, with the titles of its projects: if the network, a guild of it, one of its projects or its territory already exists, reuse its exact name and the territory's official code; existing projects are linked, not created again.",
   "6. Then call propose_integration with the dossier and give the person the review link it returns.",
   `Need categories: ${NEED_CATEGORY_VALUES.join(", ")}. Organisation types: ${ORGANISATION_TYPES.join(", ")}. Quest states: ${QUEST_STATES.join(", ")}.`,
 ].join("\n");

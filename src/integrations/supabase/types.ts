@@ -13948,6 +13948,17 @@ export type Database = {
         Args: { other_user_id: string }
         Returns: string
       }
+      find_integration_project_matches: {
+        Args: { p_titles: string[] }
+        Returns: {
+          i_am_admin: boolean
+          id: string
+          idx: number
+          kind: string
+          name: string
+          status: string
+        }[]
+      }
       find_integration_matches: {
         Args: { p_name: string; p_website?: string }
         Returns: {

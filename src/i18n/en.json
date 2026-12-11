@@ -5095,7 +5095,19 @@
     "deleteTitle": "Delete this dossier?",
     "deleteText": "The dossier is deleted for good. Nothing was created on changethegame.",
     "deleted": "Dossier deleted.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "summaryLinks": "{{quests}} quest(s) and {{needs}} need(s) will be created, {{links}} project(s) linked.",
+    "project": {
+      "title": "This project already exists on the platform",
+      "linkGuild": "Link to the guild “{{name}}”",
+      "linkQuest": "Link to the quest “{{name}}”",
+      "done": "(completed)",
+      "createNew": "Create a new quest anyway",
+      "open": "View",
+      "direct": "You administer it: the link is made right away.",
+      "ask": "Its leads will receive the request and decide.",
+      "needsElsewhere": "Needs are only added to quests you administer."
+    }
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -14948,7 +14960,8 @@
     "leave": "Leave quest",
     "leaveConfirm": "Leave this quest? You won't be added back unless you rejoin yourself.",
     "left": "You left the quest.",
-    "leaveFailed": "Could not leave the quest"
+    "leaveFailed": "Could not leave the quest",
+    "acceptLink": "Accept"
   },
   "questTasks": {
     "open": "Open",
@@ -15470,6 +15483,10 @@
     "followedUserService": {
       "title": "New service from {{actor}}",
       "body": "“{{service}}” — book a session"
+    },
+    "questLinkAsked": {
+      "title": "Link request",
+      "body": "“{{entity}}” asks to be linked to the quest “{{quest}}”."
     }
   },
   "guildDelete": {
