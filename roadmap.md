@@ -76,5 +76,5 @@
 - [x] Vérifier les droits, les gardes, les déclencheurs et les trois lectures de la home avec un compte connecté.
 - [x] Redéployer send-dm-notification depuis la version fusionnée et vérifier qu’un appel anonyme est refusé.
 - [x] Relancer le contrôle de sécurité : aucune alerte critique.
-- [ ] Republier le site après les migrations et vérifications.
+- [x] Demander la republication après les migrations et vérifications (fin du déploiement non confirmée).
 - [ ] Reporter dans la source de la PR 142 les trois conversions de types (bloqué : historique supabase/migrations réservé à la plateforme).
