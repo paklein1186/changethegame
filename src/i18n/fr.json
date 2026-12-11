@@ -4602,7 +4602,8 @@
       "integrations": "Intégrations",
       "economy": "Économie interne",
       "people": "Membres",
-      "links": "Entités liées"
+      "links": "Entités liées",
+      "quests": "Quêtes"
     },
     "tabs": {
       "partnerships": "Liens et partenariats",
@@ -15074,7 +15075,9 @@
       "free_seat_one": "{{count}} siège libre à attribuer",
       "free_seat_other": "{{count}} sièges libres à attribuer",
       "skill_to_confirm_one": "{{count}} compétence devinée à confirmer",
-      "skill_to_confirm_other": "{{count}} compétences devinées à confirmer"
+      "skill_to_confirm_other": "{{count}} compétences devinées à confirmer",
+      "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
+      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser"
     },
     "actions": {
       "booking": "Répondre",
@@ -15087,7 +15090,8 @@
       "link_quest": "Répondre",
       "claim": "Décider",
       "free_seat": "Attribuer",
-      "skill_to_confirm": "Confirmer"
+      "skill_to_confirm": "Confirmer",
+      "quest_proposal": "Décider"
     }
   },
   "integrateNetwork": {
@@ -15487,6 +15491,18 @@
     "questLinkAsked": {
       "title": "Demande de lien",
       "body": "« {{entity}} » demande à être reliée à la quête « {{quest}} »."
+    },
+    "questProposed": {
+      "title": "Quête proposée",
+      "body": "{{name}} propose la quête « {{quest}} » à « {{guild}} »."
+    },
+    "questProposalAccepted": {
+      "title": "Quête activée",
+      "body": "« {{guild}} » a activé votre quête « {{quest}} » : vous en êtes responsable."
+    },
+    "questProposalDeclined": {
+      "title": "Quête non retenue",
+      "body": "« {{guild}} » n'a pas retenu votre quête « {{quest}} ». {{note}}"
     }
   },
   "guildDelete": {
@@ -15524,6 +15540,30 @@
         "title": "Relisez et validez",
         "desc": "Guilde, projets, besoins : rien n'est créé avant votre accord, et ce qui existe déjà est rattaché."
       }
+    }
+  },
+  "guildQuestProposals": {
+    "tab": "Quêtes proposées",
+    "title": "Quêtes proposées par les membres",
+    "intro": "Des membres vous proposent des quêtes, souvent depuis leur assistant IA. Activer crée la quête dans la guilde : la personne qui l'a proposée en devient responsable, et la quête suit ensuite les règles de vos quêtes (classe, registre, cadre). Ne pas retenir la prévient, avec votre message s'il y en a un.",
+    "none": "Aucune quête en attente.",
+    "by": "Proposée par {{name}} le {{date}}",
+    "via": "préparée avec {{assistant}}",
+    "aMember": "Un membre",
+    "why": "Pourquoi cette guilde :",
+    "notePlaceholder": "Message à la personne (facultatif)",
+    "accept": "Activer la quête",
+    "decline": "Ne pas retenir",
+    "acceptHint": "Activer crée la quête maintenant, au nom de {{name}}.",
+    "accepted": "Quête activée",
+    "declined": "Proposition non retenue",
+    "failed": "La décision n'a pas été enregistrée",
+    "history": "Déjà traitées",
+    "open": "Voir la quête",
+    "status": {
+      "accepted": "Activée",
+      "declined": "Non retenue",
+      "withdrawn": "Retirée"
     }
   }
 }

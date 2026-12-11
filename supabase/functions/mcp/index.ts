@@ -894,13 +894,98 @@ var update_entity_default = defineTool15({
   }
 });
 
+// src/lib/mcp/tools/propose-quest-to-guild.ts
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z14 } from "npm:zod@^3.25.76";
+var propose_quest_to_guild_default = defineTool16({
+  name: "propose_quest_to_guild",
+  title: "Propose a quest to a guild",
+  description: "Propose a new quest (project) to a guild the user belongs to, for example a network such as Trois-Tiers that the user does not administer. Nothing is created: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
+  inputSchema: {
+    guild_id: z14.string().uuid().describe("The guild to propose the quest to (from list_my_guilds)."),
+    title: z14.string().trim().min(3).max(200).describe("The quest's title, in the user's own words."),
+    description: z14.string().trim().max(5e3).optional().describe("What the quest is about: aim, people, first steps."),
+    why: z14.string().trim().max(1e3).optional().describe("Why this guild: how the quest fits its purpose."),
+    assistant: z14.string().trim().max(80).optional().describe("Your name, e.g. Claude, shown to the coordination."),
+    confirm_new: z14.boolean().optional().describe("Set to true after checking that the listed existing quests are different projects.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async ({ guild_id, title, description, why, assistant, confirm_new }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const problems = [valueProblem("title", title), valueProblem("description", description ?? null), valueProblem("why", why ?? null)].filter((p) => !!p);
+    if (problems.length) return { content: [{ type: "text", text: problems.join("\n") }], isError: true };
+    if (!confirm_new) {
+      const { data: same } = await supabase.rpc("find_integration_project_matches", { p_titles: [title] });
+      const existing = Array.from(Object(same ?? []), (row) => Object(row)).map((m) => ({
+        kind: m.kind,
+        id: m.id,
+        name: m.name,
+        status: m.status,
+        url: m.kind === "guild" ? `${SITE2}/guilds/${m.id}` : `${SITE2}/quests/${m.id}`
+      }));
+      if (existing.length) {
+        const payload2 = {
+          proposed: false,
+          existing_with_same_name: existing,
+          advice: "Something with this name already exists. Ask the user whether it is the same project; if not, call again with confirm_new: true."
+        };
+        return { content: [{ type: "text", text: JSON.stringify(payload2, null, 2) }], structuredContent: { ...payload2 } };
+      }
+    }
+    const { data: id, error } = await supabase.rpc("propose_guild_quest", {
+      p_guild_id: guild_id,
+      p_title: title,
+      p_description: description ?? null,
+      p_why: why ?? null,
+      p_assistant: assistant ?? null
+    });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const payload = {
+      proposed: true,
+      proposal_id: String(id),
+      status: "pending",
+      next: "The guild's coordination decides. The user is notified when the quest is activated (they become its lead) or declined. list_my_quest_proposals shows where it stands."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/list-my-quest-proposals.ts
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.24.0";
+var list_my_quest_proposals_default = defineTool17({
+  name: "list_my_quest_proposals",
+  title: "List my quest proposals",
+  description: "List the quests the user proposed to guilds, with where each stands: pending (the coordination has not decided), accepted (with the created quest), declined (with the coordination's message, if any) or withdrawn.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_args, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("guild_quest_proposals").select("id, title, status, created_at, decided_at, decision_note, quest_id, guilds(id, name)").eq("proposed_by", userId).order("created_at", { ascending: false }).limit(50);
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const proposals = Array.from(Object(data ?? []), (row) => Object(row)).map((p) => ({
+      id: p.id,
+      title: p.title,
+      status: p.status,
+      proposed_at: p.created_at,
+      decided_at: p.decided_at,
+      message: p.decision_note,
+      guild: Object(p.guilds).name ?? null,
+      quest_url: p.quest_id ? `${SITE2}/quests/${p.quest_id}` : null
+    }));
+    const payload = { proposals };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -920,7 +1005,9 @@ var mcp_default = defineMcp({
     propose_integration_default,
     list_my_entities_default,
     get_entity_default,
-    update_entity_default
+    update_entity_default,
+    propose_quest_to_guild_default,
+    list_my_quest_proposals_default
   ]
 });
 

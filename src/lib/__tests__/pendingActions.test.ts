@@ -15,6 +15,7 @@ describe("pendingHref", () => {
     expect(pendingHref(row({ kind: "role_request", context_type: "GUILD", context_id: "g" }))).toBe("/guilds/g/settings?tab=roles");
     expect(pendingHref(row({ kind: "guild_application", context_type: "GUILD", context_id: "g" }))).toBe("/guilds/g/settings?tab=applications");
     expect(pendingHref(row({ kind: "link_guild", context_type: "GUILD", context_id: "g" }))).toBe("/guilds/g/settings?tab=partnerships");
+    expect(pendingHref(row({ kind: "quest_proposal", context_type: "GUILD", context_id: "g" }))).toBe("/guilds/g/settings?tab=quest-proposals");
   });
 
   it("sends referents to the guild's join page, where seats and badges are managed", () => {

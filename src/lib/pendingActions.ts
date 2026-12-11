@@ -14,7 +14,8 @@ export type PendingKind =
   | "link_quest"
   | "claim"
   | "free_seat"
-  | "skill_to_confirm";
+  | "skill_to_confirm"
+  | "quest_proposal";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -29,6 +30,7 @@ export interface PendingAction {
 export const PENDING_ORDER: PendingKind[] = [
   "booking",
   "guild_application",
+  "quest_proposal",
   "role_request",
   "affiliation",
   "claim",
@@ -66,6 +68,8 @@ export function pendingHref(a: PendingAction): string {
       return `/guilds/${id}`;
     case "skill_to_confirm":
       return `/users/${id}`;
+    case "quest_proposal":
+      return `/guilds/${id}/settings?tab=quest-proposals`;
   }
 }
 
