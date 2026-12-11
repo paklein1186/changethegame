@@ -16326,5 +16326,32 @@
     "savedTitle_other": "Vos compétences sont enregistrées. Comment vous appelez-vous ?",
     "openProfile": "Voir mon profil",
     "linkedinPlaceholder": "linkedin.com/in/…"
+  },
+  "useCases": {
+    "title": "Cas d'usage reconnus",
+    "intro": "D'après ce que la base sait déjà (guildes, quêtes, services, organisations, territoires, parts). Totaux seulement ; un cas reste une hypothèse tant que la personne ne l'a pas confirmé.",
+    "accounts": "Comptes",
+    "recognized": "Reconnus",
+    "weak": "Signaux faibles",
+    "unknown": "Sans signal",
+    "case": "Cas d'usage",
+    "top": "Cas principal",
+    "any": "Avec au moins un signal",
+    "noDoor": "sans porte",
+    "error": "Mesure indisponible.",
+    "cases": {
+      "porteur_projet": "Porteur de projet",
+      "entrepreneur": "Entrepreneur social, start-up",
+      "organisation": "Organisation, PME, RSE",
+      "financeur": "Fondation, philanthrope, financeur",
+      "investisseur": "Investisseur à impact",
+      "reseau": "Réseau, catalyseur, communauté",
+      "lieu": "Lieu, tiers-lieu",
+      "territoire": "Gestionnaire de territoire, collectivité",
+      "contributeur": "Contributeur, freelance, expert",
+      "formateur": "Chercheur, formateur",
+      "creatif": "Créatif, artiste",
+      "steward": "Steward thématique, sociétaire"
+    }
   }
 }

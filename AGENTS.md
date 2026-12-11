@@ -132,6 +132,10 @@
 - `/integrer` is the public how-to page (connector address, request and invitation to copy, the person's pending drafts); keep it free of anything a draft contains, because anyone can open it.
 - Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
 
+## Use cases
+
+- A person's use case (the twelve of `src/lib/useCases.ts`: project initiator, entrepreneur, organisation, funder, investor, network, place, territory, contributor, trainer, creative, steward) is inferred by `use_case_signals` from what the database already knows (guilds, quests, services, organisations, territories, shares) and read only through `use_case_scores()` (the caller's own) and `use_case_coverage()` (platform admins, totals only, shown in Admin › Users). Keep the codes aligned between the SQL and `USE_CASES`. An inferred case is a guess, never written to the profile or acted on until the person confirms it (lot B of the signals note); `persona_type` is a different, older notion (IMPACT/CREATIVE/HYBRID). Rerun `supabase/tests/use_case_scores.sql` after touching them.
+
 ## Skill services
 
 - A skill a person confirmed (`capabilities`, profile, SKILLS or MENTORSHIP) becomes a free service automatically (`ensure_capability_service`, `services.source_capability_id`); skills only inferred by the engine never do, because nothing is published in someone's name that they did not choose (PA's decisions, 2026-12-11). Removing the skill pauses the service, deleting the service is final: never recreate it. Requests on these services are always PENDING until the person accepts or declines (`bookings_skill_service_guard`), and the requester proposes any future time until the person sets availability.
