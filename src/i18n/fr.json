@@ -128,30 +128,7 @@
     "openFullEditor": "Ouvrir l'éditeur complet",
     "viewQuest": "Voir la quête",
     "localAllies": "Alliés locaux qui pourraient vous aider",
-    "otherNextSteps": "Autres prochaines étapes :",
-    "modelOverview": {
-      "title": "Comprendre le modèle en un coup d'œil",
-      "subtitle": "La carte vivante des territoires, et les mécaniques qui font tenir la coopération.",
-      "mapCta": "Explorer tous les territoires",
-      "cards": {
-        "economy": {
-          "title": "Cinq monnaies, un seul rôle chacune",
-          "subtitle": "Coins, $CTG, XP, Crédits et Parts — jamais interchangeables."
-        },
-        "trust": {
-          "title": "Confiance & gouvernance",
-          "subtitle": "Le Trust Graph rend la confiance et la contribution visibles, pas seulement l'argent investi."
-        },
-        "vision": {
-          "title": "Vision & manifeste",
-          "subtitle": "Pourquoi ce commun existe, et ce qu'il refuse d'être."
-        },
-        "useCases": {
-          "title": "Cas d'usage",
-          "subtitle": "Qui utilise changethegame, et pour quoi faire."
-        }
-      }
-    }
+    "otherNextSteps": "Autres prochaines étapes :"
   },
   "settings": {
     "title": "Mon Hub",
@@ -6344,14 +6321,6 @@
     "serviceDeleted": "Service supprimé",
     "partnerships": "Partenariats"
   },
-  "uiContinueWhereLeftOff": {
-    "continueWhereYouLeftOff": "Reprendre là où vous en étiez",
-    "application": "Candidature"
-  },
-  "uiFeedToggle": {
-    "myTopicsOnly": "Mes sujets seulement",
-    "showAll": "Tout afficher"
-  },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "Aucune activité récente des personnes que vous suivez.",
     "joinedQuest": "a rejoint la quête",
@@ -6373,25 +6342,6 @@
     "askSomethingElse": "Demander autre chose",
     "thinking": "Réflexion…"
   },
-  "uiHeroAI": {
-    "suggestionsForYou": "Suggestions pour vous",
-    "stopListening": "Arrêter l'écoute",
-    "aiAssistant": "Assistant IA",
-    "listening": "Écoute…",
-    "askMeAnything": "Posez-moi n'importe quelle question…",
-    "voiceInput": "Saisie vocale",
-    "thinking": "Réflexion…",
-    "askSomethingElse": "Demander autre chose"
-  },
-  "uiHomeStats": {
-    "completeYourSetup": "Terminez votre configuration",
-    "stepsDone": "étapes faites",
-    "viewChecklist": "Voir la liste",
-    "xp": "⭐ XP",
-    "guilds": "Guildes",
-    "quests": "Quêtes",
-    "viewAll": "Tout voir"
-  },
   "uiIncomingBookings": {
     "viewAll": "Tout voir",
     "bookingAccepted": "Réservation acceptée ✅",
@@ -6401,16 +6351,6 @@
     "someone": "Quelqu'un",
     "accept": "Accepter",
     "accepted": "Acceptée"
-  },
-  "uiLandingAIGuide": {
-    "notSureWhereToStart": "Vous ne savez pas par où commencer ?",
-    "tellOurAiGuideWhatYou": "Dites à notre guide IA ce que vous cherchez : il vous orientera vers les bonnes quêtes, guildes et personnes.",
-    "whatAreYouLookingFor": "Que cherchez-vous ?",
-    "signUpToGetStarted": "Inscrivez-vous pour commencer",
-    "aiGuide": "Guide IA",
-    "thinking": "Réflexion…",
-    "exploreRelated": "Explorer les éléments liés",
-    "askSomethingElse": "Demander autre chose"
   },
   "uiMilestoneJourney": {
     "markAsCompleted": "Marquer comme terminé",
@@ -6518,42 +6458,6 @@
     "source": "Source",
     "backlog": "Réserve",
     "organisation": "Organisation"
-  },
-  "uiQuickShortcuts": {
-    "myBookings": "Mes réservations",
-    "myPartners": "Mes partenaires",
-    "quickAccess": "Accès rapide"
-  },
-  "uiShareholderCTA": {
-    "buyMoreClassB": "Acheter plus de parts B",
-    "applyClassA": "Demander des parts A",
-    "becomeAMemberOfChangethegame": "Devenir sociétaire de changethegame",
-    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez les décisions et façonnez l'avenir de l'écosystème. Trois catégories de parts : Gardien, Steward et Partenaire stratégique.",
-    "guardian": "Gardien",
-    "steward": "Steward",
-    "weight": "Poids :",
-    "governance": "Gouvernance",
-    "exploreStewardshipOptions": "Explorer les options d'intendance"
-  },
-  "uiThisWeekInEcosystem": {
-    "thisWeekInTheEcosystem": "Cette semaine dans l'écosystème",
-    "curatedQuests": "Quêtes choisies",
-    "viewAll": "Tout voir",
-    "coins": "Coins",
-    "highlightedGuilds": "Guildes à la une",
-    "trendingTerritories": "Territoires en vue",
-    "featuredHouses": "Maisons à la une"
-  },
-  "uiYourUniverse": {
-    "yourUniverse": "Votre univers",
-    "recommendedQuests": "Quêtes recommandées",
-    "guildsForYou": "Guildes pour vous",
-    "peopleToFollow": "Personnes à suivre",
-    "servicesYouMightNeed": "Services qui pourraient vous servir",
-    "viewAll": "Tout voir",
-    "pods": "Pods",
-    "courses": "Formations",
-    "free": "Gratuit"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territoires de cette biorégion"
@@ -6959,58 +6863,7 @@
     "ideas": "Idées"
   },
   "uiHomeFeed": {
-    "couldNotSaveToTerritoryMemory": "Impossible d'enregistrer dans la mémoire du territoire",
-    "questDraftSaved": "Brouillon de quête enregistré !",
-    "yourContributionHasEnrichedTheTerritory": "Votre contribution a enrichi le territoire.",
-    "questDraftGeneratedFromYourVision": "Brouillon de quête généré à partir de votre vision :",
-    "questTitle": "Titre de la quête…",
-    "questDescription": "Description de la quête…",
-    "topics": "Sujets :",
-    "saveAsDraft": "Enregistrer comme brouillon",
-    "openFullEditor": "Ouvrir l'éditeur complet",
-    "viewQuest": "Voir la quête",
-    "localAlliesWhoCouldHelp": "Alliés locaux qui pourraient aider",
-    "otherNextSteps": "Autres prochaines étapes :",
-    "startOver": "Recommencer",
-    "thanksYourIdeaHasBeenSaved": "Merci ! Votre idée a été transmise à l'équipe.",
-    "couldNotSaveIdea": "Impossible d'enregistrer l'idée",
-    "voiceInputIsNotSupportedIn": "La saisie vocale n'est pas prise en charge par ce navigateur. Utilisez Chrome ou Edge.",
-    "microphonePermissionDeniedPleaseAllowAccess": "Accès au micro refusé. Autorisez-le dans les réglages du navigateur, ou ouvrez l'application dans un nouvel onglet.",
-    "couldNotAccessMicrophonePleaseTry": "Impossible d'accéder au micro. Réessayez ou utilisez un autre navigateur.",
-    "couldNotCaptureAudioPleaseTry": "Impossible d'enregistrer le son. Réessayez.",
-    "failedToStartVoiceCaptureTry": "Impossible de démarrer la saisie vocale. Essayez d'ouvrir l'application dans un nouvel onglet.",
-    "myTaskBoard": "Mon tableau de tâches",
-    "hereAreSomeNextSteps": "Voici quelques prochaines étapes :",
-    "weReNotSureHowTo": "Nous ne savons pas encore où orienter cette demande, mais votre idée a été transmise à l'équipe. 💡",
-    "couldNotSaveQuest": "Impossible d'enregistrer la quête",
-    "skills": "Compétences :",
-    "somethingWentWrong": "Quelque chose s'est mal passé",
-    "thinking": "Réflexion…"
-  },
-  "uiContextualActions": {
-    "startANewCreation": "Lancer une nouvelle création",
-    "offerASkillSession": "Proposer une séance de transmission",
-    "joinACircleOrStudio": "Rejoindre un cercle ou un studio",
-    "exploreYourHouses": "Explorer vos maisons",
-    "seeInspirationsFromYourCircles": "Voir les inspirations de vos cercles",
-    "startAMission": "Lancer une mission",
-    "postAService": "Publier un service",
-    "joinAGuild": "Rejoindre une guilde",
-    "exploreOpportunitiesInYourTerritories": "Explorer les opportunités de vos territoires",
-    "startAQuest": "Lancer une quête",
-    "shareAnOffering": "Partager une offre",
-    "joinACircleOrGuild": "Rejoindre un cercle ou une guilde",
-    "checkCollaborationsInProgress": "Voir les collaborations en cours",
-    "exploreYourHybridHouses": "Explorer vos maisons hybrides",
-    "manageMyOrganizations": "Gérer mes organisations",
-    "createAService": "Créer un service",
-    "postAJob": "Publier une offre d'emploi",
-    "exploreGuildsNetworks": "Explorer les guildes et réseaux",
-    "offerAService": "Proposer un service",
-    "joinACommunity": "Rejoindre une communauté",
-    "reviewPartnershipRequests": "Examiner les demandes de partenariat",
-    "findPartners": "Trouver des partenaires",
-    "explore": "Explorer"
+    "myTaskBoard": "Mon tableau de tâches"
   },
   "uiFeedDisplayToggle": {
     "listView": "Vue en liste",
@@ -7410,6 +7263,7 @@
     "moreInfo": "Plus d'infos",
     "learnMore": "En savoir plus",
     "yourMissionControl": "Votre poste de pilotage",
+    "homeIntroBody": "Demandez à Pi ce que vous cherchez, ou ouvrez l'un des chemins proposés. Plus bas : les opportunités repérées pour vous, ce qui bouge dans vos guildes et vos quêtes, et vos tâches.",
     "theFullMapOfTheNetwork": "La carte complète du réseau",
     "oneStreamTheWholeNetwork": "Un seul fil pour tout le réseau",
     "yourPersonalWorkshop": "Votre atelier personnel",
