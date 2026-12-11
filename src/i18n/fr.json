@@ -5005,6 +5005,7 @@
     }
   },
   "capabilities": {
+    "skillsBookableHint": "Vos compétences confirmées sont proposées comme services gratuits : on vous propose une date, vous acceptez ou refusez. Supprimez un service pour ne plus le proposer.",
     "suggestedByPlatform": "Suggéré par la plateforme d'après son activité (pas encore confirmé)",
     "seeService": "Voir le service",
     "makeService": "En faire un service",
@@ -15310,5 +15311,29 @@
       "climate_cell": "Cellule climatique",
       "other": "Milieu naturel"
     }
+  },
+  "skillServices": {
+    "pickATime": "Proposez un jour et une heure.",
+    "openCalendarHint": "{{name}} n'a pas encore fixé ses disponibilités : proposez un moment, la demande est gratuite et {{name}} l'accepte ou la refuse.",
+    "reviewHint": "Choisissez un créneau : {{name}} accepte ou refuse chaque demande.",
+    "proposeATime": "Quand vous conviendrait-il ?",
+    "requestSent": "Demande envoyée",
+    "requestSentHint": "{{name}} est prévenu·e et vous répondra ici.",
+    "paused": "Ce service est en pause pour le moment.",
+    "answerTitle": "Une demande vous attend",
+    "answerHint": "Acceptez-la si le moment vous convient, sinon refusez-la : la personne est prévenue dans les deux cas.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepted": "Demande acceptée",
+    "declined": "Demande refusée",
+    "answerFailed": "La réponse n'a pas pu être enregistrée. Réessayez.",
+    "setAvailabilityTitle": "Réglez vos disponibilités",
+    "setAvailabilityHint": "Ce service vient d'une compétence que vous avez confirmée : il est gratuit et ouvert à toute date tant que vous n'avez pas fixé vos créneaux. Indiquez quand vous êtes disponible, ou modifiez le service (durée, tarif, description).",
+    "setAvailability": "Régler mes disponibilités",
+    "editService": "Modifier le service"
+  },
+  "bookingNotify": {
+    "accepted": "Séance acceptée ✅",
+    "declined": "Réservation refusée"
   }
 }

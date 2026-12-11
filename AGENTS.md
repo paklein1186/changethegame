@@ -85,6 +85,10 @@
 - A person's AI assistant prepares an integration dossier (`ctg-integration/0.1`, `src/lib/integration/format.ts`, spec in `docs/integration-reseau.md`) through the MCP tools `describe_integration_format`, `find_existing` and `propose_integration`; it only ever writes a draft (`save_integration_draft`). Drafts hold extracts of internal documents: only their author reads them, for 30 days, and validation deletes them (PA's decisions, 2026-12-10). Never let an assistant create guilds, quests or needs directly.
 - Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
 
+## Skill services
+
+- A skill a person confirmed (`capabilities`, profile, SKILLS or MENTORSHIP) becomes a free service automatically (`ensure_capability_service`, `services.source_capability_id`); skills only inferred by the engine never do, because nothing is published in someone's name that they did not choose (PA's decisions, 2026-12-11). Removing the skill pauses the service, deleting the service is final: never recreate it. Requests on these services are always PENDING until the person accepts or declines (`bookings_skill_service_guard`), and the requester proposes any future time until the person sets availability.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.

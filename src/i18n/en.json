@@ -5005,6 +5005,7 @@
     }
   },
   "capabilities": {
+    "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it.",
     "suggestedByPlatform": "Suggested by the platform from their activity (not yet confirmed)",
     "seeService": "See the service",
     "makeService": "Make it a service",
@@ -15310,5 +15311,29 @@
       "climate_cell": "Climate cell",
       "other": "Natural system"
     }
+  },
+  "skillServices": {
+    "pickATime": "Propose a day and a time.",
+    "openCalendarHint": "{{name}} has not set their availability yet: propose a time. The request is free and {{name}} accepts or declines it.",
+    "reviewHint": "Pick a slot: {{name}} accepts or declines every request.",
+    "proposeATime": "When would suit you?",
+    "requestSent": "Request sent",
+    "requestSentHint": "{{name}} has been notified and will answer here.",
+    "paused": "This service is paused for now.",
+    "answerTitle": "A request is waiting for you",
+    "answerHint": "Accept it if the time suits you, otherwise decline it: the person is told either way.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Request accepted",
+    "declined": "Request declined",
+    "answerFailed": "Your answer could not be saved. Try again.",
+    "setAvailabilityTitle": "Set your availability",
+    "setAvailabilityHint": "This service comes from a skill you confirmed: it is free and open to any date until you set your slots. Say when you are available, or edit the service (length, price, description).",
+    "setAvailability": "Set my availability",
+    "editService": "Edit the service"
+  },
+  "bookingNotify": {
+    "accepted": "Session accepted! ✅",
+    "declined": "Booking declined"
   }
 }

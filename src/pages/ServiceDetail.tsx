@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PageShell } from "@/components/PageShell";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
@@ -21,6 +22,7 @@ import { ReportButton } from "@/components/ReportButton";
 import { DraftBanner } from "@/components/DraftBanner";
 import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvailabilityRules, useAvailabilityExceptions, useBookingsForProvider } from "@/hooks/useEntityQueries";
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
+import { isSkillService, proposedSlot, minProposalValue } from "@/lib/skillService";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
@@ -90,6 +92,7 @@ export default function ServiceDetail() {
   const [bookNotes, setBookNotes] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [proposedAt, setProposedAt] = useState("");
   const { toCoins } = useCoinsRate();
 
   const { data: provider } = usePublicProfile(svc?.provider_user_id ?? undefined);
@@ -194,10 +197,16 @@ export default function ServiceDetail() {
 
   const isFree = !svc.price_amount || svc.price_amount === 0;
   const svcType = (svc as any).service_type || "online_call";
-  const requiresApproval = svcType === "service_mission" || svcType === "event_attendance";
+  // A service born from a skill: every request waits for the person's answer, and until they set their
+  // availability the requester proposes a time freely (the database enforces both).
+  const fromSkill = isSkillService(svc);
+  const requiresApproval = fromSkill || svcType === "service_mission" || svcType === "event_attendance";
+  const openCalendar = fromSkill && !isUnitService && rules !== undefined && rules.length === 0;
+  const chosenSlot: TimeSlot | null = openCalendar ? proposedSlot(proposedAt, svc.duration_minutes) : selectedSlot;
 
   const createBooking = async () => {
-    if (!selectedSlot) { toast({ title: t("uiServiceDetail.pleaseSelectATimeSlot"), variant: "destructive" }); return; }
+    const selectedSlot = chosenSlot;
+    if (!selectedSlot) { toast({ title: t(openCalendar ? "skillServices.pickATime" : "uiServiceDetail.pleaseSelectATimeSlot"), variant: "destructive" }); return; }
     if (!currentUser.id) { toast({ title: t("uiServiceDetail.pleaseLogInToBook"), variant: "destructive" }); return; }
     // For online_call free services, auto-confirm. For mission/event, always require approval.
     const autoConfirm = isFree && !requiresApproval;
@@ -215,7 +224,7 @@ export default function ServiceDetail() {
     };
     const { data: newBooking, error } = await supabase.from("bookings").insert(bookingPayload).select("id").single();
     if (error || !newBooking) { toast({ title: t("uiServiceDetail.failedToBook"), description: error?.message || t("uiServiceDetail.thisSlotMayNoLongerBe"), variant: "destructive" }); return; }
-    setBookOpen(false); setBookNotes(""); setSelectedSlot(null); setWeekOffset(0);
+    setBookOpen(false); setBookNotes(""); setSelectedSlot(null); setWeekOffset(0); setProposedAt("");
     queryClient.invalidateQueries({ queryKey: ["bookings-for-provider"] });
     queryClient.invalidateQueries({ queryKey: ["bookings-for-unit"] });
     queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
@@ -288,7 +297,7 @@ export default function ServiceDetail() {
       bookingId: newBooking.id,
       serviceTitle: svc.title,
       requesterName: currentUser.name,
-      action: isFree ? "confirmed" : "sent",
+      action: autoConfirm ? "confirmed" : "sent",
       startDateTime: selectedSlot.startDateTime,
       endDateTime: selectedSlot.endDateTime,
       amount: svc.price_amount,
@@ -297,6 +306,8 @@ export default function ServiceDetail() {
 
     if (autoConfirm) {
       toast({ title: t("uiServiceDetail.sessionConfirmed"), description: t("uiServiceDetail.youCanJoinViaTheCall") });
+    } else if (fromSkill) {
+      toast({ title: t("skillServices.requestSent"), description: t("skillServices.requestSentHint", { name: provider?.name || "" }) });
     } else if (requiresApproval) {
       toast({ title: t("uiServiceDetail.requestSubmitted"), description: t("uiServiceDetail.anAdminWillReviewAndValidate") });
     } else {
@@ -389,12 +400,23 @@ export default function ServiceDetail() {
           )}
         </div>
 
-        {!isOwnService && (
+        {!isOwnService && svc.is_active === false && (
+          <p className="text-sm text-muted-foreground">{t("skillServices.paused")}</p>
+        )}
+        {!isOwnService && svc.is_active !== false && (
           <Dialog open={bookOpen} onOpenChange={o => { setBookOpen(o); if (!o) { setSelectedSlot(null); setWeekOffset(0); } }}>
             <DialogTrigger asChild><Button><CalendarClock className="h-4 w-4 mr-1" /> {svcType === "online_call" ? t("uiServiceDetail.bookASession") : svcType === "event_attendance" ? t("uiServiceDetail.register") : t("uiServiceDetail.requestThisService")}</Button></DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader><DialogTitle>{t("uiServiceDetail.book")} {svc.title}</DialogTitle></DialogHeader>
               <div className="space-y-4 mt-2">
+                {openCalendar ? (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">{t("skillServices.openCalendarHint", { name: provider?.name || "" })}</p>
+                    <label className="text-sm font-medium block" htmlFor="proposed-at">{t("skillServices.proposeATime")}</label>
+                    <Input id="proposed-at" type="datetime-local" value={proposedAt} min={minProposalValue()} onChange={(e) => setProposedAt(e.target.value)} />
+                  </div>
+                ) : (<>
+                {fromSkill && <p className="text-sm text-muted-foreground">{t("skillServices.reviewHint", { name: provider?.name || "" })}</p>}
                 <div className="flex items-center justify-between">
                   <Button variant="ghost" size="icon" disabled={weekOffset === 0} onClick={() => setWeekOffset(w => w - 1)}><ChevronLeft className="h-4 w-4" /></Button>
                   <span className="text-sm font-medium">{fmtDate(weekStart)} – {fmtDate(weekEnd)}</span>
@@ -412,8 +434,9 @@ export default function ServiceDetail() {
                     </div>
                   )
                 ) : <p className="text-sm text-muted-foreground">{t("uiServiceDetail.serviceAvailabilityNotConfigured")}</p>}
+                </>)}
                 <div><label className="text-sm font-medium mb-1 block">{t("uiServiceDetail.notesOptional")}</label><Textarea value={bookNotes} onChange={e => setBookNotes(e.target.value)} maxLength={500} className="resize-none" /></div>
-                <Button onClick={createBooking} className="w-full" disabled={!selectedSlot}><Send className="h-4 w-4 mr-1" />{requiresApproval ? (isFree ? t("uiServiceDetail.submitRequestFree") : `Submit request (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`) : isFree ? t("uiServiceDetail.confirmFree") : `Book & Pay (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`}</Button>
+                <Button onClick={createBooking} className="w-full" disabled={!chosenSlot}><Send className="h-4 w-4 mr-1" />{requiresApproval ? (isFree ? t("uiServiceDetail.submitRequestFree") : `Submit request (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`) : isFree ? t("uiServiceDetail.confirmFree") : `Book & Pay (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`}</Button>
               </div>
             </DialogContent>
           </Dialog>

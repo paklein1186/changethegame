@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   CalendarClock, Video, ExternalLink, ArrowLeft,
-  ShieldAlert, FileQuestion, CalendarPlus,
+  ShieldAlert, FileQuestion, CalendarPlus, Check, X, CalendarRange,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useUserRoles } from "@/lib/admin";
-import { useBookingById } from "@/hooks/useEntityQueries";
+import { useBookingById, useUpdateBookingStatus, useAvailabilityRules } from "@/hooks/useEntityQueries";
+import { useToast } from "@/hooks/use-toast";
+import { notifyRequesterOfStatus } from "@/lib/bookingNotify";
+import { isSkillService } from "@/lib/skillService";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-warning/10 text-warning",
@@ -30,6 +33,12 @@ export default function BookingDetail() {
   const currentUser = useCurrentUser();
   const { data: booking, isLoading, error } = useBookingById(id);
   const { isAdmin: userIsAdmin } = useUserRoles(currentUser.id);
+  const { toast } = useToast();
+  const updateStatus = useUpdateBookingStatus();
+  const bookingService = (booking?.services ?? null) as { id: string; source_capability_id?: string | null } | null;
+  const providerIsMe = !!booking && currentUser.id === booking.provider_user_id;
+  // The person behind a skill service has no availability yet: invite them to set it from their first request.
+  const { data: myRules } = useAvailabilityRules(providerIsMe && isSkillService(bookingService) ? currentUser.id : undefined, bookingService?.id);
 
   if (isLoading) return <PageShell><p className="text-muted-foreground">{t("uiBookingDetail.loading")}</p></PageShell>;
 
@@ -69,6 +78,16 @@ export default function BookingDetail() {
 
   const service = booking.services as any;
   const isConfirmed = booking.status === "CONFIRMED" || booking.status === "ACCEPTED";
+  const awaitingMyAnswer = isProviderUser && (booking.status === "PENDING" || booking.status === "REQUESTED");
+  const answer = (status: "ACCEPTED" | "DECLINED") => {
+    updateStatus.mutate({ bookingId: booking.id, status }, {
+      onSuccess: async () => {
+        toast({ title: t(status === "ACCEPTED" ? "skillServices.accepted" : "skillServices.declined") });
+        await notifyRequesterOfStatus(booking, status, t);
+      },
+      onError: () => toast({ title: t("skillServices.answerFailed"), variant: "destructive" }),
+    });
+  };
   const effectiveCallUrl = booking.call_url || (isConfirmed ? `https://8x8.vc/gamechanger-${booking.id}` : undefined);
 
   return (
@@ -88,6 +107,28 @@ export default function BookingDetail() {
             {booking.status.toLowerCase().replace(/_/g, " ")}
           </Badge>
         </div>
+
+        {awaitingMyAnswer && (
+          <section className="rounded-xl border border-primary/40 bg-primary/5 p-5 mb-4">
+            <h2 className="font-display font-semibold mb-1">{t("skillServices.answerTitle")}</h2>
+            <p className="text-sm text-muted-foreground mb-3">{t("skillServices.answerHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => answer("ACCEPTED")} disabled={updateStatus.isPending}><Check className="h-4 w-4 mr-1" /> {t("skillServices.accept")}</Button>
+              <Button variant="outline" onClick={() => answer("DECLINED")} disabled={updateStatus.isPending}><X className="h-4 w-4 mr-1" /> {t("skillServices.decline")}</Button>
+            </div>
+          </section>
+        )}
+
+        {isProviderUser && isSkillService(bookingService) && myRules !== undefined && myRules.length === 0 && (
+          <section className="rounded-xl border border-border bg-card p-5 mb-4">
+            <h2 className="font-display font-semibold mb-1 flex items-center gap-2"><CalendarRange className="h-4 w-4 text-primary" /> {t("skillServices.setAvailabilityTitle")}</h2>
+            <p className="text-sm text-muted-foreground mb-3">{t("skillServices.setAvailabilityHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" asChild><Link to="/me/availability">{t("skillServices.setAvailability")}</Link></Button>
+              <Button variant="ghost" size="sm" asChild><Link to={`/services/${bookingService!.id}/edit`}>{t("skillServices.editService")}</Link></Button>
+            </div>
+          </section>
+        )}
 
         <section className="rounded-xl border border-border bg-card p-5 mb-4">
           <h2 className="text-xs font-semibold uppercase text-muted-foreground mb-2">{t("uiBookingDetail.service")}</h2>
