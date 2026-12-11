@@ -253,8 +253,12 @@ function useActiveTerritories(period: TimePeriod, limit = 10) {
 
       const tIds = territories.map((t) => t.id);
 
-      // Build queries — optionally filter by created_at
-      let userTerrQ = supabase.from("user_territories" as any).select("territory_id, created_at").in("territory_id", tIds);
+      // Build queries — optionally filter by created_at. user_territories has no date: it says who is attached
+      // to a territory now, so humans only count in the all-time ranking. (Asking it for created_at made the
+      // query fail, and every territory showed « 0 humans ».)
+      const userTerrQ = dateFrom
+        ? Promise.resolve({ data: [] as { territory_id: string }[] })
+        : supabase.from("user_territories").select("territory_id").in("territory_id", tIds);
       const questTerrQ = supabase.from("quest_territories").select("territory_id, quests!inner(created_at)").in("territory_id", tIds);
       let stewardQ = supabase.from("trust_edges")
         .select("to_node_id, created_at")
@@ -263,7 +267,6 @@ function useActiveTerritories(period: TimePeriod, limit = 10) {
         .in("to_node_id", tIds);
 
       if (dateFrom) {
-        userTerrQ = userTerrQ.gte("created_at", dateFrom);
         stewardQ = stewardQ.gte("created_at", dateFrom);
       }
 
@@ -293,7 +296,7 @@ function useActiveTerritories(period: TimePeriod, limit = 10) {
             level: t.level,
             logo_url: (t as any).logo_url ?? null,
             value: score,
-            secondary: `${humans} humans · ${quests} quests · ${stew} steward${stew !== 1 ? "s" : ""}`,
+            secondary: `${dateFrom ? "" : `${humans} humans · `}${quests} quests · ${stew} steward${stew !== 1 ? "s" : ""}`,
           };
         })
         .filter((t) => t.value > 0)
