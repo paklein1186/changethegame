@@ -154,6 +154,7 @@
 
 ## Contribution tokens
 
+- A money function never trusts a user id it is given: it reads the caller from `auth.uid()` (or runs for `service_role` only). `transfer_ctg`, `exchange_ctg_to_credits`, the demurrage functions and `get_user_id_by_email` are server-only, called by edge functions that check the person; `admin_grant_ctg`, `admin_deduct_ctg` and `set_ctg_exchange_rate` require `p_admin_id = auth.uid()` and an admin role; `apply_monthly_demurrage` runs once per month (`cooperative_settings.monthly_demurrage_last_run`), rate at most 5 %. On 2026-12-11 a visitor without an account could move anyone's $CTG. Rerun `supabase/tests/money_functions_rls.sql` after touching them.
 - Mint CTG only through evidence-checked, idempotent database functions; credit linked-subtask bonuses atomically with contribution logging, never through a client transaction insert, because an entry alone does not credit a wallet.
 - Commons Pulse requires a platform admin or service role and locks the commons wallet during distribution, because concurrent or unprivileged calls must not spend the pool.
 

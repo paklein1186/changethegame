@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { translateEntityType, translateTopicName } from "@/lib/entityLabels";
 import type { GuildCardView } from "@/lib/guildCard";
 
@@ -23,11 +24,7 @@ export function GuildListCard({ guildId, name, type, view, isLoggedIn }: Props) 
       to={`/guilds/${guildId}`}
       className="flex h-full flex-col rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all group"
     >
-      {view.coverUrl && (
-        <div className="h-32 w-full overflow-hidden bg-muted">
-          <img src={view.coverUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-        </div>
-      )}
+      <UnitCoverImage type="GUILD" imageUrl={view.coverUrl} name={name} height="h-32" className="shrink-0" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start gap-3">
           {view.logoUrl ? (
