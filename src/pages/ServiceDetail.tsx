@@ -23,7 +23,7 @@ import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvai
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
-import { insertBookingNotification } from "@/lib/bookingNotification";
+import { notifyBooking } from "@/lib/bookingNotification";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -44,7 +44,6 @@ export default function ServiceDetail() {
   const { data: svc, isLoading } = useServiceById(id);
   const currentUser = useCurrentUser();
   const { toast } = useToast();
-  // notifications handled via insertBookingNotification helper
   const queryClient = useQueryClient();
   const [bookOpen, setBookOpen] = useState(false);
   const [bookNotes, setBookNotes] = useState("");
@@ -199,61 +198,8 @@ export default function ServiceDetail() {
       }
     }
 
-    // Notify provider (user-owned service)
-    if (svc.provider_user_id) {
-      await insertBookingNotification({
-        recipientUserId: svc.provider_user_id,
-        bookingId: newBooking.id,
-        serviceTitle: svc.title,
-        requesterName: currentUser.name,
-        action: "requested",
-        startDateTime: selectedSlot.startDateTime,
-        endDateTime: selectedSlot.endDateTime,
-        amount: svc.price_amount,
-        currency: svc.price_currency,
-      });
-    }
-
-    // Notify unit admins for GUILD/COMPANY services
-    if (isUnitService && unitId) {
-      const memberTable = ownerType === "GUILD" ? "guild_members" : "company_members";
-      const memberIdCol = ownerType === "GUILD" ? "guild_id" : "company_id";
-      const { data: admins } = await (supabase as any)
-        .from(memberTable)
-        .select("user_id, role")
-        .eq(memberIdCol, unitId);
-      const adminUsers = (admins || []).filter((a: any) => {
-        const r = a.role?.toUpperCase();
-        return r === "ADMIN" || r === "OWNER";
-      });
-      for (const admin of adminUsers) {
-        if (admin.user_id !== currentUser.id) {
-          await insertBookingNotification({
-            recipientUserId: admin.user_id,
-            bookingId: newBooking.id,
-            serviceTitle: svc.title,
-            requesterName: currentUser.name,
-            action: "requested",
-            startDateTime: selectedSlot.startDateTime,
-            endDateTime: selectedSlot.endDateTime,
-            amount: svc.price_amount,
-            currency: svc.price_currency,
-          });
-        }
-      }
-    }
-    // Notify requester (self-confirmation with booking summary)
-    await insertBookingNotification({
-      recipientUserId: currentUser.id,
-      bookingId: newBooking.id,
-      serviceTitle: svc.title,
-      requesterName: currentUser.name,
-      action: isFree ? "confirmed" : "sent",
-      startDateTime: selectedSlot.startDateTime,
-      endDateTime: selectedSlot.endDateTime,
-      amount: svc.price_amount,
-      currency: svc.price_currency,
-    });
+    // Prestataire, admins de l'unité et récapitulatif du demandeur : calculés par la base.
+    await notifyBooking(newBooking.id, "requested");
 
     if (autoConfirm) {
       toast({ title: t("uiServiceDetail.sessionConfirmed"), description: t("uiServiceDetail.youCanJoinViaTheCall") });
