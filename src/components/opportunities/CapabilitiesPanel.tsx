@@ -10,14 +10,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib/capabilityText";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
-const COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
+const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
+const COLUMNS = `${BASE_COLUMNS}, label_i18n, description_i18n`;
 
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
   status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual";
   evidence: { kind: string; title: string; url: string | null }[];
+  label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
 }
 
 /**
@@ -31,7 +34,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   /** Par capacité à confirmer : opportunités que sa confirmation montrerait aux visiteurs (guildes). */
   hiddenOpportunities?: Record<string, number>;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const qc = useQueryClient();
   const key = ["capabilities", ownerType, ownerId];
   const [analysing, setAnalysing] = useState(false);
@@ -43,8 +47,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const { data: caps = [], isLoading } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("capabilities").select(COLUMNS)
+      const read = (columns: string) => (supabase as any).from("capabilities").select(columns)
         .eq("owner_type", ownerType).eq("owner_id", ownerId).order("confidence", { ascending: false });
+      let { data, error } = await read(COLUMNS);
+      // Base pas encore migrée (colonnes de traduction absentes) : les libellés d'origine.
+      if (error?.code === "42703") ({ data, error } = await read(BASE_COLUMNS));
       if (error) throw error;
       return (data ?? []) as Capability[];
     },
@@ -69,13 +76,14 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const [saving, setSaving] = useState<string | null>(null);
   // Une mise à jour refusée par les règles de la base ne renvoie pas d'erreur, seulement aucune ligne :
   // on lit la ligne modifiée pour ne jamais laisser un clic sans réponse.
-  const setStatus = async (id: string, status: Capability["status"]) => {
+  // ids : toutes les capacités d'un même groupe (la même compétence dans les deux langues).
+  const setStatus = async (ids: string[], status: Capability["status"]) => {
     if (saving) return;
-    setSaving(id);
+    setSaving(ids[0]);
     try {
-      const { data, error } = await (supabase as any).from("capabilities").update({ status }).eq("id", id).select("id, status");
+      const { data, error } = await (supabase as any).from("capabilities").update({ status }).in("id", ids).select("id, status");
       if (error || !data?.length) {
-        console.error("capabilities.update", error ?? "aucune ligne modifiée", { id, status });
+        console.error("capabilities.update", error ?? "aucune ligne modifiée", { ids, status });
         toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
         return;
       }
@@ -90,6 +98,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     if (!label) return;
     const { error } = await (supabase as any).from("capabilities").insert({
       owner_type: ownerType, owner_id: ownerId, label, category: newCategory, source: "manual", status: "confirmed", confidence: 0.7,
+      // Écrite dans la langue de l'interface ; le moteur ajoute l'autre langue.
+      label_i18n: { [lang.slice(0, 2)]: label },
     });
     if (error) toast.error(t("capabilities.saveFailed")); else { setNewLabel(""); refresh(); }
   };
@@ -112,8 +122,12 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     }
   };
 
-  const confirmed = caps.filter((c) => c.status === "confirmed");
-  const toReview = caps.filter((c) => c.status === "inferred");
+  // Dans la langue de l'interface ; la même compétence trouvée en français et en anglais n'apparaît qu'une fois.
+  const shown = groupCapabilities(caps.filter((c) => c.status !== "dismissed"), lang)
+    .map((c) => ({ ...c, label: capabilityLabel(c, lang), description: capabilityDescription(c, lang) }));
+  const hiddenCount = (ids: string[]) => ids.reduce((n, id) => n + (hiddenOpportunities?.[id] ?? 0), 0);
+  const confirmed = shown.filter((c) => c.status === "confirmed");
+  const toReview = shown.filter((c) => c.status === "inferred");
   // Visiteurs : les compétences confirmées, puis celles que la plateforme suggère à partir de l'activité publique.
   const suggested = canManage ? [] : toReview.filter((c) => c.evidence?.some((e) => e.kind !== "cv"));
   if (!canManage && !confirmed.length && !suggested.length) return null;
@@ -153,7 +167,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                     </Link>
                   )}
                   {canManage && (
-                    <button onClick={() => setStatus(c.id, "dismissed")} aria-label={t("capabilities.remove")} className="ml-0.5 opacity-60 hover:opacity-100">
+                    <button onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.remove")} className="ml-0.5 opacity-60 hover:opacity-100">
                       <X className="h-3 w-3" />
                     </button>
                   )}
@@ -198,8 +212,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{c.label} <span className="text-[10px] text-muted-foreground">· {t(`matchOpportunities.category.${c.category}`, c.category)}</span></p>
                         {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
-                        {!!hiddenOpportunities?.[c.id] && (
-                          <p className="mt-1 text-[11px] font-medium text-primary">{t("guildCapabilitiesToConfirm.perCapability", { count: hiddenOpportunities[c.id] })}</p>
+                        {!!hiddenCount(c.ids) && (
+                          <p className="mt-1 text-[11px] font-medium text-primary">{t("guildCapabilitiesToConfirm.perCapability", { count: hiddenCount(c.ids) })}</p>
                         )}
                         {c.evidence?.length > 0 && (
                           <ul className="mt-1.5 space-y-0.5">
@@ -213,10 +227,10 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                         )}
                       </div>
                       <div className="flex shrink-0 gap-1">
-                        <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => setStatus(c.id, "confirmed")}>
-                          {saving === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.confirm")}
+                        <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => setStatus(c.ids, "confirmed")}>
+                          {saving === c.ids[0] ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.confirm")}
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => setStatus(c.id, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
                       </div>
                     </div>
                   </li>
