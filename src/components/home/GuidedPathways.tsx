@@ -83,7 +83,6 @@ const PATHWAYS: Pathway[] = [
     subActions: [
       { id: "quest", label: { IMPACT: "Start a Mission", CREATIVE: "Start a Creation", HYBRID: "Start a Quest", DEFAULT: "Create a Quest" }, icon: Compass, behavior: "navigate", route: "/quests/new" },
       { id: "service", label: { IMPACT: "Create a Service", CREATIVE: "Offer a Skill Session", HYBRID: "Create a Service", DEFAULT: "Create a Service" }, icon: Briefcase, behavior: "navigate", route: "/services/new" },
-      { id: "event", label: { IMPACT: "Create an Event", CREATIVE: "Create a Gathering", HYBRID: "Create an Event", DEFAULT: "Create an Event" }, icon: Calendar, behavior: "navigate", route: "/explore?tab=guilds" },
       { id: "guild", label: { IMPACT: "Create a Guild", CREATIVE: "Create a Circle / Studio", HYBRID: "Create a Guild", DEFAULT: "Create a Guild" }, icon: Shield, behavior: "navigate", route: "/explore?tab=entities&create=guild" },
       { id: "pod", label: { IMPACT: "Create a Pod", CREATIVE: "Create an Ensemble", HYBRID: "Create a Team", DEFAULT: "Create a Pod" }, icon: CircleDot, behavior: "navigate", route: "/explore?tab=entities&create=pod" },
       { id: "course", label: { IMPACT: "Create a Course", CREATIVE: "Create a Course", HYBRID: "Create a Course", DEFAULT: "Create a Course" }, icon: BookOpen, behavior: "navigate", route: "/courses/new" },
@@ -96,11 +95,11 @@ const PATHWAYS: Pathway[] = [
     title: { IMPACT: "Develop", CREATIVE: "Develop", HYBRID: "Develop", DEFAULT: "Develop" },
     subtitle: { IMPACT: "Advance your work", CREATIVE: "Deepen your practice", HYBRID: "Progress your projects", DEFAULT: "Continue your work" },
     subActions: [
-      { id: "active-quests", label: { IMPACT: "Continue an active Mission", CREATIVE: "Continue an active Creation", HYBRID: "Continue an active Quest", DEFAULT: "Continue an active Quest" }, icon: Compass, behavior: "navigate", route: "/work" },
-      { id: "recent", label: { IMPACT: "Finish something I started", CREATIVE: "Finish something I started", HYBRID: "Finish something I started", DEFAULT: "Finish something I started" }, icon: Zap, behavior: "navigate", route: "/work" },
+      { id: "active-quests", label: { IMPACT: "Continue an active Mission", CREATIVE: "Continue an active Creation", HYBRID: "Continue an active Quest", DEFAULT: "Continue an active Quest" }, icon: Compass, behavior: "navigate", route: "/work?tab=quests" },
+      { id: "recent", label: { IMPACT: "Finish something I started", CREATIVE: "Finish something I started", HYBRID: "Finish something I started", DEFAULT: "Finish something I started" }, icon: Zap, behavior: "navigate", route: "/work?tab=drafts" },
       { id: "manage-entities", label: { IMPACT: "Manage my Guilds / Pods / Orgs", CREATIVE: "Manage my Circles / Ensembles", HYBRID: "Manage my Guilds / Pods / Orgs", DEFAULT: "Manage my Entities" }, icon: Shield, behavior: "navigate", route: "/me/guilds" },
       { id: "update-services", label: { IMPACT: "Update my Services", CREATIVE: "Update my Skill Sessions", HYBRID: "Update my Services", DEFAULT: "Update my Services" }, icon: Briefcase, behavior: "navigate", route: "/me/services" },
-      { id: "review-bookings", label: { IMPACT: "Review my Events & Bookings", CREATIVE: "Review my Events & Bookings", HYBRID: "Review my Events & Bookings", DEFAULT: "Review my Events & Bookings" }, icon: Calendar, behavior: "navigate", route: "/me/bookings" },
+      { id: "review-bookings", label: { IMPACT: "Review my Events & Bookings", CREATIVE: "Review my Events & Bookings", HYBRID: "Review my Events & Bookings", DEFAULT: "Review my Events & Bookings" }, icon: Calendar, behavior: "navigate", route: "/work?tab=bookings" },
       { id: "update-profile", label: { IMPACT: "Update my Profile", CREATIVE: "Update my Portfolio", HYBRID: "Update my Profile", DEFAULT: "Update my Profile" }, icon: User, behavior: "navigate", route: "/profile/edit" },
     ],
   },
@@ -114,7 +113,7 @@ const PATHWAYS: Pathway[] = [
       { id: "mentors", label: { IMPACT: "Find mentors", CREATIVE: "Find mentors", HYBRID: "Find mentors", DEFAULT: "Find mentors" }, icon: Lightbulb, behavior: "ai-prompt", promptText: { DEFAULT: "What kind of mentor are you looking for?" }, aiCode: "FIND_MENTORS" },
       { id: "peers", label: { IMPACT: "Find impact professionals", CREATIVE: "Find creative peers", HYBRID: "Find peers", DEFAULT: "Find peers" }, icon: Heart, behavior: "ai-prompt", promptText: { DEFAULT: "What kind of person are you looking for?" }, aiCode: "FIND_PEERS" },
       { id: "local", label: { IMPACT: "Find people near me", CREATIVE: "Find people near me", HYBRID: "Find people near me", DEFAULT: "Find people near me" }, icon: MapPin, behavior: "ai-prompt", promptText: { DEFAULT: "What are you looking for locally?" }, aiCode: "FIND_LOCAL_PEOPLE" },
-      { id: "by-topic", label: { IMPACT: "Find entities active in my Topics", CREATIVE: "Find entities in my Topics", HYBRID: "Find entities in my Topics", DEFAULT: "Find entities by Topic" }, icon: Globe, behavior: "navigate", route: "/explore?tab=users" },
+      { id: "by-topic", label: { IMPACT: "Find entities active in my Topics", CREATIVE: "Find entities in my Topics", HYBRID: "Find entities in my Topics", DEFAULT: "Find entities by Topic" }, icon: Globe, behavior: "navigate", route: "/explore?tab=entities" },
     ],
   },
   {
@@ -124,7 +123,7 @@ const PATHWAYS: Pathway[] = [
     subtitle: { IMPACT: "Discover opportunities", CREATIVE: "Wander and discover", HYBRID: "Browse opportunities", DEFAULT: "See what's out there" },
     subActions: [
       { id: "quests", label: { IMPACT: "Missions looking for collaborators", CREATIVE: "Creations looking for collaborators", HYBRID: "Quests looking for collaborators", DEFAULT: "Quests looking for collaborators" }, icon: Compass, behavior: "navigate", route: "/explore?tab=quests" },
-      { id: "recruiting", label: { IMPACT: "Guilds / Pods recruiting", CREATIVE: "Circles / Ensembles recruiting", HYBRID: "Groups recruiting", DEFAULT: "Guilds recruiting" }, icon: Shield, behavior: "navigate", route: "/explore?tab=guilds" },
+      { id: "recruiting", label: { IMPACT: "Guilds / Pods recruiting", CREATIVE: "Circles / Ensembles recruiting", HYBRID: "Groups recruiting", DEFAULT: "Guilds recruiting" }, icon: Shield, behavior: "navigate", route: "/explore?tab=entities" },
       { id: "events", label: { IMPACT: "Events happening soon", CREATIVE: "Gatherings happening soon", HYBRID: "Events happening soon", DEFAULT: "Events happening soon" }, icon: Calendar, behavior: "navigate", route: "/calendar" },
       { id: "territories", label: { IMPACT: "Territories with emerging activity", CREATIVE: "Places with emerging energy", HYBRID: "Territories with activity", DEFAULT: "Territories with activity" }, icon: MapPin, behavior: "navigate", route: "/explore?tab=territories" },
       { id: "courses", label: { IMPACT: "Courses I can take", CREATIVE: "Courses I can take", HYBRID: "Courses I can take", DEFAULT: "Courses I can take" }, icon: BookOpen, behavior: "navigate", route: "/explore?tab=courses" },
@@ -138,11 +137,9 @@ const PATHWAYS: Pathway[] = [
     subtitle: { IMPACT: "Your local ecosystem", CREATIVE: "Your places of resonance", HYBRID: "Your local scene", DEFAULT: "Local ecosystems" },
     subActions: [
       { id: "whats-happening", label: { IMPACT: "What's happening in my territory?", CREATIVE: "What's happening in my place?", HYBRID: "What's happening in my territory?", DEFAULT: "What's happening?" }, icon: Eye, behavior: "ai-prompt", promptText: { DEFAULT: "Which territory are you curious about?" }, aiCode: "TERRITORY_WHATS_HAPPENING" },
-      { id: "who-active", label: { IMPACT: "Who is active here?", CREATIVE: "Who is creating here?", HYBRID: "Who is active here?", DEFAULT: "Who is active here?" }, icon: Users, behavior: "navigate", route: "/explore?tab=users" },
-      { id: "memory", label: { IMPACT: "Open the territory memory", CREATIVE: "Open the territory memory", HYBRID: "Open the territory memory", DEFAULT: "Open the territory memory" }, icon: Brain, behavior: "navigate", route: "/network" },
       { id: "add-knowledge", label: { IMPACT: "Add knowledge (earn XP)", CREATIVE: "Add knowledge (earn Resonance)", HYBRID: "Add knowledge (earn XP)", DEFAULT: "Add knowledge (earn XP)" }, icon: Sparkles, behavior: "ai-prompt", promptText: { DEFAULT: "What insight would you like to contribute?" }, aiCode: "TERRITORY_ADD_KNOWLEDGE" },
       { id: "start-quest", label: { IMPACT: "Start a mission in my territory", CREATIVE: "Start a creation in my place", HYBRID: "Start a quest in my territory", DEFAULT: "Start a quest in my territory" }, icon: PlusCircle, behavior: "navigate", route: "/quests/new" },
-      { id: "compare", label: { IMPACT: "Compare territories", CREATIVE: "Compare places", HYBRID: "Compare territories", DEFAULT: "Compare territories" }, icon: Globe, behavior: "navigate", route: "/explore?tab=territories" },
+      { id: "compare", label: { IMPACT: "Compare territories", CREATIVE: "Compare places", HYBRID: "Compare territories", DEFAULT: "Compare territories" }, icon: Globe, behavior: "navigate", route: "/network?tab=territories" },
     ],
   },
   {
@@ -171,8 +168,6 @@ const ORG_REP_PATHWAYS: Pathway[] = [
     subActions: [
       { id: "my-orgs", label: { DEFAULT: "View my Organizations" }, icon: Building2, behavior: "navigate", route: "/me/companies" },
       { id: "create-org", label: { DEFAULT: "Register a new Organization" }, icon: PlusCircle, behavior: "navigate", route: "/explore?tab=entities&create=company" },
-      { id: "update-profile", label: { DEFAULT: "Update Organization profile" }, icon: User, behavior: "navigate", route: "/me/companies" },
-      { id: "manage-members", label: { DEFAULT: "Manage team members" }, icon: Users, behavior: "navigate", route: "/me/companies" },
     ],
   },
   {
@@ -183,8 +178,7 @@ const ORG_REP_PATHWAYS: Pathway[] = [
     subActions: [
       { id: "create-service", label: { DEFAULT: "Create a Service" }, icon: Briefcase, behavior: "navigate", route: "/services/new" },
       { id: "create-course", label: { DEFAULT: "Create a Training / Course" }, icon: BookOpen, behavior: "navigate", route: "/courses/new" },
-      { id: "create-event", label: { DEFAULT: "Organize an Event" }, icon: Calendar, behavior: "navigate", route: "/explore?tab=guilds" },
-      { id: "review-bookings", label: { DEFAULT: "Review Bookings" }, icon: Calendar, behavior: "navigate", route: "/me/bookings" },
+      { id: "review-bookings", label: { DEFAULT: "Review Bookings" }, icon: Calendar, behavior: "navigate", route: "/work?tab=bookings" },
       { id: "post-job", label: { DEFAULT: "Post a Job Position" }, icon: FileText, behavior: "navigate", route: "/jobs" },
     ],
   },
@@ -195,8 +189,8 @@ const ORG_REP_PATHWAYS: Pathway[] = [
     subtitle: { DEFAULT: "Find allies and talent" },
     subActions: [
       { id: "find-talent", label: { DEFAULT: "Find talent & collaborators" }, icon: Users, behavior: "ai-prompt", promptText: { DEFAULT: "What kind of talent or collaborator are you looking for?" }, aiCode: "FIND_COLLABORATORS" },
-      { id: "find-partners", label: { DEFAULT: "Find partner organizations" }, icon: Handshake, behavior: "navigate", route: "/explore?tab=companies" },
-      { id: "join-guild", label: { DEFAULT: "Join a Guild or Network" }, icon: Shield, behavior: "navigate", route: "/explore?tab=guilds" },
+      { id: "find-partners", label: { DEFAULT: "Find partner organizations" }, icon: Handshake, behavior: "navigate", route: "/explore?tab=entities" },
+      { id: "join-guild", label: { DEFAULT: "Join a Guild or Network" }, icon: Shield, behavior: "navigate", route: "/explore?tab=entities" },
       { id: "explore-territories", label: { DEFAULT: "Explore Territories" }, icon: MapPin, behavior: "navigate", route: "/explore?tab=territories" },
     ],
   },

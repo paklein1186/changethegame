@@ -128,30 +128,7 @@
     "openFullEditor": "Open full editor",
     "viewQuest": "View quest",
     "localAllies": "Local Allies Who Could Help",
-    "otherNextSteps": "Other next steps:",
-    "modelOverview": {
-      "title": "Understand the model at a glance",
-      "subtitle": "The living map of territories, and the mechanics that hold cooperation together.",
-      "mapCta": "Explore all territories",
-      "cards": {
-        "economy": {
-          "title": "Five currencies, one job each",
-          "subtitle": "Coins, $CTG, XP, Credits and Shares — never interchangeable."
-        },
-        "trust": {
-          "title": "Trust & governance",
-          "subtitle": "The Trust Graph makes trust and contribution visible, not just money invested."
-        },
-        "vision": {
-          "title": "Vision & manifesto",
-          "subtitle": "Why this commons exists, and what it refuses to be."
-        },
-        "useCases": {
-          "title": "Use cases",
-          "subtitle": "Who uses changethegame, and for what."
-        }
-      }
-    }
+    "otherNextSteps": "Other next steps:"
   },
   "settings": {
     "title": "My Hub",
@@ -6344,14 +6321,6 @@
     "serviceDeleted": "Service deleted",
     "partnerships": "Partnerships"
   },
-  "uiContinueWhereLeftOff": {
-    "continueWhereYouLeftOff": "Continue where you left off",
-    "application": "Application"
-  },
-  "uiFeedToggle": {
-    "myTopicsOnly": "My Topics only",
-    "showAll": "Show All"
-  },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "No recent activity from people you follow yet.",
     "joinedQuest": "joined quest",
@@ -6373,25 +6342,6 @@
     "askSomethingElse": "Ask something else",
     "thinking": "Thinking…"
   },
-  "uiHeroAI": {
-    "suggestionsForYou": "Suggestions for you",
-    "stopListening": "Stop listening",
-    "aiAssistant": "AI Assistant",
-    "listening": "Listening...",
-    "askMeAnything": "Ask me anything...",
-    "voiceInput": "Voice input",
-    "thinking": "Thinking...",
-    "askSomethingElse": "Ask something else"
-  },
-  "uiHomeStats": {
-    "completeYourSetup": "Complete your setup",
-    "stepsDone": "steps done",
-    "viewChecklist": "View checklist",
-    "xp": "⭐ XP",
-    "guilds": "Guilds",
-    "quests": "Quests",
-    "viewAll": "View all"
-  },
   "uiIncomingBookings": {
     "viewAll": "View all",
     "bookingAccepted": "Booking accepted ✅",
@@ -6401,16 +6351,6 @@
     "someone": "Someone",
     "accept": "Accept",
     "accepted": "Accepted"
-  },
-  "uiLandingAIGuide": {
-    "notSureWhereToStart": "Not sure where to start?",
-    "tellOurAiGuideWhatYou": "Tell our AI guide what you're looking for — it'll point you to the right quests, guilds, and collaborators.",
-    "whatAreYouLookingFor": "What are you looking for?",
-    "signUpToGetStarted": "Sign up to get started",
-    "aiGuide": "AI Guide",
-    "thinking": "Thinking...",
-    "exploreRelated": "Explore related",
-    "askSomethingElse": "Ask something else"
   },
   "uiMilestoneJourney": {
     "markAsCompleted": "Mark as completed",
@@ -6518,42 +6458,6 @@
     "source": "Source",
     "backlog": "Backlog",
     "organisation": "Organisation"
-  },
-  "uiQuickShortcuts": {
-    "myBookings": "My Bookings",
-    "myPartners": "My Partners",
-    "quickAccess": "Quick access"
-  },
-  "uiShareholderCTA": {
-    "buyMoreClassB": "Buy more Class B",
-    "applyClassA": "Apply Class A",
-    "becomeAMemberOfChangethegame": "Become a member of changethegame",
-    "coOwnThePlatformVoteOn": "Co-own the platform, vote on decisions, and shape the ecosystem's future. Three share classes: Guardian, Steward, and Strategic Partner.",
-    "guardian": "Guardian",
-    "steward": "Steward",
-    "weight": "Weight:",
-    "governance": "Governance",
-    "exploreStewardshipOptions": "Explore Stewardship Options"
-  },
-  "uiThisWeekInEcosystem": {
-    "thisWeekInTheEcosystem": "This week in the ecosystem",
-    "curatedQuests": "Curated Quests",
-    "viewAll": "View all",
-    "coins": "Coins",
-    "highlightedGuilds": "Highlighted Guilds",
-    "trendingTerritories": "Trending Territories",
-    "featuredHouses": "Featured Houses"
-  },
-  "uiYourUniverse": {
-    "yourUniverse": "Your Universe",
-    "recommendedQuests": "Recommended Quests",
-    "guildsForYou": "Guilds for you",
-    "peopleToFollow": "People to follow",
-    "servicesYouMightNeed": "Services you might need",
-    "viewAll": "View all",
-    "pods": "Pods",
-    "courses": "Courses",
-    "free": "Free"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territories in this bioregion"
@@ -6959,58 +6863,7 @@
     "ideas": "Ideas"
   },
   "uiHomeFeed": {
-    "couldNotSaveToTerritoryMemory": "Could not save to territory memory",
-    "questDraftSaved": "Quest draft saved!",
-    "yourContributionHasEnrichedTheTerritory": "Your contribution has enriched the territory.",
-    "questDraftGeneratedFromYourVision": "Quest draft generated from your vision:",
-    "questTitle": "Quest title…",
-    "questDescription": "Quest description…",
-    "topics": "Topics:",
-    "saveAsDraft": "Save as draft",
-    "openFullEditor": "Open full editor",
-    "viewQuest": "View quest",
-    "localAlliesWhoCouldHelp": "Local Allies Who Could Help",
-    "otherNextSteps": "Other next steps:",
-    "startOver": "Start over",
-    "thanksYourIdeaHasBeenSaved": "Thanks! Your idea has been saved for the team.",
-    "couldNotSaveIdea": "Could not save idea",
-    "voiceInputIsNotSupportedIn": "Voice input is not supported in this browser. Please use Chrome or Edge.",
-    "microphonePermissionDeniedPleaseAllowAccess": "Microphone permission denied. Please allow access in your browser settings, or open the app in a new tab.",
-    "couldNotAccessMicrophonePleaseTry": "Could not access microphone. Please try again or use a different browser.",
-    "couldNotCaptureAudioPleaseTry": "Could not capture audio. Please try again.",
-    "failedToStartVoiceCaptureTry": "Failed to start voice capture. Try opening the app in a new tab.",
-    "myTaskBoard": "My Task Board",
-    "hereAreSomeNextSteps": "Here are some next steps:",
-    "weReNotSureHowTo": "We're not sure how to route this yet, but we've saved your idea for the team. 💡",
-    "couldNotSaveQuest": "Could not save quest",
-    "skills": "Skills:",
-    "somethingWentWrong": "Something went wrong",
-    "thinking": "Thinking…"
-  },
-  "uiContextualActions": {
-    "startANewCreation": "Start a new Creation",
-    "offerASkillSession": "Offer a Skill Session",
-    "joinACircleOrStudio": "Join a Circle or Studio",
-    "exploreYourHouses": "Explore your Houses",
-    "seeInspirationsFromYourCircles": "See inspirations from your circles",
-    "startAMission": "Start a Mission",
-    "postAService": "Post a Service",
-    "joinAGuild": "Join a Guild",
-    "exploreOpportunitiesInYourTerritories": "Explore opportunities in your territories",
-    "startAQuest": "Start a Quest",
-    "shareAnOffering": "Share an Offering",
-    "joinACircleOrGuild": "Join a Circle or Guild",
-    "checkCollaborationsInProgress": "Check collaborations in progress",
-    "exploreYourHybridHouses": "Explore your hybrid Houses",
-    "manageMyOrganizations": "Manage my Organizations",
-    "createAService": "Create a Service",
-    "postAJob": "Post a Job",
-    "exploreGuildsNetworks": "Explore Guilds & Networks",
-    "offerAService": "Offer a Service",
-    "joinACommunity": "Join a Community",
-    "reviewPartnershipRequests": "Review partnership requests",
-    "findPartners": "Find partners",
-    "explore": "Explore"
+    "myTaskBoard": "My Task Board"
   },
   "uiFeedDisplayToggle": {
     "listView": "List view",
@@ -7410,6 +7263,7 @@
     "moreInfo": "More info",
     "learnMore": "Learn more",
     "yourMissionControl": "Your mission control",
+    "homeIntroBody": "Ask Pi what you're looking for, or open one of the suggested paths. Further down: opportunities spotted for you, what's moving in your guilds and quests, and your tasks.",
     "theFullMapOfTheNetwork": "The full map of the network",
     "oneStreamTheWholeNetwork": "One stream, the whole network",
     "yourPersonalWorkshop": "Your personal workshop",
