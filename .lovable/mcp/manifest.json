@@ -347,7 +347,7 @@
       {
         "name": "find_existing",
         "title": "Find what already exists",
-        "description": "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name) and find its territory by official code or name. Reuse what exists rather than duplicating it.",
+        "description": "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name), whether its projects already exist as quests or guilds (same name), and find its territory by official code or name. Reuse what exists rather than duplicating it.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -376,6 +376,16 @@
               "type": "string",
               "maxLength": 20,
               "description": "Official code if known, e.g. BE-WNA, FR-BFC, FR:89206."
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "maxItems": 50,
+              "description": "Titles of the network's projects, to check whether they already exist as quests or guilds."
             }
           },
           "required": [
@@ -594,6 +604,208 @@
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_entities",
+        "title": "List the entities I belong to",
+        "description": "List everything the signed-in user administers, stewards or belongs to on changethegame — organisations, guilds, quests, territories they steward, courses they author and quest needs they wrote — with their role, so you can read one with `get_entity` and change its public profile with `update_entity`.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "description": "Maximum number of rows per kind."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_entity",
+        "title": "Read an entity's public profile",
+        "description": "Read the public profile of an organisation, guild, quest, territory, course, quest need or person, as the signed-in user may see it, with the fields `update_entity` can change. For `profile`, omit `id` to read the user's own profile.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "organisation",
+                "guild",
+                "quest",
+                "territory",
+                "course",
+                "need",
+                "profile"
+              ],
+              "description": "Kind of entity."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entity id (from list_my_entities, find_existing or search). Optional for `profile`."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_entity",
+        "title": "Update an entity's public profile",
+        "description": "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "organisation",
+                "guild",
+                "quest",
+                "territory",
+                "course",
+                "need",
+                "profile"
+              ],
+              "description": "Kind of entity."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entity id. Omit for `profile` (the user's own)."
+            },
+            "changes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": "Fields to change, e.g. {\"description\": \"…\", \"website_url\": \"https://…\"}. An empty string or null empties the field."
+            },
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "maxItems": 20,
+              "description": "Replace the entity's topics with these existing topic names (organisations, guilds, quests, courses)."
+            },
+            "territory_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 20,
+              "description": "Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses). Find ids with find_existing."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_quest_to_guild",
+        "title": "Propose a quest to a guild",
+        "description": "Propose a new quest (project) to a guild the user belongs to, for example a network such as Trois-Tiers that the user does not administer. Nothing is created: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "guild_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The guild to propose the quest to (from list_my_guilds)."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "description": "The quest's title, in the user's own words."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 5000,
+              "description": "What the quest is about: aim, people, first steps."
+            },
+            "why": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Why this guild: how the quest fits its purpose."
+            },
+            "assistant": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "Your name, e.g. Claude, shown to the coordination."
+            },
+            "confirm_new": {
+              "type": "boolean",
+              "description": "Set to true after checking that the listed existing quests are different projects."
+            }
+          },
+          "required": [
+            "guild_id",
+            "title"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_quest_proposals",
+        "title": "List my quest proposals",
+        "description": "List the quests the user proposed to guilds, with where each stands: pending (the coordination has not decided), accepted (with the created quest), declined (with the coordination's message, if any) or withdrawn.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
         },
         "outputSchema": null
       }
