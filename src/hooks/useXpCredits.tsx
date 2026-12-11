@@ -1,4 +1,3 @@
-import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,12 +85,7 @@ export function useXpCredits() {
       }
 
       if (!silent) {
-        await supabase.from("notifications").insert({
-          user_id: userId,
-          type: "CREDIT_RECEIVED",
-          ...notifColumns(notifText("creditsReceived", { amount: params.amount, source: params.source ?? "" })),
-          deep_link_url: "/work?tab=wallet",
-        });
+        // The CREDIT_RECEIVED notification comes from the database (trg_notify_credits_received).
         toast({ title: `+${params.amount} Credits`, description: params.source ?? t("uiUseXpCredits.creditsEarned") });
       }
     },

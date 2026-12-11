@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
@@ -244,21 +245,23 @@ export function useReportExcerpt() {
         .insert({ excerpt_id: excerptId, reported_by_user_id: userId, reason, custom_reason: customReason } as any);
       if (error) throw error;
 
-      // Notify admins via notification
+      // Notify platform admins (user_roles; profiles.role holds the person's profile type, not an admin flag)
       const { data: admins } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("role", "admin");
+        .from("user_roles")
+        .select("user_id")
+        .in("role", ["admin", "superadmin"])
+        .limit(20);
       if (admins && admins.length > 0) {
-        const notifications = admins.map((a: any) => ({
-          user_id: a.id,
+        const adminIds = [...new Set(admins.map((a: any) => a.user_id as string))];
+        const notifications = adminIds.map((id) => ({
+          user_id: id,
           type: "excerpt_report",
           title: t("uiUseTerritoryDetail.excerptReported"),
           body: `Reason: ${reason}${customReason ? ` — ${customReason}` : ""}`,
           related_entity_type: "territory_excerpt",
           related_entity_id: excerptId,
         }));
-        await supabase.from("notifications").insert(notifications);
+        await sendNotifications(notifications);
       }
     },
     onSuccess: () => {

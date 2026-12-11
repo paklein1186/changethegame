@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { usePersona } from "@/hooks/usePersona";
 import { useToast } from "@/hooks/use-toast";
@@ -228,7 +229,7 @@ export function useMilestones() {
       }
 
       // Create notification — always explicit about WHAT was achieved and WHY
-      await supabase.from("notifications").insert({
+      await sendNotifications({
         user_id: user.id,
         type: "milestone_completed",
         title: `Milestone unlocked: ${milestone.title}`,

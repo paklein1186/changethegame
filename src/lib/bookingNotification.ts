@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 export async function insertBookingNotification(params: {
   recipientUserId: string; bookingId: string; serviceTitle: string; requesterName?: string; action: string;
@@ -25,7 +25,7 @@ export async function insertBookingNotification(params: {
     declined: `Your booking for "${params.serviceTitle}" was declined`,
     cancelled: `Booking for "${params.serviceTitle}" was cancelled`,
   };
-  const { error: notifErr } = await supabase.from("notifications").insert({
+  const { inserted } = await sendNotifications({
     user_id: params.recipientUserId,
     type: params.action === "requested" ? "BOOKING_REQUESTED" : params.action === "confirmed" || params.action === "accepted" ? "BOOKING_CONFIRMED" : params.action === "declined" ? "BOOKING_CANCELLED" : "BOOKING_UPDATED",
     title: titleMap[params.action] || `Booking ${params.action}`,
@@ -33,9 +33,7 @@ export async function insertBookingNotification(params: {
     related_entity_type: "BOOKING",
     related_entity_id: params.bookingId,
     deep_link_url: `/bookings/${params.bookingId}`,
-    data: { bookingId: params.bookingId } as any,
+    data: { bookingId: params.bookingId },
   });
-  if (notifErr) {
-    console.error("[BOOKING-NOTIF] Failed to insert notification:", notifErr.message, notifErr.code, notifErr.details);
-  }
+  if (!inserted) console.warn("[BOOKING-NOTIF] Notification not sent", params.action, params.bookingId);
 }

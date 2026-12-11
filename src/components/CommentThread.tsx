@@ -13,6 +13,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { AdminBadge } from "@/components/AdminBadge";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRateLimit } from "@/hooks/useRateLimit";
 import ImageLightbox from "@/components/ImageLightbox";
@@ -283,7 +284,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
       if (parentId && inserted) {
         const parentComment = comments.find(c => c.id === parentId);
         if (parentComment && parentComment.author_id !== currentUser.id) {
-          await supabase.from("notifications").insert({
+          await sendNotifications({
             user_id: parentComment.author_id,
             type: "COMMENT_REPLY",
             title: t("uiCommentThread.someoneRepliedToYourComment"),

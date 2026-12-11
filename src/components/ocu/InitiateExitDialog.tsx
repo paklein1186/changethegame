@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -155,17 +156,17 @@ export function InitiateExitDialog({
       });
 
       // Notify the contributor
-      await supabase.from("notifications" as any).insert({
+      await sendNotifications({
         user_id: contributor.userId,
         type: "ocu_exit",
         title: `Exit from quest: ${quest.title}`,
         body: needsVote
           ? "An exit process has been initiated. A governance vote will determine the settlement."
           : `Your exit has been processed. Settlement: 🟩 ${settlementAmount} (${settlementPct}% of FMV).`,
-        action_url: `/quests/${quest.id}`,
-        entity_type: "quest",
-        entity_id: quest.id,
-      } as any);
+        deep_link_url: `/quests/${quest.id}`,
+        related_entity_type: "QUEST",
+        related_entity_id: quest.id,
+      });
 
       // If needs vote, create decision_poll
       if (needsVote) {

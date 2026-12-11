@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
@@ -271,15 +272,15 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
       toast({ title: t("uiQuestSubtasks.allTasksCompleteTheValuePie") });
       // Notify quest owner
       if (questOwnerId && questOwnerId !== currentUser.id) {
-        supabase.from("notifications" as any).insert({
+        sendNotifications({
           user_id: questOwnerId,
           type: "value_pie_ready",
           title: "✅ Toutes les sous-tâches sont complètes",
           body: "Le Value Pie peut être calculé et distribué.",
-          action_url: `/quests/${questId}?tab=work&section=contributions`,
-          entity_type: "quest",
-          entity_id: questId,
-        } as any).then(() => {});
+          deep_link_url: `/quests/${questId}?tab=work&section=contributions`,
+          related_entity_type: "QUEST",
+          related_entity_id: questId,
+        });
       }
     }
   }, [questId, subtasks, currentUser.id, grantXp, grantCredits, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
@@ -187,7 +188,7 @@ export function QuestProposals({
     }, true);
 
     // Notify quest owner
-    await supabase.from("notifications").insert({
+    await sendNotifications({
       user_id: questOwnerId,
       type: "QUEST_PROPOSAL_SUBMITTED",
       title: t("uiQuestProposals.newProposalOnYourQuest"),
@@ -293,7 +294,7 @@ export function QuestProposals({
 
     // Notify quest owner
     if (currentUser.id !== questOwnerId) {
-      await supabase.from("notifications").insert({
+      await sendNotifications({
         user_id: questOwnerId,
         type: "QUEST_FUNDED_CREDITS",
         title: t("uiQuestProposals.questFunded"),

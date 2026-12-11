@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { PageShell } from "@/components/PageShell";
@@ -210,7 +211,7 @@ export default function ServiceCreate() {
                 related_entity_id: serviceId,
                 deep_link_url: `/services/${serviceId}`,
               }));
-            await supabase.from("notifications").insert(rows);
+            await sendNotifications(rows);
           }
         }
       }

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 export async function notifyPlatformAdmins(params: {
   type: string;
@@ -25,7 +26,7 @@ export async function notifyPlatformAdmins(params: {
       deep_link_url: params.deepLinkUrl,
       related_entity_id: params.relatedEntityId ?? null,
     }));
-    await supabase.from("notifications").insert(rows);
+    await sendNotifications(rows);
   } catch (err) {
     console.error("[notifyPlatformAdmins]", err);
   }

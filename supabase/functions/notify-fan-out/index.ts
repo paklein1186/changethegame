@@ -134,7 +134,8 @@ Deno.serve(async (req) => {
               related_entity_type: entityType,
               related_entity_id: entityId,
               deep_link_url: deepLinkUrl,
-            data: notifData,
+              data: notifData,
+              sender_user_id: actorUserId,
             });
           }
           if (data.length < batchSize) break;
@@ -167,6 +168,7 @@ Deno.serve(async (req) => {
             related_entity_id: entityId,
             deep_link_url: deepLinkUrl,
             data: notifData,
+            sender_user_id: actorUserId,
           });
         }
         if (followers.length < batchSize) break;
