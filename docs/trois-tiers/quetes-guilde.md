@@ -130,6 +130,17 @@ tout le monde, même pour une quête réservée).
 publication automatique. Le site range les autres dans sa file « à classer » : la coordination les relie à un projet,
 les accueille comme projet ou les écarte. Rien n'est adopté sans décision, et aucune quête n'est jamais recréée.
 
+## Quêtes proposées par un membre depuis son assistant IA (décision de PA du 11/12)
+
+Un membre de la guilde (niveau 2 ou plus) peut proposer une quête depuis son assistant IA (outil MCP
+`propose_quest_to_guild`, fonction `propose_guild_quest`) sans passer par le Pilote. Rien n'est créé : la proposition
+arrive dans « À traiter » de la coordination (admins de la guilde) et dans Réglages › Quêtes proposées. La coordination
+l'active (`decide_guild_quest_proposal`, `accept`) : la quête naît dans la guilde au nom de la personne qui l'a
+proposée, qui en devient lead. Ou elle la refuse, avec un message facultatif. C'est une activation explicite par la
+coordination, comme sur le site ; la quête fait foi ensuite. Elle n'est reliée à aucun projet du site : elle apparaît
+dans la file « à classer » (`guild_quests`), où la coordination la relie à un projet ou l'accueille comme projet. Le
+Pilote et l'activation depuis troistiers.space restent possibles, sans changement.
+
 ## Création automatique : retirée (process des chantiers du 8/12)
 
 `create_auto` répond **410 `action_retiree`**. Une quête ne naît plus automatiquement : elle naît d'une activation

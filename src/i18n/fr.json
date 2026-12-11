@@ -2,15 +2,15 @@
   "nav": {
     "home": "Accueil",
     "explore": "Explorer",
-    "work": "Travail",
+    "work": "Mon espace",
     "network": "Réseau",
     "notifications": "Notifications",
     "admin": "Tableau de bord admin",
     "login": "Se connecter",
     "signup": "S'inscrire",
     "logout": "Se déconnecter",
-    "me": "Moi",
-    "myHub": "Mon Hub",
+    "me": "Réglages",
+    "myHub": "Réglages",
     "myPublicProfile": "Mon profil public",
     "feed": "Fil",
     "messages": "Messages",
@@ -106,18 +106,6 @@
     "addTask": "Ajouter une tâche...",
     "add": "Ajouter",
     "noActiveTasks": "Aucune tâche active. Ajoutez-en une ci-dessus ou créez une quête !",
-    "create": "Créer",
-    "createSub": "Lancer quelque chose de nouveau",
-    "develop": "Développer",
-    "developSub": "Faire avancer votre travail",
-    "findPeople": "Trouver des personnes",
-    "findPeopleSub": "Se connecter avec des alliés",
-    "explorePath": "Explorer",
-    "explorePathSub": "Découvrir des opportunités",
-    "territories": "Territoires",
-    "territoriesSub": "Votre écosystème local",
-    "guidance": "Accompagnement",
-    "guidanceSub": "Réflexion assistée par l'IA",
     "whatToday": "Que souhaitez-vous {{verb}} aujourd'hui ?",
     "tellUs": "Dites-nous ce dont vous avez besoin...",
     "enrichedTerritory": "Votre contribution a enrichi le territoire.",
@@ -128,33 +116,10 @@
     "openFullEditor": "Ouvrir l'éditeur complet",
     "viewQuest": "Voir la quête",
     "localAllies": "Alliés locaux qui pourraient vous aider",
-    "otherNextSteps": "Autres prochaines étapes :",
-    "modelOverview": {
-      "title": "Comprendre le modèle en un coup d'œil",
-      "subtitle": "La carte vivante des territoires, et les mécaniques qui font tenir la coopération.",
-      "mapCta": "Explorer tous les territoires",
-      "cards": {
-        "economy": {
-          "title": "Cinq monnaies, un seul rôle chacune",
-          "subtitle": "Coins, $CTG, XP, Crédits et Parts — jamais interchangeables."
-        },
-        "trust": {
-          "title": "Confiance & gouvernance",
-          "subtitle": "Le Trust Graph rend la confiance et la contribution visibles, pas seulement l'argent investi."
-        },
-        "vision": {
-          "title": "Vision & manifeste",
-          "subtitle": "Pourquoi ce commun existe, et ce qu'il refuse d'être."
-        },
-        "useCases": {
-          "title": "Cas d'usage",
-          "subtitle": "Qui utilise changethegame, et pour quoi faire."
-        }
-      }
-    }
+    "otherNextSteps": "Autres prochaines étapes :"
   },
   "settings": {
-    "title": "Mon Hub",
+    "title": "Réglages",
     "groupProfile": "Profil & Identité",
     "groupActivity": "Mon activité",
     "groupCalendar": "Calendrier & Réservations",
@@ -190,7 +155,11 @@
     "preferredLanguage": "Langue préférée",
     "languageDescription": "Choisissez la langue de l'interface. Le contenu généré par les utilisateurs sera affiché dans votre langue préférée lorsqu'une traduction est disponible.",
     "saveProfile": "Enregistrer le profil",
-    "saving": "Enregistrement..."
+    "saving": "Enregistrement...",
+    "groupProfileShort": "Profil",
+    "groupVisibility": "Visibilité",
+    "groupPaymentsConnections": "Paiements et connexions",
+    "groupAccountData": "Compte et données"
   },
   "wallet": {
     "title": "Portefeuille",
@@ -1015,8 +984,8 @@
     "costPerUse": "Coût par utilisation (crédits)"
   },
   "work": {
-    "title": "Travail",
-    "subtitle": "Vos quêtes, pods, services et réservations.",
+    "title": "Mon espace",
+    "subtitle": "Vos tâches, quêtes, structures, services, réservations, formations et contributions.",
     "tasks": "Tâches",
     "myQuests": "Mes Quêtes",
     "myEntities": "Mes Entités",
@@ -1025,7 +994,7 @@
     "bookings": "Réservations",
     "drafts": "Brouillons",
     "courses": "Formations",
-    "availability": "Disponibilité",
+    "availability": "Disponibilités",
     "requests": "Demandes",
     "noQuests": "Aucune quête pour le moment. Lancez votre première quête !",
     "noPods": "Aucun pod pour le moment. Rejoignez une guilde, une organisation ou un pod pour les voir ici.",
@@ -1035,7 +1004,10 @@
     "guildDrafts": "Brouillons de guildes",
     "podDrafts": "Brouillons de pods",
     "serviceDrafts": "Brouillons de services",
-    "client": "Client"
+    "client": "Client",
+    "wallet": "Portefeuille",
+    "createOrganisation": "Créer une organisation",
+    "starred": "Favoris"
   },
   "matchmaker": {
     "title": "Matchmaker IA",
@@ -1072,7 +1044,13 @@
     "subtitle": "Activité de toute la plateforme",
     "searchPosts": "Rechercher des posts…",
     "noPostsFound": "Aucun post trouvé",
-    "tryAdjusting": "Essayez d'ajuster vos filtres ou soyez le premier à publier !"
+    "tryAdjusting": "Essayez d'ajuster vos filtres ou soyez le premier à publier !",
+    "views": {
+      "label": "Que voir",
+      "posts": "Publications",
+      "following": "Suivis",
+      "activity": "Activité"
+    }
   },
   "filters": {
     "filters": "Filtres",
@@ -1738,7 +1716,8 @@
     "terms": "Conditions",
     "contact": "Contact",
     "about": "À propos",
-    "tagline": "L’écosystème coopératif des territoires vivants"
+    "tagline": "L’écosystème coopératif des territoires vivants",
+    "integrateNetwork": "Intégrer votre réseau"
   },
   "manifestoPage": {
     "believe1": "Nous croyons que les gens peuvent créer des choses extraordinaires quand ils sont vus, reconnus et soutenus.",
@@ -2763,9 +2742,9 @@
     "home": "Accueil",
     "explore": "Explorer",
     "feed": "Fil d'activité",
-    "work": "Travail",
+    "work": "Mon espace",
     "network": "Réseau",
-    "myHub": "Mon Hub",
+    "myHub": "Réglages",
     "login": "Connexion",
     "signup": "Inscription",
     "welcome": "Bienvenue",
@@ -3514,7 +3493,9 @@
     "joinHint": "Rattachez-vous-y pour suivre ce qui s'y passe, rejoindre une quête ou proposer votre aide à celles et ceux qui en ont besoin.",
     "setAsMyTerritory": "Définir comme mon territoire",
     "joinCtg": "Rejoindre CTG",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+    "territorySet": "{{name}} est désormais votre territoire.",
+    "territorySetError": "Impossible d'ajouter ce territoire. Réessayez."
   },
   "territoriesHome": {
     "title": "Territoires",
@@ -3948,7 +3929,8 @@
       "overview": "Vue d'ensemble",
       "network": "Réseau ({{count}})",
       "work": "Travail",
-      "activity": "Activité"
+      "activity": "Activité",
+      "networkPlain": "Réseau"
     },
     "aiModes": {
       "chat": "Discussion",
@@ -4605,7 +4587,9 @@
     "awaitingModeration": "En attente de modération",
     "loading": "Chargement…",
     "notFound": "Guilde introuvable.",
-    "removed": "Cette guilde a été supprimée."
+    "removed": "Cette guilde a été supprimée.",
+    "adhere": "Adhérer",
+    "registerOrganisation": "Inscrire ma structure"
   },
   "guildSettings": {
     "physicalPlace": {
@@ -4623,7 +4607,8 @@
       "integrations": "Intégrations",
       "economy": "Économie interne",
       "people": "Membres",
-      "links": "Entités liées"
+      "links": "Entités liées",
+      "quests": "Quêtes"
     },
     "tabs": {
       "partnerships": "Liens et partenariats",
@@ -4705,7 +4690,9 @@
       "participants_one": "{{count}} participant",
       "participants_other": "{{count}} participants",
       "noDateYet": "Pas encore de date : planifiez la première séance"
-    }
+    },
+    "needsGuest": "Les besoins et propositions de cette quête sont visibles par ses membres.",
+    "needsGuestLogin": "Se connecter pour proposer son aide"
   },
   "questHosts": {
     "hostedBy": "Porté par",
@@ -5114,7 +5101,19 @@
     "deleteTitle": "Supprimer ce dossier ?",
     "deleteText": "Le dossier est supprimé définitivement. Rien n'a été créé sur changethegame.",
     "deleted": "Dossier supprimé.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "summaryLinks": "{{quests}} quête(s) et {{needs}} besoin(s) seront créés, {{links}} projet(s) rattaché(s).",
+    "project": {
+      "title": "Ce projet existe déjà sur la plateforme",
+      "linkGuild": "Rattacher à la guilde « {{name}} »",
+      "linkQuest": "Rattacher à la quête « {{name}} »",
+      "done": "(terminée)",
+      "createNew": "Créer quand même une nouvelle quête",
+      "open": "Voir",
+      "direct": "Vous l'administrez : le lien est fait tout de suite.",
+      "ask": "Ses responsables recevront la demande et décideront.",
+      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
+    }
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -5417,26 +5416,15 @@
     "revoked": "Clé révoquée",
     "revokeFailed": "Impossible de révoquer la clé",
     "loadFailed": "Impossible de charger les clés",
-    "createFailed": "Impossible de créer la clé"
+    "createFailed": "Impossible de créer la clé",
+    "integrateHint": "Pour faire entrer tout un réseau (organisation, projets, besoins) par ce connecteur :",
+    "integrateLink": "mode d'emploi"
   },
   "milestones": {
     "title": "Jalons",
     "completed": "terminés",
     "showAll": "Voir tous les jalons",
     "more": "de plus"
-  },
-  "faqPage": {
-    "headerTitle": "FAQ — changethegame",
-    "headerAlpha": "(Alpha)",
-    "headerSubtitle": "Une plateforme en évolution, co-construite avec ses utilisateurs",
-    "introBannerTitle": "🌱 Ceci est une version alpha",
-    "introBannerText": "Vous êtes co-constructeur, pas simple utilisateur. Les fonctionnalités évoluent grâce à vos retours. Vos contributions façonnent l'ADN de la plateforme.",
-    "searchPlaceholder": "Rechercher une question...",
-    "noResults": "Aucune question ne correspond à votre recherche. Essayez d'autres mots-clés.",
-    "ctaTitle": "Aidez à façonner changethegame",
-    "ctaText": "Cette FAQ évolue avec vous. Suggérez des améliorations, posez des questions, contribuez.",
-    "ctaButton": "Donner un retour",
-    "finalNote": "changethegame est un commun en évolution — construit avec vous, pas pour vous. 🌟"
   },
   "uiCommissionEstimator": {
     "creditReduction": "Réduction par crédits (",
@@ -6342,15 +6330,9 @@
     "servicePaused": "Service mis en pause",
     "serviceResumed": "Service repris",
     "serviceDeleted": "Service supprimé",
-    "partnerships": "Partenariats"
-  },
-  "uiContinueWhereLeftOff": {
-    "continueWhereYouLeftOff": "Reprendre là où vous en étiez",
-    "application": "Candidature"
-  },
-  "uiFeedToggle": {
-    "myTopicsOnly": "Mes sujets seulement",
-    "showAll": "Tout afficher"
+    "partnerships": "Partenariats",
+    "membersGuest": "La liste des membres est visible par les personnes connectées.",
+    "membersGuestLogin": "Se connecter"
   },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "Aucune activité récente des personnes que vous suivez.",
@@ -6363,34 +6345,11 @@
     "fundedQuest": "a financé la quête",
     "joinedThePlatform": "a rejoint la plateforme",
     "startedFollowing": "s'est abonné à",
-    "someone": "Quelqu'un"
-  },
-  "uiGuidedPathways": {
-    "back": "Retour",
-    "describeWhatYouHaveInMind": "Décrivez ce que vous avez en tête…",
-    "suggestedNextSteps": "Prochaines étapes suggérées :",
-    "somethingWentWrong": "Quelque chose s'est mal passé",
-    "askSomethingElse": "Demander autre chose",
-    "thinking": "Réflexion…"
-  },
-  "uiHeroAI": {
-    "suggestionsForYou": "Suggestions pour vous",
-    "stopListening": "Arrêter l'écoute",
-    "aiAssistant": "Assistant IA",
-    "listening": "Écoute…",
-    "askMeAnything": "Posez-moi n'importe quelle question…",
-    "voiceInput": "Saisie vocale",
-    "thinking": "Réflexion…",
-    "askSomethingElse": "Demander autre chose"
-  },
-  "uiHomeStats": {
-    "completeYourSetup": "Terminez votre configuration",
-    "stepsDone": "étapes faites",
-    "viewChecklist": "Voir la liste",
-    "xp": "⭐ XP",
-    "guilds": "Guildes",
-    "quests": "Quêtes",
-    "viewAll": "Tout voir"
+    "someone": "Quelqu'un",
+    "joined": "a rejoint",
+    "posted": "a publié",
+    "inContext": "dans",
+    "earnedSubtask": "a terminé la tâche"
   },
   "uiIncomingBookings": {
     "viewAll": "Tout voir",
@@ -6401,28 +6360,6 @@
     "someone": "Quelqu'un",
     "accept": "Accepter",
     "accepted": "Acceptée"
-  },
-  "uiLandingAIGuide": {
-    "notSureWhereToStart": "Vous ne savez pas par où commencer ?",
-    "tellOurAiGuideWhatYou": "Dites à notre guide IA ce que vous cherchez : il vous orientera vers les bonnes quêtes, guildes et personnes.",
-    "whatAreYouLookingFor": "Que cherchez-vous ?",
-    "signUpToGetStarted": "Inscrivez-vous pour commencer",
-    "aiGuide": "Guide IA",
-    "thinking": "Réflexion…",
-    "exploreRelated": "Explorer les éléments liés",
-    "askSomethingElse": "Demander autre chose"
-  },
-  "uiMilestoneJourney": {
-    "markAsCompleted": "Marquer comme terminé",
-    "yourJourney": "Votre parcours",
-    "nextSteps": "Prochaines étapes (",
-    "showLess": "Afficher moins",
-    "showAllNextSteps": "Voir toutes les prochaines étapes (",
-    "completed": "terminées (",
-    "credits": "Crédits",
-    "fullPage": "Pleine page",
-    "hide": "Masquer",
-    "show": "Afficher"
   },
   "uiMonOVNPanel": {
     "linkCopied": "Lien copié !",
@@ -6518,42 +6455,6 @@
     "source": "Source",
     "backlog": "Réserve",
     "organisation": "Organisation"
-  },
-  "uiQuickShortcuts": {
-    "myBookings": "Mes réservations",
-    "myPartners": "Mes partenaires",
-    "quickAccess": "Accès rapide"
-  },
-  "uiShareholderCTA": {
-    "buyMoreClassB": "Acheter plus de parts B",
-    "applyClassA": "Demander des parts A",
-    "becomeAMemberOfChangethegame": "Devenir sociétaire de changethegame",
-    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez les décisions et façonnez l'avenir de l'écosystème. Trois catégories de parts : Gardien, Steward et Partenaire stratégique.",
-    "guardian": "Gardien",
-    "steward": "Steward",
-    "weight": "Poids :",
-    "governance": "Gouvernance",
-    "exploreStewardshipOptions": "Explorer les options d'intendance"
-  },
-  "uiThisWeekInEcosystem": {
-    "thisWeekInTheEcosystem": "Cette semaine dans l'écosystème",
-    "curatedQuests": "Quêtes choisies",
-    "viewAll": "Tout voir",
-    "coins": "Coins",
-    "highlightedGuilds": "Guildes à la une",
-    "trendingTerritories": "Territoires en vue",
-    "featuredHouses": "Maisons à la une"
-  },
-  "uiYourUniverse": {
-    "yourUniverse": "Votre univers",
-    "recommendedQuests": "Quêtes recommandées",
-    "guildsForYou": "Guildes pour vous",
-    "peopleToFollow": "Personnes à suivre",
-    "servicesYouMightNeed": "Services qui pourraient vous servir",
-    "viewAll": "Tout voir",
-    "pods": "Pods",
-    "courses": "Formations",
-    "free": "Gratuit"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territoires de cette biorégion"
@@ -6755,14 +6656,6 @@
     "descCreative": "Lore collectif et construction du monde pour {{name}}",
     "descDefault": "Intelligence structurée et base de connaissances pour {{name}}"
   },
-  "uiTerritoryOverviewTab": {
-    "relatedTerritories": "Territoires liés",
-    "subTerritories": "Sous-territoires",
-    "parent": "Parent",
-    "neighbours": "Voisins",
-    "connectedHumans": "Personnes reliées",
-    "followers": "Abonnés"
-  },
   "uiTerritoryPortalHero": {
     "back": "Retour",
     "photoCredit": "Crédit photo",
@@ -6776,10 +6669,6 @@
     "following": "Abonnements",
     "naturalSystems": "systèmes naturels",
     "unlock": "Débloquer"
-  },
-  "uiTerritoryPostsTab": {
-    "noPostsAbout": "Aucune publication sur",
-    "beTheFirstToShareSomething": "Soyez la première personne à partager quelque chose !"
   },
   "uiTerritoryPrecisionSettings": {
     "precisionSettingsSaved": "Réglages de précision enregistrés !",
@@ -6959,58 +6848,7 @@
     "ideas": "Idées"
   },
   "uiHomeFeed": {
-    "couldNotSaveToTerritoryMemory": "Impossible d'enregistrer dans la mémoire du territoire",
-    "questDraftSaved": "Brouillon de quête enregistré !",
-    "yourContributionHasEnrichedTheTerritory": "Votre contribution a enrichi le territoire.",
-    "questDraftGeneratedFromYourVision": "Brouillon de quête généré à partir de votre vision :",
-    "questTitle": "Titre de la quête…",
-    "questDescription": "Description de la quête…",
-    "topics": "Sujets :",
-    "saveAsDraft": "Enregistrer comme brouillon",
-    "openFullEditor": "Ouvrir l'éditeur complet",
-    "viewQuest": "Voir la quête",
-    "localAlliesWhoCouldHelp": "Alliés locaux qui pourraient aider",
-    "otherNextSteps": "Autres prochaines étapes :",
-    "startOver": "Recommencer",
-    "thanksYourIdeaHasBeenSaved": "Merci ! Votre idée a été transmise à l'équipe.",
-    "couldNotSaveIdea": "Impossible d'enregistrer l'idée",
-    "voiceInputIsNotSupportedIn": "La saisie vocale n'est pas prise en charge par ce navigateur. Utilisez Chrome ou Edge.",
-    "microphonePermissionDeniedPleaseAllowAccess": "Accès au micro refusé. Autorisez-le dans les réglages du navigateur, ou ouvrez l'application dans un nouvel onglet.",
-    "couldNotAccessMicrophonePleaseTry": "Impossible d'accéder au micro. Réessayez ou utilisez un autre navigateur.",
-    "couldNotCaptureAudioPleaseTry": "Impossible d'enregistrer le son. Réessayez.",
-    "failedToStartVoiceCaptureTry": "Impossible de démarrer la saisie vocale. Essayez d'ouvrir l'application dans un nouvel onglet.",
-    "myTaskBoard": "Mon tableau de tâches",
-    "hereAreSomeNextSteps": "Voici quelques prochaines étapes :",
-    "weReNotSureHowTo": "Nous ne savons pas encore où orienter cette demande, mais votre idée a été transmise à l'équipe. 💡",
-    "couldNotSaveQuest": "Impossible d'enregistrer la quête",
-    "skills": "Compétences :",
-    "somethingWentWrong": "Quelque chose s'est mal passé",
-    "thinking": "Réflexion…"
-  },
-  "uiContextualActions": {
-    "startANewCreation": "Lancer une nouvelle création",
-    "offerASkillSession": "Proposer une séance de transmission",
-    "joinACircleOrStudio": "Rejoindre un cercle ou un studio",
-    "exploreYourHouses": "Explorer vos maisons",
-    "seeInspirationsFromYourCircles": "Voir les inspirations de vos cercles",
-    "startAMission": "Lancer une mission",
-    "postAService": "Publier un service",
-    "joinAGuild": "Rejoindre une guilde",
-    "exploreOpportunitiesInYourTerritories": "Explorer les opportunités de vos territoires",
-    "startAQuest": "Lancer une quête",
-    "shareAnOffering": "Partager une offre",
-    "joinACircleOrGuild": "Rejoindre un cercle ou une guilde",
-    "checkCollaborationsInProgress": "Voir les collaborations en cours",
-    "exploreYourHybridHouses": "Explorer vos maisons hybrides",
-    "manageMyOrganizations": "Gérer mes organisations",
-    "createAService": "Créer un service",
-    "postAJob": "Publier une offre d'emploi",
-    "exploreGuildsNetworks": "Explorer les guildes et réseaux",
-    "offerAService": "Proposer un service",
-    "joinACommunity": "Rejoindre une communauté",
-    "reviewPartnershipRequests": "Examiner les demandes de partenariat",
-    "findPartners": "Trouver des partenaires",
-    "explore": "Explorer"
+    "myTaskBoard": "Mon tableau de tâches"
   },
   "uiFeedDisplayToggle": {
     "listView": "Vue en liste",
@@ -7048,7 +6886,8 @@
     "entityType": "Type d'entité",
     "actions": "Actions",
     "restore": "Restaurer",
-    "hide": "Masquer"
+    "hide": "Masquer",
+    "notWritten": "La base n'a rien modifié : vos droits ne le permettent pas."
   },
   "uiCreateAgentDialog": {
     "messagesRoleUserContentContextUnit": "{ \"messages\": [{ \"role\": \"user\", \"content\": \"...\" }], \"context\": { \"unit_type\": \"guild\", \"unit_id\": \"uuid\", \"unit_context\": \"...\", \"agent_id\": \"uuid\", \"user_id\": \"uuid\" } }",
@@ -7410,6 +7249,7 @@
     "moreInfo": "Plus d'infos",
     "learnMore": "En savoir plus",
     "yourMissionControl": "Votre poste de pilotage",
+    "homeIntroBody": "Demandez à Pi ce que vous cherchez, ou ouvrez l'un des chemins proposés. Plus bas : les opportunités repérées pour vous, ce qui bouge dans vos guildes et vos quêtes, et vos tâches.",
     "theFullMapOfTheNetwork": "La carte complète du réseau",
     "oneStreamTheWholeNetwork": "Un seul fil pour tout le réseau",
     "yourPersonalWorkshop": "Votre atelier personnel",
@@ -7742,8 +7582,6 @@
     "lessonRemoved": "Leçon retirée",
     "unpublish": "Dépublier",
     "publishCourse": "Publier la formation",
-    "subtitle": "Sous-titre",
-    "shortSubtitle": "Sous-titre court",
     "coverImage": "Image de couverture",
     "wideCoverRecommended1200600": "Couverture large, 1200×600 recommandé",
     "freeCourse": "Formation gratuite",
@@ -7751,15 +7589,21 @@
     "beginner": "Débutant",
     "intermediate": "Intermédiaire",
     "advanced": "Avancé",
-    "durationMin": "Durée (min)",
     "provider": "Proposée par",
     "asMyself": "En mon nom",
     "lessons": "Leçons (",
     "preview": "Aperçu",
     "video": "Vidéo",
-    "summary": "Résumé",
     "contentMarkdown": "Contenu (Markdown)",
-    "videoUrlOptional": "Adresse de la vidéo (facultative)"
+    "videoUrlOptional": "Adresse de la vidéo (facultative)",
+    "onlyAuthor": "Seul·e l'auteur·rice peut modifier cette formation.",
+    "saveFailed": "Enregistrement impossible",
+    "priceRequired": "Indiquez un prix supérieur à 0 pour une formation payante.",
+    "confirmDeleteLesson": "Supprimer la leçon « {{title}} » ? Son contenu et l'avancement des apprenant·es sur cette leçon seront perdus.",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "deleteLesson": "Supprimer la leçon",
+    "lessonContentPlaceholder": "# Contenu de la leçon\n\nÉcrivez en Markdown…"
   },
   "uiCreateBioregion": {
     "bioregionName": "Nom de la biorégion *",
@@ -7967,42 +7811,6 @@
     "notificationsDonTAppear": "Les notifications n'apparaissent pas",
     "quickstartGuides": "Guides de démarrage",
     "contactSupport": "Contacter le support"
-  },
-  "uiGuildEdit": {
-    "guildNotFound": "Guilde introuvable.",
-    "youMustBeAnAdminOf": "Vous devez être admin de cette guilde pour la modifier.",
-    "guildUpdated": "Guilde mise à jour !",
-    "alreadyAMember": "Déjà membre",
-    "memberAdded": "Membre ajouté !",
-    "memberRemoved": "Membre retiré",
-    "backToGuild": "Retour à la guilde",
-    "editGuild": "Modifier la guilde",
-    "name": "Nom",
-    "description": "Description",
-    "guild": "Guilde",
-    "topicsHouses": "Sujets (maisons)",
-    "selectAll": "Tout sélectionner",
-    "clearAll": "Tout effacer",
-    "territories": "Territoires",
-    "saveChanges": "Enregistrer les modifications",
-    "members": "Membres (",
-    "addMember": "Ajouter un membre",
-    "addMember2": "Ajouter un membre",
-    "selectAUser": "Choisir une personne",
-    "addToGuild": "Ajouter à la guilde",
-    "demoteToMember": "Repasser simple membre",
-    "promoteToAdmin": "Promouvoir admin",
-    "approved": "Approuvée",
-    "awaitingModeration": "En attente de modération",
-    "logo": "Logo",
-    "squareLogoRecommended256256": "Logo carré, 256×256 recommandé",
-    "bannerOptional": "Bannière (facultative)",
-    "wideBannerRecommended1200400": "Bannière large, 1200×400 recommandé",
-    "type": "Type",
-    "network": "Réseau",
-    "collective": "Collectif",
-    "demote": "Rétrograder",
-    "promote": "Promouvoir"
   },
   "uiGuildSettings": {
     "identityProfile": "Identité et profil",
@@ -8358,7 +8166,9 @@
     "exploreCreators": "Explorer les créateurs",
     "step": "Étape",
     "onboardingProgress": "Progression de l'accueil",
-    "finish": "Terminer"
+    "finish": "Terminer",
+    "generateSessionDescription": "Écrire la description de la séance avec l'IA",
+    "generateServiceDescription": "Écrire la description du service avec l'IA"
   },
   "uiOnboardingChecklist": {
     "completeTheseStepsToGetThe": "Terminez ces étapes pour profiter pleinement de la plateforme.",
@@ -8844,7 +8654,7 @@
     "labelsLikeSkillSessionsCollectivesQuests": "Libellés comme Séances de transmission, Collectifs, Quêtes et Créations",
     "aMixOfImpactAndCreative": "Un mélange d'impact et de création",
     "noPersonaSetYetCompleteOnboarding": "Aucun profil d'usage choisi. Terminez l'accueil guidé ou choisissez-en un ci-dessus.",
-    "overrideTheUiLanguageWithoutChanging": "Changer la langue de l'interface sans changer votre profil d'usage. Cela ne touche que les libellés et l'affichage.",
+    "overrideTheUiLanguageWithoutChanging": "Choisissez les mots de l'interface (guilde, quête, pod…) selon votre monde, sans changer de langue ni de profil d'usage.",
     "resetToPersonaDefault": "Revenir au réglage de mon profil d'usage",
     "autoFilterByYourTopics": "Filtrer automatiquement selon vos sujets",
     "whenEnabledExploreFeedAndSearch": "Activé, Explorer, le fil et la recherche mettent en avant les contenus de vos sujets.",
@@ -8940,7 +8750,7 @@
     "passwordsDonTMatch": "Les mots de passe ne correspondent pas",
     "passwordUpdated": "Mot de passe mis à jour !",
     "both": "Les deux",
-    "worldLexiconToggle": "Bascule de monde / lexique",
+    "worldLexiconToggle": "Libellés du monde",
     "email": "E-mail",
     "verified": "Vérifié",
     "changePassword": "Changer de mot de passe",
@@ -9146,7 +8956,47 @@
     "stewardship": "Intendance",
     "governance": "Gouvernance",
     "auditLogs": "Journaux d'audit",
-    "integrations": "Intégrations"
+    "integrations": "Intégrations",
+    "groupHome": "Accueil",
+    "groupPeople": "Personnes",
+    "groupEntities": "Entités et contenus",
+    "groupModeration": "Modération",
+    "groupMoney": "Argent",
+    "groupSystem": "Communication et système",
+    "navPending": "À traiter",
+    "navPeople": "Personnes et rôles",
+    "navStewards": "Stewards des territoires",
+    "navGuilds": "Guildes et supprimées",
+    "navOrganizations": "Organisations",
+    "navQuests": "Quêtes",
+    "navServices": "Services",
+    "navTerritories": "Territoires, bannières, sujets",
+    "navReports": "Signalements et extraits",
+    "navDistribution": "Répartitions contestées",
+    "navIdeas": "Idées des membres",
+    "navPayments": "Paiements et parts",
+    "navBookings": "Réservations",
+    "navCommissions": "Commissions",
+    "navTreasury": "Trésorerie et $CTG",
+    "navXp": "XP et réussites",
+    "navAgentBilling": "Facturation des agents",
+    "navCommunications": "Notifications et e-mails",
+    "navSuperMode": "Mode superadmin, message groupé, démo",
+    "navFeatures": "Fonctionnalités",
+    "navGovernance": "Gouvernance coopérative",
+    "navAudit": "Journal",
+    "tabPeople": "Personnes",
+    "tabRoles": "Rôles, XP et contribution",
+    "tabReports": "Signalements",
+    "tabExcerpts": "Extraits signalés",
+    "tabCovers": "Bannières des territoires",
+    "tabTopics": "Sujets et territoires",
+    "tabTreasury": "Trésorerie",
+    "tabCtg": "$CTG",
+    "tabNotifications": "Notifications",
+    "tabEmails": "E-mails et résumés",
+    "tabTemplates": "Modèles d'e-mails",
+    "tabAlerts": "Mes alertes"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -9247,7 +9097,8 @@
     "redo": "Refaire",
     "dismiss": "Ignorer",
     "use": "Utiliser",
-    "generating": "Génération…"
+    "generating": "Génération…",
+    "generateWithAi": "Écrire avec l'IA"
   },
   "uiAppNav": {
     "switchToLightMode": "Passer en mode clair",
@@ -9336,7 +9187,8 @@
     "cancel": "Annuler",
     "sendTo": "Envoyer à",
     "broadcastSent": "Message groupé envoyé",
-    "sending": "Envoi…"
+    "sending": "Envoi…",
+    "broadcastFailed": "L'envoi n'est pas parti"
   },
   "uiBugReportBubble": {
     "fileTooLarge": "Fichier trop lourd",
@@ -9386,7 +9238,12 @@
     "lastSynced": "Dernière synchronisation :",
     "howCalendarSyncWorks": "Comment fonctionne la synchronisation d'agenda",
     "read": "Lecture :",
-    "write": "Écriture :"
+    "write": "Écriture :",
+    "disconnectedFrom": "{{provider}} déconnecté",
+    "calendarsConnected_one": "{{count}} agenda connecté",
+    "calendarsConnected_other": "{{count}} agendas connectés",
+    "busyEvents_one": "{{count}} événement à venir bloque des créneaux",
+    "busyEvents_other": "{{count}} événements à venir bloquent des créneaux"
   },
   "uiMiniChatWindow": {
     "openFullMessenger": "Ouvrir la messagerie complète",
@@ -10055,35 +9912,6 @@
     "noResultsFound": "Aucun résultat",
     "notifyAll": "Prévenir tout le monde",
     "searching": "Recherche…"
-  },
-  "uiMyContentTabs": {
-    "questsICreated": "Quêtes que j'ai créées",
-    "newQuest": "Nouvelle quête",
-    "noQuestsCreatedYet": "Aucune quête créée pour l'instant.",
-    "xpReward": "Récompense en XP",
-    "coins": "Coins",
-    "draft": "Brouillon",
-    "questsIJoined": "Quêtes que j'ai rejointes",
-    "youHavenTJoinedAnyQuests": "Vous n'avez encore rejoint aucune quête.",
-    "role": "Rôle :",
-    "myGuilds": "Mes guildes",
-    "youReNotAMemberOf": "Vous n'êtes encore membre d'aucune guilde.",
-    "exploreGuilds": "Explorer les guildes",
-    "myPods": "Mes pods",
-    "youReNotInAnyPods": "Vous n'êtes encore dans aucun pod.",
-    "newCourse": "Nouvelle formation",
-    "noCoursesCreatedYet": "Aucune formation créée pour l'instant.",
-    "youHavenTEnrolledInAny": "Vous n'êtes inscrit à aucune formation.",
-    "completed": "Terminée",
-    "inProgress": "En cours",
-    "explorePods": "Explorer les pods",
-    "coursesITeach": "Formations que j'enseigne",
-    "published": "Publiée",
-    "free": "Gratuit",
-    "paid": "Payante",
-    "coursesIMTaking": "Formations que je suis",
-    "browseCourses": "Parcourir les formations",
-    "complete": "% terminé"
   },
   "uiMyServicesPanel": {
     "error": "Erreur",
@@ -11191,18 +11019,6 @@
     "processing": "Traitement…",
     "buy": "Acheter"
   },
-  "uiCalendarPage": {
-    "eventsFromYour": "Événements de vos",
-    "andRegistrations": "et inscriptions.",
-    "eventsFromMy": "Événements de mes",
-    "eventsIMRegisteredTo": "Événements où je suis inscrit",
-    "loadingEvents": "Chargement des événements…",
-    "noEventsFound": "Aucun événement trouvé.",
-    "registered": "Inscrit",
-    "calendar": "Agenda",
-    "upcoming": "À venir",
-    "past": "Passés"
-  },
   "uiCallRoom": {
     "couldnTLoadTheCall": "Impossible de charger l'appel",
     "theVideoCallCouldnTBe": "L'appel vidéo n'a pas pu démarrer. Essayez de rejoindre directement :",
@@ -11365,7 +11181,12 @@
     "buyCourse": "Acheter la formation — €",
     "progress": "Progression",
     "lessons": "Leçons (",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "by": "par",
+    "learnerCount_one": "{{count}} apprenant·e",
+    "learnerCount_other": "{{count}} apprenant·es",
+    "lessonCount_one": "{{count}} leçon",
+    "lessonCount_other": "{{count}} leçons"
   },
   "uiCoursesExplore": {
     "learnFromTheCommunitySBest": "Apprenez auprès des meilleurs formateurs de la communauté.",
@@ -11685,9 +11506,11 @@
     "markAsCompleted": "Marquer comme terminée",
     "completed": "Terminée",
     "nextLesson": "Leçon suivante",
-    "lesson": "Leçon",
     "courseProgress": "Progression de la formation",
-    "watchVideo": "Voir la vidéo"
+    "watchVideo": "Voir la vidéo",
+    "lessonOf": "Leçon {{n}} sur {{total}}",
+    "purchaseToUnlock": "Achetez cette formation ({{price}} €) pour débloquer toutes les leçons.",
+    "saveFailed": "Impossible d'enregistrer votre avancement"
   },
   "uiMilestonesHub": {
     "markAsCompleted": "Marquer comme terminée",
@@ -11806,16 +11629,6 @@
     "courses": "Formations",
     "unfollowed": "Ne suit plus",
     "unfollow": "Ne plus suivre"
-  },
-  "uiMyGuilds": {
-    "member": "Membre",
-    "back": "Retour",
-    "myGuilds": "Mes guildes",
-    "loading": "Chargement…",
-    "youHavenTJoinedAnyGuilds": "Vous n'avez encore rejoint aucune guilde.",
-    "browseGuilds": "Parcourir les guildes",
-    "iAmAdmin": "Je suis admin (",
-    "iAmMember": "Je suis membre ("
   },
   "uiMyRequests": {
     "bookingCancelled": "Réservation annulée",
@@ -12567,21 +12380,6 @@
     "quickstartGuides": "Guides de démarrage",
     "troubleshooting": "Résolution des problèmes",
     "contactUs": "Nous contacter"
-  },
-  "uiTerritoryDetail": {
-    "territoryNotFound": "Territoire introuvable",
-    "backToExplore": "← Retour à Explorer",
-    "back": "Retour",
-    "follow": "Suivre",
-    "overview": "Vue d'ensemble",
-    "memoryEntries": "entrées de mémoire",
-    "following": "Abonnements",
-    "posts": "Publications",
-    "ecosystem": "Écosystème",
-    "living": "Vivant",
-    "library": "Bibliothèque",
-    "contribute": "Contribuer",
-    "graph": "Graphe"
   },
   "uiTopicHouse": {
     "topicNotFound": "Sujet introuvable",
@@ -13613,8 +13411,7 @@
     "badge": "Badge"
   },
   "uiAdminOverview": {
-    "viewAll": "Tout voir",
-    "recentCriticalNotifications": "Notifications critiques récentes"
+    "keyFigures": "Chiffres clés"
   },
   "uiAdminStewardship": {
     "error": "Erreur"
@@ -13838,7 +13635,19 @@
     "emailTemplatesDigests": "Modèles d'e-mails et synthèses",
     "template": "Modèle",
     "subject": "Objet",
-    "enabled": "Activé"
+    "enabled": "Activé",
+    "bookingStatusSaved": "Statut de la réservation enregistré",
+    "bookingStatusFailed": "Le statut n'a pas pu être changé",
+    "paymentStatus": {
+      "NONE": "Aucun",
+      "NOT_REQUIRED": "Non requis",
+      "REQUIRED": "À payer",
+      "PENDING": "En attente",
+      "PAID": "Payé",
+      "REFUND_PENDING": "Remboursement en cours",
+      "REFUNDED": "Remboursé",
+      "FAILED": "Échoué"
+    }
   },
   "uiDeepAnalyticsSection": {
     "signupsOverTime90d": "Inscriptions dans le temps (90 j)",
@@ -15222,7 +15031,8 @@
     "leave": "Quitter la quête",
     "leaveConfirm": "Quitter cette quête ? Vous n'y serez pas réinscrit sans revenir vous-même.",
     "left": "Vous avez quitté la quête.",
-    "leaveFailed": "Impossible de quitter la quête"
+    "leaveFailed": "Impossible de quitter la quête",
+    "acceptLink": "Accepter"
   },
   "questTasks": {
     "open": "Ouverte",
@@ -15310,5 +15120,728 @@
       "climate_cell": "Cellule climatique",
       "other": "Milieu naturel"
     }
+  },
+  "homePending": {
+    "title": "À traiter",
+    "kinds": {
+      "booking_one": "{{count}} réservation à accepter ou refuser",
+      "booking_other": "{{count}} réservations à accepter ou refuser",
+      "integration_draft_one": "{{count}} dossier d'intégration à relire",
+      "integration_draft_other": "{{count}} dossiers d'intégration à relire",
+      "role_request_one": "{{count}} demande de badge",
+      "role_request_other": "{{count}} demandes de badge",
+      "guild_application_one": "{{count}} candidature à la guilde",
+      "guild_application_other": "{{count}} candidatures à la guilde",
+      "affiliation_one": "{{count}} appartenance à confirmer",
+      "affiliation_other": "{{count}} appartenances à confirmer",
+      "link_entity_one": "{{count}} lien proposé à votre structure",
+      "link_entity_other": "{{count}} liens proposés à votre structure",
+      "link_guild_one": "{{count}} demande de lien avec la guilde",
+      "link_guild_other": "{{count}} demandes de lien avec la guilde",
+      "link_quest_one": "{{count}} demande de lien avec la quête",
+      "link_quest_other": "{{count}} demandes de lien avec la quête",
+      "claim_one": "{{count}} revendication de fiche",
+      "claim_other": "{{count}} revendications de fiche",
+      "free_seat_one": "{{count}} siège libre à attribuer",
+      "free_seat_other": "{{count}} sièges libres à attribuer",
+      "skill_to_confirm_one": "{{count}} compétence devinée à confirmer",
+      "skill_to_confirm_other": "{{count}} compétences devinées à confirmer",
+      "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
+      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser"
+    },
+    "actions": {
+      "booking": "Répondre",
+      "integration_draft": "Relire",
+      "role_request": "Décider",
+      "guild_application": "Décider",
+      "affiliation": "Confirmer",
+      "link_entity": "Répondre",
+      "link_guild": "Répondre",
+      "link_quest": "Répondre",
+      "claim": "Décider",
+      "free_seat": "Attribuer",
+      "skill_to_confirm": "Confirmer",
+      "quest_proposal": "Décider"
+    }
+  },
+  "integrateNetwork": {
+    "kicker": "Réseaux apprenants, collectifs, organisations",
+    "title": "Intégrez votre réseau par votre assistant IA",
+    "subtitle": "Pas de formulaire à remplir : votre assistant lit vos documents, prépare le dossier de votre réseau (organisation, territoire, projets, besoins), et vous le relisez avant que quoi que ce soit soit créé.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le texte à la main.",
+    "drafts": {
+      "title": "Vos dossiers en attente",
+      "untitled": "Dossier sans nom"
+    },
+    "steps": {
+      "account": {
+        "title": "Créez votre compte changethegame",
+        "signup": "Créer un compte",
+        "login": "Se connecter",
+        "done": "Vous êtes connecté·e."
+      },
+      "connect": {
+        "title": "Ajoutez le connecteur à votre assistant",
+        "copyLabel": "Copier l'adresse du connecteur",
+        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame.",
+        "others": "Tout assistant qui accepte un connecteur MCP distant avec connexion OAuth peut faire de même. L'adresse seule ne donne accès à rien : l'assistant agit avec votre compte et vos droits."
+      },
+      "ask": {
+        "title": "Demandez-lui de préparer le dossier",
+        "copyLabel": "Copier la demande",
+        "prompt": "Intègre notre réseau à changethegame. Lis nos documents (site, présentation, liste de projets), vérifie d'abord ce qui existe déjà sur changethegame, puis prépare le dossier d'intégration et donne-moi le lien pour le relire.",
+        "hint": "Donnez-lui accès aux documents utiles : site, présentation, liste des projets et de leurs besoins. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+      },
+      "review": {
+        "title": "Relisez, corrigez, validez",
+        "body": "L'assistant vous donne un lien vers votre dossier. Vous y voyez ce qui sera créé et ce qui existe déjà, vous corrigez titres et descriptions, vous gardez des projets en brouillon si besoin. Rien n'est créé avant votre validation."
+      }
+    },
+    "creates": {
+      "title": "Ce qui est créé",
+      "items": [
+        "La guilde de votre réseau, que vous administrez",
+        "Son territoire",
+        "Vos projets, sous forme de quêtes",
+        "Les besoins de chaque projet"
+      ],
+      "laterIntro": "Gardé dans le dossier, créé plus tard :",
+      "later": [
+        "Savoir-faire et cercles de pratique",
+        "Rencontres",
+        "Lieux et invitations des membres"
+      ]
+    },
+    "data": {
+      "title": "Vos documents et vos données",
+      "items": [
+        "Votre assistant lit vos documents avec vos propres accès : changethegame ne reçoit que le dossier.",
+        "Le dossier n'est lu que par vous, 30 jours au plus, et il est supprimé à la validation.",
+        "Si votre réseau existe déjà, seuls ses administrateurs le complètent ; une fiche importée se revendique d'abord.",
+        "Aucune donnée personnelle de vos membres n'est demandée."
+      ]
+    },
+    "invite": {
+      "title": "Inviter un réseau",
+      "body": "Pour proposer à un réseau de rejoindre changethegame, envoyez-lui ce message.",
+      "copyLabel": "Copier le message d'invitation",
+      "message": "Bonjour,\n\nNous aimerions que votre réseau rejoigne changethegame, la plateforme où les collectifs d'un territoire publient leurs projets et leurs besoins, et trouvent qui peut les aider.\n\nPas de formulaire à remplir : votre assistant IA prépare le dossier à partir de vos documents, et vous le relisez avant que quoi que ce soit soit publié. Tout est expliqué ici :\n{link}"
+    },
+    "homeLink": "Intégrer votre réseau par votre assistant IA"
+  },
+  "myJourneys": {
+    "title": "Mes parcours",
+    "progress": "{{done}} / {{total}}",
+    "showAll": "Voir les {{count}} parcours",
+    "showLess": "Voir moins",
+    "titles": {
+      "member": "Adhérent·e de {{name}}",
+      "seats": "Sièges de {{name}} dans {{ref}}",
+      "seats_own": "Vos sièges dans {{ref}}",
+      "claim": "Fiche de {{name}}",
+      "network": "Réseau {{name}}",
+      "network_own": "Votre réseau : {{name}}",
+      "quest": "Quête « {{name}} »",
+      "skills": "Vos compétences",
+      "skills_own": "Vos compétences",
+      "member_own": "Votre adhésion",
+      "claim_own": "Votre fiche",
+      "quest_own": "Votre quête"
+    },
+    "steps": {
+      "member": {
+        "paid": "Adhésion réglée",
+        "introduce": "Se présenter à la guilde",
+        "follow_quest": "Suivre une quête de la guilde"
+      },
+      "seats": {
+        "paid": "Sièges réglés",
+        "assign": "Attribuer tous les sièges",
+        "confirm": "Confirmer les appartenances",
+        "entity_profile": "Logo et présentation de la structure"
+      },
+      "claim": {
+        "requested": "Demande envoyée",
+        "accepted": "Demande acceptée",
+        "profile": "Logo et présentation",
+        "first_quest": "Une première quête publiée"
+      },
+      "network": {
+        "deposited": "Dossier déposé par votre assistant",
+        "validated": "Dossier relu et validé",
+        "profile": "Logo et présentation de la guilde",
+        "first_needs": "Premiers besoins publiés"
+      },
+      "quest": {
+        "cadre": "Cadre publié",
+        "team": "Équipe inscrite",
+        "needs_reviewed": "Besoins supposés confirmés ou écartés",
+        "needs": "Un besoin publié"
+      },
+      "skills": {
+        "confirm": "Une compétence confirmée",
+        "service": "Un service réservable",
+        "availability": "Disponibilités réglées",
+        "first_booking": "Une première réservation acceptée"
+      }
+    },
+    "actions": {
+      "member": {
+        "introduce": "Écrire à la guilde",
+        "follow_quest": "Voir ses quêtes"
+      },
+      "seats": {
+        "assign": "Attribuer les sièges",
+        "confirm": "Confirmer",
+        "entity_profile": "Compléter la fiche"
+      },
+      "claim": {
+        "profile": "Compléter la fiche",
+        "first_quest": "Publier une quête"
+      },
+      "network": {
+        "validated": "Relire le dossier",
+        "profile": "Compléter la fiche",
+        "first_needs": "Ajouter des besoins"
+      },
+      "quest": {
+        "team": "Inscrire l'équipe",
+        "needs_reviewed": "Revoir les besoins",
+        "needs": "Publier un besoin"
+      },
+      "skills": {
+        "confirm": "Confirmer mes compétences",
+        "service": "Créer un service",
+        "availability": "Régler mes disponibilités"
+      }
+    },
+    "waiting": {
+      "default": "Rien à faire pour l'instant.",
+      "claim": {
+        "accepted": "En attente de la décision de la coordination."
+      },
+      "skills": {
+        "first_booking": "En attente d'une première demande."
+      }
+    }
+  },
+  "onboardingStart": {
+    "stepOf": "Étape {{step}} sur {{total}}",
+    "back": "Retour",
+    "next": "Continuer",
+    "skip": "Passer",
+    "finish": "C'est parti",
+    "fullProfileHint": "Photo, liens, structures, projet, services : à compléter quand vous voulez,",
+    "fullProfileLink": "dans le profil détaillé.",
+    "intent": {
+      "title": "Qu'est-ce qui vous amène ?",
+      "subtitle": "Choisissez ce qui vous fait venir aujourd'hui : vous arriverez directement au bon endroit.",
+      "options": {
+        "join_guild": {
+          "label": "Adhérer à une guilde",
+          "desc": "Rejoindre un collectif, un tiers-lieu, un réseau."
+        },
+        "register_org": {
+          "label": "Inscrire ma structure",
+          "desc": "Créer la fiche d'une association, d'une entreprise, d'un lieu."
+        },
+        "claim": {
+          "label": "Revendiquer une fiche",
+          "desc": "Ma structure existe déjà ici : je veux la gérer."
+        },
+        "network": {
+          "label": "Intégrer mon réseau",
+          "desc": "Laisser mon assistant IA préparer guildes, quêtes et besoins."
+        },
+        "join_quest": {
+          "label": "Rejoindre une quête",
+          "desc": "Contribuer à un projet en cours."
+        },
+        "skills": {
+          "label": "Proposer mes compétences",
+          "desc": "Les faire connaître et les rendre réservables."
+        },
+        "discover": {
+          "label": "Découvrir, simplement",
+          "desc": "Je regarde d'abord ce qui se passe."
+        }
+      }
+    },
+    "languages": {
+      "title": "Vos langues",
+      "subtitle": "Celles que vous parlez : nous vous montrons d'abord ce qui est écrit dans ces langues."
+    },
+    "territory": {
+      "title": "Votre territoire",
+      "subtitle": "Où vivez-vous, où agissez-vous ? Votre commune, votre région, votre pays.",
+      "search": "Chercher un territoire",
+      "none": "Aucun territoire ne correspond. Vous pouvez l'ajouter."
+    },
+    "interests": {
+      "title": "Vos centres d'intérêt",
+      "subtitle": "Les sujets qui vous tiennent à cœur : vous suivrez leur actualité."
+    }
+  },
+  "notif": {
+    "comment": {
+      "title": "Nouveau commentaire",
+      "body": "{{actor}} a commenté : « {{snippet}} »"
+    },
+    "commentGuild": {
+      "title": "Nouveau commentaire",
+      "body": "{{actor}} a commenté votre guilde : « {{snippet}} »"
+    },
+    "commentReply": {
+      "title": "Quelqu'un a répondu à votre commentaire",
+      "body": "{{actor}} a répondu : « {{snippet}} »"
+    },
+    "commentUpvoted": {
+      "title": "Commentaire apprécié",
+      "body": "{{actor}} a voté pour votre commentaire : « {{snippet}} »"
+    },
+    "questUpdate": {
+      "title": "Nouvelle actualité de quête",
+      "body": "« {{update}} »"
+    },
+    "bookingRequested": {
+      "title": "Nouvelle demande de réservation",
+      "body": "{{requester}} demande « {{service}} »"
+    },
+    "bookingConfirmed": {
+      "title": "Réservation confirmée",
+      "body": "La réservation de « {{service}} » est confirmée"
+    },
+    "bookingCancelled": {
+      "title": "Réservation annulée",
+      "body": "La réservation de « {{service}} » est annulée"
+    },
+    "bookingDeclined": {
+      "title": "Réservation refusée",
+      "body": "La réservation de « {{service}} » a été refusée"
+    },
+    "bookingUpdated": {
+      "title": "Réservation mise à jour",
+      "body": "La réservation de « {{service}} » a changé"
+    },
+    "guildMemberAdded": {
+      "title": "Ajout à une guilde",
+      "body": "Vous avez été ajouté·e à {{guild}}"
+    },
+    "guildRoleChanged": {
+      "title": "Rôle modifié",
+      "body": "Votre rôle dans {{guild}} est maintenant : {{role}}"
+    },
+    "membershipInvite": {
+      "title": "Devenez adhérent de {{guild}}",
+      "body": "Votre candidature est acceptée. Vous êtes observateur ; l'adhésion avec cotisation ouvre l'accès complet."
+    },
+    "podHostGranted": {
+      "title": "Vous êtes maintenant hôte du pod",
+      "body": "Vous êtes désormais hôte de « {{pod}} »"
+    },
+    "podHostRemoved": {
+      "title": "Rôle d'hôte du pod mis à jour",
+      "body": "Votre rôle d'hôte dans « {{pod}} » a changé"
+    },
+    "guildQuestCreated": {
+      "title": "Nouvelle quête dans votre guilde",
+      "body": "La quête « {{quest}} » vient d'être créée"
+    },
+    "followedUserQuest": {
+      "title": "Nouvelle quête d'une personne suivie",
+      "body": "La quête « {{quest}} » vient d'être créée"
+    },
+    "podInvite": {
+      "title": "Invitation à un pod",
+      "body": "Vous êtes invité·e dans {{pod}}"
+    },
+    "podMessage": {
+      "title": "Nouveau message dans un pod",
+      "body": "« {{snippet}} »"
+    },
+    "newFollower": {
+      "title": "Nouvel abonné·e",
+      "body": "{{actor}} vous suit"
+    },
+    "xpGained": {
+      "title": "+{{amount}} XP",
+      "body": "{{reason}}"
+    },
+    "achievementUnlocked": {
+      "title": "Succès débloqué !",
+      "body": "{{achievement}}"
+    },
+    "postUpvoted": {
+      "title": "Votre publication plaît",
+      "body": "{{actor}} a voté pour votre publication"
+    },
+    "joinRequest": {
+      "title": "Nouvelle demande pour {{entity}}",
+      "body": "{{applicant}} demande à rejoindre {{entity}}"
+    },
+    "applicationApproved": {
+      "title": "Candidature acceptée",
+      "body": "Votre candidature à {{entity}} est acceptée"
+    },
+    "applicationRefused": {
+      "title": "Candidature non retenue",
+      "body": "Votre candidature à {{entity}} n'a pas été retenue"
+    },
+    "entityDecision": {
+      "title": "Nouvelle décision dans {{entity}}",
+      "body": "« {{question}} »"
+    },
+    "entityMeeting": {
+      "title": "Nouvelle réunion dans {{entity}}",
+      "body": "« {{meeting}} »"
+    },
+    "mentionMembers": {
+      "title": "Tous les membres ont été mentionnés",
+      "body": "{{actor}} a mentionné @membres : « {{snippet}} »"
+    },
+    "mentionFollowers": {
+      "title": "Tous les abonné·es ont été mentionné·es",
+      "body": "{{actor}} a mentionné @abonnés : « {{snippet}} »"
+    },
+    "entityPost": {
+      "title": "Nouvelle publication dans {{entity}}"
+    },
+    "entityPostBy": {
+      "title": "Nouvelle publication dans {{entity}}",
+      "body": "{{actor}} a publié dans {{entity}}"
+    },
+    "entityPostInRoom": {
+      "title": "Nouvelle publication dans {{entity}}",
+      "body": "{{actor}} a publié dans #{{room}} — {{entity}}"
+    },
+    "followedUserPost": {
+      "title": "Nouvelle publication d'une personne suivie",
+      "body": "{{actor}} a publié une nouvelle publication"
+    },
+    "questProposalSubmitted": {
+      "title": "Nouvelle proposition sur votre quête",
+      "body": "{{actor}} a proposé : « {{proposal}} »"
+    },
+    "decisionVote": {
+      "title": "Quelqu'un a répondu à votre décision",
+      "body": "Un membre a répondu à « {{question}} »"
+    },
+    "contributionLogged": {
+      "title": "Contribution enregistrée",
+      "body": "{{amount}} {{unit}} pour « {{quest}} » dans {{entity}}"
+    },
+    "questFundedCredits": {
+      "title": "Quête financée !",
+      "body": "{{actor}} a ajouté {{amount}} $CTG à votre quête « {{quest}} »"
+    },
+    "questDistribution": {
+      "title": "Vous avez reçu une distribution",
+      "body": "{{amount}} reçus de la quête « {{quest}} »"
+    },
+    "ocuExitStarted": {
+      "title": "Sortie de la quête « {{quest}} »",
+      "body": "Une procédure de sortie a été ouverte. Le règlement reste à décider."
+    },
+    "ocuExitSettled": {
+      "title": "Sortie de la quête « {{quest}} »",
+      "body": "Votre sortie est enregistrée. Règlement : {{amount}} ({{pct}} % de la valeur)."
+    },
+    "contractSignatureRequest": {
+      "title": "Signature de contrat demandée",
+      "body": "On vous demande de signer le contrat de « {{quest}} »"
+    },
+    "contractDeclined": {
+      "title": "Signature de contrat refusée",
+      "body": "{{actor}} a refusé de signer le contrat de « {{quest}} »"
+    },
+    "amendmentProposed": {
+      "title": "Avenant n° {{number}} proposé",
+      "body": "Un nouvel avenant est proposé au contrat de « {{quest}} »"
+    },
+    "mentioned": {
+      "title": "On vous a mentionné·e",
+      "body": "{{actor}} vous a mentionné·e : « {{snippet}} »"
+    },
+    "entityMentioned": {
+      "title": "Votre structure a été mentionnée",
+      "body": "{{actor}} a mentionné {{entities}} : « {{snippet}} »"
+    },
+    "roleAssigned": {
+      "title": "Nouveau rôle",
+      "body": "Vous avez reçu le rôle « {{role}} »"
+    },
+    "wallPost": {
+      "title": "Nouvelle publication sur votre mur",
+      "body": "{{actor}} a publié sur votre mur"
+    },
+    "courseInEntity": {
+      "title": "Nouvelle formation : {{course}}",
+      "body": "Une nouvelle formation est ouverte dans {{entity}}"
+    },
+    "courseByUser": {
+      "title": "Nouvelle formation : {{course}}",
+      "body": "{{actor}} publie une nouvelle formation"
+    },
+    "invitedTo": {
+      "quest": {
+        "title": "Invitation à une quête",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "guild": {
+        "title": "Invitation à une guilde",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "pod": {
+        "title": "Invitation à un pod",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "company": {
+        "title": "Invitation à une organisation",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      }
+    },
+    "partnershipAccepted": {
+      "title": "Partenariat accepté",
+      "body": "Votre partenariat avec {{partner}} est accepté"
+    },
+    "creditsReceived": {
+      "title": "+{{amount}} crédits reçus",
+      "body": "{{source}}"
+    },
+    "followedUserService": {
+      "title": "Nouveau service de {{actor}}",
+      "body": "« {{service}} » — réserver une séance"
+    },
+    "questLinkAsked": {
+      "title": "Demande de lien",
+      "body": "« {{entity}} » demande à être reliée à la quête « {{quest}} »."
+    },
+    "questProposed": {
+      "title": "Quête proposée",
+      "body": "{{name}} propose la quête « {{quest}} » à « {{guild}} »."
+    },
+    "questProposalAccepted": {
+      "title": "Quête activée",
+      "body": "« {{guild}} » a activé votre quête « {{quest}} » : vous en êtes responsable."
+    },
+    "questProposalDeclined": {
+      "title": "Quête non retenue",
+      "body": "« {{guild}} » n'a pas retenu votre quête « {{quest}} ». {{note}}"
+    },
+    "newUser": {
+      "title": "Nouvelle personne inscrite",
+      "body": "{{name}} vient de s'inscrire."
+    }
+  },
+  "guildDelete": {
+    "title": "Supprimer la guilde",
+    "explain": "La guilde disparaît de la plateforme pour tout le monde : sa page, l'annuaire, les recherches. Ses quêtes restent en place. Un admin de la plateforme peut la restaurer. Impossible tant que des adhésions ou des sièges payés sont en cours : résiliez-les d'abord.",
+    "typeName": "Pour confirmer, tapez le nom de la guilde : {{name}}",
+    "button": "Supprimer la guilde",
+    "done": "Guilde supprimée",
+    "failed": "La guilde n'a pas été supprimée",
+    "notAllowed": "Vos droits ne le permettent pas."
+  },
+  "deletedEntity": {
+    "guild": "Cette guilde est supprimée : seuls les admins de la plateforme la voient.",
+    "quest": "Cette quête est supprimée : seuls les admins de la plateforme la voient.",
+    "restore": "Restaurer",
+    "restored": "Restaurée",
+    "restoreFailed": "La restauration a échoué",
+    "deleteFailed": "La suppression n'a pas eu lieu : vos droits ne le permettent pas.",
+    "adminTitle": "Guildes et quêtes supprimées",
+    "kindGuild": "Guilde",
+    "kindQuest": "Quête"
+  },
+  "integrateTeaser": {
+    "label": "Votre réseau existe déjà",
+    "title": "Faites-le entrer avec votre assistant IA",
+    "lead": "Pas de formulaire : votre assistant lit vos documents, retrouve ce qui est déjà sur changethegame et prépare le dossier de votre réseau. Vous relisez, puis vous validez.",
+    "cta": "Voir comment faire",
+    "steps": {
+      "account": {
+        "title": "Créez votre compte",
+        "desc": "C'est en votre nom que le réseau entre sur la plateforme."
+      },
+      "connector": {
+        "title": "Branchez votre assistant",
+        "desc": "Ajoutez le connecteur changethegame à Claude ou à tout assistant compatible."
+      },
+      "dossier": {
+        "title": "Relisez et validez",
+        "desc": "Guilde, projets, besoins : rien n'est créé avant votre accord, et ce qui existe déjà est rattaché."
+      }
+    }
+  },
+  "guildQuestProposals": {
+    "tab": "Quêtes proposées",
+    "title": "Quêtes proposées par les membres",
+    "intro": "Des membres vous proposent des quêtes, souvent depuis leur assistant IA. Activer crée la quête dans la guilde : la personne qui l'a proposée en devient responsable, et la quête suit ensuite les règles de vos quêtes (classe, registre, cadre). Ne pas retenir la prévient, avec votre message s'il y en a un.",
+    "none": "Aucune quête en attente.",
+    "by": "Proposée par {{name}} le {{date}}",
+    "via": "préparée avec {{assistant}}",
+    "aMember": "Un membre",
+    "why": "Pourquoi cette guilde :",
+    "notePlaceholder": "Message à la personne (facultatif)",
+    "accept": "Activer la quête",
+    "decline": "Ne pas retenir",
+    "acceptHint": "Activer crée la quête maintenant, au nom de {{name}}.",
+    "accepted": "Quête activée",
+    "declined": "Proposition non retenue",
+    "failed": "La décision n'a pas été enregistrée",
+    "history": "Déjà traitées",
+    "open": "Voir la quête",
+    "status": {
+      "accepted": "Activée",
+      "declined": "Non retenue",
+      "withdrawn": "Retirée"
+    }
+  },
+  "homeQuests": {
+    "title": "Mes quêtes en cours",
+    "seeAll": "Toutes mes quêtes",
+    "level": {
+      "lead": "Responsable",
+      "equipe": "Équipe",
+      "contributeur": "Contributeur"
+    },
+    "overdue": "en retard, {{date}}",
+    "openNeeds_one": "{{count}} besoin ouvert",
+    "openNeeds_other": "{{count}} besoins ouverts",
+    "quiet": "Pas de nouvelle récente",
+    "empty": "Vous ne contribuez à aucune quête en cours.",
+    "emptyAction": "Trouver une quête où aider",
+    "showAll": "Voir les {{count}}",
+    "showLess": "Réduire",
+    "sortLabel": "Trier mes quêtes",
+    "sort": {
+      "viewed": "Dernières consultées",
+      "active": "Plus actives",
+      "recent": "Plus récentes",
+      "todo": "Plus de tâches à faire"
+    },
+    "viewedAgo": "vue {{ago}}",
+    "activity_one": "{{count}} activité en 30 jours",
+    "activity_other": "{{count}} activités en 30 jours",
+    "createdAgo": "créée {{ago}}"
+  },
+  "homeGuilds": {
+    "title": "Ce qui bouge dans mes guildes",
+    "subtitle": "Guildes dont vous êtes membre ou que vous suivez, {{count}} derniers jours.",
+    "posts_one": "{{count}} publication",
+    "posts_other": "{{count}} publications",
+    "newMembers_one": "{{count}} nouveau membre",
+    "newMembers_other": "{{count}} nouveaux membres",
+    "newQuests_one": "{{count}} nouvelle quête",
+    "newQuests_other": "{{count}} nouvelles quêtes",
+    "latestQuest": "Nouvelle quête : {{title}}"
+  },
+  "uiAdminPending": {
+    "title": "À traiter",
+    "empty": "Rien n'attend de décision de la plateforme.",
+    "loadFailed": "La liste n'a pas pu être chargée. Rechargez la page.",
+    "seeAll": "Tout voir",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "claimAccepted": "{{name}} : la demande est acceptée.",
+    "claimRefused": "{{name}} : la demande est refusée.",
+    "claimFailed": "La décision n'a pas été enregistrée.",
+    "paymentCount_one": "{{count}} paiement en échec",
+    "paymentCount_other": "{{count}} paiements en échec",
+    "target": "sur un contenu de type {{type}}",
+    "severityHigh": "Grave",
+    "kind": {
+      "claim": "Revendications de fiches",
+      "report": "Signalements",
+      "excerpt_report": "Extraits signalés",
+      "distribution_concern": "Répartitions contestées",
+      "payment_failed": "Paiements en échec",
+      "idea": "Idées nouvelles",
+      "new_user": "Inscriptions des 7 derniers jours"
+    }
+  },
+  "notifSettings": {
+    "channels": "Canaux",
+    "channelsHint": "Coupez un canal pour tout faire taire sur ce canal ; les réglages par thème s'appliquent ensuite.",
+    "inApp": "Dans l'application",
+    "byEmail": "Par e-mail",
+    "colApp": "Application",
+    "colEmail": "E-mail",
+    "instant": "tout de suite",
+    "inDigest": "dans la synthèse",
+    "theme": {
+      "bookings": "Réservations",
+      "invitations": "Invitations et demandes",
+      "quests": "Mes quêtes",
+      "messages": "Messages et mentions",
+      "guilds": "Mes guildes et organisations",
+      "follows": "Suivis et reconnaissance"
+    },
+    "row": {
+      "bookingStatus": "Mes réservations : confirmation, refus, annulation",
+      "bookingsReceived": "Réservations reçues par mes services ou mes structures",
+      "invitations": "Invitations à rejoindre une quête, une guilde ou une organisation",
+      "joinRequestsGuilds": "Demandes d'adhésion à mes guildes",
+      "joinRequestsPods": "Demandes d'adhésion à mes pods",
+      "partnershipRequests": "Demandes de partenariat",
+      "questUpdatesFollowed": "Nouvelles des quêtes que je suis",
+      "questUpdatesMine": "Nouvelles et commentaires des quêtes que je gère",
+      "coHosts": "Changements de co-organisateurs",
+      "eventsCourses": "Événements et formations de mes structures",
+      "directMessages": "Nouveaux messages",
+      "mentions": "Mentions dans les commentaires et les nouvelles",
+      "comments": "Commentaires et votes sur mes contenus",
+      "newMembers": "Nouveaux membres de mes guildes et organisations",
+      "entityUpdates": "Nouvelles des guildes et organisations que je suis",
+      "moderation": "Alertes de modération sur mes structures",
+      "followers": "Personnes qui commencent à me suivre",
+      "followedPosts": "Publications des personnes et structures suivies",
+      "followedQuests": "Nouvelles quêtes des structures suivies",
+      "followedEvents": "Nouveaux événements des structures suivies",
+      "followedServices": "Nouveaux services des personnes suivies",
+      "followedCourses": "Nouvelles formations des structures suivies",
+      "xp": "XP et réussites"
+    },
+    "alert": {
+      "newUsers": "Nouvelles inscriptions",
+      "bugs": "Bugs signalés",
+      "abuse": "Signalements d'abus",
+      "payments": "Paiements et achats de parts",
+      "errors": "Erreurs et alertes système"
+    },
+    "alertsTitle": "Mes alertes de la plateforme",
+    "alertsHint": "Ce que la plateforme vous envoie en tant qu'admin, dans l'application et par e-mail.",
+    "digest": "Synthèse par e-mail",
+    "digestHint": "Ce qui n'a pas d'e-mail immédiat est regroupé dans cette synthèse.",
+    "digestFrequency": "Fréquence",
+    "twiceWeekly": "Deux fois par semaine (lundi et jeudi)",
+    "weekly": "Chaque semaine (lundi)",
+    "never": "Jamais",
+    "nextDigest": "Prochaine synthèse : {{date}}",
+    "unread_one": "{{count}} notification non lue en attente",
+    "unread_other": "{{count}} notifications non lues en attente",
+    "digestInApp": "Montrer aussi la synthèse dans l'application",
+    "push": "Notifications du navigateur",
+    "pushLabel": "Notifications sur cet appareil",
+    "pushHint": "Une alerte du navigateur pour les nouvelles activités.",
+    "pushUnsupported": "Ce navigateur ne les propose pas.",
+    "pushDenied": "Bloquées par le navigateur : autorisez-les dans ses réglages.",
+    "pushBlocked": "Notifications bloquées",
+    "pushBlockedHint": "Autorisez les notifications pour ce site dans les réglages du navigateur.",
+    "savedAutomatically": "Chaque changement est enregistré aussitôt."
+  },
+  "referrals": {
+    "title": "Parrainages",
+    "hint": "Partagez votre lien : quand quelqu'un s'inscrit avec lui, vous gagnez 50 XP.",
+    "copy": "Copier",
+    "copied": "Lien copié",
+    "create": "Créer mon lien de parrainage",
+    "createFailed": "Le lien n'a pas pu être créé.",
+    "signedUp": "Inscrit",
+    "pending": "En attente",
+    "earned": "+{{xp}} XP gagnés",
+    "waiting": "En attente"
   }
 }

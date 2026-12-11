@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INTEGRATION_EXAMPLE, guildTypeFor, parseDossier, questStatusFor } from "@/lib/integration/format";
-import { canValidate, closeMatches, decideOrganisation, NEW_GUILD, type OrgMatch } from "@/lib/integration/plan";
-import { countSteps } from "@/lib/integration/apply";
+import { canValidate, closeMatches, decideOrganisation, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectMatch } from "@/lib/integration/plan";
+import { addsNeeds, countSteps } from "@/lib/integration/apply";
 
 const guild = (over: Partial<OrgMatch>): OrgMatch => ({
   id: "g1", name: "Réseau apprenant", website_url: null, town: null, same: false, i_am_admin: false, claimable: false, ...over,
@@ -84,5 +84,34 @@ describe("avancement", () => {
     ];
     expect(countSteps({ presentation: true, territory: true, quests }, true)).toBe(1 + 1 + 1 + 2);
     expect(countSteps({ presentation: true, territory: true, quests }, false)).toBe(1 + 1 + 2);
+  });
+});
+
+describe("projets qui existent déjà", () => {
+  const m = (p: Partial<ProjectMatch>): ProjectMatch => ({ idx: 0, kind: "quest", id: "q", name: "X", status: "OPEN", i_am_admin: false, ...p });
+
+  it("rattache par défaut, à une guilde avant une quête, à une quête en cours avant une terminée", () => {
+    const all = [m({ id: "done", status: "COMPLETED" }), m({ id: "open" }), m({ id: "g", kind: "guild", status: null }), m({ id: "other", idx: 1 })];
+    expect(projectMatches(all, 0).map((x) => x.id)).toEqual(["g", "open", "done"]);
+    expect(decideProject(projectMatches(all, 0)).kind).toBe("link_guild");
+    expect(decideProject(projectMatches(all, 0), "open")).toMatchObject({ kind: "link_quest", match: { id: "open" } });
+  });
+
+  it("crée quand rien ne correspond ou quand la personne le choisit", () => {
+    expect(decideProject([]).kind).toBe("create");
+    expect(decideProject([m({})], NEW_QUEST).kind).toBe("create");
+  });
+
+  it("ne rattache jamais un projet à la guilde du dossier elle-même", () => {
+    expect(projectMatches([m({ id: "own", kind: "guild" })], 0, "own")).toEqual([]);
+  });
+
+  it("n'ajoute les besoins qu'à une quête créée ou administrée", () => {
+    const q = { on: true, visible: true, title: "t", description: "", needs: [true, true] };
+    expect(addsNeeds(q)).toBe(true);
+    expect(addsNeeds({ ...q, link: { kind: "quest", id: "q", i_am_admin: true } })).toBe(true);
+    expect(addsNeeds({ ...q, link: { kind: "quest", id: "q", i_am_admin: false } })).toBe(false);
+    expect(addsNeeds({ ...q, link: { kind: "guild", id: "g", i_am_admin: true } })).toBe(false);
+    expect(countSteps({ presentation: false, territory: false, quests: [{ ...q, link: { kind: "guild", id: "g", i_am_admin: true } }] }, false)).toBe(2);
   });
 });

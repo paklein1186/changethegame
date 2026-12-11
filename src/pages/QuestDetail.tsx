@@ -1,4 +1,6 @@
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { availableTab, resolveTab } from "@/lib/tabAliases";
+import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,7 +13,7 @@ import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestTeaser } from "@/components/quest/QuestTeaser";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { motion } from "framer-motion";
-import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
+import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 
@@ -75,7 +77,6 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
@@ -97,7 +98,8 @@ import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/Ex
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { isQuestClosed } from "@/lib/questClosing";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
+import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
 
 const updateIcons: Record<string, typeof Sparkles> = {
   MILESTONE: Sparkles,
@@ -230,11 +232,11 @@ export default function QuestDetail() {
   const { data: updates } = useQuestUpdates(id);
   const { data: questPods } = usePodsForQuest(id);
   const currentUser = useCurrentUser();
+  useRecordQuestVisit(id, currentUser.id, !!quest);
   const { toast } = useToast();
   const qc = useQueryClient();
   const { grantXp, grantCredits, spendCredits } = useXpCredits();
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.QUEST, id!);
-  const { notifyQuestUpdate, notifyFollowersQuestCreated } = useNotifications();
   const { toCoins, rate: coinsRate } = useCoinsRate();
   const navigate = useNavigate();
 
@@ -359,7 +361,8 @@ export default function QuestDetail() {
   const [uDraft, setUDraft] = useState(false);
   const [uVisibility, setUVisibility] = useState("PUBLIC");
   const [uPostAs, setUPostAs] = useState<import("@/components/feed/PostAsSelector").PostAsEntity | null>(null);
-  const activeTab = searchParams.get("tab") || "explore";
+  // Anciens noms d'onglets (notifications, Pi, liens) : voir src/lib/tabAliases.ts.
+  const requestedTab = resolveTab("quest", searchParams.get("tab"), searchParams.get("section"));
   const setActiveTab = (v: string) => setSearchParams(prev => {
     const next = new URLSearchParams(prev);
     if (v === "explore") next.delete("tab"); else next.set("tab", v);
@@ -455,7 +458,13 @@ export default function QuestDetail() {
   const topics = (quest.quest_topics || []).map((qt: any) => qt.topics).filter(Boolean);
   const territories = (quest.quest_territories || []).map((qt: any) => qt.territories).filter(Boolean);
   const isOwner = isLoggedIn && currentUser.id === quest.created_by_user_id;
+  // Les responsables (registre) et les admins de la plateforme administrent aussi : réglages, outils, annulation et
+  // suppression ne restent pas réservés à la personne qui a créé la quête (audit du 11/12).
+  const isGlobalAdmin = checkIsGlobalAdmin(currentUser.email);
+  const canAdministerQuest = isOwner || !!myAccess?.is_admin || isGlobalAdmin;
   const isParticipant = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id);
+  const activeTab = availableTab("quest", requestedTab.tab, (tab) =>
+    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["matchmaker", "memory", "fundraising-ai"].includes(tab) ? canAdministerQuest : true);
   const isCollaborator = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR"));
 
   const isGuildAdmin = !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role);
@@ -510,27 +519,15 @@ export default function QuestDetail() {
         title: uTitle.trim(), content: uContent.trim(), image_url: uImageUrl || null, type: uType, is_draft: uDraft, visibility: uVisibility,
       } as any).eq("id", editingUpdateId);
     } else {
-      await supabase.from("quest_updates").insert({
+      const { data: inserted } = await supabase.from("quest_updates").insert({
         quest_id: quest.id, author_id: currentUser.id, title: uTitle.trim(), content: uContent.trim(), image_url: uImageUrl || null, type: uType, is_draft: uDraft, visibility: uVisibility,
         posted_as_entity_type: uPostAs?.entityType || null,
         posted_as_entity_id: uPostAs?.entityId || null,
         posted_as_label: uPostAs?.label || null,
-      } as any);
+      } as any).select("id").maybeSingle();
 
-      // Notify participants & followers for published (non-draft) updates
-      if (!uDraft) {
-        const { data: inserted } = await supabase
-          .from("quest_updates")
-          .select("id")
-          .eq("quest_id", quest.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .single();
-        if (inserted?.id) {
-          notifyQuestUpdate({ questId: quest.id, questUpdateId: inserted.id, updateTitle: uTitle.trim() });
-        }
-        notifyFollowersQuestCreated({ questId: quest.id, questTitle: quest.title });
-      }
+      // Les participants qui voient le contenu : la base relit la nouvelle (pas un brouillon).
+      if (!uDraft && inserted?.id) notifyQuestUpdate(inserted.id);
     }
     qc.invalidateQueries({ queryKey: ["quest-updates", id] });
     setUpdateOpen(false); setUTitle(""); setUContent(""); setUType("GENERAL"); setUImageUrl(undefined); setUDraft(false); setUVisibility("PUBLIC"); setEditingUpdateId(null); setUPostAs(null);
@@ -696,6 +693,7 @@ export default function QuestDetail() {
 
   return (
     <PageShell>
+      {quest.is_deleted && <DeletedEntityBanner table="quests" id={quest.id} queryKey={["quest", quest.id]} />}
       <SectionBanner {...HINTS.banners.questFirst} />
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiQuestDetail.back")}
@@ -937,8 +935,8 @@ export default function QuestDetail() {
             <ShareLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />
             {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}
             {isLoggedIn && <ReportButton targetType={ReportTargetType.QUEST} targetId={quest.id} />}
-            {canPostUpdate && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
-            {isOwner && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
+            {canAdministerQuest && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
+            {canAdministerQuest && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
               const entityPinned = !!(quest as any).pinned_at;
@@ -1104,13 +1102,8 @@ export default function QuestDetail() {
                 </DropdownMenuItem>
               )}
 
-              {/* Documents */}
-              <DropdownMenuItem onClick={() => setActiveTab("documents")}>
-                <FileText className="h-4 w-4 mr-2" /> {t("uiQuestDetail.documents")}
-              </DropdownMenuItem>
-
-              {/* Owner-only tools */}
-              {isOwner && (
+              {/* Outils d'administration */}
+              {canAdministerQuest && (
                 <>
                   <DropdownMenuItem onClick={() => setActiveTab("matchmaker")}>
                     <Sparkles className="h-4 w-4 mr-2" /> {t("uiQuestDetail.matchmaker")}
@@ -1144,7 +1137,9 @@ export default function QuestDetail() {
                     className="text-destructive focus:text-destructive"
                     onClick={async () => {
                       if (!confirm(t("uiQuestDetail.areYouSureYouWantTo"))) return;
-                      await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id);
+                      // Par une fonction qui décide des droits : une écriture directe, relue ensuite, était refusée aux responsables.
+                      const { error: removeError } = await supabase.rpc("set_entity_deleted", { p_kind: "quest", p_id: quest.id, p_deleted: true });
+                      if (removeError) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError.message, variant: "destructive" }); return; }
                       toast({ title: t("uiQuestDetail.questDeleted") });
                       navigate("/explore?tab=quests");
                     }}
@@ -1170,7 +1165,7 @@ export default function QuestDetail() {
             isParticipant={isParticipant}
             isCollaborator={isCollaborator}
             isLoggedIn={isLoggedIn}
-            canPostUpdate={canPostUpdate}
+            canInvite={canAdministerQuest}
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />
@@ -1188,6 +1183,7 @@ export default function QuestDetail() {
             isParticipant={isParticipant}
             isCollaborator={isCollaborator}
             isGuildAdmin={isGuildAdmin}
+            initialSection={requestedTab.section}
           />
         </TabsContent>
 
@@ -1211,6 +1207,7 @@ export default function QuestDetail() {
             onEditUpdate={openEditUpdate}
             onDeleteUpdate={deleteUpdate}
             onTogglePin={togglePin}
+            initialSub={requestedTab.section}
             documentsSlot={(
               <div className="space-y-6">
                 <QuestExternalLinks questId={quest.id} isOwner={isOwner} />
@@ -1261,12 +1258,6 @@ export default function QuestDetail() {
               </Link>
             );
           })}
-        </TabsContent>
-
-        <TabsContent value="documents" className="mt-6 space-y-6">
-          <QuestExternalLinks questId={quest.id} isOwner={isOwner} />
-          <AttachmentList targetType={AttachmentTargetType.QUEST} targetId={quest.id} />
-          {isOwner && <div className="mt-4"><AttachmentUpload targetType={AttachmentTargetType.QUEST} targetId={quest.id} /></div>}
         </TabsContent>
 
         {isOwner && (

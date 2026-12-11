@@ -12,6 +12,7 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 
 interface Props {
   open: boolean;
@@ -56,22 +57,14 @@ export function ReportConcernDialog({
       .update({ flagged: true })
       .eq("id", distributionId);
 
-    // 3. Notify superadmins
-    const { data: superadmins } = await supabase
-      .from("user_roles" as any)
-      .select("user_id")
-      .eq("role", "superadmin");
-
-    for (const sa of (superadmins ?? []) as any[]) {
-      await supabase.from("notifications" as any).insert({
-        user_id: sa.user_id,
-        type: "distribution_concern",
-        title: `Distribution concern: Quest "${questTitle}" — ${severity} — ${new Date(distributionDate).toLocaleDateString()}`,
-        link: `/admin/economy/distribution-concerns`,
-        entity_type: "quest",
-        entity_id: questId,
-      });
-    }
+    // 3. Prévenir les superadmins (la base les trouve : un membre ne lit pas user_roles)
+    await notifyPlatformAdmins({
+      type: "distribution_concern",
+      title: `Distribution concern: Quest "${questTitle}" — ${severity} — ${new Date(distributionDate).toLocaleDateString()}`,
+      deepLinkUrl: "/admin/economy/distribution-concerns",
+      relatedEntityType: "QUEST",
+      relatedEntityId: questId,
+    });
 
     toast({ title: t("uiReportConcernDialog.concernSubmitted"), description: t("uiReportConcernDialog.yourReportHasBeenSentConfidentially") });
     setSubmitting(false);

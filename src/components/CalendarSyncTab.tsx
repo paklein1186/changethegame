@@ -14,7 +14,6 @@ import {
   CalendarSync, RefreshCw, Loader2, CheckCircle, AlertTriangle,
   Unplug, ExternalLink, Calendar, ChevronDown, ChevronUp,
 } from "lucide-react";
-import { format } from "date-fns";
 
 const PROVIDERS = [
   {
@@ -49,7 +48,7 @@ interface SubCalendar {
 }
 
 export function CalendarSyncTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -210,7 +209,7 @@ export function CalendarSyncTab() {
       });
       qc.invalidateQueries({ queryKey: ["calendar-connections"] });
       qc.invalidateQueries({ queryKey: ["calendar-busy-count"] });
-      toast({ title: `${provider === "google" ? "Google Calendar" : "Outlook"} disconnected` });
+      toast({ title: t("uiCalendarSyncTab.disconnectedFrom", { provider: provider === "google" ? "Google Agenda" : "Outlook" }) });
     } catch (err: any) {
       toast({ title: t("uiCalendarSyncTab.errorDisconnecting"), description: err.message, variant: "destructive" });
     }
@@ -279,11 +278,11 @@ export function CalendarSyncTab() {
         <div className="flex gap-4 text-sm">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <CheckCircle className="h-4 w-4 text-green-500" />
-            <span>{connections.length} calendar{connections.length > 1 ? "s" : ""} connected</span>
+            <span>{t("uiCalendarSyncTab.calendarsConnected", { count: connections.length })}</span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Calendar className="h-4 w-4" />
-            <span>{busyCount} {t("uiCalendarSyncTab.upcomingEvent")}{busyCount !== 1 ? "s" : ""} {t("uiCalendarSyncTab.blockingSlots")}</span>
+            <span>{t("uiCalendarSyncTab.busyEvents", { count: busyCount })}</span>
           </div>
         </div>
       )}
@@ -347,7 +346,7 @@ export function CalendarSyncTab() {
 
                   {conn.last_synced_at && (
                     <p className="text-xs text-muted-foreground">
-                      {t("uiCalendarSyncTab.lastSynced")} {format(new Date(conn.last_synced_at), "MMM d, yyyy 'at' HH:mm")}
+                      {t("uiCalendarSyncTab.lastSynced")} {new Date(conn.last_synced_at).toLocaleString(i18n.language, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </p>
                   )}
 

@@ -253,7 +253,7 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin, canCreate =
       entityType: "GUILD", entityId: guildId, entityName: eName,
       actorUserId: currentUser.id, notifType: "FOLLOWED_ENTITY_NEW_EVENT",
       title: `New event: ${title.trim()}`, body: `A new event was added in ${eName}`,
-      deepLinkUrl: `/guilds/${guildId}?tab=events`,
+      deepLinkUrl: `/guilds/${guildId}?tab=work`,
     });
     setTitle(""); setDescription(""); setStartAt(""); setEndAt("");
     setLocationType("ONLINE"); setLocationText(""); setCallUrl("");

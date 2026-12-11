@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyJoinRequest } from "@/lib/membershipNotifications";
 
 type EntityType = "guild" | "pod" | "company";
 
@@ -48,7 +48,6 @@ export function EntityJoinButton({
 }: EntityJoinButtonProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { notifyJoinRequest } = useNotifications();
   const [loading, setLoading] = useState(false);
   const [pendingApp, setPendingApp] = useState(false);
   const [checkingApp, setCheckingApp] = useState(true);
@@ -115,7 +114,7 @@ export function EntityJoinButton({
       setApplyOpen(false);
       toast({ title: t("uiEntityJoinButton.applicationSubmitted"), description: membershipHint ? `${t("uiEntityJoinButton.adminsWillReviewIt")} ${membershipHint}` : t("uiEntityJoinButton.adminsWillReviewIt") });
       // Notify admins about the join request
-      notifyJoinRequest({ entityType, entityId, entityName: entityName || label, applicantName: currentUserName || "Someone" });
+      notifyJoinRequest(entityType, entityId);
     }
   };
 

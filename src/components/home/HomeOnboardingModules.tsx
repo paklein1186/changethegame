@@ -232,6 +232,9 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
   });
 
   if (!userId || isLoading || !data) return null;
+  // Les numéros 01-03 décrivent une suite : sans les étapes 01 et 02, le « 03 » des guildes resterait seul.
+  const showTerritoryStep = showTerritories && (territoriesLoading || territories.length > 0);
+  const numbered = !guildsOnly && (!data.profileComplete || showTerritoryStep);
 
   return (
     <div className={guildsOnly ? undefined : "max-w-[960px] mx-auto px-3 sm:px-4 pt-4 space-y-5 sm:space-y-6"}>
@@ -257,7 +260,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
         </section>
       )}
 
-      {!guildsOnly && showTerritories && (territoriesLoading || territories.length > 0) && (
+      {!guildsOnly && showTerritoryStep && (
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
@@ -268,7 +271,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
               <p className="text-xs text-muted-foreground mt-1">{t("uiHomeOnboarding.territoriesDescription")}</p>
             </div>
             <Button variant="ghost" size="sm" asChild className="shrink-0 text-xs">
-              <Link to="/explore/territories">{t("uiHomeOnboarding.viewAll")}</Link>
+              <Link to="/explore?tab=territories">{t("uiHomeOnboarding.viewAll")}</Link>
             </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -309,7 +312,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
-              {!guildsOnly && <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>}
+              {numbered && <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>}
               <h2 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
                 <Star className="h-4 w-4 text-primary" /> {t("uiHomeOnboarding.guildsTitle")}
               </h2>
