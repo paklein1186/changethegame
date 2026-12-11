@@ -82,6 +82,7 @@
 # Mise en production PR 141 et 144
 
 - [x] Appliquer 20270113130000_notify_comments.sql à l’identique et vérifier les droits (seul écart du miroir : saut de ligne final ; 14 tests passent).
-- [ ] Republier le dernier main incluant 4c842a65 et confirmer la fin du déploiement Space2.
-- [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : requête originale absente de l’historique accessible).
-- [ ] Vérifier le bilan Wallonia | true | 0.
+- [x] Demander la republication incluant 4c842a65 et la migration PR 141 après contrôle de sécurité sans alerte critique.
+- [ ] Confirmer la fin du déploiement Space2 (bloqué : état de publication encore sur ad82a09b).
+- [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : fin de publication non confirmée et requête originale absente de l’historique accessible).
+- [ ] Vérifier le bilan Wallonia | true | 0 (attend la correction ponctuelle).
