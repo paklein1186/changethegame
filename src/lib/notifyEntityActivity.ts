@@ -1,21 +1,28 @@
+import type { NotifText } from "@/lib/notificationText";
 import { supabase } from "@/integrations/supabase/client";
 
 export async function notifyEntityFollowersAndMembers({
-  entityType, entityId, entityName, actorUserId, notifType, title, body, deepLinkUrl,
+  entityType, entityId, entityName, actorUserId, notifType, text, deepLinkUrl,
   followersOnly = false,
+  ...fixed
 }: {
   entityType: string;
   entityId: string;
   entityName: string;
   actorUserId: string;
   notifType: string;
-  title: string;
-  body: string;
+  /** Texte traduisible chez la personne qui lit (src/lib/notificationText.ts) ; sinon `title`/`body` fixes. */
+  text?: NotifText;
+  title?: string;
+  body?: string;
   deepLinkUrl: string;
   followersOnly?: boolean;
 }) {
+  const title = text?.title ?? fixed.title ?? "";
+  const body = text?.body ?? fixed.body ?? "";
+  const data = text ? { i18n: text.i18n } : undefined;
   try {
-    const { data, error } = await supabase.functions.invoke("notify-fan-out", {
+    const { data: result, error } = await supabase.functions.invoke("notify-fan-out", {
       body: {
         entityType,
         entityId,
@@ -26,28 +33,29 @@ export async function notifyEntityFollowersAndMembers({
         notifBody: body,
         deepLinkUrl,
         followersOnly,
+        data,
       },
     });
 
     if (error) {
       console.error("[notifyEntityFollowersAndMembers] Edge function error, falling back to client-side:", error);
       // Fallback to client-side dispatch if edge function fails
-      await clientSideFallback({ entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly });
-    } else if (data?.skipped) {
-      console.info("[notifyEntityFollowersAndMembers] Skipped:", data.reason);
+      await clientSideFallback({ entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly, data });
+    } else if (result?.skipped) {
+      console.info("[notifyEntityFollowersAndMembers] Skipped:", result.reason);
     }
   } catch (err) {
     console.error("[notifyEntityFollowersAndMembers] Error, falling back:", err);
-    await clientSideFallback({ entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly });
+    await clientSideFallback({ entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly, data });
   }
 }
 
 /** Client-side fallback if edge function is unavailable */
 async function clientSideFallback({
-  entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly,
+  entityType, entityId, actorUserId, notifType, title, body, deepLinkUrl, followersOnly, data,
 }: {
   entityType: string; entityId: string; actorUserId: string;
-  notifType: string; title: string; body: string; deepLinkUrl: string; followersOnly: boolean;
+  notifType: string; title: string; body: string; deepLinkUrl: string; followersOnly: boolean; data?: Record<string, unknown>;
 }) {
   try {
     const notifiedSet = new Set<string>();
@@ -76,6 +84,7 @@ async function clientSideFallback({
             related_entity_type: entityType,
             related_entity_id: entityId,
             deep_link_url: deepLinkUrl,
+            data: data ?? null,
           });
         }
       }
@@ -97,6 +106,7 @@ async function clientSideFallback({
         related_entity_type: entityType,
         related_entity_id: entityId,
         deep_link_url: deepLinkUrl,
+            data: data ?? null,
       });
     }
 

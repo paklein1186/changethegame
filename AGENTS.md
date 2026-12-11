@@ -22,6 +22,8 @@
 
 - Content fields (`description`, `logo_url`, `banner_url`…) hold real content only: never write placeholder text ("fiche en cours de complétion") or generated images (dicebear) into them, because they get copied into every card, search, Pi and agent feed and hide that the content is missing. Leave them empty and let the UI show the absence (`src/lib/guildCard.ts` for guild cards). Imported places are described by `supabase/functions/_shared/place-description.ts`, tested against filler text.
 
+- A notification is written for someone else, in their language, not the actor's: build its text with `notifText(key, params)` (`src/lib/notificationText.ts`, keys under `notif.*` in src/i18n), which stores the key and parameters in `data.i18n` with a French fallback in `title`/`body`; the bell and the notifications page translate at display time. Never write an English or French sentence straight into `notifications.title`.
+
 ## Edge functions
 
 - Keep `nodeModulesDir: "none"` in root `deno.json`: published functions resolve

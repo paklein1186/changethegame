@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CourseLevel } from "@/types/enums";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
+import { notifText } from "@/lib/notificationText";
 import { useCourseById, useLessonsForCourse } from "@/hooks/useEntityQueries";
 import { useTopics, useTerritories, useMyGuildMemberships, useMyCompanies } from "@/hooks/useSupabaseData";
 
@@ -181,22 +182,19 @@ function CourseForm({ course }: { course: CourseRow | null }) {
       notifyEntityFollowersAndMembers({
         entityType: "GUILD", entityId: guild.id, entityName: guild.name, actorUserId: currentUser.id,
         notifType: "FOLLOWED_ENTITY_NEW_COURSE", deepLinkUrl,
-        title: t("uiCourseCreate.notifTitle", { title: courseTitle }),
-        body: t("uiCourseCreate.notifBodyIn", { name: guild.name }),
+        text: notifText("courseInEntity", { course: courseTitle, entity: guild.name }),
       });
     } else if (company) {
       notifyEntityFollowersAndMembers({
         entityType: "COMPANY", entityId: company.id, entityName: company.name, actorUserId: currentUser.id,
         notifType: "FOLLOWED_ENTITY_NEW_COURSE", deepLinkUrl,
-        title: t("uiCourseCreate.notifTitle", { title: courseTitle }),
-        body: t("uiCourseCreate.notifBodyIn", { name: company.name }),
+        text: notifText("courseInEntity", { course: courseTitle, entity: company.name }),
       });
     } else {
       notifyEntityFollowersAndMembers({
         entityType: "USER", entityId: currentUser.id, entityName: currentUser.name || "", actorUserId: currentUser.id,
         notifType: "FOLLOWED_USER_NEW_COURSE", deepLinkUrl, followersOnly: true,
-        title: t("uiCourseCreate.notifTitle", { title: courseTitle }),
-        body: t("uiCourseCreate.notifBodyBy", { name: currentUser.name || "" }),
+        text: notifText("courseByUser", { course: courseTitle, actor: currentUser.name || "" }),
       });
     }
   };
