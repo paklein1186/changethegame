@@ -65,4 +65,6 @@
 
 - [x] Confirmer la fusion 5d4b96ee et appliquer 20270112140000_entity_deletion_rpc.sql telle quelle, sans annulation.
 - [x] Comparer le miroir appliqué au fichier demandé et vérifier la compilation après actualisation des déclarations.
-- [ ] Vérifier les fonctions et leurs droits, puis demander la republication.
+- [x] Vérifier les fonctions et leurs droits (comptes connectés seulement), et la garde des adhésions payées.
+- [x] Relancer le contrôle de sécurité : aucune alerte critique.
+- [x] Transmettre la republication du dernier main incluant la PR 140 ; fin du déploiement à confirmer.
