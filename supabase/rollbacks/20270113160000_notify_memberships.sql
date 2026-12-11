@@ -1,4 +1,4 @@
--- Annule 20270113150000_notify_memberships.sql : remet les onze types d'adhésions, rôles,
+-- Annule 20270113160000_notify_memberships.sql : remet les onze types d'adhésions, rôles,
 -- invitations, candidatures, partenariats et abonnés et leurs liens génériques dans la barrière send_notifications ;
 -- à n'utiliser qu'avec le retour en arrière du code client.
 DROP FUNCTION IF EXISTS public.notify_new_follower(uuid);
