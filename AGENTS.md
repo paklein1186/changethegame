@@ -129,6 +129,10 @@
 
 - A skill a person confirmed (`capabilities`, profile, SKILLS or MENTORSHIP) becomes a free service automatically (`ensure_capability_service`, `services.source_capability_id`); skills only inferred by the engine never do, because nothing is published in someone's name that they did not choose (PA's decisions, 2026-12-11). Removing the skill pauses the service, deleting the service is final: never recreate it. Requests on these services are always PENDING until the person accepts or declines (`bookings_skill_service_guard`), and the requester proposes any future time until the person sets availability.
 
+## Bookings
+
+- What a signed-in person may write on `bookings` is decided by `bookings_insert_guard` / `bookings_update_guard`, not by the update policies (their column checks compared each column with itself and protected nothing): amount, currency and payment come from the service, payment fields, Stripe ids, service and parties never change from the browser, and the requester can only cancel. Only Stripe functions with the service key confirm a payment.
+
 ## Courses
 
 - Courses, lessons and enrolments live in the database only (`src/data/mock` is no longer read by course pages). Lesson content follows payment: readable by the author, or on a published course when the lesson is a preview, the course is free or the person is enrolled; a paid enrolment is written only by `stripe-webhook`, never by the browser. Show a course's outline through `course_outline` (titles without content); progress comes from `lesson_completions` and is computed by the database (`recompute_course_progress`), never written by the client.
