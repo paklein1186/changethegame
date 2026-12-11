@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useGuildMemberCounts } from "@/hooks/useGuildMemberCounts";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState, useMemo } from "react";
 import { autoFollowEntity } from "@/hooks/useFollow";
@@ -320,6 +321,8 @@ export default function GuildDetail() {
   const { data: guildServices } = useServicesForGuild(id, showMemberServices);
   const { data: guildQuests } = useQuestsForGuild(id);
   const currentUser = useCurrentUser();
+  // Un visiteur ne lit pas la liste des membres, seulement leur nombre (guild_member_counts, décision de PA du 11/12).
+  const { data: publicCounts } = useGuildMemberCounts(id ? [id] : [], !currentUser.id);
   const { persona } = usePersona();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -391,6 +394,7 @@ export default function GuildDetail() {
   const topics = (guild.guild_topics || []).map((gt: any) => gt.topics).filter(Boolean);
   const territories = (guild.guild_territories || []).map((gt: any) => gt.territories).filter(Boolean);
   const members = membersData || [];
+  const publicMemberCount = currentUser.id ? undefined : publicCounts?.get(guild.id);
   const quests = guildQuests || [];
   const services = guildServices || [];
   const achievements = guildAchievements || [];
@@ -581,7 +585,7 @@ export default function GuildDetail() {
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.overview")}</TabsTrigger>
-            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn ? t("guildActivity.mainTabs.network", { count: members.length }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
+            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: isLoggedIn ? members.length : publicMemberCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
             {(isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public")) && (
               <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.activity")}</TabsTrigger>
@@ -736,7 +740,7 @@ export default function GuildDetail() {
 
           <div className={`grid gap-4 grid-cols-2 md:grid-cols-3 ${hideEconomy ? "lg:grid-cols-4" : "lg:grid-cols-7"}`}>
             <EntityFollowersCount entityId={guild.id} entityType="GUILD" />
-            {isLoggedIn && <button onClick={() => setActiveTab("network")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{members.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.members")}</p></button>}
+            {(isLoggedIn || publicMemberCount !== undefined) && <button onClick={() => setActiveTab("network")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{isLoggedIn ? members.length : publicMemberCount}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.members")}</p></button>}
             <button onClick={() => setActiveTab("work")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{quests.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.quests")}</p></button>
             <button onClick={() => setActiveTab("work")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{services.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.services")}</p></button>
             {!hideEconomy && <>
@@ -786,6 +790,13 @@ export default function GuildDetail() {
                 />
               </div>
             </>
+          )}
+
+          {!isLoggedIn && (
+            <p className="text-sm text-muted-foreground">
+              {t("uiGuildDetail.membersGuest")}{" "}
+              <Link to={`/login?redirect=${encodeURIComponent(`/guilds/${guild.id}`)}`} className="text-primary hover:underline">{t("uiGuildDetail.membersGuestLogin")}</Link>
+            </p>
           )}
 
           {/* Members grid */}

@@ -14353,6 +14353,13 @@ export type Database = {
         Returns: boolean
       }
       guild_inbox_readers: { Args: { p_guild_id: string }; Returns: string[] }
+      guild_member_counts: {
+        Args: { p_guild_ids: string[] }
+        Returns: {
+          guild_id: string
+          member_count: number
+        }[]
+      }
       guild_member_level: {
         Args: { _guild_id: string; _user_id: string }
         Returns: number

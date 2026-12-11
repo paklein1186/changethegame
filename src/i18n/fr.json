@@ -6312,7 +6312,9 @@
     "servicePaused": "Service mis en pause",
     "serviceResumed": "Service repris",
     "serviceDeleted": "Service supprimé",
-    "partnerships": "Partenariats"
+    "partnerships": "Partenariats",
+    "membersGuest": "La liste des membres est visible par les personnes connectées.",
+    "membersGuestLogin": "Se connecter"
   },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "Aucune activité récente des personnes que vous suivez.",
