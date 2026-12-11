@@ -14703,6 +14703,50 @@ export type Database = {
         Args: { p_body: string; p_guild_id: string }
         Returns: string
       }
+      my_active_quests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          guild_id: string
+          guild_name: string
+          last_activity_at: string
+          last_update_at: string
+          last_update_title: string
+          my_level: string
+          my_open_tasks: number
+          next_task_due: string
+          next_task_title: string
+          open_needs: number
+          quest_id: string
+          status: string
+          title: string
+        }[]
+      }
+      my_conversation_summaries: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          conversation_id: string
+          last_content: string
+          last_created_at: string
+          last_sender_id: string
+          unread_count: number
+        }[]
+      }
+      my_guilds_activity: {
+        Args: { p_days?: number }
+        Returns: {
+          guild_id: string
+          last_activity_at: string
+          last_post: string
+          last_post_at: string
+          last_quest_id: string
+          last_quest_title: string
+          logo_url: string
+          name: string
+          new_members: number
+          new_quests: number
+          posts: number
+        }[]
+      }
       my_journeys: {
         Args: Record<PropertyKey, never>
         Returns: {

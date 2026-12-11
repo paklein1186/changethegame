@@ -6340,7 +6340,11 @@
     "fundedQuest": "a financé la quête",
     "joinedThePlatform": "a rejoint la plateforme",
     "startedFollowing": "s'est abonné à",
-    "someone": "Quelqu'un"
+    "someone": "Quelqu'un",
+    "joined": "a rejoint",
+    "posted": "a publié",
+    "inContext": "dans",
+    "earnedSubtask": "a terminé la tâche"
   },
   "uiIncomingBookings": {
     "viewAll": "Tout voir",
@@ -15568,5 +15572,33 @@
       "declined": "Non retenue",
       "withdrawn": "Retirée"
     }
+  },
+  "homeQuests": {
+    "title": "Mes quêtes en cours",
+    "seeAll": "Toutes mes quêtes",
+    "level": {
+      "lead": "Responsable",
+      "equipe": "Équipe",
+      "contributeur": "Contributeur"
+    },
+    "overdue": "en retard, {{date}}",
+    "openNeeds_one": "{{count}} besoin ouvert",
+    "openNeeds_other": "{{count}} besoins ouverts",
+    "quiet": "Pas de nouvelle récente",
+    "empty": "Vous ne contribuez à aucune quête en cours.",
+    "emptyAction": "Trouver une quête où aider",
+    "showAll": "Voir les {{count}}",
+    "showLess": "Réduire"
+  },
+  "homeGuilds": {
+    "title": "Ce qui bouge dans mes guildes",
+    "subtitle": "Guildes dont vous êtes membre ou que vous suivez, {{count}} derniers jours.",
+    "posts_one": "{{count}} publication",
+    "posts_other": "{{count}} publications",
+    "newMembers_one": "{{count}} nouveau membre",
+    "newMembers_other": "{{count}} nouveaux membres",
+    "newQuests_one": "{{count}} nouvelle quête",
+    "newQuests_other": "{{count}} nouvelles quêtes",
+    "latestQuest": "Nouvelle quête : {{title}}"
   }
 }

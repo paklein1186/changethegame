@@ -10,6 +10,8 @@
 
 - The home's « Mes parcours » reads only `my_journeys()` (one SECURITY INVOKER query; links in `src/lib/journeys.ts`): every step is computed from real state, never ticked or rewarded by the client (PA's decision, 2026-12-11: the generic milestones were ticked by hand and paid from the browser). A step that waits for someone else has no link.
 
+- The home's « Mes quêtes en cours » and « Ce qui bouge dans mes guildes » read only `my_active_quests()` and `my_guilds_activity()` (SECURITY INVOKER, `src/lib/homeActivity.ts`); the conversation list reads `my_conversation_summaries()` instead of two queries per conversation (146 requests per home load for an active account).
+
 - « Mon espace » (`/work`) holds the person's own things (tasks, quests, structures, services and availability, bookings and requests, calendar, courses, wallet, contributions, drafts); `/me` holds settings only (PA's decision, 2026-12-11). Old addresses (`/me?tab=wallet`, `/me/bookings`, `/calendar`, `/settings/wallet`…) redirect through `SPACE_TABS_FROM_SETTINGS` and `App.tsx`, keeping their other parameters (payment returns). Link to `/work?tab=…` for anything new; the Feed holds « Suivis » and « Activité » (`/feed?view=…`), not the Network.
 
 - Sign-up onboarding (`/onboarding`, `src/pages/OnboardingStart.tsx`) asks only « Qu'est-ce qui vous amène ? », languages, territory and interests, then opens the chosen journey (`src/lib/onboardingIntent.ts`); a pending `postAuthRedirect` (invitation, `/rejoindre`) wins over the intention. The detailed profile wizard lives at `/onboarding/complet` (PA's decision, 2026-12-11): do not add steps back to the first one.

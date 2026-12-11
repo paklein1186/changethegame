@@ -18,6 +18,8 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
 import { MyJourneys } from "@/components/home/MyJourneys";
+import { MyActiveQuests } from "@/components/home/MyActiveQuests";
+import { MyGuildsActivity } from "@/components/home/MyGuildsActivity";
 import { cn } from "@/lib/utils";
 
 const PERSONA_GREETING_KEYS: Record<string, string> = {
@@ -30,7 +32,8 @@ const PERSONA_GREETING_KEYS: Record<string, string> = {
 
 /**
  * Home connectée (audit du 11/12) : ce qui attend la personne (« À traiter »), ses parcours en cours (« Mes
- * parcours », calculés en base), puis les opportunités, le résumé du jour, ses tâches et l'activité suivie.
+ * parcours », calculés en base), ses quêtes en cours, les opportunités, ce qui bouge dans ses guildes, le résumé du
+ * jour, ses tâches et l'activité suivie (retour de PA du 11/12 : la home était trop vide).
  */
 export default function HomeFeed() {
   const { t } = useTranslation();
@@ -82,7 +85,9 @@ export default function HomeFeed() {
           <>
             <PendingActions userId={currentUser.id} />
             <MyJourneys userId={currentUser.id} />
+            <MyActiveQuests userId={currentUser.id} />
             <OpportunitiesPanel asDigest showMapLink initialCount={3} />
+            <MyGuildsActivity userId={currentUser.id} />
             <DigestSections userId={currentUser.id} />
             <div>
               <div className="flex items-center gap-2 mb-3">
