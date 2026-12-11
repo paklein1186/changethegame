@@ -7569,8 +7569,6 @@
     "lessonRemoved": "Lesson removed",
     "unpublish": "Unpublish",
     "publishCourse": "Publish course",
-    "subtitle": "Subtitle",
-    "shortSubtitle": "Short subtitle",
     "coverImage": "Cover Image",
     "wideCoverRecommended1200600": "Wide cover, recommended 1200×600",
     "freeCourse": "Free course",
@@ -7578,15 +7576,24 @@
     "beginner": "Beginner",
     "intermediate": "Intermediate",
     "advanced": "Advanced",
-    "durationMin": "Duration (min)",
     "provider": "Provider",
     "asMyself": "As myself",
     "lessons": "Lessons (",
     "preview": "Preview",
     "video": "Video",
-    "summary": "Summary",
     "contentMarkdown": "Content (Markdown)",
-    "videoUrlOptional": "Video URL (optional)"
+    "videoUrlOptional": "Video URL (optional)",
+    "onlyAuthor": "Only the author can edit this course.",
+    "saveFailed": "Could not save",
+    "priceRequired": "Enter a price above 0 for a paid course.",
+    "notifTitle": "New course: {{title}}",
+    "notifBodyIn": "A new course is open in {{name}}",
+    "notifBodyBy": "{{name}} published a new course",
+    "confirmDeleteLesson": "Delete the lesson “{{title}}”? Its content and learners' progress on it will be lost.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "deleteLesson": "Delete lesson",
+    "lessonContentPlaceholder": "# Lesson content\n\nWrite in Markdown…"
   },
   "uiCreateBioregion": {
     "bioregionName": "Bioregion name *",
@@ -11156,7 +11163,12 @@
     "buyCourse": "Buy course — €",
     "progress": "Progress",
     "lessons": "Lessons (",
-    "preview": "Preview"
+    "preview": "Preview",
+    "by": "by",
+    "learnerCount_one": "{{count}} learner",
+    "learnerCount_other": "{{count}} learners",
+    "lessonCount_one": "{{count}} lesson",
+    "lessonCount_other": "{{count}} lessons"
   },
   "uiCoursesExplore": {
     "learnFromTheCommunitySBest": "Learn from the community's best educators.",
@@ -11476,9 +11488,11 @@
     "markAsCompleted": "Mark as completed",
     "completed": "Completed",
     "nextLesson": "Next lesson",
-    "lesson": "Lesson",
     "courseProgress": "Course progress",
-    "watchVideo": "Watch video"
+    "watchVideo": "Watch video",
+    "lessonOf": "Lesson {{n}} of {{total}}",
+    "purchaseToUnlock": "Purchase this course (€{{price}}) to unlock all lessons.",
+    "saveFailed": "Could not save your progress"
   },
   "uiMilestonesHub": {
     "markAsCompleted": "Mark as completed",
