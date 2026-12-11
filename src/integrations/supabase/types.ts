@@ -15027,6 +15027,10 @@ export type Database = {
           top_topics: string[]
         }[]
       }
+      territory_highlights: {
+        Args: { p_limit?: number; p_territory_id: string }
+        Returns: Json
+      }
       transfer_credits: {
         Args: {
           _amount: number
