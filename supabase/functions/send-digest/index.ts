@@ -332,7 +332,7 @@ Rules:
 - Only include clusters that have real data. Max 4 items per cluster, max 4 clusters.
 - "summary" is mandatory and must paraphrase the source content faithfully — never invent facts, never pad with generic encouragement.
 - Rewrite raw post text into clean prose; strip mention tokens like @[Name](type:id) and keep only the readable name.
-- Use real deep links: /quests/QUEST_ID, /guilds/GUILD_ID, /events/EVENT_ID when ids are given, otherwise /explore, /quests, /guilds, /me?tab=contributions
+- Use real deep links: /quests/QUEST_ID, /guilds/GUILD_ID, /events/EVENT_ID when ids are given, otherwise /explore, /explore?tab=quests, /explore?tab=guilds, /work?tab=contributions
 - Write in the same language as the majority of the source content.
 - If there is little activity, write a short honest brief about the state of their communities rather than filler.
 - ONLY output valid JSON, no markdown fences`,

@@ -141,7 +141,7 @@ export function MyContributionsSummary() {
                   <td className="p-2 font-medium">
                     <div className="flex items-center gap-1.5">
                       <Link
-                        to={`/quests/${q.quest_id}?tab=proposals`}
+                        to={`/quests/${q.quest_id}?tab=work&section=contributions`}
                         className="hover:text-primary hover:underline transition-colors"
                       >
                         {q.quest_title}
@@ -152,7 +152,7 @@ export function MyContributionsSummary() {
                         </Badge>
                       )}
                       <Link
-                        to={`/quests/${q.quest_id}?tab=proposals`}
+                        to={`/quests/${q.quest_id}?tab=work&section=contributions`}
                         className="text-muted-foreground hover:text-primary transition-colors shrink-0"
                         title={t("myContributions.viewContributions")}
                       >

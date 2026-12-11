@@ -22,7 +22,7 @@ interface Row {
   user_id: string; role: string | null; status: string | null; access_level: string | null; ends_at: string | null;
   name: string | null; avatar_url: string | null;
 }
-interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; status: string; name: string }
+interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; status: string; requested_by: "guild" | "entity"; name: string }
 interface Entity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
 
 const NO_CLASS = "__none__";
@@ -75,7 +75,7 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
     enabled: !!access?.is_admin,
     queryFn: async (): Promise<Link[]> => {
       const { data, error } = await (supabase as any).from("guild_entity_links")
-        .select("id, entity_type, entity_id, link_type, status").eq("quest_id", questId).order("created_at");
+        .select("id, entity_type, entity_id, link_type, status, requested_by").eq("quest_id", questId).order("created_at");
       if (error) throw error;
       const gIds = (data ?? []).filter((l: any) => l.entity_type === "GUILD").map((l: any) => l.entity_id);
       const cIds = (data ?? []).filter((l: any) => l.entity_type === "COMPANY").map((l: any) => l.entity_id);
@@ -298,6 +298,13 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                   <span className="text-sm flex-1 truncate">{l.name}</span>
                   <Badge variant="secondary" className="text-[11px]">{t(`questRegister.role.${l.link_type}`)}</Badge>
                   {l.status !== "validated" && <Badge variant="outline" className="text-[11px]">{t(`questRegister.linkStatus.${l.status}`, { defaultValue: l.status })}</Badge>}
+                  {/* Une structure qui demande à rejoindre la quête : ses responsables acceptent ou retirent la demande. */}
+                  {l.status === "pending" && l.requested_by === "entity" && (
+                    <Button size="sm" variant="outline" className="h-8" disabled={!!busy}
+                      onClick={async () => { if (await run(`accept:${l.id}`, () => (supabase as any).rpc("decide_guild_link", { p_link_id: l.id, p_action: "accept" }))) refetchLinks(); }}>
+                      {t("questRegister.acceptLink")}
+                    </Button>
+                  )}
                   <Button size="icon" variant="ghost" className="h-8 w-8" disabled={!!busy} aria-label={t("questRegister.remove")}
                     onClick={async () => { if (await run(l.id, () => (supabase as any).rpc("decide_guild_link", { p_link_id: l.id, p_action: "remove" }))) refetchLinks(); }}>
                     {busy === l.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}

@@ -15,6 +15,8 @@ export interface QuestChoice {
   title: string;
   description: string;
   needs: boolean[];
+  /** Projet rattaché à une quête ou une guilde qui existe déjà, au lieu d'être créé. */
+  link?: { kind: "quest" | "guild"; id: string; i_am_admin: boolean } | null;
 }
 
 export interface IntegrationSelection {
@@ -38,7 +40,12 @@ export interface ApplyInput {
 
 /** Nombre d'écritures à faire, pour la barre d'avancement. */
 export function countSteps(selection: IntegrationSelection, withTerritory: boolean): number {
-  return 1 + (withTerritory ? 1 : 0) + selection.quests.reduce((n, q) => n + (q.on ? 1 + q.needs.filter(Boolean).length : 0), 0);
+  return 1 + (withTerritory ? 1 : 0) + selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
+}
+
+/** Les besoins vont dans une quête créée, ou dans une quête existante que la personne administre ; jamais ailleurs. */
+export function addsNeeds(q: QuestChoice): boolean {
+  return !q.link || (q.link.kind === "quest" && q.link.i_am_admin);
 }
 
 export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string; recordId: string }> {
@@ -46,6 +53,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   const progress: IntegrationProgress = { quests: {}, needs: {}, ...input.progress };
   progress.quests = { ...(progress.quests ?? {}) };
   progress.needs = { ...(progress.needs ?? {}) };
+  progress.links = { ...(progress.links ?? {}) };
   const withTerritory = selection.territory && !!input.territoryId;
   const total = countSteps(selection, withTerritory);
   let done = 0;
@@ -101,6 +109,21 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     if (!choice.on) continue;
     const source = dossier.quetes[qi];
     let questId = progress.quests[String(qi)];
+    if (choice.link && !questId) {
+      // Rattacher : la guilde du dossier devient partenaire de la quête, ou membre du réseau de la guilde.
+      // Directement si la personne administre les deux côtés, sinon les responsables de l'autre côté décident.
+      const link = choice.link;
+      if (!progress.links[String(qi)]) {
+        const { data: status, error } = link.kind === "quest"
+          ? await client.rpc("request_quest_link" as any, { p_quest_id: link.id, p_entity_type: "GUILD", p_entity_id: guildId, p_link_type: "partner" } as any)
+          : await client.rpc("request_guild_link" as any, { p_guild_id: link.id, p_entity_type: "GUILD", p_entity_id: guildId, p_link_type: "member" } as any);
+        if (error) throw error;
+        progress.links[String(qi)] = `${link.kind}:${link.id}:${String(status)}`;
+        await step();
+      }
+      if (!addsNeeds(choice)) continue;
+      questId = link.id;
+    }
     if (!questId) {
       const { data: quest, error } = await client.from("quests").insert({
         title: choice.title.trim() || source.titre,
@@ -146,6 +169,10 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     guild: { id: guildId, created: decision.kind === "create" },
     territory_id: withTerritory ? input.territoryId : null,
     quests: Object.entries(progress.quests).map(([qi, id]) => ({ id, source: dossier.quetes[Number(qi)]?.source ?? null })),
+    linked: Object.entries(progress.links).map(([qi, value]) => {
+      const [kind, id, status] = value.split(":");
+      return { kind, id, status, source: dossier.quetes[Number(qi)]?.source ?? null };
+    }),
     needs: Object.entries(progress.needs).map(([key, id]) => {
       const [qi, ni] = key.split(".").map(Number);
       return { id, source: dossier.quetes[qi]?.besoins[ni]?.source ?? null };

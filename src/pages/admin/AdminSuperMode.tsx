@@ -7,6 +7,7 @@ import { AdminEntityEditor } from "@/components/AdminEntityEditor";
 import { PlatformBroadcastDialog } from "@/components/PlatformBroadcastDialog";
 import { BroadcastHistoryPanel } from "@/components/broadcast/BroadcastHistoryPanel";
 import { CreditTransfersMonitor } from "@/components/admin/CreditTransfersMonitor";
+import { DemoFeveAdminCard } from "@/components/admin/DemoFeveAdminCard";
 
 export default function AdminSuperMode() {
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export default function AdminSuperMode() {
       <p className="text-sm text-muted-foreground max-w-xl">
         {t("uiAdminSuperMode.searchAndInspectAnyRecordEdit")}
       </p>
+      <DemoFeveAdminCard />
 
       <PlatformBroadcastDialog />
 

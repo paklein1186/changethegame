@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyPostUpvote } from "@/lib/commentNotifications";
 
 export function usePostUpvotes(postIds: string[]) {
   const { user } = useAuth();
@@ -27,7 +27,6 @@ export function usePostUpvotes(postIds: string[]) {
 export function useTogglePostUpvote() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  const { notifyPostUpvote } = useNotifications();
 
   return useMutation({
     mutationFn: async ({ postId, hasUpvoted, postAuthorId }: { postId: string; hasUpvoted: boolean; postAuthorId?: string }) => {
@@ -47,26 +46,8 @@ export function useTogglePostUpvote() {
           .insert({ user_id: userId, post_id: postId } as any);
         if (error) throw error;
 
-        // Notify post author (with 24h dedup)
-        if (postAuthorId && postAuthorId !== userId) {
-          const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-          const { data: existing } = await supabase
-            .from("notifications")
-            .select("id")
-            .eq("user_id", postAuthorId)
-            .eq("type", "POST_UPVOTED")
-            .eq("related_entity_id", postId)
-            .gte("created_at", since)
-            .limit(1);
-          if (!existing?.length) {
-            const { data: profile } = await supabase
-              .from("profiles_public")
-              .select("name")
-              .eq("user_id", userId)
-              .maybeSingle();
-            notifyPostUpvote({ postId, postAuthorId, upvoterName: profile?.name || "Someone" });
-          }
-        }
+        // L'auteur : la base vérifie le vote et ne prévient qu'une fois par 24 heures.
+        if (postAuthorId && postAuthorId !== userId) notifyPostUpvote(postId);
       }
     },
     onSuccess: () => {

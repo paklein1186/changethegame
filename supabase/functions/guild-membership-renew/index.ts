@@ -241,7 +241,7 @@ serve(async (req) => {
           t.reminder.subject(guild.name, date),
           [t.reminder.body(guild.name, interval, date), short ? t.reminder.short(fee - balance) : t.reminder.ok],
           t.details(fee, date, balance),
-          short ? { label: t.wallet, url: `${BASE_URL}/settings/wallet` } : { label: t.manage, url: guildLink },
+          short ? { label: t.wallet, url: `${BASE_URL}/work?tab=wallet` } : { label: t.manage, url: guildLink },
         );
         if (!sent) continue; // réessai au prochain passage, sans doublon de notification
         await notify(t.reminder.title, t.reminder.notif(guild.name, date, fee));
@@ -295,7 +295,7 @@ serve(async (req) => {
           t.failed.subject(guild.name),
           [t.failed.body(guild.name, fee, balance), t.failed.grace(graceDate)],
           undefined,
-          { label: t.wallet, url: `${BASE_URL}/settings/wallet` },
+          { label: t.wallet, url: `${BASE_URL}/work?tab=wallet` },
         );
         results.grace++;
       } else if (now > graceUntil.getTime()) {
