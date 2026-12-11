@@ -275,7 +275,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
             type: "contract_signature_request",
             title: `Contract signature requested`,
             message: `You've been asked to sign the contract for "${quest.title}"`,
-            link: `/quests/${quest.id}?tab=contract`,
+            link: `/quests/${quest.id}?tab=work&section=contract`,
             is_read: false,
           });
         }
@@ -344,7 +344,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
           type: "contract_declined",
           title: "Contract signature declined",
           message: `A signatory declined the contract for "${quest.title}"`,
-          link: `/quests/${quest.id}?tab=contract`,
+          link: `/quests/${quest.id}?tab=work&section=contract`,
           is_read: false,
         });
       }
@@ -382,7 +382,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
             type: "amendment_proposed",
             title: `Amendment #${nextNum} proposed`,
             message: `A new amendment has been proposed for the contract in "${quest.title}"`,
-            link: `/quests/${quest.id}?tab=contract`,
+            link: `/quests/${quest.id}?tab=work&section=contract`,
             is_read: false,
           });
         }

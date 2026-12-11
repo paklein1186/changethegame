@@ -159,7 +159,7 @@ function ExcerptCard({
       <div className="flex items-center gap-3 min-w-0">
         {excerpt.created_by_user_id && (
           <Link
-            to={`/profile/${excerpt.created_by_user_id}`}
+            to={`/users/${excerpt.created_by_user_id}`}
             className="flex items-center gap-2 hover:text-foreground transition-colors min-w-0"
             onClick={(e) => e.stopPropagation()}
           >
@@ -334,7 +334,7 @@ function ExcerptCard({
           <div className="flex items-center gap-3 pb-2 border-b border-border">
             {excerpt.created_by_user_id && (
               <Link
-                to={`/profile/${excerpt.created_by_user_id}`}
+                to={`/users/${excerpt.created_by_user_id}`}
                 className="flex items-center gap-2 hover:text-foreground transition-colors"
               >
                 <Avatar className="h-8 w-8 ring-1 ring-border">

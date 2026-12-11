@@ -1,3 +1,4 @@
+import { useState } from "react";
 /**
  * TerritoryGuestPortal.tsx
  * ─────────────────────────────────────────────────────────────────────────────
@@ -18,7 +19,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useTranslation } from "react-i18next";
 import { GuestContentGate } from "@/components/GuestContentGate";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import { supabase } from "@/integrations/supabase/client";
@@ -201,6 +204,24 @@ export function TerritoryGuestPortal({
 }: TerritoryGuestPortalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [settingTerritory, setSettingTerritory] = useState(false);
+  // « Définir comme mon territoire » : ajouté d'un clic (la page de réglages visée n'existait pas).
+  const setAsMyTerritory = async () => {
+    if (!user?.id || settingTerritory) return;
+    setSettingTerritory(true);
+    const { error } = await supabase.from("user_territories").upsert(
+      { user_id: user.id, territory_id: territory.id },
+      { onConflict: "user_id,territory_id", ignoreDuplicates: true },
+    );
+    setSettingTerritory(false);
+    if (error) { toast({ title: t("guestPortal.territorySetError"), variant: "destructive" }); return; }
+    toast({ title: t("guestPortal.territorySet", { name: territory.name }) });
+    qc.invalidateQueries({ queryKey: ["territory-is-member", territory.id] });
+    qc.invalidateQueries({ queryKey: ["user-territories"] });
+  };
   const { data: highlights } = useTerritoryHighlights(territory.id);
   const { data: subTerritories = [] } = useSubTerritories(territory.id);
   const guilds = highlights?.guilds ?? [];
@@ -355,7 +376,8 @@ export function TerritoryGuestPortal({
             {isAuthenticated ? (
               <Button
                 size="sm"
-                onClick={() => navigate(`/settings?tab=territory&set=${territory.id}`)}
+                onClick={setAsMyTerritory}
+                disabled={settingTerritory}
                 className="gap-1.5"
               >
                 <MapPin className="h-3.5 w-3.5" /> {t("guestPortal.setAsMyTerritory")}

@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CurrentUserProvider } from "@/hooks/useCurrentUser";
 import { NotificationProvider } from "@/hooks/useNotifications";
@@ -34,7 +34,6 @@ import FeedHub from "./pages/FeedHub";
 import NetworkHub from "./pages/NetworkHub";
 import MeHub from "./pages/MeHub";
 import GuildDetail from "./pages/GuildDetail";
-import GuildEdit from "./pages/GuildEdit";
 import GuildSettings from "./pages/GuildSettings";
 import QuestDetail from "./pages/QuestDetail";
 import QuestSettings from "./pages/QuestSettings";
@@ -212,6 +211,12 @@ function ScrollToTop(): null {
   return null;
 }
 
+/** Ancienne page d'édition (données fictives) : les réglages de la guilde l'ont remplacée. */
+function GuildEditRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/guilds/${id}/settings`} replace />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ResetCacheOnAccountChange />
@@ -360,7 +365,7 @@ const App = () => (
                 <Route path="/me" element={<RequireAuth><SettingsPage /></RequireAuth>} />
                 <Route path="/me/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
                 <Route path="/settings/wallet" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-                <Route path="/guilds/:id/edit" element={<RequireAuth><GuildEdit /></RequireAuth>} />
+                <Route path="/guilds/:id/edit" element={<GuildEditRedirect />} />
                 <Route path="/guilds/:id/settings" element={<RequireAuth><GuildSettings /></RequireAuth>} />
                 <Route path="/quests/:id/settings" element={<RequireAuth><QuestSettings /></RequireAuth>} />
                 <Route path="/profile/edit" element={<RequireAuth><ProfileEdit /></RequireAuth>} />

@@ -1,4 +1,5 @@
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -359,7 +360,8 @@ export default function QuestDetail() {
   const [uDraft, setUDraft] = useState(false);
   const [uVisibility, setUVisibility] = useState("PUBLIC");
   const [uPostAs, setUPostAs] = useState<import("@/components/feed/PostAsSelector").PostAsEntity | null>(null);
-  const activeTab = searchParams.get("tab") || "explore";
+  // Anciens noms d'onglets (notifications, Pi, liens) : voir src/lib/tabAliases.ts.
+  const requestedTab = resolveTab("quest", searchParams.get("tab"), searchParams.get("section"));
   const setActiveTab = (v: string) => setSearchParams(prev => {
     const next = new URLSearchParams(prev);
     if (v === "explore") next.delete("tab"); else next.set("tab", v);
@@ -456,6 +458,8 @@ export default function QuestDetail() {
   const territories = (quest.quest_territories || []).map((qt: any) => qt.territories).filter(Boolean);
   const isOwner = isLoggedIn && currentUser.id === quest.created_by_user_id;
   const isParticipant = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id);
+  const activeTab = availableTab("quest", requestedTab.tab, (tab) =>
+    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["matchmaker", "memory", "fundraising-ai"].includes(tab) ? isOwner : true);
   const isCollaborator = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR"));
 
   const isGuildAdmin = !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role);
@@ -1188,6 +1192,7 @@ export default function QuestDetail() {
             isParticipant={isParticipant}
             isCollaborator={isCollaborator}
             isGuildAdmin={isGuildAdmin}
+            initialSection={requestedTab.section}
           />
         </TabsContent>
 
@@ -1211,6 +1216,7 @@ export default function QuestDetail() {
             onEditUpdate={openEditUpdate}
             onDeleteUpdate={deleteUpdate}
             onTogglePin={togglePin}
+            initialSub={requestedTab.section}
             documentsSlot={(
               <div className="space-y-6">
                 <QuestExternalLinks questId={quest.id} isOwner={isOwner} />

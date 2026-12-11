@@ -411,7 +411,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
       entityType: "GUILD", entityId: guildId, entityName: guild.name,
       actorUserId: currentUser.id, notifType: "FOLLOWED_ENTITY_NEW_SERVICE",
       title: `New service: ${svcTitle.trim()}`, body: `A new service was added in ${guild.name}`,
-      deepLinkUrl: `/guilds/${guildId}?tab=services`,
+      deepLinkUrl: `/guilds/${guildId}?tab=work`,
     });
     setSvcTitle(""); setSvcDesc(""); setSvcDuration("60"); setSvcPrice("0");
     setSvcLocationType(OnlineLocationType.JITSI); setSvcImageUrl(undefined);

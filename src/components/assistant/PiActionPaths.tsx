@@ -81,7 +81,7 @@ function getActionPaths(t: TFunction): ActionPath[] {
       icon: "📊",
       label: t("piActions.impact.label"),
       actions: [
-        { label: t("piActions.impact.myContributions"), type: "navigate", route: "/me?tab=contributions" },
+        { label: t("piActions.impact.myContributions"), type: "navigate", route: "/me?tab=ovn" },
         { label: t("piActions.impact.valuePieRewards"), type: "navigate", route: "/work?tab=quests" },
         { label: t("piActions.impact.territoryIndicators"), type: "prompt", prompt: t("piActions.impact.territoryIndicatorsPrompt") },
         { label: t("piActions.impact.xpLevel"), type: "navigate", route: "/me/xp" },

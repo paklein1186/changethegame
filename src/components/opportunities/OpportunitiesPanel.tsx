@@ -381,7 +381,7 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground py-3">
           {t(questId ? "matchOpportunities.emptyQuest" : "matchOpportunities.empty")}{" "}
-          {!questId && <Link to="/me?tab=overview" className="text-primary hover:underline">{t("matchOpportunities.completeOffer")}</Link>}
+          {!questId && <Link to="/me?tab=services" className="text-primary hover:underline">{t("matchOpportunities.completeOffer")}</Link>}
         </p>
       ) : (
         <ul className="space-y-2">

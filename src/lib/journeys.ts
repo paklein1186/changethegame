@@ -44,7 +44,7 @@ export function stepHref(j: Journey, step: JourneyStep, userId: string): string 
   if (isWaiting(j, step)) return null;
   const id = j.context_id ?? "";
   switch (`${j.journey}.${step.key}`) {
-    case "member.introduce": return `/guilds/${id}?tab=discussions`;
+    case "member.introduce": return `/guilds/${id}?tab=activity&section=discussions`;
     case "member.follow_quest": return `/guilds/${id}?tab=work`;
     case "seats.assign":
     case "seats.confirm": return `/rejoindre/${j.ref_id ?? ""}`;

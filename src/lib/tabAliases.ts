@@ -1,0 +1,94 @@
+/**
+ * Onglets des pages à onglets (audit du 11/12) : les pages de guilde, de quête, d'organisation et « Mon espace » ont
+ * regroupé leurs onglets, mais les anciens noms restent dans les boutons, les notifications déjà envoyées et les
+ * consignes de Pi. Un onglet inconnu laissait la page vide : chaque ancien nom mène ici à l'onglet qui contient
+ * désormais ce contenu (et à sa section quand il y en a une), et tout autre nom retombe sur l'onglet par défaut.
+ */
+export interface TabTarget { tab: string; section?: string }
+
+interface PageTabs { tabs: readonly string[]; fallback: string; aliases: Record<string, TabTarget> }
+
+const AI: TabTarget = { tab: "ai" };
+
+export const PAGE_TABS = {
+  guild: {
+    tabs: ["overview", "network", "work", "activity", "ovn", "contribution-map", "living", "ai", "graph", "matchmaker"],
+    fallback: "overview",
+    aliases: {
+      discussion: { tab: "activity", section: "discussions" },
+      discussions: { tab: "activity", section: "discussions" },
+      wall: { tab: "activity", section: "discussions" },
+      docs: { tab: "activity", section: "docs" },
+      decisions: { tab: "activity", section: "decisions" },
+      rituals: { tab: "activity", section: "rituals" },
+      events: { tab: "work" },
+      services: { tab: "work" },
+      quests: { tab: "work" },
+      needs: { tab: "work" },
+      members: { tab: "network" },
+      partners: { tab: "overview" },
+      partnerships: { tab: "overview" },
+      board: { tab: "overview" },
+      "ai-chat": AI, facilitator: AI, memory: AI, agents: AI, "ai-guidance": AI, monetization: AI, "agent-revenue": AI,
+    },
+  },
+  quest: {
+    tabs: ["explore", "work", "activity", "living", "agents", "ai-chat", "trust", "pods", "documents", "matchmaker", "memory", "fundraising-ai"],
+    fallback: "explore",
+    aliases: {
+      tasks: { tab: "work", section: "tasks" },
+      subtasks: { tab: "work", section: "tasks" },
+      contributions: { tab: "work", section: "contributions" },
+      proposals: { tab: "work", section: "contributions" },
+      validation: { tab: "work", section: "validation" },
+      contract: { tab: "work", section: "contract" },
+      rewards: { tab: "work", section: "rewards" },
+      updates: { tab: "activity", section: "updates" },
+      wall: { tab: "activity", section: "discussion" },
+      discussion: { tab: "activity", section: "discussion" },
+      discussions: { tab: "activity", section: "discussion" },
+      rituals: { tab: "activity", section: "rituals" },
+      decisions: { tab: "activity", section: "decisions" },
+      opportunities: { tab: "activity", section: "opportunities" },
+      needs: { tab: "explore" },
+      participants: { tab: "explore" },
+    },
+  },
+  company: {
+    tabs: ["overview", "members", "quests", "services", "jobs", "partnerships", "trust", "wall", "ai-chat"],
+    fallback: "overview",
+    aliases: { partners: { tab: "partnerships" } },
+  },
+  me: {
+    tabs: ["profile", "persona", "language", "quests", "guilds", "pods", "courses", "services", "calendar", "bookings",
+      "wallet", "ovn", "giveback", "houses", "starred", "notifications", "account", "privacy", "referrals", "apps",
+      "website", "history"],
+    fallback: "profile",
+    aliases: {
+      contributions: { tab: "ovn" },
+      overview: { tab: "profile" },
+      wall: { tab: "profile" },
+      territory: { tab: "persona" },
+      settings: { tab: "account" },
+    },
+  },
+} satisfies Record<string, PageTabs>;
+
+export type TabbedPage = keyof typeof PAGE_TABS;
+
+/** L'onglet (et la section) à ouvrir pour la valeur de `?tab=` ; `section` explicite (`?section=`) l'emporte. */
+export function resolveTab(page: TabbedPage, raw: string | null | undefined, section?: string | null): TabTarget {
+  const cfg: PageTabs = PAGE_TABS[page];
+  const key = (raw ?? "").trim();
+  const target: TabTarget = !key
+    ? { tab: cfg.fallback }
+    : cfg.tabs.includes(key)
+      ? { tab: key }
+      : cfg.aliases[key] ?? { tab: cfg.fallback };
+  return section ? { ...target, section } : target;
+}
+
+/** Repli quand l'onglet existe mais n'est pas proposé à cette personne (ex. Travail d'une quête pour un visiteur). */
+export function availableTab(page: TabbedPage, tab: string, available: (tab: string) => boolean): string {
+  return available(tab) ? tab : PAGE_TABS[page].fallback;
+}

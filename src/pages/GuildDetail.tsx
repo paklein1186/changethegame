@@ -91,6 +91,7 @@ import { Leaf, Network } from "lucide-react";
 import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
 import { usePersona } from "@/hooks/usePersona";
 import { GuildMembershipCard } from "@/components/guild/GuildMembershipCard";
+import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { GuildEuroMembershipCard } from "@/components/guild/GuildEuroMembershipCard";
 import { GuildAdherentBadge } from "@/components/guild/GuildAdherentBadge";
 import { GuildOVNTab } from "@/components/guild/GuildOVNTab";
@@ -164,12 +165,14 @@ function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig 
 }
 
 /** Clustered subtabs: Discussions, Docs, Decisions, Rituals */
-function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, currentMembership, members, territories, topics, guildMembership, duesInOrder }: {
+const ACTIVITY_SUBS = ["discussions", "docs", "decisions", "rituals"];
+
+function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, currentMembership, members, territories, topics, guildMembership, duesInOrder, initialSub }: {
   guild: any; fc: any; isAdmin: boolean; isMember: boolean; currentUser: any; currentMembership: any; members: any[]; territories: any[]; topics: any[];
-  guildMembership?: any; duesInOrder?: boolean;
+  guildMembership?: any; duesInOrder?: boolean; initialSub?: string;
 }) {
   const { t } = useTranslation();
-  const [sub, setSub] = useState("discussions");
+  const [sub, setSub] = useState(initialSub && ACTIVITY_SUBS.includes(initialSub) ? initialSub : "discussions");
   return (
     <Tabs value={sub} onValueChange={setSub}>
       <TabsList>
@@ -326,9 +329,8 @@ export default function GuildDetail() {
   
   const [showGuildXpDialog, setShowGuildXpDialog] = useState(false);
   const [guildSp, setGuildSp] = useSearchParams();
-  const legacyTabMap: Record<string, string> = { discussion: "human-interactions", docs: "human-interactions", decisions: "human-interactions", rituals: "human-interactions", "ai-chat": "ai", facilitator: "ai", memory: "ai", agents: "ai", "ai-guidance": "ai", board: "overview", monetization: "ai", "agent-revenue": "ai" };
-  const rawTab = guildSp.get("tab") || "overview";
-  const activeTab = legacyTabMap[rawTab] || rawTab;
+  // Anciens noms d'onglets (notifications, Pi, liens) : voir src/lib/tabAliases.ts.
+  const requestedTab = resolveTab("guild", guildSp.get("tab"), guildSp.get("section"));
   const setActiveTab = (v: string) => setGuildSp(prev => {
     const next = new URLSearchParams(prev);
     if (v === "overview") next.delete("tab"); else next.set("tab", v);
@@ -393,6 +395,7 @@ export default function GuildDetail() {
   const currentMembership = isLoggedIn ? (guild.guild_members || []).find((gm: any) => gm.user_id === currentUser.id) : undefined;
   const isAdmin = currentMembership?.role === "ADMIN";
   const isMember = !!currentMembership;
+  const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : tab === "matchmaker" ? isAdmin : true));
   const followState = guildFollowState(isFollowing, isMember, isAdmin);
 
   const requireAuth = (action: string, callback?: () => void) => {
@@ -445,7 +448,7 @@ export default function GuildDetail() {
       entityType: "GUILD", entityId: guild.id, entityName: guild.name,
       actorUserId: currentUser.id, notifType: "FOLLOWED_ENTITY_NEW_SERVICE",
       title: `New service: ${svcTitle.trim()}`, body: `A new service was added in ${guild.name}`,
-      deepLinkUrl: `/guilds/${guild.id}?tab=services`,
+      deepLinkUrl: `/guilds/${guild.id}?tab=work`,
     });
     qc.invalidateQueries({ queryKey: ["services-for-guild", id] });
     setSvcTitle(""); setSvcDesc(""); setSvcDuration("60"); setSvcPrice("0");
@@ -932,6 +935,7 @@ export default function GuildDetail() {
             topics={topics}
             guildMembership={guildMembership}
             duesInOrder={duesInOrder}
+            initialSub={requestedTab.section}
           />
         </TabsContent>
 
