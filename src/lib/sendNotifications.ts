@@ -9,7 +9,8 @@ export type NotificationDraft = {
   related_entity_type?: string | null;
   related_entity_id?: string | null;
   deep_link_url?: string | null;
-  data?: Record<string, unknown> | null;
+  /** Objet JSON (par ex. `{ i18n }` de notifColumns). */
+  data?: unknown;
 };
 
 export type SendNotificationsResult = { inserted: number; refused: number };

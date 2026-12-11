@@ -26,6 +26,8 @@ export type FanOutRequest = {
   title: unknown;
   notifBody: unknown;
   deepLinkUrl: unknown;
+  /** `data` de la notification (clé de traduction `i18n`…) : un objet borné, ou rien. */
+  data?: unknown;
 };
 
 export type FanOutDecision =
@@ -139,7 +141,7 @@ export async function authorizeFanOut(
   req: FanOutRequest,
   now: Date = new Date(),
 ): Promise<FanOutDecision> {
-  const { entityType, entityId, notifType, title, notifBody, deepLinkUrl } = req;
+  const { entityType, entityId, notifType, title, notifBody, deepLinkUrl, data } = req;
   if (typeof entityType !== "string" || !["GUILD", "COMPANY", "QUEST", "USER"].includes(entityType)) {
     return refuse(400, "unsupported entity type");
   }
@@ -150,6 +152,9 @@ export async function authorizeFanOut(
   if (typeof title !== "string" || !title.trim() || title.length > 300) return refuse(400, "invalid title");
   if (notifBody != null && (typeof notifBody !== "string" || notifBody.length > 1000)) return refuse(400, "invalid body");
   if (!isInternalPath(deepLinkUrl)) return refuse(400, "link must be an internal path");
+  if (data != null && (typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 8000)) {
+    return refuse(400, "invalid data");
+  }
 
   if (COURSE_TYPES.includes(notifType)) {
     return await authorizeCourse(db, callerId, entityType, entityId, notifType, deepLinkUrl);

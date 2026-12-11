@@ -14,7 +14,7 @@ export default function CreateGuildInfoPage() {
         <p>{t("uiCreateGuildInfoPage.youCanRequireApplicationsOrKeep")}</p>
       </ContentSection>
 
-      <ContentCTA links={[{ label: t("uiCreateGuildInfoPage.createAGuild"), href: "/me/guilds" }]} />
+      <ContentCTA links={[{ label: t("uiCreateGuildInfoPage.createAGuild"), href: "/explore?tab=entities&create=guild" }]} />
     </ContentPageShell>
   );
 }

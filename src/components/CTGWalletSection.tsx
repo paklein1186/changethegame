@@ -268,7 +268,7 @@ export function CTGWalletSection() {
         )}
 
         <p className="text-xs text-muted-foreground">
-          <Link to="/me?tab=wallet" className="text-primary hover:underline">{t("uiCTGWalletSection.viewPlatformCredits")}</Link>
+          <Link to="/work?tab=wallet" className="text-primary hover:underline">{t("uiCTGWalletSection.viewPlatformCredits")}</Link>
         </p>
       </div>
 

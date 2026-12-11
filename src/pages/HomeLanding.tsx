@@ -15,6 +15,7 @@ import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { LandingLanguageSwitcher } from "@/components/LandingLanguageSwitcher";
 import { LandingStatBar } from "@/components/landing/LandingStatBar";
 import { LandingLivingMapSection } from "@/components/landing/LandingLivingMapSection";
+import { IntegrateNetworkTeaser } from "@/components/landing/IntegrateNetworkTeaser";
 import { LandingEntityConstellation } from "@/components/landing/LandingEntityConstellation";
 
 import { useTranslation } from "react-i18next";
@@ -215,6 +216,8 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
 
         {/* ─── Living map: what is connecting right now ─── */}
         <LandingLivingMapSection />
+
+        {mode === "territory" && <IntegrateNetworkTeaser />}
 
         {/* ─── Problem ─── */}
         <section className="border-b border-border">

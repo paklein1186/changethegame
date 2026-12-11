@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -218,8 +219,7 @@ export function useCreatePost() {
             await sendNotifications({
               user_id: contextId,
               type: "FOLLOWED_USER_NEW_POST",
-              title: "New post on your wall",
-              body: `${authorName} posted on your wall`,
+              ...notifColumns(notifText("wallPost", { actor: authorName })),
               related_entity_type: "FEED_POST",
               related_entity_id: postId,
               deep_link_url: `/users/${contextId}`,

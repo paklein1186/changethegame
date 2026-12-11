@@ -1,14 +1,8 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { supabase } from "@/integrations/supabase/client";
 import { sendNotifications } from "@/lib/sendNotifications";
 
 type EntityType = "quest" | "guild" | "pod" | "company";
-
-const ENTITY_LABELS: Record<EntityType, string> = {
-  quest: "Quest",
-  guild: "Guild",
-  pod: "Pod",
-  company: "Organization",
-};
 
 const DEEP_LINKS: Record<EntityType, (id: string) => string> = {
   quest: (id) => `/quests/${id}`,
@@ -40,13 +34,10 @@ export async function sendInviteNotification(params: {
     if (pref && !pref.notify_invitations_to_units) return;
 
     // send_notifications skips a duplicate sent less than a minute ago.
-    const label = ENTITY_LABELS[params.entityType];
-
     await sendNotifications({
       user_id: params.invitedUserId,
       type: "USER_INVITED_TO_UNIT",
-      title: `You've been invited to a ${label}`,
-      body: `${params.inviterName} invited you to "${params.entityName}"`,
+      ...notifColumns(notifText(`invitedTo.${params.entityType}`, { inviter: params.inviterName, entity: params.entityName })),
       related_entity_type: params.entityType.toUpperCase(),
       related_entity_id: params.entityId,
       deep_link_url: DEEP_LINKS[params.entityType](params.entityId),

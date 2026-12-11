@@ -553,13 +553,341 @@ var propose_integration_default = defineTool12({
   }
 });
 
+// src/lib/mcp/tools/list-my-entities.ts
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z11 } from "npm:zod@^3.25.76";
+var list_my_entities_default = defineTool13({
+  name: "list_my_entities",
+  title: "List the entities I belong to",
+  description: "List everything the signed-in user administers, stewards or belongs to on changethegame \u2014 organisations, guilds, quests, territories they steward, courses they author and quest needs they wrote \u2014 with their role, so you can read one with `get_entity` and change its public profile with `update_entity`.",
+  inputSchema: {
+    limit: z11.number().int().min(1).max(100).default(50).describe("Maximum number of rows per kind.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ limit }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const max = limit ?? 50;
+    const [companyRoles, contactOf, guildRoles, questRoles, stewardships, courses, needs] = await Promise.all([
+      supabase.from("company_members").select("company_id, role").eq("user_id", userId).limit(max),
+      supabase.from("companies").select("id, name").eq("contact_user_id", userId).eq("is_deleted", false).limit(max),
+      supabase.from("guild_members").select("guild_id, role").eq("user_id", userId).limit(max),
+      supabase.from("quest_participants").select("quest_id, role, access_level").eq("user_id", userId).limit(max),
+      supabase.from("trust_edges").select("to_node_id").eq("from_node_type", "profile").eq("from_node_id", userId).eq("to_node_type", "territory").eq("edge_type", "stewardship").eq("status", "active").limit(max),
+      supabase.from("courses").select("id, title, is_published").eq("owner_user_id", userId).eq("is_deleted", false).limit(max),
+      supabase.from("quest_needs").select("id, title, quest_id, status").eq("created_by_user_id", userId).limit(max)
+    ]);
+    const failed = [companyRoles, contactOf, guildRoles, questRoles, stewardships, courses, needs].find((r) => r.error);
+    if (failed?.error) return { content: [{ type: "text", text: failed.error.message }], isError: true };
+    const companyIds = [.../* @__PURE__ */ new Set([...(companyRoles.data ?? []).map((r) => String(r.company_id)), ...(contactOf.data ?? []).map((r) => String(r.id))])];
+    const guildIds = (guildRoles.data ?? []).map((r) => String(r.guild_id));
+    const questIds = (questRoles.data ?? []).map((r) => String(r.quest_id));
+    const territoryIds = (stewardships.data ?? []).map((r) => String(r.to_node_id));
+    const [companies, guilds, quests, territories] = await Promise.all([
+      companyIds.length ? supabase.from("companies").select("id, name").in("id", companyIds).eq("is_deleted", false) : Promise.resolve({ data: [] }),
+      guildIds.length ? supabase.from("guilds").select("id, name").in("id", guildIds).eq("is_deleted", false) : Promise.resolve({ data: [] }),
+      questIds.length ? supabase.from("quests").select("id, title, status").in("id", questIds).eq("is_deleted", false) : Promise.resolve({ data: [] }),
+      territoryIds.length ? supabase.from("territories").select("id, name, level").in("id", territoryIds).eq("is_deleted", false) : Promise.resolve({ data: [] })
+    ]);
+    const companyRole = new Map((companyRoles.data ?? []).map((r) => [String(r.company_id), r.role]));
+    const guildRole = new Map((guildRoles.data ?? []).map((r) => [String(r.guild_id), r.role]));
+    const questRole = new Map((questRoles.data ?? []).map((r) => [String(r.quest_id), r]));
+    const contactIds = new Set((contactOf.data ?? []).map((r) => String(r.id)));
+    const payload = {
+      organisations: (companies.data ?? []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        my_role: companyRole.get(c.id) ?? null,
+        is_contact: contactIds.has(c.id)
+      })),
+      guilds: (guilds.data ?? []).map((g) => ({
+        id: g.id,
+        name: g.name,
+        my_role: guildRole.get(g.id) ?? null
+      })),
+      quests: (quests.data ?? []).map((q) => {
+        const row = questRole.get(q.id);
+        return { id: q.id, title: q.title, status: q.status, my_role: row?.role ?? null, my_access_level: row?.access_level ?? null };
+      }),
+      territories_i_steward: territories.data ?? [],
+      courses_i_author: courses.data ?? [],
+      needs_i_wrote: needs.data ?? []
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
+// src/lib/mcp/tools/get-entity.ts
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z12 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/entityProfiles.ts
+var LINKS = ["website_url", "linkedin_url", "twitter_url", "instagram_url"];
+var ENTITY_SPECS = {
+  organisation: {
+    table: "companies",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["name", "description", "mission_statement", "sector", "logo_url", "banner_url", ...LINKS],
+    required: ["name"],
+    topics: { table: "company_topics", fk: "company_id" },
+    territories: { table: "company_territories", fk: "company_id" },
+    path: "/companies/{id}"
+  },
+  guild: {
+    table: "guilds",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["name", "description", "logo_url", "banner_url", ...LINKS],
+    required: ["name"],
+    topics: { table: "guild_topics", fk: "guild_id" },
+    territories: { table: "guild_territories", fk: "guild_id" },
+    path: "/guilds/{id}"
+  },
+  quest: {
+    table: "quests",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "cover_image_url", "website_url"],
+    required: ["title"],
+    topics: { table: "quest_topics", fk: "quest_id" },
+    territories: { table: "quest_territories", fk: "quest_id" },
+    path: "/quests/{id}"
+  },
+  territory: {
+    table: "territories",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["summary"],
+    required: [],
+    path: "/territories/{id}"
+  },
+  course: {
+    table: "courses",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "cover_image_url", "level"],
+    required: ["title", "level"],
+    topics: { table: "course_topics", fk: "course_id" },
+    territories: { table: "course_territories", fk: "course_id" },
+    path: "/courses/{id}"
+  },
+  need: {
+    table: "quest_needs",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "category"],
+    required: ["title"],
+    extraColumns: ["quest_id", "status"],
+    path: "/quests/{quest_id}?tab=work"
+  },
+  profile: {
+    table: "profiles",
+    idColumn: "user_id",
+    nameField: "name",
+    fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
+    required: ["name"],
+    path: "/users/{user_id}"
+  }
+};
+var SITE2 = "https://changethegame.xyz";
+function specOf(type = "organisation") {
+  return Object(ENTITY_SPECS)[type];
+}
+function entityPath(type = "organisation", row = Object({})) {
+  return SITE2 + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
+}
+function entityColumns(type = "organisation") {
+  const spec = specOf(type);
+  return [.../* @__PURE__ */ new Set([spec.idColumn, "id", spec.nameField, ...spec.fields, ...spec.extraColumns ?? []])].join(", ");
+}
+function pickColumns(type = "organisation", row = Object({})) {
+  const picked = Object({});
+  for (const column of entityColumns(type).split(", ")) if (column in row) picked[column] = row[column];
+  return picked;
+}
+var MAX_LENGTH = 1e4;
+var FILLER = /(en cours de compl[ée]tion|fiche en cours|lorem ipsum|à compléter|a completer|to be completed|coming soon|placeholder)/i;
+var GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
+function valueProblem(field = "", value = Object(null)) {
+  if (value === null) return null;
+  if (typeof value !== "string") return `${field} must be text or null`;
+  if (value.length > MAX_LENGTH) return `${field} is longer than ${MAX_LENGTH} characters`;
+  if (FILLER.test(value)) return `${field} looks like placeholder text: leave it empty rather than filling it`;
+  if (field.endsWith("_url")) {
+    if (!/^https:\/\/[^\s]+$/i.test(value)) return `${field} must be an https:// address`;
+    if (GENERATED_IMAGE.test(value)) return `${field} points to a generated image: leave it empty rather than filling it`;
+  }
+  return null;
+}
+function pickPatch(type = "organisation", changes = Object({})) {
+  const spec = specOf(type);
+  const patch = Object({});
+  const rejected = new Array();
+  for (const [field, raw] of Object.entries(changes ?? {})) {
+    if (!spec.fields.includes(field)) {
+      rejected.push(`${field}: not editable here (editable: ${spec.fields.join(", ")})`);
+      continue;
+    }
+    const value = typeof raw === "string" ? raw.trim() === "" ? null : raw.trim() : raw;
+    if (value === null && spec.required.includes(field)) {
+      rejected.push(`${field}: cannot be empty`);
+      continue;
+    }
+    const problem = valueProblem(field, value);
+    if (problem) {
+      rejected.push(problem);
+      continue;
+    }
+    patch[field] = value;
+  }
+  return { patch, rejected };
+}
+
+// src/lib/mcp/tools/get-entity.ts
+var get_entity_default = defineTool14({
+  name: "get_entity",
+  title: "Read an entity's public profile",
+  description: "Read the public profile of an organisation, guild, quest, territory, course, quest need or person, as the signed-in user may see it, with the fields `update_entity` can change. For `profile`, omit `id` to read the user's own profile.",
+  inputSchema: {
+    type: z12.enum(["organisation", "guild", "quest", "territory", "course", "need", "profile"]).describe("Kind of entity."),
+    id: z12.string().uuid().optional().describe("Entity id (from list_my_entities, find_existing or search). Optional for `profile`.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ type, id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const spec = specOf(type);
+    const targetId = id ?? (type === "profile" ? userId : null);
+    if (!targetId) return { content: [{ type: "text", text: "An id is required for this type." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const { data: row, error } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (!row) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
+    const record = pickColumns(type, row);
+    const [topics, territories] = await Promise.all([
+      spec.topics ? supabase.from(String(spec.topics.table)).select("topic_id, topics(name)").eq(String(spec.topics.fk), targetId) : Promise.resolve({ data: null }),
+      spec.territories ? supabase.from(String(spec.territories.table)).select("territory_id, territories(name)").eq(String(spec.territories.fk), targetId) : Promise.resolve({ data: null })
+    ]);
+    const payload = {
+      type,
+      id: targetId,
+      url: entityPath(type, record),
+      editable_fields: spec.fields,
+      profile: record,
+      // Object() : la relation embarquée est typée comme une liste par supabase-js, c'est une ligne.
+      topics: spec.topics ? (topics.data ?? []).map((t) => Object(t.topics).name ?? null).filter(Boolean) : void 0,
+      territories: spec.territories ? (territories.data ?? []).map((t) => ({ id: t.territory_id, name: Object(t.territories).name ?? null })) : void 0
+    };
+    return {
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
+// src/lib/mcp/tools/update-entity.ts
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z13 } from "npm:zod@^3.25.76";
+var update_entity_default = defineTool15({
+  name: "update_entity",
+  title: "Update an entity's public profile",
+  description: "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+  inputSchema: {
+    type: z13.enum(["organisation", "guild", "quest", "territory", "course", "need", "profile"]).describe("Kind of entity."),
+    id: z13.string().uuid().optional().describe("Entity id. Omit for `profile` (the user's own)."),
+    changes: z13.record(z13.string(), z13.string().nullable()).optional().describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
+    topics: z13.array(z13.string().min(1).max(80)).max(20).optional().describe("Replace the entity's topics with these existing topic names (organisations, guilds, quests, courses)."),
+    territory_ids: z13.array(z13.string().uuid()).max(20).optional().describe("Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses). Find ids with find_existing.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ type, id, changes, topics, territory_ids }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const spec = specOf(type);
+    const targetId = type === "profile" ? userId : id;
+    if (!targetId) return { content: [{ type: "text", text: "An id is required for this type." }], isError: true };
+    if (type === "profile" && id && id !== userId) {
+      return { content: [{ type: "text", text: "Only the user's own profile can be changed." }], isError: true };
+    }
+    if (topics && !spec.topics) return { content: [{ type: "text", text: `A ${type} has no topics.` }], isError: true };
+    if (territory_ids && !spec.territories) return { content: [{ type: "text", text: `A ${type} has no territories.` }], isError: true };
+    const { patch, rejected } = pickPatch(type, changes ?? {});
+    if (rejected.length) return { content: [{ type: "text", text: `Nothing was changed:
+- ${rejected.join("\n- ")}` }], isError: true };
+    if (!Object.keys(patch).length && !topics && !territory_ids) {
+      return { content: [{ type: "text", text: "Nothing to change." }], isError: true };
+    }
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const { data: current, error: readError } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    if (!current) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
+    let topicIds = new Array();
+    if (topics) {
+      const { data: all, error } = await supabase.from("topics").select("id, name").eq("is_deleted", false).limit(5e3);
+      if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+      const byName = new Map((all ?? []).map((t) => [String(t.name).trim().toLowerCase(), String(t.id)]));
+      const unknown = topics.filter((n) => !byName.has(n.trim().toLowerCase()));
+      if (unknown.length) {
+        return { content: [{ type: "text", text: `Nothing was changed: unknown topics ${unknown.join(", ")}. Use existing topic names only.` }], isError: true };
+      }
+      topicIds = [...new Set(topics.map((n) => byName.get(n.trim().toLowerCase())))];
+    }
+    const territoryIds = [...new Set(territory_ids ?? [])];
+    if (territoryIds.length) {
+      const { data: found, error } = await supabase.from("territories").select("id").in("id", territoryIds).eq("is_deleted", false);
+      if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+      const known = new Set((found ?? []).map((t) => String(t.id)));
+      const unknown = territoryIds.filter((t) => !known.has(t));
+      if (unknown.length) return { content: [{ type: "text", text: `Nothing was changed: unknown territories ${unknown.join(", ")}.` }], isError: true };
+    }
+    const done = [];
+    if (Object.keys(patch).length) {
+      const { data: updated, error } = await supabase.from(String(spec.table)).update(patch).eq(String(spec.idColumn), targetId).select(spec.idColumn);
+      if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+      if (!updated || updated.length === 0) {
+        return { content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.` }], isError: true };
+      }
+      done.push(`fields: ${Object.keys(patch).join(", ")}`);
+    }
+    const links = [
+      ...topics && spec.topics ? [{ cfg: spec.topics, rows: topicIds.map((topic_id) => ({ topic_id })), label: "topics" }] : [],
+      ...territory_ids && spec.territories ? [{ cfg: spec.territories, rows: territoryIds.map((territory_id, i) => ({ territory_id, is_primary: i === 0 })), label: "territories" }] : []
+    ];
+    for (const link of links) {
+      const { error: delError } = await supabase.from(String(link.cfg.table)).delete().eq(String(link.cfg.fk), targetId);
+      const { data: left } = await supabase.from(String(link.cfg.table)).select("id").eq(String(link.cfg.fk), targetId).limit(1);
+      if (delError || (left ?? []).length) {
+        const already = done.length ? ` Already changed: ${done.join("; ")}.` : "";
+        return { content: [{ type: "text", text: `${link.label} were not changed: this user's rights do not allow it.${already}` }], isError: true };
+      }
+      if (link.rows.length) {
+        const { error } = await supabase.from(String(link.cfg.table)).insert(link.rows.map((r) => ({ ...r, [link.cfg.fk]: targetId })));
+        if (error) {
+          return { content: [{ type: "text", text: `${link.label} were removed but the new ones could not be added (${error.message}). Already changed: ${[...done, `${link.label} emptied`].join("; ")}.` }], isError: true };
+        }
+      }
+      done.push(`${link.label}: ${link.rows.length}`);
+    }
+    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done };
+    return {
+      content: [{ type: "text", text: `Updated ${type} ${targetId} (${done.join("; ")}). ${payload.url}` }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -576,7 +904,10 @@ var mcp_default = defineMcp({
     get_guild_activity_default,
     describe_integration_format_default,
     find_existing_default,
-    propose_integration_default
+    propose_integration_default,
+    list_my_entities_default,
+    get_entity_default,
+    update_entity_default
   ]
 });
 

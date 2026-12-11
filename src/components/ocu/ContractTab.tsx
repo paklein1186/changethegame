@@ -277,7 +277,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
           body: `You've been asked to sign the contract for "${quest.title}"`,
           related_entity_type: "QUEST",
           related_entity_id: quest.id,
-          deep_link_url: `/quests/${quest.id}?tab=contract`,
+          deep_link_url: `/quests/${quest.id}?tab=work&section=contract`,
         })));
       }
 
@@ -346,7 +346,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
           body: `A signatory declined the contract for "${quest.title}"`,
           related_entity_type: "QUEST",
           related_entity_id: quest.id,
-          deep_link_url: `/quests/${quest.id}?tab=contract`,
+          deep_link_url: `/quests/${quest.id}?tab=work&section=contract`,
         });
       }
 
@@ -385,7 +385,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
           body: `A new amendment has been proposed for the contract in "${quest.title}"`,
           related_entity_type: "QUEST",
           related_entity_id: quest.id,
-          deep_link_url: `/quests/${quest.id}?tab=contract`,
+          deep_link_url: `/quests/${quest.id}?tab=work&section=contract`,
         })));
 
       toast({ title: t("contract.toast.amendmentProposed", { number: nextNum }) });

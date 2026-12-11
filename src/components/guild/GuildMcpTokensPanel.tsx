@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,6 +105,7 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t("guildMcp.oauthHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("guildMcp.integrateHint")} <Link to="/integrer" className="text-primary hover:underline">{t("guildMcp.integrateLink")}</Link></p>
       </Card>
 
       <Card className="p-4 space-y-3">

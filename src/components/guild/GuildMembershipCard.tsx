@@ -131,7 +131,7 @@ export function GuildMembershipCard({ guild }: Props) {
       {notEnoughCoins && (
         <p className="text-xs text-muted-foreground">
           {t("uiGuildMembershipCard.youHave")} {coinsBalance} {t("uiGuildMembershipCard.coinsAndNeed")} {dueNow}{t("uiGuildMembershipCard.1Coin")} {rate.toFixed(2)} €.{" "}
-          <Link to="/settings/wallet" className="text-primary underline underline-offset-2">
+          <Link to="/work?tab=wallet" className="text-primary underline underline-offset-2">
             {t("uiGuildMembershipCard.topUpYourWallet")}
           </Link>
         </p>
@@ -262,7 +262,7 @@ export function GuildMembershipCard({ guild }: Props) {
                   {membership?.status === "grace"
                     ? `Renewal failed: you need 🟩 ${renewalFee} Coins and have ${coinsBalance}. Top up before ${graceEnd ? formatDate(graceEnd) : "the end of the grace period"} to stay a member.`
                     : `Your balance (🟩 ${coinsBalance}) is below the next renewal (🟩 ${renewalFee}).`}{" "}
-                  <Link to="/settings/wallet" className="underline underline-offset-2">{t("uiGuildMembershipCard.topUpYourWallet")}</Link>
+                  <Link to="/work?tab=wallet" className="underline underline-offset-2">{t("uiGuildMembershipCard.topUpYourWallet")}</Link>
                 </p>
               )}
               {membership?.last_payment_at && (

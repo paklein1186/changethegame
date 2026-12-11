@@ -1,4 +1,4 @@
--- Notifications envoyées par les écrans (20270112100000_notifications_send_barrier.sql).
+-- Notifications envoyées par les écrans (20270113100000_notifications_send_barrier.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notifications_send_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { notifText, notifColumns, localizeNotification, type NotifText } from "@/lib/notificationText";
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import type { Notification } from "@/types";
 import { NotificationType, NotificationEntityType, CommentTargetType } from "@/types/enums";
@@ -362,6 +364,8 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
   const { session } = useAuth();
   const userId = session?.user?.id || currentUserId;
   const qc = useQueryClient();
+  const { i18n: i18nInstance } = useTranslation();
+  const language = i18nInstance.language;
 
   const { data: dbNotifications = [] } = useQuery({
     queryKey: ["notifications", userId],
@@ -387,6 +391,8 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         data: n.data as Record<string, unknown> | undefined,
       })) as Notification[];
     },
+    // Traduites dans la langue de la personne qui lit, pas de celle qui a agi (src/lib/notificationText.ts).
+    select: (rows) => rows.map((n) => localizeNotification(n, language)),
     refetchInterval: 60000,
   });
 
@@ -489,11 +495,17 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     qc.invalidateQueries({ queryKey: ["notifications", userId] });
   }, [userId, qc]);
 
-  const addNotification = useCallback(async (params: {
-    userId: string; type: NotificationType | string; title: string; body: string;
+  const addNotification = useCallback(async (input: {
+    userId: string; type: NotificationType | string;
+    /** Texte traduisible (src/lib/notificationText.ts) ; `title`/`body` seulement pour un texte déjà écrit par une personne. */
+    text?: NotifText; title?: string; body?: string;
     relatedEntityType?: string; relatedEntityId?: string;
     deepLinkUrl: string; data?: Record<string, unknown>;
   }) => {
+    const { text, ...rest } = input;
+    const params = text
+      ? { ...rest, title: text.title, body: text.body, data: { ...(rest.data ?? {}), i18n: text.i18n } }
+      : { ...rest, title: rest.title ?? "", body: rest.body ?? "" };
     // Only check preferences if notification is for the current user
     if (params.userId === userId) {
       const prefKey = prefKeyForType(params.type as NotificationType);
@@ -508,7 +520,8 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
 
     // Only send browser push for current user's own notifications
     if (params.userId === userId && prefsRef.current.pushEnabled && prefsRef.current.notificationFrequency === "INSTANT") {
-      sendBrowserNotification(params.title, params.body, params.deepLinkUrl);
+      const shown = localizeNotification({ title: params.title, body: params.body, data: params.data });
+      sendBrowserNotification(shown.title, shown.body, params.deepLinkUrl);
     }
   }, [userId, qc]);
 
@@ -541,8 +554,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
           await addNotification({
             userId: admin.user_id,
             type: NotificationType.COMMENT,
-            title: "New comment",
-            body: `${actorName} commented on your guild: "${truncated}"`,
+            text: notifText("commentGuild", { actor: actorName, snippet: truncated }),
             relatedEntityType: targetType,
             relatedEntityId: commentId,
             deepLinkUrl: buildNotifDeepLink(targetType, targetId),
@@ -569,8 +581,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
           .map(a => ({
             user_id: a.user_id,
             type: "COMMENT",
-            title: "New comment",
-            body: `${actorName} commented: "${truncated}"`,
+            ...notifColumns(notifText("comment", { actor: actorName, snippet: truncated })),
             related_entity_type: "COMPANY",
             related_entity_id: targetId,
             deep_link_url: `/companies/${targetId}`,
@@ -601,13 +612,11 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
 
     const actorName = await resolveActorName(commentAuthorId);
     const truncated = (commentSnippet || "").slice(0, 60);
-    const entityLabel = targetType.toLowerCase().replace(/_/g, " ");
 
     await addNotification({
       userId: ownerUserId,
       type: NotificationType.COMMENT,
-      title: "New comment",
-      body: `${actorName} commented on your ${entityLabel}: "${truncated}"`,
+      text: notifText("comment", { actor: actorName, snippet: truncated }),
       relatedEntityType: targetType,
       relatedEntityId: commentId,
       deepLinkUrl: buildNotifDeepLink(targetType, targetId),
@@ -622,7 +631,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     const actorName = await resolveActorName(upvoterId);
     await addNotification({
       userId: commentAuthorId, type: NotificationType.UPVOTE,
-      title: "Comment upvoted", body: `${actorName} upvoted your comment: "${(commentSnippet || "").slice(0, 60)}"`,
+      text: notifText("commentUpvoted", { actor: actorName, snippet: (commentSnippet || "").slice(0, 60) }),
       relatedEntityType: NotificationEntityType.COMMENT, relatedEntityId: commentId,
       deepLinkUrl: "/notifications",
     });
@@ -642,7 +651,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         if (p.user_id === userId) continue; // skip the updater
         await addNotification({
           userId: p.user_id, type: NotificationType.QUEST_UPDATE,
-          title: "Quest update", body: `New update: "${updateTitle}"`,
+          text: notifText("questUpdate", { update: updateTitle }),
           relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
           deepLinkUrl: `/quests/${questId}#updates`,
         });
@@ -663,10 +672,10 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       declined: NotificationType.BOOKING_CANCELLED,
     };
     const nType = typeMap[action] || NotificationType.BOOKING_UPDATED;
-    const msg = action === "requested" ? `${requesterName} requested "${serviceTitle}"` : `Booking for "${serviceTitle}" was ${action}`;
+    const bookingKey: Record<string, string> = { requested: "bookingRequested", confirmed: "bookingConfirmed", accepted: "bookingConfirmed", cancelled: "bookingCancelled", declined: "bookingDeclined" };
     await addNotification({
       userId: recipientUserId, type: nType,
-      title: action === "requested" ? "New booking request" : `Booking ${action}`, body: msg,
+      text: notifText(bookingKey[action] ?? "bookingUpdated", { requester: requesterName ?? "", service: serviceTitle ?? "" }),
       relatedEntityType: NotificationEntityType.BOOKING, relatedEntityId: bookingId,
       deepLinkUrl: `/bookings/${bookingId}`,
     });
@@ -683,7 +692,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     } catch { /* silent */ }
     await addNotification({
       userId: targetUserId, type: NotificationType.GUILD_MEMBER_ADDED,
-      title: "Added to guild", body: `You were added to ${guildName}`,
+      text: notifText("guildMemberAdded", { guild: guildName }),
       relatedEntityType: NotificationEntityType.GUILD, relatedEntityId: guildId,
       deepLinkUrl: `/guilds/${guildId}`,
     });
@@ -700,7 +709,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     } catch { /* silent */ }
     await addNotification({
       userId: targetUserId, type: NotificationType.GUILD_ROLE_CHANGED,
-      title: "Role changed", body: `Your role in ${guildName} was changed to ${newRole}`,
+      text: notifText("guildRoleChanged", { guild: guildName, role: newRole }),
       relatedEntityType: NotificationEntityType.GUILD, relatedEntityId: guildId,
       deepLinkUrl: `/guilds/${guildId}`,
     });
@@ -724,7 +733,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         notifiedSet.add(m.user_id);
         await addNotification({
           userId: m.user_id, type: NotificationType.GUILD_QUEST_CREATED,
-          title: "New guild quest", body: `Quest "${questTitle}" was created in your guild`,
+          text: notifText("guildQuestCreated", { quest: questTitle }),
           relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
           deepLinkUrl: `/quests/${questId}`,
         });
@@ -744,8 +753,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
           notifiedSet.add(f.follower_id);
           await addNotification({
             userId: f.follower_id, type: NotificationType.QUEST_CREATED,
-            title: "New quest from someone you follow",
-            body: `A new quest "${questTitle}" was created`,
+            text: notifText("followedUserQuest", { quest: questTitle }),
             relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
             deepLinkUrl: `/quests/${questId}`,
           });
@@ -767,7 +775,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     } catch { /* silent */ }
     await addNotification({
       userId: targetUserId, type: NotificationType.USER_INVITED_TO_UNIT,
-      title: "Pod invitation", body: `You were invited to ${podName}`,
+      text: notifText("podInvite", { pod: podName }),
       relatedEntityType: NotificationEntityType.POD, relatedEntityId: podId,
       deepLinkUrl: `/pods/${podId}`,
     });
@@ -787,7 +795,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         if (member.user_id === authorId) continue; // skip the message author
         await addNotification({
           userId: member.user_id, type: NotificationType.POD_MESSAGE,
-          title: "New pod message", body: `"${(snippet || "").slice(0, 60)}"`,
+          text: notifText("podMessage", { snippet: (snippet || "").slice(0, 60) }),
           relatedEntityType: NotificationEntityType.POD, relatedEntityId: podId,
           deepLinkUrl: `/pods/${podId}#chat`,
         });
@@ -804,7 +812,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     const actorName = await resolveActorName(followerId);
     await addNotification({
       userId: targetUserId, type: NotificationType.FOLLOWER_NEW,
-      title: "New follower", body: `${actorName} started following you`,
+      text: notifText("newFollower", { actor: actorName }),
       relatedEntityType: NotificationEntityType.USER, relatedEntityId: followerId,
       deepLinkUrl: `/users/${followerId}`,
     });
@@ -815,7 +823,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
   const notifyXpGained = useCallback(async ({ userId: targetUserId, amount, reason }: any) => {
     await addNotification({
       userId: targetUserId, type: NotificationType.XP_GAINED,
-      title: `+${amount} XP earned`, body: reason,
+      text: notifText("xpGained", { amount, reason: reason ?? "" }),
       relatedEntityType: NotificationEntityType.USER, relatedEntityId: targetUserId,
       deepLinkUrl: "/me",
     });
@@ -826,7 +834,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
   const notifyAchievement = useCallback(async ({ userId: targetUserId, achievementTitle, relatedEntityType, relatedEntityId, deepLinkUrl }: any) => {
     await addNotification({
       userId: targetUserId, type: NotificationType.ACHIEVEMENT_UNLOCKED,
-      title: "Achievement unlocked!", body: achievementTitle,
+      text: notifText("achievementUnlocked", { achievement: achievementTitle ?? "" }),
       relatedEntityType: relatedEntityType || NotificationEntityType.ACHIEVEMENT,
       relatedEntityId: relatedEntityId || "",
       deepLinkUrl: deepLinkUrl || "/me/milestones",
@@ -839,7 +847,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     if (postAuthorId === userId) return;
     await addNotification({
       userId: postAuthorId, type: NotificationType.POST_UPVOTED,
-      title: "Your post was upvoted", body: `${upvoterName || "Someone"} upvoted your post`,
+      text: notifText("postUpvoted", { actor: upvoterName || "" }),
       relatedEntityType: "FEED_POST", relatedEntityId: postId,
       deepLinkUrl: `/feed?post=${postId}`,
     });
@@ -870,8 +878,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       if (adminId === userId) continue;
       await addNotification({
         userId: adminId, type: notifType,
-        title: `New join request for ${entityName}`,
-        body: `${applicantName} wants to join ${entityName}`,
+        text: notifText("joinRequest", { entity: entityName, applicant: applicantName }),
         relatedEntityType: entityType.toUpperCase(), relatedEntityId: entityId,
         deepLinkUrl: deepLink,
       });
@@ -887,8 +894,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     await addNotification({
       userId: applicantUserId,
       type: approved ? NotificationType.APPLICATION_APPROVED : NotificationType.APPLICATION_REJECTED,
-      title: approved ? "Application approved!" : "Application not accepted",
-      body: approved ? `Your application to join ${entityName} was approved` : `Your application to join ${entityName} was not accepted`,
+      text: notifText(approved ? "applicationApproved" : "applicationRefused", { entity: entityName }),
       relatedEntityType: entityType.toUpperCase(), relatedEntityId: entityId,
       deepLinkUrl: deepLink,
     });
@@ -908,8 +914,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         entityName,
         actorUserId: creatorUserId,
         notifType: "ENTITY_NEW_DECISION",
-        title: `New decision in ${entityName}`,
-        body: `"${truncQ}"`,
+        text: notifText("entityDecision", { entity: entityName, question: truncQ }),
         deepLinkUrl: deepLink,
       });
     } catch (err) {
@@ -931,8 +936,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         entityName,
         actorUserId: creatorUserId,
         notifType: "ENTITY_NEW_RITUAL",
-        title: `New meeting in ${entityName}`,
-        body: `"${ritualTitle}"`,
+        text: notifText("entityMeeting", { entity: entityName, meeting: ritualTitle }),
         deepLinkUrl: deepLink,
       });
     } catch (err) {
@@ -973,8 +977,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         await addNotification({
           userId: uniqueIds[i],
           type: notifType,
-          title: mentionType === "members" ? "All members were mentioned" : "All followers were mentioned",
-          body: `${authorName} mentioned @${mentionType} in a comment: "${truncSnippet}"`,
+          text: notifText(mentionType === "members" ? "mentionMembers" : "mentionFollowers", { actor: authorName, snippet: truncSnippet }),
           relatedEntityType: targetType,
           relatedEntityId: targetId,
           deepLinkUrl: deepLink,
@@ -1002,8 +1005,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         if (f.follower_id === userId) continue;
         await addNotification({
           userId: f.follower_id, type: NotificationType.QUEST_CREATED,
-          title: "New quest from someone you follow",
-          body: `A new quest "${questTitle}" was created`,
+          text: notifText("followedUserQuest", { quest: questTitle }),
           relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
           deepLinkUrl: `/quests/${questId}`,
         });
@@ -1024,9 +1026,12 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
   }) => {
     try {
       const notifiedSet = new Set<string>();
-      const resolvedBody = body || (roomId
-        ? `${authorName || "Someone"} posted in #${roomName || "General"} — ${entityName}`
-        : `${authorName || "Someone"} posted in ${entityName}`);
+      // Un corps fourni par l'appelant reste tel quel ; sinon le texte se traduit chez la personne qui lit.
+      const postText = body
+        ? { ...notifText("entityPost", { entity: entityName }), body }
+        : roomId
+          ? notifText("entityPostInRoom", { entity: entityName, actor: authorName || "", room: roomName || "" })
+          : notifText("entityPostBy", { entity: entityName, actor: authorName || "" });
       const resolvedLink = deepLinkUrl || `/`;
 
       // 1. Notify entity members
@@ -1040,7 +1045,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
         for (const m of (members ?? []) as any[]) {
           if (m.user_id === authorUserId) continue;
           notifiedSet.add(m.user_id);
-          await addNotification({ userId: m.user_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, title: `New post in ${entityName}`, body: resolvedBody, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
+          await addNotification({ userId: m.user_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, text: postText, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
         }
       }
 
@@ -1049,7 +1054,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       for (const f of followers ?? []) {
         if (f.follower_id === authorUserId || notifiedSet.has(f.follower_id)) continue;
         notifiedSet.add(f.follower_id);
-        await addNotification({ userId: f.follower_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, title: `New post in ${entityName}`, body: resolvedBody, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
+        await addNotification({ userId: f.follower_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, text: postText, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
       }
     } catch (err) {
       console.error("[Notifications] notifyFollowedEntityNewPost:", err);
@@ -1063,11 +1068,10 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     await addNotification({
       userId: contributorUserId,
       type: NotificationType.CONTRIBUTION_LOGGED,
-      title: "Contribution recorded",
-      body: `${amount} ${unit} logged for "${questTitle}" in ${entityName}`,
+      text: notifText("contributionLogged", { amount, unit, quest: questTitle, entity: entityName }),
       relatedEntityType: "GUILD",
       relatedEntityId: entityName,
-      deepLinkUrl: "/me?tab=contributions",
+      deepLinkUrl: "/work?tab=contributions",
     });
   }, [userId, addNotification]);
 

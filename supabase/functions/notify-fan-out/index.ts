@@ -52,6 +52,7 @@ Deno.serve(async (req) => {
       notifBody,
       deepLinkUrl,
       followersOnly = false,
+      data: notifData = null,
     } = body;
 
     // Ensure actorUserId matches caller
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
     // The caller must be able to speak for the entity (admin, author of the
     // announced object, or themself), and the link must stay inside the app.
     const decision = await authorizeFanOut(supabase, callerUserId, {
-      entityType, entityId, notifType, title, notifBody, deepLinkUrl,
+      entityType, entityId, notifType, title, notifBody, deepLinkUrl, data: notifData,
     });
     if (!decision.ok) {
       return new Response(JSON.stringify({ error: decision.reason }), {
@@ -133,6 +134,7 @@ Deno.serve(async (req) => {
               related_entity_type: entityType,
               related_entity_id: entityId,
               deep_link_url: deepLinkUrl,
+              data: notifData,
               sender_user_id: actorUserId,
             });
           }
@@ -165,6 +167,7 @@ Deno.serve(async (req) => {
             related_entity_type: entityType,
             related_entity_id: entityId,
             deep_link_url: deepLinkUrl,
+            data: notifData,
             sender_user_id: actorUserId,
           });
         }

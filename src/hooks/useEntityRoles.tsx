@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -136,8 +137,7 @@ export function useEntityRoles(entityType: string, entityId: string | undefined)
         sendNotifications({
           user_id: userId,
           type: "GUILD_ROLE_CHANGED",
-          title: "New role assigned",
-          body: `You were assigned the "${role.name}" role`,
+          ...notifColumns(notifText("roleAssigned", { role: role.name })),
           related_entity_type: entityType.toUpperCase(),
           related_entity_id: entityId,
           deep_link_url: `/${entityRoute}/${entityId}`,

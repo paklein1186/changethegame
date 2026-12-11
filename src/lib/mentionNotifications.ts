@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { supabase } from "@/integrations/supabase/client";
 import { sendNotifications } from "@/lib/sendNotifications";
 import type { MentionedEntity, MentionEntityType } from "@/components/MentionTextarea";
@@ -44,7 +45,6 @@ export async function processMentions({
       (prefs ?? []).map((p: any) => [p.user_id, p]),
     );
 
-    const entityLabel = targetType.toLowerCase().replace(/_/g, " ");
     const truncatedSnippet = snippet.length > 80 ? `${snippet.slice(0, 77)}…` : snippet;
 
     const notifications = userIds
@@ -56,8 +56,7 @@ export async function processMentions({
       .map((uid) => ({
         user_id: uid,
         type: "USER_MENTIONED_IN_COMMENT",
-        title: "You were mentioned in a comment",
-        body: `${authorName} mentioned you in a comment on a ${entityLabel}: "${truncatedSnippet}"`,
+        ...notifColumns(notifText("mentioned", { actor: authorName, snippet: truncatedSnippet })),
         related_entity_type: targetType,
         related_entity_id: targetId,
         deep_link_url: buildDeepLink(targetType, targetId),
@@ -107,8 +106,7 @@ export async function processMentions({
   await sendNotifications([...adminOf].map(([uid, entity]) => ({
     user_id: uid,
     type: "ENTITY_MENTIONED_IN_COMMENT",
-    title: "Your entity was mentioned in a comment",
-    body: `${authorName} mentioned ${entityNames} in a comment: "${truncatedSnippet}"`,
+    ...notifColumns(notifText("entityMentioned", { actor: authorName, entities: entityNames, snippet: truncatedSnippet })),
     related_entity_type: entity.type,
     related_entity_id: entity.id,
     deep_link_url: buildDeepLink(targetType, targetId),

@@ -6,11 +6,25 @@
 
 - Work lists use compact company memberships and one-minute query freshness; load drafts only when opened so inactive drafts do not compete with visible lists.
 
+- The home's « À traiter » reads only `home_pending_actions()` (one SECURITY INVOKER query; links in `src/lib/pendingActions.ts`): add a new kind of request there rather than a client query, and keep each branch's « who decides » rule, because RLS alone would show guild admins every seat and affiliation of their guild. A kind belongs there only once a screen exists to answer it.
+
+- The home's « Mes parcours » reads only `my_journeys()` (one SECURITY INVOKER query; links in `src/lib/journeys.ts`): every step is computed from real state, never ticked or rewarded by the client (PA's decision, 2026-12-11: the generic milestones were ticked by hand and paid from the browser). A step that waits for someone else has no link.
+
+- « Mon espace » (`/work`) holds the person's own things (tasks, quests, structures, services and availability, bookings and requests, calendar, courses, wallet, contributions, drafts); `/me` holds settings only (PA's decision, 2026-12-11). Old addresses (`/me?tab=wallet`, `/me/bookings`, `/calendar`, `/settings/wallet`…) redirect through `SPACE_TABS_FROM_SETTINGS` and `App.tsx`, keeping their other parameters (payment returns). Link to `/work?tab=…` for anything new; the Feed holds « Suivis » and « Activité » (`/feed?view=…`), not the Network.
+
+- Sign-up onboarding (`/onboarding`, `src/pages/OnboardingStart.tsx`) asks only « Qu'est-ce qui vous amène ? », languages, territory and interests, then opens the chosen journey (`src/lib/onboardingIntent.ts`); a pending `postAuthRedirect` (invitation, `/rejoindre`) wins over the intention. The detailed profile wizard lives at `/onboarding/complet` (PA's decision, 2026-12-11): do not add steps back to the first one.
+
+- Deleting a guild or a quest marks it `is_deleted` (restorable by a platform admin from its page, `DeletedEntityBanner`), never erases it. Guild admins delete from Settings → Identity (`GuildDeleteSection`); quest leads and platform admins reach a quest's settings and tools from its page (`canAdministerQuest`), not only its creator. `guard_guild_deletion` refuses to delete a guild while paid memberships or seat orders are running, so no subscription keeps charging a vanished guild. Check the returned rows of these updates: RLS refuses silently.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
 
+- A guild's description shows once (« À propos ») and is readable without an account unless the guild is invite-only (`guildDescriptionIsPublic`, PA's decision, 2026-12-11), on its page and in Explorer. A guild with dues (`guildDuesMode` not `none`) has a single entry button, « Adhérer », leading to its dues card, plus « Inscrire ma structure » to `/rejoindre` for euro guilds; never add the free « Rejoindre » back next to it. Euro guilds hide credits and CTG figures on their page (`hidesInternalEconomy`). A visitor sees how many members a guild has only through `guild_member_counts` (a number per guild, nothing for invite-only guilds; PA's decision, 2026-12-11); `guild_members` stays closed to them.
+
 - Content fields (`description`, `logo_url`, `banner_url`…) hold real content only: never write placeholder text ("fiche en cours de complétion") or generated images (dicebear) into them, because they get copied into every card, search, Pi and agent feed and hide that the content is missing. Leave them empty and let the UI show the absence (`src/lib/guildCard.ts` for guild cards). Imported places are described by `supabase/functions/_shared/place-description.ts`, tested against filler text.
+
+- A notification is written for someone else, in their language, not the actor's: build its text with `notifText(key, params)` (`src/lib/notificationText.ts`, keys under `notif.*` in src/i18n), which stores the key and parameters in `data.i18n` with a French fallback in `title`/`body`; the bell and the notifications page translate at display time. Never write an English or French sentence straight into `notifications.title`.
 
 ## Edge functions
 
@@ -87,7 +101,13 @@
 ## Network integration by AI
 
 - A person's AI assistant prepares an integration dossier (`ctg-integration/0.1`, `src/lib/integration/format.ts`, spec in `docs/integration-reseau.md`) through the MCP tools `describe_integration_format`, `find_existing` and `propose_integration`; it only ever writes a draft (`save_integration_draft`). Drafts hold extracts of internal documents: only their author reads them, for 30 days, and validation deletes them (PA's decisions, 2026-12-10). Never let an assistant create guilds, quests or needs directly.
+- For entities that already exist, the MCP tools `list_my_entities`, `get_entity` and `update_entity` read and change a public profile directly, with the person's own rights (PA's decisions, 2026-12-11): organisations, guilds, quests, territories (stewards), courses, quest needs and the person's own profile. RLS decides, never the service key; members write only what the site already lets them. Editable fields are listed in `src/lib/mcp/entityProfiles.ts` (never balances, verification, visibility, members, roles or a territory's name, never placeholder text or generated images); `update_entity` checks the returned rows, because RLS refuses an update silently. Creation still goes through a draft. Company admins (`is_company_admin`) edit their organisation, and `guard_company_protected_columns` keeps its balances, value factor, verification, featuring and contact for platform admins and server code. Rerun `bunx --bun deno check supabase/functions/mcp/index.ts` after touching `src/lib/mcp/`: it must not report more errors than before.
+- `/integrer` is the public how-to page (connector address, request and invitation to copy, the person's pending drafts); keep it free of anything a draft contains, because anyone can open it.
 - Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
+
+## Courses
+
+- Courses, lessons and enrolments live in the database only (`src/data/mock` is no longer read by course pages). Lesson content follows payment: readable by the author, or on a published course when the lesson is a preview, the course is free or the person is enrolled; a paid enrolment is written only by `stripe-webhook`, never by the browser. Show a course's outline through `course_outline` (titles without content); progress comes from `lesson_completions` and is computed by the database (`recompute_course_progress`), never written by the client.
 
 ## Imported places
 
