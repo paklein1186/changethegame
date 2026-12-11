@@ -20,8 +20,8 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
 import { parseDossier } from "@/lib/integration/format";
-import { canValidate, closeMatches, decideOrganisation, NEW_GUILD, type OrgMatch } from "@/lib/integration/plan";
-import { applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
+import { canValidate, closeMatches, decideOrganisation, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectDecision, type ProjectMatch } from "@/lib/integration/plan";
+import { addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
 
 /** Éléments des lots suivants : signalés, jamais créés ici. */
 const LATER_KEYS = ["savoir_faire", "cercles", "rencontres", "lieux", "invitations"] as const;
@@ -74,6 +74,18 @@ export default function IntegrationReview() {
     },
   });
 
+  // Projets qui existent déjà comme quête ou comme guilde : rattachés plutôt que recréés.
+  const titles = dossier?.quetes.map((q) => q.titre) ?? [];
+  const { data: projectFound = [] } = useQuery({
+    queryKey: ["integration-project-matches", titles],
+    enabled: titles.length > 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("find_integration_project_matches", { p_titles: titles });
+      if (error) throw error;
+      return (data ?? []) as ProjectMatch[];
+    },
+  });
+
   const wanted = org?.territoire;
   const { data: territory = null } = useQuery({
     queryKey: ["integration-territory", wanted?.code, wanted?.nom],
@@ -92,6 +104,7 @@ export default function IntegrationReview() {
   });
 
   const [choice, setChoice] = useState<string | undefined>(undefined);
+  const [projectChoice, setProjectChoice] = useState<Record<number, string>>({});
   const [selection, setSelection] = useState<IntegrationSelection | null>(null);
   const [running, setRunning] = useState<{ done: number; total: number } | null>(null);
 
@@ -105,6 +118,14 @@ export default function IntegrationReview() {
   }, [dossier, selection]);
 
   const decision = decideOrganisation(matches, choice);
+  const ownGuildId = decision.kind === "create" ? undefined : decision.guild.id;
+  const projects = (dossier?.quetes ?? []).map((_, qi) => {
+    const found = projectMatches(projectFound, qi, ownGuildId);
+    return { found, decision: decideProject(found, projectChoice[qi]) };
+  });
+  const linkOf = (d: ProjectDecision) => (d.kind === "create" ? null : { kind: d.match.kind, id: d.match.id, i_am_admin: d.match.i_am_admin });
+  /** La sélection telle qu'elle sera appliquée, avec le rattachement choisi pour chaque projet. */
+  const applied = selection && { ...selection, quests: selection.quests.map((q, qi) => ({ ...q, link: projects[qi] ? linkOf(projects[qi].decision) : null })) };
   const close = closeMatches(matches);
   const later = dossier ? LATER_KEYS.filter((k) => Array.isArray((dossier as any)[k]) && (dossier as any)[k].length) : [];
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" });
@@ -113,12 +134,12 @@ export default function IntegrationReview() {
     setSelection((s) => s && { ...s, quests: s.quests.map((q, i) => (i === qi ? { ...q, ...patch } : q)) });
 
   const validate = async () => {
-    if (!dossier || !selection || !draft || !parsed?.ok || !canValidate(decision)) return;
+    if (!dossier || !applied || !draft || !parsed?.ok || !canValidate(decision)) return;
     setRunning({ done: 0, total: 1 });
     try {
       const { guildId } = await applyIntegration({
         client: supabase as any, userId: me.id, draftId: draft.id, rawPayload: draft.payload, dossier,
-        progress: parsed.progress, decision: decision as any, territoryId: territory?.id ?? null, selection,
+        progress: parsed.progress, decision: decision as any, territoryId: territory?.id ?? null, selection: applied,
         onStep: (done, total) => setRunning({ done, total }),
       });
       toast.success(t("integrationReview.done"));
@@ -161,8 +182,10 @@ export default function IntegrationReview() {
     );
   }
 
-  const selectedQuests = selection.quests.filter((q) => q.on).length;
-  const selectedNeeds = selection.quests.reduce((n, q) => n + (q.on ? q.needs.filter(Boolean).length : 0), 0);
+  const chosen = (applied ?? selection).quests.filter((q) => q.on);
+  const selectedQuests = chosen.filter((q) => !q.link).length;
+  const selectedLinks = chosen.filter((q) => !!q.link).length;
+  const selectedNeeds = chosen.reduce((n, q) => n + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0), 0);
 
   return (
     <PageShell>
@@ -239,14 +262,41 @@ export default function IntegrationReview() {
           {dossier.quetes.length === 0 && <p className="text-sm text-muted-foreground">{t("integrationReview.quests.none")}</p>}
           {dossier.quetes.map((q, qi) => {
             const c = selection.quests[qi];
+            const { found, decision: pd } = projects[qi];
+            const linked = pd.kind !== "create";
+            const needsOn = c.on && addsNeeds({ ...c, link: linkOf(pd) });
             return (
               <article key={qi} className={`rounded-2xl border bg-card p-4 space-y-3 ${c.on ? "border-border" : "border-dashed border-border opacity-60"}`}>
                 <div className="flex items-start gap-3">
                   <Checkbox checked={c.on} onCheckedChange={(v) => setQuest(qi, { on: v === true })} className="mt-2" aria-label={t("integrationReview.quests.include")} />
                   <div className="flex-1 min-w-0 space-y-2">
-                    <Input id={`quest-${qi}-title`} value={c.title} onChange={(e) => setQuest(qi, { title: e.target.value })} disabled={!c.on} className="font-medium" />
-                    <Textarea id={`quest-${qi}-description`} value={c.description} onChange={(e) => setQuest(qi, { description: e.target.value })} disabled={!c.on} rows={3} placeholder={t("integrationReview.quests.noDescription")} />
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <Input id={`quest-${qi}-title`} value={c.title} onChange={(e) => setQuest(qi, { title: e.target.value })} disabled={!c.on || linked} className="font-medium" />
+                    {!linked && <Textarea id={`quest-${qi}-description`} value={c.description} onChange={(e) => setQuest(qi, { description: e.target.value })} disabled={!c.on} rows={3} placeholder={t("integrationReview.quests.noDescription")} />}
+                    {found.length > 0 && (
+                      <fieldset className="rounded-xl bg-muted/40 p-3 space-y-2" disabled={!c.on}>
+                        <legend className="text-sm font-medium px-1">{t("integrationReview.project.title")}</legend>
+                        {[...found.map((m) => ({ id: m.id, m })), { id: NEW_QUEST, m: null as ProjectMatch | null }].map(({ id, m }) => (
+                          <label key={id} className="flex items-center gap-2 text-sm cursor-pointer min-h-[32px]">
+                            <input type="radio" name={`project-${qi}`} className="accent-[hsl(var(--primary))]"
+                              checked={(pd.kind === "create" ? NEW_QUEST : pd.match.id) === id} onChange={() => setProjectChoice((p) => ({ ...p, [qi]: id }))} />
+                            <span className="flex-1">
+                              {m
+                                ? t(m.kind === "guild" ? "integrationReview.project.linkGuild" : "integrationReview.project.linkQuest", { name: m.name })
+                                : t("integrationReview.project.createNew")}
+                              {m?.status === "COMPLETED" && <span className="text-muted-foreground"> {t("integrationReview.project.done")}</span>}
+                            </span>
+                            {m && <Link className="text-xs text-primary underline" to={m.kind === "guild" ? `/guilds/${m.id}` : `/quests/${m.id}`} target="_blank">{t("integrationReview.project.open")}</Link>}
+                          </label>
+                        ))}
+                        {linked && (
+                          <p className="text-xs text-muted-foreground">
+                            {pd.match.i_am_admin ? t("integrationReview.project.direct") : t("integrationReview.project.ask")}
+                            {q.besoins.length > 0 && !needsOn && ` ${t("integrationReview.project.needsElsewhere")}`}
+                          </p>
+                        )}
+                      </fieldset>
+                    )}
+                    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${linked ? "hidden" : ""}`}>
                       <span className="text-xs text-muted-foreground">{t(`integrationReview.questState.${q.statut}`)}</span>
                       <label className="flex items-center gap-2 text-xs cursor-pointer">
                         <Switch checked={c.visible} onCheckedChange={(v) => setQuest(qi, { visible: v })} disabled={!c.on} />
@@ -255,14 +305,14 @@ export default function IntegrationReview() {
                     </div>
                     <SourceLine source={q.source} />
                   </div>
-                  <StateBadge state="new" />
+                  <StateBadge state={linked ? "exist" : "new"} />
                 </div>
                 {q.besoins.length > 0 && (
                   <ul className="ml-7 space-y-1.5">
                     {q.besoins.map((n, ni) => (
                       <li key={ni}>
                         <label className="flex items-start gap-3 rounded-lg border border-border/70 p-2.5 cursor-pointer">
-                          <Checkbox checked={c.needs[ni]} disabled={!c.on} className="mt-0.5"
+                          <Checkbox checked={c.needs[ni] && needsOn} disabled={!needsOn} className="mt-0.5"
                             onCheckedChange={(v) => setQuest(qi, { needs: c.needs.map((x, i) => (i === ni ? v === true : x)) })} />
                           <span className="min-w-0 flex-1">
                             <span className="text-sm font-medium">{n.titre}</span>{" "}
@@ -301,7 +351,11 @@ export default function IntegrationReview() {
             </div>
           ) : (
             <p className="flex-1 min-w-[200px] text-sm text-muted-foreground">
-              {canValidate(decision) ? t("integrationReview.summary", { quests: selectedQuests, needs: selectedNeeds }) : t("integrationReview.cannotValidate")}
+              {canValidate(decision)
+                ? selectedLinks
+                  ? t("integrationReview.summaryLinks", { quests: selectedQuests, needs: selectedNeeds, links: selectedLinks })
+                  : t("integrationReview.summary", { quests: selectedQuests, needs: selectedNeeds })
+                : t("integrationReview.cannotValidate")}
             </p>
           )}
           <AlertDialog>

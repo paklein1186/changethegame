@@ -5095,7 +5095,19 @@
     "deleteTitle": "Supprimer ce dossier ?",
     "deleteText": "Le dossier est supprimé définitivement. Rien n'a été créé sur changethegame.",
     "deleted": "Dossier supprimé.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "summaryLinks": "{{quests}} quête(s) et {{needs}} besoin(s) seront créés, {{links}} projet(s) rattaché(s).",
+    "project": {
+      "title": "Ce projet existe déjà sur la plateforme",
+      "linkGuild": "Rattacher à la guilde « {{name}} »",
+      "linkQuest": "Rattacher à la quête « {{name}} »",
+      "done": "(terminée)",
+      "createNew": "Créer quand même une nouvelle quête",
+      "open": "Voir",
+      "direct": "Vous l'administrez : le lien est fait tout de suite.",
+      "ask": "Ses responsables recevront la demande et décideront.",
+      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
+    }
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -14948,7 +14960,8 @@
     "leave": "Quitter la quête",
     "leaveConfirm": "Quitter cette quête ? Vous n'y serez pas réinscrit sans revenir vous-même.",
     "left": "Vous avez quitté la quête.",
-    "leaveFailed": "Impossible de quitter la quête"
+    "leaveFailed": "Impossible de quitter la quête",
+    "acceptLink": "Accepter"
   },
   "questTasks": {
     "open": "Ouverte",
@@ -15470,6 +15483,10 @@
     "followedUserService": {
       "title": "Nouveau service de {{actor}}",
       "body": "« {{service}} » — réserver une séance"
+    },
+    "questLinkAsked": {
+      "title": "Demande de lien",
+      "body": "« {{entity}} » demande à être reliée à la quête « {{quest}} »."
     }
   },
   "guildDelete": {
