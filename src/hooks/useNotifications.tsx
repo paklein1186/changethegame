@@ -248,7 +248,6 @@ interface NotificationStore {
   notifyGuildQuestCreated: (params: { guildId: string; questId: string; questTitle: string }) => void;
   notifyFollowersQuestCreated: (params: { questId: string; questTitle: string }) => void;
   notifyPodMessage: (params: { podId: string; authorId: string; snippet: string }) => void;
-  notifyNewFollower: (params: { followerId: string; targetUserId: string }) => void;
   notifyXpGained: (params: { userId: string; amount: number; reason: string }) => void;
   notifyAchievement: (params: { userId: string; achievementTitle: string }) => void;
   notifyDecisionCreated: (params: { entityType: string; entityId: string; entityName: string; question: string; creatorUserId: string; decisionId?: string }) => void;
@@ -515,14 +514,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, [userId, qc]);
 
-  // ── Helper: resolve actor name ──
-  const resolveActorName = useCallback(async (actorUserId: string): Promise<string> => {
-    try {
-      const { data } = await supabase.from("profiles_public").select("name").eq("user_id", actorUserId).maybeSingle();
-      return data?.name || "Someone";
-    } catch { return "Someone"; }
-  }, []);
-
   // ── Trigger: Quest update — notify ALL participants ──
 
   const notifyQuestUpdate = useCallback(async ({ questId, questUpdateId, updateTitle }: any) => {
@@ -619,19 +610,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       console.error("[Notifications] notifyPodMessage error:", err);
     }
   }, [addNotification]);
-
-  // ── Trigger: New follower ──
-
-  const notifyNewFollower = useCallback(async ({ followerId, targetUserId }: any) => {
-    if (targetUserId === followerId) return;
-    const actorName = await resolveActorName(followerId);
-    await addNotification({
-      userId: targetUserId, type: NotificationType.FOLLOWER_NEW,
-      text: notifText("newFollower", { actor: actorName }),
-      relatedEntityType: NotificationEntityType.USER, relatedEntityId: followerId,
-      deepLinkUrl: `/users/${followerId}`,
-    });
-  }, [addNotification, resolveActorName]);
 
   // ── Trigger: XP gained ──
 
@@ -792,7 +770,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       notifyQuestUpdate,
       notifyGuildQuestCreated,
       notifyFollowersQuestCreated,
-      notifyPodMessage, notifyNewFollower,
+      notifyPodMessage,
       notifyXpGained, notifyAchievement,
       notifyDecisionCreated, notifyRitualCreated,
       notifyFollowedEntityNewPost,

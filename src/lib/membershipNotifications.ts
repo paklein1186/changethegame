@@ -1,7 +1,7 @@
 import { announce } from "@/lib/notifyRpc";
 
 /**
- * Notifications d'adhésions, rôles, invitations et candidatures : les écrans ne les rédigent plus.
+ * Notifications d'adhésions, rôles, invitations, candidatures, partenariats et abonnés : les écrans ne les rédigent plus.
  *
  * Chaque fonction est appelée après l'écriture de l'action (candidature, décision, ajout, rôle,
  * badge) et nomme seulement ce qui a changé : la base vérifie que l'appelant en a le droit
@@ -29,3 +29,11 @@ export const notifyRoleChanged = (entityType: UnitType, entityId: string, userId
 /** Un badge qu'on vient d'attribuer. */
 export const notifyRoleAssigned = (roleId: string, userId: string) =>
   announce("notify_role_assigned", { p_role_id: roleId, p_user_id: userId });
+
+/** Un partenariat qu'on vient d'accepter : les admins de l'entité qui l'avait demandé sont prévenus. */
+export const notifyPartnershipAccepted = (partnershipId: string) =>
+  announce("notify_partnership_accepted", { p_partnership_id: partnershipId });
+
+/** Un abonnement qu'on vient de prendre à une personne (une annonce par mois et par abonné). */
+export const notifyNewFollower = (targetUserId: string) =>
+  announce("notify_new_follower", { p_target_user_id: targetUserId });

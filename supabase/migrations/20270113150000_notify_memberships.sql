@@ -18,9 +18,14 @@
 --   - notify_role_changed(type, entité, personne) : un admin (hôte pour un pod) ; le rôle
 --     annoncé est celui de la ligne d'adhésion, pas un texte du navigateur ;
 --   - notify_role_assigned(rôle, personne) : un admin, sur une attribution de badge de
---     moins de 15 minutes, une fois par attribution.
--- Ces neuf types sortent de notification_client_types(), et une candidature ou une
--- invitation ne relie plus deux personnes dans notification_link_ok. Textes : mêmes clés
+--     moins de 15 minutes, une fois par attribution ;
+--   - notify_partnership_accepted(partenariat) : un admin de l'entité qui accepte, sur un
+--     partenariat accepté ; prévient les admins de l'entité qui l'avait demandé, une fois ;
+--   - notify_new_follower(personne) : un abonnement de l'appelant de moins de 15 minutes ;
+--     une fois par mois et par abonné (suivre, ne plus suivre, suivre ne relance pas).
+-- Ces onze types sortent de notification_client_types(), et une candidature ou une
+-- invitation ne relie plus deux personnes dans notification_link_ok, un abonnement non
+-- plus. Textes : mêmes clés
 -- notif.* ; « invitation à adhérer » et « hôte du pod » reçoivent les leurs.
 
 CREATE OR REPLACE FUNCTION public.notification_fr_text(p_key text, p_params jsonb, OUT title text, OUT body text)
@@ -50,7 +55,9 @@ BEGIN
     ('guildRoleChanged', 'Rôle modifié', 'Votre rôle dans {{guild}} est maintenant : {{role}}'),
     ('podHostGranted', 'Vous êtes maintenant hôte du pod', 'Vous êtes désormais hôte de « {{pod}} »'),
     ('podHostRemoved', 'Rôle d''hôte du pod mis à jour', 'Votre rôle d''hôte dans « {{pod}} » a changé'),
-    ('roleAssigned', 'Nouveau rôle', 'Vous avez reçu le rôle « {{role}} »')
+    ('roleAssigned', 'Nouveau rôle', 'Vous avez reçu le rôle « {{role}} »'),
+    ('partnershipAccepted', 'Partenariat accepté', 'Votre partenariat avec {{partner}} est accepté'),
+    ('newFollower', 'Nouvel abonné·e', '{{actor}} vous suit')
   ) AS v(k, ti, bo) WHERE v.k = p_key;
   IF title IS NULL THEN RAISE EXCEPTION 'Unknown notification text %', p_key; END IF;
   FOR kv IN SELECT e.key, e.value FROM jsonb_each_text(coalesce(p_params, '{}'::jsonb)) e LOOP
@@ -277,7 +284,68 @@ BEGIN
     jsonb_build_object('sourceId', a.id)) THEN 1 ELSE 0 END);
 END $$;
 
+-- Un partenariat que l'appelant, admin de l'entité sollicitée, vient d'accepter.
+CREATE OR REPLACE FUNCTION public.notify_partnership_accepted(p_partnership_id uuid)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_caller uuid := auth.uid();
+  p record;
+  v_from text;
+  v_to text;
+  v_link text;
+  v_n int := 0;
+  r record;
+BEGIN
+  IF v_caller IS NULL THEN RAISE EXCEPTION 'Sign in to send notifications' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO p FROM partnerships WHERE id = p_partnership_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'No partnership to announce' USING ERRCODE = '42501'; END IF;
+  v_from := upper(p.from_entity_type);
+  v_to := upper(p.to_entity_type);
+  IF NOT coalesce(public.notification_entity_admin(v_to, public.notification_uuid(p.to_entity_id::text), v_caller), false) THEN
+    RAISE EXCEPTION 'Only the partner''s admin announces its answer' USING ERRCODE = '42501';
+  END IF;
+  IF upper(p.status) <> 'ACCEPTED' THEN RAISE EXCEPTION 'Partnership is not accepted' USING ERRCODE = '22023'; END IF;
+  v_link := CASE v_from WHEN 'GUILD' THEN '/guilds/' || p.from_entity_id
+    ELSE '/companies/' || p.from_entity_id || '?tab=partnerships' END;
+  FOR r IN
+    SELECT user_id FROM guild_members WHERE v_from = 'GUILD' AND guild_id::text = p.from_entity_id::text AND upper(role::text) = 'ADMIN'
+    UNION SELECT user_id FROM company_members WHERE v_from = 'COMPANY' AND company_id::text = p.from_entity_id::text AND upper(role::text) IN ('ADMIN', 'OWNER')
+  LOOP
+    IF public.notification_write(v_caller, r.user_id, 'UNIT_PARTNERSHIP_ACCEPTED', 'partnershipAccepted',
+         jsonb_build_object('partner', public.notification_entity_label(v_to, public.notification_uuid(p.to_entity_id::text))),
+         v_from, p.from_entity_id::text, v_link, jsonb_build_object('sourceId', p.id)) THEN
+      v_n := v_n + 1;
+    END IF;
+  END LOOP;
+  RETURN jsonb_build_object('inserted', v_n);
+END $$;
+
+-- Un abonnement que l'appelant vient de prendre à une personne.
+CREATE OR REPLACE FUNCTION public.notify_new_follower(p_target_user_id uuid)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_caller uuid := auth.uid();
+  v_follow uuid;
+BEGIN
+  IF v_caller IS NULL THEN RAISE EXCEPTION 'Sign in to send notifications' USING ERRCODE = '42501'; END IF;
+  SELECT id INTO v_follow FROM follows WHERE follower_id = v_caller AND upper(target_type::text) = 'USER'
+    AND target_id::text = p_target_user_id::text AND created_at > now() - interval '15 minutes' LIMIT 1;
+  IF v_follow IS NULL THEN RAISE EXCEPTION 'No new follow to announce' USING ERRCODE = '42501'; END IF;
+  -- Suivre, ne plus suivre, suivre : une seule annonce par mois.
+  IF p_target_user_id = v_caller OR EXISTS (SELECT 1 FROM notifications WHERE user_id = p_target_user_id
+       AND type = 'FOLLOWER_NEW' AND sender_user_id = v_caller AND created_at > now() - interval '30 days') THEN
+    RETURN jsonb_build_object('inserted', 0);
+  END IF;
+  RETURN jsonb_build_object('inserted', CASE WHEN public.notification_write(v_caller, p_target_user_id, 'FOLLOWER_NEW', 'newFollower',
+    jsonb_build_object('actor', public.notification_actor_name(v_caller)), 'USER', v_caller::text, '/users/' || v_caller,
+    jsonb_build_object('sourceId', v_follow)) THEN 1 ELSE 0 END);
+END $$;
+
 REVOKE ALL ON FUNCTION public.notification_entity_label(text, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.notify_partnership_accepted(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.notify_new_follower(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.notify_partnership_accepted(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.notify_new_follower(uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.notify_join_request(text, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.notify_application_decision(text, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.notify_unit_invite(text, uuid, uuid) FROM PUBLIC, anon;
@@ -289,15 +357,14 @@ GRANT EXECUTE ON FUNCTION public.notify_unit_invite(text, uuid, uuid) TO authent
 GRANT EXECUTE ON FUNCTION public.notify_role_changed(text, uuid, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.notify_role_assigned(uuid, uuid) TO authenticated;
 
--- Les écrans n'envoient plus ces neuf types par send_notifications.
+-- Les écrans n'envoient plus ces onze types par send_notifications.
 CREATE OR REPLACE FUNCTION public.notification_client_types()
 RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
   SELECT ARRAY[
     -- suivis
-    'FOLLOWER_NEW',
     'FOLLOWED_USER_NEW_POST', 'FOLLOWED_ENTITY_NEW_POST', 'FOLLOWED_USER_NEW_SERVICE', 'FOLLOWED_USER_NEW_COURSE',
     -- guildes, organisations, pods
-    'UNIT_PARTNERSHIP_ACCEPTED', 'POD_MESSAGE', 'ENTITY_NEW_DECISION',
+    'POD_MESSAGE', 'ENTITY_NEW_DECISION',
     -- quêtes
     'QUEST_UPDATE', 'QUEST_CREATED', 'GUILD_QUEST_CREATED', 'QUEST_PROPOSAL_SUBMITTED', 'QUEST_FUNDED_CREDITS',
     'CONTRIBUTION_LOGGED', 'value_pie_ready', 'contract_signature_request', 'contract_declined', 'amendment_proposed',
@@ -307,7 +374,7 @@ RETURNS text[] LANGUAGE sql IMMUTABLE AS $$
   ] || public.notification_report_types()
 $$;
 
--- Plus de lien générique par candidature ou invitation : les fonctions ci-dessus en font la preuve.
+-- Plus de lien générique par candidature, invitation ou abonnement : les fonctions ci-dessus en font la preuve.
 CREATE OR REPLACE FUNCTION public.notification_link_ok(
   p_sender uuid, p_recipient uuid, p_type text, p_rel_type text, p_rel_id text)
 RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -321,11 +388,6 @@ BEGIN
   -- Signalements : seulement vers les admins de la plateforme, et rien d'autre vers eux à ce titre.
   IF p_type = ANY (public.notification_report_types()) THEN
     RETURN EXISTS (SELECT 1 FROM user_roles WHERE user_id = p_recipient AND role::text IN ('admin', 'superadmin'));
-  END IF;
-
-  -- Nouvel abonné : la personne qu'on vient de suivre.
-  IF p_type = 'FOLLOWER_NEW' THEN
-    RETURN EXISTS (SELECT 1 FROM follows WHERE follower_id = p_sender AND target_type = 'USER' AND target_id = p_recipient::text);
   END IF;
 
   RETURN

@@ -2,7 +2,7 @@
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notify_memberships_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
--- 1 admin de la guilde, de l'organisation et hôte du pod · 2 candidate · 3 membre de la guilde · 4 inconnu
+-- 1 admin de la guilde, de l'organisation et hôte du pod · 2 candidate (puis admin de la guilde) · 3 membre de la guilde · 4 inconnu
 -- 5 personne qui a coupé les invitations · 6 membre du pod · 7 candidat à l'organisation seulement
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('f9400000-0000-4000-8000-00000000000' || n)::uuid, 'm' || n || '@adhesions.test', 'authenticated', 'authenticated' FROM generate_series(1, 7) n;
@@ -138,7 +138,41 @@ SELECT pg_temp.expect('le nom du badge vient de la base',
 SELECT pg_temp.expect('une attribution ne s''annonce qu''une fois',
   pg_temp.call(1, format('notify_role_assigned(%L, %L)', pg_temp.id('c1'), pg_temp.user(3))), '0');
 
+-- Partenariat accepté : un admin de l'entité sollicitée, vers les admins de celle qui demandait
+INSERT INTO public.partnerships (id, from_entity_type, from_entity_id, to_entity_type, to_entity_id, status, created_by_user_id)
+VALUES ('f9400000-0000-4000-8000-0000000000d1', 'COMPANY', 'f9400000-0000-4000-8000-0000000000a2', 'GUILD',
+  'f9400000-0000-4000-8000-0000000000a1', 'PENDING', 'f9400000-0000-4000-8000-000000000001');
+SELECT pg_temp.expect('pas d''annonce tant que le partenariat attend',
+  pg_temp.call(1, format('notify_partnership_accepted(%L)', pg_temp.id('d1'))), 'Partnership is not accepted');
+UPDATE public.partnerships SET status = 'ACCEPTED' WHERE id = 'f9400000-0000-4000-8000-0000000000d1';
+SELECT pg_temp.expect('un simple membre de la guilde n''annonce pas le partenariat',
+  pg_temp.call(3, format('notify_partnership_accepted(%L)', pg_temp.id('d1'))), '42501');
+SELECT pg_temp.expect('l''admin de la guilde prévient les admins de l''organisation',
+  pg_temp.call(2, format('notify_partnership_accepted(%L)', pg_temp.id('d1'))), '1');
+SELECT pg_temp.expect('avec le nom de la guilde partenaire',
+  (SELECT body || ' | ' || deep_link_url FROM notifications WHERE user_id = pg_temp.user(1)::uuid AND type = 'UNIT_PARTNERSHIP_ACCEPTED'),
+  'Votre partenariat avec Guilde de test (adhésions) est accepté | /companies/f9400000-0000-4000-8000-0000000000a2?tab=partnerships');
+SELECT pg_temp.expect('un partenariat ne s''annonce qu''une fois',
+  pg_temp.call(1, format('notify_partnership_accepted(%L)', pg_temp.id('d1'))), '0');
+
+-- Nouvel abonné : un abonnement récent de l'appelant, une annonce par mois
+SELECT pg_temp.expect('sans abonnement, pas d''annonce',
+  pg_temp.call(4, format('notify_new_follower(%L)', pg_temp.user(7))), '42501');
+INSERT INTO public.follows (follower_id, target_type, target_id)
+VALUES ('f9400000-0000-4000-8000-000000000004', 'USER', 'f9400000-0000-4000-8000-000000000007');
+SELECT pg_temp.expect('l''abonné prévient la personne suivie', pg_temp.call(4, format('notify_new_follower(%L)', pg_temp.user(7))), '1');
+SELECT pg_temp.expect('avec son nom et son profil',
+  (SELECT body || ' | ' || deep_link_url FROM notifications WHERE user_id = pg_temp.user(7)::uuid AND type = 'FOLLOWER_NEW'),
+  'm4 vous suit | /users/f9400000-0000-4000-8000-000000000004');
+DELETE FROM public.follows WHERE follower_id = 'f9400000-0000-4000-8000-000000000004' AND target_id = 'f9400000-0000-4000-8000-000000000007';
+INSERT INTO public.follows (follower_id, target_type, target_id)
+VALUES ('f9400000-0000-4000-8000-000000000004', 'USER', 'f9400000-0000-4000-8000-000000000007');
+SELECT pg_temp.expect('suivre, ne plus suivre, suivre ne relance pas', pg_temp.call(4, format('notify_new_follower(%L)', pg_temp.user(7))), '0');
+
 -- La barrière générique ne laisse plus passer ces types ni ces liens
+SELECT pg_temp.expect('send_notifications refuse les nouveaux abonnés',
+  pg_temp.ask(4, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9400000-0000-4000-8000-000000000007","type":"FOLLOWER_NEW","title":"Faux"}]'::jsonb) AS x$q$),
+  'Notification type FOLLOWER_NEW cannot be sent from the app');
 SELECT pg_temp.expect('send_notifications refuse les rôles',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9400000-0000-4000-8000-000000000003","type":"GUILD_ROLE_CHANGED","title":"Faux"}]'::jsonb) AS x$q$),
   'Notification type GUILD_ROLE_CHANGED cannot be sent from the app');

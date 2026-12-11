@@ -77,10 +77,10 @@ SELECT pg_temp.expect('chacun peut se prévenir soi-même',
   pg_temp.send(3, 3, 'milestone_completed'), '1/0');
 
 -- Admins de l'entité concernée (les candidatures ont leur preuve : notify_memberships_rls.sql)
-SELECT pg_temp.expect('un partenariat accepté va aux admins de la guilde',
-  pg_temp.send(3, 1, 'UNIT_PARTNERSHIP_ACCEPTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
+SELECT pg_temp.expect('une proposition de quête va aux admins de la guilde',
+  pg_temp.send(3, 1, 'QUEST_PROPOSAL_SUBMITTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
 SELECT pg_temp.expect('mais pas à ses simples membres',
-  pg_temp.send(3, 2, 'UNIT_PARTNERSHIP_ACCEPTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
+  pg_temp.send(3, 2, 'QUEST_PROPOSAL_SUBMITTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
 
 -- Signalements : seulement vers les admins de la plateforme
 SELECT pg_temp.expect('un signalement va aux admins de la plateforme',
