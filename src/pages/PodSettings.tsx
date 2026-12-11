@@ -31,6 +31,7 @@ import { formatDistanceToNow } from "date-fns";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { MembershipPolicyEditor } from "@/components/MembershipPolicyEditor";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { Label } from "@/components/ui/label";
@@ -176,7 +177,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
     const newRole = pm.role === "HOST" ? "MEMBER" : "HOST";
     const { error } = await supabase.from("pod_members").update({ role: newRole as any }).eq("id", memberId);
     if (!error) {
-      await supabase.from("notifications").insert({
+      await sendNotifications({
         user_id: pm.user_id,
         type: "UNIT_CO_HOST_CHANGED",
         title: newRole === "HOST" ? t("uiPodSettings.youAreNowAPodHost") : t("uiPodSettings.podHostRoleUpdated"),

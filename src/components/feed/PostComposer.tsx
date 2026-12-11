@@ -12,6 +12,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreatePost, type PostAttachment } from "@/hooks/useFeedPosts";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { toast } from "sonner";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
@@ -312,17 +313,15 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
               .eq("target_type", "USER")
               .eq("target_id", currentUser.id)
               .limit(200);
-            for (const f of myFollowers ?? []) {
-              await supabase.from("notifications").insert({
-                user_id: f.follower_id,
-                type: "FOLLOWED_USER_NEW_POST",
-                title: t("uiPostComposer.newPostFromSomeoneYouFollow"),
-                body: `${authorName} published a new post`,
-                deep_link_url: roomId
-                  ? `/${effectiveEntityType === "GUILD" ? "guilds" : "companies"}/${contextId}?tab=discussion&room=${roomId}`
-                  : "/",
-              });
-            }
+            await sendNotifications((myFollowers ?? []).map((f) => ({
+              user_id: f.follower_id,
+              type: "FOLLOWED_USER_NEW_POST",
+              title: t("uiPostComposer.newPostFromSomeoneYouFollow"),
+              body: `${authorName} published a new post`,
+              deep_link_url: roomId
+                ? `/${effectiveEntityType === "GUILD" ? "guilds" : "companies"}/${contextId}?tab=discussion&room=${roomId}`
+                : "/",
+            })));
           }
         } catch (e) {
           console.warn("[post-notif] Failed to notify", e);

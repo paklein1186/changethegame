@@ -23,6 +23,7 @@ import {
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
@@ -174,7 +175,7 @@ export default function PublicBooking() {
         }
         // Notify provider
         if (svc.provider_user_id && svc.provider_user_id !== currentUser.id) {
-          await supabase.from("notifications").insert({
+          await sendNotifications({
             user_id: svc.provider_user_id,
             type: "BOOKING_REQUESTED",
             title: t("uiPublicBooking.newBookingRequest"),
@@ -182,7 +183,7 @@ export default function PublicBooking() {
             related_entity_type: "BOOKING",
             related_entity_id: newBooking.id,
             deep_link_url: `/bookings/${newBooking.id}`,
-            data: { bookingId: newBooking.id } as any,
+            data: { bookingId: newBooking.id },
           });
         }
         // Notify guild/company admins for unit services
@@ -192,8 +193,9 @@ export default function PublicBooking() {
           const memberTable = unitOwnerType === "GUILD" ? "guild_members" : "company_members";
           const memberIdCol = unitOwnerType === "GUILD" ? "guild_id" : "company_id";
           const { data: admins } = await (supabase as any).from(memberTable).select("user_id, role").eq(memberIdCol, unitOwnerIdVal);
-          for (const admin of (admins || []).filter((a: any) => ["ADMIN", "OWNER"].includes(a.role?.toUpperCase()) && a.user_id !== currentUser.id)) {
-            await supabase.from("notifications").insert({
+          await sendNotifications((admins || [])
+            .filter((a: any) => ["ADMIN", "OWNER"].includes(a.role?.toUpperCase()) && a.user_id !== currentUser.id)
+            .map((admin: any) => ({
               user_id: admin.user_id,
               type: "BOOKING_REQUESTED",
               title: t("uiPublicBooking.newBookingRequest"),
@@ -201,9 +203,8 @@ export default function PublicBooking() {
               related_entity_type: "BOOKING",
               related_entity_id: newBooking.id,
               deep_link_url: `/bookings/${newBooking.id}`,
-              data: { bookingId: newBooking.id } as any,
-            });
-          }
+              data: { bookingId: newBooking.id },
+            })));
         }
         toast({ title: isFree ? t("uiPublicBooking.sessionConfirmed") : t("uiPublicBooking.bookingRequestSent") });
         navigate(`/bookings/${newBooking.id}`);

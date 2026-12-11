@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 type EntityType = "quest" | "guild" | "pod" | "company";
 
@@ -38,21 +39,10 @@ export async function sendInviteNotification(params: {
     // Default to true if no preferences row exists
     if (pref && !pref.notify_invitations_to_units) return;
 
-    // Dedup: skip if same notification sent in last 60s
-    const cutoff = new Date(Date.now() - 60_000).toISOString();
-    const { data: existing } = await supabase
-      .from("notifications")
-      .select("id")
-      .eq("user_id", params.invitedUserId)
-      .eq("type", "USER_INVITED_TO_UNIT")
-      .eq("related_entity_id", params.entityId)
-      .gte("created_at", cutoff)
-      .limit(1);
-    if (existing && existing.length > 0) return;
-
+    // send_notifications skips a duplicate sent less than a minute ago.
     const label = ENTITY_LABELS[params.entityType];
 
-    await supabase.from("notifications").insert({
+    await sendNotifications({
       user_id: params.invitedUserId,
       type: "USER_INVITED_TO_UNIT",
       title: `You've been invited to a ${label}`,

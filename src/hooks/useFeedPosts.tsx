@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 export interface FeedPost {
   id: string;
@@ -214,7 +215,7 @@ export function useCreatePost() {
               .eq("user_id", authorUserId)
               .single();
             const authorName = authorProfile?.name || "Someone";
-            await supabase.from("notifications").insert({
+            await sendNotifications({
               user_id: contextId,
               type: "FOLLOWED_USER_NEW_POST",
               title: "New post on your wall",
@@ -222,7 +223,7 @@ export function useCreatePost() {
               related_entity_type: "FEED_POST",
               related_entity_id: postId,
               deep_link_url: `/users/${contextId}`,
-            } as any);
+            });
           }
 
           const ENTITY_MEMBER_TABLES: Record<string, { table: string; idCol: string; deepPrefix: string }> = {
@@ -325,7 +326,7 @@ export function useCreatePost() {
                 deep_link_url: `${entityConfig.deepPrefix}/${contextId}`,
               }));
               if (notifRows.length > 0) {
-                await supabase.from("notifications").insert(notifRows as any);
+                await sendNotifications(notifRows);
               }
             }
           }

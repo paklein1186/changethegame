@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { useToast } from "@/hooks/use-toast";
@@ -245,13 +246,13 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
         });
 
         // 5. Notify recipient
-        await supabase.from("notifications" as any).insert({
+        await sendNotifications({
           user_id: r.user_id,
           type: "quest_distribution",
           title: `💰 You received ${r.amount_coins > 0 ? `🟩 ${r.amount_coins} Coins` : ""}${r.amount_coins > 0 && r.amount_ctg > 0 ? " + " : ""}${r.amount_ctg > 0 ? `🌱 ${r.amount_ctg} $CTG` : ""} from quest "${quest.title}"`,
-          link: `/quests/${quest.id}`,
-          entity_type: "quest",
-          entity_id: quest.id,
+          deep_link_url: `/quests/${quest.id}`,
+          related_entity_type: "QUEST",
+          related_entity_id: quest.id,
         });
       }
 

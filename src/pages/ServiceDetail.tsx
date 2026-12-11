@@ -23,51 +23,11 @@ import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvai
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
+import { insertBookingNotification } from "@/lib/bookingNotification";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { useQueryClient } from "@tanstack/react-query";
 import { GuestContentGate } from "@/components/GuestContentGate";
 
-async function insertBookingNotification(params: {
-  recipientUserId: string; bookingId: string; serviceTitle: string; requesterName: string; action: string;
-  startDateTime?: string; endDateTime?: string; amount?: number; currency?: string;
-}) {
-  const titleMap: Record<string, string> = {
-    requested: "New booking request",
-    confirmed: "Booking confirmed ✅",
-    sent: "Booking request sent",
-    accepted: "Booking accepted",
-    declined: "Booking declined",
-    cancelled: "Booking cancelled",
-  };
-  const timeSummary = params.startDateTime
-    ? `\n📅 ${new Date(params.startDateTime).toLocaleString()}${params.endDateTime ? ` – ${new Date(params.endDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}`
-    : "";
-  const priceSummary = params.amount && params.amount > 0 ? `\n🟩 ${Math.round(params.amount / 0.04).toLocaleString()} Coins (≈ €${params.amount})` : "";
-  const bodyMap: Record<string, string> = {
-    requested: `${params.requesterName} requested "${params.serviceTitle}"${timeSummary}${priceSummary}`,
-    confirmed: `Your session for "${params.serviceTitle}" is confirmed${timeSummary}`,
-    sent: `Your booking request for "${params.serviceTitle}" was sent${timeSummary}${priceSummary}`,
-    accepted: `Your booking for "${params.serviceTitle}" has been accepted${timeSummary}`,
-    declined: `Your booking for "${params.serviceTitle}" was declined`,
-    cancelled: `Booking for "${params.serviceTitle}" was cancelled`,
-  };
-  // Don't use .select().single() — RLS SELECT policy prevents reading other users'
-  // notifications, which causes PostgREST to roll back the entire insert.
-  // The DB trigger trg_send_notification_email handles email delivery automatically.
-  const { error: notifErr } = await supabase.from("notifications").insert({
-    user_id: params.recipientUserId,
-    type: params.action === "requested" ? "BOOKING_REQUESTED" : params.action === "confirmed" || params.action === "accepted" ? "BOOKING_CONFIRMED" : params.action === "declined" ? "BOOKING_CANCELLED" : "BOOKING_UPDATED",
-    title: titleMap[params.action] || `Booking ${params.action}`,
-    body: bodyMap[params.action] || `Booking for "${params.serviceTitle}" was ${params.action}`,
-    related_entity_type: "BOOKING",
-    related_entity_id: params.bookingId,
-    deep_link_url: `/bookings/${params.bookingId}`,
-    data: { bookingId: params.bookingId } as any,
-  });
-  if (notifErr) {
-    console.error("[BOOKING-NOTIF] Failed to insert notification:", notifErr.message, notifErr.code, notifErr.details);
-  }
-}
 import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { canManageServiceSync } from "@/lib/serviceOwnership";

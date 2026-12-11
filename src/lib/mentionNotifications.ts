@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import type { MentionedEntity, MentionEntityType } from "@/components/MentionTextarea";
 
 /**
@@ -63,7 +64,7 @@ export async function processMentions({
       }));
 
     if (notifications.length > 0) {
-      await supabase.from("notifications").insert(notifications);
+      await sendNotifications(notifications);
     }
   }
 
@@ -71,75 +72,47 @@ export async function processMentions({
   const entities = (mentionedEntities ?? []).filter((e) => e.entityType !== "user");
   if (entities.length === 0) return;
 
-  // Collect admin user IDs for each entity
-  const adminUserIds = new Set<string>();
+  // Admins of each mentioned entity. Each notification names the entity it is about,
+  // because send_notifications only lets an outsider notify the admins of that entity.
+  const adminOf = new Map<string, { type: string; id: string }>();
+  const keep = (userId: string | null | undefined, type: string, id: string) => {
+    if (userId && userId !== authorUserId && !adminOf.has(userId)) adminOf.set(userId, { type, id });
+  };
 
   const guildIds = entities.filter((e) => e.entityType === "guild").map((e) => e.entityId);
   const companyIds = entities.filter((e) => e.entityType === "company").map((e) => e.entityId);
   const questIds = entities.filter((e) => e.entityType === "quest").map((e) => e.entityId);
 
-  const fetches: Promise<void>[] = [];
-
-  if (guildIds.length > 0) {
-    fetches.push(
-      (async () => {
-        const { data } = await supabase
-          .from("guild_members")
-          .select("user_id")
-          .in("guild_id", guildIds)
-          .eq("role", "ADMIN");
-        (data ?? []).forEach((r: any) => adminUserIds.add(r.user_id));
-      })(),
-    );
-  }
-
-  if (companyIds.length > 0) {
-    fetches.push(
-      (async () => {
-        const { data } = await supabase
-          .from("company_members")
-          .select("user_id")
-          .in("company_id", companyIds)
-          .in("role", ["admin", "owner"]);
-        (data ?? []).forEach((r: any) => adminUserIds.add(r.user_id));
-      })(),
-    );
-  }
-
-  if (questIds.length > 0) {
-    fetches.push(
-      (async () => {
-        const { data } = await supabase
-          .from("quests")
-          .select("owner_user_id")
-          .in("id", questIds);
-        (data ?? []).forEach((r: any) => {
-          if (r.owner_user_id) adminUserIds.add(r.owner_user_id);
-        });
-      })(),
-    );
-  }
-
-  await Promise.all(fetches);
-
-  // Remove self
-  adminUserIds.delete(authorUserId);
-  if (adminUserIds.size === 0) return;
+  await Promise.all([
+    guildIds.length > 0 && (async () => {
+      const { data } = await supabase.from("guild_members").select("user_id, guild_id")
+        .in("guild_id", guildIds).eq("role", "ADMIN");
+      (data ?? []).forEach((r: any) => keep(r.user_id, "GUILD", r.guild_id));
+    })(),
+    companyIds.length > 0 && (async () => {
+      const { data } = await supabase.from("company_members").select("user_id, company_id")
+        .in("company_id", companyIds).in("role", ["admin", "owner"]);
+      (data ?? []).forEach((r: any) => keep(r.user_id, "COMPANY", r.company_id));
+    })(),
+    questIds.length > 0 && (async () => {
+      const { data } = await supabase.from("quests").select("id, created_by_user_id").in("id", questIds);
+      (data ?? []).forEach((r: any) => keep(r.created_by_user_id, "QUEST", r.id));
+    })(),
+  ]);
+  if (adminOf.size === 0) return;
 
   const entityNames = entities.map((e) => e.name).join(", ");
   const truncatedSnippet = snippet.length > 80 ? `${snippet.slice(0, 77)}…` : snippet;
 
-  const entityNotifications = [...adminUserIds].map((uid) => ({
+  await sendNotifications([...adminOf].map(([uid, entity]) => ({
     user_id: uid,
     type: "ENTITY_MENTIONED_IN_COMMENT",
     title: "Your entity was mentioned in a comment",
     body: `${authorName} mentioned ${entityNames} in a comment: "${truncatedSnippet}"`,
-    related_entity_type: targetType,
-    related_entity_id: targetId,
+    related_entity_type: entity.type,
+    related_entity_id: entity.id,
     deep_link_url: buildDeepLink(targetType, targetId),
-  }));
-
-  await supabase.from("notifications").insert(entityNotifications);
+  })));
 }
 
 function buildDeepLink(targetType: string, targetId: string): string {

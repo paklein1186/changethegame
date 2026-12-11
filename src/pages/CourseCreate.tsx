@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -163,7 +164,7 @@ export default function CourseCreate() {
               related_entity_id: newCourse.id,
               deep_link_url: `/courses/${newCourse.id}`,
             }));
-          await supabase.from("notifications").insert(rows);
+          await sendNotifications(rows);
         }
       }
       toast({ title: t("uiCourseCreate.courseCreated") });

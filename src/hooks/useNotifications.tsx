@@ -3,6 +3,7 @@ import type { Notification } from "@/types";
 import { NotificationType, NotificationEntityType, CommentTargetType } from "@/types/enums";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -298,7 +299,9 @@ function stripMentionTokens(content: string): string {
   });
 }
 
-// ─── Helper: Insert notification to DB with dedup + error handling ──
+// ─── Helper: send one notification through the server (send_notifications) ──
+// The server checks type, link and the sender's relation to the recipient, and skips
+// a duplicate sent less than a minute ago (the client could not see others' rows).
 
 async function insertNotification(params: {
   userId: string;
@@ -310,40 +313,17 @@ async function insertNotification(params: {
   deepLinkUrl?: string;
   data?: Record<string, unknown>;
 }): Promise<boolean> {
-  try {
-    // Dedup: check if an identical notification was sent in the last 60 seconds
-    if (params.relatedEntityId) {
-      const cutoff = new Date(Date.now() - 60_000).toISOString();
-      const { data: existing } = await supabase
-        .from("notifications")
-        .select("id")
-        .eq("user_id", params.userId)
-        .eq("type", params.type)
-        .eq("related_entity_id", params.relatedEntityId)
-        .gte("created_at", cutoff)
-        .limit(1);
-      if (existing && existing.length > 0) return false; // already sent recently
-    }
-
-    const { error } = await supabase.from("notifications").insert({
-      user_id: params.userId,
-      type: params.type,
-      title: params.title,
-      body: params.body || null,
-      related_entity_type: params.relatedEntityType || null,
-      related_entity_id: params.relatedEntityId || null,
-      deep_link_url: params.deepLinkUrl || null,
-      data: params.data as any || null,
-    });
-    if (error) {
-      console.error("[Notifications] Insert failed:", error.message);
-      return false;
-    }
-    return true;
-  } catch (err) {
-    console.error("[Notifications] Insert exception:", err);
-    return false;
-  }
+  const { inserted } = await sendNotifications({
+    user_id: params.userId,
+    type: params.type,
+    title: params.title,
+    body: params.body || null,
+    related_entity_type: params.relatedEntityType || null,
+    related_entity_id: params.relatedEntityId || null,
+    deep_link_url: params.deepLinkUrl || null,
+    data: params.data || null,
+  });
+  return inserted > 0;
 }
 
 // ─── Helper: Map localStorage prefs to/from DB prefs ────────
@@ -595,7 +575,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
             related_entity_id: targetId,
             deep_link_url: `/companies/${targetId}`,
           }));
-        if (rows.length) await supabase.from("notifications").insert(rows);
+        if (rows.length) await sendNotifications(rows);
         return;
       } else if (targetType === "COURSE") {
         const { data } = await supabase.from("courses").select("owner_user_id").eq("id", targetId).maybeSingle();

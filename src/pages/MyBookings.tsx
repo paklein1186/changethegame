@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useMyBookings, useUpdateBookingStatus } from "@/hooks/useEntityQueries";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { GiveBackModal } from "@/components/giveback/GiveBackModal";
@@ -71,7 +72,7 @@ export default function MyBookings({ bare }: { bare?: boolean }) {
             : status === "DECLINED" || status === "CANCELLED"
             ? `Your booking for "${svc?.title || "a service"}" has been ${status.toLowerCase()}.`
             : `Your booking for "${svc?.title || "a service"}" has been updated.`;
-          const { error: notifErr } = await supabase.from("notifications").insert({
+          const { inserted } = await sendNotifications({
             user_id: booking.requester_id,
             type: status === "ACCEPTED" || status === "CONFIRMED" ? "BOOKING_CONFIRMED" : status === "DECLINED" || status === "CANCELLED" ? "BOOKING_CANCELLED" : "BOOKING_UPDATED",
             title: status === "ACCEPTED" || status === "CONFIRMED" ? "Session accepted! ✅" : status === "DECLINED" ? "Booking declined" : status === "CANCELLED" ? t("uiMyBookings.bookingCancelled") : `Booking ${status.toLowerCase()}`,
@@ -79,9 +80,9 @@ export default function MyBookings({ bare }: { bare?: boolean }) {
             related_entity_type: "BOOKING",
             related_entity_id: bookingId,
             deep_link_url: `/bookings/${bookingId}`,
-            data: { bookingId, serviceTitle: svc?.title, startDateTime: booking.start_date_time, endDateTime: booking.end_date_time, amount: booking.amount, currency: booking.currency, callUrl: booking.call_url } as any,
+            data: { bookingId, serviceTitle: svc?.title, startDateTime: booking.start_date_time, endDateTime: booking.end_date_time, amount: booking.amount, currency: booking.currency, callUrl: booking.call_url },
           });
-          if (notifErr) console.error("[BOOKING-NOTIF] Insert failed:", notifErr.message);
+          if (!inserted) console.warn("[BOOKING-NOTIF] Notification not sent", bookingId);
           // Email is triggered automatically by DB trigger trg_send_notification_email
         }
       },

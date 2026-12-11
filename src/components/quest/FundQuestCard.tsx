@@ -12,6 +12,7 @@ import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 interface Props {
   questId: string;
@@ -81,13 +82,13 @@ export function FundQuestCard({ questId, className }: Props) {
         // Notify quest creator
         const { data: quest } = await supabase.from("quests").select("created_by_user_id, title").eq("id", questId).single();
         if (quest) {
-          await supabase.from("notifications" as any).insert({
+          await sendNotifications({
             user_id: quest.created_by_user_id,
             type: "campaign_threshold",
             title: `Threshold reached but pie is not frozen — please distribute manually for campaign "${campaign.title}"`,
-            link: `/quests/${questId}/settings`,
-            entity_type: "quest",
-            entity_id: questId,
+            deep_link_url: `/quests/${questId}/settings`,
+            related_entity_type: "QUEST",
+            related_entity_id: questId,
           });
         }
         return;
@@ -144,13 +145,13 @@ export function FundQuestCard({ questId, className }: Props) {
       if (prof) {
         await supabase.from("profiles").update({ [balField]: Number((prof as any)[balField] ?? 0) + r.amount } as any).eq("user_id", r.user_id);
       }
-      await supabase.from("notifications" as any).insert({
+      await sendNotifications({
         user_id: r.user_id,
         type: "quest_distribution",
         title: `💰 You received ${cur === "coins" ? `🟩 ${r.amount} Coins` : `🌱 ${r.amount} $CTG`} from campaign "${campaign.title}"`,
-        link: `/quests/${questId}`,
-        entity_type: "quest",
-        entity_id: questId,
+        deep_link_url: `/quests/${questId}`,
+        related_entity_type: "QUEST",
+        related_entity_id: questId,
       });
     }
 
@@ -163,13 +164,13 @@ export function FundQuestCard({ questId, className }: Props) {
     // Notify quest admin
     const { data: quest } = await supabase.from("quests").select("created_by_user_id, title").eq("id", questId).single();
     if (quest) {
-      await supabase.from("notifications" as any).insert({
+      await sendNotifications({
         user_id: quest.created_by_user_id,
         type: "campaign_auto_dispatch",
         title: `Campaign "${campaign.title}" auto-dispatched ${raisedAmount} ${cur === "coins" ? "Coins" : "$CTG"} to ${n} contributors`,
-        link: `/quests/${questId}`,
-        entity_type: "quest",
-        entity_id: questId,
+        deep_link_url: `/quests/${questId}`,
+        related_entity_type: "QUEST",
+        related_entity_id: questId,
       });
     }
   };

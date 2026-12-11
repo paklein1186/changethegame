@@ -11,6 +11,7 @@ import { ProposePartnershipDialog } from "./ProposePartnershipDialog";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 
 interface Props {
   entityType: "GUILD" | "COMPANY";
@@ -74,17 +75,15 @@ export function PartnershipsTab({ entityType, entityId, isAdmin }: Props) {
             const srcName = (srcEntity as any)?.name ?? "A partner";
             const deepLink = reqType === "GUILD" ? `/guilds/${reqId}?tab=partners` : `/companies/${reqId}?tab=partners`;
 
-            for (const adminId of adminIds) {
-              await supabase.from("notifications").insert({
-                user_id: adminId,
-                type: "UNIT_PARTNERSHIP_ACCEPTED",
-                title: "Partnership accepted!",
-                body: `Your partnership with ${srcName} was accepted`,
-                related_entity_type: reqType,
-                related_entity_id: reqId,
-                deep_link_url: deepLink,
-              });
-            }
+            await sendNotifications(adminIds.map((adminId: string) => ({
+              user_id: adminId,
+              type: "UNIT_PARTNERSHIP_ACCEPTED",
+              title: "Partnership accepted!",
+              body: `Your partnership with ${srcName} was accepted`,
+              related_entity_type: reqType,
+              related_entity_id: reqId,
+              deep_link_url: deepLink,
+            })));
           }
         } catch (e) {
           console.warn("[partnership-notif] Failed to notify requesting admins", e);

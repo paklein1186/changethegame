@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { sendNotifications } from "@/lib/sendNotifications";
 import { formatDistanceToNow } from "date-fns";
 import { useNotifications } from "@/hooks/useNotifications";
 
@@ -59,15 +60,15 @@ async function inviteToMembership(guildId: string, userId: string) {
     .maybeSingle();
   const g = guild as any;
   if (!g || !(g.euro_membership_enabled || g.enable_membership)) return;
-  await supabase.from("notifications").insert({
+  await sendNotifications({
     user_id: userId,
     type: "GUILD_MEMBERSHIP_INVITE",
     title: `Devenez adhérent de ${g.name}`,
     body: "Votre candidature est acceptée. Vous êtes observateur ; l'adhésion avec cotisation ouvre l'accès complet.",
-    related_entity_type: "guild",
+    related_entity_type: "GUILD",
     related_entity_id: guildId,
     deep_link_url: `/guilds/${guildId}`,
-  } as any);
+  });
 }
 
 export function EntityApplicationsTab({ entityType, entityId, entityName, currentUserId }: EntityApplicationsTabProps) {
