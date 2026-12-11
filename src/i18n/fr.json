@@ -15831,5 +15831,19 @@
     "pending": "En attente",
     "earned": "+{{xp}} XP gagnés",
     "waiting": "En attente"
+  },
+  "questEscrow": {
+    "errors": {
+      "sign_in": "Connectez-vous pour continuer.",
+      "invalid_request": "Demande incomplète : rechargez la page et recommencez.",
+      "invalid_amount": "Montant invalide : un nombre positif, au centime près, dans la monnaie choisie.",
+      "not_lead": "Seuls les responsables de la quête gèrent son séquestre.",
+      "balance_insufficient": "Votre solde ne suffit pas pour ce montant.",
+      "invalid_recipients": "Liste de bénéficiaires invalide.",
+      "duplicate_recipient": "Une même personne apparaît deux fois dans la distribution.",
+      "not_member": "Un bénéficiaire n'est pas membre de la quête (contributeur ou plus, ou contribution vérifiée).",
+      "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
+      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution."
+    }
   }
 }
