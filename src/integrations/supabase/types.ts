@@ -14825,17 +14825,6 @@ export type Database = {
         Returns: string[]
       }
       notification_uuid: { Args: { p: string }; Returns: string }
-      notify_platform_admins: {
-        Args: {
-          p_body?: string
-          p_link?: string
-          p_rel_id?: string
-          p_rel_type?: string
-          p_title: string
-          p_type: string
-        }
-        Returns: number
-      }
       notify_booking: {
         Args: { p_action: string; p_booking_id: string }
         Returns: Json
@@ -14860,6 +14849,17 @@ export type Database = {
           p_type: string
         }
         Returns: undefined
+      }
+      notify_platform_admins: {
+        Args: {
+          p_body?: string
+          p_link?: string
+          p_rel_id?: string
+          p_rel_type?: string
+          p_title: string
+          p_type: string
+        }
+        Returns: number
       }
       notify_quest_access: {
         Args: {
@@ -15174,11 +15174,6 @@ export type Database = {
         }
         Returns: Json
       }
-      send_notifications: { Args: { p_notifications: Json }; Returns: Json }
-      set_ctg_exchange_rate: {
-        Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
-        Returns: Json
-      }
       send_broadcast: {
         Args: {
           p_attachment_name?: string
@@ -15197,6 +15192,11 @@ export type Database = {
           message_id: string
           recipient_id: string
         }[]
+      }
+      send_notifications: { Args: { p_notifications: Json }; Returns: Json }
+      set_ctg_exchange_rate: {
+        Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
+        Returns: Json
       }
       set_entity_deleted: {
         Args: { p_deleted: boolean; p_id: string; p_kind: string }

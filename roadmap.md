@@ -68,3 +68,13 @@
 - [x] Vérifier les fonctions et leurs droits (comptes connectés seulement), et la garde des adhésions payées.
 - [x] Relancer le contrôle de sécurité : aucune alerte critique.
 - [x] Transmettre la republication du dernier main incluant la PR 140 ; fin du déploiement à confirmer.
+
+# Mise en production sécurité admin et home
+
+- [x] Appliquer 20270112160000_admin_security.sql telle quelle après l’arrivée de la PR 143.
+- [x] Appliquer 20270112150000_home_quests_guilds.sql de la PR 142 avec trois conversions de types exigées par le schéma réel.
+- [x] Vérifier les droits, les gardes, les déclencheurs et les trois lectures de la home avec un compte connecté.
+- [x] Redéployer send-dm-notification depuis la version fusionnée et vérifier qu’un appel anonyme est refusé.
+- [x] Relancer le contrôle de sécurité : aucune alerte critique.
+- [ ] Republier le site après les migrations et vérifications.
+- [ ] Reporter dans la source de la PR 142 les trois conversions de types (bloqué : historique supabase/migrations réservé à la plateforme).
