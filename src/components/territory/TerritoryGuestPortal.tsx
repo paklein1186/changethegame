@@ -4,13 +4,13 @@
  * The "Portal" tab — a public-facing, guest-optimised landing experience.
  * Visible to anyone without an account or without being linked to this territory.
  *
- * Sections:
- *  1. Territory narrative / mission statement
- *  2. Live vitals snapshot (stats + health indicators)
- *  3. Featured active quests (CTA to join)
- *  4. Who lives / works here (public profiles, guilds)
- *  5. Sub-territories to explore
- *  6. Join / Register CTA
+ * Sections (« Résumé » tab):
+ *  1. The territory in its own words (summary), or what lives here
+ *  2. Most active guilds (logo, presentation), most active quests, most mobilised natural systems
+ *     — one query, territory_highlights, over the territory and everything it contains
+ *  3. Map, sub-territories to explore
+ *  4. Join CTA
+ * People attached to the territory are not shown to visitors (PA's decision).
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -22,14 +22,11 @@ import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Compass, Users, Shield, Leaf, Globe, ArrowRight, Zap,
-  MapPin, ChevronRight, Sprout, Heart, Target,
+  Compass, Users, Shield, Leaf, ArrowRight, MapPin, Sprout, Heart,
 } from "lucide-react";
 
 /* ── Types ── */
@@ -53,83 +50,83 @@ interface TerritoryGuestPortalProps {
 }
 
 /* ── Hooks ── */
-function useGuestPortalData(territoryId: string) {
+interface HighlightGuild { id: string; name: string; logo_url: string | null; description: string | null; quests: number; updates: number }
+interface HighlightQuest {
+  id: string; title: string; description: string | null; status: string; cover_image_url: string | null;
+  updates: number; participants: number; open_needs: number; guild_name: string | null;
+}
+interface HighlightSystem { id: string; name: string; picture_url: string | null; system_type: string | null; description: string | null; quests: number; allies: number }
+interface Highlights { guilds: HighlightGuild[]; quests: HighlightQuest[]; natural_systems: HighlightSystem[] }
+
+/** What makes the territory live: most active guilds and quests, most mobilised natural systems (one query). */
+function useTerritoryHighlights(territoryId: string) {
   return useQuery({
-    queryKey: ["territory-guest-portal", territoryId],
-    queryFn: async () => {
-      const [featuredQuestsRes, featuredPeopleRes, subTerritoriesRes, guildsRes] = await Promise.all([
-        supabase
-          .from("quest_territories")
-          .select("quest_id, quests!inner(id, title, description, quest_nature, xp_reward:reward_xp, status, is_deleted, is_draft)")
-          .eq("territory_id", territoryId)
-          .eq("quests.is_deleted", false)
-          .eq("quests.is_draft", false)
-          .limit(6),
-
-        // Les personnes rattachées au territoire ne sont pas montrées aux visiteurs : profiles n'a pas de
-        // territoire, et les montrer depuis user_territories est une décision sur les données (à prendre avec PA).
-        Promise.resolve({ data: [] as any[] }),
-
-        supabase
-          .from("territories")
-          .select("id, name, level, slug, stats")
-          .eq("parent_id", territoryId)
-          .eq("is_deleted", false)
-          .order("name")
-          .limit(8),
-
-        supabase
-          .from("guild_territories")
-          .select("guild_id, guilds(id, name, description, avatar_url:logo_url, is_deleted)")
-          .eq("territory_id", territoryId)
-          .limit(4),
-      ]);
-
-      const quests = (featuredQuestsRes.data ?? [])
-        .map((r: any) => r.quests)
-        .filter((q: any) => q && ["OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "IN_PROGRESS"].includes(q.status))
-        .slice(0, 3);
-
-      const people = featuredPeopleRes.data ?? [];
-      const subTerritories = subTerritoriesRes.data ?? [];
-      const guilds = (guildsRes.data ?? []).map((r: any) => r.guilds).filter((g: any) => g && !g.is_deleted);
-
-      return { quests, people, subTerritories, guilds };
-    },
+    queryKey: ["territory-highlights", territoryId],
     enabled: !!territoryId,
     staleTime: 120_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("territory_highlights", { p_territory_id: territoryId, p_limit: 6 });
+      if (error) throw error;
+      const h = (data ?? {}) as Partial<Highlights>;
+      return { guilds: h.guilds ?? [], quests: h.quests ?? [], natural_systems: h.natural_systems ?? [] } as Highlights;
+    },
   });
 }
 
-/* ── Mini quest card ── */
-function GuestQuestCard({ quest }: { quest: any }) {
-  const natureColors: Record<string, string> = {
-    IDEA: "text-yellow-500 bg-yellow-500/10",
-    ACHIEVEMENT: "text-violet-500 bg-violet-500/10",
-    ONGOING_PROJECT: "text-blue-500 bg-blue-500/10",
-    MISSION: "text-red-500 bg-red-500/10",
-  };
-  const cls = quest.quest_nature ? natureColors[quest.quest_nature] : "text-primary bg-primary/10";
+function useSubTerritories(territoryId: string) {
+  return useQuery({
+    queryKey: ["territory-guest-portal", territoryId],
+    enabled: !!territoryId,
+    staleTime: 120_000,
+    queryFn: async () => {
+      // Les personnes rattachées au territoire ne sont pas montrées aux visiteurs (décision de PA).
+      const { data } = await supabase
+        .from("territories")
+        .select("id, name, name_i18n, level, slug, stats")
+        .eq("parent_id", territoryId)
+        .eq("is_deleted", false)
+        .order("name")
+        .limit(12);
+      return data ?? [];
+    },
+  });
+}
 
+/* ── Section title ── */
+function SectionTitle({ icon: Icon, title, hint, action }: { icon: React.ElementType; title: string; hint?: string; action?: React.ReactNode }) {
   return (
-    <Link to={`/quests/${quest.id}`}>
-      <Card className="group hover:border-primary/40 transition-all cursor-pointer">
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3">
-            <div className={cn("h-8 w-8 rounded-lg flex items-center justify-center shrink-0", cls)}>
-              <Target className="h-4 w-4" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-                {quest.title}
+    <div className="flex items-end justify-between gap-3 mb-4">
+      <div>
+        <h3 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
+          <Icon className="h-5 w-5 text-primary" /> {title}
+        </h3>
+        {hint && <p className="text-sm text-muted-foreground mt-0.5">{hint}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/* ── Guild card: logo, name, short presentation ── */
+function GuildHighlightCard({ guild }: { guild: HighlightGuild }) {
+  const { t } = useTranslation();
+  return (
+    <Link to={`/guilds/${guild.id}`} className="group">
+      <Card className="h-full hover:border-primary/40 transition-all">
+        <CardContent className="p-4 flex gap-3">
+          <Avatar className="h-12 w-12 rounded-xl shrink-0">
+            <AvatarImage src={guild.logo_url ?? undefined} className="object-cover" />
+            <AvatarFallback className="rounded-xl bg-amber-500/10 text-amber-600 font-semibold">{guild.name?.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">{guild.name}</p>
+            {guild.description && <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed">{guild.description}</p>}
+            {(guild.quests > 0 || guild.updates > 0) && (
+              <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap gap-x-3">
+                {guild.quests > 0 && <span>{t("territoryHighlights.questsRunning", { count: guild.quests })}</span>}
+                {guild.updates > 0 && <span>{t("territoryHighlights.recentNews", { count: guild.updates })}</span>}
               </p>
-              {quest.xp_reward > 0 && (
-                <p className="text-xs text-amber-500 mt-1 flex items-center gap-1">
-                  <Zap className="h-3 w-3" /> {quest.xp_reward} XP
-                </p>
-              )}
-            </div>
-            <ArrowRight className="h-4 w-4 text-muted-foreground/40 group-hover:text-primary/60 transition-colors shrink-0 mt-1" />
+            )}
           </div>
         </CardContent>
       </Card>
@@ -137,19 +134,57 @@ function GuestQuestCard({ quest }: { quest: any }) {
   );
 }
 
-/* ── Stat block ── */
-function StatBlock({ value, label, icon: Icon, color }: {
-  value: number | string;
-  label: string;
-  icon: React.ElementType;
-  color?: string;
-}) {
+/* ── Quest card ── */
+function QuestHighlightCard({ quest }: { quest: HighlightQuest }) {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center gap-1.5 p-4 rounded-xl bg-muted/40 border border-border/40">
-      <Icon className={cn("h-5 w-5", color ?? "text-muted-foreground")} />
-      <span className="text-2xl font-display font-bold text-foreground">{value}</span>
-      <span className="text-xs text-muted-foreground text-center">{label}</span>
-    </div>
+    <Link to={`/quests/${quest.id}`} className="group">
+      <Card className="h-full overflow-hidden hover:border-primary/40 transition-all">
+        {quest.cover_image_url && (
+          <div className="h-28 w-full overflow-hidden">
+            <img src={quest.cover_image_url} alt="" className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform" />
+          </div>
+        )}
+        <CardContent className="p-4">
+          {quest.guild_name && <p className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1 line-clamp-1">{quest.guild_name}</p>}
+          <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{quest.title}</p>
+          {quest.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{quest.description}</p>}
+          <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap gap-x-3">
+            {quest.participants > 0 && <span className="flex items-center gap-1"><Users className="h-3 w-3" />{t("territoryHighlights.people", { count: quest.participants })}</span>}
+            {quest.updates > 0 && <span>{t("territoryHighlights.recentNews", { count: quest.updates })}</span>}
+            {quest.open_needs > 0 && <span className="text-primary">{t("territoryHighlights.openNeeds", { count: quest.open_needs })}</span>}
+          </p>
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
+/* ── Natural system card ── */
+function SystemHighlightCard({ system }: { system: HighlightSystem }) {
+  const { t } = useTranslation();
+  return (
+    <Link to={`/natural-systems/${system.id}`} className="group">
+      <Card className="h-full overflow-hidden hover:border-green-500/40 transition-all">
+        <div className="h-24 w-full overflow-hidden bg-gradient-to-br from-green-500/15 to-emerald-500/5 flex items-center justify-center">
+          {system.picture_url
+            ? <img src={system.picture_url} alt="" className="h-full w-full object-cover" />
+            : <Leaf className="h-8 w-8 text-green-600/40" aria-hidden />}
+        </div>
+        <CardContent className="p-3">
+          <p className="text-sm font-medium text-foreground group-hover:text-green-600 transition-colors line-clamp-1">{system.name}</p>
+          {system.system_type && (
+            <p className="text-[11px] text-muted-foreground">{t(`territoryHighlights.systemType.${system.system_type}`, system.system_type)}</p>
+          )}
+          {(system.quests > 0 || system.allies > 0) && (
+            <p className="text-[11px] text-green-700 dark:text-green-400 mt-1.5 flex flex-wrap gap-x-3">
+              {system.quests > 0 && <span>{t("territoryHighlights.questsCaring", { count: system.quests })}</span>}
+              {system.allies > 0 && <span>{t("territoryHighlights.allies", { count: system.allies })}</span>}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
 
@@ -166,57 +201,85 @@ export function TerritoryGuestPortal({
 }: TerritoryGuestPortalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data } = useGuestPortalData(territory.id);
-
-  const isPristine = memberCount === 0 && questCount === 0 && stewardCount === 0;
+  const { data: highlights } = useTerritoryHighlights(territory.id);
+  const { data: subTerritories = [] } = useSubTerritories(territory.id);
+  const guilds = highlights?.guilds ?? [];
+  const quests = highlights?.quests ?? [];
+  const systems = highlights?.natural_systems ?? [];
+  const isQuiet = guildCount === 0 && questCount === 0 && naturalSystemCount === 0 && stewardCount === 0;
 
   return (
-    <div className="space-y-10">
-      {/* ── Section 1: Narrative ── */}
-      <section className="rounded-2xl border border-border/60 bg-gradient-to-br from-muted/30 to-muted/10 p-6">
-        <div className="flex items-start gap-4">
-          <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Globe className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h2 className="text-lg font-display font-bold text-foreground mb-2">
-              {t("guestPortal.welcomeTo", { name: territory.name })}
-            </h2>
-            {territory.summary ? (
-              <p className="text-sm text-muted-foreground leading-relaxed">{territory.summary}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground leading-relaxed italic">
-                {t("guestPortal.defaultSummary")}
-              </p>
-            )}
-          </div>
-        </div>
+    <div className="space-y-12">
+      {/* ── Intro: the territory in its own words, or what lives here ── */}
+      <section className="max-w-3xl">
+        <h2 className="text-2xl font-display font-bold text-foreground mb-3 text-balance">
+          {isQuiet ? t("guestPortal.quietTitle", { name: territory.name }) : t("guestPortal.introTitle", { name: territory.name })}
+        </h2>
+        {territory.summary && <p className="text-base text-foreground/90 leading-relaxed mb-2">{territory.summary}</p>}
+        <p className="text-base text-muted-foreground leading-relaxed">
+          {isQuiet ? t("guestPortal.quietText", { name: territory.name }) : t("guestPortal.introText", { name: territory.name })}
+        </p>
       </section>
 
-      {/* ── Section 2: Live vitals ── */}
-      <section>
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          {t("guestPortal.atAGlance")}
-        </h3>
-        {isPristine ? (
-          <div className="rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/5 p-6 text-center">
-            <Sprout className="h-10 w-10 text-amber-500/60 mx-auto mb-3" />
-            <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
-              {t("guestPortal.pristineTitle")}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {t("guestPortal.pristineHint")}
-            </p>
+      {/* ── Most active guilds ── */}
+      {guilds.length > 0 && (
+        <section>
+            <SectionTitle
+              icon={Shield}
+              title={t("territoryHighlights.guildsTitle")}
+              hint={t("territoryHighlights.guildsHint", { name: territory.name })}
+              action={<Link to={`/territories/${territory.id}?tab=ecosystem`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
+            />
+            {/* Visitors see the titles, the cards stay behind the sign-up gate as before. */}
+            <GuestContentGate blur>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {guilds.map((g) => <GuildHighlightCard key={g.id} guild={g} />)}
+              </div>
+            </GuestContentGate>
+          </section>
+      )}
+
+      {/* ── Most active quests ── */}
+      {quests.length > 0 && (
+        <section>
+            <SectionTitle
+              icon={Compass}
+              title={t("territoryHighlights.questsTitle")}
+              hint={t("territoryHighlights.questsHint")}
+              action={<Link to={`/territories/${territory.id}?tab=quests`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
+            />
+            <GuestContentGate blur>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {quests.map((q) => <QuestHighlightCard key={q.id} quest={q} />)}
+              </div>
+            </GuestContentGate>
+          </section>
+      )}
+
+      {/* ── Most mobilised natural systems ── */}
+      {systems.length > 0 && (
+        <section>
+          <SectionTitle
+            icon={Leaf}
+            title={t("territoryHighlights.systemsTitle")}
+            hint={t("territoryHighlights.systemsHint")}
+            action={<Link to={`/territories/${territory.id}?tab=living`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
+          />
+          <div className="grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+            {systems.map((ns) => <SystemHighlightCard key={ns.id} system={ns} />)}
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatBlock value={memberCount} label={t("guestPortal.stats.members")} icon={Users} color="text-blue-500" />
-            <StatBlock value={questCount} label={t("guestPortal.stats.quests")} icon={Compass} color="text-violet-500" />
-            <StatBlock value={guildCount} label={t("guestPortal.stats.guilds")} icon={Shield} color="text-amber-500" />
-            <StatBlock value={naturalSystemCount} label={t("guestPortal.stats.naturalSystems")} icon={Leaf} color="text-green-500" />
+        </section>
+      )}
+
+      {isQuiet && (
+        <section className="rounded-2xl border border-dashed border-primary/30 bg-primary/[0.03] p-6 flex gap-4 items-start max-w-3xl">
+          <Sprout className="h-8 w-8 text-primary/60 shrink-0" />
+          <div>
+            <p className="font-medium text-foreground">{t("guestPortal.pristineTitle")}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t("guestPortal.pristineHint")}</p>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* ── Location Map ── */}
       {territory.latitude && territory.longitude && (
@@ -253,109 +316,14 @@ export function TerritoryGuestPortal({
         </section>
       )}
 
-      {/* ── Section 3: Featured Quests (auth-gated) ── */}
-      {(data?.quests ?? []).length > 0 && (
-        <GuestContentGate blur>
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                {t("guestPortal.openQuests")}
-              </h3>
-              <Link
-                to={`/territories/${territory.id}?tab=ecosystem`}
-                className="text-xs text-primary hover:underline flex items-center gap-1"
-              >
-                {t("guestPortal.viewAll")} <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-            <div className="space-y-2">
-              {data!.quests.map((q: any) => <GuestQuestCard key={q.id} quest={q} />)}
-            </div>
-          </section>
-        </GuestContentGate>
-      )}
-
-      {/* ── Section 4: People here (auth-gated) ── */}
-      {(data?.people ?? []).length > 0 && (
-        <GuestContentGate blur>
-          <section>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {t("guestPortal.peopleIn", { name: territory.name })}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {data!.people.map((p: any) => (
-                <Link
-                  key={p.user_id}
-                  to={`/users/${p.user_id}`}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl border border-border/60 hover:border-primary/40 hover:bg-muted/40 transition-all group"
-                >
-                  <Avatar className="h-7 w-7">
-                    <AvatarImage src={p.avatar_url ?? undefined} />
-                    <AvatarFallback className="text-[10px]">{p.name?.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
-                      {p.name}
-                    </p>
-                    {p.headline && (
-                      <p className="text-[10px] text-muted-foreground truncate max-w-[120px]">
-                        {p.headline}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </GuestContentGate>
-      )}
-
-      {/* ── Section 5: Guilds (auth-gated) ── */}
-      {(data?.guilds ?? []).length > 0 && (
-        <GuestContentGate blur>
-          <section>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {t("guestPortal.activeGuilds")}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {data!.guilds.map((g: any) => (
-                <Link key={g.id} to={`/guilds/${g.id}`}>
-                  <Card className="group hover:border-primary/40 transition-all cursor-pointer">
-                    <CardContent className="p-3 flex items-center gap-3">
-                      <Avatar className="h-9 w-9 rounded-lg">
-                        <AvatarImage src={g.avatar_url ?? undefined} />
-                        <AvatarFallback className="rounded-lg text-xs bg-amber-500/10 text-amber-600">
-                          {g.name?.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
-                          {g.name}
-                        </p>
-                        {g.member_count && (
-                          <p className="text-[10px] text-muted-foreground">
-                            {t("guestPortal.membersCount", { count: g.member_count })}
-                          </p>
-                        )}
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground/40 ml-auto shrink-0" />
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </GuestContentGate>
-      )}
-
       {/* ── Section 6: Sub-territories ── */}
-      {(data?.subTerritories ?? []).length > 0 && (
+      {subTerritories.length > 0 && (
         <section>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
             {t("guestPortal.exploreWithin", { name: territory.name })}
           </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {data!.subTerritories.map((t: any) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
+            {subTerritories.map((t: any) => (
               <Link
                 key={t.id}
                 to={`/territories/${t.slug ?? t.id}`}
