@@ -29,12 +29,11 @@ async function loadSections(uid: string): Promise<Section[]> {
   const oq = ownQuestIds.length ? ownQuestIds : none;
   const now = new Date().toISOString();
 
-  const [posts, updates, events, rituals, bookings, polls, proposals, trust] = await Promise.all([
+  const [posts, updates, events, rituals, polls, proposals, trust] = await Promise.all([
     db.from("feed_posts").select("id,content,created_at,context_id").eq("context_type", "GUILD").in("context_id", g).eq("is_deleted", false).neq("author_user_id", uid).gte("created_at", since()).order("created_at", { ascending: false }).limit(6),
     db.from("quest_updates").select("id,title,quest_id,created_at").in("quest_id", q).eq("is_deleted", false).eq("is_draft", false).gte("created_at", since()).order("created_at", { ascending: false }).limit(6),
     db.from("guild_events").select("id,title,start_at,guild_id").in("guild_id", g).eq("is_cancelled", false).gte("start_at", now).order("start_at").limit(6),
     db.from("rituals").select("id,title,next_occurrence,guild_id").in("guild_id", g).eq("is_active", true).gte("next_occurrence", now).order("next_occurrence").limit(4),
-    db.from("bookings").select("id,start_date_time,requested_date_time,created_at").eq("provider_user_id", uid).eq("status", "PENDING").eq("is_deleted", false).limit(5),
     db.from("decision_polls").select("id,question,closes_at,entity_id,created_at").eq("entity_type", "GUILD").in("entity_id", g).eq("status", "OPEN").order("created_at", { ascending: false }).limit(6),
     db.from("quest_proposals").select("id,title,quest_id,created_at").in("quest_id", oq).eq("status", "PENDING").order("created_at", { ascending: false }).limit(6),
     db.from("trust_edges").select("id,edge_type,created_by,created_at").eq("to_node_type", "profile").eq("to_node_id", uid).eq("status", "active").gte("created_at", since()).order("created_at", { ascending: false }).limit(6),
@@ -47,8 +46,7 @@ async function loadSections(uid: string): Promise<Section[]> {
     ] },
     { id: "agenda", get label() { return i18n.t("uiDigestSections.agenda"); }, icon: CalendarDays, items: [
       ...(events.data ?? []).map((e: any) => ({ key: `evt:${e.id}`, title: e.title, sub: `Événement · ${day(e.start_at)}`, href: `/guilds/${e.guild_id}`, date: e.start_at })),
-      ...(rituals.data ?? []).map((r: any) => ({ key: `rit:${r.id}:${r.next_occurrence}`, title: r.title, sub: `Rituel · ${day(r.next_occurrence)}`, href: `/guilds/${r.guild_id}`, date: r.next_occurrence })),
-      ...(bookings.data ?? []).map((b: any) => ({ key: `bk:${b.id}`, title: "Réservation à confirmer", sub: day(b.start_date_time ?? b.requested_date_time ?? b.created_at), href: `/me/bookings`, date: b.created_at })),
+      ...(rituals.data ?? []).map((r: any) => ({ key: `rit:${r.id}:${r.next_occurrence}`, title: r.title, sub: `Réunion · ${day(r.next_occurrence)}`, href: `/guilds/${r.guild_id}`, date: r.next_occurrence })),
     ] },
     { id: "decisions", label: "Décisions à rendre", icon: Vote, items: [
       ...(polls.data ?? []).map((p: any) => ({ key: `poll:${p.id}`, title: p.question, sub: p.closes_at ? `Sondage · clôture ${day(p.closes_at)}` : "Sondage ouvert", href: `/guilds/${p.entity_id}`, date: p.created_at })),

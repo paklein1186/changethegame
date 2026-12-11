@@ -85,13 +85,7 @@ export function useXpCredits() {
       }
 
       if (!silent) {
-        await supabase.from("notifications").insert({
-          user_id: userId,
-          type: "CREDIT_RECEIVED",
-          title: `+${params.amount} credits received`,
-          body: `You received ${params.amount} credits. ${params.source ?? ""}`.trim(),
-          deep_link_url: "/me?tab=wallet",
-        });
+        // The CREDIT_RECEIVED notification comes from the database (trg_notify_credits_received).
         toast({ title: `+${params.amount} Credits`, description: params.source ?? t("uiUseXpCredits.creditsEarned") });
       }
     },

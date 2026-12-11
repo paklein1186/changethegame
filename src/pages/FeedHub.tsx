@@ -2,6 +2,9 @@ import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSearchParams } from "react-router-dom";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { FollowingFeedTab } from "@/components/feed/FollowingFeedTab";
+import NetworkActivityTab from "@/components/network/NetworkActivityTab";
 import { PageShell } from "@/components/PageShell";
 import { DestinationPostComposer } from "@/components/feed/DestinationPostComposer";
 import { PostCard } from "@/components/feed/PostCard";
@@ -30,6 +33,9 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { matchesSearch } from "@/lib/searchText";
 
+type FeedView = "posts" | "following" | "activity";
+const FEED_VIEWS: FeedView[] = ["posts", "following", "activity"];
+
 export default function FeedHub() {
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.feed"));
@@ -55,7 +61,9 @@ export default function FeedHub() {
     { value: "QUEST", label: t("filters.quests") },
   ];
   const isLoggedIn = !!session;
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view: FeedView = FEED_VIEWS.includes(searchParams.get("view") as FeedView) ? (searchParams.get("view") as FeedView) : "posts";
+  const setView = (next: FeedView) => setSearchParams(next === "posts" ? {} : { view: next }, { replace: true });
 
   // Scroll to a specific post when linked from notifications
   const postId = searchParams.get("post");
@@ -293,6 +301,19 @@ export default function FeedHub() {
           </div>
         </div>
 
+        {/* Trois façons de suivre ce qui se passe, réunies ici (les onglets « Suivis » et « Activité » du Réseau). */}
+        {isLoggedIn && (
+          <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as FeedView)} className="justify-start" aria-label={t("feed.views.label")}>
+            <ToggleGroupItem value="posts" size="sm">{t("feed.views.posts")}</ToggleGroupItem>
+            <ToggleGroupItem value="following" size="sm">{t("feed.views.following")}</ToggleGroupItem>
+            <ToggleGroupItem value="activity" size="sm">{t("feed.views.activity")}</ToggleGroupItem>
+          </ToggleGroup>
+        )}
+
+        {view === "following" && <FollowingFeedTab />}
+        {view === "activity" && <NetworkActivityTab />}
+
+        {view === "posts" && (<>
         {/* Post composer with destination picker */}
         {isLoggedIn && <DestinationPostComposer />}
 
@@ -451,6 +472,7 @@ export default function FeedHub() {
             </div>
           )}
         </div>
+        </>)}
       </div>
     </PageShell>
   );

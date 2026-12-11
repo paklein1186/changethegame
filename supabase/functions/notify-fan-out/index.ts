@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { authorizeFanOut } from "../_shared/fan-out-authorization.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
       notifBody,
       deepLinkUrl,
       followersOnly = false,
+      data: notifData = null,
     } = body;
 
     // Ensure actorUserId matches caller
@@ -63,6 +65,18 @@ Deno.serve(async (req) => {
 
     // Use service role client for unrestricted access
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // The caller must be able to speak for the entity (admin, author of the
+    // announced object, or themself), and the link must stay inside the app.
+    const decision = await authorizeFanOut(supabase, callerUserId, {
+      entityType, entityId, notifType, title, notifBody, deepLinkUrl, data: notifData,
+    });
+    if (!decision.ok) {
+      return new Response(JSON.stringify({ error: decision.reason }), {
+        status: decision.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // ── 4.4 Guild grace period: skip fan-out if guild was created < 48h ago ──
     if (entityType === "GUILD") {
@@ -120,6 +134,8 @@ Deno.serve(async (req) => {
               related_entity_type: entityType,
               related_entity_id: entityId,
               deep_link_url: deepLinkUrl,
+              data: notifData,
+              sender_user_id: actorUserId,
             });
           }
           if (data.length < batchSize) break;
@@ -151,6 +167,8 @@ Deno.serve(async (req) => {
             related_entity_type: entityType,
             related_entity_id: entityId,
             deep_link_url: deepLinkUrl,
+            data: notifData,
+            sender_user_id: actorUserId,
           });
         }
         if (followers.length < batchSize) break;

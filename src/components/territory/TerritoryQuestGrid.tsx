@@ -86,11 +86,14 @@ function useTerritoryQuestsAndEntities(territoryId: string) {
           .in("territory_id", ids)
           .limit(20),
 
-        (supabase
-          .from("natural_system_territories" as any)
-          .select("natural_system_id, natural_systems(id, name, system_type, kingdom)") as any)
+        // Systèmes naturels placés dans le territoire, mis à la même forme que les liens ci-dessous
+        supabase
+          .from("natural_systems")
+          .select("id, name, system_type, kingdom")
           .in("territory_id", ids)
-          .limit(20),
+          .eq("is_deleted", false)
+          .limit(20)
+          .then((res) => ({ ...res, data: (res.data ?? []).map((ns) => ({ natural_system_id: ns.id, natural_systems: ns })) })),
 
         // Also check natural_system_links (used by bioregion creation)
         (supabase

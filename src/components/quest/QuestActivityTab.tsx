@@ -48,7 +48,11 @@ interface QuestActivityTabProps {
   onTogglePin: (updateId: string, currentPinned: boolean) => void;
   /** Documents and links of the quest, rendered as a sub-tab. */
   documentsSlot?: React.ReactNode;
+  /** Sous-onglet à ouvrir (lien ?tab=rituals, ?tab=decisions…). */
+  initialSub?: string;
 }
+
+const ACTIVITY_SUBS = ["overview", "updates", "discussion", "rituals", "decisions", "opportunities", "documents"];
 
 export function QuestActivityTab({
   quest,
@@ -67,9 +71,10 @@ export function QuestActivityTab({
   onDeleteUpdate,
   onTogglePin,
   documentsSlot,
+  initialSub,
 }: QuestActivityTabProps) {
   const { t } = useTranslation();
-  const [sub, setSub] = useState("overview");
+  const [sub, setSub] = useState(initialSub && ACTIVITY_SUBS.includes(initialSub) ? initialSub : "overview");
   const guild = quest.guilds;
   const canPost = isOwner || isParticipant || false;
 

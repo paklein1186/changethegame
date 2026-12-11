@@ -187,11 +187,12 @@ function useTerritoryNaturalSystemCount(territoryId: string | undefined) {
       const { getAllTerritoryIds } = await import("@/lib/territoryIds");
       const ids = await getAllTerritoryIds(territoryId!);
 
-      // Count from natural_system_territories
-      const { data: nstData } = await (supabase
-        .from("natural_system_territories" as any)
-        .select("natural_system_id") as any)
-        .in("territory_id", ids);
+      // Systèmes naturels placés dans le territoire ou ses sous-territoires
+      const { data: nstData } = await supabase
+        .from("natural_systems")
+        .select("natural_system_id:id")
+        .in("territory_id", ids)
+        .eq("is_deleted", false);
 
       // Count from natural_system_links
       const { data: nslData } = await (supabase
@@ -358,9 +359,9 @@ export default function TerritoryPortal() {
 
   return (
     <PageShell>
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6">
 
-        <div className="flex gap-6">
+        <div className="flex gap-8">
           {/* Main content */}
           <div className="flex-1 min-w-0 space-y-6">
         {resolvedId && (
@@ -486,7 +487,7 @@ export default function TerritoryPortal() {
           </div>
 
           {/* Stewards sidebar */}
-          <div className="hidden lg:block w-64 shrink-0 space-y-4 pt-[calc(14rem+1.5rem)]">
+          <div className="hidden xl:block w-72 shrink-0 space-y-4 pt-[calc(18rem+1.5rem)]">
             <TerritoryStewardsSidebar
               territoryId={resolvedId!}
               territoryName={territory.name}

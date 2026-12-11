@@ -86,16 +86,16 @@ function getContextualPages(messages: Msg[], agentCategory: string, agentSkills:
     pages.push({ get label() { return i18n.t("uiAgentDetail.utilisateurs"); }, path: "/explore?tab=users", icon: <Users className="h-3.5 w-3.5" /> });
   }
   if (kw(["quest", "mission", "projet", "défi", "challenge"])) {
-    pages.push({ get label() { return i18n.t("uiAgentDetail.quests"); }, path: "/quests", icon: <Sparkles className="h-3.5 w-3.5" /> });
+    pages.push({ get label() { return i18n.t("uiAgentDetail.quests"); }, path: "/explore?tab=quests", icon: <Sparkles className="h-3.5 w-3.5" /> });
   }
   if (kw(["guild", "guilde", "équipe", "groupe", "communauté"])) {
-    pages.push({ get label() { return i18n.t("uiAgentDetail.guilds"); }, path: "/guilds", icon: <Users className="h-3.5 w-3.5" /> });
+    pages.push({ get label() { return i18n.t("uiAgentDetail.guilds"); }, path: "/explore?tab=guilds", icon: <Users className="h-3.5 w-3.5" /> });
   }
   if (kw(["service", "prestation", "offre", "booking"])) {
-    pages.push({ get label() { return i18n.t("uiAgentDetail.services"); }, path: "/services", icon: <Briefcase className="h-3.5 w-3.5" /> });
+    pages.push({ get label() { return i18n.t("uiAgentDetail.services"); }, path: "/explore?tab=services", icon: <Briefcase className="h-3.5 w-3.5" /> });
   }
   if (kw(["cours", "course", "formation", "apprentissage", "learn"])) {
-    pages.push({ get label() { return i18n.t("uiAgentDetail.cours"); }, path: "/courses", icon: <BookOpen className="h-3.5 w-3.5" /> });
+    pages.push({ get label() { return i18n.t("uiAgentDetail.cours"); }, path: "/explore?tab=courses", icon: <BookOpen className="h-3.5 w-3.5" /> });
   }
   if (kw(["agent", "ia", "ai", "intelligence", "automatisation"])) {
     pages.push({ get label() { return i18n.t("uiAgentDetail.agents"); }, path: "/agents", icon: <Bot className="h-3.5 w-3.5" /> });

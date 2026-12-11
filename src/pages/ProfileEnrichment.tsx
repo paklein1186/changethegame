@@ -39,6 +39,7 @@ type Step = "welcome" | "input" | "processing" | "review" | "done";
 interface CatalogItem {
   id: string;
   name: string;
+  reference_name?: string;
 }
 
 interface ExistingProfileDetails {
@@ -55,7 +56,8 @@ function normalizeName(value: string) {
 
 function catalogIdForName(name: string, catalog: CatalogItem[]): string | null {
   const normalized = normalizeName(name);
-  const exact = catalog.find((item) => normalizeName(item.name) === normalized);
+  const exact = catalog.find((item) => normalizeName(item.name) === normalized
+    || (!!item.reference_name && normalizeName(item.reference_name) === normalized));
   if (exact) return exact.id;
   const closeMatches = catalog.filter((item) => {
     const candidate = normalizeName(item.name);

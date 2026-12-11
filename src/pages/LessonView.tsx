@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle, Lock, Play, BookOpen, Video } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, CheckCircle, Lock, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -9,37 +10,40 @@ import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
+import { supabase } from "@/integrations/supabase/client";
 import {
-  getCourseById, getLessonById, getLessonsForCourse,
-  getUserEnrollment, courseEnrollments,
-} from "@/data/mock";
+  useCourseById, useCourseOutline, useLessonById, useCourseEnrollment, useLessonCompletions,
+} from "@/hooks/useEntityQueries";
 
 export default function LessonView() {
   const { t } = useTranslation();
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
-  const course = getCourseById(courseId!);
-  const lesson = getLessonById(lessonId!);
   const currentUser = useCurrentUser();
+  const userId = currentUser.id || undefined;
   const { toast } = useToast();
-  const navigate = useNavigate();
-  const [, forceUpdate] = useState(0);
-  const rerender = () => forceUpdate((n) => n + 1);
+  const qc = useQueryClient();
+  const [saving, setSaving] = useState(false);
 
-  if (!course || !lesson) return <PageShell><p>{t("uiLessonView.lessonNotFound")}</p></PageShell>;
+  const { data: course, isLoading: courseLoading } = useCourseById(courseId);
+  const { data: outline } = useCourseOutline(courseId);
+  // La base ne sert le contenu qu'à qui y a droit : une leçon absente ici est verrouillée ou inexistante.
+  const { data: lesson, isLoading: lessonLoading } = useLessonById(lessonId);
+  const { data: enrollment } = useCourseEnrollment(courseId, userId);
+  const { data: completedIds } = useLessonCompletions(enrollment ? courseId : undefined, userId);
 
-  const lessons = getLessonsForCourse(course.id);
-  const enrollment = getUserEnrollment(course.id, currentUser.id);
-  const isCreator = course.creatorUserId === currentUser.id;
-  const canAccess = !!enrollment || isCreator || (course.isFree && !!enrollment) || lesson.isPreview;
+  if (courseLoading || lessonLoading) return <PageShell><p>{t("uiCourseDetail.loading")}</p></PageShell>;
+  const lessons = outline ?? [];
+  const listed = lessons.some((l) => l.id === lessonId);
+  if (!course || !listed) return <PageShell><p>{t("uiLessonView.lessonNotFound")}</p></PageShell>;
 
-  if (!canAccess) {
+  if (!lesson || lesson.course_id !== course.id) {
     return (
       <PageShell>
         <div className="text-center py-20">
           <Lock className="h-12 w-12 text-muted-foreground/40 mx-auto mb-4" />
           <h2 className="font-display text-xl font-semibold mb-2">{t("uiLessonView.thisLessonIsLocked")}</h2>
           <p className="text-muted-foreground mb-4">
-            {course.isFree ? t("uiLessonView.enrollInThisFreeCourseTo") : `Purchase this course (€${course.priceAmount}) to unlock all lessons.`}
+            {course.is_free ? t("uiLessonView.enrollInThisFreeCourseTo") : t("uiLessonView.purchaseToUnlock", { price: course.price_amount })}
           </p>
           <Button asChild><Link to={`/courses/${course.id}`}>{t("uiLessonView.goToCourse")}</Link></Button>
         </div>
@@ -50,20 +54,22 @@ export default function LessonView() {
   const currentIndex = lessons.findIndex((l) => l.id === lesson.id);
   const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < lessons.length - 1 ? lessons[currentIndex + 1] : null;
-  const isCompleted = enrollment?.completedLessonIds?.includes(lesson.id);
+  const isCompleted = !!completedIds?.has(lesson.id);
+  const progress = Number(enrollment?.progress_percent ?? 0);
 
-  const markComplete = () => {
-    if (!enrollment || isCompleted) return;
-    enrollment.completedLessonIds = [...(enrollment.completedLessonIds || []), lesson.id];
-    enrollment.lastLessonId = lesson.id;
-    enrollment.progressPercentage = (enrollment.completedLessonIds.length / lessons.length) * 100;
-    if (enrollment.progressPercentage >= 100) {
-      enrollment.completionDate = new Date().toISOString();
-      toast({ title: t("uiLessonView.courseCompleted"), description: t("uiLessonView.congratulationsOnFinishingTheCourse") });
-    } else {
-      toast({ title: t("uiLessonView.lessonCompleted") });
-    }
-    rerender();
+  // L'avancement et la date de fin sont recalculés par la base à partir des leçons terminées.
+  const markComplete = async () => {
+    if (!enrollment || isCompleted || !userId || saving) return;
+    setSaving(true);
+    const { error } = await supabase.from("lesson_completions").insert({ user_id: userId, lesson_id: lesson.id, course_id: course.id });
+    setSaving(false);
+    if (error) { toast({ title: t("uiLessonView.saveFailed"), variant: "destructive" }); return; }
+    const willFinish = (completedIds?.size ?? 0) + 1 >= lessons.length;
+    qc.invalidateQueries({ queryKey: ["lesson-completions", course.id] });
+    qc.invalidateQueries({ queryKey: ["course-enrollment", course.id] });
+    qc.invalidateQueries({ queryKey: ["my-enrollments"] });
+    if (willFinish) toast({ title: t("uiLessonView.courseCompleted"), description: t("uiLessonView.congratulationsOnFinishingTheCourse") });
+    else toast({ title: t("uiLessonView.lessonCompleted") });
   };
 
   // Extract YouTube embed URL
@@ -81,28 +87,27 @@ export default function LessonView() {
         <Button variant="ghost" size="sm" asChild>
           <Link to={`/courses/${course.id}`}><ArrowLeft className="h-4 w-4 mr-1" /> {course.title}</Link>
         </Button>
-        <span className="text-sm text-muted-foreground">{t("uiLessonView.lesson")} {currentIndex + 1} of {lessons.length}</span>
+        <span className="text-sm text-muted-foreground">{t("uiLessonView.lessonOf", { n: currentIndex + 1, total: lessons.length })}</span>
       </div>
 
       {enrollment && (
         <div className="mb-6">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>{t("uiLessonView.courseProgress")}</span>
-            <span>{Math.round(enrollment.progressPercentage)}%</span>
+            <span>{Math.round(progress)}%</span>
           </div>
-          <Progress value={enrollment.progressPercentage} className="h-2" />
+          <Progress value={progress} className="h-2" />
         </div>
       )}
 
       <div className="max-w-3xl mx-auto">
         <h1 className="font-display text-2xl font-bold mb-2">{lesson.title}</h1>
-        {lesson.summary && <p className="text-muted-foreground mb-4">{lesson.summary}</p>}
 
         {/* Video embed */}
-        {lesson.videoUrl && (
+        {lesson.video_url && (
           <div className="mb-6">
             {(() => {
-              const embedUrl = getEmbedUrl(lesson.videoUrl);
+              const embedUrl = getEmbedUrl(lesson.video_url);
               if (embedUrl) {
                 return (
                   <div className="aspect-video rounded-xl overflow-hidden border border-border">
@@ -111,7 +116,7 @@ export default function LessonView() {
                 );
               }
               return (
-                <a href={lesson.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
+                <a href={lesson.video_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline">
                   <Video className="h-4 w-4" /> {t("uiLessonView.watchVideo")}
                 </a>
               );
@@ -121,7 +126,7 @@ export default function LessonView() {
 
         {/* Content */}
         <article className="prose prose-sm max-w-none dark:prose-invert">
-          <ReactMarkdown>{lesson.content}</ReactMarkdown>
+          <ReactMarkdown>{lesson.content_markdown ?? ""}</ReactMarkdown>
         </article>
 
         {/* Actions */}
@@ -135,7 +140,7 @@ export default function LessonView() {
           </div>
           <div className="flex items-center gap-3">
             {enrollment && !isCompleted && (
-              <Button variant="outline" size="sm" onClick={markComplete}>
+              <Button variant="outline" size="sm" onClick={markComplete} disabled={saving}>
                 <CheckCircle className="h-4 w-4 mr-1" /> {t("uiLessonView.markAsCompleted")}
               </Button>
             )}

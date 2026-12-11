@@ -18,6 +18,7 @@ un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul ch
 | Régler | Économie interne | `billing`, `accounting`, `governance`, `defaults` | Coins et crédits, valeur des contributions, sorties, poids des votes, OCU par défaut des quêtes |
 | Gérer | Membres | `members`, `adherents`, `applications` | Membres et admins, entités qui co-administrent, transmission du rôle Source ; adhérents par payeur, échéances et journal ; demandes à décider |
 | Gérer | Entités liées | `partnerships`, `seats` | Liens (ci-dessous) et partenariats ; adhésions de cette guilde à d'autres guildes |
+| Gérer | Quêtes | `quest-proposals` | Quêtes proposées par les membres (souvent par leur assistant IA) : la coordination les active ou les refuse |
 
 Une guilde en euros (`euro_membership_enabled`) ne voit pas l'économie interne dans le menu. Un bouton l'affiche, et un
 lien direct y mène toujours. Passer aux euros ne touche pas `enable_membership`.

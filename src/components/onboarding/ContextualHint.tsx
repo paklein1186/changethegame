@@ -297,7 +297,7 @@ export const HINTS = {
       id: "home-intro",
       variant: "info" as const,
       get title() { return i18n.t("uiContextualHint.yourMissionControl"); },
-      body: "Type anything you want to do or achieve — Pi will route you toward the right quests, guilds, and collaborators. Below you'll find your active tasks and what's moving in your network.",
+      get body() { return i18n.t("uiContextualHint.homeIntroBody"); },
     },
 
     explore: {
@@ -458,7 +458,7 @@ export const HINTS = {
       content: "Credits fade by 1% per month — this is demurrage, a design to encourage circulation rather than hoarding.",
     },
     ctgToken: {
-      content: "🌱 $CTG is earned when you create verified value for the commons (quests, subtasks, rituals, governance). Unlike XP which is permanent, $CTG has 1%/month demurrage — this encourages circulation rather than hoarding. Transferable. Not purchasable.",
+      content: "🌱 $CTG is earned when you create verified value for the commons (quests, subtasks, meetings, governance). Unlike XP which is permanent, $CTG has 1%/month demurrage — this encourages circulation rather than hoarding. Transferable. Not purchasable.",
       learnMore: "/ecosystem/ovn",
     },
     coins: {

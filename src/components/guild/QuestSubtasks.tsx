@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { useNotifications } from "@/hooks/useNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyContributionLogged } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
@@ -50,7 +50,6 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
   const { i18n } = useTranslation();
   const lang = i18n.language;
   const { grantXp, grantCredits } = useXpCredits();
-  const { notifyContributionLogged } = useNotifications();
   const qc = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -220,7 +219,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
             .limit(1);
 
           if (!existing || existing.length === 0) {
-            await supabase.from("contribution_logs" as any).insert({
+            const { data: log } = await supabase.from("contribution_logs" as any).insert({
               user_id: assigneeId,
               quest_id: questId,
               guild_id: guildId || null,
@@ -233,18 +232,11 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
               weight_factor: weightFactor,
               weighted_units: weightedUnits,
               ip_licence: "CC-BY-SA",
-            } as any);
+            } as any).select("id").maybeSingle();
             qc.invalidateQueries({ queryKey: ["contribution-logs", questId] });
 
-            if (assigneeId !== currentUser.id) {
-              notifyContributionLogged({
-                contributorUserId: assigneeId,
-                questTitle: subtask?.title || "a subtask",
-                amount: weightedUnits,
-                unit: "WU",
-                entityName: guildId || questId,
-              });
-            }
+            // La base vérifie qu'un responsable annonce une contribution réellement enregistrée.
+            if (assigneeId !== currentUser.id && (log as any)?.id) notifyContributionLogged((log as any).id);
           }
 
           const ctgAmount = subtask?.ctg_reward ?? 1.0;
@@ -265,22 +257,10 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     // Invalidate contribution logs
     qc.invalidateQueries({ queryKey: ["contribution-logs"] });
 
-    // Check if ALL subtasks are now DONE → notify quest owner for Value Pie
+    // Toutes les sous-tâches faites : le Value Pie peut être calculé (plus de notification depuis le navigateur).
     const allOtherDone = subtasks.every((s: any) => s.id === subtaskId || s.status === "DONE");
     if (allOtherDone && subtasks.length > 0 && questCoinBudget > 0 && !valuePieCalculated) {
       toast({ title: t("uiQuestSubtasks.allTasksCompleteTheValuePie") });
-      // Notify quest owner
-      if (questOwnerId && questOwnerId !== currentUser.id) {
-        supabase.from("notifications" as any).insert({
-          user_id: questOwnerId,
-          type: "value_pie_ready",
-          title: "✅ Toutes les sous-tâches sont complètes",
-          body: "Le Value Pie peut être calculé et distribué.",
-          action_url: `/quests/${questId}?tab=contributions`,
-          entity_type: "quest",
-          entity_id: questId,
-        } as any).then(() => {});
-      }
     }
   }, [questId, subtasks, currentUser.id, grantXp, grantCredits, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
 
