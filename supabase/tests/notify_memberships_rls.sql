@@ -90,21 +90,25 @@ SELECT pg_temp.expect('l''invitation à adhérer a sa clé et son texte',
 SELECT pg_temp.expect('une décision ne s''annonce qu''une fois',
   pg_temp.call(1, format('notify_application_decision(''guild'', %L)', pg_temp.id('b1'))), '0');
 
--- Invitations : par un membre, texte de la base, une fois par semaine
+-- Invitations : par les admins seulement (décision de PA du 2026-12-11), texte de la base, une fois par semaine
 SELECT pg_temp.expect('un inconnu n''invite pas dans la guilde',
   pg_temp.call(4, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(5))), '42501');
-SELECT pg_temp.expect('un membre invite l''inconnu', pg_temp.call(3, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '1');
+SELECT pg_temp.expect('un simple membre n''invite pas non plus',
+  pg_temp.call(3, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '42501');
+SELECT pg_temp.expect('un simple membre du pod n''y invite pas',
+  pg_temp.call(6, format('notify_unit_invite(''pod'', %L, %L)', pg_temp.id('a3'), pg_temp.user(4))), '42501');
+SELECT pg_temp.expect('l''admin invite l''inconnu', pg_temp.call(1, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '1');
 SELECT pg_temp.expect('l''invitation porte le nom de la guilde et de qui invite',
   (SELECT body || ' | ' || deep_link_url FROM notifications WHERE user_id = pg_temp.user(4)::uuid AND type = 'USER_INVITED_TO_UNIT'),
-  'm3 vous invite dans « Guilde de test (adhésions) » | /guilds/f9400000-0000-4000-8000-0000000000a1');
-SELECT pg_temp.expect('pas deux invitations dans la semaine', pg_temp.call(3, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '0');
+  'm1 vous invite dans « Guilde de test (adhésions) » | /guilds/f9400000-0000-4000-8000-0000000000a1');
+SELECT pg_temp.expect('pas deux invitations dans la semaine', pg_temp.call(1, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '0');
 SELECT pg_temp.expect('qui a coupé les invitations ne reçoit rien',
-  pg_temp.call(3, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(5))), '0');
+  pg_temp.call(1, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(5))), '0');
 INSERT INTO public.guild_members (guild_id, user_id, role)
 VALUES ('f9400000-0000-4000-8000-0000000000a1', 'f9400000-0000-4000-8000-000000000004', 'MEMBER') ON CONFLICT DO NOTHING;
-SELECT pg_temp.expect('l''admin qui l''ajoute envoie invitation et ajout',
-  pg_temp.call(1, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '2');
-SELECT pg_temp.expect('l''ajouté a reçu l''ajout', pg_temp.received(4), 'GUILD_MEMBER_ADDED,USER_INVITED_TO_UNIT,USER_INVITED_TO_UNIT');
+SELECT pg_temp.expect('une fois ajouté, il reçoit l''ajout (l''invitation de la semaine est déjà partie)',
+  pg_temp.call(1, format('notify_unit_invite(''guild'', %L, %L)', pg_temp.id('a1'), pg_temp.user(4))), '1');
+SELECT pg_temp.expect('l''ajouté a reçu l''ajout', pg_temp.received(4), 'GUILD_MEMBER_ADDED,USER_INVITED_TO_UNIT');
 
 -- Rôles : un admin, rôle lu dans la ligne d'adhésion
 SELECT pg_temp.expect('un simple membre n''annonce pas un rôle',

@@ -11,8 +11,9 @@
 --   - notify_application_decision(type, candidature) : un admin de l'entité, sur une
 --     candidature acceptée ou refusée ; prévient la personne (décision, ajout si elle est
 --     membre, invitation à adhérer si la guilde propose une adhésion), une fois par candidature ;
---   - notify_unit_invite(type, entité, personne) : l'appelant est membre de l'entité
---     (règle d'avant), mais texte, nom et lien viennent de la base ; préférence
+--   - notify_unit_invite(type, entité, personne) : l'appelant administre l'entité (admin,
+--     hôte pour un pod, responsable pour une quête : décision de PA du 2026-12-11, un simple
+--     membre n'invite plus) ; texte, nom et lien viennent de la base ; préférence
 --     « invitations » respectée ; une fois par semaine et par personne invitée ;
 --     « ajouté à la guilde » seulement si un admin a vraiment ajouté la personne ;
 --   - notify_role_changed(type, entité, personne) : un admin (hôte pour un pod) ; le rôle
@@ -174,7 +175,8 @@ BEGIN
   RETURN jsonb_build_object('inserted', v_n);
 END $$;
 
--- Une invitation par un membre de l'entité (et, si un admin vient de l'ajouter, l'ajout à la guilde).
+-- Une invitation par qui administre l'entité (et, si la personne vient d'être ajoutée, l'ajout à la guilde).
+-- Décision de PA du 2026-12-11 : inviter est réservé aux admins, hôtes d'un pod et responsables d'une quête.
 CREATE OR REPLACE FUNCTION public.notify_unit_invite(p_entity_type text, p_entity_id uuid, p_user_id uuid)
 RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -186,8 +188,8 @@ DECLARE
 BEGIN
   IF v_caller IS NULL THEN RAISE EXCEPTION 'Sign in to send notifications' USING ERRCODE = '42501'; END IF;
   IF v_type NOT IN ('QUEST', 'GUILD', 'POD', 'COMPANY') THEN RAISE EXCEPTION 'Unknown entity type %', p_entity_type USING ERRCODE = '22023'; END IF;
-  IF NOT coalesce(public.notification_in_entity(v_type, p_entity_id, v_caller), false) THEN
-    RAISE EXCEPTION 'Only a member invites to this entity' USING ERRCODE = '42501';
+  IF NOT coalesce(public.notification_entity_admin(v_type, p_entity_id, v_caller), false) THEN
+    RAISE EXCEPTION 'Only an admin invites to this entity' USING ERRCODE = '42501';
   END IF;
   IF p_user_id IS NULL OR p_user_id = v_caller
      OR EXISTS (SELECT 1 FROM notification_preferences WHERE user_id = p_user_id AND notify_invitations_to_units = false) THEN
@@ -204,8 +206,8 @@ BEGIN
        v_type, p_entity_id::text, v_route) THEN
     v_n := v_n + 1;
   END IF;
-  -- Ajouté à la guilde par un admin : la ligne d'adhésion existe.
-  IF v_type = 'GUILD' AND coalesce(public.notification_entity_admin('GUILD', p_entity_id, v_caller), false)
+  -- Ajouté à la guilde : la ligne d'adhésion existe.
+  IF v_type = 'GUILD'
      AND EXISTS (SELECT 1 FROM guild_members WHERE guild_id = p_entity_id AND user_id = p_user_id)
      AND NOT EXISTS (SELECT 1 FROM notifications WHERE user_id = p_user_id AND type = 'GUILD_MEMBER_ADDED'
        AND related_entity_id = p_entity_id::text AND created_at > now() - interval '7 days')

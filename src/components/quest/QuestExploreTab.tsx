@@ -31,7 +31,8 @@ interface QuestExploreTabProps {
   isParticipant: boolean;
   isCollaborator: boolean;
   isLoggedIn: boolean;
-  canPostUpdate: boolean;
+  /** Inviter est réservé aux responsables de la quête (décision de PA du 2026-12-11). */
+  canInvite: boolean;
   translatedSummary?: string | null;
   isSummaryTranslated?: boolean;
 }
@@ -47,7 +48,7 @@ export function QuestExploreTab({
   isParticipant,
   isCollaborator,
   isLoggedIn,
-  canPostUpdate,
+  canInvite,
   translatedSummary,
   isSummaryTranslated,
 }: QuestExploreTabProps) {
@@ -215,7 +216,7 @@ export function QuestExploreTab({
           </AccordionTrigger>
           <AccordionContent>
             <div className="flex items-center gap-2 mb-4">
-              {canPostUpdate && (
+              {canInvite && (
                 <Dialog open={inviteOpen} onOpenChange={(o) => { setInviteOpen(o); if (!o) setInviteEmail(""); }}>
                   <DialogTrigger asChild>
                     <Button size="sm" variant="outline"><UserPlus className="h-4 w-4 mr-1" /> {t("uiQuestExploreTab.invite")}</Button>
