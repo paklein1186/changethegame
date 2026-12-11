@@ -5883,6 +5883,69 @@ export type Database = {
           },
         ]
       }
+      guild_quest_proposals: {
+        Row: {
+          assistant: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          description: string | null
+          guild_id: string
+          id: string
+          proposed_by: string
+          quest_id: string | null
+          status: string
+          title: string
+          why: string | null
+        }
+        Insert: {
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          description?: string | null
+          guild_id: string
+          id?: string
+          proposed_by: string
+          quest_id?: string | null
+          status?: string
+          title: string
+          why?: string | null
+        }
+        Update: {
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          description?: string | null
+          guild_id?: string
+          id?: string
+          proposed_by?: string
+          quest_id?: string | null
+          status?: string
+          title?: string
+          why?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_quest_proposals_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_quest_proposals_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_quest_classes: {
         Row: {
           access_min_level: string
@@ -13948,6 +14011,10 @@ export type Database = {
         Args: { other_user_id: string }
         Returns: string
       }
+      decide_guild_quest_proposal: {
+        Args: { p_action: string; p_note?: string; p_proposal_id: string }
+        Returns: string
+      }
       find_integration_project_matches: {
         Args: { p_titles: string[] }
         Returns: {
@@ -14767,6 +14834,16 @@ export type Database = {
           p_quest_id: string
         }
         Returns: number
+      }
+      propose_guild_quest: {
+        Args: {
+          p_assistant?: string
+          p_description?: string
+          p_guild_id: string
+          p_title: string
+          p_why?: string
+        }
+        Returns: string
       }
       purge_integration_drafts: {
         Args: Record<PropertyKey, never>

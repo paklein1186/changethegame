@@ -4602,7 +4602,8 @@
       "integrations": "Integrations",
       "economy": "Internal economy",
       "people": "Members",
-      "links": "Linked entities"
+      "links": "Linked entities",
+      "quests": "Quests"
     },
     "tabs": {
       "partnerships": "Links and partnerships",
@@ -15074,7 +15075,9 @@
       "free_seat_one": "{{count}} free seat to assign",
       "free_seat_other": "{{count}} free seats to assign",
       "skill_to_confirm_one": "{{count}} guessed skill to confirm",
-      "skill_to_confirm_other": "{{count}} guessed skills to confirm"
+      "skill_to_confirm_other": "{{count}} guessed skills to confirm",
+      "quest_proposal_one": "{{count}} proposed quest to activate or decline",
+      "quest_proposal_other": "{{count}} proposed quests to activate or decline"
     },
     "actions": {
       "booking": "Answer",
@@ -15087,7 +15090,8 @@
       "link_quest": "Answer",
       "claim": "Decide",
       "free_seat": "Assign",
-      "skill_to_confirm": "Confirm"
+      "skill_to_confirm": "Confirm",
+      "quest_proposal": "Decide"
     }
   },
   "integrateNetwork": {
@@ -15487,6 +15491,18 @@
     "questLinkAsked": {
       "title": "Link request",
       "body": "“{{entity}}” asks to be linked to the quest “{{quest}}”."
+    },
+    "questProposed": {
+      "title": "Quest proposed",
+      "body": "{{name}} proposes the quest “{{quest}}” to “{{guild}}”."
+    },
+    "questProposalAccepted": {
+      "title": "Quest activated",
+      "body": "“{{guild}}” activated your quest “{{quest}}”: you are its lead."
+    },
+    "questProposalDeclined": {
+      "title": "Quest declined",
+      "body": "“{{guild}}” did not take up your quest “{{quest}}”. {{note}}"
     }
   },
   "guildDelete": {
@@ -15524,6 +15540,30 @@
         "title": "Review and confirm",
         "desc": "Guild, projects, needs: nothing is created before you agree, and what already exists is linked."
       }
+    }
+  },
+  "guildQuestProposals": {
+    "tab": "Proposed quests",
+    "title": "Quests proposed by members",
+    "intro": "Members propose quests to you, often from their AI assistant. Activating creates the quest in the guild: the person who proposed it becomes its lead, and the quest then follows your quest rules (class, register, framework). Declining lets them know, with your message if you write one.",
+    "none": "No quest waiting.",
+    "by": "Proposed by {{name}} on {{date}}",
+    "via": "prepared with {{assistant}}",
+    "aMember": "A member",
+    "why": "Why this guild:",
+    "notePlaceholder": "Message to the person (optional)",
+    "accept": "Activate the quest",
+    "decline": "Decline",
+    "acceptHint": "Activating creates the quest now, in {{name}}'s name.",
+    "accepted": "Quest activated",
+    "declined": "Proposal declined",
+    "failed": "The decision was not saved",
+    "history": "Already handled",
+    "open": "View the quest",
+    "status": {
+      "accepted": "Activated",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
     }
   }
 }

@@ -2,11 +2,12 @@ import i18n from "@/i18n/config";
 import { attachEmails } from "@/lib/profileEmails";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { GuildDeleteSection } from "@/components/guild/GuildDeleteSection";
+import { GuildQuestProposals } from "@/components/guild/GuildQuestProposals";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Save, Trash2, UserPlus, ShieldCheck, Shield,
+  ArrowLeft, Inbox, Save, Trash2, UserPlus, ShieldCheck, Shield,
   Users, Briefcase, Settings, CreditCard, Pencil, Plus, Euro,
   Clock, Video, ToggleLeft, ToggleRight, Crown, Hash, MapPin, Tag,
   AlertCircle, Check, Loader2, ClipboardList, X, Handshake, Vote,
@@ -97,6 +98,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
   { key: "access", get label() { return i18n.t("guildSettings.tabs.whoCan"); }, icon: KeyRound },
   { key: "quest-classes", get label() { return i18n.t("questClasses.tab"); }, icon: ClipboardList },
+  { key: "quest-proposals", get label() { return i18n.t("guildQuestProposals.tab"); }, icon: Inbox },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
   { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
@@ -1091,6 +1093,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               )}
 
               {activeTab === "quest-classes" && <GuildQuestClassesSettings guildId={guildId} />}
+              {activeTab === "quest-proposals" && <GuildQuestProposals guildId={guildId} />}
 
               {activeTab === "website" && (
                 <div className="space-y-6">
