@@ -1,6 +1,6 @@
 /**
  * Ce qu'une carte de guilde affiche dans la liste (Explorer → Guildes) : seulement ce qui distingue
- * une guilde des autres. Pas de motif de couverture, pas de logo généré au hasard, pas de phrase type,
+ * une guilde des autres. Le motif de couverture par défaut reste dans la présentation, pas de logo généré au hasard, pas de phrase type,
  * pas de « 0 membres », pas de thème que toutes les cartes affichées partagent déjà.
  */
 
@@ -22,7 +22,7 @@ export interface GuildCardSource {
 }
 
 export interface GuildCardView {
-  /** Image de couverture réelle, sinon rien (pas de motif). */
+  /** Image de couverture réelle, sinon null : la présentation utilise son motif par défaut. */
   coverUrl: string | null;
   /** Logo réel, sinon null : la carte affiche alors les initiales. */
   logoUrl: string | null;
