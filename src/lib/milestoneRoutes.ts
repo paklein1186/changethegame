@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 /**
  * Canonical mapping from milestone codes → actionable routes.
- * Used by MilestonesHub and MilestoneJourney.
+ * Used by MilestonesHub.
  */
 export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   // ── Phase 1: Discover ──────────────────────────────────────

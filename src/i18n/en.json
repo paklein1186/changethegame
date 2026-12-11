@@ -106,18 +106,6 @@
     "addTask": "Add a task...",
     "add": "Add",
     "noActiveTasks": "No active tasks. Add one above or create a quest!",
-    "create": "Create",
-    "createSub": "Launch something new",
-    "develop": "Develop",
-    "developSub": "Advance your work",
-    "findPeople": "Find People",
-    "findPeopleSub": "Connect with allies",
-    "explorePath": "Explore",
-    "explorePathSub": "Discover opportunities",
-    "territories": "Territories",
-    "territoriesSub": "Your local ecosystem",
-    "guidance": "Guidance",
-    "guidanceSub": "AI-assisted reflection",
     "whatToday": "What would you like to {{verb}} today?",
     "tellUs": "Tell us what you need...",
     "enrichedTerritory": "Your contribution has enriched the territory.",
@@ -6337,14 +6325,6 @@
     "startedFollowing": "started following",
     "someone": "Someone"
   },
-  "uiGuidedPathways": {
-    "back": "Back",
-    "describeWhatYouHaveInMind": "Describe what you have in mind…",
-    "suggestedNextSteps": "Suggested next steps:",
-    "somethingWentWrong": "Something went wrong",
-    "askSomethingElse": "Ask something else",
-    "thinking": "Thinking…"
-  },
   "uiIncomingBookings": {
     "viewAll": "View all",
     "bookingAccepted": "Booking accepted ✅",
@@ -6354,18 +6334,6 @@
     "someone": "Someone",
     "accept": "Accept",
     "accepted": "Accepted"
-  },
-  "uiMilestoneJourney": {
-    "markAsCompleted": "Mark as completed",
-    "yourJourney": "Your Journey",
-    "nextSteps": "Next steps (",
-    "showLess": "Show less",
-    "showAllNextSteps": "Show all next steps (",
-    "completed": "completed (",
-    "credits": "Credits",
-    "fullPage": "Full page",
-    "hide": "Hide",
-    "show": "Show"
   },
   "uiMonOVNPanel": {
     "linkCopied": "Link copied!",
@@ -15274,5 +15242,101 @@
       "message": "Hello,\n\nWe'd love your network to join changethegame, the platform where a territory's collectives publish their projects and needs, and find who can help.\n\nNo form to fill in: your AI assistant prepares the dossier from your documents, and you review it before anything is published. Everything is explained here:\n{link}"
     },
     "homeLink": "Bring your network in through your AI assistant"
+  },
+  "myJourneys": {
+    "title": "My journeys",
+    "progress": "{{done}} / {{total}}",
+    "showAll": "See all {{count}} journeys",
+    "showLess": "See less",
+    "titles": {
+      "member": "Member of {{name}}",
+      "seats": "{{name}}'s seats in {{ref}}",
+      "seats_own": "Your seats in {{ref}}",
+      "claim": "{{name}}'s page",
+      "network": "Network {{name}}",
+      "network_own": "Your network: {{name}}",
+      "quest": "Quest “{{name}}”",
+      "skills": "Your skills",
+      "skills_own": "Your skills",
+      "member_own": "Your membership",
+      "claim_own": "Your page",
+      "quest_own": "Your quest"
+    },
+    "steps": {
+      "member": {
+        "paid": "Membership paid",
+        "introduce": "Introduce yourself to the guild",
+        "follow_quest": "Follow one of the guild's quests"
+      },
+      "seats": {
+        "paid": "Seats paid",
+        "assign": "Assign every seat",
+        "confirm": "Confirm affiliations",
+        "entity_profile": "Organisation's logo and presentation"
+      },
+      "claim": {
+        "requested": "Request sent",
+        "accepted": "Request accepted",
+        "profile": "Logo and presentation",
+        "first_quest": "A first quest published"
+      },
+      "network": {
+        "deposited": "Dossier submitted by your assistant",
+        "validated": "Dossier reviewed and validated",
+        "profile": "Guild's logo and presentation",
+        "first_needs": "First needs published"
+      },
+      "quest": {
+        "cadre": "Framework published",
+        "team": "Team registered",
+        "needs_reviewed": "Assumed needs confirmed or dismissed",
+        "needs": "A need published"
+      },
+      "skills": {
+        "confirm": "A confirmed skill",
+        "service": "A bookable service",
+        "availability": "Availability set",
+        "first_booking": "A first booking accepted"
+      }
+    },
+    "actions": {
+      "member": {
+        "introduce": "Write to the guild",
+        "follow_quest": "See its quests"
+      },
+      "seats": {
+        "assign": "Assign seats",
+        "confirm": "Confirm",
+        "entity_profile": "Complete the page"
+      },
+      "claim": {
+        "profile": "Complete the page",
+        "first_quest": "Publish a quest"
+      },
+      "network": {
+        "validated": "Review the dossier",
+        "profile": "Complete the page",
+        "first_needs": "Add needs"
+      },
+      "quest": {
+        "team": "Register the team",
+        "needs_reviewed": "Review needs",
+        "needs": "Publish a need"
+      },
+      "skills": {
+        "confirm": "Confirm my skills",
+        "service": "Create a service",
+        "availability": "Set my availability"
+      }
+    },
+    "waiting": {
+      "default": "Nothing to do for now.",
+      "claim": {
+        "accepted": "Waiting for the coordination's decision."
+      },
+      "skills": {
+        "first_booking": "Waiting for a first request."
+      }
+    }
   }
 }

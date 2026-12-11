@@ -3,42 +3,28 @@ import { useTranslation } from "react-i18next";
 /**
  * Economy Onboarding — Option C
  *
- * Two components:
- *
- * 1. <EconomyModal>
+ * <EconomyModal>
  *    Full-screen dialog explaining the 5-value-layer system.
  *    Trigger: first visit to /me?tab=wallet, or manually via <EconomyModal open>.
  *    Also acts as "What's new in v2" for existing users when the $CTG layer is new to them.
  *    Ends with a persona-adaptive first-step CTA.
- *
- * 2. <PathwayCards>
- *    A persistent 3-card strip on the Home page.
- *    Shows the 3 most relevant next actions for this user, reading from useOnboardingProgress.
- *    Updates as the user completes steps. Never intrusive — lives below the prompt bar.
  *
  * Usage — WalletTab.tsx:
  *   import { useEconomyModal } from "@/components/onboarding/EconomyOnboarding";
  *   const { open, close, mode, openIfNeeded } = useEconomyModal();
  *   useEffect(() => { openIfNeeded(); }, []);
  *   <EconomyModal open={open} onClose={close} mode={mode} />
- *
- * Usage — HomeFeed.tsx:
- *   import { PathwayCards } from "@/components/onboarding/EconomyOnboarding";
- *   <PathwayCards persona={persona} progress={progress} steps={steps} />
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { useIsDismissed } from "@/components/onboarding/ContextualHint";
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, X, ChevronRight } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import type { PersonaType } from "@/lib/personaLabels";
-import type { OnboardingProgress } from "@/types/models";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -384,163 +370,5 @@ export function EconomyModal({ open, onClose, persona = "UNSET", mode = "full" }
         </>
       )}
     </AnimatePresence>
-  );
-}
-
-// ─── PathwayCards ─────────────────────────────────────────────────────────────
-
-interface Step {
-  key: keyof OnboardingProgress;
-  label: string;
-  description: string;
-  link: string;
-}
-
-interface PathwayCardsProps {
-  persona: PersonaType;
-  progress: OnboardingProgress;
-  steps: Step[];
-  className?: string;
-}
-
-const PERSONA_STEP_ORDER: Record<PersonaType, string[]> = {
-  IMPACT: ["joinedGuild", "followedQuests", "contributedTerritory", "attendedEvent", "createdService", "joinedPod", "bookedSession", "enrichedProfile"],
-  CREATIVE: ["createdService", "joinedGuild", "followedQuests", "bookedSession", "joinedPod", "attendedEvent", "contributedTerritory", "enrichedProfile"],
-  HYBRID: ["joinedGuild", "followedQuests", "createdService", "joinedPod", "contributedTerritory", "attendedEvent", "bookedSession", "enrichedProfile"],
-  UNSET: ["joinedGuild", "followedQuests", "createdService", "joinedPod", "bookedSession", "attendedEvent", "contributedTerritory", "enrichedProfile"],
-};
-
-const PERSONA_CARD_LABELS: Partial<Record<PersonaType, Record<string, string>>> = {
-  IMPACT: {
-    joinedGuild: "Join an impact guild",
-    followedQuests: "Launch your first mission",
-    contributedTerritory: "Anchor yourself to a territory",
-  },
-  CREATIVE: {
-    joinedGuild: "Find your circle or studio",
-    followedQuests: "Start or join a creation",
-    createdService: "Offer a skill session",
-  },
-};
-
-const STEP_REWARDS: Record<string, string> = {
-  joinedGuild: "+30 XP",
-  followedQuests: "+50 Credits",
-  createdService: "+15 XP",
-  joinedPod: "+20 XP",
-  contributedTerritory: "+40 XP",
-  attendedEvent: "+20 Credits",
-  bookedSession: "Connect",
-  enrichedProfile: "+25 XP",
-};
-
-const STEP_ICONS: Record<string, React.ReactNode> = {
-  joinedGuild: "⚔️",
-  followedQuests: "🧭",
-  createdService: "🛠️",
-  joinedPod: "🫧",
-  contributedTerritory: "🌍",
-  attendedEvent: "📅",
-  bookedSession: "🤝",
-  enrichedProfile: "✨",
-};
-
-export function PathwayCards({ persona, progress, steps, className }: PathwayCardsProps) {
-  const { t } = useTranslation();
-  const { dismissed, dismiss } = useIsDismissed("pathway_cards");
-  const order = PERSONA_STEP_ORDER[persona] ?? PERSONA_STEP_ORDER.UNSET;
-  const personaLabels = PERSONA_CARD_LABELS[persona] ?? {};
-
-  const pending = steps
-    .filter((s) => !progress[s.key])
-    .sort((a, b) => {
-      const ai = order.indexOf(a.key as string);
-      const bi = order.indexOf(b.key as string);
-      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-    })
-    .slice(0, 3);
-
-  const completedCount = steps.filter((s) => progress[s.key]).length;
-  const allDone = completedCount === steps.length;
-
-  if (dismissed || allDone || pending.length === 0) return null;
-
-  return (
-    <FrenchTextOverlay>
-    <div className={cn("space-y-3", className)}>
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="text-lg">🗺️</span>
-            <span className="text-sm font-semibold text-foreground">{t("uiEconomyOnboarding.yourNextSteps")}</span>
-          </div>
-          <Badge variant="secondary" className="text-xs">
-            {completedCount} of {steps.length} completed
-          </Badge>
-        </div>
-        <div className="flex items-center gap-2">
-          <Progress value={(completedCount / steps.length) * 100} className="w-20 h-1.5" />
-          <button
-            onClick={dismiss}
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            aria-label={t("uiEconomyOnboarding.hidePathway")}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {pending.map((step, i) => {
-          const label = personaLabels[step.key as string] ?? step.label;
-          const reward = STEP_REWARDS[step.key as string];
-          const icon = STEP_ICONS[step.key as string];
-
-          return (
-            <Link key={step.key as string} to={step.link} className="group">
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:shadow-sm transition-all h-full">
-                {/* Icon + step number */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xl">{icon}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t("uiEconomyOnboarding.step")} {i + 1}
-                  </span>
-                </div>
-
-                {/* Label */}
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-foreground leading-tight">
-                    {label}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Reward + arrow */}
-                <div className="flex items-center justify-between mt-1">
-                  {reward && (
-                    <Badge variant="outline" className="text-[10px]">
-                      {reward}
-                    </Badge>
-                  )}
-                  <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors ml-auto" />
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* See all link */}
-      <div className="text-center">
-        <Link to="/me/onboarding" className="text-xs text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1">
-          {t("uiEconomyOnboarding.seeAllSteps")} <ArrowRight className="h-3 w-3" />
-        </Link>
-      </div>
-    </div>
-    </FrenchTextOverlay>
   );
 }

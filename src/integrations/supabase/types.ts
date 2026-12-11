@@ -14578,6 +14578,19 @@ export type Database = {
           used: boolean
         }[]
       }
+      my_journeys: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          context_id: string
+          context_name: string
+          context_type: string
+          journey: string
+          ref_id: string
+          ref_name: string
+          started_at: string
+          steps: Json
+        }[]
+      }
       name_seat_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
         Returns: string
