@@ -15488,5 +15488,25 @@
     "restored": "Restored",
     "restoreFailed": "Restoring failed",
     "deleteFailed": "Nothing was deleted: your rights do not allow it."
+  },
+  "integrateTeaser": {
+    "label": "Your network already exists",
+    "title": "Bring it in with your AI assistant",
+    "lead": "No form: your assistant reads your documents, finds what is already on changethegame and prepares your network's dossier. You review it, then confirm.",
+    "cta": "See how",
+    "steps": {
+      "account": {
+        "title": "Create your account",
+        "desc": "The network comes onto the platform in your name."
+      },
+      "connector": {
+        "title": "Connect your assistant",
+        "desc": "Add the changethegame connector to Claude or any compatible assistant."
+      },
+      "dossier": {
+        "title": "Review and confirm",
+        "desc": "Guild, projects, needs: nothing is created before you agree, and what already exists is linked."
+      }
+    }
   }
 }
