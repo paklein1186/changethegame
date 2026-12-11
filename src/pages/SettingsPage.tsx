@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { resolveTab } from "@/lib/tabAliases";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePersona } from "@/hooks/usePersona";
@@ -188,7 +189,8 @@ export default function SettingsPage() {
     "/settings/wallet": "wallet",
     "/me/services": "services",
   };
-  const activeTab = searchParams.get("tab") || PATH_TO_TAB[location.pathname] || "profile";
+  // Un ancien nom (?tab=contributions…) mène à l'onglet actuel, un nom inconnu au profil : voir src/lib/tabAliases.ts.
+  const activeTab = resolveTab("me", searchParams.get("tab") || PATH_TO_TAB[location.pathname]).tab;
   const setActiveTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
   // ── Profile state (sourced from Supabase auth profile, NOT mock) ──

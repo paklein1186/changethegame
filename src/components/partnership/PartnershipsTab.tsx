@@ -72,7 +72,7 @@ export function PartnershipsTab({ entityType, entityId, isAdmin }: Props) {
             const srcTable = entityType === "GUILD" ? "guilds" : "companies";
             const { data: srcEntity } = await supabase.from(srcTable).select("name").eq("id", entityId).maybeSingle();
             const srcName = (srcEntity as any)?.name ?? "A partner";
-            const deepLink = reqType === "GUILD" ? `/guilds/${reqId}?tab=partners` : `/companies/${reqId}?tab=partners`;
+            const deepLink = reqType === "GUILD" ? `/guilds/${reqId}` : `/companies/${reqId}?tab=partnerships`;
 
             for (const adminId of adminIds) {
               await supabase.from("notifications").insert({
