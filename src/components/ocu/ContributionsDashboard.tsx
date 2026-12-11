@@ -268,7 +268,7 @@ export function ContributionsDashboard() {
                     <div className="min-w-0">
                       <p className="text-xs font-medium truncate">{c.title}</p>
                       {c.quest_id && (
-                        <Link to={`/quests/${c.quest_id}?tab=contract`} className="text-[10px] text-primary hover:underline">
+                        <Link to={`/quests/${c.quest_id}?tab=work&section=contract`} className="text-[10px] text-primary hover:underline">
                           {c.quest_title ?? t("uiContributionsDashboard.quest")}
                         </Link>
                       )}

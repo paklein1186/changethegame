@@ -28,6 +28,8 @@ interface QuestWorkTabProps {
   isParticipant: boolean;
   isCollaborator: boolean;
   isGuildAdmin: boolean;
+  /** Section à ouvrir en plus des tâches (lien ?tab=contract, ?tab=contributions…). */
+  initialSection?: string;
 }
 
 export function QuestWorkTab({
@@ -39,6 +41,7 @@ export function QuestWorkTab({
   isParticipant,
   isCollaborator,
   isGuildAdmin,
+  initialSection,
 }: QuestWorkTabProps) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -181,7 +184,7 @@ export function QuestWorkTab({
         </div>
       )}
 
-      <Accordion type="multiple" defaultValue={["tasks"]} className="space-y-2">
+      <Accordion type="multiple" defaultValue={initialSection && initialSection !== "tasks" ? ["tasks", initialSection] : ["tasks"]} className="space-y-2">
         {/* ─── Tasks ─── */}
         <AccordionItem value="tasks" className="rounded-xl border border-border bg-card px-4">
           <AccordionTrigger className="hover:no-underline">

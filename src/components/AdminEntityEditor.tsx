@@ -119,6 +119,17 @@ function maskEmail(email: string): string {
   return `${local?.[0] ?? "u"}***@${domain}`;
 }
 
+/** Guildes et quêtes : jamais effacées ni masquées à la main, seulement par set_entity_deleted (AGENTS.md). */
+const SOFT_DELETE_RPC: Partial<Record<EntityType, "guild" | "quest">> = { guilds: "guild", quests: "quest" };
+
+/**
+ * La base refuse une écriture interdite sans erreur (RLS) : sans ligne renvoyée, rien n'a changé. L'éditeur
+ * annonçait « enregistré » quand même, comme lors de la suppression de guilde ratée.
+ */
+function assertWritten(data: unknown[] | null) {
+  if (!data || data.length === 0) throw new Error(i18n.t("uiAdminEntityEditor.notWritten"));
+}
+
 export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
   const { t } = useTranslation();
   const [entityType, setEntityType] = useState<EntityType>("profiles");
@@ -182,11 +193,13 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
         }
       });
 
-      const { error } = await (supabase
+      const { data, error } = await (supabase
         .from(entityType as any)
         .update(updatePayload as any) as any)
-        .eq(config.idField, id);
+        .eq(config.idField, id)
+        .select(config.idField);
       if (error) throw error;
+      assertWritten(data);
       toast.success(t("uiAdminEntityEditor.recordUpdated"));
       setEditingId(null);
       doSearch();
@@ -201,14 +214,22 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
     const id = record[config.idField];
     const newVal = !record.is_deleted;
     try {
-      const { error } = await (supabase
-        .from(entityType as any)
-        .update({
-          is_deleted: newVal,
-          deleted_at: newVal ? new Date().toISOString() : null,
-        } as any) as any)
-        .eq(config.idField, id);
-      if (error) throw error;
+      const kind = SOFT_DELETE_RPC[entityType];
+      if (kind) {
+        const { error } = await supabase.rpc("set_entity_deleted", { p_kind: kind, p_id: id, p_deleted: newVal });
+        if (error) throw error;
+      } else {
+        const { data, error } = await (supabase
+          .from(entityType as any)
+          .update({
+            is_deleted: newVal,
+            deleted_at: newVal ? new Date().toISOString() : null,
+          } as any) as any)
+          .eq(config.idField, id)
+          .select(config.idField);
+        if (error) throw error;
+        assertWritten(data);
+      }
       toast.success(newVal ? t("uiAdminEntityEditor.recordHidden") : t("uiAdminEntityEditor.recordRestored"));
       doSearch();
     } catch (e: any) {
@@ -219,11 +240,14 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
   const hardDelete = async (record: any) => {
     const id = record[config.idField];
     try {
-      const { error } = await (supabase
+      if (SOFT_DELETE_RPC[entityType]) return;
+      const { data, error } = await (supabase
         .from(entityType as any)
         .delete() as any)
-        .eq(config.idField, id);
+        .eq(config.idField, id)
+        .select(config.idField);
       if (error) throw error;
+      assertWritten(data);
       toast.success(t("uiAdminEntityEditor.recordPermanentlyDeleted"));
       doSearch();
     } catch (e: any) {
@@ -363,7 +387,7 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
                                 {record.is_deleted ? <Eye className="h-3.5 w-3.5 text-primary" /> : <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />}
                               </Button>
                             )}
-                            <AlertDialog>
+                            {!SOFT_DELETE_RPC[entityType] && <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <Button size="sm" variant="ghost" title={t("uiAdminEntityEditor.deletePermanently")}>
                                   <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -383,7 +407,7 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
-                            </AlertDialog>
+                            </AlertDialog>}
                           </>
                         )}
                       </div>

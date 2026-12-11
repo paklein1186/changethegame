@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useParams, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { CurrentUserProvider } from "@/hooks/useCurrentUser";
 import { NotificationProvider } from "@/hooks/useNotifications";
@@ -23,6 +23,7 @@ import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
 import TeamHub from "./pages/TeamHub";
 import Onboarding from "./pages/Onboarding";
+import OnboardingStart from "./pages/OnboardingStart";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -33,7 +34,6 @@ import FeedHub from "./pages/FeedHub";
 import NetworkHub from "./pages/NetworkHub";
 import MeHub from "./pages/MeHub";
 import GuildDetail from "./pages/GuildDetail";
-import GuildEdit from "./pages/GuildEdit";
 import GuildSettings from "./pages/GuildSettings";
 import QuestDetail from "./pages/QuestDetail";
 import QuestSettings from "./pages/QuestSettings";
@@ -45,37 +45,27 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "./components/AdminLayout";
 
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
-const AdminCommunityUsers = lazy(() => import("./pages/admin/AdminCommunityUsers"));
+const AdminPeople = lazy(() => import("./pages/admin/AdminPeople"));
+const AdminModeration = lazy(() => import("./pages/admin/AdminModeration"));
+const AdminTerritoriesTopics = lazy(() => import("./pages/admin/AdminTerritoriesTopics"));
+const AdminTreasuryCtg = lazy(() => import("./pages/admin/AdminTreasuryCtg"));
+const AdminCommunications = lazy(() => import("./pages/admin/AdminCommunications"));
+const AdminLegacyRedirect = lazy(() => import("./components/admin/AdminLegacyRedirect"));
 const AdminCommunityGuilds = lazy(() => import("./pages/admin/AdminCommunityGuilds"));
-const AdminCommunityPods = lazy(() => import("./pages/admin/AdminCommunityPods"));
 const AdminCommunityCompanies = lazy(() => import("./pages/admin/AdminCommunityCompanies"));
 const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests"));
-const AdminContentTerritoryCovers = lazy(() => import("./pages/admin/AdminContentTerritoryCovers"));
-const AdminContentCourses = lazy(() => import("./pages/admin/AdminContentCourses"));
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
-const AdminContentReports = lazy(() => import("./pages/admin/AdminContentReports"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
 const AdminEconomyPayments = lazy(() => import("./pages/admin/AdminEconomyPayments"));
 const AdminEconomyCommissions = lazy(() => import("./pages/admin/AdminEconomyCommissions"));
 const AdminEconomyXp = lazy(() => import("./pages/admin/AdminEconomyXp"));
-const AdminEconomyPlans = lazy(() => import("./pages/admin/AdminEconomyPlans"));
-const AdminEconomyNotifications = lazy(() => import("./pages/admin/AdminEconomyNotifications"));
-const AdminEconomyEmails = lazy(() => import("./pages/admin/AdminEconomyEmails"));
-const AdminEconomyTreasury = lazy(() => import("./pages/admin/AdminEconomyTreasury"));
 const AdminEconomyAgentBilling = lazy(() => import("./pages/admin/AdminEconomyAgentBilling"));
-const AdminEconomyCTG = lazy(() => import("./pages/admin/AdminEconomyCTG"));
-const AdminSystemRoles = lazy(() => import("./pages/admin/AdminSystemRoles"));
-const AdminSystemHouses = lazy(() => import("./pages/admin/AdminSystemHouses"));
 const AdminSystemGovernance = lazy(() => import("./pages/admin/AdminSystemGovernance"));
 const AdminStewardship = lazy(() => import("./pages/admin/AdminStewardship"));
 const AdminSystemAudit = lazy(() => import("./pages/admin/AdminSystemAudit"));
-const AdminSystemIntegrations = lazy(() => import("./pages/admin/AdminSystemIntegrations"));
 const AdminFeatureToggles = lazy(() => import("./pages/admin/AdminFeatureToggles"));
 const AdminSuperMode = lazy(() => import("./pages/admin/AdminSuperMode"));
-const AdminExcerptReports = lazy(() => import("./pages/admin/AdminExcerptReports"));
-const AdminMilestones = lazy(() => import("./pages/admin/AdminMilestones"));
 const AdminFeatureSuggestions = lazy(() => import("./pages/admin/AdminFeatureSuggestions"));
-const AdminEmailTemplates = lazy(() => import("./pages/admin/AdminEmailTemplates"));
 const AdminDistributionConcerns = lazy(() => import("./pages/admin/AdminDistributionConcerns"));
 import AchievementDetail from "./pages/AchievementDetail";
 import PodDetail from "./pages/PodDetail";
@@ -91,15 +81,12 @@ import BuyXpPage from "./pages/BuyXpPage";
 import CreditShopPage from "./pages/CreditShopPage";
 import PlansPage from "./pages/PlansPage";
 import SettingsPage from "./pages/SettingsPage";
-import MyBookings from "./pages/MyBookings";
-import MyRequests from "./pages/MyRequests";
-import MyGuilds from "./pages/MyGuilds";
-import MyAvailability from "./pages/MyAvailability";
 import NotFound from "./pages/NotFound";
 import ShareRedirect from "./pages/ShareRedirect";
 import OAuthConsent from "./pages/OAuthConsent";
 import PortalAuth from "./pages/PortalAuth";
 import JoinGuild from "./pages/JoinGuild";
+import IntegrationReview from "./pages/IntegrationReview";
 
 import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
@@ -109,12 +96,10 @@ import CookiesPage from "./pages/CookiesPage";
 import CourseDetail from "./pages/CourseDetail";
 import CourseCreate from "./pages/CourseCreate";
 import LessonView from "./pages/LessonView";
-import MyCourses from "./pages/MyCourses";
 import ExploreUsers from "./pages/ExploreUsers";
 import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
 import ServiceCreate from "./pages/ServiceCreate";
-import MyStarredExcerpts from "./pages/MyStarredExcerpts";
 import JobsPage from "./pages/JobsPage";
 import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
@@ -148,6 +133,7 @@ import ImpactLanding from "./pages/ImpactLanding";
 import WelcomePage from "./pages/WelcomePage";
 import HomeLanding from "./pages/HomeLanding";
 import MetaHome from "./pages/MetaHome";
+import IntegrateNetwork from "./pages/IntegrateNetwork";
 import BrowseLanding from "./pages/BrowseLanding";
 import OrganizationsLanding from "./pages/OrganizationsLanding";
 const OrganizationLanding = lazy(() => import("./pages/OrganizationLanding"));
@@ -163,7 +149,6 @@ import InboxPage from "./pages/InboxPage";
 import EventDetail from "./pages/EventDetail";
 import EventEdit from "./pages/EventEdit";
 import EventSettings from "./pages/EventSettings";
-import CalendarPage from "./pages/CalendarPage";
 import AgentsMarketplace from "./pages/AgentsMarketplace";
 import AgentDetail from "./pages/AgentDetail";
 import WebhookSpecPage from "./pages/WebhookSpecPage";
@@ -209,6 +194,12 @@ function ScrollToTop(): null {
   return null;
 }
 
+/** Ancienne page d'édition (données fictives) : les réglages de la guilde l'ont remplacée. */
+function GuildEditRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/guilds/${id}/settings`} replace />;
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ResetCacheOnAccountChange />
@@ -246,6 +237,9 @@ const App = () => (
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/portail" element={<PortalAuth />} />
                 <Route path="/rejoindre/:guildId" element={<JoinGuild />} />
+                <Route path="/integrer" element={<IntegrateNetwork />} />
+                <Route path="/integrere" element={<Navigate to="/integrer" replace />} />
+                <Route path="/integrer/:draftId" element={<RequireAuth><IntegrationReview /></RequireAuth>} />
 
 
                 {/* Public pages */}
@@ -346,24 +340,26 @@ const App = () => (
                 <Route path="/book/:id" element={<PublicBooking />} />
 
                 {/* Protected pages */}
-                <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
+                <Route path="/onboarding" element={<RequireAuth><OnboardingStart /></RequireAuth>} />
+                <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />
-                <Route path="/calendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
+                {/* « Mon espace » (/work) réunit les affaires de la personne ; les anciennes pages mènent à leur onglet. */}
+                <Route path="/calendar" element={<Navigate to="/work?tab=calendar" replace />} />
                 <Route path="/network" element={<RequireAuth><NetworkHub /></RequireAuth>} />
                 <Route path="/me" element={<RequireAuth><SettingsPage /></RequireAuth>} />
                 <Route path="/me/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-                <Route path="/settings/wallet" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-                <Route path="/guilds/:id/edit" element={<RequireAuth><GuildEdit /></RequireAuth>} />
+                <Route path="/settings/wallet" element={<Navigate to="/work?tab=wallet" replace />} />
+                <Route path="/guilds/:id/edit" element={<GuildEditRedirect />} />
                 <Route path="/guilds/:id/settings" element={<RequireAuth><GuildSettings /></RequireAuth>} />
                 <Route path="/quests/:id/settings" element={<RequireAuth><QuestSettings /></RequireAuth>} />
                 <Route path="/profile/edit" element={<RequireAuth><ProfileEdit /></RequireAuth>} />
                 <Route path="/profile/enrich" element={<RequireAuth><ProfileEnrichment /></RequireAuth>} />
-                <Route path="/me/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
-                <Route path="/me/requests" element={<RequireAuth><MyRequests /></RequireAuth>} />
-                <Route path="/me/guilds" element={<RequireAuth><MyGuilds /></RequireAuth>} />
-                <Route path="/me/availability" element={<RequireAuth><MyAvailability /></RequireAuth>} />
-                <Route path="/me/services" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+                <Route path="/me/bookings" element={<Navigate to="/work?tab=bookings" replace />} />
+                <Route path="/me/requests" element={<Navigate to="/work?tab=bookings" replace />} />
+                <Route path="/me/guilds" element={<Navigate to="/work?tab=teams" replace />} />
+                <Route path="/me/availability" element={<Navigate to="/work?tab=services" replace />} />
+                <Route path="/me/services" element={<Navigate to="/work?tab=services" replace />} />
                 <Route path="/me/xp" element={<RequireAuth><BuyXpPage /></RequireAuth>} />
                 <Route path="/me/credits" element={<RequireAuth><BuyXpPage /></RequireAuth>} />
                 <Route path="/me/credit-shop" element={<RequireAuth><CreditShopPage /></RequireAuth>} />
@@ -373,45 +369,36 @@ const App = () => (
                 <Route path="/notifications" element={<RequireAuth><NotificationsCenter /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth><Suspense fallback={null}><AdminLayout /></Suspense></RequireAuth>}>
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />
-                  <Route path="community/users" element={<Suspense fallback={null}><AdminCommunityUsers /></Suspense>} />
+                  <Route path="community/users" element={<Suspense fallback={null}><AdminPeople /></Suspense>} />
                   <Route path="community/guilds" element={<Suspense fallback={null}><AdminCommunityGuilds /></Suspense>} />
-                  <Route path="community/pods" element={<Suspense fallback={null}><AdminCommunityPods /></Suspense>} />
                   <Route path="community/companies" element={<Suspense fallback={null}><AdminCommunityCompanies /></Suspense>} />
                   <Route path="content/quests" element={<Suspense fallback={null}><AdminContentQuests /></Suspense>} />
-                  <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminContentTerritoryCovers /></Suspense>} />
-                  <Route path="content/courses" element={<Suspense fallback={null}><AdminContentCourses /></Suspense>} />
+                  <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminTerritoriesTopics /></Suspense>} />
                   <Route path="content/services" element={<Suspense fallback={null}><AdminContentServices /></Suspense>} />
-                  <Route path="content/reports" element={<Suspense fallback={null}><AdminContentReports /></Suspense>} />
-                  <Route path="content/excerpt-reports" element={<Suspense fallback={null}><AdminExcerptReports /></Suspense>} />
+                  <Route path="content/reports" element={<Suspense fallback={null}><AdminModeration /></Suspense>} />
                   <Route path="economy/bookings" element={<Suspense fallback={null}><AdminEconomyBookings /></Suspense>} />
                   <Route path="economy/payments" element={<Suspense fallback={null}><AdminEconomyPayments /></Suspense>} />
                   <Route path="economy/commissions" element={<Suspense fallback={null}><AdminEconomyCommissions /></Suspense>} />
                   <Route path="economy/xp" element={<Suspense fallback={null}><AdminEconomyXp /></Suspense>} />
-                  <Route path="economy/plans" element={<Suspense fallback={null}><AdminEconomyPlans /></Suspense>} />
-                  <Route path="economy/notifications" element={<Suspense fallback={null}><AdminEconomyNotifications /></Suspense>} />
-                  <Route path="economy/emails" element={<Suspense fallback={null}><AdminEconomyEmails /></Suspense>} />
-                  <Route path="economy/treasury" element={<Suspense fallback={null}><AdminEconomyTreasury /></Suspense>} />
+                  <Route path="economy/notifications" element={<Suspense fallback={null}><AdminCommunications /></Suspense>} />
+                  <Route path="economy/treasury" element={<Suspense fallback={null}><AdminTreasuryCtg /></Suspense>} />
                   <Route path="economy/agent-billing" element={<Suspense fallback={null}><AdminEconomyAgentBilling /></Suspense>} />
-                  <Route path="economy/ctg" element={<Suspense fallback={null}><AdminEconomyCTG /></Suspense>} />
-                  <Route path="system/roles" element={<Suspense fallback={null}><AdminSystemRoles /></Suspense>} />
-                  <Route path="system/houses" element={<Suspense fallback={null}><AdminSystemHouses /></Suspense>} />
                   <Route path="system/stewardship" element={<Suspense fallback={null}><AdminStewardship /></Suspense>} />
                   <Route path="system/governance" element={<Suspense fallback={null}><AdminSystemGovernance /></Suspense>} />
                   <Route path="system/audit" element={<Suspense fallback={null}><AdminSystemAudit /></Suspense>} />
-                  <Route path="system/integrations" element={<Suspense fallback={null}><AdminSystemIntegrations /></Suspense>} />
                   <Route path="system/feature-toggles" element={<Suspense fallback={null}><AdminFeatureToggles /></Suspense>} />
                   <Route path="system/super-mode" element={<Suspense fallback={null}><AdminSuperMode /></Suspense>} />
-                  <Route path="economy/milestones" element={<Suspense fallback={null}><AdminMilestones /></Suspense>} />
                   <Route path="content/feature-suggestions" element={<Suspense fallback={null}><AdminFeatureSuggestions /></Suspense>} />
-                  <Route path="system/email-templates" element={<Suspense fallback={null}><AdminEmailTemplates /></Suspense>} />
+                  {/* Anciennes adresses du super admin (lot 3) : vers la page et l'onglet d'aujourd'hui. */}
+                  <Route path="*" element={<Suspense fallback={null}><AdminLegacyRedirect /></Suspense>} />
                   <Route path="economy/distribution-concerns" element={<Suspense fallback={null}><AdminDistributionConcerns /></Suspense>} />
                 </Route>
                 <Route path="/search" element={<RequireAuth><SearchPage /></RequireAuth>} />
                 <Route path="/me/onboarding" element={<RequireAuth><OnboardingChecklist /></RequireAuth>} />
                 <Route path="/courses/new" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/courses/:id/edit" element={<RequireAuth><CourseCreate /></RequireAuth>} />
-                <Route path="/work/courses" element={<RequireAuth><MyCourses /></RequireAuth>} />
-                <Route path="/me/starred-excerpts" element={<RequireAuth><MyStarredExcerpts /></RequireAuth>} />
+                <Route path="/work/courses" element={<Navigate to="/work?tab=courses" replace />} />
+                <Route path="/me/starred-excerpts" element={<Navigate to="/work?tab=starred" replace />} />
                 <Route path="/me/following" element={<RequireAuth><MyFollowing /></RequireAuth>} />
                 <Route path="/me/milestones" element={<RequireAuth><MilestonesHub /></RequireAuth>} />
                 <Route path="/inbox" element={<RequireAuth><InboxPage /></RequireAuth>} />

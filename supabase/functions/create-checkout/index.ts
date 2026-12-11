@@ -196,8 +196,8 @@ serve(async (req) => {
           quantity: 1,
         }],
         mode: "payment",
-        success_url: `${origin}/me?tab=wallet&coins_success=true&coins_amount=${coinsAmount}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/me?tab=wallet`,
+        success_url: `${origin}/work?tab=wallet&coins_success=true&coins_amount=${coinsAmount}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/work?tab=wallet`,
         metadata: {
           type: "coins_topup",
           user_id: user.id,

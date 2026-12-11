@@ -11,6 +11,7 @@ export const GUILD_SETTINGS_SECTIONS = [
   { key: "economy", group: "settings", tabs: ["billing", "accounting", "governance", "defaults"] },
   { key: "people", group: "manage", tabs: ["members", "adherents", "applications"] },
   { key: "links", group: "manage", tabs: ["partnerships", "seats"] },
+  { key: "quests", group: "manage", tabs: ["quest-proposals"] },
 ] as const;
 
 export const GUILD_SETTINGS_GROUPS = ["settings", "manage"] as const;

@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { ArrowRight, Check, Clock, Route } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
+
+const SHOWN = 3;
+
+function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
+  const { t } = useTranslation();
+  const next = nextStep(j);
+  const { done, total } = progress(j);
+  const title = t(`myJourneys.titles.${j.journey}${j.context_type === "PROFILE" || j.context_type === "DRAFT" ? "_own" : ""}`, {
+    name: j.context_name || t("integrateNetwork.drafts.untitled"), ref: j.ref_name ?? "",
+  });
+  const href = next ? stepHref(j, next, userId) : null;
+  const waiting = next ? isWaiting(j, next) : false;
+
+  return (
+    <li className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="min-w-0 text-sm font-semibold text-foreground">{title}</h3>
+        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
+      </div>
+      <ol className="mt-3 flex gap-1" aria-hidden="true">
+        {j.steps.map((s) => (
+          <li key={s.key} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-primary" : s === next ? "bg-primary/40" : "bg-muted")} />
+        ))}
+      </ol>
+      <ul className="mt-3 space-y-1 text-xs">
+        {j.steps.map((s) => (
+          <li key={s.key} className={cn("flex items-center gap-1.5", s.done ? "text-muted-foreground" : s === next ? "text-foreground font-medium" : "text-muted-foreground/70")}>
+            {s.done ? <Check className="h-3.5 w-3.5 shrink-0 text-primary" /> : isWaiting(j, s) ? <Clock className="h-3.5 w-3.5 shrink-0" /> : <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-current" />}
+            {t(`myJourneys.steps.${j.journey}.${s.key}`)}
+          </li>
+        ))}
+      </ul>
+      {next && (
+        <div className="mt-3">
+          {href ? (
+            <Button asChild size="sm" variant="outline">
+              <Link to={href}>{t(`myJourneys.actions.${j.journey}.${next.key}`)}<ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
+            </Button>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t(waiting ? `myJourneys.waiting.${j.journey}.${next.key}` : "myJourneys.waiting.default")}</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
+ * « Mes parcours » : remplace les jalons génériques (décision de PA, 11/12). Caché quand aucun parcours n'est en cours.
+ */
+export function MyJourneys({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const { data = [] } = useQuery({
+    queryKey: ["my-journeys", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_journeys");
+      if (error) throw error;
+      return sortJourneys((data ?? []) as unknown as Journey[]);
+    },
+    refetchOnMount: "always",
+    staleTime: 60_000,
+  });
+
+  if (!data.length) return null;
+  const shown = all ? data : data.slice(0, SHOWN);
+
+  return (
+    <section aria-labelledby="my-journeys-title">
+      <h2 id="my-journeys-title" className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
+        <Route className="h-4 w-4 text-primary" />{t("myJourneys.title")}
+      </h2>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {shown.map((j) => <JourneyCard key={`${j.journey}:${j.context_id}:${j.ref_id}`} j={j} userId={userId} />)}
+      </ul>
+      {data.length > SHOWN && (
+        <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
+          {all ? t("myJourneys.showLess") : t("myJourneys.showAll", { count: data.length })}
+        </Button>
+      )}
+    </section>
+  );
+}

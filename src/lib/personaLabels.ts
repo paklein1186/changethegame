@@ -301,33 +301,6 @@ export function getLabel(key: string, persona: PersonaType | LexiconMode = "UNSE
   return entry[resolved] || entry.DEFAULT;
 }
 
-/** Persona-specific prompt affirmations for the HeroAI */
-export function getHeroPrompts(persona: PersonaType): string[] {
-  if (persona === "IMPACT") {
-    return [
-      "I want to join a mission that matters",
-      "I'm ready to share my expertise as a service",
-    "Show me guilds driving regeneration",
-      "Help me grow my impact this week",
-    ];
-  }
-  if (persona === "CREATIVE") {
-    return [
-      "I'm ready to start a new creation",
-      "I want to offer a skill session",
-      "Connect me with a circle to co-create",
-      "Show me upcoming creative gatherings",
-    ];
-  }
-  // HYBRID / UNSET
-  return [
-    "I want to discover quests I can join",
-    "I'm ready to offer my skills as a service",
-    "Show me guilds and communities to join",
-    "Help me find collaborators in my territory",
-  ];
-}
-
 // ── Houses of Art ──────────────────────────────────────────────
 // When persona is CREATIVE, Houses (topics) display with creative names.
 // This maps a topic slug or name to a creative alternative.

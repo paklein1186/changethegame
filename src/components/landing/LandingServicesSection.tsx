@@ -77,7 +77,7 @@ export function LandingServicesSection({ titleKey, subtitleKey, accentColor = "t
 
         <div className="text-center mt-8">
           <Button variant="outline" asChild>
-            <Link to="/services">
+            <Link to="/explore?tab=services">
               {t("landing.services.seeAll")} <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </Button>

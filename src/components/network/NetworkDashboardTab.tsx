@@ -17,7 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { IncomingBookings } from "@/components/home/IncomingBookings";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyApplicationDecision } from "@/lib/membershipNotifications";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { TrustRenewalWidget } from "@/components/trust/TrustRenewalWidget";
@@ -474,7 +474,6 @@ function PendingApplicationsSection({ apps, currentUserId }: { apps: PendingApp[
   const { t } = useTranslation();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { notifyApplicationDecision, notifyGuildMemberAdded } = useNotifications();
   const [selectedApp, setSelectedApp] = useState<PendingApp | null>(null);
   const [adminNote, setAdminNote] = useState("");
   const [acting, setActing] = useState(false);
@@ -512,8 +511,7 @@ function PendingApplicationsSection({ apps, currentUserId }: { apps: PendingApp[
     }
 
     toast({ title: action === "APPROVED" ? t("uiNetworkDashboardTab.applicationApproved") : t("uiNetworkDashboardTab.applicationRejected") });
-    notifyApplicationDecision({ entityType: app.entityType, entityId: app.entityId, entityName: app.entityName, applicantUserId: app.applicant_user_id, decision: action });
-    if (action === "APPROVED") notifyGuildMemberAdded({ guildId: app.entityId, userId: app.applicant_user_id });
+    notifyApplicationDecision(app.entityType, app.id);
 
     setActing(false);
     setSelectedApp(null);

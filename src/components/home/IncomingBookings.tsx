@@ -10,7 +10,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useUpdateBookingStatus } from "@/hooks/useEntityQueries";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
-import { insertBookingNotification } from "@/lib/bookingNotification";
+import { notifyBooking } from "@/lib/bookingNotification";
 
 interface IncomingBookingsProps {
   userId: string;
@@ -59,10 +59,7 @@ export function IncomingBookings({ userId }: IncomingBookingsProps) {
     updateStatus.mutate({ bookingId, status: "ACCEPTED" }, {
       onSuccess: () => {
         toast({ title: t("uiIncomingBookings.bookingAccepted") });
-        const booking = bookings.find((b: any) => b.id === bookingId);
-        if (booking?.requester_id) {
-          insertBookingNotification({ bookingId, serviceTitle: booking.services?.title || "your session", recipientUserId: booking.requester_id, action: "accepted", startDateTime: booking.start_date_time });
-        }
+        notifyBooking(bookingId, "accepted");
       },
     });
   };
@@ -71,10 +68,7 @@ export function IncomingBookings({ userId }: IncomingBookingsProps) {
     updateStatus.mutate({ bookingId, status: "CANCELLED" }, {
       onSuccess: () => {
         toast({ title: t("uiIncomingBookings.bookingDeclined") });
-        const booking = bookings.find((b: any) => b.id === bookingId);
-        if (booking?.requester_id) {
-          insertBookingNotification({ bookingId, serviceTitle: booking.services?.title || "your session", recipientUserId: booking.requester_id, action: "declined" });
-        }
+        notifyBooking(bookingId, "declined");
       },
     });
   };

@@ -381,7 +381,7 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground py-3">
           {t(questId ? "matchOpportunities.emptyQuest" : "matchOpportunities.empty")}{" "}
-          {!questId && <Link to="/me?tab=overview" className="text-primary hover:underline">{t("matchOpportunities.completeOffer")}</Link>}
+          {!questId && <Link to="/work?tab=services" className="text-primary hover:underline">{t("matchOpportunities.completeOffer")}</Link>}
         </p>
       ) : (
         <ul className="space-y-2">
@@ -400,7 +400,7 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
                   {reason && <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{reason}</p>}
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
                     <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${o.need_category}`, o.need_category)}</Badge>
-                    {o.need_kind === "implied" && <Badge variant="secondary" className="text-[10px]">{t("matchOpportunities.implied")}</Badge>}
+                    {o.need_kind === "implied" && <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>}
                     {o.capability_status !== "confirmed" && (
                       <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.suggestedHint")}>
                         {o.direction === "you_can_help" ? t("matchOpportunities.unconfirmedOffer") : t("matchOpportunities.suggested")}
