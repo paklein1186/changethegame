@@ -1197,6 +1197,7 @@ export default function QuestDetail() {
             territories={territories}
             currentUser={currentUser}
             isOwner={isOwner}
+            canManageMeetings={isOwner || !!myAccess?.is_admin}
             isParticipant={isParticipant}
             canPostUpdate={canPostUpdate}
             qfc={qfc}
