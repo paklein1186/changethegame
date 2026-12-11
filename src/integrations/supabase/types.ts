@@ -7858,6 +7858,7 @@ export type Database = {
           is_read: boolean
           related_entity_id: string | null
           related_entity_type: string | null
+          sender_user_id: string | null
           title: string
           type: string
           user_id: string
@@ -7872,6 +7873,7 @@ export type Database = {
           is_read?: boolean
           related_entity_id?: string | null
           related_entity_type?: string | null
+          sender_user_id?: string | null
           title: string
           type: string
           user_id: string
@@ -7885,6 +7887,7 @@ export type Database = {
           is_read?: boolean
           related_entity_id?: string | null
           related_entity_type?: string | null
+          sender_user_id?: string | null
           title?: string
           type?: string
           user_id?: string
@@ -14742,6 +14745,37 @@ export type Database = {
       new_membership_code: { Args: Record<PropertyKey, never>; Returns: string }
       norm_entity_name: { Args: { _s: string }; Returns: string }
       norm_registration_number: { Args: { _s: string }; Returns: string }
+      notification_client_types: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      notification_entity_admin: {
+        Args: { p_id: string; p_type: string; p_user: string }
+        Returns: boolean
+      }
+      notification_in_entity: {
+        Args: { p_id: string; p_type: string; p_user: string }
+        Returns: boolean
+      }
+      notification_link_ok: {
+        Args: {
+          p_recipient: string
+          p_rel_id: string
+          p_rel_type: string
+          p_sender: string
+          p_type: string
+        }
+        Returns: boolean
+      }
+      notification_report_types: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      notification_uuid: { Args: { p: string }; Returns: string }
+      notify_booking: {
+        Args: { p_action: string; p_booking_id: string }
+        Returns: Json
+      }
       notify_entity_admins: {
         Args: {
           p_body: string
@@ -15076,6 +15110,7 @@ export type Database = {
         }
         Returns: Json
       }
+      send_notifications: { Args: { p_notifications: Json }; Returns: Json }
       set_ctg_exchange_rate: {
         Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
         Returns: Json

@@ -722,6 +722,34 @@
       "when": 1796981190515,
       "tag": "0102_guild_quest_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1796982128708,
+      "tag": "0103_notifications_fan_out_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1796982188131,
+      "tag": "0104_notifications_send_barrier",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796982253848,
+      "tag": "0105_notify_booking",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796982272575,
+      "tag": "0106_notifications_close_remaining_insert",
+      "breakpoints": true
     }
   ]
 }

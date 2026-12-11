@@ -37,3 +37,11 @@
 - [x] Appliquer les migrations cadre, contrats et rappels du site, puis vérifier leurs objets en production.
 - [x] Redéployer guild-quest-sync sans lancer de synchronisation ni envoyer de rappel.
 - [x] Demander la republication du frontend (publication acceptée, mise en ligne en cours).
+
+# Republication des notifications PR 133–139
+
+- [x] Appliquer les trois migrations notifications dans l’ordre et vérifier leurs effets.
+- [x] Redéployer notify-fan-out.
+- [x] Contrôler la sécurité avant la republication incluant mcp (aucune alerte critique).
+
+- [x] Appliquer aussi la quatrième migration PR 139 avant la republication (accord reçu).
