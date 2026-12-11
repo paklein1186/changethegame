@@ -946,7 +946,10 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
 
   const notifyRitualCreated = useCallback(async ({ entityType, entityId, entityName, ritualTitle, creatorUserId }: { entityType: string; entityId: string; entityName: string; ritualTitle: string; creatorUserId: string }) => {
     try {
-      const deepLink = `/${entityType === "COMPANY" ? "companies" : "guilds"}/${entityId}?tab=rituals`;
+      // Une réunion de quête mène à la quête : notify-fan-out refuse un lien hors de l'entité prévenue.
+      const deepLink = entityType === "QUEST"
+        ? `/quests/${entityId}`
+        : `/${entityType === "COMPANY" ? "companies" : "guilds"}/${entityId}?tab=rituals`;
       await notifyEntityFollowersAndMembers({
         entityType,
         entityId,
