@@ -4684,7 +4684,9 @@
       "participants_one": "{{count}} participant",
       "participants_other": "{{count}} participants",
       "noDateYet": "Pas encore de date : planifiez la première séance"
-    }
+    },
+    "needsGuest": "Les besoins et propositions de cette quête sont visibles par ses membres.",
+    "needsGuestLogin": "Se connecter pour proposer son aide"
   },
   "questHosts": {
     "hostedBy": "Porté par",
@@ -5405,19 +5407,6 @@
     "completed": "terminés",
     "showAll": "Voir tous les jalons",
     "more": "de plus"
-  },
-  "faqPage": {
-    "headerTitle": "FAQ — changethegame",
-    "headerAlpha": "(Alpha)",
-    "headerSubtitle": "Une plateforme en évolution, co-construite avec ses utilisateurs",
-    "introBannerTitle": "🌱 Ceci est une version alpha",
-    "introBannerText": "Vous êtes co-constructeur, pas simple utilisateur. Les fonctionnalités évoluent grâce à vos retours. Vos contributions façonnent l'ADN de la plateforme.",
-    "searchPlaceholder": "Rechercher une question...",
-    "noResults": "Aucune question ne correspond à votre recherche. Essayez d'autres mots-clés.",
-    "ctaTitle": "Aidez à façonner changethegame",
-    "ctaText": "Cette FAQ évolue avec vous. Suggérez des améliorations, posez des questions, contribuez.",
-    "ctaButton": "Donner un retour",
-    "finalNote": "changethegame est un commun en évolution — construit avec vous, pas pour vous. 🌟"
   },
   "uiCommissionEstimator": {
     "creditReduction": "Réduction par crédits (",
@@ -6643,14 +6632,6 @@
     "descCreative": "Lore collectif et construction du monde pour {{name}}",
     "descDefault": "Intelligence structurée et base de connaissances pour {{name}}"
   },
-  "uiTerritoryOverviewTab": {
-    "relatedTerritories": "Territoires liés",
-    "subTerritories": "Sous-territoires",
-    "parent": "Parent",
-    "neighbours": "Voisins",
-    "connectedHumans": "Personnes reliées",
-    "followers": "Abonnés"
-  },
   "uiTerritoryPortalHero": {
     "back": "Retour",
     "photoCredit": "Crédit photo",
@@ -6664,10 +6645,6 @@
     "following": "Abonnements",
     "naturalSystems": "systèmes naturels",
     "unlock": "Débloquer"
-  },
-  "uiTerritoryPostsTab": {
-    "noPostsAbout": "Aucune publication sur",
-    "beTheFirstToShareSomething": "Soyez la première personne à partager quelque chose !"
   },
   "uiTerritoryPrecisionSettings": {
     "precisionSettingsSaved": "Réglages de précision enregistrés !",
@@ -12329,21 +12306,6 @@
     "quickstartGuides": "Guides de démarrage",
     "troubleshooting": "Résolution des problèmes",
     "contactUs": "Nous contacter"
-  },
-  "uiTerritoryDetail": {
-    "territoryNotFound": "Territoire introuvable",
-    "backToExplore": "← Retour à Explorer",
-    "back": "Retour",
-    "follow": "Suivre",
-    "overview": "Vue d'ensemble",
-    "memoryEntries": "entrées de mémoire",
-    "following": "Abonnements",
-    "posts": "Publications",
-    "ecosystem": "Écosystème",
-    "living": "Vivant",
-    "library": "Bibliothèque",
-    "contribute": "Contribuer",
-    "graph": "Graphe"
   },
   "uiTopicHouse": {
     "topicNotFound": "Sujet introuvable",
