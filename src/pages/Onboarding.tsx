@@ -1541,7 +1541,7 @@ export default function Onboarding() {
                 context={{ title: serviceTitle, personaType, serviceType: sLabel }}
                 currentText={serviceDesc}
                 onAccept={(text) => setServiceDesc(text)}
-                label={`Generate ${sLabel.toLowerCase()} description`}
+                label={t(creative ? "uiOnboarding.generateSessionDescription" : "uiOnboarding.generateServiceDescription")}
                 className="mt-1"
               />
             </div>
