@@ -13,6 +13,7 @@ describe("tab aliases", () => {
     expect(resolveTab("guild", "rituals")).toEqual({ tab: "activity", section: "rituals" });
     expect(resolveTab("quest", "contract")).toEqual({ tab: "work", section: "contract" });
     expect(resolveTab("quest", "subtasks")).toEqual({ tab: "work", section: "tasks" });
+    expect(resolveTab("quest", "documents")).toEqual({ tab: "activity", section: "documents" });
     expect(resolveTab("company", "partners")).toEqual({ tab: "partnerships" });
     expect(resolveTab("work", "guilds")).toEqual({ tab: "teams" });
     expect(resolveTab("work", "ovn")).toEqual({ tab: "contributions" });

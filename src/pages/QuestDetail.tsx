@@ -12,7 +12,7 @@ import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestTeaser } from "@/components/quest/QuestTeaser";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { motion } from "framer-motion";
-import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, FileText, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
+import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 
@@ -1108,11 +1108,6 @@ export default function QuestDetail() {
                 </DropdownMenuItem>
               )}
 
-              {/* Documents */}
-              <DropdownMenuItem onClick={() => setActiveTab("documents")}>
-                <FileText className="h-4 w-4 mr-2" /> {t("uiQuestDetail.documents")}
-              </DropdownMenuItem>
-
               {/* Owner-only tools */}
               {isOwner && (
                 <>
@@ -1267,12 +1262,6 @@ export default function QuestDetail() {
               </Link>
             );
           })}
-        </TabsContent>
-
-        <TabsContent value="documents" className="mt-6 space-y-6">
-          <QuestExternalLinks questId={quest.id} isOwner={isOwner} />
-          <AttachmentList targetType={AttachmentTargetType.QUEST} targetId={quest.id} />
-          {isOwner && <div className="mt-4"><AttachmentUpload targetType={AttachmentTargetType.QUEST} targetId={quest.id} /></div>}
         </TabsContent>
 
         {isOwner && (

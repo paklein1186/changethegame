@@ -4684,7 +4684,9 @@
       "participants_one": "{{count}} participant",
       "participants_other": "{{count}} participants",
       "noDateYet": "No date yet: schedule the first session"
-    }
+    },
+    "needsGuest": "This quest's needs and proposals are visible to its members.",
+    "needsGuestLogin": "Sign in to offer help"
   },
   "questHosts": {
     "hostedBy": "Hosted by",
@@ -5405,19 +5407,6 @@
     "completed": "completed",
     "showAll": "Show all milestones",
     "more": "more"
-  },
-  "faqPage": {
-    "headerTitle": "FAQ — changethegame",
-    "headerAlpha": "(Alpha)",
-    "headerSubtitle": "An evolving platform, co-built with its users",
-    "introBannerTitle": "🌱 This is an alpha version",
-    "introBannerText": "You are a co-builder, not just a user. Features evolve based on your feedback. Your contributions shape the DNA of the platform.",
-    "searchPlaceholder": "Search a question...",
-    "noResults": "No questions match your search. Try different keywords.",
-    "ctaTitle": "Help shape changethegame",
-    "ctaText": "This FAQ evolves with you. Suggest improvements, ask questions, contribute.",
-    "ctaButton": "Give feedback",
-    "finalNote": "changethegame is an evolving commons — built with you, not for you. 🌟"
   },
   "uiCommissionEstimator": {
     "creditReduction": "Credit reduction (",
@@ -6643,14 +6632,6 @@
     "descCreative": "Collective lore and world-building knowledge for {{name}}",
     "descDefault": "Structured intelligence and knowledge base for {{name}}"
   },
-  "uiTerritoryOverviewTab": {
-    "relatedTerritories": "Related Territories",
-    "subTerritories": "Sub-territories",
-    "parent": "Parent",
-    "neighbours": "Neighbours",
-    "connectedHumans": "Connected Humans",
-    "followers": "Followers"
-  },
   "uiTerritoryPortalHero": {
     "back": "Back",
     "photoCredit": "Photo credit",
@@ -6664,10 +6645,6 @@
     "following": "Following",
     "naturalSystems": "natural systems",
     "unlock": "Unlock"
-  },
-  "uiTerritoryPostsTab": {
-    "noPostsAbout": "No posts about",
-    "beTheFirstToShareSomething": "Be the first to share something!"
   },
   "uiTerritoryPrecisionSettings": {
     "precisionSettingsSaved": "Precision settings saved!",
@@ -12329,21 +12306,6 @@
     "quickstartGuides": "Quickstart Guides",
     "troubleshooting": "Troubleshooting",
     "contactUs": "Contact us"
-  },
-  "uiTerritoryDetail": {
-    "territoryNotFound": "Territory not found",
-    "backToExplore": "← Back to Explore",
-    "back": "Back",
-    "follow": "Follow",
-    "overview": "Overview",
-    "memoryEntries": "memory entries",
-    "following": "Following",
-    "posts": "Posts",
-    "ecosystem": "Ecosystem",
-    "living": "Living",
-    "library": "Library",
-    "contribute": "Contribute",
-    "graph": "Graph"
   },
   "uiTopicHouse": {
     "topicNotFound": "Topic not found",
