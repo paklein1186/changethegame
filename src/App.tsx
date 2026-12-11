@@ -249,6 +249,7 @@ const App = () => (
                 <Route path="/portail" element={<PortalAuth />} />
                 <Route path="/rejoindre/:guildId" element={<JoinGuild />} />
                 <Route path="/integrer" element={<IntegrateNetwork />} />
+                <Route path="/integrere" element={<Navigate to="/integrer" replace />} />
                 <Route path="/integrer/:draftId" element={<RequireAuth><IntegrationReview /></RequireAuth>} />
 
 

@@ -15488,5 +15488,25 @@
     "restored": "Restaurée",
     "restoreFailed": "La restauration a échoué",
     "deleteFailed": "La suppression n'a pas eu lieu : vos droits ne le permettent pas."
+  },
+  "integrateTeaser": {
+    "label": "Votre réseau existe déjà",
+    "title": "Faites-le entrer avec votre assistant IA",
+    "lead": "Pas de formulaire : votre assistant lit vos documents, retrouve ce qui est déjà sur changethegame et prépare le dossier de votre réseau. Vous relisez, puis vous validez.",
+    "cta": "Voir comment faire",
+    "steps": {
+      "account": {
+        "title": "Créez votre compte",
+        "desc": "C'est en votre nom que le réseau entre sur la plateforme."
+      },
+      "connector": {
+        "title": "Branchez votre assistant",
+        "desc": "Ajoutez le connecteur changethegame à Claude ou à tout assistant compatible."
+      },
+      "dossier": {
+        "title": "Relisez et validez",
+        "desc": "Guilde, projets, besoins : rien n'est créé avant votre accord, et ce qui existe déjà est rattaché."
+      }
+    }
   }
 }
