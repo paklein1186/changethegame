@@ -7569,8 +7569,6 @@
     "lessonRemoved": "Leçon retirée",
     "unpublish": "Dépublier",
     "publishCourse": "Publier la formation",
-    "subtitle": "Sous-titre",
-    "shortSubtitle": "Sous-titre court",
     "coverImage": "Image de couverture",
     "wideCoverRecommended1200600": "Couverture large, 1200×600 recommandé",
     "freeCourse": "Formation gratuite",
@@ -7578,15 +7576,24 @@
     "beginner": "Débutant",
     "intermediate": "Intermédiaire",
     "advanced": "Avancé",
-    "durationMin": "Durée (min)",
     "provider": "Proposée par",
     "asMyself": "En mon nom",
     "lessons": "Leçons (",
     "preview": "Aperçu",
     "video": "Vidéo",
-    "summary": "Résumé",
     "contentMarkdown": "Contenu (Markdown)",
-    "videoUrlOptional": "Adresse de la vidéo (facultative)"
+    "videoUrlOptional": "Adresse de la vidéo (facultative)",
+    "onlyAuthor": "Seul·e l'auteur·rice peut modifier cette formation.",
+    "saveFailed": "Enregistrement impossible",
+    "priceRequired": "Indiquez un prix supérieur à 0 pour une formation payante.",
+    "notifTitle": "Nouvelle formation : {{title}}",
+    "notifBodyIn": "Une nouvelle formation est ouverte dans {{name}}",
+    "notifBodyBy": "{{name}} publie une nouvelle formation",
+    "confirmDeleteLesson": "Supprimer la leçon « {{title}} » ? Son contenu et l'avancement des apprenant·es sur cette leçon seront perdus.",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "deleteLesson": "Supprimer la leçon",
+    "lessonContentPlaceholder": "# Contenu de la leçon\n\nÉcrivez en Markdown…"
   },
   "uiCreateBioregion": {
     "bioregionName": "Nom de la biorégion *",
@@ -11156,7 +11163,12 @@
     "buyCourse": "Acheter la formation — €",
     "progress": "Progression",
     "lessons": "Leçons (",
-    "preview": "Aperçu"
+    "preview": "Aperçu",
+    "by": "par",
+    "learnerCount_one": "{{count}} apprenant·e",
+    "learnerCount_other": "{{count}} apprenant·es",
+    "lessonCount_one": "{{count}} leçon",
+    "lessonCount_other": "{{count}} leçons"
   },
   "uiCoursesExplore": {
     "learnFromTheCommunitySBest": "Apprenez auprès des meilleurs formateurs de la communauté.",
@@ -11476,9 +11488,11 @@
     "markAsCompleted": "Marquer comme terminée",
     "completed": "Terminée",
     "nextLesson": "Leçon suivante",
-    "lesson": "Leçon",
     "courseProgress": "Progression de la formation",
-    "watchVideo": "Voir la vidéo"
+    "watchVideo": "Voir la vidéo",
+    "lessonOf": "Leçon {{n}} sur {{total}}",
+    "purchaseToUnlock": "Achetez cette formation ({{price}} €) pour débloquer toutes les leçons.",
+    "saveFailed": "Impossible d'enregistrer votre avancement"
   },
   "uiMilestonesHub": {
     "markAsCompleted": "Marquer comme terminée",

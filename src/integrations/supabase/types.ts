@@ -7103,6 +7103,43 @@ export type Database = {
         }
         Relationships: []
       }
+      lesson_completions: {
+        Row: {
+          completed_at: string
+          course_id: string
+          lesson_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          course_id: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          course_id?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_completions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_completions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content_markdown: string | null
@@ -13607,6 +13644,15 @@ export type Database = {
       contract_amendment_quest_id: {
         Args: { _amendment_id: string }
         Returns: string
+      }
+      course_outline: {
+        Args: { p_course_id: string }
+        Returns: {
+          id: string
+          is_preview: boolean
+          position: number
+          title: string
+        }[]
       }
       create_and_link_natural_system: {
         Args: {
