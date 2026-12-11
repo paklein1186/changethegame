@@ -26,6 +26,8 @@ import Onboarding from "./pages/Onboarding";
 import OnboardingStart from "./pages/OnboardingStart";
 import InitiativeStart from "./pages/InitiativeStart";
 import InitiativeFinish from "./pages/InitiativeFinish";
+import SkillsStart from "./pages/SkillsStart";
+import SkillsFinish from "./pages/SkillsFinish";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -345,6 +347,8 @@ const App = () => (
                 <Route path="/onboarding" element={<RequireAuth><OnboardingStart /></RequireAuth>} />
                 <Route path="/initiative" element={<InitiativeStart />} />
                 <Route path="/initiative/creer" element={<RequireAuth><InitiativeFinish /></RequireAuth>} />
+                <Route path="/competences" element={<SkillsStart />} />
+                <Route path="/competences/creer" element={<RequireAuth><SkillsFinish /></RequireAuth>} />
                 <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />

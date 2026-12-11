@@ -16304,5 +16304,27 @@
       "errorTitle": "Ça n'a pas marché",
       "retry": "Réessayer"
     }
+  },
+  "skillsStart": {
+    "pageTitle": "Proposer mes compétences",
+    "title": "Qu'est-ce que vous savez faire ?",
+    "hint": "Vos compétences d'abord ; vous ouvrirez votre compte juste après. Les porteurs de projets du réseau pourront vous trouver et vous réserver.",
+    "skillsLabel": "Vos compétences",
+    "skillsPlaceholder": "Ex. : permaculture, comptabilité, animation…",
+    "add": "Ajouter",
+    "remove": "Retirer {{skill}}",
+    "skillsHint": "Entrée pour ajouter, {{max}} au plus. Chacune devient un service gratuit que l'on peut vous demander ; vous pourrez le retirer ou fixer un tarif.",
+    "linkedinLabel": "Votre LinkedIn (facultatif)",
+    "linkedinBad": "Ce n'est pas une adresse LinkedIn.",
+    "cvLabel": "Ou collez une présentation, un CV (facultatif)",
+    "cvPlaceholder": "Votre parcours, ce que vous faites aujourd'hui…",
+    "cvHint": "Nous en tirerons des compétences que vous confirmerez une à une : rien n'est publié sans votre accord.",
+    "accountTitle": "Dernière étape : votre compte, pour être trouvé·e",
+    "sentHint": "Un lien vient d'être envoyé à {{email}}. Ouvrez-le dans ce navigateur : vos compétences seront enregistrées aussitôt.",
+    "saving": "Enregistrement de vos compétences…",
+    "savedTitle_one": "Votre compétence est enregistrée. Comment vous appelez-vous ?",
+    "savedTitle_other": "Vos compétences sont enregistrées. Comment vous appelez-vous ?",
+    "openProfile": "Voir mon profil",
+    "linkedinPlaceholder": "linkedin.com/in/…"
   }
 }

@@ -16304,5 +16304,27 @@
       "errorTitle": "That didn't work",
       "retry": "Try again"
     }
+  },
+  "skillsStart": {
+    "pageTitle": "Offer my skills",
+    "title": "What can you do?",
+    "hint": "Your skills first; you will open your account right after. Project holders in the network will be able to find and book you.",
+    "skillsLabel": "Your skills",
+    "skillsPlaceholder": "E.g. permaculture, accounting, facilitation…",
+    "add": "Add",
+    "remove": "Remove {{skill}}",
+    "skillsHint": "Enter to add, {{max}} at most. Each one becomes a free service people can request; you can remove it or set a price.",
+    "linkedinLabel": "Your LinkedIn (optional)",
+    "linkedinBad": "This is not a LinkedIn address.",
+    "cvLabel": "Or paste a bio or CV (optional)",
+    "cvPlaceholder": "Your background, what you do today…",
+    "cvHint": "We will draw skills from it for you to confirm one by one: nothing is published without your consent.",
+    "accountTitle": "Last step: your account, to be found",
+    "sentHint": "A link was just sent to {{email}}. Open it in this browser: your skills will be saved right away.",
+    "saving": "Saving your skills…",
+    "savedTitle_one": "Your skill is saved. What is your name?",
+    "savedTitle_other": "Your skills are saved. What is your name?",
+    "openProfile": "See my profile",
+    "linkedinPlaceholder": "linkedin.com/in/…"
   }
 }
