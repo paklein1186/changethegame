@@ -85,6 +85,10 @@
 - A person's AI assistant prepares an integration dossier (`ctg-integration/0.1`, `src/lib/integration/format.ts`, spec in `docs/integration-reseau.md`) through the MCP tools `describe_integration_format`, `find_existing` and `propose_integration`; it only ever writes a draft (`save_integration_draft`). Drafts hold extracts of internal documents: only their author reads them, for 30 days, and validation deletes them (PA's decisions, 2026-12-10). Never let an assistant create guilds, quests or needs directly.
 - Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
 
+## Bookings
+
+- What a signed-in person may write on `bookings` is decided by `bookings_insert_guard` / `bookings_update_guard`, not by the update policies (their column checks compared each column with itself and protected nothing): amount, currency and payment come from the service, payment fields, Stripe ids, service and parties never change from the browser, and the requester can only cancel. Only Stripe functions with the service key confirm a payment.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
