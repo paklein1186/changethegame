@@ -105,7 +105,7 @@ SELECT pg_temp.expect('send_notifications refuse les types de réservation',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9200000-0000-4000-8000-000000000002","type":"BOOKING_REQUESTED","title":"Faux"}]'::jsonb) AS x$q$),
   'Notification type BOOKING_REQUESTED cannot be sent from the app');
 SELECT pg_temp.expect('une réservation ne relie plus deux personnes pour les autres types',
-  pg_temp.ask(1, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9200000-0000-4000-8000-000000000002","type":"GUILD_ROLE_CHANGED","title":"Hameçon"}]'::jsonb) AS x$q$),
+  pg_temp.ask(1, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9200000-0000-4000-8000-000000000002","type":"ENTITY_NEW_DECISION","title":"Hameçon"}]'::jsonb) AS x$q$),
   '0/1');
 
 SELECT 'Tous les contrôles des notifications de réservation sont passés' AS resultat;

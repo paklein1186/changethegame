@@ -31,14 +31,13 @@ import { formatDistanceToNow } from "date-fns";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { MembershipPolicyEditor } from "@/components/MembershipPolicyEditor";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { Label } from "@/components/ui/label";
 import { AIWriterButton } from "@/components/AIWriterButton";
 
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyRoleChanged, notifyUnitInvite } from "@/lib/membershipNotifications";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
 
@@ -160,7 +159,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
       pod_id: podId, user_id: selectedUserId, role: "MEMBER" as any,
     });
     if (error) { toast({ title: t("uiPodSettings.failedToAddMember"), variant: "destructive" }); return; }
-    sendInviteNotification({ invitedUserId: selectedUserId, inviterName: currentUser.name, entityType: "pod", entityId: podId, entityName: pod?.name || "Pod" });
+    notifyUnitInvite("pod", podId, selectedUserId);
     setInviteOpen(false);
     refetchMembers();
     toast({ title: t("uiPodSettings.memberAdded") });
@@ -176,19 +175,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
     }
     const newRole = pm.role === "HOST" ? "MEMBER" : "HOST";
     const { error } = await supabase.from("pod_members").update({ role: newRole as any }).eq("id", memberId);
-    if (!error) {
-      await sendNotifications({
-        user_id: pm.user_id,
-        type: "UNIT_CO_HOST_CHANGED",
-        title: newRole === "HOST" ? t("uiPodSettings.youAreNowAPodHost") : t("uiPodSettings.podHostRoleUpdated"),
-        body: newRole === "HOST"
-          ? `You've been made a host of "${pod.name}"`
-          : `Your host role in "${pod.name}" was changed`,
-        related_entity_type: "POD",
-        related_entity_id: podId,
-        deep_link_url: `/pods/${podId}`,
-      });
-    }
+    if (!error) notifyRoleChanged("pod", podId, pm.user_id);
     refetchMembers();
     toast({ title: `Role changed to ${newRole.toLowerCase()}` });
   };

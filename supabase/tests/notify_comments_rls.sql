@@ -131,7 +131,7 @@ SELECT pg_temp.expect('send_notifications refuse les commentaires',
   pg_temp.ask(3, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9300000-0000-4000-8000-000000000001","type":"COMMENT","title":"Faux"}]'::jsonb) AS x$q$),
   'Notification type COMMENT cannot be sent from the app');
 SELECT pg_temp.expect('un vote ne relie plus deux personnes pour les autres types',
-  pg_temp.ask(3, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9300000-0000-4000-8000-000000000001","type":"GUILD_ROLE_CHANGED","title":"Hameçon","related_entity_id":"f9300000-0000-4000-8000-0000000000c1"}]'::jsonb) AS x$q$),
+  pg_temp.ask(3, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9300000-0000-4000-8000-000000000001","type":"ENTITY_NEW_DECISION","title":"Hameçon","related_entity_id":"f9300000-0000-4000-8000-0000000000c1"}]'::jsonb) AS x$q$),
   '0/1');
 
 SELECT 'Tous les contrôles des notifications de commentaires sont passés' AS resultat;

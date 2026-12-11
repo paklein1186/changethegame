@@ -77,7 +77,6 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
@@ -949,7 +948,7 @@ export default function QuestDetail() {
             <ShareLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />
             {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}
             {isLoggedIn && <ReportButton targetType={ReportTargetType.QUEST} targetId={quest.id} />}
-            {canPostUpdate && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
+            {canAdministerQuest && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
             {canAdministerQuest && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
@@ -1179,7 +1178,7 @@ export default function QuestDetail() {
             isParticipant={isParticipant}
             isCollaborator={isCollaborator}
             isLoggedIn={isLoggedIn}
-            canPostUpdate={canPostUpdate}
+            canInvite={canAdministerQuest}
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />

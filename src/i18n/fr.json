@@ -15368,6 +15368,18 @@
       "title": "Rôle modifié",
       "body": "Votre rôle dans {{guild}} est maintenant : {{role}}"
     },
+    "membershipInvite": {
+      "title": "Devenez adhérent de {{guild}}",
+      "body": "Votre candidature est acceptée. Vous êtes observateur ; l'adhésion avec cotisation ouvre l'accès complet."
+    },
+    "podHostGranted": {
+      "title": "Vous êtes maintenant hôte du pod",
+      "body": "Vous êtes désormais hôte de « {{pod}} »"
+    },
+    "podHostRemoved": {
+      "title": "Rôle d'hôte du pod mis à jour",
+      "body": "Votre rôle d'hôte dans « {{pod}} » a changé"
+    },
     "guildQuestCreated": {
       "title": "Nouvelle quête dans votre guilde",
       "body": "La quête « {{quest}} » vient d'être créée"

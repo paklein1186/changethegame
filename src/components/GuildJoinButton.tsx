@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { GuildJoinPolicy, GuildApplicationStatus } from "@/types/enums";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyJoinRequest } from "@/lib/membershipNotifications";
 
 interface GuildJoinButtonProps {
   guildId: string;
@@ -34,7 +34,6 @@ export function GuildJoinButton({
 }: GuildJoinButtonProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { notifyJoinRequest } = useNotifications();
   const [loading, setLoading] = useState(false);
   const [pendingApp, setPendingApp] = useState(false);
   const [checkingApp, setCheckingApp] = useState(true);
@@ -100,7 +99,7 @@ export function GuildJoinButton({
       setPendingApp(true);
       setApplyOpen(false);
       toast({ title: t("uiGuildJoinButton.applicationSubmitted"), description: t("uiGuildJoinButton.guildAdminsWillReviewIt") });
-      notifyJoinRequest({ entityType: "guild", entityId: guildId, entityName: guildName || "guild", applicantName: currentUserName || "Someone" });
+      notifyJoinRequest("guild", guildId);
     }
   };
 
