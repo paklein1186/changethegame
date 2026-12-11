@@ -102,3 +102,8 @@
 - [x] Contrôler la sécurité : aucune alerte critique ; onze tests de textes et traductions passent.
 - [x] Republication incluant les PR 151 et 152 demandée après la migration ; fin du déploiement non confirmée, le lot 5 n’a pas de migration.
 - [ ] Exécuter les tests SQL du lot 4 en préproduction (bloqué : aucun environnement isolé identifié ; le fichier interdit une exécution en production).
+
+## 2026-12-11 · lot 5 et tri (fichier unique)
+- Fait : correctif commentaires, lot 5 des notifications et les 7 migrations du tri appliqués en une transaction (`drizzle/migrations/0115`, source `supabase/bundles/20261211_migrations.sql`) ; `opportunity-engine` redéployée.
+- En attente de PA : reprise des compétences déjà confirmées (20 compétences sans service). La boucle de `20270114100000_skill_services.sql` échoue hors session (« Not authenticated » levé par `grant_user_xp` via `xp_on_service_created`) ; elle a été retirée de ce passage. Décider si ces services donnent l'XP, puis la rejouer à part.
+- Non lancé : tests SQL (`notify_broadcasts_rls.sql`, `notify_comments_rls.sql`…), faute de base isolée.

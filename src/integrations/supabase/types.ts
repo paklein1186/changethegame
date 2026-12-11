@@ -1577,11 +1577,13 @@ export type Database = {
           confidence: number
           created_at: string
           description: string | null
+          description_i18n: NonNullable<Json>
           embedded_hash: string | null
           embedding: string | null
           evidence: NonNullable<Json>
           id: string
           label: string
+          label_i18n: NonNullable<Json>
           owner_id: string
           owner_type: string
           source: string
@@ -1594,11 +1596,13 @@ export type Database = {
           confidence?: number
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
           label: string
+          label_i18n?: NonNullable<Json>
           owner_id: string
           owner_type: string
           source?: string
@@ -1610,11 +1614,13 @@ export type Database = {
           confidence?: number
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
           label?: string
+          label_i18n?: NonNullable<Json>
           owner_id?: string
           owner_type?: string
           source?: string
@@ -11058,6 +11064,7 @@ export type Database = {
           provider_user_id: string | null
           public_visibility: string
           service_type: string
+          source_capability_id: string | null
           stripe_price_id: string | null
           title: string
           universe_visibility: string
@@ -11092,6 +11099,7 @@ export type Database = {
           provider_user_id?: string | null
           public_visibility?: string
           service_type?: string
+          source_capability_id?: string | null
           stripe_price_id?: string | null
           title: string
           universe_visibility?: string
@@ -11125,6 +11133,7 @@ export type Database = {
           provider_user_id?: string | null
           public_visibility?: string
           service_type?: string
+          source_capability_id?: string | null
           stripe_price_id?: string | null
           title?: string
           universe_visibility?: string
@@ -11139,6 +11148,13 @@ export type Database = {
             columns: ["provider_guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_source_capability_id_fkey"
+            columns: ["source_capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
             referencedColumns: ["id"]
           },
         ]
@@ -13900,6 +13916,10 @@ export type Database = {
         Args: { p_id: string; p_reason?: string }
         Returns: undefined
       }
+      ensure_capability_service: {
+        Args: { _capability_id: string }
+        Returns: string
+      }
       ensure_guild_default_roles: {
         Args: { _guild_id: string }
         Returns: undefined
@@ -14730,6 +14750,20 @@ export type Database = {
         Args: { p_body: string; p_guild_id: string }
         Returns: string
       }
+      methodology_quests: {
+        Args: { p_limit?: number }
+        Returns: {
+          access_mode: string
+          cover_image_url: string
+          created_at: string
+          description: string
+          guild_id: string
+          guild_name: string
+          id: string
+          status: string
+          title: string
+        }[]
+      }
       my_active_quests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -14833,6 +14867,20 @@ export type Database = {
         Args: { p_coins: number; p_ctg: number }
         Returns: string
       }
+      notification_broadcast: {
+        Args: {
+          p_data?: Json
+          p_key: string
+          p_link: string
+          p_params: Json
+          p_rel_id: string
+          p_rel_type: string
+          p_sender: string
+          p_type: string
+          p_users: string[]
+        }
+        Returns: number
+      }
       notification_client_types: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -14848,6 +14896,10 @@ export type Database = {
       notification_entity_route: {
         Args: { p_id: string; p_type: string }
         Returns: string
+      }
+      notification_followers: {
+        Args: { p_id: string; p_type: string }
+        Returns: string[]
       }
       notification_fr_text: {
         Args: { p_key: string; p_params: Json }
@@ -14866,6 +14918,10 @@ export type Database = {
           p_type: string
         }
         Returns: boolean
+      }
+      notification_members: {
+        Args: { p_id: string; p_type: string }
+        Returns: string[]
       }
       notification_parse_mentions: {
         Args: { p_text: string }
@@ -14943,6 +14999,7 @@ export type Database = {
       }
       notify_contribution_logged: { Args: { p_log_id: string }; Returns: Json }
       notify_contributor_exit: { Args: { p_exit_id: string }; Returns: Json }
+      notify_decision_vote: { Args: { p_poll_id: string }; Returns: Json }
       notify_entity_admins: {
         Args: {
           p_body: string
@@ -14953,6 +15010,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_feed_post: { Args: { p_post_id: string }; Returns: Json }
       notify_guild_deciders: {
         Args: {
           p_body: string
@@ -14984,6 +15042,7 @@ export type Database = {
         }
         Returns: number
       }
+      notify_pod_message: { Args: { p_message_id: string }; Returns: Json }
       notify_post_upvote: { Args: { p_post_id: string }; Returns: Json }
       notify_quest_access: {
         Args: {
@@ -14996,11 +15055,14 @@ export type Database = {
         }
         Returns: number
       }
+      notify_quest_created: { Args: { p_quest_id: string }; Returns: Json }
       notify_quest_distribution: {
         Args: { p_distribution_id: string }
         Returns: Json
       }
       notify_quest_funded: { Args: { p_funding_id: string }; Returns: Json }
+      notify_quest_proposal: { Args: { p_proposal_id: string }; Returns: Json }
+      notify_quest_update: { Args: { p_update_id: string }; Returns: Json }
       notify_role_assigned: {
         Args: { p_role_id: string; p_user_id: string }
         Returns: Json
@@ -15009,6 +15071,7 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: Json
       }
+      notify_service_created: { Args: { p_service_id: string }; Returns: Json }
       notify_unit_invite: {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: Json
@@ -15143,6 +15206,10 @@ export type Database = {
       }
       quest_effective_access: { Args: { _quest_id: string }; Returns: Json }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
+      quest_meeting_manager: {
+        Args: { _quest_id: string; _user_id: string }
+        Returns: boolean
+      }
       quest_member_level: {
         Args: { _quest_id: string; _user_id: string }
         Returns: number

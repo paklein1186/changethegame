@@ -806,6 +806,13 @@
       "when": 1796993395828,
       "tag": "0114_notify_economy",
       "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1797008156223,
+      "tag": "0115_bundle_2026_12_11_notifications_lot5_and_sorting",
+      "breakpoints": true
     }
   ]
 }
