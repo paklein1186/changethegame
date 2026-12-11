@@ -60,3 +60,9 @@
 - [x] Régénérer le manifeste MCP et confirmer les six outils demandés.
 - [x] Relancer le contrôle de sécurité avant republication (aucune alerte critique).
 - [x] Demander la republication incluant MCP (demande acceptée ; fin du déploiement non confirmée).
+
+# Mise en production PR 140
+
+- [x] Confirmer la fusion 5d4b96ee et appliquer 20270112140000_entity_deletion_rpc.sql telle quelle, sans annulation.
+- [x] Comparer le miroir appliqué au fichier demandé et vérifier la compilation après actualisation des déclarations.
+- [ ] Vérifier les fonctions et leurs droits, puis demander la republication.

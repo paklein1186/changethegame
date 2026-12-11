@@ -13802,6 +13802,15 @@ export type Database = {
         Args: { p_request_id: string }
         Returns: undefined
       }
+      deleted_entities: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          deleted_at: string
+          id: string
+          kind: string
+          name: string
+        }[]
+      }
       demo_feve_row_visible: {
         Args: { p_row_id: string; p_table_name: string }
         Returns: boolean
@@ -15114,6 +15123,10 @@ export type Database = {
       set_ctg_exchange_rate: {
         Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
         Returns: Json
+      }
+      set_entity_deleted: {
+        Args: { p_deleted: boolean; p_id: string; p_kind: string }
+        Returns: undefined
       }
       set_guild_admin_entity: {
         Args: {
