@@ -37,6 +37,11 @@ CREATE FUNCTION public.zz_test_credit_self() RETURNS void LANGUAGE sql SECURITY 
   UPDATE public.profiles SET coins_balance = coins_balance + 5 WHERE user_id = auth.uid();
 $$;
 GRANT EXECUTE ON FUNCTION public.zz_test_credit_self() TO authenticated;
+-- Et une qui tente de se donner des crédits : la règle d'avant (son propre profil) reste.
+CREATE FUNCTION public.zz_test_credits_self() RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE public.profiles SET credits_balance = credits_balance + 5 WHERE user_id = auth.uid();
+$$;
+GRANT EXECUTE ON FUNCTION public.zz_test_credits_self() TO authenticated;
 
 -- Écriture directe par le membre : soldes inchangés, nom modifié
 CREATE TEMP TABLE avant AS SELECT current_plan_code::text AS plan, stripe_account_id::text AS stripe
@@ -54,6 +59,8 @@ SELECT pg_temp.expect('le nom, lui, change', pg_temp.val('name'), 's1 renommé')
 -- Une fonction de la base écrit normalement
 SELECT pg_temp.as_member($q$SELECT public.zz_test_credit_self()::text$q$);
 SELECT pg_temp.expect('une fonction de la base crédite le profil', pg_temp.val('coins_balance'), '15');
+SELECT pg_temp.as_member($q$SELECT public.zz_test_credits_self()::text$q$);
+SELECT pg_temp.expect('se donner des crédits reste sans effet, même par une fonction', pg_temp.val('credits_balance'), '10');
 
 -- Lecture des comptes Stripe
 SELECT pg_temp.expect('visiteur : compte Stripe illisible',
