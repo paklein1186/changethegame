@@ -33,6 +33,8 @@ export enum QuestNature {
   IDEA        = "IDEA",
   PROJECT     = "PROJECT",
   MISSION     = "MISSION",
+  /** Méthode partagée : ses quêtes publiques ou réservées aux membres apparaissent aussi dans Formations. */
+  METHODOLOGY = "METHODOLOGY",
 }
 
 export enum ProposalStatus {

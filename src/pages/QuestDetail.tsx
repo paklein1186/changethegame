@@ -98,7 +98,7 @@ import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/Ex
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { isQuestClosed } from "@/lib/questClosing";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
 
 const updateIcons: Record<string, typeof Sparkles> = {
@@ -237,7 +237,6 @@ export default function QuestDetail() {
   const qc = useQueryClient();
   const { grantXp, grantCredits, spendCredits } = useXpCredits();
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.QUEST, id!);
-  const { notifyQuestUpdate, notifyFollowersQuestCreated } = useNotifications();
   const { toCoins, rate: coinsRate } = useCoinsRate();
   const navigate = useNavigate();
 
@@ -520,27 +519,15 @@ export default function QuestDetail() {
         title: uTitle.trim(), content: uContent.trim(), image_url: uImageUrl || null, type: uType, is_draft: uDraft, visibility: uVisibility,
       } as any).eq("id", editingUpdateId);
     } else {
-      await supabase.from("quest_updates").insert({
+      const { data: inserted } = await supabase.from("quest_updates").insert({
         quest_id: quest.id, author_id: currentUser.id, title: uTitle.trim(), content: uContent.trim(), image_url: uImageUrl || null, type: uType, is_draft: uDraft, visibility: uVisibility,
         posted_as_entity_type: uPostAs?.entityType || null,
         posted_as_entity_id: uPostAs?.entityId || null,
         posted_as_label: uPostAs?.label || null,
-      } as any);
+      } as any).select("id").maybeSingle();
 
-      // Notify participants & followers for published (non-draft) updates
-      if (!uDraft) {
-        const { data: inserted } = await supabase
-          .from("quest_updates")
-          .select("id")
-          .eq("quest_id", quest.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .single();
-        if (inserted?.id) {
-          notifyQuestUpdate({ questId: quest.id, questUpdateId: inserted.id, updateTitle: uTitle.trim() });
-        }
-        notifyFollowersQuestCreated({ questId: quest.id, questTitle: quest.title });
-      }
+      // Les participants qui voient le contenu : la base relit la nouvelle (pas un brouillon).
+      if (!uDraft && inserted?.id) notifyQuestUpdate(inserted.id);
     }
     qc.invalidateQueries({ queryKey: ["quest-updates", id] });
     setUpdateOpen(false); setUTitle(""); setUContent(""); setUType("GENERAL"); setUImageUrl(undefined); setUDraft(false); setUVisibility("PUBLIC"); setEditingUpdateId(null); setUPostAs(null);
@@ -757,7 +744,7 @@ export default function QuestDetail() {
               <span className="inline-flex items-center gap-1">
                 <Badge variant="outline" className={QUEST_NATURE_COLORS[(quest as any).quest_nature as QuestNature] || ''}>
                   {QUEST_NATURE_ICONS[(quest as any).quest_nature as QuestNature]}{" "}
-                  {QUEST_NATURE_LABELS[(quest as any).quest_nature as QuestNature]}
+                  {t(`questNature.${(quest as any).quest_nature}`, { defaultValue: QUEST_NATURE_LABELS[(quest as any).quest_nature as QuestNature] })}
                 </Badge>
                 <HintTooltip {...HINTS.tooltips.questType} />
               </span>
@@ -1210,6 +1197,7 @@ export default function QuestDetail() {
             territories={territories}
             currentUser={currentUser}
             isOwner={isOwner}
+            canManageMeetings={isOwner || !!myAccess?.is_admin}
             isParticipant={isParticipant}
             canPostUpdate={canPostUpdate}
             qfc={qfc}

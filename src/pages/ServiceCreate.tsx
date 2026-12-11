@@ -1,4 +1,3 @@
-import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link, useSearchParams } from "react-router-dom";
@@ -13,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyServiceCreated } from "@/lib/broadcastNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { PageShell } from "@/components/PageShell";
@@ -192,28 +191,8 @@ export default function ServiceCreate() {
         // Auto-follow
         if (data) await autoFollowEntity(user.id, "SERVICE", serviceId);
 
-        // Notify creator's personal followers (new service only)
-        if (!isEditMode) {
-          const { data: myFollowers } = await supabase
-            .from("follows")
-            .select("follower_id")
-            .eq("target_type", "USER")
-            .eq("target_id", user.id)
-            .limit(200);
-          if (myFollowers?.length) {
-            const rows = myFollowers
-              .filter(f => f.follower_id !== user.id)
-              .map(f => ({
-                user_id: f.follower_id,
-                type: "FOLLOWED_USER_NEW_SERVICE",
-                ...notifColumns(notifText("followedUserService", { actor: (user as any).user_metadata?.name || "", service: title.trim() })),
-                related_entity_type: "SERVICE",
-                related_entity_id: serviceId,
-                deep_link_url: `/services/${serviceId}`,
-              }));
-            await sendNotifications(rows);
-          }
-        }
+        // Les abonnés de la personne (nouveau service publié seulement) : la base relit le service.
+        if (!isEditMode) notifyServiceCreated(serviceId);
       }
     },
     onSuccess: () => {

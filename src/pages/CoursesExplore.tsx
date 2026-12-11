@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, Users, Loader2 } from "lucide-react";
+import { GraduationCap, Users, Loader2, Compass, Lock } from "lucide-react";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { Badge } from "@/components/ui/badge";
 import { PageShell } from "@/components/PageShell";
@@ -13,6 +13,7 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { useExploreGridDensity } from "@/pages/ExploreHub";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
+import { useMethodologyQuests } from "@/hooks/useMethodologyQuests";
 
 export default function CoursesExplore({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
@@ -20,6 +21,7 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
   const [filters, setFilters] = useState<ExploreFilterValues>(defaultFilters);
 
   const { data: coursesData, isLoading } = useCourses();
+  const { data: methodologies = [] } = useMethodologyQuests();
   const hf = useHouseFilter();
   const { session } = useAuth();
   const isLoggedIn = !!session;
@@ -36,6 +38,10 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
     if (filters.topicIds.length > 0 && !(c as any).course_topics?.some((ct: any) => filters.topicIds.includes(ct.topic_id))) return false;
     return true;
   }), filters.sortBy);
+
+  // Les quêtes « Méthodologie » n'ont ni niveau, ni prix, ni thèmes de formation : un filtre posé les écarte.
+  const showMethodologies = methodologies.length > 0 && filters.level === "all" && filters.price === "all"
+    && filters.topicIds.length === 0;
 
   return (
     <PageShell bare={bare}>
@@ -71,6 +77,32 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
           onUniverseModeChange={hf.setUniverseMode}
         />
       </div>
+
+      {showMethodologies && (
+        <section className="mb-8" aria-labelledby="methodologies-title">
+          <h2 id="methodologies-title" className="font-display text-lg font-semibold flex items-center gap-2">
+            <Compass className="h-5 w-5 text-primary" /> {t("methodologyQuests.title")}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-3">{t("methodologyQuests.subtitle")}</p>
+          <div className={gridClassName}>
+            {methodologies.map((quest) => (
+              <Link key={quest.id} to={`/quests/${quest.id}`} className="group block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all">
+                <UnitCoverImage type="QUEST" imageUrl={quest.cover_image_url} name={quest.title} height="h-40" />
+                <div className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge className="bg-cyan-500/10 text-cyan-700 border-0 text-xs">{t("methodologyQuests.badge")}</Badge>
+                    {quest.access_mode === "members" && (
+                      <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("methodologyQuests.membersOnly")}</Badge>
+                    )}
+                  </div>
+                  <h3 className="font-display font-semibold line-clamp-2 mb-1">{quest.title}</h3>
+                  {quest.guild_name && <p className="text-xs text-muted-foreground">{quest.guild_name}</p>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isLoading && <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>}
 
