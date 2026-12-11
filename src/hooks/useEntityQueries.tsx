@@ -1076,7 +1076,7 @@ export function useBookingById(id: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookings")
-        .select("*, services(id, title, description, duration_minutes, price_amount, price_currency, online_location_type)")
+        .select("*, services(id, title, description, duration_minutes, price_amount, price_currency, online_location_type, source_capability_id)")
         .eq("id", id!)
         .single();
       if (error) throw error;
