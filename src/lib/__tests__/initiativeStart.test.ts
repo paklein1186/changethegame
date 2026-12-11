@@ -55,6 +55,8 @@ describe("initiativeStart", () => {
       { entity: "quest" as const, id: "3", name: "Potager partagé", claimable: false },
       { entity: "quest" as const, id: "4", name: "Debout Citoyennes", claimable: false },
     ];
-    expect(rankSimilar(rows, "Ferme du Bout").map((r) => r.id)).toEqual(["2", "1"]);
+    expect(rankSimilar(rows, "Ferme du Bout").map((r) => r.id)).toEqual(["2"]);
+    expect(rankSimilar(rows, "Ferme").map((r) => r.id)).toEqual(["2", "1"]);
+    expect(rankSimilar(rows, "Zzqx projet test")).toEqual([]);
   });
 });

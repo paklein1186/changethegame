@@ -230,12 +230,15 @@ export function rankSimilar(rows: SimilarInitiative[], name: string): SimilarIni
     // Au début d'un mot (« ferme » trouve « fermes », « bout » ne trouve pas « debout »).
     return words.filter((w) => hay.some((h) => h.startsWith(w) || w.startsWith(h))).length;
   };
-  return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.r.name.localeCompare(b.r.name)).map((x) => x.r);
+  // Deux mots en commun dès que le nom en a deux : un seul mot partagé (« ferme ») ramenait des fiches sans rapport.
+  const needed = Math.min(2, words.length);
+  return rows.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0 && x.s >= needed).sort((a, b) => b.s - a.s || a.r.name.localeCompare(b.r.name)).map((x) => x.r);
 }
 
 /** Les mots du nom qui comptent pour chercher (trois lettres et plus, sans « la », « de »…). */
 export function searchWords(name: string): string[] {
-  const stop = new Set(["les", "des", "une", "aux", "pour", "the", "and", "asbl", "sprl", "srl", "sas", "sarl", "association"]);
+  const stop = new Set(["les", "des", "une", "aux", "pour", "the", "and", "asbl", "sprl", "srl", "sas", "sarl", "association",
+    "projet", "project", "test", "reseau", "network", "collectif", "collective", "groupe", "group", "mission"]);
   return [...new Set(name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/)
     .filter((w) => w.length >= 3 && !stop.has(w)))].slice(0, 3);
 }
