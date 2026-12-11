@@ -98,8 +98,8 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
   ];
 
   const doors = [
-    { icon: Sprout, key: "d1", to: "/signup", posture: "initiative" as const },
-    { icon: Landmark, key: "d2", to: "/territories", posture: "territory" as const },
+    { icon: Sprout, key: "d1", to: "/initiative", posture: "initiative" as const },
+    { icon: Landmark, key: "d2", to: "/initiative?pour=communaute", posture: "territory" as const },
     { icon: Building2, key: "d3", to: "/opportunities", posture: "organization" as const },
   ];
 
@@ -181,7 +181,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
             >
               <Button size="lg" className="gap-2" asChild>
                 <Link
-                  to={mode === "initiative" ? "/signup" : "/explore"}
+                  to={mode === "initiative" ? "/initiative" : "/explore"}
                   onClick={() => mode === "initiative" && setPosture("initiative")}
                 >
                   {h("cta1")} <ArrowRight className="h-4 w-4" />
@@ -329,7 +329,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
 
             <div className="mt-8">
               <Button size="lg" className="gap-2" asChild>
-                <Link to="/signup" onClick={() => setPosture("initiative")}>
+                <Link to="/initiative" onClick={() => setPosture("initiative")}>
                   {v("initiatives.cta")} <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -531,7 +531,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
             <p className="mt-3 text-lg text-primary">{v("final.sub")}</p>
             <p className="mt-5 text-muted-foreground leading-relaxed">{k("final.body")}</p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" className="gap-2" onClick={() => { setPosture(mode); navigate("/signup"); }}>
+              <Button size="lg" className="gap-2" onClick={() => { setPosture(mode); navigate(mode === "initiative" ? "/initiative" : "/initiative?pour=communaute"); }}>
                 {k("final.cta1")} <ArrowRight className="h-4 w-4" />
               </Button>
               <Button size="lg" variant="outline" className="gap-2" asChild>
