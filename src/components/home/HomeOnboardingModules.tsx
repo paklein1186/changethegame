@@ -268,7 +268,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
               <p className="text-xs text-muted-foreground mt-1">{t("uiHomeOnboarding.territoriesDescription")}</p>
             </div>
             <Button variant="ghost" size="sm" asChild className="shrink-0 text-xs">
-              <Link to="/explore/territories">{t("uiHomeOnboarding.viewAll")}</Link>
+              <Link to="/explore?tab=territories">{t("uiHomeOnboarding.viewAll")}</Link>
             </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

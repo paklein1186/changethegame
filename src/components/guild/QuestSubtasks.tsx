@@ -277,7 +277,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
           type: "value_pie_ready",
           title: "✅ Toutes les sous-tâches sont complètes",
           body: "Le Value Pie peut être calculé et distribué.",
-          deep_link_url: `/quests/${questId}?tab=contributions`,
+          deep_link_url: `/quests/${questId}?tab=work&section=contributions`,
           related_entity_type: "QUEST",
           related_entity_id: questId,
         });

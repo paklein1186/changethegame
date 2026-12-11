@@ -1,4 +1,4 @@
--- Notifications de réservation (20270112110000_notify_booking.sql).
+-- Notifications de réservation (20270113110000_notify_booking.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notify_booking_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;

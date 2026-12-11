@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { resolveTab, spaceUrlForSettingsTab } from "@/lib/tabAliases";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { usePersona } from "@/hooks/usePersona";
@@ -6,16 +7,16 @@ import { clearAllHints } from "@/components/onboarding/ContextualHint";
 import { useEconomyModal } from "@/components/onboarding/EconomyOnboarding";
 import type { PersonaType } from "@/lib/personaLabels";
 import { LEXICON_MODES, type LexiconMode } from "@/lib/personaLabels";
-import { Link, useSearchParams, useLocation } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  Shield, UserCircle, Hash, Bell, Briefcase, Zap, Eye, EyeOff, Plug,
-  Lock, Save, Trash2, Pencil, MapPin, Plus, Clock, Compass, Globe,
+  Shield, UserCircle, Hash, Bell, Zap, Eye, EyeOff, Plug,
+  Lock, Save, Trash2, Pencil, MapPin, Plus, Compass, Globe,
   ToggleLeft, ToggleRight, ExternalLink, Loader2, Package,
   CheckCircle, Crown, Check, ArrowRight, Download, AlertTriangle,
-  Sparkles, Swords, Users, GraduationCap, CalendarCheck, Star,
-  Coins, TrendingDown, Rss, Languages, CalendarSync, MessageSquare, Mail,
-  History, Scale, Leaf,
+  Sparkles, Users, Star,
+  TrendingDown, Rss, Languages, CalendarSync, MessageSquare, Mail,
+  History, Leaf,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,15 +48,11 @@ import { SocialLinksEdit, normalizeUrl as normUrl } from "@/components/SocialLin
 import { AddTerritoryDialog } from "@/components/AddTerritoryDialog";
 import { HOUSE_DEFINITIONS, getHouseLabel, getHouseIcon, defaultUniverseForPersona } from "@/lib/universeMapping";
 import type { AvailabilityRule, AvailabilityException } from "@/types";
-import MyAvailability from "./MyAvailability";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
-import { MyServicesPanel } from "@/components/MyServicesPanel";
-import { MyQuestsTab, MyGuildsTab, MyPodsTab, MyCoursesTab } from "@/components/MyContentTabs";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { LanguageSettingsTab } from "@/components/LanguageSettingsTab";
-import { WalletTab } from "@/components/WalletTab";
 import { CalendarSyncTab } from "@/components/CalendarSyncTab";
 import { ProfileMaskingSettings } from "@/components/ProfileMaskingSettings";
 import { ActivityHistoryTab } from "@/components/ActivityHistoryTab";
@@ -65,8 +62,6 @@ import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisib
 import { IcsFeedsManager } from "@/components/IcsFeedsManager";
 import { GiveBackSettingsSection } from "@/components/giveback/GiveBackSettingsSection";
 import { Heart } from "lucide-react";
-import { MonOVNPanel } from "@/components/home/MonOVNPanel";
-import { ContributionsDashboard } from "@/components/ocu/ContributionsDashboard";
 
 
 type SettingsTab = { key: string; label: string; icon: React.ComponentType<{ className?: string }> };
@@ -83,31 +78,10 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     ],
   },
   {
-    groupLabel: "settings.groupActivity",
-    groupIcon: Swords,
-    tabs: [
-      { key: "quests", label: "settings.quests", icon: Swords },
-      { key: "guilds", label: "settings.guilds", icon: Users },
-      { key: "pods", label: "settings.pods", icon: Users },
-      { key: "courses", label: "settings.courses", icon: GraduationCap },
-      { key: "services", label: "settings.services", icon: Briefcase },
-    ],
-  },
-  {
     groupLabel: "settings.groupCalendar",
     groupIcon: CalendarSync,
     tabs: [
       { key: "calendar", label: "settings.calendar", icon: CalendarSync },
-      { key: "bookings", label: "settings.bookings", icon: CalendarCheck },
-    ],
-  },
-  {
-    groupLabel: "settings.groupWallet",
-    groupIcon: Coins,
-    tabs: [
-      { key: "wallet", label: "settings.wallet", icon: Coins },
-      { key: "ovn", label: "settings.myContributions", icon: Scale },
-      { key: "giveback", label: "settings.giveback", icon: Heart },
     ],
   },
   {
@@ -133,6 +107,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
       { key: "privacy", label: "settings.privacy", icon: Eye },
       { key: "referrals", label: "settings.referrals", icon: UserCircle },
       { key: "apps", label: "settings.apps", icon: Plug },
+      { key: "giveback", label: "settings.giveback", icon: Heart },
     ],
   },
   {
@@ -179,16 +154,11 @@ export default function SettingsPage() {
 
 
 
-  // A few routes (/settings/wallet, /me/services) link straight to a specific
-  // tab by path rather than a ?tab= param — this page only reads state from
-  // the query string, so without this map those links silently fell back to
-  // "profile" instead of the tab they promised.
-  const location = useLocation();
-  const PATH_TO_TAB: Record<string, string> = {
-    "/settings/wallet": "wallet",
-    "/me/services": "services",
-  };
-  const activeTab = searchParams.get("tab") || PATH_TO_TAB[location.pathname] || "profile";
+  // Ce qui n'est pas un réglage (quêtes, guildes, services, réservations, portefeuille, contributions…) vit dans
+  // « Mon espace » : l'ancienne adresse y mène (décision de PA du 2026-12-11).
+  const movedToSpace = spaceUrlForSettingsTab(searchParams);
+  // Un ancien nom mène à l'onglet actuel, un nom inconnu au profil : voir src/lib/tabAliases.ts.
+  const activeTab = resolveTab("me", searchParams.get("tab")).tab;
   const setActiveTab = (tab: string) => setSearchParams({ tab }, { replace: true });
 
   // ── Profile state (sourced from Supabase auth profile, NOT mock) ──
@@ -297,7 +267,6 @@ export default function SettingsPage() {
 
   // ── Services state (no longer using mock) ──
 
-  // ── Billing state (moved to WalletTab) ──
 
   // ── Data export & deletion ──
   const [exportLoading, setExportLoading] = useState(false);
@@ -388,9 +357,9 @@ export default function SettingsPage() {
   const toggleTopic = (id: string) => setSelectedTopics((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
   const toggleTerritory = (id: string) => setSelectedTerritories((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
 
-  // toggleServiceActive is now handled by MyServicesPanel
 
-  // Billing handlers moved to WalletTab component
+
+  if (movedToSpace) return <Navigate to={movedToSpace} replace />;
 
   return (
     <PageShell><FrenchTextOverlay>
@@ -726,7 +695,7 @@ export default function SettingsPage() {
                   <Section title={t("uiSettingsPage.onboardingWizard")} icon={<Compass className="h-5 w-5" />}>
                     <p className="text-sm text-muted-foreground mb-3">{t("uiSettingsPage.reopenTheOnboardingWizardToReview")}</p>
                     <Button variant="outline" asChild>
-                      <Link to="/onboarding"><Sparkles className="h-4 w-4 mr-1" /> {t("uiSettingsPage.openWizard")}</Link>
+                      <Link to="/onboarding/complet"><Sparkles className="h-4 w-4 mr-1" /> {t("uiSettingsPage.openWizard")}</Link>
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => setEconomyOpen(true)}>
                       {t("uiSettingsPage.reWatchEconomyTour")}
@@ -831,32 +800,9 @@ export default function SettingsPage() {
               )}
 
               {/* ── Services & Availability ── */}
-              {activeTab === "quests" && <MyQuestsTab userId={currentUser.id} />}
-              {activeTab === "guilds" && <MyGuildsTab userId={currentUser.id} />}
-              {activeTab === "pods" && <MyPodsTab userId={currentUser.id} />}
-              {activeTab === "courses" && <MyCoursesTab userId={currentUser.id} />}
 
-              {activeTab === "services" && (
-                <div className="space-y-6">
-                  <MyServicesPanel userId={currentUser.id} />
-                  <Section title={t("uiSettingsPage.availability")} icon={<Clock className="h-5 w-5" />}>
-                    <MyAvailability bare />
-                  </Section>
-                </div>
-              )}
 
-              {activeTab === "bookings" && (
-                <div className="space-y-4">
-                  <h3 className="font-display text-lg font-semibold flex items-center gap-2"><CalendarCheck className="h-5 w-5" /> {t("uiSettingsPage.myBookings")}</h3>
-                  <div className="flex gap-2">
-                    <Button asChild variant="outline"><Link to="/me/bookings">{t("uiSettingsPage.viewBookingsIMade")}</Link></Button>
-                    <Button asChild variant="outline"><Link to="/me/requests">{t("uiSettingsPage.viewBookingRequests")}</Link></Button>
-                  </div>
-                </div>
-              )}
 
-              {/* ── Wallet ── */}
-              {activeTab === "wallet" && <WalletTab />}
 
               {/* ── Give-back ── */}
               {activeTab === "giveback" && <GiveBackSettingsSection />}
@@ -913,13 +859,6 @@ export default function SettingsPage() {
               {/* ── Activity History ── */}
               {activeTab === "history" && <ActivityHistoryTab />}
 
-              {/* ── Mon OVN ── */}
-              {activeTab === "ovn" && (
-                <div className="space-y-6">
-                  <MonOVNPanel userId={currentUser.id} />
-                  <ContributionsDashboard />
-                </div>
-              )}
 
               {/* ── Website ── */}
               {activeTab === "website" && (

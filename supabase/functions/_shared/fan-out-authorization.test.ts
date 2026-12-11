@@ -57,6 +57,9 @@ Deno.test("diffusion : un inconnu ne parle pas au nom d'une guilde ou d'une orga
   assertEquals(await verdict(db, ADMIN, { deepLinkUrl: "https://evil.example" }), 400);
   assertEquals(await verdict(db, ADMIN, { deepLinkUrl: "/integrer/x" }), 400);
   assertEquals(await verdict(db, ADMIN, { title: "x".repeat(301) }), 400);
+  assertEquals(await verdict(db, ADMIN, { data: "texte" }), 400);
+  assertEquals(await verdict(db, ADMIN, { data: { i18n: { key: "x".repeat(9000) } } }), 400);
+  assertEquals(await verdict(db, ADMIN, { data: { i18n: { key: "entityMeeting", params: {} } } }), "admin");
 });
 
 Deno.test("diffusion : les admins parlent pour leur guilde, organisation ou quête ; chacun pour soi", async () => {
