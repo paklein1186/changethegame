@@ -52,3 +52,11 @@
 - [ ] Run supplied preprod-1-migrations.sql verbatim in order (blocked: file not attached and isolated test project not identified).
 - [ ] Run supplied preprod-2-tests.sql and report exact success or ÉCHEC lines (blocked: file not attached and isolated test project not identified).
 - [ ] Verify matching application code accompanies the test migrations (blocked: test project and unmerged branch code not identified).
+
+# Vérification et republication PR 138
+
+- [x] Vérifier les cinq migrations déjà appliquées et leurs miroirs identiques aux fichiers demandés.
+- [x] Vérifier les fonctions, les deux gardes actives et les droits des propositions de quête.
+- [x] Régénérer le manifeste MCP et confirmer les six outils demandés.
+- [x] Relancer le contrôle de sécurité avant republication (aucune alerte critique).
+- [ ] Demander la republication incluant MCP.
