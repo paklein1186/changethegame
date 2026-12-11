@@ -1,19 +1,27 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { CalendarClock, Compass, HandHelping, ListTodo, Megaphone } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { enUS, fr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { isOverdue, questLevelKey, type ActiveQuest } from "@/lib/homeActivity";
+import { isOverdue, isQuestSort, questLevelKey, QUEST_SORTS, sortActiveQuests, type ActiveQuest, type QuestSort } from "@/lib/homeActivity";
 
 const SHOWN = 4;
 
-function QuestCard({ q }: { q: ActiveQuest }) {
+function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
   const { t, i18n } = useTranslation();
+  const ago = (d: string) => formatDistanceToNow(new Date(d), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
+  // Ce qui justifie la place de la carte dans le tri choisi (le nombre de tâches se lit déjà sur la carte).
+  const reason = sort === "viewed" && q.last_viewed_at ? t("homeQuests.viewedAgo", { ago: ago(q.last_viewed_at) })
+    : sort === "active" ? t("homeQuests.activity", { count: q.activity_30d ?? 0 })
+    : sort === "recent" && q.quest_created_at ? t("homeQuests.createdAgo", { ago: ago(q.quest_created_at) })
+    : null;
   const day = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
   const overdue = isOverdue(q.next_task_due);
   return (
@@ -22,7 +30,9 @@ function QuestCard({ q }: { q: ActiveQuest }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-foreground">{q.title}</h3>
-            {q.guild_name && <p className="truncate text-xs text-muted-foreground">{q.guild_name}</p>}
+            {(q.guild_name || reason) && (
+              <p className="truncate text-xs text-muted-foreground">{[q.guild_name, reason].filter(Boolean).join(" · ")}</p>
+            )}
           </div>
           <Badge variant="secondary" className="shrink-0 text-[10px]">{t(`homeQuests.level.${questLevelKey(q.my_level)}`)}</Badge>
         </div>
@@ -48,7 +58,7 @@ function QuestCard({ q }: { q: ActiveQuest }) {
             <li className="flex items-center gap-1.5 text-muted-foreground">
               <Megaphone className="h-3.5 w-3.5 shrink-0" />
               <span className="min-w-0 truncate">{q.last_update_title}</span>
-              {q.last_update_at && <span className="ml-auto shrink-0">{formatDistanceToNow(new Date(q.last_update_at), { addSuffix: true })}</span>}
+              {q.last_update_at && <span className="ml-auto shrink-0">{ago(q.last_update_at)}</span>}
             </li>
           ) : !q.next_task_title && q.open_needs === 0 ? (
             <li className="flex items-center gap-1.5 text-muted-foreground"><CalendarClock className="h-3.5 w-3.5 shrink-0" />{t("homeQuests.quiet")}</li>
@@ -61,11 +71,22 @@ function QuestCard({ q }: { q: ActiveQuest }) {
 
 /**
  * « Mes quêtes en cours » : les quêtes où la personne est responsable, équipe ou contributrice, avec sa prochaine
- * tâche, les besoins ouverts et la dernière nouvelle. Toujours affiché : sans quête, une invitation à en trouver une.
+ * tâche, les besoins ouverts et la dernière nouvelle, triées au choix (dernières consultées par défaut). Toujours
+ * affiché : sans quête, une invitation à en trouver une.
  */
 export function MyActiveQuests({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
+  const sortKey = `home-quests-sort-${userId}`;
+  const [sort, setSortRaw] = useState<QuestSort>(() => {
+    try { const v = localStorage.getItem(sortKey); if (isQuestSort(v)) return v; } catch { /* stockage indisponible */ }
+    return QUEST_SORTS[0];
+  });
+  const setSort = (v: string) => {
+    if (!isQuestSort(v)) return;
+    setSortRaw(v);
+    try { localStorage.setItem(sortKey, v); } catch { /* stockage indisponible */ }
+  };
   const { data = [], isLoading, isError } = useQuery({
     queryKey: ["my-active-quests", userId],
     queryFn: async () => {
@@ -75,7 +96,8 @@ export function MyActiveQuests({ userId }: { userId: string }) {
     },
     staleTime: 60_000,
   });
-  const shown = all ? data : data.slice(0, SHOWN);
+  const sorted = useMemo(() => sortActiveQuests(data, sort), [data, sort]);
+  const shown = all ? sorted : sorted.slice(0, SHOWN);
   // Sans réponse de la base, rien plutôt qu'un « aucune quête » faux.
   if (isError) return null;
 
@@ -85,7 +107,21 @@ export function MyActiveQuests({ userId }: { userId: string }) {
         <h2 id="my-active-quests-title" className="flex items-center gap-2 text-base font-semibold text-foreground">
           <Compass className="h-4 w-4 text-primary" />{t("homeQuests.title")}
         </h2>
-        {data.length > 0 && <Link to="/work?tab=quests" className="text-xs text-muted-foreground hover:text-primary">{t("homeQuests.seeAll")}</Link>}
+        {data.length > 0 && (
+          <div className="flex items-center gap-3">
+            {data.length > 1 && (
+              <Select value={sort} onValueChange={setSort}>
+                <SelectTrigger className="h-8 w-auto gap-1 border-none bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:text-foreground" aria-label={t("homeQuests.sortLabel")}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  {QUEST_SORTS.map((k) => <SelectItem key={k} value={k} className="text-xs">{t(`homeQuests.sort.${k}`)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
+            <Link to="/work?tab=quests" className="text-xs text-muted-foreground hover:text-primary">{t("homeQuests.seeAll")}</Link>
+          </div>
+        )}
       </div>
       {isLoading ? (
         <div className="h-24 animate-pulse rounded-xl bg-muted/50" />
@@ -96,7 +132,7 @@ export function MyActiveQuests({ userId }: { userId: string }) {
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} />)}</ul>
+          <ul className="grid gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} sort={sort} />)}</ul>
           {data.length > SHOWN && (
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
               {all ? t("homeQuests.showLess") : t("homeQuests.showAll", { count: data.length })}

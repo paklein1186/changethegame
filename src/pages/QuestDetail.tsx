@@ -100,6 +100,7 @@ import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { isQuestClosed } from "@/lib/questClosing";
 import { useNotifications } from "@/hooks/useNotifications";
+import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
 
 const updateIcons: Record<string, typeof Sparkles> = {
   MILESTONE: Sparkles,
@@ -232,6 +233,7 @@ export default function QuestDetail() {
   const { data: updates } = useQuestUpdates(id);
   const { data: questPods } = usePodsForQuest(id);
   const currentUser = useCurrentUser();
+  useRecordQuestVisit(id, currentUser.id, !!quest);
   const { toast } = useToast();
   const qc = useQueryClient();
   const { grantXp, grantCredits, spendCredits } = useXpCredits();

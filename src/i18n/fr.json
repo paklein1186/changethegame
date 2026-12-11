@@ -15598,7 +15598,18 @@
     "empty": "Vous ne contribuez à aucune quête en cours.",
     "emptyAction": "Trouver une quête où aider",
     "showAll": "Voir les {{count}}",
-    "showLess": "Réduire"
+    "showLess": "Réduire",
+    "sortLabel": "Trier mes quêtes",
+    "sort": {
+      "viewed": "Dernières consultées",
+      "active": "Plus actives",
+      "recent": "Plus récentes",
+      "todo": "Plus de tâches à faire"
+    },
+    "viewedAgo": "vue {{ago}}",
+    "activity_one": "{{count}} activité en 30 jours",
+    "activity_other": "{{count}} activités en 30 jours",
+    "createdAgo": "créée {{ago}}"
   },
   "homeGuilds": {
     "title": "Ce qui bouge dans mes guildes",
