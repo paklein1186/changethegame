@@ -15338,5 +15338,62 @@
         "first_booking": "En attente d'une première demande."
       }
     }
+  },
+  "onboardingStart": {
+    "stepOf": "Étape {{step}} sur {{total}}",
+    "back": "Retour",
+    "next": "Continuer",
+    "skip": "Passer",
+    "finish": "C'est parti",
+    "fullProfileHint": "Photo, liens, structures, projet, services : à compléter quand vous voulez,",
+    "fullProfileLink": "dans le profil détaillé.",
+    "intent": {
+      "title": "Qu'est-ce qui vous amène ?",
+      "subtitle": "Choisissez ce qui vous fait venir aujourd'hui : vous arriverez directement au bon endroit.",
+      "options": {
+        "join_guild": {
+          "label": "Adhérer à une guilde",
+          "desc": "Rejoindre un collectif, un tiers-lieu, un réseau."
+        },
+        "register_org": {
+          "label": "Inscrire ma structure",
+          "desc": "Créer la fiche d'une association, d'une entreprise, d'un lieu."
+        },
+        "claim": {
+          "label": "Revendiquer une fiche",
+          "desc": "Ma structure existe déjà ici : je veux la gérer."
+        },
+        "network": {
+          "label": "Intégrer mon réseau",
+          "desc": "Laisser mon assistant IA préparer guildes, quêtes et besoins."
+        },
+        "join_quest": {
+          "label": "Rejoindre une quête",
+          "desc": "Contribuer à un projet en cours."
+        },
+        "skills": {
+          "label": "Proposer mes compétences",
+          "desc": "Les faire connaître et les rendre réservables."
+        },
+        "discover": {
+          "label": "Découvrir, simplement",
+          "desc": "Je regarde d'abord ce qui se passe."
+        }
+      }
+    },
+    "languages": {
+      "title": "Vos langues",
+      "subtitle": "Celles que vous parlez : nous vous montrons d'abord ce qui est écrit dans ces langues."
+    },
+    "territory": {
+      "title": "Votre territoire",
+      "subtitle": "Où vivez-vous, où agissez-vous ? Votre commune, votre région, votre pays.",
+      "search": "Chercher un territoire",
+      "none": "Aucun territoire ne correspond. Vous pouvez l'ajouter."
+    },
+    "interests": {
+      "title": "Vos centres d'intérêt",
+      "subtitle": "Les sujets qui vous tiennent à cœur : vous suivrez leur actualité."
+    }
   }
 }

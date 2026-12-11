@@ -10,6 +10,8 @@
 
 - The home's « Mes parcours » reads only `my_journeys()` (one SECURITY INVOKER query; links in `src/lib/journeys.ts`): every step is computed from real state, never ticked or rewarded by the client (PA's decision, 2026-12-11: the generic milestones were ticked by hand and paid from the browser). A step that waits for someone else has no link.
 
+- Sign-up onboarding (`/onboarding`, `src/pages/OnboardingStart.tsx`) asks only « Qu'est-ce qui vous amène ? », languages, territory and interests, then opens the chosen journey (`src/lib/onboardingIntent.ts`); a pending `postAuthRedirect` (invitation, `/rejoindre`) wins over the intention. The detailed profile wizard lives at `/onboarding/complet` (PA's decision, 2026-12-11): do not add steps back to the first one.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.

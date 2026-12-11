@@ -23,6 +23,7 @@ import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
 import TeamHub from "./pages/TeamHub";
 import Onboarding from "./pages/Onboarding";
+import OnboardingStart from "./pages/OnboardingStart";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -350,7 +351,8 @@ const App = () => (
                 <Route path="/book/:id" element={<PublicBooking />} />
 
                 {/* Protected pages */}
-                <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
+                <Route path="/onboarding" element={<RequireAuth><OnboardingStart /></RequireAuth>} />
+                <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />
                 <Route path="/calendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
