@@ -14829,6 +14829,10 @@ export type Database = {
       norm_entity_name: { Args: { _s: string }; Returns: string }
       norm_registration_number: { Args: { _s: string }; Returns: string }
       notification_actor_name: { Args: { p_user: string }; Returns: string }
+      notification_amount: {
+        Args: { p_coins: number; p_ctg: number }
+        Returns: string
+      }
       notification_client_types: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -14914,6 +14918,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      notify_amendment_proposed: {
+        Args: { p_amendment_id: string }
+        Returns: Json
+      }
       notify_application_decision: {
         Args: { p_application_id: string; p_entity_type: string }
         Returns: Json
@@ -14925,6 +14933,16 @@ export type Database = {
       notify_chat_mentions: { Args: { p_message_id: string }; Returns: Json }
       notify_comment: { Args: { p_comment_id: string }; Returns: Json }
       notify_comment_upvote: { Args: { p_comment_id: string }; Returns: Json }
+      notify_contract_declined: {
+        Args: { p_contract_id: string }
+        Returns: Json
+      }
+      notify_contract_signatories: {
+        Args: { p_contract_id: string }
+        Returns: Json
+      }
+      notify_contribution_logged: { Args: { p_log_id: string }; Returns: Json }
+      notify_contributor_exit: { Args: { p_exit_id: string }; Returns: Json }
       notify_entity_admins: {
         Args: {
           p_body: string
@@ -14978,6 +14996,11 @@ export type Database = {
         }
         Returns: number
       }
+      notify_quest_distribution: {
+        Args: { p_distribution_id: string }
+        Returns: Json
+      }
+      notify_quest_funded: { Args: { p_funding_id: string }; Returns: Json }
       notify_role_assigned: {
         Args: { p_role_id: string; p_user_id: string }
         Returns: Json

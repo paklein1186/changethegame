@@ -94,3 +94,11 @@
 - [x] Vérifier les huit fonctions et leurs droits en production ; 14 tests passent, compilation réussie.
 - [x] Vérifier l’accueil admin connecté sans écriture : lecture 200, « À traiter » visible, aucune erreur navigateur.
 - [x] Contrôler la sécurité : aucune alerte critique ; demander ensuite la republication du dernier main incluant la PR 146.
+
+# Mise en production PR 151 et 152
+
+- [x] Confirmer main 92406859 et appliquer 20270113170000_notify_economy.sql en production avant publication (seul écart du miroir : saut de ligne final).
+- [x] Vérifier les sept fonctions et leurs droits : comptes connectés seulement.
+- [x] Contrôler la sécurité : aucune alerte critique ; onze tests de textes et traductions passent.
+- [ ] Demander la republication incluant les PR 151 et 152 ; le lot 5 n’a pas de migration.
+- [ ] Exécuter les tests SQL du lot 4 en préproduction (bloqué : aucun environnement isolé identifié ; le fichier interdit une exécution en production).
