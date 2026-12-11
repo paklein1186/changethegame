@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOverdue, isQuestSort, postExcerpt, questLevelKey, sortActiveQuests, type ActiveQuest } from "@/lib/homeActivity";
+import { DEFAULT_QUEST_SORT, isOverdue, isQuestSort, postExcerpt, questLevelKey, sortActiveQuests, type ActiveQuest } from "@/lib/homeActivity";
 
 const quest = (title: string, o: Partial<ActiveQuest>): ActiveQuest => ({
   quest_id: title, title, status: "OPEN", guild_id: null, guild_name: null, my_level: "equipe",
@@ -51,6 +51,10 @@ describe("homeActivity", () => {
     });
     it("plus de tâches à faire, à égalité l'échéance la plus proche", () => {
       expect(titles(sortActiveQuests(list, "todo"))).toEqual(["C", "D", "A", "B"]);
+    });
+    it("trie par défaut sur le plus de tâches à faire", () => {
+      expect(DEFAULT_QUEST_SORT).toBe("todo");
+      expect(titles(sortActiveQuests(list, DEFAULT_QUEST_SORT))[0]).toBe("C");
     });
     it("ne modifie pas la liste reçue et reconnaît les tris", () => {
       sortActiveQuests(list, "recent");

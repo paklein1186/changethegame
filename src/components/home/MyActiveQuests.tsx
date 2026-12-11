@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { isOverdue, isQuestSort, questLevelKey, QUEST_SORTS, sortActiveQuests, type ActiveQuest, type QuestSort } from "@/lib/homeActivity";
+import { DEFAULT_QUEST_SORT, isOverdue, isQuestSort, questLevelKey, QUEST_SORTS, sortActiveQuests, type ActiveQuest, type QuestSort } from "@/lib/homeActivity";
 
 const SHOWN = 4;
 
@@ -71,7 +71,7 @@ function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
 
 /**
  * « Mes quêtes en cours » : les quêtes où la personne est responsable, équipe ou contributrice, avec sa prochaine
- * tâche, les besoins ouverts et la dernière nouvelle, triées au choix (dernières consultées par défaut). Toujours
+ * tâche, les besoins ouverts et la dernière nouvelle, triées au choix (plus de tâches à faire par défaut). Toujours
  * affiché : sans quête, une invitation à en trouver une.
  */
 export function MyActiveQuests({ userId }: { userId: string }) {
@@ -80,7 +80,7 @@ export function MyActiveQuests({ userId }: { userId: string }) {
   const sortKey = `home-quests-sort-${userId}`;
   const [sort, setSortRaw] = useState<QuestSort>(() => {
     try { const v = localStorage.getItem(sortKey); if (isQuestSort(v)) return v; } catch { /* stockage indisponible */ }
-    return QUEST_SORTS[0];
+    return DEFAULT_QUEST_SORT;
   });
   const setSort = (v: string) => {
     if (!isQuestSort(v)) return;

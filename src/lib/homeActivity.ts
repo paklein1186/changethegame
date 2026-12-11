@@ -23,9 +23,11 @@ export type ActiveQuest = {
   quest_created_at: string | null;
 };
 
-/** Tris de « Mes quêtes en cours » ; le premier est celui par défaut (demande de PA, 11/12). */
+/** Tris de « Mes quêtes en cours », dans l'ordre du menu. */
 export const QUEST_SORTS = ["viewed", "active", "recent", "todo"] as const;
 export type QuestSort = (typeof QUEST_SORTS)[number];
+/** Tri appliqué tant que la personne n'en a pas choisi un autre : plus de tâches à faire (demande de PA, 11/12). */
+export const DEFAULT_QUEST_SORT: QuestSort = "todo";
 export const isQuestSort = (v: unknown): v is QuestSort => QUEST_SORTS.includes(v as QuestSort);
 
 const time = (d: string | null | undefined) => (d ? new Date(d).getTime() : -Infinity);
