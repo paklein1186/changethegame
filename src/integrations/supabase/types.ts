@@ -14798,6 +14798,7 @@ export type Database = {
       new_membership_code: { Args: Record<PropertyKey, never>; Returns: string }
       norm_entity_name: { Args: { _s: string }; Returns: string }
       norm_registration_number: { Args: { _s: string }; Returns: string }
+      notification_actor_name: { Args: { p_user: string }; Returns: string }
       notification_client_types: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -14805,6 +14806,10 @@ export type Database = {
       notification_entity_admin: {
         Args: { p_id: string; p_type: string; p_user: string }
         Returns: boolean
+      }
+      notification_fr_text: {
+        Args: { p_key: string; p_params: Json }
+        Returns: Record<string, unknown>
       }
       notification_in_entity: {
         Args: { p_id: string; p_type: string; p_user: string }
@@ -14820,15 +14825,64 @@ export type Database = {
         }
         Returns: boolean
       }
+      notification_parse_mentions: {
+        Args: { p_text: string }
+        Returns: {
+          eid: string
+          etype: string
+          kind: string
+          name: string
+          ord: number
+          ref: string
+        }[]
+      }
       notification_report_types: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      notification_send_mentions: {
+        Args: {
+          p_actor: string
+          p_content: string
+          p_is_comment: boolean
+          p_sender: string
+          p_source_id: string
+          p_target_id: string
+          p_target_type: string
+          p_with_bulk: boolean
+        }
+        Returns: number
+      }
+      notification_snippet: {
+        Args: { p_ellipsis?: boolean; p_len: number; p_text: string }
+        Returns: string
+      }
+      notification_target_link: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
       notification_uuid: { Args: { p: string }; Returns: string }
+      notification_write: {
+        Args: {
+          p_data?: Json
+          p_key: string
+          p_link: string
+          p_params: Json
+          p_rel_id: string
+          p_rel_type: string
+          p_sender: string
+          p_type: string
+          p_user: string
+        }
+        Returns: boolean
+      }
       notify_booking: {
         Args: { p_action: string; p_booking_id: string }
         Returns: Json
       }
+      notify_chat_mentions: { Args: { p_message_id: string }; Returns: Json }
+      notify_comment: { Args: { p_comment_id: string }; Returns: Json }
+      notify_comment_upvote: { Args: { p_comment_id: string }; Returns: Json }
       notify_entity_admins: {
         Args: {
           p_body: string
@@ -14861,6 +14915,7 @@ export type Database = {
         }
         Returns: number
       }
+      notify_post_upvote: { Args: { p_post_id: string }; Returns: Json }
       notify_quest_access: {
         Args: {
           p_body: string

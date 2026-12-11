@@ -78,3 +78,10 @@
 - [x] Relancer le contrôle de sécurité : aucune alerte critique.
 - [x] Demander la republication après les migrations et vérifications (fin du déploiement non confirmée).
 - [ ] Reporter dans la source de la PR 142 les trois conversions de types (bloqué : historique supabase/migrations réservé à la plateforme).
+
+# Mise en production PR 141 et 144
+
+- [x] Appliquer 20270113130000_notify_comments.sql à l’identique et vérifier les droits (seul écart du miroir : saut de ligne final ; 14 tests passent).
+- [ ] Republier le dernier main incluant 4c842a65 et confirmer la fin du déploiement Space2.
+- [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : requête originale absente de l’historique accessible).
+- [ ] Vérifier le bilan Wallonia | true | 0.
