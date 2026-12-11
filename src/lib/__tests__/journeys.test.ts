@@ -20,6 +20,21 @@ describe("journeys", () => {
     expect(stepHref(j({ journey: "skills", context_type: "PROFILE", context_id: "me" }), { key: "confirm", done: false }, "me")).toBe("/users/me");
   });
 
+  it("links the profile and initiative steps to the settings that fill them", () => {
+    const me = j({ journey: "profile", context_type: "PROFILE", context_id: "me" });
+    expect(stepHref(me, { key: "linkedin", done: false }, "me")).toBe("/me?tab=profile");
+    expect(stepHref(me, { key: "interests", done: false }, "me")).toBe("/me?tab=houses");
+    const guild = j({ journey: "initiative", context_type: "GUILD", context_id: "g1" });
+    expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1/settings?tab=identity");
+    expect(stepHref(guild, { key: "members", done: false }, "me")).toBe("/guilds/g1/settings?tab=members");
+    expect(stepHref(guild, { key: "first_need", done: false }, "me")).toBe("/guilds/g1?tab=work");
+    const quest = j({ journey: "initiative", context_type: "QUEST", context_id: "q1" });
+    expect(stepHref(quest, { key: "presentation", done: false }, "me")).toBe("/quests/q1/settings");
+    expect(stepHref(quest, { key: "first_need", done: false }, "me")).toBe("/quests/q1?tab=work");
+    const company = j({ journey: "initiative", context_type: "COMPANY", context_id: "c1" });
+    expect(stepHref(company, { key: "picture", done: false }, "me")).toBe("/companies/c1/settings");
+  });
+
   it("gives no link to a step that waits for someone else", () => {
     expect(stepHref(j({ journey: "claim", context_type: "GUILD" }), { key: "accepted", done: false }, "me")).toBeNull();
     expect(stepHref(j({ journey: "skills" }), { key: "first_booking", done: false }, "me")).toBeNull();

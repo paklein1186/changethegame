@@ -4782,7 +4782,7 @@
       "d1cta": "Showcase my initiative",
       "d2t": "I lead a territory, a local authority or a network",
       "d2d": "See your ecosystem at a glance, spot overlaps and complementarities, keep a community alive.",
-      "d2cta": "Open a territory space",
+      "d2cta": "Activate my community or place",
       "d3t": "I commit a company or funding",
       "d3d": "Support concrete action in a territory, and be able to report on it.",
       "d3cta": "Explore needs",
@@ -15248,7 +15248,10 @@
       "skills_own": "Your skills",
       "member_own": "Your membership",
       "claim_own": "Your page",
-      "quest_own": "Your quest"
+      "quest_own": "Your quest",
+      "profile": "Your profile",
+      "profile_own": "Your profile",
+      "initiative": "Your initiative: {{name}}"
     },
     "steps": {
       "member": {
@@ -15285,6 +15288,20 @@
         "service": "A bookable service",
         "availability": "Availability set",
         "first_booking": "A first booking accepted"
+      },
+      "profile": {
+        "name": "First and last name",
+        "photo": "A photo",
+        "linkedin": "Your LinkedIn",
+        "territory": "Your territory",
+        "interests": "Your interests"
+      },
+      "initiative": {
+        "presentation": "A description",
+        "picture": "A logo or picture",
+        "members": "Your first members",
+        "team": "A team",
+        "first_need": "A first need published"
       }
     },
     "actions": {
@@ -15315,6 +15332,20 @@
         "confirm": "Confirm my skills",
         "service": "Create a service",
         "availability": "Set my availability"
+      },
+      "profile": {
+        "name": "Add my name",
+        "photo": "Add a photo",
+        "linkedin": "Add my LinkedIn",
+        "territory": "Choose my territory",
+        "interests": "Choose my interests"
+      },
+      "initiative": {
+        "presentation": "Write the description",
+        "picture": "Add a picture",
+        "members": "Invite members",
+        "team": "Invite the team",
+        "first_need": "Publish a need"
       }
     },
     "waiting": {
@@ -15831,5 +15862,86 @@
     "pending": "Pending",
     "earned": "+{{xp}} XP earned",
     "waiting": "Waiting"
+  },
+  "initiativeStart": {
+    "initiative": {
+      "pageTitle": "Make my initiative known",
+      "title": "What initiative do you lead?"
+    },
+    "community": {
+      "pageTitle": "Activate my community or place",
+      "title": "Which community or place do you run?"
+    },
+    "whatHint": "A few words are enough: you will open your account right after, and complete the rest at your own pace.",
+    "kindLabel": "It is…",
+    "kinds": {
+      "project": {
+        "label": "A project",
+        "desc": "An action under way or about to start"
+      },
+      "mission": {
+        "label": "A mission",
+        "desc": "A specific need, help to find"
+      },
+      "network": {
+        "label": "A network, a collective",
+        "desc": "People or organizations that cooperate"
+      },
+      "place": {
+        "label": "A place",
+        "desc": "Third place, farm, workshop, shared space"
+      },
+      "structure": {
+        "label": "An organization",
+        "desc": "Association, cooperative, company"
+      }
+    },
+    "nameLabel": "Its name",
+    "namePlaceholder": {
+      "project": "E.g. Neighbourhood shared garden",
+      "mission": "E.g. Find a space for the bike workshop",
+      "network": "E.g. Network of peasant farms",
+      "place": "E.g. Ferme du Bout du Monde",
+      "structure": "E.g. Les Ateliers du Vivant"
+    },
+    "pitchLabel": "In one sentence (optional)",
+    "pitchPlaceholder": "What you do, for whom, where.",
+    "pitchHint": "It will show as the description; you can change it.",
+    "territoryLabel": "Where? (optional)",
+    "territoryPlaceholder": "Town, province, region…",
+    "removeTerritory": "Remove this territory",
+    "back": "Back",
+    "continue": "Continue",
+    "found": {
+      "title": "Is “{{name}}” already here?",
+      "hint": "These public pages have a similar name. If one is yours, join it rather than creating a second one.",
+      "claimable": "Imported page with no one in charge: you can claim it",
+      "guild": "Guild or place",
+      "quest": "Quest",
+      "claim": "It's mine: claim it",
+      "open": "Open the page",
+      "mineIsNew": "No, mine is new"
+    },
+    "account": {
+      "title": "Last step: your account, to publish “{{name}}”",
+      "hint": "Your name will be asked right after; nothing else for now.",
+      "magicLink": "Get a sign-in link",
+      "withPassword": "Or choose a password",
+      "sentTitle": "Check your inbox",
+      "sentHint": "A link was just sent to {{email}}. Open it in this browser: “{{name}}” will be created right away."
+    },
+    "finish": {
+      "pageTitle": "Your initiative",
+      "creating": "Creating “{{name}}”…",
+      "claiming": "Sending your request for “{{name}}”…",
+      "createdTitle": "“{{name}}” is online. What is your name?",
+      "claimedTitle": "Your request for “{{name}}” is sent. What is your name?",
+      "nameHint": "This is what people discovering your initiative will see.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "open": "See my page",
+      "errorTitle": "That didn't work",
+      "retry": "Try again"
+    }
   }
 }

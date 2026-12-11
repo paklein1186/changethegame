@@ -4782,7 +4782,7 @@
       "d1cta": "Faire connaître mon initiative",
       "d2t": "J'anime un territoire, une collectivité ou un réseau",
       "d2d": "Voir son écosystème d'un coup d'œil, repérer doublons et complémentarités, faire vivre une communauté.",
-      "d2cta": "Ouvrir un espace territoire",
+      "d2cta": "Activer ma communauté ou mon lieu",
       "d3t": "J'engage une entreprise ou un financement",
       "d3d": "Soutenir des actions concrètes sur un territoire, et pouvoir en rendre compte.",
       "d3cta": "Explorer les besoins",
@@ -15248,7 +15248,10 @@
       "skills_own": "Vos compétences",
       "member_own": "Votre adhésion",
       "claim_own": "Votre fiche",
-      "quest_own": "Votre quête"
+      "quest_own": "Votre quête",
+      "profile": "Votre profil",
+      "profile_own": "Votre profil",
+      "initiative": "Votre initiative : {{name}}"
     },
     "steps": {
       "member": {
@@ -15285,6 +15288,20 @@
         "service": "Un service réservable",
         "availability": "Disponibilités réglées",
         "first_booking": "Une première réservation acceptée"
+      },
+      "profile": {
+        "name": "Prénom et nom",
+        "photo": "Une photo",
+        "linkedin": "Votre LinkedIn",
+        "territory": "Votre territoire",
+        "interests": "Vos centres d'intérêt"
+      },
+      "initiative": {
+        "presentation": "Une présentation",
+        "picture": "Un logo ou une image",
+        "members": "Vos premiers membres",
+        "team": "Une équipe",
+        "first_need": "Un premier besoin publié"
       }
     },
     "actions": {
@@ -15315,6 +15332,20 @@
         "confirm": "Confirmer mes compétences",
         "service": "Créer un service",
         "availability": "Régler mes disponibilités"
+      },
+      "profile": {
+        "name": "Ajouter mon nom",
+        "photo": "Ajouter une photo",
+        "linkedin": "Ajouter mon LinkedIn",
+        "territory": "Choisir mon territoire",
+        "interests": "Choisir mes centres d'intérêt"
+      },
+      "initiative": {
+        "presentation": "Écrire la présentation",
+        "picture": "Ajouter une image",
+        "members": "Inviter des membres",
+        "team": "Inviter l'équipe",
+        "first_need": "Publier un besoin"
       }
     },
     "waiting": {
@@ -15831,5 +15862,86 @@
     "pending": "En attente",
     "earned": "+{{xp}} XP gagnés",
     "waiting": "En attente"
+  },
+  "initiativeStart": {
+    "initiative": {
+      "pageTitle": "Faire connaître mon initiative",
+      "title": "Quelle initiative portez-vous ?"
+    },
+    "community": {
+      "pageTitle": "Activer ma communauté ou mon lieu",
+      "title": "Quelle communauté ou quel lieu animez-vous ?"
+    },
+    "whatHint": "Quelques mots suffisent : vous ouvrirez votre compte juste après, et vous compléterez le reste à votre rythme.",
+    "kindLabel": "C'est…",
+    "kinds": {
+      "project": {
+        "label": "Un projet",
+        "desc": "Une action en cours ou à lancer"
+      },
+      "mission": {
+        "label": "Une mission",
+        "desc": "Un besoin précis, une aide à trouver"
+      },
+      "network": {
+        "label": "Un réseau, un collectif",
+        "desc": "Des personnes ou des structures qui coopèrent"
+      },
+      "place": {
+        "label": "Un lieu",
+        "desc": "Tiers-lieu, ferme, atelier, espace partagé"
+      },
+      "structure": {
+        "label": "Une structure",
+        "desc": "Association, coopérative, entreprise"
+      }
+    },
+    "nameLabel": "Son nom",
+    "namePlaceholder": {
+      "project": "Ex. : Potager partagé du quartier",
+      "mission": "Ex. : Trouver un local pour l'atelier vélo",
+      "network": "Ex. : Réseau des fermes paysannes",
+      "place": "Ex. : Ferme du Bout du Monde",
+      "structure": "Ex. : Les Ateliers du Vivant asbl"
+    },
+    "pitchLabel": "En une phrase (facultatif)",
+    "pitchPlaceholder": "Ce que vous faites, pour qui, où.",
+    "pitchHint": "Elle s'affichera comme présentation ; vous pourrez la changer.",
+    "territoryLabel": "Où ? (facultatif)",
+    "territoryPlaceholder": "Commune, province, région…",
+    "removeTerritory": "Retirer ce territoire",
+    "back": "Retour",
+    "continue": "Continuer",
+    "found": {
+      "title": "« {{name}} » est-elle déjà ici ?",
+      "hint": "Ces fiches publiques portent un nom proche. Si l'une est la vôtre, rejoignez-la plutôt que d'en créer une seconde.",
+      "claimable": "Fiche importée, sans responsable : vous pouvez la revendiquer",
+      "guild": "Guilde ou lieu",
+      "quest": "Quête",
+      "claim": "C'est la mienne : la revendiquer",
+      "open": "Voir la fiche",
+      "mineIsNew": "Non, la mienne est nouvelle"
+    },
+    "account": {
+      "title": "Dernière étape : votre compte, pour publier « {{name}} »",
+      "hint": "Votre nom vous sera demandé juste après ; rien d'autre pour l'instant.",
+      "magicLink": "Recevoir un lien de connexion",
+      "withPassword": "Ou choisir un mot de passe",
+      "sentTitle": "Vérifiez votre boîte mail",
+      "sentHint": "Un lien vient d'être envoyé à {{email}}. Ouvrez-le dans ce navigateur : « {{name}} » sera créée aussitôt."
+    },
+    "finish": {
+      "pageTitle": "Votre initiative",
+      "creating": "Création de « {{name}} »…",
+      "claiming": "Envoi de votre demande pour « {{name}} »…",
+      "createdTitle": "« {{name}} » est en ligne. Comment vous appelez-vous ?",
+      "claimedTitle": "Votre demande pour « {{name}} » est envoyée. Comment vous appelez-vous ?",
+      "nameHint": "C'est ce que verront les personnes qui découvrent votre initiative.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "open": "Voir ma fiche",
+      "errorTitle": "Ça n'a pas marché",
+      "retry": "Réessayer"
+    }
   }
 }

@@ -3,7 +3,7 @@
  * Ici seulement l'ordre, la prochaine étape et le lien qui permet de la faire. Une étape « en attente » dépend de
  * quelqu'un d'autre (une décision, une première demande) : elle s'affiche sans lien.
  */
-export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills";
+export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills" | "profile" | "initiative";
 
 export interface JourneyStep { key: string; done: boolean }
 
@@ -18,7 +18,7 @@ export interface Journey {
   started_at: string | null;
 }
 
-const KINDS: JourneyKind[] = ["member", "seats", "claim", "network", "quest", "skills"];
+const KINDS: JourneyKind[] = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
 
 /** Étapes qui attendent quelqu'un d'autre : rien à faire, sinon patienter. */
 const WAITING = new Set(["claim.accepted", "skills.first_booking"]);
@@ -60,6 +60,18 @@ export function stepHref(j: Journey, step: JourneyStep, userId: string): string 
     case "skills.confirm": return `/users/${userId}`;
     case "skills.service": return "/services/new";
     case "skills.availability": return "/work?tab=services";
+    // Votre profil, complété à son rythme après l'ouverture du compte.
+    case "profile.name":
+    case "profile.photo":
+    case "profile.linkedin": return "/me?tab=profile";
+    case "profile.territory":
+    case "profile.interests": return "/me?tab=houses";
+    // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    case "initiative.presentation":
+    case "initiative.picture": return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.members": return `/guilds/${id}/settings?tab=members`;
+    case "initiative.team": return `/quests/${id}/settings?tab=register`;
+    case "initiative.first_need": return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
     default: return null;
   }
 }
