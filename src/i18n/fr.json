@@ -15471,5 +15471,22 @@
       "title": "Nouveau service de {{actor}}",
       "body": "« {{service}} » — réserver une séance"
     }
+  },
+  "guildDelete": {
+    "title": "Supprimer la guilde",
+    "explain": "La guilde disparaît de la plateforme pour tout le monde : sa page, l'annuaire, les recherches. Ses quêtes restent en place. Un admin de la plateforme peut la restaurer. Impossible tant que des adhésions ou des sièges payés sont en cours : résiliez-les d'abord.",
+    "typeName": "Pour confirmer, tapez le nom de la guilde : {{name}}",
+    "button": "Supprimer la guilde",
+    "done": "Guilde supprimée",
+    "failed": "La guilde n'a pas été supprimée",
+    "notAllowed": "Vos droits ne le permettent pas."
+  },
+  "deletedEntity": {
+    "guild": "Cette guilde est supprimée : seuls les admins de la plateforme la voient.",
+    "quest": "Cette quête est supprimée : seuls les admins de la plateforme la voient.",
+    "restore": "Restaurer",
+    "restored": "Restaurée",
+    "restoreFailed": "La restauration a échoué",
+    "deleteFailed": "La suppression n'a pas eu lieu : vos droits ne le permettent pas."
   }
 }

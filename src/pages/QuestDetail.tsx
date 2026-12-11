@@ -1,5 +1,6 @@
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
+import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -457,9 +458,13 @@ export default function QuestDetail() {
   const topics = (quest.quest_topics || []).map((qt: any) => qt.topics).filter(Boolean);
   const territories = (quest.quest_territories || []).map((qt: any) => qt.territories).filter(Boolean);
   const isOwner = isLoggedIn && currentUser.id === quest.created_by_user_id;
+  // Les responsables (registre) et les admins de la plateforme administrent aussi : réglages, outils, annulation et
+  // suppression ne restent pas réservés à la personne qui a créé la quête (audit du 11/12).
+  const isGlobalAdmin = checkIsGlobalAdmin(currentUser.email);
+  const canAdministerQuest = isOwner || !!myAccess?.is_admin || isGlobalAdmin;
   const isParticipant = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id);
   const activeTab = availableTab("quest", requestedTab.tab, (tab) =>
-    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["matchmaker", "memory", "fundraising-ai"].includes(tab) ? isOwner : true);
+    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["matchmaker", "memory", "fundraising-ai"].includes(tab) ? canAdministerQuest : true);
   const isCollaborator = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR"));
 
   const isGuildAdmin = !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role);
@@ -700,6 +705,7 @@ export default function QuestDetail() {
 
   return (
     <PageShell>
+      {quest.is_deleted && <DeletedEntityBanner table="quests" id={quest.id} queryKey={["quest", quest.id]} />}
       <SectionBanner {...HINTS.banners.questFirst} />
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiQuestDetail.back")}
@@ -942,7 +948,7 @@ export default function QuestDetail() {
             {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}
             {isLoggedIn && <ReportButton targetType={ReportTargetType.QUEST} targetId={quest.id} />}
             {canPostUpdate && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
-            {isOwner && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
+            {canAdministerQuest && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
               const entityPinned = !!(quest as any).pinned_at;
@@ -1108,8 +1114,8 @@ export default function QuestDetail() {
                 </DropdownMenuItem>
               )}
 
-              {/* Owner-only tools */}
-              {isOwner && (
+              {/* Outils d'administration */}
+              {canAdministerQuest && (
                 <>
                   <DropdownMenuItem onClick={() => setActiveTab("matchmaker")}>
                     <Sparkles className="h-4 w-4 mr-2" /> {t("uiQuestDetail.matchmaker")}
@@ -1143,7 +1149,9 @@ export default function QuestDetail() {
                     className="text-destructive focus:text-destructive"
                     onClick={async () => {
                       if (!confirm(t("uiQuestDetail.areYouSureYouWantTo"))) return;
-                      await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id);
+                      const { data: removed, error: removeError } = await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id).select("id");
+                      // La base n'écrit rien, sans erreur, quand les droits manquent : ne pas annoncer une suppression qui n'a pas eu lieu.
+                      if (removeError || !removed?.length) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError?.message, variant: "destructive" }); return; }
                       toast({ title: t("uiQuestDetail.questDeleted") });
                       navigate("/explore?tab=quests");
                     }}
