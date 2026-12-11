@@ -1715,7 +1715,8 @@
     "terms": "Terms",
     "contact": "Contact",
     "about": "About",
-    "tagline": "The cooperative ecosystem of living territories"
+    "tagline": "The cooperative ecosystem of living territories",
+    "integrateNetwork": "Bring your network in"
   },
   "manifestoPage": {
     "believe1": "We believe people can create extraordinary things when they are seen, trusted, and supported.",
@@ -5394,7 +5395,9 @@
     "revoked": "Key revoked",
     "revokeFailed": "Couldn't revoke the key",
     "loadFailed": "Couldn't load the keys",
-    "createFailed": "Couldn't create the key"
+    "createFailed": "Couldn't create the key",
+    "integrateHint": "To bring a whole network in (organisation, projects, needs) through this connector:",
+    "integrateLink": "how it works"
   },
   "milestones": {
     "title": "Milestones",
@@ -15204,5 +15207,72 @@
       "free_seat": "Assign",
       "skill_to_confirm": "Confirm"
     }
+  },
+  "integrateNetwork": {
+    "kicker": "Learning networks, collectives, organisations",
+    "title": "Bring your network in through your AI assistant",
+    "subtitle": "No form to fill in: your assistant reads your documents, prepares your network's dossier (organisation, territory, projects, needs), and you review it before anything is created.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy: select the text by hand.",
+    "drafts": {
+      "title": "Your pending dossiers",
+      "untitled": "Untitled dossier"
+    },
+    "steps": {
+      "account": {
+        "title": "Create your changethegame account",
+        "signup": "Create an account",
+        "login": "Sign in",
+        "done": "You are signed in."
+      },
+      "connect": {
+        "title": "Add the connector to your assistant",
+        "copyLabel": "Copy the connector address",
+        "claude": "In Claude: Settings → Connectors → Add custom connector, paste this address, then sign in with your changethegame account.",
+        "others": "Any assistant that accepts a remote MCP connector with OAuth sign-in can do the same. The address alone gives access to nothing: the assistant acts with your account and your rights."
+      },
+      "ask": {
+        "title": "Ask it to prepare the dossier",
+        "copyLabel": "Copy the request",
+        "prompt": "Bring our network onto changethegame. Read our documents (website, presentation, project list), first check what already exists on changethegame, then prepare the integration dossier and give me the link to review it.",
+        "hint": "Give it access to the useful documents: website, presentation, list of projects and their needs. It first checks whether your network already exists, so nothing is created twice."
+      },
+      "review": {
+        "title": "Review, correct, validate",
+        "body": "The assistant gives you a link to your dossier. You see what will be created and what already exists, you correct titles and descriptions, and you can keep projects as drafts. Nothing is created before you validate."
+      }
+    },
+    "creates": {
+      "title": "What gets created",
+      "items": [
+        "Your network's guild, which you administer",
+        "Its territory",
+        "Your projects, as quests",
+        "Each project's needs"
+      ],
+      "laterIntro": "Kept in the dossier, created later:",
+      "later": [
+        "Know-how and circles of practice",
+        "Meetings",
+        "Places and member invitations"
+      ]
+    },
+    "data": {
+      "title": "Your documents and your data",
+      "items": [
+        "Your assistant reads your documents with your own access: changethegame only receives the dossier.",
+        "Only you can read the dossier, for 30 days at most, and it is deleted on validation.",
+        "If your network already exists, only its administrators complete it; an imported page is claimed first.",
+        "No personal data about your members is requested."
+      ]
+    },
+    "invite": {
+      "title": "Invite a network",
+      "body": "To suggest that a network join changethegame, send them this message.",
+      "copyLabel": "Copy the invitation message",
+      "message": "Hello,\n\nWe'd love your network to join changethegame, the platform where a territory's collectives publish their projects and needs, and find who can help.\n\nNo form to fill in: your AI assistant prepares the dossier from your documents, and you review it before anything is published. Everything is explained here:\n{link}"
+    },
+    "homeLink": "Bring your network in through your AI assistant"
   }
 }

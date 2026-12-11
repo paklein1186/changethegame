@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { BauhausShape } from "@/components/home/BauhausShape";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Network, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useMilestoneChecker } from "@/hooks/useMilestones";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -78,6 +79,9 @@ export default function HomeFeed() {
               <Sparkles className="h-4 w-4" />
               {t("pi.talkToPi")}
             </motion.button>
+            <Link to="/integrer" className="mb-4 sm:mb-5 -mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
+              <Network className="h-3.5 w-3.5" />{t("integrateNetwork.homeLink")}
+            </Link>
 
             <GuidedPathways persona={persona} userName={userName} userId={currentUser.id} isOrgRep={isOrgRep} onActionSelected={(prompt) => {
               if (prompt) {
