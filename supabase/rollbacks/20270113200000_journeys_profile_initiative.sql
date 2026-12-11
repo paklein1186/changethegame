@@ -1,4 +1,4 @@
--- Annule 20270113180000_journeys_profile_initiative.sql : remet my_journeys() du 10/01 (sans « profile » ni « initiative »).
+-- Annule 20270113200000_journeys_profile_initiative.sql : remet my_journeys() du 10/01 (sans « profile » ni « initiative »).
 
 CREATE OR REPLACE FUNCTION public.my_journeys()
 RETURNS TABLE (journey text, context_type text, context_id uuid, context_name text, ref_id uuid, ref_name text,
