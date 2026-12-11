@@ -108,3 +108,10 @@
 - Fait : reprise approuvée avec XP, 20 services pour 12 personnes, 20 événements de 5 XP (100 au total), vérifiés en base ; aucun doublon et aucune compétence éligible sans référence de service.
 - Non lancé : tests SQL (`notify_broadcasts_rls.sql`, `notify_comments_rls.sql`…), faute de base isolée.
 - Fait : contrôle de pression, ressources mesurées non saturées ; Tiny confirmé, Mini proposé avec coûts puis refusé. Rapport livré ; aucune optimisation ni modification de taille effectuée.
+
+# Sécurité des fonctions monétaires PR 160
+
+- [x] Appliquer `20270114160000_money_functions_caller.sql` et vérifier les droits des treize fonctions.
+- [x] Corriger le type de transaction de la fonte $CTG (`DEMURRAGE`) révélé par le premier contrôle annulé.
+- [x] Faire passer `money_functions_rls.sql` jusqu’au message de succès, sans conserver de données temporaires.
+- [ ] Republier le site après le contrôle de sécurité.
