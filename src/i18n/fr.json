@@ -106,18 +106,6 @@
     "addTask": "Ajouter une tâche...",
     "add": "Ajouter",
     "noActiveTasks": "Aucune tâche active. Ajoutez-en une ci-dessus ou créez une quête !",
-    "create": "Créer",
-    "createSub": "Lancer quelque chose de nouveau",
-    "develop": "Développer",
-    "developSub": "Faire avancer votre travail",
-    "findPeople": "Trouver des personnes",
-    "findPeopleSub": "Se connecter avec des alliés",
-    "explorePath": "Explorer",
-    "explorePathSub": "Découvrir des opportunités",
-    "territories": "Territoires",
-    "territoriesSub": "Votre écosystème local",
-    "guidance": "Accompagnement",
-    "guidanceSub": "Réflexion assistée par l'IA",
     "whatToday": "Que souhaitez-vous {{verb}} aujourd'hui ?",
     "tellUs": "Dites-nous ce dont vous avez besoin...",
     "enrichedTerritory": "Votre contribution a enrichi le territoire.",
@@ -6337,14 +6325,6 @@
     "startedFollowing": "s'est abonné à",
     "someone": "Quelqu'un"
   },
-  "uiGuidedPathways": {
-    "back": "Retour",
-    "describeWhatYouHaveInMind": "Décrivez ce que vous avez en tête…",
-    "suggestedNextSteps": "Prochaines étapes suggérées :",
-    "somethingWentWrong": "Quelque chose s'est mal passé",
-    "askSomethingElse": "Demander autre chose",
-    "thinking": "Réflexion…"
-  },
   "uiIncomingBookings": {
     "viewAll": "Tout voir",
     "bookingAccepted": "Réservation acceptée ✅",
@@ -6354,18 +6334,6 @@
     "someone": "Quelqu'un",
     "accept": "Accepter",
     "accepted": "Acceptée"
-  },
-  "uiMilestoneJourney": {
-    "markAsCompleted": "Marquer comme terminé",
-    "yourJourney": "Votre parcours",
-    "nextSteps": "Prochaines étapes (",
-    "showLess": "Afficher moins",
-    "showAllNextSteps": "Voir toutes les prochaines étapes (",
-    "completed": "terminées (",
-    "credits": "Crédits",
-    "fullPage": "Pleine page",
-    "hide": "Masquer",
-    "show": "Afficher"
   },
   "uiMonOVNPanel": {
     "linkCopied": "Lien copié !",
@@ -15274,5 +15242,101 @@
       "message": "Bonjour,\n\nNous aimerions que votre réseau rejoigne changethegame, la plateforme où les collectifs d'un territoire publient leurs projets et leurs besoins, et trouvent qui peut les aider.\n\nPas de formulaire à remplir : votre assistant IA prépare le dossier à partir de vos documents, et vous le relisez avant que quoi que ce soit soit publié. Tout est expliqué ici :\n{link}"
     },
     "homeLink": "Intégrer votre réseau par votre assistant IA"
+  },
+  "myJourneys": {
+    "title": "Mes parcours",
+    "progress": "{{done}} / {{total}}",
+    "showAll": "Voir les {{count}} parcours",
+    "showLess": "Voir moins",
+    "titles": {
+      "member": "Adhérent·e de {{name}}",
+      "seats": "Sièges de {{name}} dans {{ref}}",
+      "seats_own": "Vos sièges dans {{ref}}",
+      "claim": "Fiche de {{name}}",
+      "network": "Réseau {{name}}",
+      "network_own": "Votre réseau : {{name}}",
+      "quest": "Quête « {{name}} »",
+      "skills": "Vos compétences",
+      "skills_own": "Vos compétences",
+      "member_own": "Votre adhésion",
+      "claim_own": "Votre fiche",
+      "quest_own": "Votre quête"
+    },
+    "steps": {
+      "member": {
+        "paid": "Adhésion réglée",
+        "introduce": "Se présenter à la guilde",
+        "follow_quest": "Suivre une quête de la guilde"
+      },
+      "seats": {
+        "paid": "Sièges réglés",
+        "assign": "Attribuer tous les sièges",
+        "confirm": "Confirmer les appartenances",
+        "entity_profile": "Logo et présentation de la structure"
+      },
+      "claim": {
+        "requested": "Demande envoyée",
+        "accepted": "Demande acceptée",
+        "profile": "Logo et présentation",
+        "first_quest": "Une première quête publiée"
+      },
+      "network": {
+        "deposited": "Dossier déposé par votre assistant",
+        "validated": "Dossier relu et validé",
+        "profile": "Logo et présentation de la guilde",
+        "first_needs": "Premiers besoins publiés"
+      },
+      "quest": {
+        "cadre": "Cadre publié",
+        "team": "Équipe inscrite",
+        "needs_reviewed": "Besoins supposés confirmés ou écartés",
+        "needs": "Un besoin publié"
+      },
+      "skills": {
+        "confirm": "Une compétence confirmée",
+        "service": "Un service réservable",
+        "availability": "Disponibilités réglées",
+        "first_booking": "Une première réservation acceptée"
+      }
+    },
+    "actions": {
+      "member": {
+        "introduce": "Écrire à la guilde",
+        "follow_quest": "Voir ses quêtes"
+      },
+      "seats": {
+        "assign": "Attribuer les sièges",
+        "confirm": "Confirmer",
+        "entity_profile": "Compléter la fiche"
+      },
+      "claim": {
+        "profile": "Compléter la fiche",
+        "first_quest": "Publier une quête"
+      },
+      "network": {
+        "validated": "Relire le dossier",
+        "profile": "Compléter la fiche",
+        "first_needs": "Ajouter des besoins"
+      },
+      "quest": {
+        "team": "Inscrire l'équipe",
+        "needs_reviewed": "Revoir les besoins",
+        "needs": "Publier un besoin"
+      },
+      "skills": {
+        "confirm": "Confirmer mes compétences",
+        "service": "Créer un service",
+        "availability": "Régler mes disponibilités"
+      }
+    },
+    "waiting": {
+      "default": "Rien à faire pour l'instant.",
+      "claim": {
+        "accepted": "En attente de la décision de la coordination."
+      },
+      "skills": {
+        "first_booking": "En attente d'une première demande."
+      }
+    }
   }
 }

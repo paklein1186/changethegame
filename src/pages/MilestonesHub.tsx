@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Trophy, CheckCircle, Circle, ArrowRight,
-  Sparkles, ChevronDown, ChevronUp, Loader2,
+  Sparkles, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Badge } from "@/components/ui/badge";
@@ -19,21 +19,11 @@ import { cn } from "@/lib/utils";
 
 function MilestoneCard({
   m,
-  onComplete,
 }: {
   m: MilestoneWithProgress;
-  onComplete?: (code: string) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const action = MILESTONE_ROUTES[m.code];
-  const [completing, setCompleting] = useState(false);
-
-  const handleTick = async () => {
-    if (m.isCompleted || completing || !onComplete) return;
-    setCompleting(true);
-    await onComplete(m.code);
-    setCompleting(false);
-  };
 
   return (
     <motion.div
@@ -56,21 +46,7 @@ function MilestoneCard({
             {m.isCompleted ? (
               <CheckCircle className="h-4 w-4 text-primary shrink-0" />
             ) : (
-              <button
-                onClick={handleTick}
-                disabled={completing}
-                className="shrink-0 group relative"
-                title={t("uiMilestonesHub.markAsCompleted")}
-              >
-                {completing ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                ) : (
-                  <>
-                    <Circle className="h-4 w-4 text-muted-foreground/30 group-hover:hidden" />
-                    <CheckCircle className="h-4 w-4 text-primary/50 hidden group-hover:block" />
-                  </>
-                )}
-              </button>
+              <Circle className="h-4 w-4 text-muted-foreground/30 shrink-0" aria-hidden="true" />
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">{m.description}</p>
@@ -118,7 +94,7 @@ function MilestoneCard({
 
 export default function MilestonesHub() {
   const { t } = useTranslation();
-  const { milestones, completedCount, totalCount, completeMilestone } = useMilestones();
+  const { milestones, completedCount, totalCount } = useMilestones();
   const [showCompleted, setShowCompleted] = useState(false);
 
   const phaseOrder = ["discover", "contribute", "create", "structure"];
@@ -209,7 +185,7 @@ export default function MilestonesHub() {
               <div className="grid gap-3 sm:grid-cols-2">
               <AnimatePresence mode="popLayout">
                 {items.map((m) => (
-                  <MilestoneCard key={m.id} m={m} onComplete={completeMilestone} />
+                  <MilestoneCard key={m.id} m={m} />
                 ))}
               </AnimatePresence>
               </div>
@@ -251,7 +227,7 @@ export default function MilestonesHub() {
           ) : showCompleted ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {completed.map((m) => (
-                <MilestoneCard key={m.id} m={m} onComplete={completeMilestone} />
+                <MilestoneCard key={m.id} m={m} />
               ))}
             </div>
           ) : null}

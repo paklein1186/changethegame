@@ -8,6 +8,8 @@
 
 - The home's « À traiter » reads only `home_pending_actions()` (one SECURITY INVOKER query; links in `src/lib/pendingActions.ts`): add a new kind of request there rather than a client query, and keep each branch's « who decides » rule, because RLS alone would show guild admins every seat and affiliation of their guild. A kind belongs there only once a screen exists to answer it.
 
+- The home's « Mes parcours » reads only `my_journeys()` (one SECURITY INVOKER query; links in `src/lib/journeys.ts`): every step is computed from real state, never ticked or rewarded by the client (PA's decision, 2026-12-11: the generic milestones were ticked by hand and paid from the browser). A step that waits for someone else has no link.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
