@@ -10280,6 +10280,33 @@ export type Database = {
         }
         Relationships: []
       }
+      quest_visits: {
+        Row: {
+          quest_id: string
+          user_id: string
+          visited_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          quest_id: string
+          user_id: string
+          visited_at?: string
+        }
+        Update: {
+          quest_id?: string
+          user_id?: string
+          visited_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_visits_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quests: {
         Row: {
           access_min_level: string
@@ -14706,16 +14733,19 @@ export type Database = {
       my_active_quests: {
         Args: Record<PropertyKey, never>
         Returns: {
+          activity_30d: number
           guild_id: string
           guild_name: string
           last_activity_at: string
           last_update_at: string
           last_update_title: string
+          last_viewed_at: string
           my_level: string
           my_open_tasks: number
           next_task_due: string
           next_task_title: string
           open_needs: number
+          quest_created_at: string
           quest_id: string
           status: string
           title: string
@@ -15076,6 +15106,7 @@ export type Database = {
         Args: { p_natural_system_id: string }
         Returns: undefined
       }
+      record_quest_visit: { Args: { p_quest_id: string }; Returns: undefined }
       referent_from_payment: {
         Args: {
           p_entity_id: string
