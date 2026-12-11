@@ -14781,6 +14781,17 @@ export type Database = {
         Returns: string[]
       }
       notification_uuid: { Args: { p: string }; Returns: string }
+      notify_platform_admins: {
+        Args: {
+          p_body?: string
+          p_link?: string
+          p_rel_id?: string
+          p_rel_type?: string
+          p_title: string
+          p_type: string
+        }
+        Returns: number
+      }
       notify_booking: {
         Args: { p_action: string; p_booking_id: string }
         Returns: Json
@@ -15123,6 +15134,25 @@ export type Database = {
       set_ctg_exchange_rate: {
         Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
         Returns: Json
+      }
+      send_broadcast: {
+        Args: {
+          p_attachment_name?: string
+          p_attachment_url?: string
+          p_audience?: Json
+          p_content: string
+          p_guild_id: string
+          p_link_url?: string
+          p_recipient_ids: string[]
+          p_sender_type: string
+          p_subject: string
+        }
+        Returns: {
+          broadcast_id: string
+          conversation_id: string
+          message_id: string
+          recipient_id: string
+        }[]
       }
       set_entity_deleted: {
         Args: { p_deleted: boolean; p_id: string; p_kind: string }

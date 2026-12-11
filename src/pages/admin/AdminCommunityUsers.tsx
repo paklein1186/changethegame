@@ -13,6 +13,8 @@ import { Users, ExternalLink, Trash2, Loader2 } from "lucide-react";
 import { SendOfficialMessageDialog } from "@/components/SendOfficialMessageDialog";
 import { useToast } from "@/hooks/use-toast";
 import { useTableSort } from "@/hooks/useTableSort";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useUserRoles } from "@/lib/admin";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -25,6 +27,9 @@ export default function AdminCommunityUsers() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const { toast } = useToast();
   const qc = useQueryClient();
+  // Écrire au nom de la plateforme est réservé aux superadmins (la base refuse les autres).
+  const currentUser = useCurrentUser();
+  const { isSuperAdmin } = useUserRoles(currentUser.id);
 
   const { data: profiles = [] } = useQuery({
     queryKey: ["admin-community-users"],
@@ -107,11 +112,13 @@ export default function AdminCommunityUsers() {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <SendOfficialMessageDialog
-                      recipientUserId={p.user_id}
-                      recipientName={p.name || "User"}
-                      senderType="platform"
-                    />
+                    {isSuperAdmin && (
+                      <SendOfficialMessageDialog
+                        recipientUserId={p.user_id}
+                        recipientName={p.name || "User"}
+                        senderType="platform"
+                      />
+                    )}
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">

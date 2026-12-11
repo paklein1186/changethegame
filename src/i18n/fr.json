@@ -6877,7 +6877,8 @@
     "entityType": "Type d'entité",
     "actions": "Actions",
     "restore": "Restaurer",
-    "hide": "Masquer"
+    "hide": "Masquer",
+    "notWritten": "La base n'a rien modifié : vos droits ne le permettent pas."
   },
   "uiCreateAgentDialog": {
     "messagesRoleUserContentContextUnit": "{ \"messages\": [{ \"role\": \"user\", \"content\": \"...\" }], \"context\": { \"unit_type\": \"guild\", \"unit_id\": \"uuid\", \"unit_context\": \"...\", \"agent_id\": \"uuid\", \"user_id\": \"uuid\" } }",
@@ -9134,7 +9135,8 @@
     "cancel": "Annuler",
     "sendTo": "Envoyer à",
     "broadcastSent": "Message groupé envoyé",
-    "sending": "Envoi…"
+    "sending": "Envoi…",
+    "broadcastFailed": "L'envoi n'est pas parti"
   },
   "uiBugReportBubble": {
     "fileTooLarge": "Fichier trop lourd",
@@ -15503,6 +15505,10 @@
     "questProposalDeclined": {
       "title": "Quête non retenue",
       "body": "« {{guild}} » n'a pas retenu votre quête « {{quest}} ». {{note}}"
+    },
+    "newUser": {
+      "title": "Nouvelle personne inscrite",
+      "body": "{{name}} vient de s'inscrire."
     }
   },
   "guildDelete": {
