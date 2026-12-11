@@ -60,28 +60,37 @@ const TERRITORY_ALIASES: Record<string, string> = {
 // Régions officielles que les agents écrivent souvent sous forme de province ou de département
 // (« Province de Namur », « Hauts-de-France (Pas-de-Calais) »). Clé normalisée → nom canonique et pays.
 // Une région absente chez nous est créée (niveau REGION, rattachée au pays) pour que l'écosystème régional existe.
-const OFFICIAL_REGIONS: Record<string, { name: string; country: string }> = {
-  "wallonia": { name: "Wallonia", country: "belgium" },
-  "flanders": { name: "Flanders", country: "belgium" },
-  "brussels": { name: "Brussels", country: "belgium" },
-  "auvergne rhone alpes": { name: "Auvergne-Rhône-Alpes", country: "france" },
-  "burgundy": { name: "Burgundy", country: "france" },
-  "bretagne": { name: "Bretagne", country: "france" },
-  "centre val de loire": { name: "Centre-Val de Loire", country: "france" },
-  "corse": { name: "Corse", country: "france" },
-  "grand est": { name: "Grand Est", country: "france" },
-  "hauts de france": { name: "Hauts-de-France", country: "france" },
-  "ile de france": { name: "Île-de-France", country: "france" },
-  "normandie": { name: "Normandie", country: "france" },
-  "nouvelle aquitaine": { name: "Nouvelle-Aquitaine", country: "france" },
-  "occitanie": { name: "Occitanie", country: "france" },
-  "pays de la loire": { name: "Pays de la Loire", country: "france" },
-  "provence alpes cote d azur": { name: "Provence-Alpes-Côte d'Azur", country: "france" },
-  "guadeloupe": { name: "Guadeloupe", country: "france" },
-  "martinique": { name: "Martinique", country: "france" },
-  "guyane": { name: "Guyane", country: "france" },
-  "reunion": { name: "Réunion", country: "france" },
-  "mayotte": { name: "Mayotte", country: "france" },
+// Régions officielles : code ISO 3166-2 (territories.official_code) et nom de référence dans la langue du lieu,
+// comme le référentiel du 10/12. On cherche d'abord par code : les noms ont changé de langue (Wallonia → Wallonie)
+// et une recherche par l'ancien nom anglais recréait la région en double à chaque poussée de Space2.
+const OFFICIAL_REGIONS: Record<string, { name: string; code: string; country: string }> = {
+  "wallonia": { name: "Wallonie", code: "BE-WAL", country: "BE" },
+  "flanders": { name: "Vlaanderen", code: "BE-VLG", country: "BE" },
+  "brussels": { name: "Bruxelles-Capitale", code: "BE-BRU", country: "BE" },
+  "auvergne rhone alpes": { name: "Auvergne-Rhône-Alpes", code: "FR-ARA", country: "FR" },
+  "burgundy": { name: "Bourgogne-Franche-Comté", code: "FR-BFC", country: "FR" },
+  "bretagne": { name: "Bretagne", code: "FR-BRE", country: "FR" },
+  "centre val de loire": { name: "Centre-Val de Loire", code: "FR-CVL", country: "FR" },
+  "corse": { name: "Corse", code: "FR-20R", country: "FR" },
+  "grand est": { name: "Grand Est", code: "FR-GES", country: "FR" },
+  "hauts de france": { name: "Hauts-de-France", code: "FR-HDF", country: "FR" },
+  "ile de france": { name: "Île-de-France", code: "FR-IDF", country: "FR" },
+  "normandie": { name: "Normandie", code: "FR-NOR", country: "FR" },
+  "nouvelle aquitaine": { name: "Nouvelle-Aquitaine", code: "FR-NAQ", country: "FR" },
+  "occitanie": { name: "Occitanie", code: "FR-OCC", country: "FR" },
+  "pays de la loire": { name: "Pays de la Loire", code: "FR-PDL", country: "FR" },
+  "provence alpes cote d azur": { name: "Provence-Alpes-Côte d'Azur", code: "FR-PAC", country: "FR" },
+  "guadeloupe": { name: "Guadeloupe", code: "FR-971", country: "FR" },
+  "martinique": { name: "Martinique", code: "FR-972", country: "FR" },
+  "guyane": { name: "Guyane", code: "FR-973", country: "FR" },
+  "reunion": { name: "La Réunion", code: "FR-974", country: "FR" },
+  "mayotte": { name: "Mayotte", code: "FR-976", country: "FR" },
+};
+// Provinces wallonnes (créées le 10/12) : un lieu « Province de Namur » est rangé dans sa province, pas seulement
+// dans la région.
+const PROVINCE_CODES: Record<string, string> = {
+  "namur": "BE-WNA", "luxembourg": "BE-WLX", "liege": "BE-WLG", "luik": "BE-WLG", "hainaut": "BE-WHT", "henegouwen": "BE-WHT",
+  "brabant wallon": "BE-WBR", "waals brabant": "BE-WBR",
 };
 const REGION_ALIASES: Record<string, string> = {
   // Provinces belges → région
@@ -89,7 +98,8 @@ const REGION_ALIASES: Record<string, string> = {
   "anvers": "flanders", "antwerpen": "flanders", "limbourg": "flanders", "limburg": "flanders",
   "flandre orientale": "flanders", "oost vlaanderen": "flanders", "flandre occidentale": "flanders",
   "west vlaanderen": "flanders", "brabant flamand": "flanders", "vlaams brabant": "flanders",
-  "wallonie": "wallonia", "region wallonne": "wallonia", "flandre": "flanders", "vlaanderen": "flanders",
+  "wallonie": "wallonia", "region wallonne": "wallonia", "wallonne": "wallonia", "flandre": "flanders", "vlaanderen": "flanders",
+  "flamande": "flanders", "region flamande": "flanders", "vlaams gewest": "flanders",
   "bruxelles": "brussels", "bruxelles capitale": "brussels", "region de bruxelles capitale": "brussels", "brussel": "brussels",
   // Anciennes régions françaises → région actuelle
   "bourgogne": "burgundy", "bourgogne franche comte": "burgundy", "franche comte": "burgundy",
@@ -107,6 +117,14 @@ function officialRegionKey(raw: string): string | null {
   const key = REGION_ALIASES[n] ?? n;
   return OFFICIAL_REGIONS[key] ? key : null;
 }
+/** « Province de Namur », « Namur » → code de la province wallonne, ou null. */
+function provinceCode(raw: string): string | null {
+  const n = normTax(String(raw).replace(/\(.*?\)/g, " ")).replace(/^(province|provincie)( de la| de l| du| de| d)? /, "").trim();
+  return PROVINCE_CODES[n] ?? null;
+}
+/** Tous les noms d'un territoire : nom de référence, adresse, traductions (« Belgium » trouve « Belgique »). */
+const territoryNames = (t: { name: string; slug?: string | null; name_i18n?: Record<string, string> | null }) =>
+  [t.name, t.slug ?? "", ...Object.values(t.name_i18n ?? {})].filter(Boolean);
 
 const TOPIC_ALIASES: Record<string, string> = {
   "tiers lieu": "third spaces", "tiers lieux": "third spaces", "third place": "third spaces", "third places": "third spaces",
@@ -121,13 +139,14 @@ const TOPIC_ALIASES: Record<string, string> = {
   "recit": "narratives storytelling", "narration": "narratives storytelling",
 };
 
-function findByName<T extends { name: string; slug?: string | null }>(word: string, rows: T[], aliases: Record<string, string>): T | null {
+function findByName<T extends { name: string; slug?: string | null }>(
+  word: string, rows: T[], aliases: Record<string, string>, keysOf: (r: T) => string[] = (r) => [r.name, r.slug ?? ""],
+): T | null {
   const n = normTax(word);
   if (!n) return null;
   const byKey = new Map<string, T>();
   for (const r of rows) {
-    byKey.set(normTax(r.name), r);
-    if (r.slug) byKey.set(normTax(r.slug), r);
+    for (const k of keysOf(r)) { const nk = normTax(k); if (nk && !byKey.has(nk)) byKey.set(nk, r); }
   }
   const direct = byKey.get(n) ?? byKey.get(aliases[n] ?? "");
   if (direct) return direct;
@@ -266,7 +285,7 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
   const refs = new Map<string, any>((refRows ?? []).map((r: any) => [r.external_id, r]));
 
   const { data: allTopics } = await sb.from("topics").select("id, name, slug");
-  const { data: allTerritories } = await sb.from("territories").select("id, name, slug, level, latitude, longitude, parent_id").eq("is_deleted", false);
+  const { data: allTerritories } = await sb.from("territories").select("id, name, slug, level, latitude, longitude, parent_id, official_code, name_i18n").eq("is_deleted", false);
   const topicPool = allTopics ?? [];
   const territoryPool = allTerritories ?? [];
   const tiersLieuxTopicId = findByName("tiers-lieux", topicPool, TOPIC_ALIASES)?.id ?? null;
@@ -277,15 +296,17 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
   // Région officielle reconnue mais absente chez nous : créée une fois (sauf simulation), rattachée au pays.
   const ensureRegion = async (key: string, country: any) => {
     const def = OFFICIAL_REGIONS[key];
-    const found = territoryPool.find((t: any) => ["REGION", "PROVINCE"].includes(t.level) && normTax(t.name) === key)
-      ?? territoryPool.find((t: any) => t.level === "REGION" && normTax(t.name) === normTax(def.name));
+    // Par code officiel d'abord, puis par n'importe lequel de ses noms (référence ou traduction).
+    const wanted = new Set([key, normTax(def.name)]);
+    const found = territoryPool.find((t: any) => t.official_code === def.code)
+      ?? territoryPool.find((t: any) => t.level === "REGION" && territoryNames(t).some((nm) => wanted.has(normTax(nm))));
     if (found) return found;
-    const parent = country ?? territoryPool.find((t: any) => t.level === "NATIONAL" && (normTax(t.name) === def.country || TERRITORY_ALIASES[normTax(t.name)] === def.country));
+    const parent = territoryPool.find((t: any) => t.official_code === def.country) ?? country;
     note(summary.new_territories, def.name);
     if (opts.dryRun) return null;
     const { data: row, error } = await sb.from("territories").insert({
-      name: def.name, level: "REGION", slug: slugify(def.name), parent_id: parent?.id ?? null, created_by_user_id: agentUserId,
-    }).select("id, name, slug, level, latitude, longitude, parent_id").single();
+      name: def.name, level: "REGION", slug: slugify(def.name), official_code: def.code, parent_id: parent?.id ?? null, created_by_user_id: agentUserId,
+    }).select("id, name, slug, level, latitude, longitude, parent_id, official_code, name_i18n").single();
     if (error || !row) { err(`région « ${def.name} » : ${error?.message}`); return null; }
     territoryPool.push(row);
     summary.territories_created++;
@@ -303,13 +324,13 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     const lat = Number(lieu.latitude), lon = Number(lieu.longitude);
     const hasCoords = lieu.latitude != null && lieu.longitude != null && Number.isFinite(lat) && Number.isFinite(lon);
     const farTown = (t: any) => !!t && t.level === "TOWN" && !(t.latitude != null && t.longitude != null && hasCoords && km(Number(t.latitude), Number(t.longitude), lat, lon) < 8);
-    const country = lieu.pays ? findByName(String(lieu.pays), territoryPool, TERRITORY_ALIASES) : null;
+    const country = lieu.pays ? findByName(String(lieu.pays), territoryPool, TERRITORY_ALIASES, territoryNames) : null;
     // Province ou région administrative connue (« Province de Namur » → Wallonie) avant la recherche par nom :
     // sinon « Province de Luxembourg » tomberait sur le pays Luxembourg, et « Liège » sur la ville.
     const regionKey = lieu.region ? officialRegionKey(String(lieu.region)) : null;
     let region = regionKey ? await ensureRegion(regionKey, country) : null;
     if (!region && !regionKey && lieu.region) {
-      region = findByName(String(lieu.region), territoryPool, TERRITORY_ALIASES);
+      region = findByName(String(lieu.region), territoryPool, TERRITORY_ALIASES, territoryNames);
       if (region && farTown(region)) region = null;
     }
     // Pas de région fournie : on la déduit des coordonnées (« state » d'OSM : Wallonie, Bretagne…),
@@ -321,8 +342,10 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     }
     if (lieu.region && !region) note(summary.unmatched_places, String(lieu.region));
     if (lieu.pays && !country) note(summary.unmatched_places, String(lieu.pays));
-    const territoryIds = [region, country].filter((t, i, a): t is any => !!t && a.findIndex((x) => x?.id === t.id) === i).map((t) => t.id as string);
-    return { topicIds: [...topicIds], territoryIds, region, country };
+    const pCode = lieu.region ? provinceCode(String(lieu.region)) : null;
+    const province = pCode ? territoryPool.find((t: any) => t.official_code === pCode) ?? null : null;
+    const territoryIds = [province, region, country].filter((t, i, a): t is any => !!t && a.findIndex((x) => x?.id === t.id) === i).map((t) => t.id as string);
+    return { topicIds: [...topicIds], territoryIds, region, country, province };
   };
   const applyTaxonomy = async (guildId: string, tax: { topicIds: string[]; territoryIds: string[] }, onlyMissing: boolean) => {
     let addTopics = tax.topicIds.length > 0, addTerritories = tax.territoryIds.length > 0;
@@ -444,7 +467,7 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
 
   type Town = { id: string | null; name: string; created: boolean };
   // "budget" : plus de crédit de géocodage pour ce passage — le lieu sera repris au suivant.
-  const locateTown = async (lieu: any, region: any, country: any): Promise<Town | null | "budget"> => {
+  const locateTown = async (lieu: any, region: any, country: any, province: any = null): Promise<Town | null | "budget"> => {
     const lat = Number(lieu.latitude), lon = Number(lieu.longitude);
     const hasCoords = lieu.latitude != null && lieu.longitude != null && Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0);
     let name: string | null = fmt(lieu.commune ?? lieu.ville) || null;
@@ -470,19 +493,20 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     }
     const n = normTax(name);
     const target = TERRITORY_ALIASES[n] ?? n;
-    const parents = new Set([region?.id, country?.id].filter(Boolean));
+    const parents = new Set([province?.id, region?.id, country?.id].filter(Boolean));
+    // La commune la plus fine connue : province wallonne, sinon région, sinon pays.
+    const home = province ?? region;
     const existing = territoryPool.find((t: any) => {
-      const tn = normTax(t.name);
-      if (tn !== n && tn !== target) return false;
+      if (!territoryNames(t).some((nm) => { const tn = normTax(nm); return tn === n || tn === target; })) return false;
       if (t.latitude != null && t.longitude != null && cLat != null && cLon != null) return km(Number(t.latitude), Number(t.longitude), cLat, cLon) < 30;
       return !t.parent_id || parents.has(t.parent_id);
     });
     if (existing) {
       // Commune créée plus tôt sans région (rattachée au pays) : on la range dans sa région, pour qu'elle
       // apparaisse dans l'écosystème régional. Le déclencheur de la base met à jour la hiérarchie.
-      if (region?.id && country?.id && existing.level === "TOWN" && existing.parent_id === country.id && !opts.dryRun) {
-        const { error } = await sb.from("territories").update({ parent_id: region.id }).eq("id", existing.id).eq("parent_id", country.id);
-        if (!error) existing.parent_id = region.id;
+      if (home?.id && country?.id && existing.level === "TOWN" && existing.parent_id === country.id && !opts.dryRun) {
+        const { error } = await sb.from("territories").update({ parent_id: home.id }).eq("id", existing.id).eq("parent_id", country.id);
+        if (!error) existing.parent_id = home.id;
       }
       return { id: existing.id, name: existing.name, created: false };
     }
@@ -493,11 +517,11 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
     for (let attempt = 0; attempt < 4; attempt++) {
       const slug = attempt === 0 ? base : attempt === 1 && country ? `${base}-${slugify(country.name)}` : `${base}-${attempt + 1}`;
       const { data: row, error } = await sb.from("territories").insert({
-        name, level: "TOWN", slug, parent_id: region?.id ?? country?.id ?? null,
+        name, level: "TOWN", slug, parent_id: home?.id ?? country?.id ?? null,
         latitude: cLat, longitude: cLon, created_by_user_id: agentUserId,
       }).select("id").single();
       if (!error && row) {
-        territoryPool.push({ id: row.id, name, slug, level: "TOWN", latitude: cLat, longitude: cLon, parent_id: region?.id ?? country?.id ?? null });
+        territoryPool.push({ id: row.id, name, slug, level: "TOWN", latitude: cLat, longitude: cLon, parent_id: home?.id ?? country?.id ?? null });
         summary.territories_created++;
         return { id: row.id, name, created: true };
       }
@@ -520,7 +544,7 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
       ? territoryPool.find((t: any) => attached.has(t.id) && t.level === "TOWN" && t.latitude != null && t.longitude != null && km(Number(t.latitude), Number(t.longitude), lat, lon) < 8)
       : null;
     if (near) town = { id: near.id, name: near.name, created: false };
-    else town = await locateTown(lieu, tax.region, tax.country);
+    else town = await locateTown(lieu, tax.region, tax.country, tax.province);
     if (town === "budget") { summary.geocode_remaining++; cursorBlocked = true; return; }
 
     const desired = [town?.id, ...tax.territoryIds].filter((id, i, a): id is string => !!id && a.indexOf(id) === i);
@@ -576,7 +600,7 @@ async function syncAgent(sb: any, agent: any, opts: { dryRun: boolean; maxCreate
         createdThisRun++;
         summary.created++;
         const tax = await taxonomyFor(lieu);
-        const town = await locateTown(lieu, tax.region, tax.country);
+        const town = await locateTown(lieu, tax.region, tax.country, tax.province);
         if (town === "budget") { summary.geocode_remaining++; cursorBlocked = true; }
         if (opts.dryRun) continue;
         if (town && town !== "budget" && town.id) tax.territoryIds = [town.id, ...tax.territoryIds.filter((id) => id !== town.id)];
