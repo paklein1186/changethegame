@@ -6286,7 +6286,8 @@
     "hideCompletedTasks": "Masquer les tâches terminées",
     "hideDescription": "Masquer la description",
     "description": "+ Description",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "statusNotSaved": "Statut non enregistré"
   },
   "uiSourceRoleTransfer": {
     "sourceRoleTransferred": "Rôle Source transmis !",

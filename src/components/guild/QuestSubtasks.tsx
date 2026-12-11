@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,7 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PriorityPicker, type Priority } from "@/components/PriorityPicker";
 import { AIWriterButton } from "@/components/AIWriterButton";
+import { unconfirmedStatus, withLocalStatus } from "@/lib/subtaskStatus";
 import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
 import { isSubtaskBlocked } from "@/lib/questClosing";
 
@@ -61,7 +62,9 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
   const [pendingDone, setPendingDone] = useState<Map<string, string>>(new Map()); // id -> prevStatus
   const pendingTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
-  const { data: subtasks = [], isLoading } = useQuery({
+  // Statuts écrits ici que la base n'a pas encore renvoyés (voir lib/subtaskStatus).
+  const [localStatus, setLocalStatus] = useState<Map<string, string>>(new Map());
+  const { data: serverSubtasks = [], isLoading } = useQuery({
     queryKey: ["quest-subtasks", questId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -84,6 +87,15 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
       });
     },
   });
+
+  const subtasks = withLocalStatus(serverSubtasks as any[], localStatus);
+  useEffect(() => {
+    setLocalStatus((prev) => {
+      if (prev.size === 0) return prev;
+      const next = unconfirmedStatus(serverSubtasks as any[], prev);
+      return next.size === prev.size ? prev : next;
+    });
+  }, [serverSubtasks]);
 
   // Batch-fetch subtask title translations for current language
   const subtaskIds = subtasks.map((s: any) => s.id);
@@ -162,20 +174,24 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
   };
 
   const updateStatus = async (subtaskId: string, status: string) => {
-    await supabase.from("quest_subtasks" as any).update({ status } as any).eq("id", subtaskId);
+    setLocalStatus((prev) => new Map(prev).set(subtaskId, status));
+    // Une relecture en cours date d'avant cette écriture : elle ramènerait l'ancien statut.
+    await qc.cancelQueries({ queryKey: ["quest-subtasks", questId] });
+    const { error } = await supabase.from("quest_subtasks" as any).update({ status } as any).eq("id", subtaskId);
+    if (error) {
+      setLocalStatus((prev) => { const next = new Map(prev); next.delete(subtaskId); return next; });
+      toast({ title: t("uiQuestSubtasks.statusNotSaved"), description: error.message, variant: "destructive" });
+    }
     qc.invalidateQueries({ queryKey: ["quest-subtasks", questId] });
+    return !error;
   };
 
   const commitSubtaskDone = useCallback(async (subtaskId: string) => {
-    // Optimistically update the cache so the checkbox shows DONE immediately
-    qc.setQueryData(["quest-subtasks", questId], (old: any[] | undefined) =>
-      (old || []).map((s: any) => s.id === subtaskId ? { ...s, status: "DONE" } : s)
-    );
     setPendingDone((prev) => { const next = new Map(prev); next.delete(subtaskId); return next; });
     pendingTimers.current.delete(subtaskId);
 
-    // Persist to DB
-    await updateStatus(subtaskId, "DONE");
+    // Persist to DB (the status shows DONE at once, and stays so until the database confirms it)
+    if (!(await updateStatus(subtaskId, "DONE"))) return;
 
     // Grant XP/credits and log contributions for all assignees
     const subtask = subtasks.find((s: any) => s.id === subtaskId);
@@ -264,6 +280,10 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     }
   }, [questId, subtasks, currentUser.id, grantXp, grantCredits, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
 
+  // Le minuteur appelle toujours la version à jour : celle du clic ne voyait pas les tâches cochées entre-temps.
+  const commitRef = useRef(commitSubtaskDone);
+  commitRef.current = commitSubtaskDone;
+
   const undoSubtaskDone = useCallback((subtaskId: string) => {
     const timer = pendingTimers.current.get(subtaskId);
     if (timer) clearTimeout(timer);
@@ -282,7 +302,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
 
     if (newStatus === "DONE") {
       setPendingDone((prev) => new Map(prev).set(subtaskId, currentStatus));
-      const timer = setTimeout(() => commitSubtaskDone(subtaskId), 5000);
+      const timer = setTimeout(() => commitRef.current(subtaskId), 5000);
       pendingTimers.current.set(subtaskId, timer);
       return;
     }
