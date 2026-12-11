@@ -86,3 +86,11 @@
 - [x] Déploiement Space2 et tri des quêtes confirmés en ligne (PR 144 et 145, migration quest_visits).
 - [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : fin de publication non confirmée et requête originale absente de l’historique accessible).
 - [x] Correction ponctuelle Wallonia exécutée après publication : Wallonia | true | 0.
+
+# Mise en production accueil admin et PR 146
+
+- [x] Appliquer la migration platform_pending_actions avant publication.
+- [x] Appliquer 20270113150000_notify_memberships.sql avec l’accord de PA ; seul écart du miroir : saut de ligne final.
+- [x] Vérifier les huit fonctions et leurs droits en production ; 14 tests passent, compilation réussie.
+- [x] Vérifier l’accueil admin connecté sans écriture : lecture 200, « À traiter » visible, aucune erreur navigateur.
+- [x] Contrôler la sécurité : aucune alerte critique ; demander ensuite la republication du dernier main incluant la PR 146.

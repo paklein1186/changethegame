@@ -14837,6 +14837,14 @@ export type Database = {
         Args: { p_id: string; p_type: string; p_user: string }
         Returns: boolean
       }
+      notification_entity_label: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
+      notification_entity_route: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
       notification_fr_text: {
         Args: { p_key: string; p_params: Json }
         Returns: Record<string, unknown>
@@ -14906,6 +14914,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      notify_application_decision: {
+        Args: { p_application_id: string; p_entity_type: string }
+        Returns: Json
+      }
       notify_booking: {
         Args: { p_action: string; p_booking_id: string }
         Returns: Json
@@ -14934,6 +14946,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_join_request: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: Json
+      }
+      notify_new_follower: { Args: { p_target_user_id: string }; Returns: Json }
+      notify_partnership_accepted: {
+        Args: { p_partnership_id: string }
+        Returns: Json
+      }
       notify_platform_admins: {
         Args: {
           p_body?: string
@@ -14956,6 +14977,18 @@ export type Database = {
           p_users: string[]
         }
         Returns: number
+      }
+      notify_role_assigned: {
+        Args: { p_role_id: string; p_user_id: string }
+        Returns: Json
+      }
+      notify_role_changed: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
+        Returns: Json
+      }
+      notify_unit_invite: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
+        Returns: Json
       }
       org_type_of_kind: { Args: { _kind: string }; Returns: string }
       oversees_entity: {
