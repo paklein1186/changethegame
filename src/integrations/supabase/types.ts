@@ -15627,6 +15627,24 @@ export type Database = {
         }
         Returns: string
       }
+      use_case_coverage: { Args: Record<PropertyKey, never>; Returns: Json }
+      use_case_scores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          score: number
+          signals: Json
+          use_case: string
+        }[]
+      }
+      use_case_signals: {
+        Args: { p_user: string }
+        Returns: {
+          n: number
+          points: number
+          signal: string
+          use_case: string
+        }[]
+      }
       use_solidarity_code: {
         Args: {
           _code: string

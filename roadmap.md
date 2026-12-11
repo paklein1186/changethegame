@@ -115,3 +115,11 @@
 - [x] Corriger le type de transaction de la fonte $CTG (`DEMURRAGE`) révélé par le premier contrôle annulé.
 - [x] Faire passer `money_functions_rls.sql` jusqu’au message de succès, sans conserver de données temporaires.
 - [x] Contrôler la sécurité (13 constats non critiques) et demander la republication du site.
+
+# Signaux, lot A · PR 163
+
+- [x] Appliquer `20270115100000_use_case_scores.sql` et vérifier les droits des trois fonctions.
+- [x] Faire passer les huit contrôles fournis, avec une session fictive pendant la préparation et annulation complète.
+- [x] Lire la mesure réelle (83 reconnus, 22 faibles, 24 inconnus sur 129) et confirmer l’absence de données temporaires.
+- [x] Contrôler la sécurité après la migration (aucune alerte critique ; 13 constats non critiques existants).
+- [ ] Après fusion de la PR 163, vérifier la carte admin dans main et demander la republication (bloqué : PR encore ouverte).

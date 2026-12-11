@@ -827,6 +827,13 @@
       "when": 1797028436298,
       "tag": "0117_money_demurrage_transaction_type",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1797030664916,
+      "tag": "0118_use_case_scores",
+      "breakpoints": true
     }
   ]
 }
