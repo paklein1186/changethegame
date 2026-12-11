@@ -11,7 +11,8 @@
 --     les personnes et structures mentionnées dans le texte, et les membres ou
 --     abonnés d'une entité (@membres / @abonnés) seulement s'il parle pour elle
 --     (admin de la guilde, de l'organisation ou de la quête, hôte du pod, ou
---     lui-même) : c'est la règle de notify-fan-out pour toute diffusion ;
+--     lui-même) : c'est la règle de notify-fan-out pour toute diffusion (décision de PA
+--     du 2026-12-11 : un simple membre ne prévient plus toute la guilde par @membres) ;
 --   - notify_chat_mentions(message) : mentions d'un message de discussion d'unité ;
 --   - notify_comment_upvote / notify_post_upvote : seulement avec le vote enregistré,
 --     une fois par 24 heures et par contenu ;
