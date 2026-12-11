@@ -32,6 +32,7 @@ import { BioregionMembersSection } from "@/components/territory/BioregionMembers
 import { PiContextSetter } from "@/components/assistant/PiContextSetter";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTerritoryDetail, useTerritoryStats } from "@/hooks/useTerritoryDetail";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 /* ── Intelligence Subtabs ── */
 function IntelligenceSubtabs({ territoryId, territoryName, userId, isMember }: {
@@ -168,12 +169,7 @@ function useUserCtgBalance(userId: string | undefined) {
     enabled: !!userId,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("ctg_balance")
-        .eq("user_id", userId!)
-        .single();
-      return (data as any)?.ctg_balance ?? 0;
+      return (await fetchBalancesIfMine(userId))?.ctg_balance ?? 0;
     },
   });
 }

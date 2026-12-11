@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { BiopointsTransaction, BiopointsBudget, EcoRewardConfig } from "@/types/biopoints";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 /* ── User biopoints balance (from profile) ── */
 export function useBiopointsBalance(userId: string | undefined) {
@@ -9,13 +10,7 @@ export function useBiopointsBalance(userId: string | undefined) {
     enabled: !!userId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("biopoints_balance")
-        .eq("user_id", userId!)
-        .single();
-      if (error) throw error;
-      return (data as any)?.biopoints_balance ?? 0;
+      return (await fetchBalancesIfMine(userId))?.biopoints_balance ?? 0;
     },
   });
 }

@@ -13,6 +13,7 @@ import { PiRecentConversations } from "./PiRecentConversations";
 import { PiChat } from "./PiChat";
 import { PiMilestoneBanner } from "./PiMilestoneBanner";
 import { cn } from "@/lib/utils";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 /**
  * Desktop-only LEFT-side Pi panel that pushes app content right when open.
@@ -37,12 +38,7 @@ export function PiDesktopPanel() {
     queryKey: ["pi-credits-balance", session?.user?.id],
     enabled: !!session?.user?.id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("credits_balance")
-        .eq("user_id", session!.user.id)
-        .maybeSingle();
-      return (data as any)?.credits_balance ?? 0;
+      return (await fetchMyBalances()).credits_balance;
     },
     refetchInterval: 60_000,
   });

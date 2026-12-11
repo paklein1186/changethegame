@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRoles } from "@/lib/admin";
 import { CREDIT_COSTS, GRACE_PERIOD_DAYS } from "@/lib/xpCreditsConfig";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 // Credit costs for exceeding plan limits
 export const EXTRA_QUEST_CREDIT_COST = CREDIT_COSTS.EXTRA_QUEST_CREATION;
@@ -126,16 +127,19 @@ export function usePlanLimits() {
     }
 
     try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("xp, current_plan_code, xp_level, credits_balance, ctg_balance, created_at")
-        .eq("user_id", userId)
-        .maybeSingle();
+      const [{ data: profile }, balances] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("xp, current_plan_code, xp_level, created_at")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        fetchBalancesIfMine(userId),
+      ]);
 
       if (profile) {
         setUserXp(profile.xp ?? 0);
-        setUserCredits((profile as any).credits_balance ?? 0);
-        setUserCtgBalance(Number((profile as any).ctg_balance ?? 0));
+        setUserCredits(balances?.credits_balance ?? 0);
+        setUserCtgBalance(balances?.ctg_balance ?? 0);
         setUserLevel((profile as any).xp_level ?? 1);
 
         // Grace period: check if account is < GRACE_PERIOD_DAYS old
@@ -253,13 +257,7 @@ export function usePlanLimits() {
     // Superadmin or grace period: no credits consumed
     if (isSuperAdmin || inGracePeriod) return true;
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("credits_balance")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    const balance = (profile as any)?.credits_balance ?? 0;
+    const balance = (await fetchBalancesIfMine(userId))?.credits_balance ?? 0;
     if (balance < amount) return false;
 
     await (supabase.from("credit_transactions" as any) as any).insert({

@@ -47,6 +47,7 @@ import { NEED_CATEGORIES, NEED_STATUSES } from "@/components/quest/QuestNeedsMan
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
 import { matchesSearch } from "@/lib/searchText";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 interface AiSuggestion {
   description: string;
@@ -247,15 +248,8 @@ export default function QuestCreate() {
     queryKey: ["user-wallet-for-quest", currentUser.id],
     enabled: !!currentUser.id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("coins_balance, ctg_balance")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-      return {
-        coinsBalance: Number((data as any)?.coins_balance ?? 0),
-        ctgBalance: Number((data as any)?.ctg_balance ?? 0),
-      };
+      const b = await fetchMyBalances();
+      return { coinsBalance: b.coins_balance, ctgBalance: b.ctg_balance };
     },
   });
   const coinsBalance = walletData?.coinsBalance ?? 0;

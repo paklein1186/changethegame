@@ -10,6 +10,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 interface Props {
   guild: any;
@@ -37,12 +38,7 @@ export function GuildMembershipCard({ guild }: Props) {
     queryKey: ["my-coins-balance", session?.user?.id],
     enabled: !!session?.user?.id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("coins_balance")
-        .eq("user_id", session!.user.id)
-        .maybeSingle();
-      return Number((data as any)?.coins_balance ?? 0);
+      return (await fetchMyBalances()).coins_balance;
     },
   });
 

@@ -310,11 +310,8 @@ export default function GuildDetail() {
     queryKey: ["guild-members-ctg", id, memberUserIds],
     enabled: memberUserIds.length > 0,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("ctg_balance")
-        .in("user_id", memberUserIds);
-      return (data || []).reduce((sum: number, p: any) => sum + (p.ctg_balance ?? 0), 0);
+      const { data } = await supabase.rpc("guild_members_ctg_total" as never, { p_guild_id: id } as never);
+      return Number(data ?? 0);
     },
   });
   const _fc = typeof guild?.features_config === "object" && guild?.features_config ? guild.features_config : {};

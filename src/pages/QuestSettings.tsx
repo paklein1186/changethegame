@@ -53,6 +53,7 @@ import { escrowErrorText, fundQuestEscrow } from "@/lib/questEscrow";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestAccessSettings } from "@/components/quest/QuestAccessSettings";
 import { QuestRegisterSettings } from "@/components/quest/QuestRegisterSettings";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 const ALL_TABS = [
   { key: "general", get label() { return i18n.t("uiQuestSettings.general"); }, icon: Pencil },
@@ -279,12 +280,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   const { data: userProfile } = useQuery({
     queryKey: ["profile-balances", currentUser.id],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("coins_balance, ctg_balance")
-        .eq("user_id", currentUser.id)
-        .single();
-      return data;
+      return fetchMyBalances();
     },
   });
 

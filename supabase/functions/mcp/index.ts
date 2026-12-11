@@ -29,12 +29,14 @@ var whoami_default = defineTool({
   handler: async (_input, ctx) => {
     const userId = ctx.getUserId();
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
-    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("profiles").select(
-      "user_id, name, headline, bio, location, xp_total, xp_level, coins_balance, ctg_balance, credits_balance, biopoints_balance, persona_type, current_plan_code"
-    ).eq("user_id", userId).maybeSingle();
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const [{ data, error }, balances] = await Promise.all([
+      client.from("profiles").select("user_id, name, headline, bio, location, xp_total, xp_level, persona_type, current_plan_code").eq("user_id", userId).maybeSingle(),
+      client.rpc("my_profile_balances")
+    ]);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "No profile found for this account." }], isError: true };
-    const payload = { profile: data };
+    const payload = { profile: { ...data, ...balances.data ?? {} } };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }

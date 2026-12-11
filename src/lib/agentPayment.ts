@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 interface PaymentResult {
   success: boolean;
@@ -54,15 +55,8 @@ export async function processAgentPayment(
  * Fetch user's available balance (plan credits + coins)
  */
 export async function getUserBalance(userId: string) {
-  const { data } = await supabase
-    .from("profiles")
-    .select("credits_balance, coins_balance")
-    .eq("user_id", userId)
-    .single();
-
-  return {
-    credits: Number((data as any)?.credits_balance ?? 0),
-    coins: Number((data as any)?.coins_balance ?? 0),
-    total: Number((data as any)?.credits_balance ?? 0) + Number((data as any)?.coins_balance ?? 0),
-  };
+  const b = await fetchBalancesIfMine(userId);
+  const credits = b?.credits_balance ?? 0;
+  const coins = b?.coins_balance ?? 0;
+  return { credits, coins, total: credits + coins };
 }

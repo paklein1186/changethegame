@@ -64,18 +64,20 @@ function useCtgLeaders(period: TimePeriod, limit = 10) {
     queryFn: async () => {
       if (!dateFrom) {
         // All time: use balance
-        const { data } = await supabase
-          .from("profiles")
-          .select("user_id, name, avatar_url, headline, ctg_balance")
-          .gt("ctg_balance", 0)
-          .order("ctg_balance", { ascending: false })
-          .limit(limit);
-        return (data ?? []).map((p) => ({
+        const { data } = await supabase.rpc("ctg_leaderboard" as never, { p_limit: limit } as never);
+        const rows = (Array.isArray(data) ? data : []) as {
+          user_id: string;
+          name: string | null;
+          avatar_url: string | null;
+          headline: string | null;
+          ctg_balance: number;
+        }[];
+        return rows.map((p) => ({
           user_id: p.user_id,
           name: p.name,
           avatar_url: p.avatar_url,
           headline: p.headline,
-          value: p.ctg_balance,
+          value: Number(p.ctg_balance) || 0,
         }));
       }
 

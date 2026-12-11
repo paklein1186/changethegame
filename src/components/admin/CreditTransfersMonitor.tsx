@@ -24,12 +24,15 @@ export function CreditTransfersMonitor() {
   const { data: topBalances = [], isLoading: loadingBalances } = useQuery({
     queryKey: ["admin-credit-balances"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("user_id, name, credits_balance, avatar_url")
-        .order("credits_balance", { ascending: false })
-        .limit(50);
-      return attachEmails(data);
+      const { data, error } = await supabase.rpc("admin_profile_balances" as never, { p_limit: 50 } as never);
+      if (error) throw error;
+      const rows = ((data as { rows?: unknown[] } | null)?.rows ?? []) as {
+        user_id: string;
+        name: string | null;
+        credits_balance: number;
+        avatar_url: string | null;
+      }[];
+      return attachEmails(rows);
     },
     staleTime: 30_000,
   });
