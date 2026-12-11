@@ -13358,8 +13358,7 @@
     "badge": "Badge"
   },
   "uiAdminOverview": {
-    "viewAll": "Tout voir",
-    "recentCriticalNotifications": "Notifications critiques récentes"
+    "keyFigures": "Chiffres clés"
   },
   "uiAdminStewardship": {
     "error": "Erreur"
@@ -15621,5 +15620,29 @@
     "newQuests_one": "{{count}} nouvelle quête",
     "newQuests_other": "{{count}} nouvelles quêtes",
     "latestQuest": "Nouvelle quête : {{title}}"
+  },
+  "uiAdminPending": {
+    "title": "À traiter",
+    "empty": "Rien n'attend de décision de la plateforme.",
+    "loadFailed": "La liste n'a pas pu être chargée. Rechargez la page.",
+    "seeAll": "Tout voir",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "claimAccepted": "{{name}} : la demande est acceptée.",
+    "claimRefused": "{{name}} : la demande est refusée.",
+    "claimFailed": "La décision n'a pas été enregistrée.",
+    "paymentCount_one": "{{count}} paiement en échec",
+    "paymentCount_other": "{{count}} paiements en échec",
+    "target": "sur un contenu de type {{type}}",
+    "severityHigh": "Grave",
+    "kind": {
+      "claim": "Revendications de fiches",
+      "report": "Signalements",
+      "excerpt_report": "Extraits signalés",
+      "distribution_concern": "Répartitions contestées",
+      "payment_failed": "Paiements en échec",
+      "idea": "Idées nouvelles",
+      "new_user": "Inscriptions des 7 derniers jours"
+    }
   }
 }

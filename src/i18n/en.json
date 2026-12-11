@@ -13358,8 +13358,7 @@
     "badge": "Badge"
   },
   "uiAdminOverview": {
-    "viewAll": "View all",
-    "recentCriticalNotifications": "Recent Critical Notifications"
+    "keyFigures": "Key figures"
   },
   "uiAdminStewardship": {
     "error": "Error"
@@ -15621,5 +15620,29 @@
     "newQuests_one": "{{count}} new quest",
     "newQuests_other": "{{count}} new quests",
     "latestQuest": "New quest: {{title}}"
+  },
+  "uiAdminPending": {
+    "title": "To handle",
+    "empty": "Nothing is waiting for a platform decision.",
+    "loadFailed": "The list could not be loaded. Reload the page.",
+    "seeAll": "See all",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "claimAccepted": "{{name}}: request accepted.",
+    "claimRefused": "{{name}}: request refused.",
+    "claimFailed": "The decision was not saved.",
+    "paymentCount_one": "{{count}} failed payment",
+    "paymentCount_other": "{{count}} failed payments",
+    "target": "on a {{type}}",
+    "severityHigh": "Serious",
+    "kind": {
+      "claim": "Page claims",
+      "report": "Reports",
+      "excerpt_report": "Reported excerpts",
+      "distribution_concern": "Disputed distributions",
+      "payment_failed": "Failed payments",
+      "idea": "New ideas",
+      "new_user": "Sign-ups in the last 7 days"
+    }
   }
 }
