@@ -14,7 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { useSpokenLanguages, AVAILABLE_LANGUAGES } from "@/hooks/useSpokenLanguages";
 import { supabase } from "@/integrations/supabase/client";
-import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { destinationAfterOnboarding, INTENTS, isIntent, profileFromIntent, type Intent } from "@/lib/onboardingIntent";
 import { matchesSearch } from "@/lib/searchText";
 import { uiLanguage } from "@/lib/language";
@@ -130,13 +129,7 @@ export default function OnboardingStart() {
       } catch { /* stockage indisponible */ }
       sessionStorage.removeItem("postAuthRedirect");
 
-      notifyPlatformAdmins({
-        type: "SYSTEM_NEW_USER",
-        title: t("uiOnboarding.newUserJoined"),
-        body: `${authUser.name || "Someone"} just signed up`,
-        deepLinkUrl: "/admin/community/users",
-        relatedEntityId: authUser.id,
-      });
+      // L'alerte « nouvel inscrit » est écrite par la base à la création du profil (alert_admins_new_user).
       supabase.functions.invoke("send-welcome-email", { body: { userId: authUser.id, lang: i18n.language } });
 
       await refreshProfile();

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
@@ -245,24 +245,14 @@ export function useReportExcerpt() {
         .insert({ excerpt_id: excerptId, reported_by_user_id: userId, reason, custom_reason: customReason } as any);
       if (error) throw error;
 
-      // Notify platform admins (user_roles; profiles.role holds the person's profile type, not an admin flag)
-      const { data: admins } = await supabase
-        .from("user_roles")
-        .select("user_id")
-        .in("role", ["admin", "superadmin"])
-        .limit(20);
-      if (admins && admins.length > 0) {
-        const adminIds = [...new Set(admins.map((a: any) => a.user_id as string))];
-        const notifications = adminIds.map((id) => ({
-          user_id: id,
-          type: "excerpt_report",
-          title: t("uiUseTerritoryDetail.excerptReported"),
-          body: `Reason: ${reason}${customReason ? ` — ${customReason}` : ""}`,
-          related_entity_type: "territory_excerpt",
-          related_entity_id: excerptId,
-        }));
-        await sendNotifications(notifications);
-      }
+      // Prévenir les admins de la plateforme (la base les trouve : un membre ne lit pas user_roles)
+      await notifyPlatformAdmins({
+        type: "excerpt_report",
+        title: t("uiUseTerritoryDetail.excerptReported"),
+        body: `Reason: ${reason}${customReason ? ` — ${customReason}` : ""}`,
+        relatedEntityType: "territory_excerpt",
+        relatedEntityId: excerptId,
+      });
     },
     onSuccess: () => {
       toast({ title: t("uiUseTerritoryDetail.reportSubmitted"), description: t("uiUseTerritoryDetail.adminsHaveBeenNotified") });

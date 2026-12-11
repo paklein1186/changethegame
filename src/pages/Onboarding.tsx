@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import i18n from "@/i18n/config";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { affiliationsToPrefill, type DeclaredAffiliation } from "@/lib/onboardingPrefill";
-import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -443,14 +442,7 @@ export default function Onboarding() {
         instagram_url: affLinks.other.trim() || null, // stores any social/portfolio link, not just Instagram
       } as any).eq("user_id", authUser.id);
 
-      // Notify platform admins about new user signup
-      notifyPlatformAdmins({
-        type: "SYSTEM_NEW_USER",
-        title: t("uiOnboarding.newUserJoined"),
-        body: `${name.trim() || "Someone"} just signed up`,
-        deepLinkUrl: "/admin/community/users",
-        relatedEntityId: authUser.id,
-      });
+      // L'alerte « nouvel inscrit » est écrite par la base à la création du profil (alert_admins_new_user).
 
       await supabase.from("user_topics").delete().eq("user_id", authUser.id);
       // Merge selected topics + accepted AI house suggestions

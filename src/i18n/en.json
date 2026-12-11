@@ -6881,7 +6881,8 @@
     "entityType": "Entity type",
     "actions": "Actions",
     "restore": "Restore",
-    "hide": "Hide"
+    "hide": "Hide",
+    "notWritten": "Nothing was changed: your rights do not allow it."
   },
   "uiCreateAgentDialog": {
     "messagesRoleUserContentContextUnit": "{ \"messages\": [{ \"role\": \"user\", \"content\": \"...\" }], \"context\": { \"unit_type\": \"guild\", \"unit_id\": \"uuid\", \"unit_context\": \"...\", \"agent_id\": \"uuid\", \"user_id\": \"uuid\" } }",
@@ -9138,7 +9139,8 @@
     "cancel": "Cancel",
     "sendTo": "Send to",
     "broadcastSent": "Broadcast sent",
-    "sending": "Sending…"
+    "sending": "Sending…",
+    "broadcastFailed": "The message was not sent"
   },
   "uiBugReportBubble": {
     "fileTooLarge": "File too large",
@@ -15507,6 +15509,10 @@
     "questProposalDeclined": {
       "title": "Quest declined",
       "body": "“{{guild}}” did not take up your quest “{{quest}}”. {{note}}"
+    },
+    "newUser": {
+      "title": "New person signed up",
+      "body": "{{name}} just signed up."
     }
   },
   "guildDelete": {
