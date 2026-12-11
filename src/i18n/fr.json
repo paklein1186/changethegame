@@ -1715,7 +1715,8 @@
     "terms": "Conditions",
     "contact": "Contact",
     "about": "À propos",
-    "tagline": "L’écosystème coopératif des territoires vivants"
+    "tagline": "L’écosystème coopératif des territoires vivants",
+    "integrateNetwork": "Intégrer votre réseau"
   },
   "manifestoPage": {
     "believe1": "Nous croyons que les gens peuvent créer des choses extraordinaires quand ils sont vus, reconnus et soutenus.",
@@ -5394,7 +5395,9 @@
     "revoked": "Clé révoquée",
     "revokeFailed": "Impossible de révoquer la clé",
     "loadFailed": "Impossible de charger les clés",
-    "createFailed": "Impossible de créer la clé"
+    "createFailed": "Impossible de créer la clé",
+    "integrateHint": "Pour faire entrer tout un réseau (organisation, projets, besoins) par ce connecteur :",
+    "integrateLink": "mode d'emploi"
   },
   "milestones": {
     "title": "Jalons",
@@ -15204,5 +15207,72 @@
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer"
     }
+  },
+  "integrateNetwork": {
+    "kicker": "Réseaux apprenants, collectifs, organisations",
+    "title": "Intégrez votre réseau par votre assistant IA",
+    "subtitle": "Pas de formulaire à remplir : votre assistant lit vos documents, prépare le dossier de votre réseau (organisation, territoire, projets, besoins), et vous le relisez avant que quoi que ce soit soit créé.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible : sélectionnez le texte à la main.",
+    "drafts": {
+      "title": "Vos dossiers en attente",
+      "untitled": "Dossier sans nom"
+    },
+    "steps": {
+      "account": {
+        "title": "Créez votre compte changethegame",
+        "signup": "Créer un compte",
+        "login": "Se connecter",
+        "done": "Vous êtes connecté·e."
+      },
+      "connect": {
+        "title": "Ajoutez le connecteur à votre assistant",
+        "copyLabel": "Copier l'adresse du connecteur",
+        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame.",
+        "others": "Tout assistant qui accepte un connecteur MCP distant avec connexion OAuth peut faire de même. L'adresse seule ne donne accès à rien : l'assistant agit avec votre compte et vos droits."
+      },
+      "ask": {
+        "title": "Demandez-lui de préparer le dossier",
+        "copyLabel": "Copier la demande",
+        "prompt": "Intègre notre réseau à changethegame. Lis nos documents (site, présentation, liste de projets), vérifie d'abord ce qui existe déjà sur changethegame, puis prépare le dossier d'intégration et donne-moi le lien pour le relire.",
+        "hint": "Donnez-lui accès aux documents utiles : site, présentation, liste des projets et de leurs besoins. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+      },
+      "review": {
+        "title": "Relisez, corrigez, validez",
+        "body": "L'assistant vous donne un lien vers votre dossier. Vous y voyez ce qui sera créé et ce qui existe déjà, vous corrigez titres et descriptions, vous gardez des projets en brouillon si besoin. Rien n'est créé avant votre validation."
+      }
+    },
+    "creates": {
+      "title": "Ce qui est créé",
+      "items": [
+        "La guilde de votre réseau, que vous administrez",
+        "Son territoire",
+        "Vos projets, sous forme de quêtes",
+        "Les besoins de chaque projet"
+      ],
+      "laterIntro": "Gardé dans le dossier, créé plus tard :",
+      "later": [
+        "Savoir-faire et cercles de pratique",
+        "Rencontres",
+        "Lieux et invitations des membres"
+      ]
+    },
+    "data": {
+      "title": "Vos documents et vos données",
+      "items": [
+        "Votre assistant lit vos documents avec vos propres accès : changethegame ne reçoit que le dossier.",
+        "Le dossier n'est lu que par vous, 30 jours au plus, et il est supprimé à la validation.",
+        "Si votre réseau existe déjà, seuls ses administrateurs le complètent ; une fiche importée se revendique d'abord.",
+        "Aucune donnée personnelle de vos membres n'est demandée."
+      ]
+    },
+    "invite": {
+      "title": "Inviter un réseau",
+      "body": "Pour proposer à un réseau de rejoindre changethegame, envoyez-lui ce message.",
+      "copyLabel": "Copier le message d'invitation",
+      "message": "Bonjour,\n\nNous aimerions que votre réseau rejoigne changethegame, la plateforme où les collectifs d'un territoire publient leurs projets et leurs besoins, et trouvent qui peut les aider.\n\nPas de formulaire à remplir : votre assistant IA prépare le dossier à partir de vos documents, et vous le relisez avant que quoi que ce soit soit publié. Tout est expliqué ici :\n{link}"
+    },
+    "homeLink": "Intégrer votre réseau par votre assistant IA"
   }
 }

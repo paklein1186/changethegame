@@ -149,6 +149,7 @@ import ImpactLanding from "./pages/ImpactLanding";
 import WelcomePage from "./pages/WelcomePage";
 import HomeLanding from "./pages/HomeLanding";
 import MetaHome from "./pages/MetaHome";
+import IntegrateNetwork from "./pages/IntegrateNetwork";
 import BrowseLanding from "./pages/BrowseLanding";
 import OrganizationsLanding from "./pages/OrganizationsLanding";
 const OrganizationLanding = lazy(() => import("./pages/OrganizationLanding"));
@@ -247,6 +248,7 @@ const App = () => (
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                 <Route path="/portail" element={<PortalAuth />} />
                 <Route path="/rejoindre/:guildId" element={<JoinGuild />} />
+                <Route path="/integrer" element={<IntegrateNetwork />} />
                 <Route path="/integrer/:draftId" element={<RequireAuth><IntegrationReview /></RequireAuth>} />
 
 

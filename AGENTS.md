@@ -85,6 +85,7 @@
 ## Network integration by AI
 
 - A person's AI assistant prepares an integration dossier (`ctg-integration/0.1`, `src/lib/integration/format.ts`, spec in `docs/integration-reseau.md`) through the MCP tools `describe_integration_format`, `find_existing` and `propose_integration`; it only ever writes a draft (`save_integration_draft`). Drafts hold extracts of internal documents: only their author reads them, for 30 days, and validation deletes them (PA's decisions, 2026-12-10). Never let an assistant create guilds, quests or needs directly.
+- `/integrer` is the public how-to page (connector address, request and invitation to copy, the person's pending drafts); keep it free of anything a draft contains, because anyone can open it.
 - Validation on `/integrer/<id>` creates through the same writes as manual creation and never recreates an existing guild: an imported page is claimed first, a guild the person does not administer is completed by its admins. `integration_records` keeps ids and sources, never the dossier. Rerun `supabase/tests/integration_drafts_rls.sql` after touching them.
 
 ## Imported places
