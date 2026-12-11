@@ -1,4 +1,5 @@
--- Notifications de commentaires, votes et mentions (20270113130000_notify_comments.sql).
+-- Notifications de commentaires, votes et mentions (20270113130000_notify_comments.sql,
+-- 20270113180000_notify_comment_proposer.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notify_comments_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -103,6 +104,15 @@ SELECT pg_temp.expect('la réponse a sa clé et son texte',
   'c4 a répondu : « J''y serai » | commentReply');
 SELECT pg_temp.expect('un parent pris dans un autre fil ne donne pas de réponse', pg_temp.call(3, 'notify_comment', 'c4'), '1');
 SELECT pg_temp.expect('l''admin n''a rien reçu de plus', pg_temp.received(2), 'COMMENT,COMMENT_REPLY');
+
+-- Proposition de quête : quest_proposals.proposer_id est en texte ; le propriétaire est trouvé quand même
+INSERT INTO public.quest_proposals (id, quest_id, proposer_type, proposer_id, title)
+VALUES ('f9300000-0000-4000-8000-0000000000b1', 'f9300000-0000-4000-8000-0000000000a2', 'USER', 'f9300000-0000-4000-8000-000000000003', 'Atelier');
+INSERT INTO public.comments (id, author_id, target_type, target_id, content) VALUES
+('f9300000-0000-4000-8000-0000000000c6', 'f9300000-0000-4000-8000-000000000001', 'QUEST_PROPOSAL', 'f9300000-0000-4000-8000-0000000000b1', 'Bonne idée');
+SELECT pg_temp.expect('Alice commente la proposition de Bob : Bob est prévenu', pg_temp.call(1, 'notify_comment', 'c6'), '1');
+SELECT pg_temp.expect('Bob reçoit le commentaire',
+  (SELECT count(*)::text FROM notifications WHERE user_id = 'f9300000-0000-4000-8000-000000000003' AND type = 'COMMENT' AND data->>'commentId' = 'f9300000-0000-4000-8000-0000000000c6'), '1');
 
 -- Votes : seulement avec le vote enregistré, une fois par 24 heures
 SELECT pg_temp.expect('sans vote, rien à annoncer', pg_temp.call(3, 'notify_comment_upvote', 'c1'), '42501');
