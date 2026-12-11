@@ -2,6 +2,8 @@
 
 - Digest and home spotted-opportunity selections use a per-display seeded shuffle; reuse personal opportunity feedback for dismissals and invalidate all matching views without changing relevance scores. Other quest/guild panels retain relevance ordering.
 
+- A guild's Work tab lists the open needs of its quests before its services (`GuildQuestNeeds`, `src/lib/guildQuestNeeds.ts`): written needs read from `quest_needs` with the reader's rights, assumed needs and who could help only from `get_opportunities`, so its visibility rules (assumed needs for managers and helpers only) still apply.
+
 - Work lists use compact company memberships and one-minute query freshness; load drafts only when opened so inactive drafts do not compete with visible lists.
 
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.

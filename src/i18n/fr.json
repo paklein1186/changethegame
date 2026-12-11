@@ -15266,6 +15266,18 @@
     "blocked": "Bloquée",
     "blockedHint": "Pas faite à la clôture de la quête."
   },
+  "guildQuestNeeds": {
+    "title": "Besoins des quêtes ({{count}})",
+    "subtitle": "Ce dont les quêtes de la guilde ont besoin, et qui dans le réseau a les compétences pour aider.",
+    "forQuest": "Quête : {{quest}}",
+    "couldHelp": "Pourrait aider",
+    "someone": "Quelqu'un",
+    "book": "Réserver",
+    "noMatch": "Personne dans le réseau n'a encore déclaré cette compétence.",
+    "signInForMatches": "Connectez-vous pour voir qui pourrait aider.",
+    "showAll": "Voir les {{count}} besoins",
+    "showLess": "Réduire"
+  },
   "territoryHighlights": {
     "guildsTitle": "Les guildes les plus actives",
     "guildsHint": "Les collectifs qui portent le plus de quêtes en ce moment sur {{name}}.",

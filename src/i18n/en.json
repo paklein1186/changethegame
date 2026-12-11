@@ -15266,6 +15266,18 @@
     "blocked": "Blocked",
     "blockedHint": "Not done when the quest was closed."
   },
+  "guildQuestNeeds": {
+    "title": "Quest needs ({{count}})",
+    "subtitle": "What the guild's quests need, and who in the network has the skills to help.",
+    "forQuest": "Quest: {{quest}}",
+    "couldHelp": "Could help",
+    "someone": "Someone",
+    "book": "Book",
+    "noMatch": "Nobody in the network has declared this skill yet.",
+    "signInForMatches": "Sign in to see who could help.",
+    "showAll": "Show all {{count}} needs",
+    "showLess": "Show less"
+  },
   "territoryHighlights": {
     "guildsTitle": "Most active guilds",
     "guildsHint": "The collectives carrying the most quests in {{name}} right now.",
