@@ -15516,6 +15516,18 @@
       "title": "Nouvelle publication dans {{entity}}",
       "body": "{{actor}} a publié dans #{{room}} — {{entity}}"
     },
+    "followedUserPost": {
+      "title": "Nouvelle publication d'une personne suivie",
+      "body": "{{actor}} a publié une nouvelle publication"
+    },
+    "questProposalSubmitted": {
+      "title": "Nouvelle proposition sur votre quête",
+      "body": "{{actor}} a proposé : « {{proposal}} »"
+    },
+    "decisionVote": {
+      "title": "Quelqu'un a répondu à votre décision",
+      "body": "Un membre a répondu à « {{question}} »"
+    },
     "contributionLogged": {
       "title": "Contribution enregistrée",
       "body": "{{amount}} {{unit}} pour « {{quest}} » dans {{entity}}"

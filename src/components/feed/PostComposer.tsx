@@ -11,9 +11,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreatePost, type PostAttachment } from "@/hooks/useFeedPosts";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
 import { toast } from "sonner";
-import { useNotifications } from "@/hooks/useNotifications";
 import {
   parseVideoUrl,
   isImageFile,
@@ -74,7 +72,6 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
   })();
   const { user: authUser } = useAuth();
   const createPost = useCreatePost();
-  const { notifyFollowedEntityNewPost } = useNotifications();
 
   const [content, setContent] = useState("");
   const [pendingMentions, setPendingMentions] = useState<MentionedUser[]>([]);
@@ -246,86 +243,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
         p_related_entity_type: contextType || 'user',
       } as any).then(() => {});
 
-      // Notify entity members + followers for guild/company/discussion posts
-      const effectiveEntityType = contextType.replace("_DISCUSSION", "");
-      if ((effectiveEntityType === "GUILD" || effectiveEntityType === "COMPANY") && contextId) {
-        try {
-          // Fetch room audience_type if posting to a discussion room
-          let roomAudience: string | null = null;
-          let roomName: string | null = null;
-          if (roomId) {
-            const { data: roomData } = await supabase
-              .from("discussion_rooms" as any)
-              .select("name, audience_type")
-              .eq("id", roomId)
-              .maybeSingle();
-            roomAudience = (roomData as any)?.audience_type ?? null;
-            roomName = (roomData as any)?.name ?? null;
-          }
-
-          // Only notify for rooms that are broadly accessible
-          // Skip restricted rooms (ADMIN, SELECTED_ROLES, OPERATIONS, ACTIVE_ROLES)
-          const safeAudiences = ["PUBLIC", "FOLLOWERS", "MEMBERS", null]; // null = no room (feed post)
-          if (!safeAudiences.includes(roomAudience)) {
-            // Restricted room — skip mass notification
-          } else {
-            const tbl = effectiveEntityType === "GUILD" ? "guilds" : "companies";
-            const { data: entity } = await supabase.from(tbl).select("name").eq("id", contextId).maybeSingle();
-            const entityName = (entity as any)?.name || "your community";
-            const authorName = currentUser.name || "Someone";
-
-            // Get the created post ID
-            const { data: latestPost } = await supabase
-              .from("feed_posts")
-              .select("id")
-              .eq("author_user_id", currentUser.id)
-              .order("created_at", { ascending: false })
-              .limit(1)
-              .single();
-
-            if (latestPost?.id) {
-              const deepLinkUrl = roomId
-                ? `/${effectiveEntityType === "GUILD" ? "guilds" : "companies"}/${contextId}?tab=discussion&room=${roomId}`
-                : `/${effectiveEntityType === "GUILD" ? "guilds" : "companies"}/${contextId}`;
-              const body = roomId
-                ? `${authorName} posted in #${roomName || "General"} — ${entityName}`
-                : `${authorName} posted in ${entityName}`;
-
-              notifyFollowedEntityNewPost({
-                entityType: effectiveEntityType,
-                entityId: contextId,
-                entityName,
-                postId: latestPost.id,
-                authorUserId: currentUser.id,
-                authorName,
-                roomId: roomId || undefined,
-                roomName: roomName || undefined,
-                deepLinkUrl,
-                body,
-              });
-            }
-
-            // Notify author's own followers
-            const { data: myFollowers } = await supabase
-              .from("follows")
-              .select("follower_id")
-              .eq("target_type", "USER")
-              .eq("target_id", currentUser.id)
-              .limit(200);
-            await sendNotifications((myFollowers ?? []).map((f) => ({
-              user_id: f.follower_id,
-              type: "FOLLOWED_USER_NEW_POST",
-              title: t("uiPostComposer.newPostFromSomeoneYouFollow"),
-              body: `${authorName} published a new post`,
-              deep_link_url: roomId
-                ? `/${effectiveEntityType === "GUILD" ? "guilds" : "companies"}/${contextId}?tab=discussion&room=${roomId}`
-                : "/",
-            })));
-          }
-        } catch (e) {
-          console.warn("[post-notif] Failed to notify", e);
-        }
-      }
+      // Les notifications (membres, abonnés, mur) sont annoncées par useCreatePost, que la base vérifie.
 
       // Reset
       setContent("");

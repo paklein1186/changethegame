@@ -136,13 +136,13 @@ VALUES ('f9300000-0000-4000-8000-0000000000e2', 'f9300000-0000-4000-8000-0000000
 SELECT pg_temp.expect('un autre n''annonce pas le message du membre', pg_temp.call(3, 'notify_chat_mentions', 'e2'), '42501');
 SELECT pg_temp.expect('le membre annonce sa mention d''Alice', pg_temp.call(4, 'notify_chat_mentions', 'e2'), '1');
 
--- La barrière générique ne laisse plus passer ces types ni ces liens
+-- La barrière générique est fermée depuis le lot 5 (20270113190000) : un compte ne l'appelle plus
 SELECT pg_temp.expect('send_notifications refuse les commentaires',
   pg_temp.ask(3, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9300000-0000-4000-8000-000000000001","type":"COMMENT","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type COMMENT cannot be sent from the app');
+  '42501');
 SELECT pg_temp.expect('un vote ne relie plus deux personnes pour les autres types',
   pg_temp.ask(3, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9300000-0000-4000-8000-000000000001","type":"ENTITY_NEW_DECISION","title":"Hameçon","related_entity_id":"f9300000-0000-4000-8000-0000000000c1"}]'::jsonb) AS x$q$),
-  '0/1');
+  '42501');
 
 SELECT 'Tous les contrôles des notifications de commentaires sont passés' AS resultat;
 ROLLBACK;

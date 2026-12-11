@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyDecisionVote } from "@/lib/broadcastNotifications";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
@@ -541,19 +541,8 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
         raw_weight, applied_weight,
       } as any);
 
-      // Notify decision creator about the new vote (fire-and-forget)
-      if (decision.created_by && decision.created_by !== currentUserId) {
-        const truncQ = (decision.question || "").length > 60 ? decision.question.slice(0, 57) + "…" : decision.question;
-        sendNotifications({
-          user_id: decision.created_by,
-          type: "ENTITY_NEW_DECISION",
-          title: t("uiGuildDecisions.someoneRespondedToYourDecision"),
-          body: `A member responded to "${truncQ}"`,
-          related_entity_type: decision.entity_type,
-          related_entity_id: decision.entity_id,
-          deep_link_url: `/${decision.entity_type === "COMPANY" ? "companies" : decision.entity_type === "QUEST" ? "quests" : "guilds"}/${decision.entity_id}?tab=decisions&decision=${decision.id}`,
-        });
-      }
+      // La personne qui a ouvert la décision : la base relit le vote.
+      notifyDecisionVote(decision.id);
     }
 
     // Emit $CTG for governance vote
