@@ -16352,6 +16352,38 @@
       "formateur": "Chercheur, formateur",
       "creatif": "Créatif, artiste",
       "steward": "Steward thématique, sociétaire"
+    },
+    "confirmedAccounts": "Usage confirmé",
+    "withAssistantSignals": "Avec signaux de l'assistant",
+    "confirmedColumn": "Confirmé"
+  },
+  "profileSignals": {
+    "title": "Mon usage de changethegame",
+    "intro": "Ce que changethegame suppose de votre usage, d'après votre activité et ce que votre assistant (par exemple Claude) a transmis. Votre assistant lit chez vous ; seuls des signaux courts arrivent ici, avec leur source. Vous seul les voyez. Ils s'effacent après 90 jours, sauf ceux d'un usage que vous avez confirmé.",
+    "casesTitle": "Usages probables",
+    "casesHelp": "Choisissez un ou deux usages qui vous correspondent : ils orienteront vos parcours. Cliquez à nouveau pour retirer.",
+    "noCase": "Pas encore assez d'indices pour proposer un usage.",
+    "atMostTwo": "Deux usages au plus.",
+    "signalsTitle_one": "{{count}} signal transmis",
+    "signalsTitle_other": "{{count}} signaux transmis",
+    "noSignal": "Votre assistant n'a transmis aucun signal.",
+    "forgetAll": "Tout effacer",
+    "forgetOne": "Effacer ce signal",
+    "forgotten_one": "{{count}} signal effacé",
+    "forgotten_other": "{{count}} signaux effacés",
+    "kept": "gardé (usage confirmé)",
+    "expiresIn_one": "effacé dans {{count}} jour",
+    "expiresIn_other": "effacé dans {{count}} jours",
+    "error": "Action impossible",
+    "sources": {
+      "conversation": "conversation",
+      "lien": "lien collé",
+      "email": "adresse e-mail",
+      "boite_mail": "boîte mail",
+      "agenda": "agenda",
+      "document": "document",
+      "connecteur": "outil branché",
+      "registre": "registre public"
     }
   }
 }

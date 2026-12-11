@@ -31,7 +31,8 @@ export function isUseCase(code: string): code is UseCaseCode {
 }
 
 export type UseCaseSignal = { signal: string; n: number; points: number };
-export type UseCaseScore = { use_case: UseCaseCode; score: number; signals: UseCaseSignal[] };
+/** `confirmed` : la personne a choisi ce cas (confirm_use_cases) ; sinon ce n'est qu'une hypothèse. */
+export type UseCaseScore = { use_case: UseCaseCode; score: number; confirmed: boolean; signals: UseCaseSignal[] };
 
 /** Range les lignes de `use_case_scores()` : codes inconnus écartés, meilleur score d'abord. */
 export function toUseCaseScores(rows: unknown): UseCaseScore[] {
@@ -43,18 +44,21 @@ export function toUseCaseScores(rows: unknown): UseCaseScore[] {
     .map((r) => ({
       use_case: r.use_case as UseCaseCode,
       score: Number(r.score) || 0,
+      confirmed: (r as { confirmed?: unknown }).confirmed === true,
       signals: Array.isArray(r.signals) ? (r.signals as UseCaseSignal[]) : [],
     }))
-    .sort((a, b) => b.score - a.score || a.use_case.localeCompare(b.use_case));
+    .sort((a, b) => Number(b.confirmed) - Number(a.confirmed) || b.score - a.score || a.use_case.localeCompare(b.use_case));
 }
 
-/** Le cas reconnu, s'il y en a un. */
+/** Le cas reconnu, s'il y en a un : un cas confirmé d'abord, sinon le meilleur score à partir de 3. */
 export function recognizedUseCase(scores: UseCaseScore[]): UseCaseScore | null {
-  const best = scores[0];
+  const confirmed = scores.find((s) => s.confirmed);
+  if (confirmed) return confirmed;
+  const best = [...scores].sort((a, b) => b.score - a.score)[0];
   return best && best.score >= RECOGNIZED_SCORE ? best : null;
 }
 
-/** Cas d'usage probables de la personne connectée (rien sur les autres). */
+/** Cas d'usage probables et confirmés de la personne connectée (rien sur les autres). */
 export async function fetchMyUseCases(): Promise<UseCaseScore[]> {
   const { data, error } = await supabase.rpc("use_case_scores" as never);
   if (error) throw error;
@@ -66,7 +70,9 @@ export type UseCaseCoverage = {
   recognized: number;
   weak: number;
   unknown: number;
-  by_case: { use_case: string; top: number; any: number }[];
+  confirmed: number;
+  with_assistant_signals: number;
+  by_case: { use_case: string; top: number; any: number; confirmed: number }[];
 };
 
 /** Admins de la plateforme : combien de comptes sont reconnus, en totaux seulement. */
@@ -79,6 +85,16 @@ export async function fetchUseCaseCoverage(): Promise<UseCaseCoverage> {
     recognized: Number(d.recognized) || 0,
     weak: Number(d.weak) || 0,
     unknown: Number(d.unknown) || 0,
+    confirmed: Number(d.confirmed) || 0,
+    with_assistant_signals: Number(d.with_assistant_signals) || 0,
     by_case: Array.isArray(d.by_case) ? d.by_case : [],
   };
+}
+
+/** Confirme un ou deux cas d'usage ; un tableau vide retire la confirmation. */
+export async function confirmMyUseCases(codes: UseCaseCode[]): Promise<UseCaseCode[]> {
+  if (codes.length > 2) throw new Error("Confirm one or two use cases");
+  const { data, error } = await supabase.rpc("confirm_use_cases" as never, { p_codes: codes } as never);
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []).filter((c): c is UseCaseCode => typeof c === "string" && isUseCase(c));
 }

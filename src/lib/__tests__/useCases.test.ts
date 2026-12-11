@@ -22,4 +22,13 @@ describe("useCases", () => {
     expect(recognizedUseCase(toUseCaseScores([{ use_case: "lieu", score: 3, signals: [] }]))?.use_case).toBe("lieu");
     expect(recognizedUseCase([])).toBeNull();
   });
+
+  it("met un cas confirmé devant, même à score bas", () => {
+    const scores = toUseCaseScores([
+      { use_case: "reseau", score: 6, signals: [] },
+      { use_case: "formateur", score: 0, confirmed: true, signals: [] },
+    ]);
+    expect(scores[0].use_case).toBe("formateur");
+    expect(recognizedUseCase(scores)?.use_case).toBe("formateur");
+  });
 });
