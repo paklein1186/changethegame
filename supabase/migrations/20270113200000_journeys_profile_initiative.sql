@@ -3,7 +3,7 @@
 -- puisque le compte s'ouvre maintenant sans rien demander. « initiative » : présentation, image, membres ou équipe,
 -- premier besoin, pour la guilde, la quête hors guilde ou l'organisation créée depuis moins de 90 jours.
 -- Mêmes règles que le reste : SECURITY INVOKER, étapes calculées d'après l'état réel, parcours fini non renvoyé.
--- Annulation : supabase/rollbacks/20270113180000_journeys_profile_initiative.sql (version du 10/01).
+-- Annulation : supabase/rollbacks/20270113200000_journeys_profile_initiative.sql (version du 10/01).
 
 CREATE OR REPLACE FUNCTION public.my_journeys()
 RETURNS TABLE (journey text, context_type text, context_id uuid, context_name text, ref_id uuid, ref_name text,
