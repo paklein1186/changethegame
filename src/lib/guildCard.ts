@@ -97,7 +97,13 @@ export function sharedTopicIds(guilds: GuildCardSource[]): Set<string> {
 
 export function guildCardView(
   guild: GuildCardSource,
-  opts: { hideTopicIds?: Iterable<string>; maxTopics?: number; territoryLabel?: (t: Omit<GuildCardTerritory, "is_primary">) => string } = {},
+  opts: {
+    hideTopicIds?: Iterable<string>;
+    maxTopics?: number;
+    territoryLabel?: (t: Omit<GuildCardTerritory, "is_primary">) => string;
+    /** Nombre public (`guild_member_counts`) quand la liste des membres n'est pas lisible, pour un visiteur. */
+    memberCount?: number;
+  } = {},
 ): GuildCardView {
   const hide = new Set(opts.hideTopicIds ?? []);
   const maxTopics = opts.maxTopics ?? 4;
@@ -116,7 +122,7 @@ export function guildCardView(
     topics: topics.slice(0, maxTopics),
     hiddenTopicCount: Math.max(0, topics.length - maxTopics),
     unclaimedImport,
-    memberCount: guild.guild_members?.length ?? 0,
+    memberCount: opts.memberCount ?? guild.guild_members?.length ?? 0,
     descriptionPublic: guildDescriptionIsPublic(guild.join_policy),
   };
 }

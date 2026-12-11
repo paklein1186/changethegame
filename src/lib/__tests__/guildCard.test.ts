@@ -67,4 +67,9 @@ describe("guildCard", () => {
     expect(guildDescriptionIsPublic("INVITE_ONLY")).toBe(false);
     expect(guildCardView({ name: "Cercle", description: "Texte", join_policy: "INVITE_ONLY" }).descriptionPublic).toBe(false);
   });
+
+  it("prend le nombre public de membres quand la liste n'est pas lisible", () => {
+    expect(guildCardView({ name: "Trois-Tiers", guild_members: [] }, { memberCount: 42 }).memberCount).toBe(42);
+    expect(guildCardView({ name: "Trois-Tiers", guild_members: [{ id: "a" }, { id: "b" }] }).memberCount).toBe(2);
+  });
 });
