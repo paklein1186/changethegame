@@ -15500,6 +15500,34 @@
       "title": "Contribution recorded",
       "body": "{{amount}} {{unit}} for “{{quest}}” in {{entity}}"
     },
+    "questFundedCredits": {
+      "title": "Quest funded!",
+      "body": "{{actor}} added {{amount}} $CTG to your quest “{{quest}}”"
+    },
+    "questDistribution": {
+      "title": "You received a distribution",
+      "body": "{{amount}} received from the quest “{{quest}}”"
+    },
+    "ocuExitStarted": {
+      "title": "Exit from the quest “{{quest}}”",
+      "body": "An exit process has been opened. The settlement is still to be decided."
+    },
+    "ocuExitSettled": {
+      "title": "Exit from the quest “{{quest}}”",
+      "body": "Your exit is recorded. Settlement: {{amount}} ({{pct}}% of value)."
+    },
+    "contractSignatureRequest": {
+      "title": "Contract signature requested",
+      "body": "You have been asked to sign the contract for “{{quest}}”"
+    },
+    "contractDeclined": {
+      "title": "Contract signature declined",
+      "body": "{{actor}} declined to sign the contract for “{{quest}}”"
+    },
+    "amendmentProposed": {
+      "title": "Amendment #{{number}} proposed",
+      "body": "A new amendment has been proposed for the contract of “{{quest}}”"
+    },
     "mentioned": {
       "title": "You were mentioned",
       "body": "{{actor}} mentioned you: “{{snippet}}”"
