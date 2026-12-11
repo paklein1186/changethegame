@@ -18,6 +18,7 @@ export interface GuildCardSource {
   guild_topics?: { topics?: GuildCardTopic | null }[] | null;
   guild_territories?: { is_primary?: boolean | null; territories?: Omit<GuildCardTerritory, "is_primary"> | null }[] | null;
   guild_members?: unknown[] | null;
+  join_policy?: string | null;
 }
 
 export interface GuildCardView {
@@ -35,6 +36,8 @@ export interface GuildCardView {
   /** Fiche créée par un agent externe et que personne n'a encore revendiquée. */
   unclaimedImport: boolean;
   memberCount: number;
+  /** La description se lit sans compte (guilde ouverte ou sur candidature). */
+  descriptionPublic: boolean;
 }
 
 // Logos attribués automatiquement à la création d'une guilde : des formes au hasard, pas une identité.
@@ -46,6 +49,15 @@ const PLACEHOLDER = /\s*Fiche en cours de complétion sur [^\n]*?(?:disponible\.
 
 // Du plus précis au plus large : la commune d'abord, le pays en dernier.
 const LEVEL_RANK: Record<string, number> = { LOCALITY: 0, TOWN: 0, PROVINCE: 1, BIOREGION: 2, REGION: 2, OTHER: 3, NATIONAL: 4, CONTINENT: 5, GLOBAL: 6 };
+
+/**
+ * Une guilde ouverte (`OPEN`) ou sur candidature (`APPROVAL_REQUIRED`) se présente à tous : sa description se lit
+ * sans compte, sur sa page comme dans Explorer. Sur invitation, elle reste floutée pour les visiteurs
+ * (décision de PA du 2026-12-11).
+ */
+export function guildDescriptionIsPublic(joinPolicy: string | null | undefined): boolean {
+  return joinPolicy !== "INVITE_ONLY";
+}
 
 export function realLogo(url: string | null | undefined): string | null {
   return url && !GENERATED_LOGO.test(url) ? url : null;
@@ -105,5 +117,6 @@ export function guildCardView(
     hiddenTopicCount: Math.max(0, topics.length - maxTopics),
     unclaimedImport,
     memberCount: guild.guild_members?.length ?? 0,
+    descriptionPublic: guildDescriptionIsPublic(guild.join_policy),
   };
 }

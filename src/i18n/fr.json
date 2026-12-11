@@ -3916,7 +3916,8 @@
       "overview": "Vue d'ensemble",
       "network": "Réseau ({{count}})",
       "work": "Travail",
-      "activity": "Activité"
+      "activity": "Activité",
+      "networkPlain": "Réseau"
     },
     "aiModes": {
       "chat": "Discussion",
@@ -4573,7 +4574,9 @@
     "awaitingModeration": "En attente de modération",
     "loading": "Chargement…",
     "notFound": "Guilde introuvable.",
-    "removed": "Cette guilde a été supprimée."
+    "removed": "Cette guilde a été supprimée.",
+    "adhere": "Adhérer",
+    "registerOrganisation": "Inscrire ma structure"
   },
   "guildSettings": {
     "physicalPlace": {
