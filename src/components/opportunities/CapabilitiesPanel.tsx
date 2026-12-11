@@ -190,6 +190,12 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             </div>
           )}
 
+          {canManage && ownerType === "profile" && confirmed.some((c) => c.evidence?.some((e) => e.kind === "service")) && (
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+              <CalendarCheck className="h-3 w-3" /> {t("capabilities.skillsBookableHint")}
+            </p>
+          )}
+
           {canManage && ownerType === "profile" && confirmed.some((c) => !c.evidence?.some((e) => e.kind === "service")) && (
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
               <CalendarPlus className="h-3 w-3" /> {t("capabilities.makeServiceHint")}
