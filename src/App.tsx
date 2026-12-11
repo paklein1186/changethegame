@@ -24,6 +24,10 @@ import Index from "./pages/Index";
 import TeamHub from "./pages/TeamHub";
 import Onboarding from "./pages/Onboarding";
 import OnboardingStart from "./pages/OnboardingStart";
+import InitiativeStart from "./pages/InitiativeStart";
+import InitiativeFinish from "./pages/InitiativeFinish";
+import SkillsStart from "./pages/SkillsStart";
+import SkillsFinish from "./pages/SkillsFinish";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -130,7 +134,6 @@ import LegalHub from "./pages/LegalHub";
 import CreativeLanding from "./pages/CreativeLanding";
 import HybridLanding from "./pages/HybridLanding";
 import ImpactLanding from "./pages/ImpactLanding";
-import WelcomePage from "./pages/WelcomePage";
 import HomeLanding from "./pages/HomeLanding";
 import MetaHome from "./pages/MetaHome";
 import IntegrateNetwork from "./pages/IntegrateNetwork";
@@ -247,7 +250,8 @@ const App = () => (
                 <Route path="/home" element={<MetaHome />} />
                 <Route path="/home/initiative" element={<HomeLanding mode="initiative" />} />
                 <Route path="/home/territoire" element={<HomeLanding mode="territory" />} />
-                <Route path="/welcome" element={<WelcomePage />} />
+                {/* Les six pages de « Je contribue » : la porte mène maintenant à /competences (revue des chemins du 11/12). */}
+                <Route path="/welcome" element={<Navigate to="/home" replace />} />
                 <Route path="/landing/creative" element={<CreativeLanding />} />
                 <Route path="/landing/hybrid" element={<HybridLanding />} />
                 <Route path="/landing/impact" element={<ImpactLanding />} />
@@ -341,6 +345,10 @@ const App = () => (
 
                 {/* Protected pages */}
                 <Route path="/onboarding" element={<RequireAuth><OnboardingStart /></RequireAuth>} />
+                <Route path="/initiative" element={<InitiativeStart />} />
+                <Route path="/initiative/creer" element={<RequireAuth><InitiativeFinish /></RequireAuth>} />
+                <Route path="/competences" element={<SkillsStart />} />
+                <Route path="/competences/creer" element={<RequireAuth><SkillsFinish /></RequireAuth>} />
                 <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />

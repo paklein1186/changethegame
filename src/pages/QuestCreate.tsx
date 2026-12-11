@@ -27,7 +27,7 @@ import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 import { FundingPoolWizard } from "@/components/quest/FundingPoolWizard";
 import { PageShell } from "@/components/PageShell";
 import { autoFollowEntity } from "@/hooks/useFollow";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyQuestCreated } from "@/lib/broadcastNotifications";
 import { ImageUpload } from "@/components/ImageUpload";
 import { XpSpendDialog } from "@/components/XpSpendDialog";
 import { useAcceptedPartners } from "@/hooks/useQuestHosts";
@@ -70,7 +70,6 @@ export default function QuestCreate() {
   const { checkRateLimit, isChecking } = useRateLimit();
   const { grantXp } = useXpCredits();
   const { persona } = usePersona();
-  const { notifyGuildQuestCreated, notifyFollowersQuestCreated } = useNotifications();
 
   const { data: topics } = useTopics();
   const { data: territories } = useTerritories();
@@ -545,13 +544,9 @@ export default function QuestCreate() {
       await autoFollowEntity(currentUser.id, "QUEST", quest.id);
 
       qc.invalidateQueries({ queryKey: ["quests"] });
-      if (effectiveGuildId) {
-        qc.invalidateQueries({ queryKey: ["quests-for-guild", effectiveGuildId] });
-        notifyGuildQuestCreated({ guildId: effectiveGuildId, questId: quest.id, questTitle: title.trim() });
-      } else {
-        // No guild context — still notify followers of the creator
-        notifyFollowersQuestCreated({ questId: quest.id, questTitle: title.trim() });
-      }
+      if (effectiveGuildId) qc.invalidateQueries({ queryKey: ["quests-for-guild", effectiveGuildId] });
+      // La guilde et les abonnés : la base n'annonce la quête qu'à qui peut la voir.
+      notifyQuestCreated(quest.id);
       toast({ title: t("uiQuestCreate.questCreated5Xp") });
       navigate(`/quests/${quest.id}`);
     } finally {

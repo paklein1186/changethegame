@@ -521,7 +521,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {(Object.values(QuestNatureEnum) as QuestNatureEnum[]).map(n => (
-                          <SelectItem key={n} value={n}>{QUEST_NATURE_ICONS[n]} {QUEST_NATURE_LABELS[n]}</SelectItem>
+                          <SelectItem key={n} value={n}>{QUEST_NATURE_ICONS[n]} {t(`questNature.${n}`, { defaultValue: QUEST_NATURE_LABELS[n] })}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>

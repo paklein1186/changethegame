@@ -102,3 +102,9 @@
 - [x] Contrôler la sécurité : aucune alerte critique ; onze tests de textes et traductions passent.
 - [x] Republication incluant les PR 151 et 152 demandée après la migration ; fin du déploiement non confirmée, le lot 5 n’a pas de migration.
 - [ ] Exécuter les tests SQL du lot 4 en préproduction (bloqué : aucun environnement isolé identifié ; le fichier interdit une exécution en production).
+
+## 2026-12-11 · lot 5 et tri (fichier unique)
+- Fait : correctif commentaires, lot 5 des notifications et les 7 migrations du tri appliqués en une transaction (`drizzle/migrations/0115`, source `supabase/bundles/20261211_migrations.sql`) ; `opportunity-engine` redéployée.
+- Fait : reprise approuvée avec XP, 20 services pour 12 personnes, 20 événements de 5 XP (100 au total), vérifiés en base ; aucun doublon et aucune compétence éligible sans référence de service.
+- Non lancé : tests SQL (`notify_broadcasts_rls.sql`, `notify_comments_rls.sql`…), faute de base isolée.
+- Fait : contrôle de pression, ressources mesurées non saturées ; Tiny confirmé, Mini proposé avec coûts puis refusé. Rapport livré ; aucune optimisation ni modification de taille effectuée.

@@ -1,4 +1,4 @@
--- Annule 20270113200000_quest_distribution.sql : retire les fonctions de mise en séquestre et de
+-- Annule 20270114150000_quest_distribution.sql : retire les fonctions de mise en séquestre et de
 -- distribution et le garde du séquestre, remet notify_quest_distribution du lot 4 et les anciennes
 -- contraintes. À n'utiliser qu'avec le retour en arrière du code client (l'ancien écran écrit le
 -- séquestre directement).

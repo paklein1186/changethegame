@@ -6,7 +6,7 @@ import { setPosture, type Posture } from "@/lib/posture";
 const DOORS: { posture: Exclude<Posture, "explorer">; to: string; icon: typeof Sprout }[] = [
   { posture: "initiative", to: "/home/initiative", icon: Sprout },
   { posture: "territory", to: "/home/territoire", icon: Landmark },
-  { posture: "contributor", to: "/welcome", icon: HandHelping },
+  { posture: "contributor", to: "/competences", icon: HandHelping },
   { posture: "organization", to: "/landing/organization", icon: Building2 },
 ];
 

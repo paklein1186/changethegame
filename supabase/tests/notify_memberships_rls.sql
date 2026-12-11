@@ -173,18 +173,18 @@ INSERT INTO public.follows (follower_id, target_type, target_id)
 VALUES ('f9400000-0000-4000-8000-000000000004', 'USER', 'f9400000-0000-4000-8000-000000000007');
 SELECT pg_temp.expect('suivre, ne plus suivre, suivre ne relance pas', pg_temp.call(4, format('notify_new_follower(%L)', pg_temp.user(7))), '0');
 
--- La barrière générique ne laisse plus passer ces types ni ces liens
+-- La barrière générique est fermée depuis le lot 5 (20270113190000) : un compte ne l'appelle plus
 SELECT pg_temp.expect('send_notifications refuse les nouveaux abonnés',
   pg_temp.ask(4, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9400000-0000-4000-8000-000000000007","type":"FOLLOWER_NEW","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type FOLLOWER_NEW cannot be sent from the app');
+  '42501');
 SELECT pg_temp.expect('send_notifications refuse les rôles',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9400000-0000-4000-8000-000000000003","type":"GUILD_ROLE_CHANGED","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type GUILD_ROLE_CHANGED cannot be sent from the app');
+  '42501');
 INSERT INTO public.company_applications (company_id, applicant_user_id)
 VALUES ('f9400000-0000-4000-8000-0000000000a2', 'f9400000-0000-4000-8000-000000000007');
 SELECT pg_temp.expect('une candidature ne relie plus l''admin et la candidate pour les autres types',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9400000-0000-4000-8000-000000000007","type":"ENTITY_NEW_DECISION","title":"Hameçon"}]'::jsonb) AS x$q$),
-  '0/1');
+  '42501');
 
 SELECT 'Tous les contrôles des notifications d''adhésions sont passés' AS resultat;
 ROLLBACK;

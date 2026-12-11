@@ -1,4 +1,4 @@
--- Mise en séquestre et distribution d'une quête (20270113200000_quest_distribution.sql).
+-- Mise en séquestre et distribution d'une quête (20270114150000_quest_distribution.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/quest_distribution_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;

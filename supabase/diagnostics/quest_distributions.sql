@@ -1,6 +1,6 @@
 -- Diagnostic des distributions de quête passées : LECTURE SEULE, ne répare rien (le rattrapage $CTG et
 -- la remise des Coins décidés par PA sont faits par la migration ; les requêtes 4 et 5 en donnent l'aperçu).
--- À lancer en production AVANT de fusionner 20270113200000_quest_distribution.sql (il ne lit que des
+-- À lancer en production AVANT de fusionner 20270114150000_quest_distribution.sql (il ne lit que des
 -- tables et colonnes qui existent déjà), une requête à la fois.
 --
 -- L'ancien écran (Work → Distribution) faisait, depuis le navigateur et sans contrôle d'erreur :

@@ -1,3 +1,5 @@
+import type { Posture } from "@/lib/posture";
+
 /**
  * Inscription par l'intention (décision de PA, 11/12) : « Qu'est-ce qui vous amène ? » ouvre le parcours concerné ;
  * le reste de l'inscription se réduit à langue, territoire et centres d'intérêt. Le détail (photo, liens, affiliations
@@ -37,4 +39,23 @@ export function profileFromIntent(intent: Intent | null, currentPersona: string 
     persona_type: kept ?? fromIntent,
     role: intent === "register_org" || intent === "network" || intent === "claim" ? "ECOSYSTEM_BUILDER" : "GAMECHANGER",
   };
+}
+
+/**
+ * La porte choisie sur la home publique répond déjà à « Qu'est-ce qui vous amène ? » (revue des chemins du 11/12) :
+ * initiative, communauté ou contribution mènent à leur parcours (/initiative, /competences), qui crée tout de suite ;
+ * organisation et simple visite choisissent l'intention, et l'onboarding saute la question. Une intention dans
+ * l'adresse ou une page d'où l'on venait (invitation, /rejoindre) passent avant.
+ */
+export function startForPosture(posture: Posture | null, askedIntent: string | null, pendingRedirect: string | null):
+  { redirect: string } | { intent: Intent } | null {
+  if (isIntent(askedIntent) || pendingRedirect) return null;
+  switch (posture) {
+    case "initiative": return { redirect: "/initiative" };
+    case "territory": return { redirect: "/initiative?pour=communaute" };
+    case "contributor": return { redirect: "/competences" };
+    case "organization": return { intent: "register_org" };
+    case "explorer": return { intent: "discover" };
+    default: return null;
+  }
 }

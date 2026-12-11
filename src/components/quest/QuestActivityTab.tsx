@@ -37,6 +37,8 @@ interface QuestActivityTabProps {
   territories: any[];
   currentUser: any;
   isOwner: boolean;
+  /** Responsables de la quête (créateur, leads, coordination) : gèrent ses réunions, comme la base (quest_meeting_manager). */
+  canManageMeetings?: boolean;
   isParticipant: boolean;
   canPostUpdate: boolean;
   qfc: { rituals: boolean; subtasks: boolean; discussion: boolean };
@@ -60,6 +62,7 @@ export function QuestActivityTab({
   territories,
   currentUser,
   isOwner,
+  canManageMeetings,
   isParticipant,
   canPostUpdate,
   qfc,
@@ -211,7 +214,7 @@ export function QuestActivityTab({
 
         {qfc.rituals && (
           <TabsContent value="rituals" className="mt-4">
-            <GuildRitualsTab questId={quest.id} isAdmin={isOwner} isMember={isParticipant || false} />
+            <GuildRitualsTab questId={quest.id} isAdmin={canManageMeetings ?? isOwner} isMember={isParticipant || false} />
           </TabsContent>
         )}
 

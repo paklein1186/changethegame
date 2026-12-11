@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyQuestProposal } from "@/lib/broadcastNotifications";
 import { notifyQuestFunded } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
@@ -168,7 +168,7 @@ export function QuestProposals({
 
   const submitProposal = async () => {
     if (!propTitle.trim() || !currentUser.id) return;
-    await (supabase.from("quest_proposals" as any) as any).insert({
+    const { data: proposal } = await (supabase.from("quest_proposals" as any) as any).insert({
       quest_id: questId,
       proposer_type: "USER",
       proposer_id: currentUser.id,
@@ -179,7 +179,7 @@ export function QuestProposals({
       requested_currency: propCurrency,
       need_id: propNeedId && propNeedId !== "none" ? propNeedId : null,
       status: "PENDING",
-    });
+    }).select("id").maybeSingle();
 
     // XP
     await grantXp(currentUser.id, {
@@ -188,16 +188,8 @@ export function QuestProposals({
       relatedEntityId: questId,
     }, true);
 
-    // Notify quest owner
-    await sendNotifications({
-      user_id: questOwnerId,
-      type: "QUEST_PROPOSAL_SUBMITTED",
-      title: t("uiQuestProposals.newProposalOnYourQuest"),
-      body: `${currentUser.name || "Someone"} submitted a proposal: "${propTitle.trim()}"`,
-      related_entity_type: "QUEST",
-      related_entity_id: questId,
-      deep_link_url: `/quests/${questId}`,
-    });
+    // La personne qui a créé la quête : la base relit la proposition.
+    if (proposal?.id) notifyQuestProposal(proposal.id);
 
     qc.invalidateQueries({ queryKey: ["quest-proposals", questId] });
     setPropOpen(false); setPropTitle(""); setPropDesc(""); setPropCredits(""); setPropCurrency("CREDITS"); setPropFiatAmount(""); setPropNeedId("");
