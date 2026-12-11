@@ -14962,20 +14962,6 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
-      platform_pending_actions: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          created_at: string
-          detail: string | null
-          entity_id: string | null
-          item_id: string
-          kind: string
-          link: string
-          severity: string | null
-          title: string
-          total: number
-        }[]
-      }
       process_agent_payment: {
         Args: {
           p_agent_id: string
