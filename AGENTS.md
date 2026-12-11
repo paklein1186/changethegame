@@ -62,6 +62,7 @@
 ## Notifications
 
 - Screens never insert into `notifications`: they call `sendNotifications` (`src/lib/sendNotifications.ts`), i.e. the `send_notifications` RPC, which accepts only the types in `notification_client_types()`, internal links, capped volumes and recipients linked to the sender (`notification_link_ok`), and records `sender_user_id`. The open INSERT policy let any account send any text and link to anyone. This is a generic barrier (PA's decision, 2026-12-11): later lots replace it with the exact proof of each action. A new notification type needs its place in that list and a link rule, and `notify-fan-out` keeps its own checks (`_shared/fan-out-authorization.ts`). Rerun `supabase/tests/notifications_send_rls.sql` after touching them.
+- Booking notifications are the first themed lot: screens call `notifyBooking(bookingId, action)` (`src/lib/bookingNotification.ts`) after writing the booking, and the `notify_booking` RPC checks the caller's side (requester, provider or admin of the provider guild/company), that the booking's status matches the action, picks the recipients and writes the texts, once per action and recipient. `BOOKING_*` types are no longer in `notification_client_types()` and a booking no longer links two people in `notification_link_ok`; never add them back. Rerun `supabase/tests/notify_booking_rls.sql` after touching them.
 
 ## Guild messages
 

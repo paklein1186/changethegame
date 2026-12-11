@@ -245,7 +245,6 @@ interface NotificationStore {
   notifyComment: (params: { commentAuthorId: string; targetType: CommentTargetType; targetId: string; commentId: string; commentSnippet: string; }) => void;
   notifyUpvote: (params: { upvoterId: string; commentAuthorId: string; commentId: string; commentSnippet: string; }) => void;
   notifyQuestUpdate: (params: { questId: string; questUpdateId: string; updateTitle: string; }) => void;
-  notifyBooking: (params: { bookingId: string; serviceTitle: string; requesterName: string; recipientUserId: string; action: string; serviceId?: string; requesterId?: string; }) => void;
   notifyGuildMemberAdded: (params: { guildId: string; userId: string }) => void;
   notifyGuildRoleChanged: (params: { guildId: string; userId: string; newRole: string }) => void;
   notifyGuildQuestCreated: (params: { guildId: string; questId: string; questTitle: string }) => void;
@@ -652,26 +651,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, [userId, addNotification]);
 
-  // ── Trigger: Booking action ──
-
-  const notifyBooking = useCallback(async ({ bookingId, serviceTitle, requesterName, recipientUserId, action, requesterId }: any) => {
-    // Don't self-notify
-    if (recipientUserId === requesterId) return;
-    const typeMap: Record<string, NotificationType> = {
-      requested: NotificationType.BOOKING_REQUESTED, confirmed: NotificationType.BOOKING_CONFIRMED,
-      accepted: NotificationType.BOOKING_CONFIRMED, cancelled: NotificationType.BOOKING_CANCELLED,
-      declined: NotificationType.BOOKING_CANCELLED,
-    };
-    const nType = typeMap[action] || NotificationType.BOOKING_UPDATED;
-    const msg = action === "requested" ? `${requesterName} requested "${serviceTitle}"` : `Booking for "${serviceTitle}" was ${action}`;
-    await addNotification({
-      userId: recipientUserId, type: nType,
-      title: action === "requested" ? "New booking request" : `Booking ${action}`, body: msg,
-      relatedEntityType: NotificationEntityType.BOOKING, relatedEntityId: bookingId,
-      deepLinkUrl: `/bookings/${bookingId}`,
-    });
-  }, [addNotification]);
-
   // ── Trigger: Guild member added ──
 
   const notifyGuildMemberAdded = useCallback(async ({ guildId, userId: targetUserId }: any) => {
@@ -1075,7 +1054,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     <NotificationContext.Provider value={{
       notifications: dbNotifications, unreadCount, markAsRead, markAllAsRead,
       preferences, updatePreferences,
-      notifyComment, notifyUpvote, notifyQuestUpdate, notifyBooking,
+      notifyComment, notifyUpvote, notifyQuestUpdate,
       notifyGuildMemberAdded, notifyGuildRoleChanged, notifyGuildQuestCreated,
       notifyFollowersQuestCreated,
       notifyPodInvite, notifyPodMessage, notifyNewFollower,

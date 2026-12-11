@@ -1,39 +1,34 @@
-import { sendNotifications } from "@/lib/sendNotifications";
+import { supabase } from "@/integrations/supabase/client";
 
-export async function insertBookingNotification(params: {
-  recipientUserId: string; bookingId: string; serviceTitle: string; requesterName?: string; action: string;
-  startDateTime?: string; endDateTime?: string; amount?: number; currency?: string;
-}) {
-  const titleMap: Record<string, string> = {
-    requested: "New booking request",
-    confirmed: "Booking confirmed ✅",
-    sent: "Booking request sent",
-    accepted: "Booking accepted",
-    declined: "Booking declined",
-    cancelled: "Booking cancelled",
-  };
-  const timeSummary = params.startDateTime
-    ? `\n📅 ${new Date(params.startDateTime).toLocaleString()}${params.endDateTime ? ` – ${new Date(params.endDateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}`
-    : "";
-  const priceSummary = params.amount && params.amount > 0 ? `\n🟩 ${Math.round(params.amount / 0.04).toLocaleString()} Coins (≈ €${params.amount})` : "";
-  const name = params.requesterName || "Someone";
-  const bodyMap: Record<string, string> = {
-    requested: `${name} requested "${params.serviceTitle}"${timeSummary}${priceSummary}`,
-    confirmed: `Your session for "${params.serviceTitle}" is confirmed${timeSummary}`,
-    sent: `Your booking request for "${params.serviceTitle}" was sent${timeSummary}${priceSummary}`,
-    accepted: `Your booking for "${params.serviceTitle}" has been accepted${timeSummary}`,
-    declined: `Your booking for "${params.serviceTitle}" was declined`,
-    cancelled: `Booking for "${params.serviceTitle}" was cancelled`,
-  };
-  const { inserted } = await sendNotifications({
-    user_id: params.recipientUserId,
-    type: params.action === "requested" ? "BOOKING_REQUESTED" : params.action === "confirmed" || params.action === "accepted" ? "BOOKING_CONFIRMED" : params.action === "declined" ? "BOOKING_CANCELLED" : "BOOKING_UPDATED",
-    title: titleMap[params.action] || `Booking ${params.action}`,
-    body: bodyMap[params.action] || `Booking for "${params.serviceTitle}" was ${params.action}`,
-    related_entity_type: "BOOKING",
-    related_entity_id: params.bookingId,
-    deep_link_url: `/bookings/${params.bookingId}`,
-    data: { bookingId: params.bookingId },
-  });
-  if (!inserted) console.warn("[BOOKING-NOTIF] Notification not sent", params.action, params.bookingId);
+/**
+ * Ce qui vient d'arriver à une réservation :
+ * - `requested` : le demandeur vient de la créer (prévient le prestataire et les admins de
+ *   son unité, et envoie au demandeur son récapitulatif) ;
+ * - `accepted`, `declined`, `completed` : le prestataire (ou un admin de son unité) a répondu
+ *   (prévient le demandeur) ;
+ * - `cancelled` : annulée par le demandeur (prévient le côté prestataire) ou par le
+ *   prestataire (prévient le demandeur).
+ */
+export type BookingAction = "requested" | "accepted" | "declined" | "cancelled" | "completed";
+
+/**
+ * Annonce une action sur une réservation, appelée après l'écriture de la réservation.
+ *
+ * Les écrans ne rédigent plus ces notifications : la RPC `notify_booking` relit la
+ * réservation, vérifie que l'appelant est la bonne partie et que le statut correspond à
+ * l'action, calcule les destinataires et écrit les textes (une fois par action et par
+ * destinataire). Ne lève jamais : une notification manquée ne doit pas casser l'action.
+ */
+export async function notifyBooking(bookingId: string, action: BookingAction): Promise<number> {
+  try {
+    const { data, error } = await supabase.rpc("notify_booking" as any, { p_booking_id: bookingId, p_action: action });
+    if (error) {
+      console.warn("[BOOKING-NOTIF] Notification not sent", action, bookingId, error.message);
+      return 0;
+    }
+    return (data as { inserted?: number } | null)?.inserted ?? 0;
+  } catch (err) {
+    console.warn("[BOOKING-NOTIF] Notification not sent", action, bookingId, err);
+    return 0;
+  }
 }
