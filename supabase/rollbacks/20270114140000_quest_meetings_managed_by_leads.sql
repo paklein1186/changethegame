@@ -1,4 +1,4 @@
--- Retour en arrière de 20270103090000_quest_meetings_managed_by_leads.sql : seule la personne qui a créé la quête
+-- Retour en arrière de 20270114140000_quest_meetings_managed_by_leads.sql : seule la personne qui a créé la quête
 -- crée une réunion de quête, comme avant.
 DROP POLICY IF EXISTS "Quest leads manage quest meeting attendees" ON public.ritual_attendees;
 DROP POLICY IF EXISTS "Quest leads delete quest meeting dates" ON public.ritual_occurrences;

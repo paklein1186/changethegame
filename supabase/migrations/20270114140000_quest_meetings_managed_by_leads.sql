@@ -7,7 +7,7 @@
 -- Maintenant, comme pour les réunions créées depuis le site (site_quest_meeting) : les responsables de la quête
 -- (créateur, leads, coordination : is_quest_admin), tant qu'ils peuvent y écrire (quest_accepts_writes).
 -- Réunions de guilde inchangées. Lecture inchangée (contenu de la quête).
--- Retour en arrière : supabase/rollbacks/20270103090000_quest_meetings_managed_by_leads.sql.
+-- Retour en arrière : supabase/rollbacks/20270114140000_quest_meetings_managed_by_leads.sql.
 
 CREATE OR REPLACE FUNCTION public.quest_meeting_manager(_quest_id uuid, _user_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
