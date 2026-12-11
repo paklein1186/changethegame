@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyQuestFunded } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
@@ -264,13 +265,13 @@ export function QuestProposals({
     });
     if (!ok) return;
 
-    await (supabase.from("quest_funding" as any) as any).insert({
+    const { data: funding } = await (supabase.from("quest_funding" as any) as any).insert({
       quest_id: questId,
       funder_user_id: currentUser.id,
       type: "CREDITS",
       amount,
       status: "PAID",
-    });
+    }).select("id").single();
 
     // Update campaign raised_amount if campaign provided
     if (campaign) {
@@ -292,18 +293,8 @@ export function QuestProposals({
       metadata: { amount },
     });
 
-    // Notify quest owner
-    if (currentUser.id !== questOwnerId) {
-      await sendNotifications({
-        user_id: questOwnerId,
-        type: "QUEST_FUNDED_CREDITS",
-        title: t("uiQuestProposals.questFunded"),
-        body: `${currentUser.name || "Someone"} added ${amount} $CTG to your quest.`,
-        related_entity_type: "QUEST",
-        related_entity_id: questId,
-        deep_link_url: `/quests/${questId}`,
-      });
-    }
+    // La créatrice de la quête : la base vérifie le financement et la dépense de crédits.
+    if (funding?.id) notifyQuestFunded(funding.id);
 
     qc.invalidateQueries({ queryKey: ["quest-funding", questId] });
     qc.invalidateQueries({ queryKey: ["quest-campaigns", questId] });

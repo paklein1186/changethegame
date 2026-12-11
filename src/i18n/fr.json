@@ -15494,6 +15494,34 @@
       "title": "Contribution enregistrée",
       "body": "{{amount}} {{unit}} pour « {{quest}} » dans {{entity}}"
     },
+    "questFundedCredits": {
+      "title": "Quête financée !",
+      "body": "{{actor}} a ajouté {{amount}} $CTG à votre quête « {{quest}} »"
+    },
+    "questDistribution": {
+      "title": "Vous avez reçu une distribution",
+      "body": "{{amount}} reçus de la quête « {{quest}} »"
+    },
+    "ocuExitStarted": {
+      "title": "Sortie de la quête « {{quest}} »",
+      "body": "Une procédure de sortie a été ouverte. Le règlement reste à décider."
+    },
+    "ocuExitSettled": {
+      "title": "Sortie de la quête « {{quest}} »",
+      "body": "Votre sortie est enregistrée. Règlement : {{amount}} ({{pct}} % de la valeur)."
+    },
+    "contractSignatureRequest": {
+      "title": "Signature de contrat demandée",
+      "body": "On vous demande de signer le contrat de « {{quest}} »"
+    },
+    "contractDeclined": {
+      "title": "Signature de contrat refusée",
+      "body": "{{actor}} a refusé de signer le contrat de « {{quest}} »"
+    },
+    "amendmentProposed": {
+      "title": "Avenant n° {{number}} proposé",
+      "body": "Un nouvel avenant est proposé au contrat de « {{quest}} »"
+    },
     "mentioned": {
       "title": "On vous a mentionné·e",
       "body": "{{actor}} vous a mentionné·e : « {{snippet}} »"

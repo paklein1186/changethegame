@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyQuestDistribution } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { useToast } from "@/hooks/use-toast";
@@ -245,15 +245,6 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
           compensated_by: currentUser.id,
         });
 
-        // 5. Notify recipient
-        await sendNotifications({
-          user_id: r.user_id,
-          type: "quest_distribution",
-          title: `💰 You received ${r.amount_coins > 0 ? `🟩 ${r.amount_coins} Coins` : ""}${r.amount_coins > 0 && r.amount_ctg > 0 ? " + " : ""}${r.amount_ctg > 0 ? `🌱 ${r.amount_ctg} $CTG` : ""} from quest "${quest.title}"`,
-          deep_link_url: `/quests/${quest.id}`,
-          related_entity_type: "QUEST",
-          related_entity_id: quest.id,
-        });
       }
 
       // 3. Update quest escrow
@@ -269,6 +260,9 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
       if (Object.keys(questUpdate).length > 0) {
         await supabase.from("quests").update(questUpdate as any).eq("id", quest.id);
       }
+
+      // 5. Bénéficiaires réellement crédités : choisis et prévenus par la base.
+      if (distId) notifyQuestDistribution(distId);
 
       // 6. Activity log
       await supabase.from("activity_log").insert({

@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { usePersona } from "@/hooks/usePersona";
 import { useToast } from "@/hooks/use-toast";
@@ -227,24 +226,6 @@ export function useMilestones() {
             .eq("user_id", user.id);
         }
       }
-
-      // Create notification — always explicit about WHAT was achieved and WHY
-      await sendNotifications({
-        user_id: user.id,
-        type: "milestone_completed",
-        title: `Milestone unlocked: ${milestone.title}`,
-        body:
-          milestone.reward_type === "XP"
-            ? `+${milestone.reward_amount} XP for "${milestone.title}"${milestone.description ? ` — ${milestone.description}` : ""}`
-            : milestone.reward_type === "CREDITS"
-            ? `+${milestone.reward_amount} Credits for "${milestone.title}"${milestone.description ? ` — ${milestone.description}` : ""}`
-            : milestone.reward_type === "BADGE"
-            ? `New badge for "${milestone.title}"`
-            : `Milestone completed: ${milestone.title}`,
-        related_entity_type: "milestone",
-        related_entity_id: milestone.id,
-        deep_link_url: "/me/milestones",
-      });
 
       qc.invalidateQueries({ queryKey: ["user-milestones", user.id] });
       qc.invalidateQueries({ queryKey: ["user-profile"] });

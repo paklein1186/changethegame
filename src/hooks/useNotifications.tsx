@@ -253,7 +253,6 @@ interface NotificationStore {
   notifyDecisionCreated: (params: { entityType: string; entityId: string; entityName: string; question: string; creatorUserId: string; decisionId?: string }) => void;
   notifyRitualCreated: (params: { entityType: string; entityId: string; entityName: string; ritualTitle: string; creatorUserId: string }) => void;
   notifyFollowedEntityNewPost: (params: { entityType: string; entityId: string; entityName: string; postId: string; authorUserId: string; authorName?: string; roomId?: string; roomName?: string; deepLinkUrl?: string; body?: string }) => void;
-  notifyContributionLogged: (params: { contributorUserId: string; questTitle: string; amount: number; unit: string; entityName: string }) => void;
 }
 
 const NotificationContext = createContext<NotificationStore>(null!);
@@ -749,20 +748,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, [userId, addNotification]);
 
-  // ── Trigger: Contribution logged for another user ──
-
-  const notifyContributionLogged = useCallback(async ({ contributorUserId, questTitle, amount, unit, entityName }: any) => {
-    if (contributorUserId === userId) return;
-    await addNotification({
-      userId: contributorUserId,
-      type: NotificationType.CONTRIBUTION_LOGGED,
-      text: notifText("contributionLogged", { amount, unit, quest: questTitle, entity: entityName }),
-      relatedEntityType: "GUILD",
-      relatedEntityId: entityName,
-      deepLinkUrl: "/work?tab=contributions",
-    });
-  }, [userId, addNotification]);
-
   return (
     <NotificationContext.Provider value={{
       notifications: dbNotifications, unreadCount, markAsRead, markAllAsRead,
@@ -774,7 +759,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       notifyXpGained, notifyAchievement,
       notifyDecisionCreated, notifyRitualCreated,
       notifyFollowedEntityNewPost,
-      notifyContributionLogged,
     }}>
       {children}
     </NotificationContext.Provider>

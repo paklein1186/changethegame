@@ -74,7 +74,7 @@ SELECT pg_temp.expect('un abonné reçoit les nouveautés de la personne suivie'
 SELECT pg_temp.expect('mais la personne suivie ne reçoit rien de son abonné à ce titre',
   pg_temp.send(4, 1, 'FOLLOWED_USER_NEW_POST'), '0/1');
 SELECT pg_temp.expect('chacun peut se prévenir soi-même',
-  pg_temp.send(3, 3, 'milestone_completed'), '1/0');
+  pg_temp.send(3, 3, 'QUEST_UPDATE'), '1/0');
 
 -- Admins de l'entité concernée (les candidatures ont leur preuve : notify_memberships_rls.sql)
 SELECT pg_temp.expect('une proposition de quête va aux admins de la guilde',
