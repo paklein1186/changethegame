@@ -5049,7 +5049,9 @@
     "cvToggle": "Paste my CV or LinkedIn profile",
     "cvPlaceholder": "Paste the text of your CV or of your LinkedIn profile (export as PDF, then copy the text).",
     "cvPrivacy": "Private: only you can see this text. It is used only to suggest what you can offer, when you run the analysis.",
-    "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it."
+    "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it.",
+    "confirmed": "Capability confirmed: it now shows on your profile.",
+    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again."
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",
