@@ -86,6 +86,7 @@ import { GraphView } from "@/components/graph/GraphView";
 import { LivingTab } from "@/components/living/LivingTab";
 import { PendingAffiliationRequests } from "@/components/entity/PendingAffiliationRequests";
 import { PendingSiteQuests } from "@/components/guild/PendingSiteQuests";
+import { GuildQuestNeeds } from "@/components/guild/GuildQuestNeeds";
 import { Leaf, Network } from "lucide-react";
 import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
 import { usePersona } from "@/hooks/usePersona";
@@ -853,6 +854,9 @@ export default function GuildDetail() {
               )}
             </EntityQuestsFilters>
           </section>
+
+          {/* Needs of the guild's quests, with who has the skills for them */}
+          <GuildQuestNeeds guildId={guild.id} quests={isLoggedIn ? quests : quests.filter((q: any) => q.pinned_at)} />
 
           {/* Services section */}
           <section>
