@@ -1,8 +1,6 @@
-import { notifText, notifColumns } from "@/lib/notificationText";
-import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
+import { notifyFeedPost } from "@/lib/broadcastNotifications";
 
 export interface FeedPost {
   id: string;
@@ -109,7 +107,6 @@ export function useFeedPosts(contextType: string, contextId?: string) {
 }
 
 export function useCreatePost() {
-  const { t } = useTranslation();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
@@ -206,136 +203,9 @@ export function useCreatePost() {
       if (topicError) throw topicError;
       }
 
-      // ── Fire-and-forget notifications (non-blocking) ──
-      const notifyAsync = async () => {
-        try {
-          if (contextType === "USER" && contextId && contextId !== authorUserId) {
-            const { data: authorProfile } = await supabase
-              .from("profiles")
-              .select("name")
-              .eq("user_id", authorUserId)
-              .single();
-            const authorName = authorProfile?.name || "Someone";
-            await sendNotifications({
-              user_id: contextId,
-              type: "FOLLOWED_USER_NEW_POST",
-              ...notifColumns(notifText("wallPost", { actor: authorName })),
-              related_entity_type: "FEED_POST",
-              related_entity_id: postId,
-              deep_link_url: `/users/${contextId}`,
-            });
-          }
-
-          const ENTITY_MEMBER_TABLES: Record<string, { table: string; idCol: string; deepPrefix: string }> = {
-            GUILD: { table: "guild_members", idCol: "guild_id", deepPrefix: "/guilds" },
-            GUILD_DISCUSSION: { table: "guild_members", idCol: "guild_id", deepPrefix: "/guilds" },
-            COMPANY: { table: "company_members", idCol: "company_id", deepPrefix: "/companies" },
-            POD: { table: "pod_members", idCol: "pod_id", deepPrefix: "/pods" },
-            QUEST: { table: "quest_members", idCol: "quest_id", deepPrefix: "/quests" },
-          };
-
-          const entityConfig = ENTITY_MEMBER_TABLES[contextType];
-          if (entityConfig && contextId) {
-            // Fetch all members with roles
-            const { data: members } = await supabase
-              .from(entityConfig.table as any)
-              .select("user_id, role")
-              .eq(entityConfig.idCol, contextId)
-              .limit(500);
-
-            if (members && members.length > 0) {
-              const { data: authorProfile } = await supabase
-                .from("profiles")
-                .select("name")
-                .eq("user_id", authorUserId)
-                .single();
-              const authorName = authorProfile?.name || "Someone";
-
-              // If post is in a discussion room, filter by room audience
-              let eligibleMembers = (members as any[]).filter((m: any) => m.user_id !== authorUserId);
-
-              if (roomId) {
-                const { data: room } = await supabase
-                  .from("discussion_rooms")
-                  .select("audience_type, allowed_role_ids")
-                  .eq("id", roomId)
-                  .single();
-
-                if (room) {
-                  const audienceType = room.audience_type || "MEMBERS";
-                  const allowedRoleIds: string[] = (room.allowed_role_ids as string[]) || [];
-
-                  if (audienceType === "ADMINS_ONLY") {
-                    eligibleMembers = eligibleMembers.filter((m: any) =>
-                      ["ADMIN", "OWNER", "admin", "owner"].includes(m.role)
-                    );
-                  } else if (audienceType === "OPERATIONS_TEAM") {
-                    // Need to check entity_member_roles for "Operations" role
-                    const userIds = eligibleMembers.map((m: any) => m.user_id);
-                    const { data: roleAssignments } = await supabase
-                      .from("entity_member_roles")
-                      .select("user_id, entity_role_id, entity_roles(name)")
-                      .in("user_id", userIds);
-                    const opsUserIds = new Set(
-                      ((roleAssignments as any[]) || [])
-                        .filter((r: any) => r.entity_roles?.name?.toLowerCase() === "operations")
-                        .map((r: any) => r.user_id)
-                    );
-                    // Also include admins
-                    eligibleMembers = eligibleMembers.filter((m: any) =>
-                      opsUserIds.has(m.user_id) || ["ADMIN", "OWNER", "admin", "owner"].includes(m.role)
-                    );
-                  } else if (audienceType === "SELECTED_ROLES" && allowedRoleIds.length > 0) {
-                    const userIds = eligibleMembers.map((m: any) => m.user_id);
-                    const { data: roleAssignments } = await supabase
-                      .from("entity_member_roles")
-                      .select("user_id, entity_role_id")
-                      .in("user_id", userIds)
-                      .in("entity_role_id", allowedRoleIds);
-                    const allowedUserIds = new Set(
-                      ((roleAssignments as any[]) || []).map((r: any) => r.user_id)
-                    );
-                    // Also include admins
-                    eligibleMembers = eligibleMembers.filter((m: any) =>
-                      allowedUserIds.has(m.user_id) || ["ADMIN", "OWNER", "admin", "owner"].includes(m.role)
-                    );
-                  } else if (audienceType === "ACTIVE_ROLES") {
-                    const userIds = eligibleMembers.map((m: any) => m.user_id);
-                    const { data: roleAssignments } = await supabase
-                      .from("entity_member_roles")
-                      .select("user_id")
-                      .in("user_id", userIds);
-                    const usersWithRoles = new Set(
-                      ((roleAssignments as any[]) || []).map((r: any) => r.user_id)
-                    );
-                    eligibleMembers = eligibleMembers.filter((m: any) =>
-                      usersWithRoles.has(m.user_id) || ["ADMIN", "OWNER", "admin", "owner"].includes(m.role)
-                    );
-                  }
-                  // MEMBERS, FOLLOWERS, PUBLIC → all members get notified (default)
-                }
-              }
-
-              const notifRows = eligibleMembers.map((m: any) => ({
-                user_id: m.user_id,
-                type: "FOLLOWED_ENTITY_NEW_POST",
-                title: t("uiUseFeedPosts.newPostInYourEntity"),
-                body: `${authorName} published a new post`,
-                related_entity_type: contextType.replace("_DISCUSSION", ""),
-                related_entity_id: contextId,
-                deep_link_url: `${entityConfig.deepPrefix}/${contextId}`,
-              }));
-              if (notifRows.length > 0) {
-                await sendNotifications(notifRows);
-              }
-            }
-          }
-        } catch (notifErr) {
-          console.error("[PostNotification] Error:", notifErr);
-        }
-      };
-      // Don't await — let notifications happen in background
-      notifyAsync();
+      // Membres, abonnés ou personne du mur : la base relit la publication, vérifie que l'auteur parle
+      // pour l'entité et ne prévient que qui voit le salon. Sans attendre : la publication est faite.
+      void notifyFeedPost(postId);
 
       return postId;
     },

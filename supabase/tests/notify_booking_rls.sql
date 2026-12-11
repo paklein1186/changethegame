@@ -100,13 +100,13 @@ SELECT pg_temp.expect('un simple membre n''annule pas au nom de la guilde', pg_t
 SELECT pg_temp.expect('l''admin de la guilde annonce l''annulation au demandeur', pg_temp.notify(3, 'c2', 'cancelled'), '1');
 SELECT pg_temp.expect('le demandeur la reçoit', pg_temp.received(1, 'c2'), 'BOOKING_CANCELLED:cancelled,BOOKING_CONFIRMED:confirmed');
 
--- La barrière générique ne laisse plus passer les réservations
+-- La barrière générique est fermée depuis le lot 5 (20270113190000) : un compte ne l'appelle plus
 SELECT pg_temp.expect('send_notifications refuse les types de réservation',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9200000-0000-4000-8000-000000000002","type":"BOOKING_REQUESTED","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type BOOKING_REQUESTED cannot be sent from the app');
+  '42501');
 SELECT pg_temp.expect('une réservation ne relie plus deux personnes pour les autres types',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') || '/' || (x->>'refused') FROM public.send_notifications('[{"user_id":"f9200000-0000-4000-8000-000000000002","type":"ENTITY_NEW_DECISION","title":"Hameçon"}]'::jsonb) AS x$q$),
-  '0/1');
+  '42501');
 
 SELECT 'Tous les contrôles des notifications de réservation sont passés' AS resultat;
 ROLLBACK;
