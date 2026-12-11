@@ -60,6 +60,34 @@ CREATE FUNCTION pg_temp.escrow() RETURNS text LANGUAGE sql AS $$
   FROM public.quests WHERE id = 'f9600000-0000-4000-8000-0000000000a1'
 $$;
 
+-- Rattrapage des $CTG mis en séquestre sans débit par l'ancien écran (décision de PA : débiter le financeur)
+-- b1 : 100 financés par 6 (solde 80), l'ancien écran en a déjà fait sortir 40 → 60 débités, séquestre 60
+-- b2 : 50 financés par 4 (solde 10) → 10 débités, séquestre ramené à 10
+-- b3 : 30 en séquestre sans aucun financement → séquestre remis à zéro
+INSERT INTO public.ctg_wallets (user_id, balance) VALUES (pg_temp.user(6), 80), (pg_temp.user(4), 10)
+ON CONFLICT (user_id) DO UPDATE SET balance = EXCLUDED.balance;
+INSERT INTO public.quests (id, title, created_by_user_id, ctg_escrow, ctg_escrow_status) VALUES
+  ('f9600000-0000-4000-8000-0000000000b1', 'Ancienne quête 1', pg_temp.user(1), 60, 'active'),
+  ('f9600000-0000-4000-8000-0000000000b2', 'Ancienne quête 2', pg_temp.user(1), 50, 'active'),
+  ('f9600000-0000-4000-8000-0000000000b3', 'Ancienne quête 3', pg_temp.user(1), 30, 'active');
+INSERT INTO public.quest_funding_contributions (quest_id, funder_user_id, currency, amount) VALUES
+  ('f9600000-0000-4000-8000-0000000000b1', pg_temp.user(6), 'ctg', 100),
+  ('f9600000-0000-4000-8000-0000000000b2', pg_temp.user(4), 'ctg', 50);
+SELECT public.backfill_quest_ctg_escrow();
+CREATE FUNCTION pg_temp.backfill_state() RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.ctg(6) || ' | ' || pg_temp.ctg(4) || ' | ' || (SELECT string_agg(trim_scale(ctg_escrow)::text || ' ' || ctg_escrow_status, ', ' ORDER BY id)
+    FROM public.quests WHERE id IN ('f9600000-0000-4000-8000-0000000000b1', 'f9600000-0000-4000-8000-0000000000b2', 'f9600000-0000-4000-8000-0000000000b3'))
+$$;
+SELECT pg_temp.expect('le rattrapage débite chaque financeur de sa part, dans la limite de son solde',
+  pg_temp.backfill_state(), '20 / profil 20 | 0 / profil 0 | 60 active, 10 active, 0 idle');
+SELECT pg_temp.expect('les débits du rattrapage sont inscrits',
+  (SELECT string_agg(trim_scale(amount)::text, ',' ORDER BY amount) FROM public.ctg_transactions WHERE reward_key LIKE 'quest_escrow_backfill:%'
+     AND related_entity_id IN ('f9600000-0000-4000-8000-0000000000b1', 'f9600000-0000-4000-8000-0000000000b2')), '-60,-10');
+SELECT public.backfill_quest_ctg_escrow();
+SELECT pg_temp.expect('le rattrapage ne débite pas deux fois', pg_temp.backfill_state(), '20 / profil 20 | 0 / profil 0 | 60 active, 10 active, 0 idle');
+SELECT pg_temp.expect('personne d''autre ne lance le rattrapage',
+  (SELECT CASE WHEN has_function_privilege('authenticated', 'public.backfill_quest_ctg_escrow()', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
+
 -- Droits
 SELECT pg_temp.expect('un visiteur non connecté ne distribue pas',
   (SELECT CASE WHEN has_function_privilege('anon', 'public.distribute_quest_escrow(uuid, text, text, jsonb, uuid)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');

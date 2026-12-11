@@ -21,10 +21,13 @@
 --   - les deux sont idempotentes : la même demande (p_request_id, tiré une fois par l'écran) rend le
 --     résultat déjà écrit au lieu de débiter ou de créditer une seconde fois ;
 --   - guard_quest_escrow refuse toute autre écriture du séquestre par un compte connecté.
+--   - backfill_quest_ctg_escrow (lancée une fois à la fin) débite les financeurs des $CTG que l'ancien
+--     écran avait mis en séquestre sans débit, et ramène chaque séquestre à ce qui est adossé
+--     (décision de PA du 2026-12-11).
 -- contribution_compensations n'est pas écrite : personne ne la lit, et la ligne de l'écran était
 -- toujours refusée (contribution_id doit désigner une contribution, pas une quête). La distribution et
 -- ses transactions sont la trace.
--- Bénéficiaires admis (règle à confirmer par PA) : membre du registre au niveau contributeur ou plus
+-- Bénéficiaires admis (décision de PA du 2026-12-11, responsable compris s'il se distribue à lui-même) : membre du registre au niveau contributeur ou plus
 -- (contributeur, équipe, responsable), ou personne ayant une contribution vérifiée dans la quête, ou
 -- présente dans la part de valeur figée (pie_snapshot) ; c'est la liste que l'écran propose.
 
@@ -102,7 +105,7 @@ CREATE TRIGGER trg_guard_quest_escrow
   BEFORE INSERT OR UPDATE OF coins_escrow, ctg_escrow, coins_escrow_status, ctg_escrow_status ON public.quests
   FOR EACH ROW EXECUTE FUNCTION public.guard_quest_escrow();
 
--- 3. Qui peut recevoir une distribution (règle à confirmer par PA, voir l'en-tête).
+-- 3. Qui peut recevoir une distribution (décision de PA du 2026-12-11, voir l'en-tête).
 CREATE OR REPLACE FUNCTION public.quest_distribution_recipient_ok(p_quest_id uuid, p_user_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT p_user_id IS NOT NULL AND (
@@ -372,3 +375,88 @@ REVOKE ALL ON FUNCTION public.fund_quest_escrow(uuid, text, numeric, uuid) FROM 
 REVOKE ALL ON FUNCTION public.distribute_quest_escrow(uuid, text, text, jsonb, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.fund_quest_escrow(uuid, text, numeric, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.distribute_quest_escrow(uuid, text, text, jsonb, uuid) TO authenticated;
+
+-- 8. Rattrapage des $CTG mis en séquestre sans débit (décision de PA du 2026-12-11 : débiter le financeur).
+-- L'ancien écran remplissait ctg_escrow sans toucher au portefeuille. Pour chaque financement $CTG sans
+-- débit inscrit, le financeur est débité de sa part de ce que le séquestre contient encore (au prorata
+-- des financements non débités ; rien pour ce que l'ancien écran a déjà fait sortir du séquestre sans
+-- créditer personne), dans la limite de son solde. Le séquestre est ramené à ce qui est réellement
+-- débité : un séquestre sans financeur, ou dont le financeur n'a plus le solde, perd la part non adossée.
+-- Chaque financement traité reçoit une transaction 'quest_escrow_backfill:<financement>' (montant 0 si
+-- rien n'est débité), ce qui rend le rattrapage idempotent. Les Coins ne sont pas concernés : leur
+-- mise en séquestre débitait déjà le solde.
+CREATE OR REPLACE FUNCTION public.backfill_quest_ctg_escrow()
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  q record;
+  f record;
+  v_su numeric;
+  v_eu numeric;
+  v_backed numeric;
+  v_share numeric;
+  v_debit numeric;
+  v_balance numeric;
+  v_total numeric;
+  v_new numeric;
+  v_quests int := 0;
+  v_debited numeric := 0;
+  v_removed numeric := 0;
+BEGIN
+  FOR q IN
+    SELECT qq.id, qq.ctg_escrow FROM quests qq
+    WHERE qq.ctg_escrow > 0 OR EXISTS (
+      SELECT 1 FROM quest_funding_contributions fc
+      WHERE fc.quest_id = qq.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL AND fc.amount > 0
+        AND NOT EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = fc.funder_user_id
+                          AND t.reward_key IN ('quest_escrow:' || fc.id, 'quest_escrow_backfill:' || fc.id)))
+    ORDER BY qq.id
+    FOR UPDATE
+  LOOP
+    -- Financements déjà débités (nouvelle fonction ou rattrapage précédent) : leur part reste adossée.
+    SELECT coalesce(sum(fc.amount), 0) INTO v_backed FROM quest_funding_contributions fc
+    WHERE fc.quest_id = q.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL
+      AND EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = fc.funder_user_id
+                    AND t.reward_key IN ('quest_escrow:' || fc.id, 'quest_escrow_backfill:' || fc.id));
+    SELECT coalesce(sum(fc.amount), 0) INTO v_su FROM quest_funding_contributions fc
+    WHERE fc.quest_id = q.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL AND fc.amount > 0
+      AND NOT EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = fc.funder_user_id
+                        AND t.reward_key IN ('quest_escrow:' || fc.id, 'quest_escrow_backfill:' || fc.id));
+    v_eu := least(greatest(q.ctg_escrow - v_backed, 0), v_su);
+    v_total := 0;
+    FOR f IN
+      SELECT fc.id, fc.funder_user_id, fc.amount, fc.created_at FROM quest_funding_contributions fc
+      WHERE fc.quest_id = q.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL AND fc.amount > 0
+        AND NOT EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = fc.funder_user_id
+                          AND t.reward_key IN ('quest_escrow:' || fc.id, 'quest_escrow_backfill:' || fc.id))
+      ORDER BY fc.created_at, fc.id
+    LOOP
+      v_share := CASE WHEN v_su > 0 THEN floor(f.amount * v_eu / v_su * 100) / 100 ELSE 0 END;
+      SELECT balance INTO v_balance FROM ctg_wallets WHERE user_id = f.funder_user_id FOR UPDATE;
+      v_debit := least(v_share, coalesce(v_balance, 0));
+      IF v_debit > 0 THEN
+        UPDATE ctg_wallets SET balance = balance - v_debit, lifetime_spent = lifetime_spent + v_debit, updated_at = now()
+        WHERE user_id = f.funder_user_id RETURNING balance INTO v_balance;
+      END IF;
+      INSERT INTO ctg_transactions (user_id, amount, balance_after, type, related_entity_type, related_entity_id, note, reward_key)
+      VALUES (f.funder_user_id, -v_debit, coalesce(v_balance, 0), 'QUEST_BUDGET_ALLOCATED', 'quest', q.id::text,
+              format('Rattrapage de la mise en séquestre du %s : %s $CTG débités (part du séquestre : %s, financé : %s)',
+                     to_char(f.created_at, 'YYYY-MM-DD'), trim_scale(v_debit), trim_scale(v_share), trim_scale(f.amount)),
+              'quest_escrow_backfill:' || f.id);
+      v_total := v_total + v_debit;
+    END LOOP;
+    v_new := least(q.ctg_escrow, v_backed + v_total);
+    IF v_new <> q.ctg_escrow THEN
+      PERFORM set_config('ctg.quest_escrow_rpc', 'on', true);
+      UPDATE quests SET ctg_escrow = v_new,
+        ctg_escrow_status = CASE WHEN v_new = 0 THEN 'idle' ELSE ctg_escrow_status END
+      WHERE id = q.id;
+      PERFORM set_config('ctg.quest_escrow_rpc', '', true);
+    END IF;
+    v_quests := v_quests + 1;
+    v_debited := v_debited + v_total;
+    v_removed := v_removed + (q.ctg_escrow - v_new);
+  END LOOP;
+  RETURN jsonb_build_object('quests', v_quests, 'debited', v_debited, 'removed_from_escrow', v_removed);
+END $$;
+REVOKE ALL ON FUNCTION public.backfill_quest_ctg_escrow() FROM PUBLIC, anon, authenticated;
+SELECT public.backfill_quest_ctg_escrow() AS rattrapage_ctg;

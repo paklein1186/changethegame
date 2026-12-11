@@ -1,4 +1,5 @@
--- Diagnostic des distributions de quête passées : LECTURE SEULE, ne répare rien.
+-- Diagnostic des distributions de quête passées : LECTURE SEULE, ne répare rien (le rattrapage $CTG
+-- décidé par PA est fait par la migration ; la requête 4 en donne l'aperçu).
 -- À lancer en production AVANT de fusionner 20270113200000_quest_distribution.sql (il ne lit que des
 -- tables et colonnes qui existent déjà), une requête à la fois.
 --
@@ -52,7 +53,8 @@ ORDER BY a.created_at;
 -- 3. Le séquestre de chaque quête concernée : ce qu'il contient, ce qui a été financé (et débité d'un
 --    portefeuille), ce qui en est sorti selon le journal. Un séquestre plus grand que les débits inscrits
 --    n'est adossé à aucun portefeuille : la nouvelle fonction de distribution le transformerait en vrais
---    jetons. Les $CTG mis en séquestre par l'écran n'ont jamais été débités (ctg_debites reste à 0).
+--    jetons. Avant la fusion, les $CTG mis en séquestre par l'écran n'ont jamais été débités (ctg_debites
+--    reste à 0) : la requête 4 montre le rattrapage que la migration fera.
 WITH f AS (
   SELECT quest_id, sum(amount) FILTER (WHERE currency = 'coins') AS coins, sum(amount) FILTER (WHERE currency = 'ctg') AS ctg
   FROM quest_funding_contributions WHERE refunded_at IS NULL GROUP BY quest_id
@@ -79,3 +81,39 @@ LEFT JOIN dt ON dt.quest_id = q.id::text
 LEFT JOIN a ON a.quest_id = q.id::text
 WHERE q.coins_escrow <> 0 OR q.ctg_escrow <> 0 OR f.quest_id IS NOT NULL OR dc.quest_id IS NOT NULL OR a.quest_id IS NOT NULL
 ORDER BY q.title;
+
+-- 4. Aperçu du rattrapage $CTG que la migration fera à la fusion (décision de PA : débiter le financeur).
+--    Pour chaque financement $CTG jamais débité : sa part de ce que le séquestre contient encore, le
+--    solde actuel du financeur, ce qui sera débité, et le séquestre de la quête après le rattrapage.
+--    Les chiffres réels sont ceux du moment de la fusion (un solde peut bouger d'ici là).
+WITH u AS (
+  SELECT fc.*, (SELECT coalesce(sum(b.amount), 0) FROM quest_funding_contributions b
+                WHERE b.quest_id = fc.quest_id AND b.currency = 'ctg' AND b.refunded_at IS NULL
+                  AND EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = b.funder_user_id
+                                AND t.reward_key IN ('quest_escrow:' || b.id, 'quest_escrow_backfill:' || b.id))) AS deja_adosse
+  FROM quest_funding_contributions fc
+  WHERE fc.currency = 'ctg' AND fc.refunded_at IS NULL AND fc.amount > 0
+    AND NOT EXISTS (SELECT 1 FROM ctg_transactions t WHERE t.user_id = fc.funder_user_id
+                      AND t.reward_key IN ('quest_escrow:' || fc.id, 'quest_escrow_backfill:' || fc.id))
+), s AS (
+  SELECT quest_id, sum(amount) AS su, max(deja_adosse) AS deja_adosse FROM u GROUP BY quest_id
+), d AS (
+  SELECT u.quest_id, u.id AS financement, u.funder_user_id, u.created_at, u.amount,
+    CASE WHEN s.su > 0 THEN round(floor(u.amount * least(greatest(q.ctg_escrow - s.deja_adosse, 0), s.su) / s.su * 100) / 100, 2) ELSE 0 END AS part,
+    coalesce(w.balance, 0) AS solde
+  FROM u JOIN s ON s.quest_id = u.quest_id JOIN quests q ON q.id = u.quest_id
+  LEFT JOIN ctg_wallets w ON w.user_id = u.funder_user_id
+)
+SELECT q.title AS quete, p.name AS financeur, d.created_at::date AS finance_le, d.amount AS ctg_finances,
+  d.part AS part_du_sequestre, d.solde AS solde_actuel, least(d.part, d.solde) AS sera_debite,
+  d.part - least(d.part, d.solde) AS manque, q.ctg_escrow AS sequestre_avant,
+  least(q.ctg_escrow, s.deja_adosse + sum(least(d.part, d.solde)) OVER (PARTITION BY d.quest_id)) AS sequestre_apres
+FROM d JOIN quests q ON q.id = d.quest_id JOIN s ON s.quest_id = d.quest_id
+LEFT JOIN profiles p ON p.user_id = d.funder_user_id
+UNION ALL
+-- Séquestres $CTG sans aucun financement : remis à zéro.
+SELECT q.title, NULL, NULL, 0, 0, 0, 0, 0, q.ctg_escrow, 0
+FROM quests q
+WHERE q.ctg_escrow > 0 AND NOT EXISTS (SELECT 1 FROM quest_funding_contributions fc
+                                       WHERE fc.quest_id = q.id AND fc.currency = 'ctg' AND fc.refunded_at IS NULL)
+ORDER BY 1, 3;
