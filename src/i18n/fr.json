@@ -16180,5 +16180,17 @@
     "setAvailabilityHint": "Ce service vient d'une compétence que vous avez confirmée : il est gratuit et ouvert à toute date tant que vous n'avez pas fixé vos créneaux. Indiquez quand vous êtes disponible, ou modifiez le service (durée, tarif, description).",
     "setAvailability": "Régler mes disponibilités",
     "editService": "Modifier le service"
+  },
+  "questNature": {
+    "IDEA": "Idée",
+    "PROJECT": "Projet",
+    "MISSION": "Mission",
+    "METHODOLOGY": "Méthodologie"
+  },
+  "methodologyQuests": {
+    "title": "Méthodologies",
+    "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
+    "badge": "Quête · méthodologie",
+    "membersOnly": "Membres de la guilde"
   }
 }
