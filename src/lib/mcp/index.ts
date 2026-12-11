@@ -11,6 +11,9 @@ import getGuildActivity from "./tools/get-guild-activity";
 import describeIntegrationFormat from "./tools/describe-integration-format";
 import findExisting from "./tools/find-existing";
 import proposeIntegration from "./tools/propose-integration";
+import listMyEntities from "./tools/list-my-entities";
+import getEntity from "./tools/get-entity";
+import updateEntity from "./tools/update-entity";
 
 // The OAuth issuer must be the direct Supabase host, built from the project ref
 // (inlined by Vite at build time) so this module stays import-safe.
@@ -21,7 +24,7 @@ export default defineMcp({
   title: "changethegame",
   version: "0.1.0",
   instructions:
-    "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` → `find_existing` → `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). All data is scoped by the platform's access rules — only what this user may see is returned.",
+    "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` → `find_existing` → `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). All data is scoped by the platform's access rules — only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -39,5 +42,8 @@ export default defineMcp({
     describeIntegrationFormat,
     findExisting,
     proposeIntegration,
+    listMyEntities,
+    getEntity,
+    updateEntity,
   ],
 });
