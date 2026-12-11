@@ -59,4 +59,4 @@
 - [x] Vérifier les fonctions, les deux gardes actives et les droits des propositions de quête.
 - [x] Régénérer le manifeste MCP et confirmer les six outils demandés.
 - [x] Relancer le contrôle de sécurité avant republication (aucune alerte critique).
-- [ ] Demander la republication incluant MCP.
+- [x] Demander la republication incluant MCP (demande acceptée ; fin du déploiement non confirmée).
