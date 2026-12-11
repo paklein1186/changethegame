@@ -12,7 +12,7 @@ export default function GuildsInfoPage() {
 
       <ContentCTA links={[
         { label: t("uiGuildsInfoPage.browseGuilds"), href: "/explore?tab=guilds" },
-        { label: t("uiGuildsInfoPage.createAGuild"), href: "/me/guilds" },
+        { label: t("uiGuildsInfoPage.createAGuild"), href: "/explore?tab=entities&create=guild" },
       ]} />
     </ContentPageShell>
   );

@@ -176,7 +176,7 @@ export function GuildMembershipSettingsPanel({ guild, guildId }: Props) {
 
           <p className="text-xs text-muted-foreground -mt-2">
             {t("uiGuildMembershipSettingsPanel.membershipFeesArePaidInCoins")} {rate.toFixed(2)} {t("uiGuildMembershipSettingsPanel.membersTopUpTheirCoinsFrom")}{" "}
-            <Link to="/settings/wallet" className="text-primary underline underline-offset-2">wallet</Link>.
+            <Link to="/work?tab=wallet" className="text-primary underline underline-offset-2">wallet</Link>.
           </p>
 
           {/* Fee editor — depends on the billing model */}

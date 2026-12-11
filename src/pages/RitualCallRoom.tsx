@@ -327,9 +327,9 @@ export default function RitualCallRoom() {
   };
 
   const backUrl = ritual?.guild_id
-    ? `/guilds/${ritual.guild_id}?tab=rituals`
+    ? `/guilds/${ritual.guild_id}?tab=activity&section=rituals`
     : ritual?.quest_id
-      ? `/quests/${ritual.quest_id}?tab=rituals`
+      ? `/quests/${ritual.quest_id}?tab=activity&section=rituals`
       : "/work";
 
   // ─── Guards ────────────────────────────────────────────────

@@ -1050,7 +1050,9 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                           className="text-destructive border-destructive/30 hover:bg-destructive/10"
                           onClick={async () => {
                             if (!confirm(t("uiQuestSettings.areYouSureYouWantTo"))) return;
-                            await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id);
+                            const { data: removed, error: removeError } = await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id).select("id");
+                      // La base n'écrit rien, sans erreur, quand les droits manquent : ne pas annoncer une suppression qui n'a pas eu lieu.
+                      if (removeError || !removed?.length) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError?.message, variant: "destructive" }); return; }
                             toast({ title: t("uiQuestSettings.questDeleted") });
                             navigate("/explore?tab=quests");
                           }}

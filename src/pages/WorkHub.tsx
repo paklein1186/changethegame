@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSearchParams, Link } from "react-router-dom";
-import { Briefcase, FileEdit, Plus, CalendarDays, MoreHorizontal, ListTodo, Calendar, Lightbulb, Scale } from "lucide-react";
+import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, GraduationCap, Coins } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useTabOrder } from "@/hooks/useTabOrder";
@@ -28,6 +28,10 @@ import MyCourses from "./MyCourses";
 import { WorkTasksTab } from "@/components/work/WorkTasksTab";
 import { WorkCalendarTab } from "@/components/work/WorkCalendarTab";
 import { ContributionsDashboard } from "@/components/ocu/ContributionsDashboard";
+import { MonOVNPanel } from "@/components/home/MonOVNPanel";
+import { MyServicesPanel } from "@/components/MyServicesPanel";
+import { WalletTab } from "@/components/WalletTab";
+import { resolveTab } from "@/lib/tabAliases";
 
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import guildPattern from "@/assets/patterns/guild-pattern.jpg";
@@ -53,7 +57,8 @@ export default function WorkHub() {
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.work"));
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") || "tasks";
+  // Un ancien nom (?tab=guilds, ovn…) mène à l'onglet qui le contient, un nom inconnu aux tâches (src/lib/tabAliases.ts).
+  const tab = resolveTab("work", searchParams.get("tab")).tab;
   const setTab = (t: string) => setSearchParams({ tab: t });
   const [showMore, setShowMore] = useState(true);
   const tabsListRef = useRef<HTMLDivElement>(null);
@@ -62,7 +67,7 @@ export default function WorkHub() {
 
   const { data: myQuests, isLoading: questsLoading } = useUserQuestParticipations(currentUser.id || undefined);
   const { data: myPods, isLoading: podsLoading } = useUserPodMemberships(currentUser.id || undefined);
-  const { data: myServices, isLoading: servicesLoading } = useUserServices(currentUser.id || undefined);
+  const { data: myServices } = useUserServices(currentUser.id || undefined);
   const { data: drafts, isLoading: draftsLoading } = useMyDrafts(currentUser.id || undefined, tab === "drafts");
   const { data: myGuilds, isLoading: guildsLoading } = useUserGuildMemberships(currentUser.id || undefined);
   const { data: myCompanies, isLoading: companiesLoading } = useWorkCompanies(currentUser.id || undefined);
@@ -132,6 +137,8 @@ export default function WorkHub() {
             { value: "services", label: <><span className="hidden sm:inline">{t("work.services")}</span><span className="sm:hidden">{t("tabs.services")}</span> ({servicesList.length})</> },
             { value: "bookings", label: <>{t("tabs.bookings")}<HintTooltip {...HINTS.tooltips.workBookings} /></> },
             { value: "calendar", label: <><Calendar className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("uiWorkHub.calendar")}</span></> },
+            { value: "courses", label: <><GraduationCap className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.courses")}</span></> },
+            { value: "wallet", label: <><Coins className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.wallet")}</span></> },
             { value: "contributions", label: <><Scale className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("uiWorkHub.contributions")}</span></> },
             { value: "drafts", label: <>{t("tabs.drafts")} ({drafts ? totalDrafts : "…"})</> },
           ];
@@ -214,6 +221,9 @@ export default function WorkHub() {
 
         {/* ── Pods ── */}
         <TabsContent value="teams">
+          <div className="flex justify-end mb-3">
+            <Button size="sm" variant="outline" asChild><Link to="/me/companies"><Building2 className="h-4 w-4 mr-1" /> {t("work.createOrganisation")}</Link></Button>
+          </div>
           {teamsLoading && teamsList.length === 0 && <WorkListLoading />}
           {!teamsLoading && teamsList.length === 0 && (
             <EmptyHint {...HINTS.empty.workTeams} persona={persona} />
@@ -252,38 +262,28 @@ export default function WorkHub() {
           </div>
         </TabsContent>
 
-        {/* ── Services ── */}
+        {/* ── Services : créer, modifier, activer ; disponibilités juste en dessous ── */}
         <TabsContent value="services">
-          {servicesLoading && <WorkListLoading />}
-          {!servicesLoading && servicesList.length === 0 && (
-            <EmptyHint {...HINTS.empty.workServices} persona={persona} />
+          {currentUser.id && (
+            <div className="space-y-8">
+              <MyServicesPanel userId={currentUser.id} />
+              <section aria-labelledby="work-availability">
+                <h2 id="work-availability" className="font-display text-lg font-semibold mb-3">{t("work.availability")}</h2>
+                <MyAvailability bare />
+              </section>
+            </div>
           )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {servicesList.map((svc: any, i: number) => (
-              <motion.div key={svc.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                <Link to={`/services/${svc.id}`} className="flex gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                  <Thumb src={svc.image_url} fallback={servicePattern} alt={svc.title} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between">
-                      <h4 className="font-display font-semibold truncate">{svc.title}</h4>
-                      {svc.price_amount != null && (
-                        <Badge className="bg-primary/10 text-primary border-0 text-xs shrink-0">
-                          {svc.price_amount === 0 ? t("uiWorkHub.free") : `€${svc.price_amount}`}
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-1 mt-1">{svc.description}</p>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
         </TabsContent>
 
         {/* ── Contributions ── */}
         <TabsContent value="contributions">
-          <ContributionsDashboard />
+          <div className="space-y-6">
+            {currentUser.id && <MonOVNPanel userId={currentUser.id} />}
+            <ContributionsDashboard />
+          </div>
         </TabsContent>
+
+        <TabsContent value="wallet"><WalletTab /></TabsContent>
 
         {/* ── Drafts ── */}
         <TabsContent value="drafts">
@@ -378,16 +378,19 @@ export default function WorkHub() {
         </TabsContent>
 
         <TabsContent value="courses"><MyCourses bare /></TabsContent>
-        <TabsContent value="availability"><MyAvailability bare /></TabsContent>
-        <TabsContent value="bookings"><MyBookings bare /></TabsContent>
+        <TabsContent value="bookings">
+          <div className="space-y-8">
+            <MyBookings bare />
+            <MyRequests bare />
+          </div>
+        </TabsContent>
         <TabsContent value="calendar"><WorkCalendarTab /></TabsContent>
-        <TabsContent value="requests"><MyRequests bare /></TabsContent>
       </Tabs>
     </PageShell>
   );
 }
 
-const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "contributions", "drafts"];
+const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "drafts"];
 
 function WorkListLoading() {
   return <div className="grid gap-3 md:grid-cols-2" aria-busy="true">

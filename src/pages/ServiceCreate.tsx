@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link, useSearchParams } from "react-router-dom";
@@ -204,8 +205,7 @@ export default function ServiceCreate() {
               .map(f => ({
                 user_id: f.follower_id,
                 type: "FOLLOWED_USER_NEW_SERVICE",
-                title: `New service from ${(user as any).user_metadata?.name || "someone you follow"}`,
-                body: `"${title.trim()}" — book a session`,
+                ...notifColumns(notifText("followedUserService", { actor: (user as any).user_metadata?.name || "", service: title.trim() })),
                 related_entity_type: "SERVICE",
                 related_entity_id: serviceId,
                 deep_link_url: `/services/${serviceId}`,
@@ -220,7 +220,7 @@ export default function ServiceCreate() {
       if (isEditMode && editId) {
         navigate(`/services/${editId}`);
       } else {
-        navigate("/me?tab=services");
+        navigate("/work?tab=services");
       }
     },
     onError: (err: any) => {
@@ -245,7 +245,7 @@ export default function ServiceCreate() {
               <p className="text-xs text-muted-foreground mt-0.5">
                 {t("uiServiceCreate.youDonTHaveGlobalAvailability")}
               </p>
-              <Link to="/me/availability">
+              <Link to="/work?tab=services">
                 <Button variant="outline" size="sm" className="mt-2 gap-1.5">
                   {t("uiServiceCreate.setUpAvailability")} <ArrowRight className="h-3.5 w-3.5" />
                 </Button>

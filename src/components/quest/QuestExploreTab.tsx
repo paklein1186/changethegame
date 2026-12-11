@@ -293,6 +293,12 @@ export function QuestExploreTab({
               )}
             </div>
 
+            {!isLoggedIn && (
+              <p className="text-sm text-muted-foreground">
+                {t("questActivity.needsGuest")}{" "}
+                <Link to={`/login?redirect=${encodeURIComponent(`/quests/${quest.id}`)}`} className="text-primary hover:underline">{t("questActivity.needsGuestLogin")}</Link>
+              </p>
+            )}
             {isLoggedIn && (
               <QuestProposals
                 questId={quest.id}

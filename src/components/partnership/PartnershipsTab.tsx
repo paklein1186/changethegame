@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Handshake, Send, Inbox, CheckCircle, XCircle, Clock, ExternalLink, X } from "lucide-react";
@@ -72,14 +73,13 @@ export function PartnershipsTab({ entityType, entityId, isAdmin }: Props) {
             const srcTable = entityType === "GUILD" ? "guilds" : "companies";
             const { data: srcEntity } = await supabase.from(srcTable).select("name").eq("id", entityId).maybeSingle();
             const srcName = (srcEntity as any)?.name ?? "A partner";
-            const deepLink = reqType === "GUILD" ? `/guilds/${reqId}?tab=partners` : `/companies/${reqId}?tab=partners`;
+            const deepLink = reqType === "GUILD" ? `/guilds/${reqId}` : `/companies/${reqId}?tab=partnerships`;
 
             for (const adminId of adminIds) {
               await supabase.from("notifications").insert({
                 user_id: adminId,
                 type: "UNIT_PARTNERSHIP_ACCEPTED",
-                title: "Partnership accepted!",
-                body: `Your partnership with ${srcName} was accepted`,
+                ...notifColumns(notifText("partnershipAccepted", { partner: srcName })),
                 related_entity_type: reqType,
                 related_entity_id: reqId,
                 deep_link_url: deepLink,

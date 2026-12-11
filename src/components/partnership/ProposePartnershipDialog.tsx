@@ -85,7 +85,7 @@ export function ProposePartnershipDialog({ open, onOpenChange, fromEntityType, f
         const srcTable = fromEntityType === "GUILD" ? "guilds" : "companies";
         const { data: srcEntity } = await supabase.from(srcTable).select("name").eq("id", fromEntityId).maybeSingle();
         const srcName = (srcEntity as any)?.name ?? "An entity";
-        const deepLink = tab === "GUILD" ? `/guilds/${selectedId}?tab=partners` : `/companies/${selectedId}?tab=partners`;
+        const deepLink = tab === "GUILD" ? `/guilds/${selectedId}` : `/companies/${selectedId}?tab=partnerships`;
 
         for (const adminId of adminIds) {
           await supabase.from("notifications").insert({

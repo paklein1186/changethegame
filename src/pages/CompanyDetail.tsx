@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
@@ -77,7 +78,7 @@ export default function CompanyDetail() {
   const { data: contact } = usePublicProfile(company?.contact_user_id ?? undefined);
 
   const [searchParamsC, setSearchParamsC] = useSearchParams();
-  const activeCompanyTab = searchParamsC.get("tab") || "overview";
+  const requestedCompanyTab = resolveTab("company", searchParamsC.get("tab")).tab;
   const setActiveCompanyTab = (v: string) => setSearchParamsC(prev => {
     const next = new URLSearchParams(prev);
     if (v === "overview") next.delete("tab"); else next.set("tab", v);
@@ -133,6 +134,7 @@ export default function CompanyDetail() {
   const memberRole = currentMembership?.role;
   const isAdmin = isLoggedIn && (memberRole === "admin" || memberRole === "owner" || memberRole === "ADMIN" || checkIsGlobalAdmin(currentUser.email));
   const isMember = !!currentMembership;
+  const activeCompanyTab = availableTab("company", requestedCompanyTab, (tab) => tab !== "ai-chat" || isMember);
 
   const createService = async () => {
     if (!svcTitle.trim()) return;

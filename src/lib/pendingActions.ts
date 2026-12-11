@@ -1,0 +1,77 @@
+/**
+ * « À traiter » sur la home : une ligne par type de demande et par contexte, lue par `home_pending_actions()`
+ * (une seule requête, avec les droits de la personne). Ici seulement le lien et l'ordre d'affichage, pour que chaque
+ * ligne mène à l'écran où l'on répond.
+ */
+export type PendingKind =
+  | "booking"
+  | "integration_draft"
+  | "role_request"
+  | "guild_application"
+  | "affiliation"
+  | "link_entity"
+  | "link_guild"
+  | "link_quest"
+  | "claim"
+  | "free_seat"
+  | "skill_to_confirm";
+
+export interface PendingAction {
+  kind: PendingKind;
+  context_type: string;
+  context_id: string | null;
+  context_name: string | null;
+  total: number;
+  first_id: string;
+}
+
+/** Ce qui fait attendre quelqu'un d'autre passe avant ce qui n'attend que soi. */
+export const PENDING_ORDER: PendingKind[] = [
+  "booking",
+  "guild_application",
+  "role_request",
+  "affiliation",
+  "claim",
+  "link_entity",
+  "link_guild",
+  "link_quest",
+  "free_seat",
+  "integration_draft",
+  "skill_to_confirm",
+];
+
+export function pendingHref(a: PendingAction): string {
+  const id = a.context_id ?? "";
+  switch (a.kind) {
+    case "booking":
+      return a.total === 1 ? `/bookings/${a.first_id}` : "/work?tab=bookings";
+    case "integration_draft":
+      return `/integrer/${a.first_id}`;
+    case "role_request":
+      return `/guilds/${id}/settings?tab=roles`;
+    case "guild_application":
+      return `/guilds/${id}/settings?tab=applications`;
+    case "affiliation":
+    case "free_seat":
+      return `/rejoindre/${id}`;
+    case "link_entity":
+      if (a.context_type === "COMPANY") return `/companies/${id}/settings?tab=partnerships`;
+      if (a.context_type === "TERRITORY") return `/territories/${id}`;
+      return `/guilds/${id}/settings?tab=partnerships`;
+    case "link_guild":
+      return `/guilds/${id}/settings?tab=partnerships`;
+    case "link_quest":
+      return `/quests/${id}/settings?tab=register`;
+    case "claim":
+      return `/guilds/${id}`;
+    case "skill_to_confirm":
+      return `/users/${id}`;
+  }
+}
+
+/** Trie et écarte les types inconnus (une base plus récente que l'écran ne doit rien casser). */
+export function sortPending(rows: PendingAction[]): PendingAction[] {
+  return rows
+    .filter((r) => PENDING_ORDER.includes(r.kind) && r.total > 0)
+    .sort((a, b) => PENDING_ORDER.indexOf(a.kind) - PENDING_ORDER.indexOf(b.kind) || (a.context_name ?? "").localeCompare(b.context_name ?? ""));
+}

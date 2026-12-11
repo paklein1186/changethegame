@@ -500,7 +500,7 @@ export default function CreativeLanding() {
                 )}
               </div>
               <Button variant="ghost" size="sm" asChild className="mt-4">
-                <Link to="/services">{t("personaPages.creative.sessionsAll")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
+                <Link to="/explore?tab=services">{t("personaPages.creative.sessionsAll")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
               </Button>
             </div>
           </div>

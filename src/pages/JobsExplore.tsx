@@ -180,7 +180,7 @@ export default function JobsExplore({ bare }: Props) {
                     ) : job.organization_name ? (
                       <span className="text-xs text-muted-foreground shrink-0">— {job.organization_name}</span>
                     ) : creator ? (
-                      <Link to={`/profile/${creator.id}`} className="text-xs text-muted-foreground hover:text-primary transition-colors shrink-0">
+                      <Link to={`/users/${creator.id}`} className="text-xs text-muted-foreground hover:text-primary transition-colors shrink-0">
                         — {creator.name}
                       </Link>
                     ) : null}
@@ -246,7 +246,7 @@ export default function JobsExplore({ bare }: Props) {
                       <span>{job.organization_name}</span>
                     </span>
                   ) : creator ? (
-                    <Link to={`/profile/${creator.id}`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                    <Link to={`/users/${creator.id}`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
                       <Avatar className="h-5 w-5 rounded">
                         <AvatarImage src={creator.avatar_url ?? undefined} />
                         <AvatarFallback className="rounded text-[8px]">{(creator.name ?? "U").charAt(0).toUpperCase()}</AvatarFallback>
