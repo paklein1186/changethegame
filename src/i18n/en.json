@@ -6340,7 +6340,11 @@
     "fundedQuest": "funded quest",
     "joinedThePlatform": "joined the platform",
     "startedFollowing": "started following",
-    "someone": "Someone"
+    "someone": "Someone",
+    "joined": "joined",
+    "posted": "posted",
+    "inContext": "in",
+    "earnedSubtask": "completed the task"
   },
   "uiIncomingBookings": {
     "viewAll": "View all",
@@ -15568,5 +15572,33 @@
       "declined": "Declined",
       "withdrawn": "Withdrawn"
     }
+  },
+  "homeQuests": {
+    "title": "My active quests",
+    "seeAll": "All my quests",
+    "level": {
+      "lead": "Lead",
+      "equipe": "Team",
+      "contributeur": "Contributor"
+    },
+    "overdue": "overdue, {{date}}",
+    "openNeeds_one": "{{count}} open need",
+    "openNeeds_other": "{{count}} open needs",
+    "quiet": "No recent news",
+    "empty": "You are not contributing to any active quest.",
+    "emptyAction": "Find a quest to help",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show less"
+  },
+  "homeGuilds": {
+    "title": "What's moving in my guilds",
+    "subtitle": "Guilds you belong to or follow, last {{count}} days.",
+    "posts_one": "{{count}} post",
+    "posts_other": "{{count}} posts",
+    "newMembers_one": "{{count}} new member",
+    "newMembers_other": "{{count}} new members",
+    "newQuests_one": "{{count}} new quest",
+    "newQuests_other": "{{count}} new quests",
+    "latestQuest": "New quest: {{title}}"
   }
 }
