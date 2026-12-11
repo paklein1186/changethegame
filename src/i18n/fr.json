@@ -3366,7 +3366,7 @@
     "notFound": "Territoire introuvable",
     "backToExplore": "← Retour à Explorer",
     "tabs": {
-      "portal": "Portail",
+      "portal": "Résumé",
       "ecosystem": "Écosystème",
       "quests": "Quêtes",
       "living": "Vivant",
@@ -3488,11 +3488,15 @@
     }
   },
   "guestPortal": {
+    "quietText": "Aucun collectif ni aucune quête n'y est encore rattaché. Les premières initiatives liées à {{name}} donneront vie à cette page.",
+    "quietTitle": "{{name}} n'a pas encore d'histoire ici",
+    "introText": "Les collectifs qui y agissent, les quêtes qui avancent en ce moment et les milieux naturels dont on prend soin : voici {{name}} vu par celles et ceux qui le font bouger.",
+    "introTitle": "Ce qui fait vivre {{name}}",
     "welcomeTo": "Bienvenue sur {{name}}",
     "defaultSummary": "Ce territoire fait partie du réseau régénératif CTG. Les membres y collaborent sur des quêtes, partagent des ressources et prennent soin des écosystèmes locaux.",
     "atAGlance": "Le territoire en un coup d'œil",
-    "pristineTitle": "Ce territoire attend son premier pionnier",
-    "pristineHint": "Personne n'a encore revendiqué le stewardship. Soyez le premier à l'activer.",
+    "pristineTitle": "Vous agissez sur ce territoire ?",
+    "pristineHint": "Rattachez-y votre collectif ou votre quête : elle sera la première à apparaître ici. Et si vous connaissez bien le lieu, devenez son steward pour relier celles et ceux qui y agissent.",
     "stats": {
       "members": "Membres",
       "quests": "Quêtes",
@@ -3506,8 +3510,8 @@
     "activeGuilds": "Guildes actives",
     "membersCount": "{{count}} membres",
     "exploreWithin": "Explorer au sein de {{name}}",
-    "joinCommunity": "Rejoindre la communauté {{name}}",
-    "joinHint": "Connectez-vous avec des pionniers régénératifs, contribuez à des quêtes et aidez à piloter la transition de ce territoire.",
+    "joinCommunity": "Vous vivez ou agissez sur ce territoire ?",
+    "joinHint": "Rattachez-vous-y pour suivre ce qui s'y passe, rejoindre une quête ou proposer votre aide à celles et ceux qui en ont besoin.",
     "setAsMyTerritory": "Définir comme mon territoire",
     "joinCtg": "Rejoindre CTG",
     "signIn": "Se connecter"
@@ -6764,8 +6768,8 @@
     "photoCredit": "Crédit photo",
     "photoSource": "Source de la photo",
     "unchartedTerritory": "Territoire inexploré",
-    "thisTerritoryHasNoStewardYet": "Ce territoire n'a pas encore de steward",
-    "beTheFirstToPlantRoots": "Soyez la première personne à vous y ancrer. Débloquez ce territoire, configurez son portail et gagnez le badge Pionnier.",
+    "thisTerritoryHasNoStewardYet": "Ce territoire cherche son premier steward",
+    "beTheFirstToPlantRoots": "Un steward relie celles et ceux qui agissent ici et fait vivre cette page. Vous connaissez bien le lieu ? Proposez-vous et recevez le badge Pionnier.",
     "follow": "Suivre",
     "generatingLandscape": "Recherche de photos du lieu…",
     "pioneer": "Pionnier",
@@ -15273,5 +15277,38 @@
     "signInForMatches": "Connectez-vous pour voir qui pourrait aider.",
     "showAll": "Voir les {{count}} besoins",
     "showLess": "Réduire"
+  },
+  "territoryHighlights": {
+    "guildsTitle": "Les guildes les plus actives",
+    "guildsHint": "Les collectifs qui portent le plus de quêtes en ce moment sur {{name}}.",
+    "questsTitle": "Les quêtes les plus actives",
+    "questsHint": "Celles qui avancent, rassemblent et cherchent encore des forces.",
+    "systemsTitle": "Les systèmes naturels les plus mobilisés",
+    "systemsHint": "Rivières, forêts, sols… les milieux dont les quêtes et les collectifs prennent soin.",
+    "questsRunning_one": "{{count}} quête en cours",
+    "questsRunning_other": "{{count}} quêtes en cours",
+    "recentNews_one": "{{count}} nouvelle récente",
+    "recentNews_other": "{{count}} nouvelles récentes",
+    "people_one": "{{count}} personne",
+    "people_other": "{{count}} personnes",
+    "openNeeds_one": "{{count}} besoin ouvert",
+    "openNeeds_other": "{{count}} besoins ouverts",
+    "questsCaring_one": "{{count}} quête",
+    "questsCaring_other": "{{count}} quêtes",
+    "allies_one": "{{count}} allié",
+    "allies_other": "{{count}} alliés",
+    "systemType": {
+      "river_watershed": "Rivière, bassin versant",
+      "wetland_peatland": "Zone humide, tourbière",
+      "forest_woodland": "Forêt, bois",
+      "soil_system_agroecosystem": "Sol, agroécosystème",
+      "grassland_meadow": "Prairie",
+      "urban_ecosystem": "Écosystème urbain",
+      "mountain_slope": "Montagne, versant",
+      "coastline_estuary": "Littoral, estuaire",
+      "aquifer_spring": "Nappe, source",
+      "climate_cell": "Cellule climatique",
+      "other": "Milieu naturel"
+    }
   }
 }

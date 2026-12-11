@@ -3366,7 +3366,7 @@
     "notFound": "Territory not found",
     "backToExplore": "← Back to Explore",
     "tabs": {
-      "portal": "Portal",
+      "portal": "Overview",
       "ecosystem": "Ecosystem",
       "quests": "Quests",
       "living": "Living",
@@ -3488,11 +3488,15 @@
     }
   },
   "guestPortal": {
+    "quietText": "No collective or quest is linked to it yet. The first initiatives connected to {{name}} will bring this page to life.",
+    "quietTitle": "{{name}} has no story here yet",
+    "introText": "The collectives at work here, the quests moving forward right now and the natural places people care for: {{name}} as seen by those who make it move.",
+    "introTitle": "What keeps {{name}} alive",
     "welcomeTo": "Welcome to {{name}}",
     "defaultSummary": "This territory is part of the CTG regenerative network. Members here collaborate on quests, share resources, and care for local ecosystems.",
     "atAGlance": "Territory at a glance",
-    "pristineTitle": "This territory is waiting for its first pioneer",
-    "pristineHint": "No one has claimed stewardship yet. Be the first to activate it.",
+    "pristineTitle": "Do you act in this territory?",
+    "pristineHint": "Link your collective or your quest to it: it will be the first to appear here. And if you know the place well, become its steward to connect the people who act here.",
     "stats": {
       "members": "Members",
       "quests": "Quests",
@@ -3506,8 +3510,8 @@
     "activeGuilds": "Active Guilds",
     "membersCount": "{{count}} members",
     "exploreWithin": "Explore within {{name}}",
-    "joinCommunity": "Join the {{name}} community",
-    "joinHint": "Connect with regenerative pioneers, contribute to quests, and help steward this territory's transition.",
+    "joinCommunity": "Do you live or act in this territory?",
+    "joinHint": "Link yourself to it to follow what happens here, join a quest or offer your help to those who need it.",
     "setAsMyTerritory": "Set as my territory",
     "joinCtg": "Join CTG",
     "signIn": "Sign in"
@@ -6764,8 +6768,8 @@
     "photoCredit": "Photo credit",
     "photoSource": "Photo source",
     "unchartedTerritory": "Uncharted Territory",
-    "thisTerritoryHasNoStewardYet": "This territory has no steward yet",
-    "beTheFirstToPlantRoots": "Be the first to plant roots here. Unlock this territory, set up its portal, and earn the Pioneer badge.",
+    "thisTerritoryHasNoStewardYet": "This territory is looking for its first steward",
+    "beTheFirstToPlantRoots": "A steward connects the people acting here and keeps this page alive. Know the place well? Step forward and earn the Pioneer badge.",
     "follow": "Follow",
     "generatingLandscape": "Looking for photos of the place…",
     "pioneer": "Pioneer",
@@ -15273,5 +15277,38 @@
     "signInForMatches": "Sign in to see who could help.",
     "showAll": "Show all {{count}} needs",
     "showLess": "Show less"
+  },
+  "territoryHighlights": {
+    "guildsTitle": "Most active guilds",
+    "guildsHint": "The collectives carrying the most quests in {{name}} right now.",
+    "questsTitle": "Most active quests",
+    "questsHint": "The ones moving forward, bringing people together and still looking for help.",
+    "systemsTitle": "Most mobilised natural systems",
+    "systemsHint": "Rivers, forests, soils… the living places quests and collectives care for.",
+    "questsRunning_one": "{{count}} quest running",
+    "questsRunning_other": "{{count}} quests running",
+    "recentNews_one": "{{count}} recent update",
+    "recentNews_other": "{{count}} recent updates",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "openNeeds_one": "{{count}} open need",
+    "openNeeds_other": "{{count}} open needs",
+    "questsCaring_one": "{{count}} quest",
+    "questsCaring_other": "{{count}} quests",
+    "allies_one": "{{count}} ally",
+    "allies_other": "{{count}} allies",
+    "systemType": {
+      "river_watershed": "River, watershed",
+      "wetland_peatland": "Wetland, peatland",
+      "forest_woodland": "Forest, woodland",
+      "soil_system_agroecosystem": "Soil, agroecosystem",
+      "grassland_meadow": "Grassland, meadow",
+      "urban_ecosystem": "Urban ecosystem",
+      "mountain_slope": "Mountain, slope",
+      "coastline_estuary": "Coastline, estuary",
+      "aquifer_spring": "Aquifer, spring",
+      "climate_cell": "Climate cell",
+      "other": "Natural system"
+    }
   }
 }
