@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MentionTextarea, extractAllMentions, renderMentions, type MentionedEntity } from "@/components/MentionTextarea";
 import { notifyChatMentions } from "@/lib/commentNotifications";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyPodMessage } from "@/lib/broadcastNotifications";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -213,7 +213,6 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { notifyPodMessage } = useNotifications();
 
   const { data: thread } = useUnitChatThread(entityType, entityId);
   const { data: messages = [] } = useUnitChatMessages(thread?.id);
@@ -271,10 +270,8 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
       setPendingEntityMentions([]);
       qc.invalidateQueries({ queryKey: ["unit-chat-messages", threadId] });
 
-      // Notify pod members of new message
-      if (entityType === "POD") {
-        notifyPodMessage({ podId: entityId, authorId: currentUser.id, snippet: msg.trim().slice(0, 100) });
-      }
+      // Les autres membres du pod : la base relit le message et choisit les destinataires.
+      if (entityType === "POD" && inserted?.id) notifyPodMessage(inserted.id);
 
       // Mentions : lues par la base dans le message enregistré.
       if (inserted?.id && extractAllMentions(msg).length > 0) notifyChatMentions(inserted.id);

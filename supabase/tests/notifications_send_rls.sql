@@ -1,4 +1,6 @@
--- Notifications envoyées par les écrans (20270113100000_notifications_send_barrier.sql, 20270113120000_notifications_close_remaining_insert.sql).
+-- Aucun compte n'écrit de notification directement (20270113100000_notifications_send_barrier.sql,
+-- 20270113120000_notifications_close_remaining_insert.sql, fermée par 20270113190000_notify_broadcasts.sql) :
+-- ni politique d'insertion, ni fonction générique. Chaque thème a sa preuve exacte (supabase/tests/notify_*_rls.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/notifications_send_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -34,64 +36,40 @@ BEGIN
   IF p_got IS DISTINCT FROM p_want THEN RAISE EXCEPTION 'ÉCHEC : % (attendu %, obtenu %)', p_label, p_want, p_got; END IF;
   RAISE NOTICE 'OK : %', p_label;
 END $$;
--- Envoie une notification de n vers le destinataire r ; rend « insérées/refusées ».
-CREATE FUNCTION pg_temp.send(n int, r int, p_type text, p_extra text DEFAULT '') RETURNS text LANGUAGE sql AS $$
-  SELECT pg_temp.ask(n, format($q$SELECT (x->>'inserted') || '/' || (x->>'refused')
-    FROM public.send_notifications('[{"user_id":"f9100000-0000-4000-8000-00000000000%s","type":"%s","title":"Bonjour"%s}]'::jsonb) AS x$q$,
-    r, p_type, p_extra))
-$$;
-
 -- La porte
 SELECT pg_temp.expect('aucune politique d''insertion sur notifications, quel que soit son nom',
   (SELECT count(*)::text FROM pg_policies WHERE schemaname = 'public' AND tablename = 'notifications' AND cmd IN ('INSERT', 'ALL')), '0');
 SELECT pg_temp.expect('plus d''insertion directe par un compte connecté',
   pg_temp.ask(3, $q$INSERT INTO notifications (user_id, type, title) VALUES ('f9100000-0000-4000-8000-000000000002', 'ENTITY_NEW_DECISION', 'Hameçon') RETURNING id::text$q$), '42501');
-SELECT pg_temp.expect('un visiteur non connecté n''appelle pas la fonction',
+SELECT pg_temp.expect('l''admin de la guilde non plus',
+  pg_temp.ask(1, $q$INSERT INTO notifications (user_id, type, title) VALUES ('f9100000-0000-4000-8000-000000000002', 'ENTITY_NEW_DECISION', 'Hameçon') RETURNING id::text$q$), '42501');
+
+-- Plus de fonction générique : send_notifications n'est plus exécutable, pour aucun type
+SELECT pg_temp.expect('un compte connecté n''appelle plus send_notifications',
+  (SELECT CASE WHEN has_function_privilege('authenticated', 'public.send_notifications(jsonb)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
+SELECT pg_temp.expect('un visiteur non plus',
   (SELECT CASE WHEN has_function_privilege('anon', 'public.send_notifications(jsonb)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
-SELECT pg_temp.expect('les règles de lien ne sont pas appelables directement',
-  (SELECT CASE WHEN has_function_privilege('authenticated', 'public.notification_link_ok(uuid,uuid,text,text,text)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
+SELECT pg_temp.expect('l''appel est refusé, même vers un abonné',
+  pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9100000-0000-4000-8000-000000000004","type":"FOLLOWED_USER_NEW_POST","title":"Bonjour"}]'::jsonb) AS x$q$), '42501');
+SELECT pg_temp.expect('ni à soi-même',
+  pg_temp.ask(3, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9100000-0000-4000-8000-000000000003","type":"QUEST_UPDATE","title":"Bonjour"}]'::jsonb) AS x$q$), '42501');
+SELECT pg_temp.expect('aucun type n''est plus envoyable depuis les écrans',
+  (SELECT coalesce(array_length(public.notification_client_types(), 1), 0)::text), '0');
+SELECT pg_temp.expect('les écritures internes ne sont pas appelables directement',
+  (SELECT string_agg(f, ',' ORDER BY f) FROM unnest(ARRAY[
+     'notification_link_ok(uuid,uuid,text,text,text)',
+     'notification_write(uuid,uuid,text,text,jsonb,text,text,text,jsonb)',
+     'notification_broadcast(uuid,uuid[],text,text,jsonb,text,text,text,jsonb)']) f
+   WHERE has_function_privilege('authenticated', 'public.' || f, 'EXECUTE')), NULL);
 
--- Formes refusées
-SELECT pg_temp.expect('un lien extérieur est refusé',
-  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"https://evil.example"'), 'Links must be internal paths');
-SELECT pg_temp.expect('un lien « //hôte » est refusé',
-  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"//evil.example/x"'), 'Links must be internal paths');
-SELECT pg_temp.expect('un type réservé au serveur est refusé',
-  pg_temp.send(1, 2, 'CREDIT_RECEIVED'), 'Notification type CREDIT_RECEIVED cannot be sent from the app');
-
--- Lien entre l'expéditeur et le destinataire
-SELECT pg_temp.expect('un inconnu ne prévient pas un membre de la guilde',
-  pg_temp.send(3, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"/guilds/f9100000-0000-4000-8000-0000000000a1"'), '0/1');
-SELECT pg_temp.expect('l''admin prévient un membre de sa guilde',
-  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
-SELECT pg_temp.expect('l''expéditeur est enregistré',
-  (SELECT sender_user_id::text FROM notifications WHERE user_id = 'f9100000-0000-4000-8000-000000000002' AND type = 'ENTITY_NEW_DECISION'),
-  'f9100000-0000-4000-8000-000000000001');
-SELECT pg_temp.expect('un doublon de moins d''une minute est ignoré',
-  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/0');
-SELECT pg_temp.expect('un abonné reçoit les nouveautés de la personne suivie',
-  pg_temp.send(1, 4, 'FOLLOWED_USER_NEW_POST'), '1/0');
-SELECT pg_temp.expect('mais la personne suivie ne reçoit rien de son abonné à ce titre',
-  pg_temp.send(4, 1, 'FOLLOWED_USER_NEW_POST'), '0/1');
-SELECT pg_temp.expect('chacun peut se prévenir soi-même',
-  pg_temp.send(3, 3, 'QUEST_UPDATE'), '1/0');
-
--- Admins de l'entité concernée (les candidatures ont leur preuve : notify_memberships_rls.sql)
-SELECT pg_temp.expect('une proposition de quête va aux admins de la guilde',
-  pg_temp.send(3, 1, 'QUEST_PROPOSAL_SUBMITTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
-SELECT pg_temp.expect('mais pas à ses simples membres',
-  pg_temp.send(3, 2, 'QUEST_PROPOSAL_SUBMITTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
-
--- Signalements : seulement vers les admins de la plateforme
+-- Les signalements passent par notify_platform_admins, qui choisit seul les destinataires
 SELECT pg_temp.expect('un signalement va aux admins de la plateforme',
-  pg_temp.send(3, 5, 'SYSTEM_ABUSE_REPORT', ',"deep_link_url":"/admin/content/reports"'), '1/0');
-SELECT pg_temp.expect('un « signalement » vers quelqu''un d''autre est refusé',
-  pg_temp.send(1, 2, 'SYSTEM_ABUSE_REPORT'), '0/1');
-
--- Plafond par destinataire
-SELECT pg_temp.expect('au-delà de 30 par heure vers la même personne, l''envoi est refusé',
-  ((SELECT string_agg(pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', format(',"related_entity_id":"tour-%s"', g)), ',' ORDER BY g)
-    FROM generate_series(1, 31) g) LIKE '%,0/1')::text, 'true');
+  pg_temp.ask(3, $q$SELECT (public.notify_platform_admins('SYSTEM_ABUSE_REPORT', 'Contenu signalé', NULL, '/admin/content/reports') >= 1)::text$q$), 'true');
+SELECT pg_temp.expect('l''admin de la plateforme le reçoit, avec son expéditeur',
+  (SELECT user_id::text || '/' || sender_user_id::text FROM notifications WHERE type = 'SYSTEM_ABUSE_REPORT' AND user_id = 'f9100000-0000-4000-8000-000000000005'),
+  'f9100000-0000-4000-8000-000000000005/f9100000-0000-4000-8000-000000000003');
+SELECT pg_temp.expect('pas d''autre type par ce chemin',
+  pg_temp.ask(3, $q$SELECT public.notify_platform_admins('ENTITY_NEW_DECISION', 'Hameçon')::text$q$), 'invalid_type');
 
 SELECT 'Tous les contrôles des notifications sont passés' AS resultat;
 ROLLBACK;
