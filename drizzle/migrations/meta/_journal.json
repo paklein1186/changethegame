@@ -785,6 +785,13 @@
       "when": 1796989567064,
       "tag": "0111_quest_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1796990693759,
+      "tag": "0112_platform_pending_actions",
+      "breakpoints": true
     }
   ]
 }
