@@ -5937,6 +5937,70 @@ export type Database = {
           },
         ]
       }
+      guild_quest_proposals: {
+        Row: {
+          assistant: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          description: string | null
+          guild_id: string
+          id: string
+          proposed_by: string
+          quest_id: string | null
+          status: string
+          title: string
+          why: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          description?: string | null
+          guild_id: string
+          id?: string
+          proposed_by: string
+          quest_id?: string | null
+          status?: string
+          title: string
+          why?: string | null
+        }
+        Update: {
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          description?: string | null
+          guild_id?: string
+          id?: string
+          proposed_by?: string
+          quest_id?: string | null
+          status?: string
+          title?: string
+          why?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guild_quest_proposals_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guild_quest_proposals_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guild_role_requests: {
         Row: {
           created_at: string
@@ -13706,6 +13770,10 @@ export type Database = {
         Args: { p_action: string; p_link_id: string }
         Returns: undefined
       }
+      decide_guild_quest_proposal: {
+        Args: { p_action: string; p_note?: string; p_proposal_id: string }
+        Returns: string
+      }
       decide_guild_role_request: {
         Args: {
           p_approve: boolean
@@ -13958,6 +14026,17 @@ export type Database = {
           same: boolean
           town: string
           website_url: string
+        }[]
+      }
+      find_integration_project_matches: {
+        Args: { p_titles: string[] }
+        Returns: {
+          i_am_admin: boolean
+          id: string
+          idx: number
+          kind: string
+          name: string
+          status: string
         }[]
       }
       find_manual_place: {
@@ -14353,6 +14432,13 @@ export type Database = {
         Returns: boolean
       }
       guild_inbox_readers: { Args: { p_guild_id: string }; Returns: string[] }
+      guild_member_counts: {
+        Args: { p_guild_ids: string[] }
+        Returns: {
+          guild_id: string
+          member_count: number
+        }[]
+      }
       guild_member_level: {
         Args: { _guild_id: string; _user_id: string }
         Returns: number
@@ -14724,6 +14810,16 @@ export type Database = {
           guild_name: string
           logo_url: string
         }[]
+      }
+      propose_guild_quest: {
+        Args: {
+          p_assistant?: string
+          p_description?: string
+          p_guild_id: string
+          p_title: string
+          p_why?: string
+        }
+        Returns: string
       }
       propose_need_contribution: {
         Args: {
