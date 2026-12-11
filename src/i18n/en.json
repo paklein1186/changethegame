@@ -155,7 +155,11 @@
     "preferredLanguage": "Preferred language",
     "languageDescription": "Choose the language for the interface. User-generated content will be shown in your preferred language when a translation is available.",
     "saveProfile": "Save profile",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "groupProfileShort": "Profile",
+    "groupVisibility": "Visibility",
+    "groupPaymentsConnections": "Payments and connections",
+    "groupAccountData": "Account and data"
   },
   "wallet": {
     "title": "Wallet",
@@ -1002,7 +1006,8 @@
     "serviceDrafts": "Service Drafts",
     "client": "Client",
     "wallet": "Wallet",
-    "createOrganisation": "Create an organisation"
+    "createOrganisation": "Create an organisation",
+    "starred": "Starred"
   },
   "matchmaker": {
     "title": "AI Matchmaker",
@@ -8988,7 +8993,8 @@
     "tabCtg": "$CTG",
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails and digests",
-    "tabTemplates": "E-mail templates"
+    "tabTemplates": "E-mail templates",
+    "tabAlerts": "My alerts"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Activity Feed",
@@ -15695,5 +15701,87 @@
       "idea": "New ideas",
       "new_user": "Sign-ups in the last 7 days"
     }
+  },
+  "notifSettings": {
+    "channels": "Channels",
+    "channelsHint": "Turn a channel off to silence everything on it; the per-theme settings then apply.",
+    "inApp": "In the app",
+    "byEmail": "By e-mail",
+    "colApp": "App",
+    "colEmail": "E-mail",
+    "instant": "right away",
+    "inDigest": "in the digest",
+    "theme": {
+      "bookings": "Bookings",
+      "invitations": "Invitations and requests",
+      "quests": "My quests",
+      "messages": "Messages and mentions",
+      "guilds": "My guilds and organizations",
+      "follows": "Follows and recognition"
+    },
+    "row": {
+      "bookingStatus": "My bookings: confirmed, declined, cancelled",
+      "bookingsReceived": "Bookings received by my services or organizations",
+      "invitations": "Invitations to join a quest, guild or organization",
+      "joinRequestsGuilds": "Requests to join my guilds",
+      "joinRequestsPods": "Requests to join my pods",
+      "partnershipRequests": "Partnership requests",
+      "questUpdatesFollowed": "News from quests I follow",
+      "questUpdatesMine": "News and comments on quests I manage",
+      "coHosts": "Co-host changes",
+      "eventsCourses": "Events and courses of my organizations",
+      "directMessages": "New messages",
+      "mentions": "Mentions in comments and news",
+      "comments": "Comments and votes on my content",
+      "newMembers": "New members of my guilds and organizations",
+      "entityUpdates": "News from guilds and organizations I follow",
+      "moderation": "Moderation alerts on my organizations",
+      "followers": "People who start following me",
+      "followedPosts": "Posts from people and organizations I follow",
+      "followedQuests": "New quests from organizations I follow",
+      "followedEvents": "New events from organizations I follow",
+      "followedServices": "New services from people I follow",
+      "followedCourses": "New courses from organizations I follow",
+      "xp": "XP and achievements"
+    },
+    "alert": {
+      "newUsers": "New sign-ups",
+      "bugs": "Bug reports",
+      "abuse": "Abuse reports",
+      "payments": "Payments and share purchases",
+      "errors": "System errors and alerts"
+    },
+    "alertsTitle": "My platform alerts",
+    "alertsHint": "What the platform sends you as an admin, in the app and by e-mail.",
+    "digest": "E-mail digest",
+    "digestHint": "Anything without an immediate e-mail is gathered in this digest.",
+    "digestFrequency": "Frequency",
+    "twiceWeekly": "Twice a week (Monday and Thursday)",
+    "weekly": "Every week (Monday)",
+    "never": "Never",
+    "nextDigest": "Next digest: {{date}}",
+    "unread_one": "{{count}} unread notification waiting",
+    "unread_other": "{{count}} unread notifications waiting",
+    "digestInApp": "Also show the digest in the app",
+    "push": "Browser notifications",
+    "pushLabel": "Notifications on this device",
+    "pushHint": "A browser alert for new activity.",
+    "pushUnsupported": "This browser does not offer them.",
+    "pushDenied": "Blocked by the browser: allow them in its settings.",
+    "pushBlocked": "Notifications blocked",
+    "pushBlockedHint": "Allow notifications for this site in your browser settings.",
+    "savedAutomatically": "Every change is saved right away."
+  },
+  "referrals": {
+    "title": "Referrals",
+    "hint": "Share your link: when someone signs up with it, you earn 50 XP.",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "create": "Create my referral link",
+    "createFailed": "The link could not be created.",
+    "signedUp": "Signed up",
+    "pending": "Pending",
+    "earned": "+{{xp}} XP earned",
+    "waiting": "Waiting"
   }
 }

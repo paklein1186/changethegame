@@ -48,6 +48,8 @@ describe("tab aliases", () => {
     expect(url("tab=guilds")).toBe("/work?tab=teams");
     expect(url("tab=contributions")).toBe("/work?tab=contributions");
     expect(url("tab=wallet&coins_success=true&session_id=cs_1")).toBe("/work?tab=wallet&coins_success=true&session_id=cs_1");
+    expect(url("tab=starred")).toBe("/work?tab=starred");
+    expect(url("tab=referrals")).toBe("/work?tab=wallet");
     expect(url("tab=account")).toBeNull();
     expect(url("")).toBeNull();
     for (const [from, to] of Object.entries(SPACE_TABS_FROM_SETTINGS)) {

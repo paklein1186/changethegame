@@ -1,95 +1,116 @@
 import { useState, useEffect, useMemo } from "react";
+
 import { resolveTab, spaceUrlForSettingsTab } from "@/lib/tabAliases";
+
 import { useTranslation } from "react-i18next";
+
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+
 import { usePersona } from "@/hooks/usePersona";
+
 import { clearAllHints } from "@/components/onboarding/ContextualHint";
+
 import { useEconomyModal } from "@/components/onboarding/EconomyOnboarding";
+
 import type { PersonaType } from "@/lib/personaLabels";
+
 import { LEXICON_MODES, type LexiconMode } from "@/lib/personaLabels";
+
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+
 import { motion } from "framer-motion";
-import {
-  Shield, UserCircle, Hash, Bell, Zap, Eye, EyeOff, Plug,
-  Lock, Save, Trash2, Pencil, MapPin, Plus, Compass, Globe,
-  ToggleLeft, ToggleRight, ExternalLink, Loader2, Package,
-  CheckCircle, Crown, Check, ArrowRight, Download, AlertTriangle,
-  Sparkles, Users, Star,
-  TrendingDown, Rss, Languages, CalendarSync, MessageSquare, Mail,
-  History, Leaf,
-} from "lucide-react";
+
+import { Shield, UserCircle, Hash, Bell, Eye, EyeOff, Plug, Lock, Save, Trash2, Pencil, MapPin, Compass, Globe, ToggleLeft, ToggleRight, ExternalLink, Loader2, Package, CheckCircle, Crown, Check, ArrowRight, Download, AlertTriangle, Sparkles, TrendingDown, Languages, CalendarSync, History, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
 import { Input } from "@/components/ui/input";
+
 import { Textarea } from "@/components/ui/textarea";
+
 import { Badge } from "@/components/ui/badge";
+
 import { Switch } from "@/components/ui/switch";
+
 import { Checkbox } from "@/components/ui/checkbox";
+
 import { Separator } from "@/components/ui/separator";
+
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+
 import { PageShell } from "@/components/PageShell";
+
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
+
 import { ImageUpload } from "@/components/ImageUpload";
+
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useNotifications as useNotificationsHook, requestPushPermission as requestPushPermissionFn, getPushPermissionState } from "@/hooks/useNotifications";
-import { useNotificationPreferences as useNotificationPreferencesHook } from "@/hooks/useNotificationPreferences";
-import { useUserRoles } from "@/lib/admin";
+
 import { useAuth } from "@/hooks/useAuth";
-import { usePlanLimits } from "@/hooks/usePlanLimits";
+
+
 import { useToast } from "@/hooks/use-toast";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { supabase } from "@/integrations/supabase/client";
+
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
+
 import { UserRole, OnlineLocationType } from "@/types/enums";
+
 import type { Service } from "@/types";
+
 import { SocialLinksEdit, normalizeUrl as normUrl } from "@/components/SocialLinks";
+
 import { AddTerritoryDialog } from "@/components/AddTerritoryDialog";
+
 import { HOUSE_DEFINITIONS, getHouseLabel, getHouseIcon, defaultUniverseForPersona } from "@/lib/universeMapping";
+
 import type { AvailabilityRule, AvailabilityException } from "@/types";
+
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
+
 import { AIWriterButton } from "@/components/AIWriterButton";
+
 import { LanguageSettingsTab } from "@/components/LanguageSettingsTab";
+
 import { CalendarSyncTab } from "@/components/CalendarSyncTab";
+
 import { ProfileMaskingSettings } from "@/components/ProfileMaskingSettings";
+
 import { ActivityHistoryTab } from "@/components/ActivityHistoryTab";
+
 import { StripeConnectSection } from "@/components/StripeConnectSection";
+
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
+
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
+
 import { IcsFeedsManager } from "@/components/IcsFeedsManager";
+
 import { GiveBackSettingsSection } from "@/components/giveback/GiveBackSettingsSection";
+
+import { NotificationSettingsPanel } from "@/components/settings/NotificationSettingsPanel";
+
 import { Heart } from "lucide-react";
 
 
 type SettingsTab = { key: string; label: string; icon: React.ComponentType<{ className?: string }> };
 type SettingsGroup = { groupLabel: string; groupIcon: React.ComponentType<{ className?: string }>; tabs: SettingsTab[] };
 
+// Cinq groupes (lot 4 de l'audit du 11/12, recommandations validées par PA) : favoris et parrainages ont rejoint
+// « Mon espace », comme les XP et crédits ; les alertes de la plateforme sont dans le super admin.
 const SETTINGS_GROUPS: SettingsGroup[] = [
   {
-    groupLabel: "settings.groupProfile",
+    groupLabel: "settings.groupProfileShort",
     groupIcon: UserCircle,
     tabs: [
       { key: "profile", label: "settings.profile", icon: UserCircle },
       { key: "persona", label: "settings.personaPrefs", icon: Compass },
       { key: "language", label: "settings.language", icon: Languages },
-    ],
-  },
-  {
-    groupLabel: "settings.groupCalendar",
-    groupIcon: CalendarSync,
-    tabs: [
-      { key: "calendar", label: "settings.calendar", icon: CalendarSync },
-    ],
-  },
-  {
-    groupLabel: "settings.groupNetwork",
-    groupIcon: Hash,
-    tabs: [
       { key: "houses", label: "settings.houses", icon: Hash },
-      { key: "starred", label: "settings.starred", icon: Star },
     ],
   },
   {
@@ -100,33 +121,32 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     ],
   },
   {
-    groupLabel: "settings.groupAccount",
-    groupIcon: Shield,
+    groupLabel: "settings.groupVisibility",
+    groupIcon: Eye,
     tabs: [
-      { key: "account", label: "settings.account", icon: Shield },
       { key: "privacy", label: "settings.privacy", icon: Eye },
-      { key: "referrals", label: "settings.referrals", icon: UserCircle },
-      { key: "apps", label: "settings.apps", icon: Plug },
-      { key: "giveback", label: "settings.giveback", icon: Heart },
-    ],
-  },
-  {
-    groupLabel: "settings.groupWebsite",
-    groupIcon: Globe,
-    tabs: [
       { key: "website", label: "settings.website", icon: Globe },
     ],
   },
   {
-    groupLabel: "settings.groupHistory",
-    groupIcon: History,
+    groupLabel: "settings.groupPaymentsConnections",
+    groupIcon: Plug,
     tabs: [
+      { key: "apps", label: "settings.apps", icon: Plug },
+      { key: "giveback", label: "settings.giveback", icon: Heart },
+      { key: "calendar", label: "settings.calendar", icon: CalendarSync },
+    ],
+  },
+  {
+    groupLabel: "settings.groupAccountData",
+    groupIcon: Shield,
+    tabs: [
+      { key: "account", label: "settings.account", icon: Shield },
       { key: "history", label: "settings.activityHistory", icon: History },
     ],
   },
 ];
 
-// Flat list for lookups
 const ALL_TABS = SETTINGS_GROUPS.flatMap((g) => g.tabs);
 
 // Find which group a tab belongs to
@@ -143,7 +163,6 @@ export default function SettingsPage() {
   const currentUser = useCurrentUser();
   const { persona, updatePersona, lexiconOverride, setLexiconOverride } = usePersona();
   const { user: authUser, updatePassword, signOut, refreshProfile } = useAuth();
-  const limits = usePlanLimits();
   const { toast } = useToast();
   const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -642,11 +661,6 @@ export default function SettingsPage() {
               {activeTab === "profile" && (
                 <div className="space-y-6 max-w-lg">
                   <Section title={t("uiSettingsPage.profile")} icon={<UserCircle className="h-5 w-5" />}>
-                    <div className="flex items-center gap-4 mb-4 p-3 rounded-lg bg-muted/50 border border-border">
-                      <span className="flex items-center gap-1 text-sm font-semibold text-primary"><Zap className="h-4 w-4" /> {limits.userXp} XP</span>
-                      <span className="text-sm text-muted-foreground">{t("uiSettingsPage.credits")} {limits.userCredits}</span>
-                    </div>
-
                     <div className="space-y-4">
                       <ImageUpload label={t("uiSettingsPage.avatar")} currentImageUrl={avatarUrl || undefined} onChange={(url) => setAvatarUrl(url ?? "")} aspectRatio="1/1" description={t("uiSettingsPage.squareImageWorksBest")} />
                       <div><label className="text-sm font-medium mb-1 block">{t("uiSettingsPage.name")}</label><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
@@ -708,20 +722,6 @@ export default function SettingsPage() {
               )}
 
               {/* ── Starred Excerpts ── */}
-              {activeTab === "starred" && (
-                <div className="space-y-4">
-                  <Section title={t("uiSettingsPage.starredExcerpts")} icon={<Star className="h-5 w-5 text-yellow-500" />}>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      {t("uiSettingsPage.yourSavedHighlightsFromAiAnd")}
-                    </p>
-                    <Link to="/me/starred-excerpts">
-                      <Button variant="outline" size="sm">
-                        <Star className="h-3.5 w-3.5 mr-1" /> {t("uiSettingsPage.openMyStarredExcerpts")}
-                      </Button>
-                    </Link>
-                  </Section>
-                </div>
-              )}
 
               {/* ── Topics & Territories ── */}
               {activeTab === "houses" && (
@@ -791,7 +791,7 @@ export default function SettingsPage() {
 
               {/* ── Notifications & Emails ── */}
               {activeTab === "notifications" && (
-                <NotificationsSettingsTab toast={toast} />
+                <NotificationSettingsPanel />
               )}
 
               {/* ── Language ── */}
@@ -808,9 +808,6 @@ export default function SettingsPage() {
               {activeTab === "giveback" && <GiveBackSettingsSection />}
 
               {/* ── Referrals ── */}
-              {activeTab === "referrals" && (
-                <ReferralsSection userId={currentUser.id} />
-              )}
 
               {/* ── Privacy & Visibility ── */}
               {activeTab === "privacy" && (
@@ -898,331 +895,4 @@ function NotifToggle({ label, checked, onChange }: { label: string; checked: boo
   );
 }
 
-function NotificationsSettingsTab({ toast }: { toast: (opts: any) => void }) {
-  const { t } = useTranslation();
-  const { session } = useAuth();
-  const { label } = usePersona();
-  const { isAdmin: isSuperAdmin } = useUserRoles(session?.user?.id);
 
-  // DB-backed preferences
-  const { prefs, updatePrefs, isSaving } = useNotificationPreferencesHook();
-  const [pushPermission, setPushPermission] = useState<NotificationPermission | "unsupported">(getPushPermissionState());
-
-  // Check if user is an admin of any unit
-  const { data: isUnitAdmin = false } = useQuery({
-    queryKey: ["is-unit-admin", session?.user?.id],
-    enabled: !!session?.user?.id,
-    queryFn: async () => {
-      const uid = session!.user.id;
-      const [gm, pm, cm] = await Promise.all([
-        supabase.from("guild_members").select("id").eq("user_id", uid).eq("role", "ADMIN").limit(1),
-        supabase.from("pod_members").select("id").eq("user_id", uid).eq("role", "HOST").limit(1),
-        supabase.from("company_members").select("id").eq("user_id", uid).eq("role", "admin").limit(1),
-      ]);
-      return (gm.data?.length ?? 0) > 0 || (pm.data?.length ?? 0) > 0 || (cm.data?.length ?? 0) > 0;
-    },
-    staleTime: 60_000,
-  });
-
-  const handlePushToggle = async (enabled: boolean) => {
-    if (enabled) {
-      const granted = await requestPushPermissionFn();
-      if (!granted) {
-        toast({ title: t("uiSettingsPage.pushNotificationsBlocked"), description: t("uiSettingsPage.pleaseEnableNotificationsInYourBrowser"), variant: "destructive" });
-        return;
-      }
-      setPushPermission("granted");
-    }
-    updatePrefs({ push_enabled: enabled });
-    toast({ title: enabled ? t("uiSettingsPage.pushNotificationsEnabled") : t("uiSettingsPage.pushNotificationsDisabled") });
-  };
-
-  const toggle = (key: keyof typeof prefs, label_text: string) => (
-    <NotifToggle label={label_text} checked={!!prefs[key]} onChange={(v) => updatePrefs({ [key]: v })} />
-  );
-
-  // Compute next digest date
-  const getNextDigestDay = () => {
-    if (prefs.digest_frequency === "never") return null;
-    const now = new Date();
-    const day = now.getUTCDay(); // 0=Sun, 1=Mon, ..., 4=Thu
-    let daysUntilNext: number;
-    if (prefs.digest_frequency === "weekly") {
-      // Next Monday
-      daysUntilNext = (1 - day + 7) % 7 || 7;
-    } else {
-      // Twice weekly: next Mon or Thu
-      const daysToMon = (1 - day + 7) % 7;
-      const daysToThu = (4 - day + 7) % 7;
-      daysUntilNext = Math.min(daysToMon || 7, daysToThu || 7);
-    }
-    const next = new Date(now);
-    next.setUTCDate(now.getUTCDate() + daysUntilNext);
-    return next.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  };
-
-  // Unread notification count for digest preview
-  const { data: unreadCount = 0 } = useQuery({
-    queryKey: ["unread-notif-count", session?.user?.id],
-    enabled: !!session?.user?.id,
-    queryFn: async () => {
-      const { count } = await supabase
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", session!.user.id)
-        .eq("is_read", false);
-      return count ?? 0;
-    },
-    staleTime: 60_000,
-  });
-
-  const nextDigest = getNextDigestDay();
-
-  return (
-    <div className="space-y-6">
-      {/* Global channel toggles */}
-      <Section title={t("uiSettingsPage.channels")} icon={<Bell className="h-5 w-5" />}>
-        <div className="space-y-3">
-          {toggle("channel_in_app_enabled", "In-app notifications")}
-          {toggle("channel_email_enabled", "Email notifications")}
-        </div>
-      </Section>
-
-      {/* Superadmin section */}
-      {isSuperAdmin && (
-        <Section title={t("uiSettingsPage.superadminNotifications")} icon={<Shield className="h-5 w-5" />}>
-          <p className="text-xs text-muted-foreground mb-3">{t("uiSettingsPage.platformLevelAlertsVisibleOnlyTo")}</p>
-          <div className="space-y-3">
-            {toggle("notify_new_user_registrations", "New user registrations")}
-            {toggle("notify_new_bug_reports", "Bug reports")}
-            {toggle("notify_payments_and_shares", "Payments & share purchases")}
-            {toggle("notify_abuse_reports", "Abuse reports")}
-            {toggle("notify_system_errors", "System errors & alerts")}
-          </div>
-        </Section>
-      )}
-
-      {/* Unit admin section */}
-      {(isUnitAdmin || isSuperAdmin) && (
-        <Section title={t("uiSettingsPage.unitAdminNotifications")} icon={<Users className="h-5 w-5" />}>
-          <p className="text-xs text-muted-foreground mb-3">{t("uiSettingsPage.notificationsForEntitiesYouManage")}{label("guild.label")}s, {label("pod.label")}{t("uiSettingsPage.sOrganizations")} {label("quest.label")}s).</p>
-          <div className="space-y-3">
-            {toggle("notify_new_join_requests_guilds", `New join requests (${label("guild.label")}s)`)}
-            {toggle("notify_new_join_requests_pods", `New join requests (${label("pod.label")}s)`)}
-            {toggle("notify_new_partnership_requests", "Partnership requests & status")}
-            {toggle("notify_quest_updates_and_comments", `${label("quest.label")} updates & comments`)}
-            {toggle("notify_bookings_and_cancellations", "Bookings & cancellations")}
-            {toggle("notify_co_host_changes", "Co-host changes")}
-            {toggle("notify_events_and_courses", "Events & courses")}
-            {toggle("notify_ai_flagged_content", "AI/moderation alerts")}
-          </div>
-        </Section>
-      )}
-
-       {/* Personal in-app notifications */}
-       <Section title={t("uiSettingsPage.myActivity")} icon={<Bell className="h-5 w-5" />}>
-         <p className="text-xs text-muted-foreground mb-3">{t("uiSettingsPage.inAppNotificationTogglesForYour")}</p>
-         <div className="space-y-3">
-           {toggle("notify_booking_status_changes", "Booking status changes")}
-           {toggle("notify_quest_updates_from_followed", `Updates from ${label("quest.label")}s I follow`)}
-           {toggle("notify_invitations_to_units", "Invitations to join quests, guilds, pods & organizations")}
-           {toggle("notify_comments_and_upvotes", "Comments & upvotes")}
-           {toggle("notify_mentions" as any, "Mentions in comments and updates")}
-           {toggle("notify_follower_activity", "Follower activity")}
-           {toggle("notify_xp_and_achievements", "XP & achievements")}
-         </div>
-       </Section>
-
-       {/* Followed Activity */}
-       <Section title={t("uiSettingsPage.followedActivity")} icon={<Rss className="h-5 w-5" />}>
-         <p className="text-xs text-muted-foreground mb-3">{t("uiSettingsPage.inAppNotificationsWhenPeopleOr")}</p>
-         <div className="space-y-3">
-           {toggle("notify_new_posts_from_followed" as any, "New posts from people & entities I follow")}
-           {toggle("notify_new_quests_from_followed" as any, `New ${label("quest.label")}s from entities I follow`)}
-           {toggle("notify_new_events_from_followed" as any, "New events from entities I follow")}
-           {toggle("notify_new_services_from_followed" as any, "New services from people I follow")}
-           {toggle("notify_new_courses_from_followed" as any, "New courses from entities I follow")}
-           {toggle("notify_entity_updates_from_followed" as any, "General updates from entities I follow")}
-           {toggle("notify_new_members_in_my_units" as any, "New members joining my guilds, pods & organizations")}
-         </div>
-       </Section>
-
-       {/* Direct Messages */}
-       <Section title={t("uiSettingsPage.directMessages")} icon={<MessageSquare className="h-5 w-5" />}>
-         <p className="text-xs text-muted-foreground mb-3">{t("uiSettingsPage.controlHowYouReNotifiedWhen")}</p>
-         <div className="space-y-3">
-           {toggle("notify_direct_messages_in_app" as any, "In-app notification for new messages")}
-           {toggle("notify_direct_messages_email" as any, "Email notification when I receive a message")}
-         </div>
-       </Section>
-
-      {/* Push */}
-      <Section title={t("uiSettingsPage.pushNotifications")} icon={<Bell className="h-5 w-5" />}>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between py-1.5">
-            <div>
-              <p className="text-sm font-medium">{t("uiSettingsPage.browserPushNotifications")}</p>
-              <p className="text-xs text-muted-foreground">
-                {pushPermission === "unsupported" ? t("uiSettingsPage.notSupportedInThisBrowser") :
-                 pushPermission === "denied" ? t("uiSettingsPage.blockedByBrowserEnableInBrowser") :
-                 t("uiSettingsPage.receiveDesktopNotificationsForNewActivity")}
-              </p>
-            </div>
-            <Switch
-              checked={prefs.push_enabled}
-              onCheckedChange={handlePushToggle}
-              disabled={pushPermission === "unsupported" || pushPermission === "denied"}
-            />
-          </div>
-        </div>
-      </Section>
-
-      {/* Email Digest & Instant Emails — simplified */}
-      <Section title={t("uiSettingsPage.emailDigest")} icon={<Rss className="h-5 w-5" />}>
-        <p className="text-xs text-muted-foreground mb-3">
-          {t("uiSettingsPage.mostNotificationsAreBundledIntoA")}
-        </p>
-        <div className="space-y-4">
-          {/* Digest frequency */}
-          <div className="flex items-center justify-between py-2">
-            <div>
-              <p className="text-sm font-medium">{t("uiSettingsPage.digestFrequency")}</p>
-              <p className="text-xs text-muted-foreground">{t("uiSettingsPage.howOftenYouReceiveYourNetwork")}</p>
-            </div>
-            <Select
-              value={prefs.digest_frequency ?? "twice_weekly"}
-              onValueChange={(v) => updatePrefs({ digest_frequency: v } as any)}
-            >
-              <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="twice_weekly">{t("uiSettingsPage.twiceAWeekMonThu")}</SelectItem>
-                <SelectItem value="weekly">{t("uiSettingsPage.weekly")}</SelectItem>
-                <SelectItem value="never">{t("uiSettingsPage.never")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Next digest preview */}
-          {nextDigest && (
-            <div className="rounded-lg border border-border bg-muted/30 p-3">
-              <p className="text-xs text-muted-foreground">
-                {t("uiSettingsPage.nextDigest")} <span className="font-medium text-foreground">{nextDigest}</span>
-                {unreadCount > 0 && (
-                  <> · <span className="font-medium text-primary">{unreadCount} {t("uiSettingsPage.unreadNotification")}{unreadCount !== 1 ? "s" : ""}</span> queued</>
-                )}
-              </p>
-            </div>
-          )}
-
-          {prefs.digest_frequency !== "never" && (
-            <div className="space-y-3">
-              {toggle("notify_daily_digest_in_app" as any, "Show digest in-app notifications")}
-            </div>
-          )}
-        </div>
-      </Section>
-
-      {/* Instant email overrides */}
-      <Section title={t("uiSettingsPage.instantEmails")} icon={<Mail className="h-5 w-5" />}>
-        <p className="text-xs text-muted-foreground mb-3">
-          {t("uiSettingsPage.theseTimeSensitiveNotificationsAreSent")}
-        </p>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between py-1.5">
-            <div>
-              <p className="text-sm font-medium">{t("uiSettingsPage.bookingConfirmationsUpdates")}</p>
-              <p className="text-xs text-muted-foreground">{t("uiSettingsPage.getImmediateEmailWhenABooking")}</p>
-            </div>
-            <Switch
-              checked={(prefs as any).instant_email_for_bookings !== false}
-              onCheckedChange={(v) => updatePrefs({ instant_email_for_bookings: v } as any)}
-            />
-          </div>
-          <div className="flex items-center justify-between py-1.5">
-            <div>
-              <p className="text-sm font-medium">{t("uiSettingsPage.invitationsApplications")}</p>
-              <p className="text-xs text-muted-foreground">{t("uiSettingsPage.getImmediateEmailWhenYouRe")}</p>
-            </div>
-            <Switch
-              checked={(prefs as any).instant_email_for_invites !== false}
-              onCheckedChange={(v) => updatePrefs({ instant_email_for_invites: v } as any)}
-            />
-          </div>
-        </div>
-      </Section>
-
-      <Button onClick={() => toast({ title: t("uiSettingsPage.preferencesSavedAutomatically") })} disabled={isSaving}>
-        <Save className="h-4 w-4 mr-1" /> {isSaving ? t("uiSettingsPage.saving") : t("uiSettingsPage.preferencesSavedAutomatically2")}
-      </Button>
-    </div>
-  );
-}
-
-function ReferralsSection({ userId }: { userId: string }) {
-  const { t } = useTranslation();
-  const { toast } = useToast();
-  const qc = useQueryClient();
-  const { data: myReferrals = [] } = useQuery({
-    queryKey: ["referrals", userId],
-    queryFn: async () => {
-      const { data } = await supabase.from("referrals").select("*").eq("owner_user_id", userId).order("created_at", { ascending: false });
-      return data ?? [];
-    },
-    enabled: !!userId,
-  });
-  const referralLink = myReferrals.length > 0
-    ? `https://changethegame.xyz/signup?ref=${myReferrals[0].code}`
-    : null;
-
-  const createCode = async () => {
-    const code = Math.random().toString(36).substring(2, 10).toUpperCase();
-    await supabase.from("referrals").insert({ owner_user_id: userId, code });
-    qc.invalidateQueries({ queryKey: ["referrals", userId] });
-  };
-
-  const copyLink = (link: string) => {
-    navigator.clipboard.writeText(link);
-  };
-
-  return (
-    <div className="space-y-6">
-      <Section title={t("uiSettingsPage.yourReferralLink")} icon={<UserCircle className="h-5 w-5" />}>
-        <p className="text-sm text-muted-foreground mb-3">
-          {t("uiSettingsPage.shareYourReferralLinkWhenSomeone")} <strong>{t("uiSettingsPage.50Xp")}</strong>.
-        </p>
-        {referralLink ? (
-          <div className="flex items-center gap-2">
-            <Input value={referralLink} readOnly className="font-mono text-xs" />
-            <Button size="sm" variant="outline" onClick={() => copyLink(referralLink)}>
-              {t("uiSettingsPage.copy")}
-            </Button>
-          </div>
-        ) : (
-          <Button size="sm" onClick={createCode}>
-            <Plus className="h-4 w-4 mr-1" /> {t("uiSettingsPage.generateReferralLink")}
-          </Button>
-        )}
-      </Section>
-
-      {myReferrals.length > 0 && (
-        <Section title={t("uiSettingsPage.referralHistory")} icon={<Zap className="h-5 w-5" />}>
-          <div className="space-y-2">
-            {myReferrals.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
-                <div>
-                  <p className="text-sm font-medium font-mono">{r.code}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {r.used_by_user_id ? t("uiSettingsPage.signedUp") : t("uiSettingsPage.pending")}
-                  </p>
-                </div>
-                <Badge variant={r.is_used ? "default" : "secondary"}>
-                  {r.is_used ? `+${r.bonus_xp} XP earned` : t("uiSettingsPage.waiting")}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
-    </div>
-  );
-}

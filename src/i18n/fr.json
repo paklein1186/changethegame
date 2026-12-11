@@ -155,7 +155,11 @@
     "preferredLanguage": "Langue préférée",
     "languageDescription": "Choisissez la langue de l'interface. Le contenu généré par les utilisateurs sera affiché dans votre langue préférée lorsqu'une traduction est disponible.",
     "saveProfile": "Enregistrer le profil",
-    "saving": "Enregistrement..."
+    "saving": "Enregistrement...",
+    "groupProfileShort": "Profil",
+    "groupVisibility": "Visibilité",
+    "groupPaymentsConnections": "Paiements et connexions",
+    "groupAccountData": "Compte et données"
   },
   "wallet": {
     "title": "Portefeuille",
@@ -1002,7 +1006,8 @@
     "serviceDrafts": "Brouillons de services",
     "client": "Client",
     "wallet": "Portefeuille",
-    "createOrganisation": "Créer une organisation"
+    "createOrganisation": "Créer une organisation",
+    "starred": "Favoris"
   },
   "matchmaker": {
     "title": "Matchmaker IA",
@@ -8988,7 +8993,8 @@
     "tabCtg": "$CTG",
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails et résumés",
-    "tabTemplates": "Modèles d'e-mails"
+    "tabTemplates": "Modèles d'e-mails",
+    "tabAlerts": "Mes alertes"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -15695,5 +15701,87 @@
       "idea": "Idées nouvelles",
       "new_user": "Inscriptions des 7 derniers jours"
     }
+  },
+  "notifSettings": {
+    "channels": "Canaux",
+    "channelsHint": "Coupez un canal pour tout faire taire sur ce canal ; les réglages par thème s'appliquent ensuite.",
+    "inApp": "Dans l'application",
+    "byEmail": "Par e-mail",
+    "colApp": "Application",
+    "colEmail": "E-mail",
+    "instant": "tout de suite",
+    "inDigest": "dans la synthèse",
+    "theme": {
+      "bookings": "Réservations",
+      "invitations": "Invitations et demandes",
+      "quests": "Mes quêtes",
+      "messages": "Messages et mentions",
+      "guilds": "Mes guildes et organisations",
+      "follows": "Suivis et reconnaissance"
+    },
+    "row": {
+      "bookingStatus": "Mes réservations : confirmation, refus, annulation",
+      "bookingsReceived": "Réservations reçues par mes services ou mes structures",
+      "invitations": "Invitations à rejoindre une quête, une guilde ou une organisation",
+      "joinRequestsGuilds": "Demandes d'adhésion à mes guildes",
+      "joinRequestsPods": "Demandes d'adhésion à mes pods",
+      "partnershipRequests": "Demandes de partenariat",
+      "questUpdatesFollowed": "Nouvelles des quêtes que je suis",
+      "questUpdatesMine": "Nouvelles et commentaires des quêtes que je gère",
+      "coHosts": "Changements de co-organisateurs",
+      "eventsCourses": "Événements et formations de mes structures",
+      "directMessages": "Nouveaux messages",
+      "mentions": "Mentions dans les commentaires et les nouvelles",
+      "comments": "Commentaires et votes sur mes contenus",
+      "newMembers": "Nouveaux membres de mes guildes et organisations",
+      "entityUpdates": "Nouvelles des guildes et organisations que je suis",
+      "moderation": "Alertes de modération sur mes structures",
+      "followers": "Personnes qui commencent à me suivre",
+      "followedPosts": "Publications des personnes et structures suivies",
+      "followedQuests": "Nouvelles quêtes des structures suivies",
+      "followedEvents": "Nouveaux événements des structures suivies",
+      "followedServices": "Nouveaux services des personnes suivies",
+      "followedCourses": "Nouvelles formations des structures suivies",
+      "xp": "XP et réussites"
+    },
+    "alert": {
+      "newUsers": "Nouvelles inscriptions",
+      "bugs": "Bugs signalés",
+      "abuse": "Signalements d'abus",
+      "payments": "Paiements et achats de parts",
+      "errors": "Erreurs et alertes système"
+    },
+    "alertsTitle": "Mes alertes de la plateforme",
+    "alertsHint": "Ce que la plateforme vous envoie en tant qu'admin, dans l'application et par e-mail.",
+    "digest": "Synthèse par e-mail",
+    "digestHint": "Ce qui n'a pas d'e-mail immédiat est regroupé dans cette synthèse.",
+    "digestFrequency": "Fréquence",
+    "twiceWeekly": "Deux fois par semaine (lundi et jeudi)",
+    "weekly": "Chaque semaine (lundi)",
+    "never": "Jamais",
+    "nextDigest": "Prochaine synthèse : {{date}}",
+    "unread_one": "{{count}} notification non lue en attente",
+    "unread_other": "{{count}} notifications non lues en attente",
+    "digestInApp": "Montrer aussi la synthèse dans l'application",
+    "push": "Notifications du navigateur",
+    "pushLabel": "Notifications sur cet appareil",
+    "pushHint": "Une alerte du navigateur pour les nouvelles activités.",
+    "pushUnsupported": "Ce navigateur ne les propose pas.",
+    "pushDenied": "Bloquées par le navigateur : autorisez-les dans ses réglages.",
+    "pushBlocked": "Notifications bloquées",
+    "pushBlockedHint": "Autorisez les notifications pour ce site dans les réglages du navigateur.",
+    "savedAutomatically": "Chaque changement est enregistré aussitôt."
+  },
+  "referrals": {
+    "title": "Parrainages",
+    "hint": "Partagez votre lien : quand quelqu'un s'inscrit avec lui, vous gagnez 50 XP.",
+    "copy": "Copier",
+    "copied": "Lien copié",
+    "create": "Créer mon lien de parrainage",
+    "createFailed": "Le lien n'a pas pu être créé.",
+    "signedUp": "Inscrit",
+    "pending": "En attente",
+    "earned": "+{{xp}} XP gagnés",
+    "waiting": "En attente"
   }
 }
