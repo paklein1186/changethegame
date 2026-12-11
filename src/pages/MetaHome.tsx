@@ -46,7 +46,7 @@ export default function MetaHome() {
   const doors: { key: string; posture: Posture; to: string; icon: typeof Sprout; primary?: boolean }[] = [
     { key: "initiative", posture: "initiative", to: "/home/initiative", icon: Sprout, primary: true },
     { key: "territory", posture: "territory", to: "/home/territoire", icon: Landmark, primary: true },
-    { key: "contributor", posture: "contributor", to: "/welcome", icon: HandHelping },
+    { key: "contributor", posture: "contributor", to: "/competences", icon: HandHelping },
     { key: "organization", posture: "organization", to: "/landing/organization", icon: Building2 },
     { key: "explorer", posture: "explorer", to: "/explore", icon: Compass },
   ];

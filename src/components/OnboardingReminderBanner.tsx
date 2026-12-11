@@ -37,7 +37,7 @@ export function OnboardingReminderBanner() {
   if (!user.onboardingSkipped) return null;
 
   // Don't show on the onboarding flow itself or auth pages
-  const hidePaths = ["/onboarding", "/initiative", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/portail", "/.lovable"];
+  const hidePaths = ["/onboarding", "/initiative", "/competences", "/login", "/signup", "/forgot-password", "/reset-password", "/welcome", "/portail", "/.lovable"];
   if (hidePaths.some((p) => location.pathname.startsWith(p))) return null;
 
   if (Date.now() < snoozedUntil) return null;

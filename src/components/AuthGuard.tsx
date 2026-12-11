@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { readPortal } from "@/lib/portal";
-import { INITIATIVE_FINISH_PATH, initiativeWaiting, readPendingInitiative } from "@/lib/initiativeStart";
+import { pendingStartPath } from "@/lib/pendingStart";
 
 /** Redirects to /login if user is not authenticated, preserving the target page */
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -47,10 +47,12 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     const portal = readPortal();
     if (portal) return <Navigate to={portal.next} replace />;
 
-    // Parcours « initiative » en cours : la fiche se crée avant l'onboarding, qui n'a plus rien à demander.
-    if (initiativeWaiting(readPendingInitiative())) {
+    // Parcours commencé avant le compte (initiative, compétences) : il s'enregistre avant l'onboarding,
+    // qui n'a plus rien à demander.
+    const waiting = pendingStartPath();
+    if (waiting) {
       sessionStorage.removeItem("postAuthRedirect");
-      return <Navigate to={INITIATIVE_FINISH_PATH} replace />;
+      return <Navigate to={waiting} replace />;
     }
 
     if (user && !user.hasCompletedOnboarding) {

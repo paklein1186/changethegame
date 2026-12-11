@@ -1,21 +1,18 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Building2, Flag, Loader2, Mail, MapPin, Network, Sprout, Target, Trees, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Flag, Loader2, Network, Sprout, Target, Trees } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useTerritories } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
-import { matchesSearch } from "@/lib/searchText";
 import { cn } from "@/lib/utils";
+import { StartAccount } from "@/components/start/StartAccount";
+import { TerritoryPick } from "@/components/start/TerritoryPick";
 import {
   findSimilarInitiatives, INITIATIVE_FINISH_PATH, KINDS_BY_DOOR, NAME_MAX, PITCH_MAX, readPendingInitiative,
   savePendingInitiative, type InitiativeDoor, type InitiativeKind, type SimilarInitiative,
@@ -32,8 +29,7 @@ type Step = "what" | "found" | "account";
 export default function InitiativeStart() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const { session, signUp } = useAuth();
+  const { session } = useAuth();
   const [params] = useSearchParams();
   const door: InitiativeDoor = params.get("pour") === "communaute" ? "community" : "initiative";
   useDocumentTitle(t(`initiativeStart.${door}.pageTitle`));
@@ -47,19 +43,9 @@ export default function InitiativeStart() {
   const [territory, setTerritory] = useState<{ id: string; name: string } | null>(
     saved?.territoryId ? { id: saved.territoryId, name: saved.territoryName ?? "" } : null,
   );
-  const [territorySearch, setTerritorySearch] = useState("");
-  const { data: territories = [] } = useTerritories();
-  const territoryMatches = useMemo(() => {
-    const q = territorySearch.trim();
-    return q ? territories.filter((tr) => matchesSearch(tr.name, q)).slice(0, 6) : [];
-  }, [territories, territorySearch]);
 
   const [similar, setSimilar] = useState<SimilarInitiative[]>([]);
   const [searching, setSearching] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const keep = (claimGuildId: string | null = null) => {
     if (!kind) return;
@@ -83,38 +69,6 @@ export default function InitiativeStart() {
     setSearching(false);
     setSimilar(found);
     if (found.length) { keep(); setStep("found"); } else goOn();
-  };
-
-  const google = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (error) toast({ title: t("auth.googleSignUpFailed"), description: String(error), variant: "destructive" });
-  };
-
-  const magicLink = async () => {
-    const address = email.trim();
-    if (!address) return;
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithOtp({ email: address, options: { emailRedirectTo: window.location.origin } });
-    setBusy(false);
-    if (error) {
-      toast({ title: /rate|security purposes|seconds/i.test(error.message) ? t("auth.magicLink.tooSoon") : t("auth.signupFailed"), variant: "destructive" });
-      return;
-    }
-    setSentTo(address);
-  };
-
-  const withPassword = async () => {
-    const address = email.trim();
-    if (!address || password.length < 6) {
-      toast({ title: t("auth.passwordMinLength"), variant: "destructive" });
-      return;
-    }
-    setBusy(true);
-    // Le nom vient juste après la création de l'initiative (décision de PA du 11/12).
-    const { error } = await signUp(address, password, "", "GAMECHANGER");
-    setBusy(false);
-    if (error) { toast({ title: t("auth.signupFailed"), description: error, variant: "destructive" }); return; }
-    setSentTo(address);
   };
 
   return (
@@ -165,32 +119,7 @@ export default function InitiativeStart() {
               <p className="text-xs text-muted-foreground">{t("initiativeStart.pitchHint")}</p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="initiative-territory">{t("initiativeStart.territoryLabel")}</Label>
-              {territory ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-sm">
-                  <MapPin className="h-3.5 w-3.5 text-primary" />{territory.name}
-                  <button type="button" onClick={() => setTerritory(null)} aria-label={t("initiativeStart.removeTerritory")}><X className="h-3.5 w-3.5" /></button>
-                </span>
-              ) : (
-                <>
-                  <Input id="initiative-territory" value={territorySearch} onChange={(e) => setTerritorySearch(e.target.value)}
-                    placeholder={t("initiativeStart.territoryPlaceholder")} autoComplete="off" />
-                  {territoryMatches.length > 0 && (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
-                      {territoryMatches.map((tr) => (
-                        <li key={tr.id}>
-                          <button type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-muted/50"
-                            onClick={() => { setTerritory({ id: tr.id, name: tr.name }); setTerritorySearch(""); }}>
-                            {tr.name}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-            </div>
+            <TerritoryPick value={territory} onChange={setTerritory} />
 
             <div className="flex items-center justify-between gap-3">
               <Link to={door === "community" ? "/home/territoire" : "/home/initiative"} className="text-sm text-muted-foreground hover:text-foreground">
@@ -236,46 +165,12 @@ export default function InitiativeStart() {
         )}
 
         {step === "account" && (
-          <section className="mt-8 space-y-5" aria-labelledby="initiative-account">
-            {sentTo ? (
-              <div className="rounded-2xl border border-border bg-card p-6 text-center">
-                <Mail className="mx-auto h-8 w-8 text-primary" />
-                <h1 id="initiative-account" className="mt-3 font-display text-xl font-bold">{t("initiativeStart.account.sentTitle")}</h1>
-                <p className="mt-2 text-sm text-muted-foreground">{t("initiativeStart.account.sentHint", { email: sentTo, name: name.trim() })}</p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <h1 id="initiative-account" className="font-display text-2xl font-bold text-balance">{t("initiativeStart.account.title", { name: name.trim() })}</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">{t("initiativeStart.account.hint")}</p>
-                </div>
-                <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
-                  <Button type="button" variant="outline" className="w-full" onClick={google}>{t("auth.continueWithGoogle")}</Button>
-                  <div className="flex items-center gap-3"><Separator className="flex-1" /><span className="text-xs text-muted-foreground">{t("common.or")}</span><Separator className="flex-1" /></div>
-                  <div className="space-y-2">
-                    <Label htmlFor="initiative-email">{t("auth.email")}</Label>
-                    <Input id="initiative-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("uiSignup.youExampleCom")} />
-                  </div>
-                  <Button className="w-full" onClick={magicLink} disabled={busy || !email.trim()}>
-                    {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}{t("initiativeStart.account.magicLink")}
-                  </Button>
-                  <details className="text-sm">
-                    <summary className="cursor-pointer text-muted-foreground">{t("initiativeStart.account.withPassword")}</summary>
-                    <div className="mt-3 space-y-2">
-                      <Label htmlFor="initiative-password">{t("auth.password")}</Label>
-                      <Input id="initiative-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("auth.minChars", { n: 6 })} />
-                      <Button variant="secondary" className="w-full" onClick={withPassword} disabled={busy || !email.trim()}>{t("auth.createAccount")}</Button>
-                    </div>
-                  </details>
-                </div>
-                <p className="text-center text-sm text-muted-foreground">
-                  {t("auth.alreadyHaveAccount")}{" "}
-                  <Link to={`/login?redirect=${encodeURIComponent(INITIATIVE_FINISH_PATH)}`} className="font-medium text-primary hover:underline">{t("nav.login")}</Link>
-                </p>
-                <Button variant="ghost" onClick={() => setStep("what")}><ArrowLeft className="mr-1 h-4 w-4" />{t("initiativeStart.back")}</Button>
-              </>
-            )}
-          </section>
+          <StartAccount
+            title={t("initiativeStart.account.title", { name: name.trim() })}
+            sentHint={(email) => t("initiativeStart.account.sentHint", { email, name: name.trim() })}
+            finishPath={INITIATIVE_FINISH_PATH}
+            onBack={() => setStep("what")}
+          />
         )}
       </div>
     </div>
