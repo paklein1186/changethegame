@@ -100,7 +100,6 @@ import ExploreUsers from "./pages/ExploreUsers";
 import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
 import ServiceCreate from "./pages/ServiceCreate";
-import MyStarredExcerpts from "./pages/MyStarredExcerpts";
 import JobsPage from "./pages/JobsPage";
 import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
@@ -399,7 +398,7 @@ const App = () => (
                 <Route path="/courses/new" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/courses/:id/edit" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/work/courses" element={<Navigate to="/work?tab=courses" replace />} />
-                <Route path="/me/starred-excerpts" element={<RequireAuth><MyStarredExcerpts /></RequireAuth>} />
+                <Route path="/me/starred-excerpts" element={<Navigate to="/work?tab=starred" replace />} />
                 <Route path="/me/following" element={<RequireAuth><MyFollowing /></RequireAuth>} />
                 <Route path="/me/milestones" element={<RequireAuth><MilestonesHub /></RequireAuth>} />
                 <Route path="/inbox" element={<RequireAuth><InboxPage /></RequireAuth>} />

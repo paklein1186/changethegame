@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSearchParams, Link } from "react-router-dom";
-import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, GraduationCap, Coins } from "lucide-react";
+import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, GraduationCap, Coins, Star } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useTabOrder } from "@/hooks/useTabOrder";
@@ -31,6 +31,8 @@ import { ContributionsDashboard } from "@/components/ocu/ContributionsDashboard"
 import { MonOVNPanel } from "@/components/home/MonOVNPanel";
 import { MyServicesPanel } from "@/components/MyServicesPanel";
 import { WalletTab } from "@/components/WalletTab";
+import { ReferralsSection } from "@/components/space/ReferralsSection";
+import { StarredExcerptsList } from "@/pages/MyStarredExcerpts";
 import { resolveTab } from "@/lib/tabAliases";
 
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
@@ -140,6 +142,7 @@ export default function WorkHub() {
             { value: "courses", label: <><GraduationCap className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.courses")}</span></> },
             { value: "wallet", label: <><Coins className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.wallet")}</span></> },
             { value: "contributions", label: <><Scale className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("uiWorkHub.contributions")}</span></> },
+            { value: "starred", label: <><Star className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.starred")}</span></> },
             { value: "drafts", label: <>{t("tabs.drafts")} ({drafts ? totalDrafts : "…"})</> },
           ];
           return <WorkTabsListInner tabs={workTabs} />;
@@ -283,7 +286,14 @@ export default function WorkHub() {
           </div>
         </TabsContent>
 
-        <TabsContent value="wallet"><WalletTab /></TabsContent>
+        <TabsContent value="wallet">
+          <div className="space-y-6">
+            <WalletTab />
+            {currentUser.id && <ReferralsSection userId={currentUser.id} />}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="starred"><StarredExcerptsList /></TabsContent>
 
         {/* ── Drafts ── */}
         <TabsContent value="drafts">
@@ -390,7 +400,7 @@ export default function WorkHub() {
   );
 }
 
-const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "drafts"];
+const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts"];
 
 function WorkListLoading() {
   return <div className="grid gap-3 md:grid-cols-2" aria-busy="true">

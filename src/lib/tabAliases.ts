@@ -63,7 +63,7 @@ export const PAGE_TABS = {
   },
   // « Mon espace » (/work) : toutes les affaires de la personne (décision de PA du 2026-12-11).
   work: {
-    tabs: ["tasks", "quests", "ideas", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "drafts"],
+    tabs: ["tasks", "quests", "ideas", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts"],
     fallback: "tasks",
     aliases: {
       guilds: { tab: "teams" },
@@ -73,12 +73,15 @@ export const PAGE_TABS = {
       availability: { tab: "services" },
       requests: { tab: "bookings" },
       ovn: { tab: "contributions" },
+      referrals: { tab: "wallet" },
+      xp: { tab: "wallet" },
+      favorites: { tab: "starred" },
     },
   },
   // Réglages (/me) : seulement ce qui règle le compte ; le reste a rejoint « Mon espace » (SPACE_TABS_FROM_SETTINGS).
   me: {
-    tabs: ["profile", "persona", "language", "houses", "starred", "notifications", "account", "privacy", "referrals",
-      "apps", "website", "calendar", "giveback", "history"],
+    tabs: ["profile", "persona", "language", "houses", "notifications", "account", "privacy", "apps", "website",
+      "calendar", "giveback", "history"],
     fallback: "profile",
     aliases: {
       overview: { tab: "profile" },
@@ -122,6 +125,9 @@ export const SPACE_TABS_FROM_SETTINGS: Record<string, string> = {
   wallet: "wallet",
   ovn: "contributions",
   contributions: "contributions",
+  // Lot 4 de l'audit du 11/12 : favoris et parrainages ne sont pas des réglages.
+  starred: "starred",
+  referrals: "wallet",
 };
 
 /**
