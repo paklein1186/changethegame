@@ -29,8 +29,9 @@ async function resolveRecipientIds(
   for (const seg of segments) {
     switch (seg) {
       case "all": {
-        const { data } = await supabase.from("profiles").select("id").neq("id", currentUserId);
-        idSets.push(new Set((data ?? []).map((p) => p.id)));
+        // L'identifiant de compte (user_id), pas celui de la fiche : les envois d'avant ne touchaient personne.
+        const { data } = await supabase.from("profiles").select("user_id").neq("user_id", currentUserId);
+        idSets.push(new Set((data ?? []).map((p) => p.user_id)));
         break;
       }
       case "guild_admins": {
@@ -60,19 +61,19 @@ async function resolveRecipientIds(
       case "shareholders_a": {
         const { data } = await supabase
           .from("profiles")
-          .select("id")
+          .select("user_id")
           .eq("is_cooperative_member", true)
           .gt("total_shares_a", 0);
-        idSets.push(new Set((data ?? []).map((p) => p.id)));
+        idSets.push(new Set((data ?? []).map((p) => p.user_id)));
         break;
       }
       case "shareholders_b": {
         const { data } = await supabase
           .from("profiles")
-          .select("id")
+          .select("user_id")
           .eq("is_cooperative_member", true)
           .gt("total_shares_b", 0);
-        idSets.push(new Set((data ?? []).map((p) => p.id)));
+        idSets.push(new Set((data ?? []).map((p) => p.user_id)));
         break;
       }
     }
@@ -83,6 +84,26 @@ async function resolveRecipientIds(
   idSets.forEach((s) => s.forEach((id) => union.add(id)));
   union.delete(currentUserId);
   return Array.from(union);
+}
+
+/** Demande à send-dm-notification l'e-mail de chaque destinataire servi, cinq à la fois. */
+async function emailRecipients(
+  rows: { message_id: string; conversation_id: string }[],
+  accessToken: string | undefined,
+  onProgress: (pct: number) => void,
+) {
+  if (!accessToken || rows.length === 0) { onProgress(100); return; }
+  let done = 0;
+  for (let i = 0; i < rows.length; i += 5) {
+    await Promise.all(rows.slice(i, i + 5).map((r) =>
+      fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-dm-notification`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId: r.message_id, conversationId: r.conversation_id }),
+      }).catch((): null => null)));
+    done += Math.min(5, rows.length - i);
+    onProgress(Math.round((done / rows.length) * 100));
+  }
 }
 
 export function PlatformBroadcastDialog() {
@@ -133,139 +154,25 @@ export function PlatformBroadcastDialog() {
         return;
       }
 
-      // Create broadcast record
-      const { data: broadcast, error: broadcastErr } = await supabase
-        .from("broadcast_messages" as any)
-        .insert({
-          sender_user_id: userId,
-          sender_label: SENDER_LABEL,
-          sender_entity_type: "platform",
-          sender_entity_id: null,
-          subject: subject.trim() || null,
-          content: messageBody,
-          link_url: linkUrl.trim() || null,
-          attachment_url: attachment?.url || null,
-          attachment_name: attachment?.name || null,
-          audience_segments: audiences,
-          total_recipients: recipientIds.length,
-        })
-        .select("id")
-        .single();
-
-      if (broadcastErr || !broadcast) throw broadcastErr;
-      const broadcastId = (broadcast as any).id;
-
-      // Pre-insert all recipients as pending
-      const recipientRows = recipientIds.map((rid) => ({
-        broadcast_id: broadcastId,
-        user_id: rid,
-        status: "pending",
-      }));
-      await supabase.from("broadcast_recipients" as any).insert(recipientRows);
-
+      // La base écrit l'envoi, une conversation et le message par destinataire (send_broadcast, superadmins seulement).
+      const { data: rows, error: sendError } = await supabase.rpc("send_broadcast", {
+        p_sender_type: "platform",
+        p_guild_id: null,
+        p_subject: subject.trim() || null,
+        p_content: messageBody,
+        p_recipient_ids: recipientIds,
+        p_link_url: linkUrl.trim() || null,
+        p_attachment_url: attachment?.url || null,
+        p_attachment_name: attachment?.name || null,
+        p_audience: audiences,
+      });
+      if (sendError) throw sendError;
+      const delivered = rows ?? [];
       const total = recipientIds.length;
-      let sent = 0;
-      let failed = 0;
-
-      // Create individual 1-on-1 conversations per recipient.
-      // The sender is only added as participant to the FIRST conversation
-      // so they see the broadcast once in their own inbox.
-      let firstConvId: string | null = null;
-      let firstMsgId: string | null = null;
-
-      for (let idx = 0; idx < recipientIds.length; idx++) {
-        const recipientId = recipientIds[idx];
-        const isFirst = idx === 0;
-
-        try {
-          // Create a conversation for this recipient
-          const { data: conv, error: convError } = await supabase
-            .from("conversations")
-            .insert({
-              title: subject.trim() || `Broadcast from ${SENDER_LABEL}`,
-              is_group: false,
-              created_by: userId,
-              sender_label: SENDER_LABEL,
-              sender_entity_type: "platform",
-              sender_entity_id: null,
-            } as any)
-            .select("id")
-            .single();
-
-          if (convError || !conv) throw convError ?? new Error("Failed to create conversation");
-
-          // Add recipient as participant (always)
-          const participants = [{ conversation_id: conv.id, user_id: recipientId }];
-          // Add sender only to the first conversation
-          if (isFirst) {
-            participants.push({ conversation_id: conv.id, user_id: userId });
-            firstConvId = conv.id;
-          }
-          await supabase.from("conversation_participants").insert(participants);
-
-          // Send message in this conversation
-          const { data: msg } = await supabase
-            .from("direct_messages")
-            .insert({
-              conversation_id: conv.id,
-              sender_id: userId,
-              content: messageBody,
-              sender_label: SENDER_LABEL,
-            } as any)
-            .select("id")
-            .single();
-
-          if (isFirst) firstMsgId = msg?.id ?? null;
-
-          await supabase
-            .from("conversations")
-            .update({ updated_at: new Date().toISOString() })
-            .eq("id", conv.id);
-
-          // Mark recipient as sent
-          await supabase
-            .from("broadcast_recipients" as any)
-            .update({ status: "sent", conversation_id: conv.id, delivered_at: new Date().toISOString() })
-            .eq("broadcast_id", broadcastId)
-            .eq("user_id", recipientId);
-
-          // Fire email notification (non-blocking) — use session token so edge function authenticates
-          const accessToken = session?.access_token;
-          if (accessToken) {
-            fetch(
-              `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-dm-notification`,
-              {
-                method: "POST",
-                headers: {
-                  Authorization: `Bearer ${accessToken}`,
-                  "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                  messageId: msg?.id,
-                  conversationId: conv.id,
-                  senderId: userId,
-                  content: messageBody,
-                  senderLabel: SENDER_LABEL,
-                }),
-              }
-            ).catch(() => {});
-          }
-
-          sent++;
-        } catch {
-          failed++;
-          try { await supabase.from("broadcast_recipients" as any).update({ status: "failed" }).eq("broadcast_id", broadcastId).eq("user_id", recipientId); } catch { /* ignore */ }
-        }
-
-        setProgress(Math.round(((sent + failed) / total) * 100));
-        setStats({ total, sent, failed });
-      }
-
-      // Update broadcast totals
-      await supabase
-        .from("broadcast_messages" as any)
-        .update({ total_sent: sent, total_failed: failed, sender_conversation_id: firstConvId })
-        .eq("id", broadcastId);
+      const sent = delivered.length;
+      const failed = total - sent;
+      setStats({ total, sent, failed });
+      await emailRecipients(delivered, session.access_token, setProgress);
 
       toast({
         title: t("uiPlatformBroadcastDialog.broadcastComplete"),

@@ -1,13 +1,7 @@
-import i18n from "@/i18n/config";
+import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, useLocation, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  BarChart3, Users as UsersIcon, Shield, Compass, ShoppingBag, Sprout,
-  Hash, CreditCard, MessageSquare, Star, ScrollText, Bell, Mail,
-  Settings, Zap, Flag, Building2, LayoutDashboard, ChevronRight,
-  Menu, X, ShieldAlert, ToggleLeft, Trophy, Bot, Loader2,
-  Image as ImageIcon,
-} from "lucide-react";
+import { ChevronRight, Menu, X, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useUserRoles } from "@/lib/admin";
@@ -16,87 +10,10 @@ import { useState } from "react";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: React.ElementType;
-}
-
-interface NavCluster {
-  label: string;
-  icon: React.ElementType;
-  items: NavItem[];
-  superadminOnly?: boolean;
-}
-
-const clusters: NavCluster[] = [
-  {
-    get label() { return i18n.t("uiAdminLayout.overview"); },
-    icon: BarChart3,
-    items: [
-      { to: "/admin", get label() { return i18n.t("uiAdminLayout.dashboard"); }, icon: LayoutDashboard },
-    ],
-  },
-  {
-    get label() { return i18n.t("uiAdminLayout.community"); },
-    icon: UsersIcon,
-    items: [
-      { to: "/admin/community/users", get label() { return i18n.t("uiAdminLayout.users"); }, icon: UsersIcon },
-      { to: "/admin/community/guilds", get label() { return i18n.t("uiAdminLayout.guilds"); }, icon: Shield },
-      { to: "/admin/community/pods", get label() { return i18n.t("uiAdminLayout.pods"); }, icon: Hash },
-      { to: "/admin/community/companies", get label() { return i18n.t("uiAdminLayout.tradOrganizations"); }, icon: Building2 },
-    ],
-  },
-  {
-    get label() { return i18n.t("uiAdminLayout.content"); },
-    icon: Compass,
-    items: [
-      { to: "/admin/content/quests", get label() { return i18n.t("uiAdminLayout.quests"); }, icon: Compass },
-      { to: "/admin/content/territory-covers", get label() { return i18n.t("uiAdminLayout.territoryCovers"); }, icon: ImageIcon },
-      { to: "/admin/content/courses", get label() { return i18n.t("uiAdminLayout.courses"); }, icon: ScrollText },
-      { to: "/admin/content/services", get label() { return i18n.t("uiAdminLayout.services"); }, icon: ShoppingBag },
-      { to: "/admin/content/reports", get label() { return i18n.t("uiAdminLayout.reportsModeration"); }, icon: Flag },
-      { to: "/admin/content/feature-suggestions", get label() { return i18n.t("uiAdminLayout.featureIdeas"); }, icon: Zap },
-    ],
-  },
-  {
-    get label() { return i18n.t("uiAdminLayout.economyOps"); },
-    icon: CreditCard,
-    items: [
-      { to: "/admin/economy/bookings", get label() { return i18n.t("uiAdminLayout.bookingsSessions"); }, icon: CreditCard },
-      { to: "/admin/economy/payments", get label() { return i18n.t("uiAdminLayout.paymentsRevenue"); }, icon: Zap },
-      { to: "/admin/economy/commissions", get label() { return i18n.t("uiAdminLayout.commissionRules"); }, icon: CreditCard },
-      { to: "/admin/economy/xp", get label() { return i18n.t("uiAdminLayout.xpAchievements"); }, icon: Star },
-      { to: "/admin/economy/plans", get label() { return i18n.t("uiAdminLayout.plans"); }, icon: CreditCard },
-      { to: "/admin/economy/notifications", get label() { return i18n.t("uiAdminLayout.notifications"); }, icon: Bell },
-      { to: "/admin/economy/emails", get label() { return i18n.t("uiAdminLayout.emailsDigests"); }, icon: Mail },
-      { to: "/admin/economy/treasury", get label() { return i18n.t("uiAdminLayout.treasuryRevenue"); }, icon: Zap },
-      { to: "/admin/economy/milestones", get label() { return i18n.t("uiAdminLayout.milestones"); }, icon: Trophy },
-      { to: "/admin/economy/agent-billing", get label() { return i18n.t("uiAdminLayout.agentBilling"); }, icon: Bot },
-      { to: "/admin/economy/ctg", get label() { return i18n.t("uiAdminLayout.ctgToken"); }, icon: Sprout },
-      { to: "/admin/economy/distribution-concerns", get label() { return i18n.t("uiAdminLayout.distributionConcerns"); }, icon: Flag },
-    ],
-  },
-  {
-    get label() { return i18n.t("uiAdminLayout.system"); },
-    icon: Settings,
-    superadminOnly: true,
-    items: [
-      { to: "/admin/system/super-mode", get label() { return i18n.t("uiAdminLayout.superAdminMode"); }, icon: ShieldAlert },
-      { to: "/admin/system/email-templates", get label() { return i18n.t("uiAdminLayout.emailTemplates"); }, icon: Mail },
-      { to: "/admin/system/feature-toggles", get label() { return i18n.t("uiAdminLayout.featureToggles"); }, icon: ToggleLeft },
-      { to: "/admin/system/roles", get label() { return i18n.t("uiAdminLayout.usersRoles"); }, icon: UsersIcon },
-      { to: "/admin/system/houses", get label() { return i18n.t("uiAdminLayout.topicsTerritories"); }, icon: Hash },
-      { to: "/admin/system/stewardship", get label() { return i18n.t("uiAdminLayout.stewardship"); }, icon: Shield },
-      { to: "/admin/system/governance", get label() { return i18n.t("uiAdminLayout.governance"); }, icon: Star },
-      { to: "/admin/system/audit", get label() { return i18n.t("uiAdminLayout.auditLogs"); }, icon: ScrollText },
-      { to: "/admin/system/integrations", get label() { return i18n.t("uiAdminLayout.integrations"); }, icon: Settings },
-    ],
-  },
-];
+import { ADMIN_NAV, isAdminNavActive, SUPERADMIN_ROUTES } from "@/lib/adminNav";
 
 export default function AdminLayout() {
+  const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { isAdmin, isSuperAdmin, isLoading: rolesLoading } = useUserRoles(currentUser.id);
   const { pathname } = useLocation();
@@ -117,14 +34,20 @@ export default function AdminLayout() {
     return <Navigate to="/" replace />;
   }
 
-  const visibleClusters = clusters.filter(
-    (c) => !c.superadminOnly || isSuperAdmin
-  );
+  // Pages système : la navigation les cachait aux admins, l'adresse tapée à la main aussi désormais.
+  if (!isSuperAdmin && SUPERADMIN_ROUTES.some((to) => isAdminNavActive(to, pathname))) {
+    return <Navigate to="/admin" replace />;
+  }
 
-  const isActive = (to: string) => {
-    if (to === "/admin") return pathname === "/admin";
-    return pathname.startsWith(to);
-  };
+  const visibleClusters = ADMIN_NAV
+    .map((g) => ({
+      label: t(g.labelKey),
+      icon: g.icon,
+      items: g.items.filter((i) => !i.superadminOnly || isSuperAdmin).map((i) => ({ to: i.to, label: t(i.labelKey), icon: i.icon })),
+    }))
+    .filter((g) => g.items.length > 0);
+
+  const isActive = (to: string) => isAdminNavActive(to, pathname);
 
   const sidebar = (
     <nav className="flex flex-col gap-1 py-4 px-3">

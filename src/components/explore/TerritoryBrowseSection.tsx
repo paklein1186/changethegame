@@ -146,12 +146,17 @@ type TypeFilter = "all" | "locations" | "bioregions";
 
 const BIOREGION_LEVELS = new Set(["BIOREGION"]);
 
-export function TerritoryBrowseSection() {
+/**
+ * `search` vient de la page quand elle a déjà son propre champ (page des territoires) : la grille suit alors ce champ
+ * et n'affiche pas le sien, pour qu'il n'y ait qu'une recherche à l'écran (audit du 11/12).
+ */
+export function TerritoryBrowseSection({ search: externalSearch }: { search?: string } = {}) {
   const { t } = useTranslation();
   const [sort, setSort] = useState<SortMode>("activity");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-  const [search, setSearch] = useState("");
+  const [ownSearch, setSearch] = useState("");
+  const search = externalSearch ?? ownSearch;
   const { gridClassName } = useContext(GridDensityContext);
   const { data: territories = [], isLoading } = useTerritoryLeaderboard();
 
@@ -190,14 +195,16 @@ export function TerritoryBrowseSection() {
     <div className="space-y-4">
       {/* Controls bar */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex-1 min-w-[200px] max-w-sm">
-          <Input
-            placeholder={t("territoryBrowse.searchPlaceholder")}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="h-9 text-sm"
-          />
-        </div>
+        {externalSearch === undefined ? (
+          <div className="flex-1 min-w-[200px] max-w-sm">
+            <Input
+              placeholder={t("territoryBrowse.searchPlaceholder")}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="h-9 text-sm"
+            />
+          </div>
+        ) : <div className="flex-1" />}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Type filter */}
           <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/30 p-0.5">
@@ -220,6 +227,8 @@ export function TerritoryBrowseSection() {
               className="h-7 w-7 p-0"
               onClick={() => setViewMode("grid")}
               title={t("territoryBrowse.gridView")}
+              aria-label={t("territoryBrowse.gridView")}
+              aria-pressed={viewMode === "grid"}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
             </Button>
@@ -229,6 +238,8 @@ export function TerritoryBrowseSection() {
               className="h-7 w-7 p-0"
               onClick={() => setViewMode("map")}
               title={t("territoryBrowse.mapView")}
+              aria-label={t("territoryBrowse.mapView")}
+              aria-pressed={viewMode === "map"}
             >
               <Map className="h-3.5 w-3.5" />
             </Button>

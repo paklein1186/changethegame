@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyQuestProposal } from "@/lib/broadcastNotifications";
+import { notifyQuestFunded } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
@@ -23,6 +25,7 @@ import { CommentTargetType } from "@/types/enums";
 import { formatDistanceToNow } from "date-fns";
 import { ProposalEvaluator } from "./ProposalEvaluator";
 import { QuestNeedsManager } from "./QuestNeedsManager";
+import { NeedSuggestionsPanel } from "@/components/opportunities/NeedSuggestionsPanel";
 
 interface QuestProposalsProps {
   questId: string;
@@ -165,7 +168,7 @@ export function QuestProposals({
 
   const submitProposal = async () => {
     if (!propTitle.trim() || !currentUser.id) return;
-    await (supabase.from("quest_proposals" as any) as any).insert({
+    const { data: proposal } = await (supabase.from("quest_proposals" as any) as any).insert({
       quest_id: questId,
       proposer_type: "USER",
       proposer_id: currentUser.id,
@@ -176,7 +179,7 @@ export function QuestProposals({
       requested_currency: propCurrency,
       need_id: propNeedId && propNeedId !== "none" ? propNeedId : null,
       status: "PENDING",
-    });
+    }).select("id").maybeSingle();
 
     // XP
     await grantXp(currentUser.id, {
@@ -185,16 +188,8 @@ export function QuestProposals({
       relatedEntityId: questId,
     }, true);
 
-    // Notify quest owner
-    await supabase.from("notifications").insert({
-      user_id: questOwnerId,
-      type: "QUEST_PROPOSAL_SUBMITTED",
-      title: t("uiQuestProposals.newProposalOnYourQuest"),
-      body: `${currentUser.name || "Someone"} submitted a proposal: "${propTitle.trim()}"`,
-      related_entity_type: "QUEST",
-      related_entity_id: questId,
-      deep_link_url: `/quests/${questId}`,
-    });
+    // La personne qui a créé la quête : la base relit la proposition.
+    if (proposal?.id) notifyQuestProposal(proposal.id);
 
     qc.invalidateQueries({ queryKey: ["quest-proposals", questId] });
     setPropOpen(false); setPropTitle(""); setPropDesc(""); setPropCredits(""); setPropCurrency("CREDITS"); setPropFiatAmount(""); setPropNeedId("");
@@ -262,13 +257,13 @@ export function QuestProposals({
     });
     if (!ok) return;
 
-    await (supabase.from("quest_funding" as any) as any).insert({
+    const { data: funding } = await (supabase.from("quest_funding" as any) as any).insert({
       quest_id: questId,
       funder_user_id: currentUser.id,
       type: "CREDITS",
       amount,
       status: "PAID",
-    });
+    }).select("id").single();
 
     // Update campaign raised_amount if campaign provided
     if (campaign) {
@@ -290,18 +285,8 @@ export function QuestProposals({
       metadata: { amount },
     });
 
-    // Notify quest owner
-    if (currentUser.id !== questOwnerId) {
-      await supabase.from("notifications").insert({
-        user_id: questOwnerId,
-        type: "QUEST_FUNDED_CREDITS",
-        title: t("uiQuestProposals.questFunded"),
-        body: `${currentUser.name || "Someone"} added ${amount} $CTG to your quest.`,
-        related_entity_type: "QUEST",
-        related_entity_id: questId,
-        deep_link_url: `/quests/${questId}`,
-      });
-    }
+    // La créatrice de la quête : la base vérifie le financement et la dépense de crédits.
+    if (funding?.id) notifyQuestFunded(funding.id);
 
     qc.invalidateQueries({ queryKey: ["quest-funding", questId] });
     qc.invalidateQueries({ queryKey: ["quest-campaigns", questId] });
@@ -330,6 +315,8 @@ export function QuestProposals({
         <h3 className="font-display font-semibold flex items-center gap-2 text-sm">
           <Lightbulb className="h-4 w-4 text-primary" /> {t("uiQuestProposals.whatThisQuestNeeds")}
         </h3>
+        {/* Les besoins supposés par le moteur, que l'équipe confirme ou écarte ici, à côté de « Qui pourrait aider » */}
+        <NeedSuggestionsPanel questId={questId} />
         <QuestNeedsManager questId={questId} questOwnerId={questOwnerId} />
       </div>
 

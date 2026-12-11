@@ -67,38 +67,35 @@ serve(async (req) => {
       });
     }
 
-    const { messageId, conversationId, senderId, content, senderLabel } = await req.json();
-
-    if (!messageId || !conversationId || !senderId) {
+    // Le texte, l'expéditeur et sa signature viennent du message enregistré, jamais de l'appel : sinon n'importe
+    // quel compte pouvait faire envoyer un e-mail au texte de son choix, signé « changethegame ».
+    const { messageId, conversationId } = await req.json();
+    if (!messageId || !conversationId) {
       return new Response(JSON.stringify({ error: "Missing required fields" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
-
-    // Verify sender matches authenticated user
-    if (senderId !== user.id) {
+    const { data: message } = await supabase
+      .from("direct_messages")
+      .select("id, conversation_id, sender_id, content, sender_label")
+      .eq("id", messageId)
+      .maybeSingle();
+    if (!message || message.conversation_id !== conversationId) {
+      return new Response(JSON.stringify({ error: "Message not found" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+    if (message.sender_id !== user.id) {
       return new Response(JSON.stringify({ error: "Sender mismatch" }), {
         status: 403,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
-
-    // Verify the caller is a participant in the conversation OR is the message sender
-    // (broadcast creates conversations where the sender isn't always a participant)
-    const { data: participation } = await supabase
-      .from("conversation_participants")
-      .select("id")
-      .eq("conversation_id", conversationId)
-      .eq("user_id", user.id)
-      .single();
-
-    if (!participation && senderId !== user.id) {
-      return new Response(JSON.stringify({ error: "Not a participant" }), {
-        status: 403,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
+    const senderId: string = message.sender_id;
+    const content: string = message.content ?? "";
+    const senderLabel: string | null = message.sender_label ?? null;
 
     // Get conversation details
     const { data: conv } = await supabase
@@ -166,7 +163,8 @@ serve(async (req) => {
           body: content.length > 100 ? content.slice(0, 97) + "..." : content,
           deep_link_url: `/inbox?conv=${conversationId}`,
           is_read: false,
-          metadata: {
+          // La table n'a pas de colonne metadata : l'insertion échouait et aucune notification n'apparaissait.
+          data: {
             conversation_id: conversationId,
             sender_id: senderId,
             sender_name: senderName,

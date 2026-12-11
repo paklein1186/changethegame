@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { Briefcase, Sparkles, GraduationCap, Coins, MapPin, Building2, Tag } from "lucide-react";
@@ -62,7 +63,7 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
           ))}
           {opportunity.territories.slice(0, 3).map((territory) => (
             <Badge key={territory.id} variant="outline" className="text-[10px] gap-0.5">
-              <MapPin className="h-2.5 w-2.5" /> {territory.name}
+              <MapPin className="h-2.5 w-2.5" /> <TerritoryLabel territory={territory} />
             </Badge>
           ))}
         </div>

@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import DOMPurify from "dompurify";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyAmendmentProposed, notifyContractDeclined, notifyContractSignatories } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -268,17 +269,8 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
         );
         if (sigError) throw sigError;
 
-        // Notify signatories
-        for (const uid of selectedSignatories) {
-          await supabase.from("notifications" as any).insert({
-            user_id: uid,
-            type: "contract_signature_request",
-            title: `Contract signature requested`,
-            message: `You've been asked to sign the contract for "${quest.title}"`,
-            link: `/quests/${quest.id}?tab=contract`,
-            is_read: false,
-          });
-        }
+        // Signataires inscrits : prévenus par la base.
+        notifyContractSignatories(newContract.id);
       }
 
       toast({ title: t("contract.toast.contractCreated") });
@@ -337,17 +329,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
         .eq("contract_id", contract.id)
         .eq("user_id", currentUser.id);
 
-      // Notify admin
-      if (quest.created_by_user_id) {
-        await supabase.from("notifications" as any).insert({
-          user_id: quest.created_by_user_id,
-          type: "contract_declined",
-          title: "Contract signature declined",
-          message: `A signatory declined the contract for "${quest.title}"`,
-          link: `/quests/${quest.id}?tab=contract`,
-          is_read: false,
-        });
-      }
+      notifyContractDeclined(contract.id);
 
       toast({ title: t("contract.toast.contractDeclined") });
       qc.invalidateQueries({ queryKey: ["quest-contract", quest.id] });
@@ -366,27 +348,17 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
     setAmendSubmitting(true);
     try {
       const nextNum = amendments.length + 1;
-      await supabase.from("contract_amendments").insert({
+      const { data: amendment, error: amendError } = await supabase.from("contract_amendments").insert({
         contract_id: contract.id,
         amendment_number: nextNum,
         content: { html: amendBody },
         proposed_by: currentUser.id,
         status: "proposed",
-      });
+      }).select("id").single();
+      if (amendError) throw amendError;
 
-      // Notify signatories
-      for (const sig of signatories) {
-        if (sig.user_id !== currentUser.id) {
-          await supabase.from("notifications" as any).insert({
-            user_id: sig.user_id,
-            type: "amendment_proposed",
-            title: `Amendment #${nextNum} proposed`,
-            message: `A new amendment has been proposed for the contract in "${quest.title}"`,
-            link: `/quests/${quest.id}?tab=contract`,
-            is_read: false,
-          });
-        }
-      }
+      // Les autres signataires : prévenus par la base.
+      notifyAmendmentProposed(amendment.id);
 
       toast({ title: t("contract.toast.amendmentProposed", { number: nextNum }) });
       qc.invalidateQueries({ queryKey: ["contract-amendments", contract.id] });

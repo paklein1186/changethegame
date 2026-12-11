@@ -1,37 +1,25 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, Plus, Clock, BookOpen, Play, CheckCircle } from "lucide-react";
+import { GraduationCap, Plus, BookOpen, Play, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { GuildMemberRole } from "@/types/enums";
-import {
-  courses, getCoursesForUser, getEnrollmentsForUser,
-  getLessonsForCourse, getCourseById, getUserById,
-  guilds, guildMembers, companies,
-} from "@/data/mock";
-import { filterActive } from "@/lib/softDelete";
+import { useMyCourses, useMyEnrollments } from "@/hooks/useEntityQueries";
 
 export default function MyCourses({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
+  const userId = currentUser.id || undefined;
 
-  // Courses I teach (created by me or under my admin guilds/companies)
-  const myCreatedCourses = getCoursesForUser(currentUser.id);
-  const adminGuildIds = guildMembers
-    .filter((gm) => gm.userId === currentUser.id && gm.role === GuildMemberRole.ADMIN)
-    .map((gm) => gm.guildId);
-  const adminCompanyIds = companies.filter((c) => c.contactUserId === currentUser.id).map((c) => c.id);
-  const guildCourses = courses.filter((c) => c.providerGuildId && adminGuildIds.includes(c.providerGuildId) && c.creatorUserId !== currentUser.id);
-  const companyCourses = courses.filter((c) => c.providerCompanyId && adminCompanyIds.includes(c.providerCompanyId) && c.creatorUserId !== currentUser.id);
-  const teachCourses = [...myCreatedCourses, ...guildCourses, ...companyCourses];
-
-  // Courses I learn
-  const myEnrollments = getEnrollmentsForUser(currentUser.id);
+  // J'enseigne : les formations dont je suis l'auteur (seul l'auteur peut les modifier).
+  const { data: teachCourses = [] } = useMyCourses(userId);
+  // J'apprends : mes inscriptions, gratuites ou payées (le webhook inscrit après paiement).
+  const { data: enrollments = [] } = useMyEnrollments(userId);
+  const myEnrollments = enrollments.filter((e) => e.courses);
 
   return (
     <PageShell bare={bare}>
@@ -65,24 +53,23 @@ export default function MyCourses({ bare }: { bare?: boolean }) {
           )}
           <div className="grid gap-4 md:grid-cols-2">
             {teachCourses.map((course, i) => {
-              const lessonCount = getLessonsForCourse(course.id).length;
+              const lessonCount = course.lessons?.length ?? 0;
               return (
                 <motion.div key={course.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                  <Link to={`/courses/${course.id}`} className="block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all">
-                    {course.coverImageUrl && <div className="h-28 overflow-hidden"><img src={course.coverImageUrl} alt="" className="w-full h-full object-cover" /></div>}
+                  <Link to={`/courses/${course.id}/edit`} className="block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all">
+                    {course.cover_image_url && <div className="h-28 overflow-hidden"><img src={course.cover_image_url} alt="" className="w-full h-full object-cover" /></div>}
                     <div className="p-4">
                       <div className="flex items-center gap-2 mb-1">
-                        {course.isPublished ? (
+                        {course.is_published ? (
                           <Badge className="bg-green-500/10 text-green-600 border-0 text-[10px]">{t("uiMyCourses.published")}</Badge>
                         ) : (
                           <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30">{t("uiMyCourses.draft")}</Badge>
                         )}
-                        {course.isFree ? <Badge variant="secondary" className="text-[10px]">{t("uiMyCourses.free")}</Badge> : <Badge className="bg-primary/10 text-primary border-0 text-[10px]">€{course.priceAmount}</Badge>}
+                        {course.is_free ? <Badge variant="secondary" className="text-[10px]">{t("uiMyCourses.free")}</Badge> : <Badge className="bg-primary/10 text-primary border-0 text-[10px]">€{course.price_amount}</Badge>}
                       </div>
                       <h3 className="font-display font-semibold">{course.title}</h3>
                       <div className="flex items-center gap-3 text-xs text-muted-foreground mt-2">
-                        <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{lessonCount} lessons</span>
-                        {course.estimatedDurationMinutes && <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{Math.round(course.estimatedDurationMinutes / 60)}h</span>}
+                        <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" />{t("uiCourseDetail.lessonCount", { count: lessonCount })}</span>
                       </div>
                     </div>
                   </Link>
@@ -102,28 +89,22 @@ export default function MyCourses({ bare }: { bare?: boolean }) {
           )}
           <div className="grid gap-4 md:grid-cols-2">
             {myEnrollments.map((enrollment, i) => {
-              const course = getCourseById(enrollment.courseId);
-              if (!course) return null;
-              const creator = getUserById(course.creatorUserId);
-              const lessonsCount = getLessonsForCourse(course.id).length;
-              const continueUrl = enrollment.lastLessonId
-                ? `/courses/${course.id}/lessons/${enrollment.lastLessonId}`
-                : lessonsCount > 0 ? `/courses/${course.id}/lessons/${getLessonsForCourse(course.id)[0]?.id}` : `/courses/${course.id}`;
+              const course = enrollment.courses!;
+              const progress = Number(enrollment.progress_percent ?? 0);
               return (
                 <motion.div key={enrollment.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
                   <div className="rounded-xl border border-border bg-card overflow-hidden">
-                    {course.coverImageUrl && <div className="h-24 overflow-hidden"><img src={course.coverImageUrl} alt="" className="w-full h-full object-cover" /></div>}
+                    {course.cover_image_url && <div className="h-24 overflow-hidden"><img src={course.cover_image_url} alt="" className="w-full h-full object-cover" /></div>}
                     <div className="p-4">
-                      <h3 className="font-display font-semibold mb-1">{course.title}</h3>
-                      <p className="text-xs text-muted-foreground mb-2">by {creator?.name}</p>
+                      <h3 className="font-display font-semibold mb-2">{course.title}</h3>
                       <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
                         <span>{t("uiMyCourses.progress")}</span>
-                        <span>{Math.round(enrollment.progressPercentage)}%</span>
+                        <span>{Math.round(progress)}%</span>
                       </div>
-                      <Progress value={enrollment.progressPercentage} className="h-2 mb-3" />
+                      <Progress value={progress} className="h-2 mb-3" />
                       <Button size="sm" asChild className="w-full">
-                        <Link to={continueUrl}>
-                          {enrollment.completionDate ? <><CheckCircle className="h-4 w-4 mr-1" /> {t("uiMyCourses.reviewCourse")}</> : <><Play className="h-4 w-4 mr-1" /> {t("uiMyCourses.continue")}</>}
+                        <Link to={`/courses/${course.id}`}>
+                          {enrollment.completed_at ? <><CheckCircle className="h-4 w-4 mr-1" /> {t("uiMyCourses.reviewCourse")}</> : <><Play className="h-4 w-4 mr-1" /> {t("uiMyCourses.continue")}</>}
                         </Link>
                       </Button>
                     </div>

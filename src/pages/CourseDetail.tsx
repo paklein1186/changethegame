@@ -11,7 +11,7 @@ import { PageShell } from "@/components/PageShell";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
-import { useCourseById, useLessonsForCourse, useCourseEnrollment, useCourseEnrollmentCount, usePublicProfile } from "@/hooks/useEntityQueries";
+import { useCourseById, useCourseOutline, useCourseEnrollment, useCourseEnrollmentCount, useLessonCompletions, usePublicProfile } from "@/hooks/useEntityQueries";
 import { supabase } from "@/integrations/supabase/client";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ export default function CourseDetail() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { data: course, isLoading } = useCourseById(id);
-  const { data: lessons } = useLessonsForCourse(id);
+  const { data: lessons } = useCourseOutline(id);
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -32,6 +32,7 @@ export default function CourseDetail() {
 
   const { data: enrollment } = useCourseEnrollment(id, currentUser.id || undefined);
   const { data: enrollCount } = useCourseEnrollmentCount(id);
+  const { data: completedIds } = useLessonCompletions(enrollment ? id : undefined, currentUser.id || undefined);
   const { data: creator } = usePublicProfile(course?.owner_user_id ?? undefined);
 
   const courseTopics = (course as any)?.course_topics?.map((ct: any) => ct.topics).filter(Boolean) || [];
@@ -44,6 +45,7 @@ export default function CourseDetail() {
   const isCreator = course.owner_user_id === currentUser.id;
   const isEnrolled = !!enrollment;
   const canAccess = isEnrolled || isCreator || course.is_free;
+  const isDone = (lessonId: string) => !!completedIds?.has(lessonId);
 
   const handleEnroll = async () => {
     const { error } = await supabase.from("course_enrollments").insert({
@@ -72,7 +74,9 @@ export default function CourseDetail() {
     }
   };
 
-  const continueLesson = lessonsList.length > 0 ? `/courses/${course.id}/lessons/${lessonsList[0].id}` : undefined;
+  // Reprendre à la première leçon non terminée (la première si tout est fait, pour revoir).
+  const resumeLesson = lessonsList.find((l) => !isDone(l.id)) ?? lessonsList[0];
+  const continueLesson = resumeLesson ? `/courses/${course.id}/lessons/${resumeLesson.id}` : undefined;
 
   return (
     <PageShell>
@@ -100,10 +104,10 @@ export default function CourseDetail() {
             </div>
             <h1 className="font-display text-3xl font-bold mb-1">{course.title}</h1>
             <div className="flex items-center gap-4 text-sm text-muted-foreground mt-3">
-              <span>by <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
+              {creator && <span>{t("uiCourseDetail.by")} <Link to={`/users/${creator.user_id}`} className="text-primary hover:underline">{creator.name}</Link></span>}
               {creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
-              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{enrollCount ?? 0} learners</span>
-              <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{lessonsList.length} lessons</span>
+              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{t("uiCourseDetail.learnerCount", { count: enrollCount ?? 0 })}</span>
+              <span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{t("uiCourseDetail.lessonCount", { count: lessonsList.length })}</span>
             </div>
           </div>
 
@@ -158,7 +162,7 @@ export default function CourseDetail() {
                     <Link to={`/courses/${course.id}/lessons/${lesson.id}`} className="block">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}.</span>
-                        {lesson.is_preview ? <Eye className="h-4 w-4 text-muted-foreground shrink-0" /> : <Play className="h-4 w-4 text-primary shrink-0" />}
+                        {isDone(lesson.id) ? <CheckCircle className="h-4 w-4 text-green-600 shrink-0" /> : lesson.is_preview ? <Eye className="h-4 w-4 text-muted-foreground shrink-0" /> : <Play className="h-4 w-4 text-primary shrink-0" />}
                         <span className="text-sm font-medium flex-1">{lesson.title}</span>
                         {lesson.is_preview && !isEnrolled && <Badge variant="outline" className="text-[10px]">{t("uiCourseDetail.preview")}</Badge>}
                       </div>

@@ -1,19 +1,23 @@
 import { useTranslation } from "react-i18next";
 /**
  * TerritoryPortalHero.tsx
- * Hero section for the Territory Portal with single AI cover, breadcrumb, stats.
+ * Hero section for the Territory Portal: a free-licence photo of the place drawn at random on each visit
+ * (with its credit), breadcrumb, stats. Never an AI-generated picture (PA's decision, 2026-12-11).
  */
 
-import { coverCreditText, type CoverCredit } from "@/lib/coverCredit";
+import { coverCreditText, coverPhotos, coversSearched, randomCover, type CoverPhoto } from "@/lib/coverCredit";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   MapPin, Heart, ChevronRight, Users, Compass, Shield,
   Leaf, Sprout, Star, ArrowLeft, Globe, Mountain, TreePine, Building2,
-  Loader2,
+  Loader2, Info, ExternalLink,
 } from "lucide-react";
 import { useFollow } from "@/hooks/useFollow";
 import { FollowTargetType } from "@/types/enums";
@@ -76,32 +80,19 @@ const LEVEL_LABEL: Record<string, string> = {
   BIOREGION: "Bioregion",
 };
 
-const LEVEL_FALLBACKS: Record<string, string> = {
-  GLOBAL: "https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=1400&q=80",
-  CONTINENT: "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=1400&q=80",
-  NATIONAL: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1400&q=80",
-  REGION: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1400&q=80",
-  TOWN: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1400&q=80",
-  BIOREGION: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1400&q=80",
-};
-
-function getFallback(level: string): string {
-  return LEVEL_FALLBACKS[level?.toUpperCase()] ?? LEVEL_FALLBACKS["REGION"];
-}
-
-/* ── AI Cover generation hook (generates 1 cover) ── */
-function useAiCover(territoryId: string, territoryName: string, level: string, hasCover: boolean) {
+/* ── Free photos of the place: searched once on Wikidata and Commons when the territory has none yet ── */
+function useCoverPhotos(territoryId: string, searched: boolean) {
   return useQuery({
-    queryKey: ["territory-ai-cover", territoryId],
-    enabled: !hasCover,
+    queryKey: ["territory-cover-photos", territoryId],
+    enabled: !searched,
     staleTime: Infinity,
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("generate-territory-cover", {
-        body: { territory_id: territoryId, territory_name: territoryName, territory_level: level },
+        body: { territory_id: territoryId },
       });
       if (error) throw error;
-      return (data as any)?.cover_url as string | null;
+      return ((data as any)?.photos ?? []) as CoverPhoto[];
     },
   });
 }
@@ -137,29 +128,33 @@ export function TerritoryPortalHero({
   const { isFollowing, toggle: toggleFollow, isLoading: followLoading } =
     useFollow(FollowTargetType.TERRITORY, territory.id);
 
-  // Single cover image — prefer stats.cover_url, then AI-generated, fallback to Unsplash
-  const statsCoverUrl = (territory.stats as any)?.cover_url as string | undefined;
-  const hasCover = !!statsCoverUrl;
-
-  const { data: aiCoverUrl, isLoading: aiCoverLoading } = useAiCover(
-    territory.id, territory.name, territory.level, hasCover
-  );
-
-  const coverImage = statsCoverUrl ?? aiCoverUrl ?? getFallback(territory.level);
-  const coverCredit = (territory.stats as any)?.cover_credit as CoverCredit | undefined;
-
   const LevelIcon = LEVEL_ICON[territory.level?.toUpperCase()] ?? MapPin;
+
+  // A new photo on each visit: the draw is made once per mount, so it does not change while reading.
+  const searched = coversSearched(territory.stats);
+  const { data: searchedPhotos, isLoading: searching } = useCoverPhotos(territory.id, searched);
+  const stored = coverPhotos(territory.stats);
+  const photos = stored.length || searched ? stored : coverPhotos({ cover_photos: searchedPhotos ?? [] });
+  const [draw] = useState(() => Math.random());
+  const cover = randomCover(photos, draw);
 
   return (
     <div className="relative w-full overflow-hidden rounded-2xl">
       {/* ── Banner ── */}
       <div className="relative h-56 sm:h-72 w-full overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
-          style={{ backgroundImage: `url(${coverImage})` }}
-        />
+        {cover ? (
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
+            style={{ backgroundImage: `url(${cover.url})` }}
+          />
+        ) : (
+          // No free photo of the place: a plain ground rather than an invented picture.
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-muted to-secondary/20 flex items-center justify-center">
+            <LevelIcon className="h-24 w-24 text-primary/10" aria-hidden />
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-        {aiCoverLoading && !hasCover && (
+        {searching && !cover && (
           <div className="absolute inset-0 flex items-center justify-center bg-muted/60">
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-background/80 backdrop-blur-sm rounded-lg px-3 py-2">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -167,25 +162,48 @@ export function TerritoryPortalHero({
             </div>
           </div>
         )}
-        {coverCredit && statsCoverUrl && (
-          <a href={coverCredit.source_url} target="_blank" rel="noopener noreferrer"
-            className="absolute bottom-2 right-3 z-10 text-[10px] text-white/80 hover:text-white bg-black/30 backdrop-blur-sm rounded px-2 py-0.5">
-            {coverCreditText(coverCredit)}
-          </a>
-        )}
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+          {isPioneerTerritory && (
+            <Badge className="gap-1.5 bg-amber-500/90 text-white border-0 backdrop-blur-sm">
+              <Star className="h-3 w-3 fill-white" /> {t("uiTerritoryPortalHero.unchartedTerritory")}
+            </Badge>
+          )}
+          {cover && (
+            <Popover>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PopoverTrigger asChild>
+                    <Button variant="secondary" size="icon" aria-label={t("uiTerritoryPortalHero.photoCredit")} className="h-8 w-8 rounded-full bg-background/80 text-foreground backdrop-blur-sm hover:bg-background">
+                      <Info className="h-4 w-4" />
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" align="end" className="max-w-[min(20rem,calc(100vw-2rem))] break-words">
+                  {coverCreditText(cover.credit)}
+                </TooltipContent>
+              </Tooltip>
+              <PopoverContent side="bottom" align="end" className="space-y-3 text-xs">
+                <p className="break-words">{coverCreditText(cover.credit)}</p>
+                <div className="flex flex-wrap gap-3">
+                  <a href={cover.credit.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                    {t("uiTerritoryPortalHero.photoSource")} <ExternalLink className="h-3 w-3" />
+                  </a>
+                  {cover.credit.license_url && (
+                    <a href={cover.credit.license_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                      {cover.credit.license} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
         <button
           onClick={onBack}
           className="absolute top-4 left-4 inline-flex items-center gap-1 text-xs text-white/80 hover:text-white bg-black/30 backdrop-blur-sm rounded-lg px-3 py-1.5 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> {t("uiTerritoryPortalHero.back")}
         </button>
-        {isPioneerTerritory && (
-          <div className="absolute top-4 right-4">
-            <Badge className="gap-1.5 bg-amber-500/90 text-white border-0 backdrop-blur-sm">
-              <Star className="h-3 w-3 fill-white" /> {t("uiTerritoryPortalHero.unchartedTerritory")}
-            </Badge>
-          </div>
-        )}
       </div>
 
       {/* ── Content area ── */}
@@ -199,7 +217,7 @@ export function TerritoryPortalHero({
                   to={`/territories/${a.slug ?? a.id}`}
                   className="hover:text-foreground transition-colors"
                 >
-                  {a.name}
+                  <TerritoryLabel territory={a} />
                 </Link>
               </span>
             ))}

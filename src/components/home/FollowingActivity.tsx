@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import {
   Loader2, Users, ChevronRight, UserPlus, Star, BookOpen,
   CalendarCheck, MessageSquare, ThumbsUp, Zap,
+  CheckCircle2,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { renderMentions } from "@/components/MentionTextarea";
@@ -38,9 +39,9 @@ interface NetworkItem {
 }
 
 const ACTION_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
-  guild_joined: { label: "joined", icon: <UserPlus className="h-3 w-3 text-green-500" /> },
-  company_joined: { label: "joined", icon: <UserPlus className="h-3 w-3 text-green-500" /> },
-  pod_joined: { label: "joined", icon: <UserPlus className="h-3 w-3 text-green-500" /> },
+  guild_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
+  company_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
+  pod_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
   quest_joined: { get label() { return i18n.t("uiFollowingActivity.joinedQuest"); }, icon: <Zap className="h-3 w-3 text-amber-500" /> },
   quest_highlighted: { get label() { return i18n.t("uiFollowingActivity.highlightedQuest"); }, icon: <Star className="h-3 w-3 text-yellow-500" /> },
   followed: { get label() { return i18n.t("uiFollowingActivity.startedFollowing"); }, icon: <UserPlus className="h-3 w-3 text-primary" /> },
@@ -48,8 +49,9 @@ const ACTION_LABELS: Record<string, { label: string; icon: React.ReactNode }> = 
   event_registered: { get label() { return i18n.t("uiFollowingActivity.registeredForEvent"); }, icon: <CalendarCheck className="h-3 w-3 text-purple-500" /> },
   comment_created: { get label() { return i18n.t("uiFollowingActivity.commentedOn"); }, icon: <MessageSquare className="h-3 w-3 text-muted-foreground" /> },
   post_upvoted: { get label() { return i18n.t("uiFollowingActivity.upvotedAPost"); }, icon: <ThumbsUp className="h-3 w-3 text-pink-500" /> },
-  post_created: { label: "posted", icon: <MessageSquare className="h-3 w-3 text-primary" /> },
+  post_created: { get label() { return i18n.t("uiFollowingActivity.posted"); }, icon: <MessageSquare className="h-3 w-3 text-primary" /> },
   quest_funded: { get label() { return i18n.t("uiFollowingActivity.fundedQuest"); }, icon: <Zap className="h-3 w-3 text-emerald-600" /> },
+  ctg_earned_subtask: { get label() { return i18n.t("uiFollowingActivity.earnedSubtask"); }, icon: <CheckCircle2 className="h-3 w-3 text-emerald-600" /> },
   welcome_email_sent: { get label() { return i18n.t("uiFollowingActivity.joinedThePlatform"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
 };
 
@@ -312,7 +314,7 @@ export function FollowingActivity() {
                     </span>
                     {item.contextName && (
                       <>
-                        <span className="text-muted-foreground text-xs">in</span>
+                        <span className="text-muted-foreground text-xs">{t("uiFollowingActivity.inContext")}</span>
                         <Badge variant="secondary" className="text-[10px] shrink-0">
                           {item.contextName}
                         </Badge>
