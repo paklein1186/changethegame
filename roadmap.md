@@ -83,6 +83,6 @@
 
 - [x] Appliquer 20270113130000_notify_comments.sql à l’identique et vérifier les droits (seul écart du miroir : saut de ligne final ; 14 tests passent).
 - [x] Demander la republication incluant 4c842a65 et la migration PR 141 après contrôle de sécurité sans alerte critique.
-- [ ] Confirmer la fin du déploiement Space2 (bloqué : état de publication encore sur ad82a09b).
+- [x] Déploiement Space2 et tri des quêtes confirmés en ligne (PR 144 et 145, migration quest_visits).
 - [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : fin de publication non confirmée et requête originale absente de l’historique accessible).
-- [ ] Vérifier le bilan Wallonia | true | 0 (attend la correction ponctuelle).
+- [x] Correction ponctuelle Wallonia exécutée après publication : Wallonia | true | 0.
