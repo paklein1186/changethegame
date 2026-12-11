@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyQuestDistribution } from "@/lib/economyNotifications";
+import { distributeQuestEscrow, escrowErrorText } from "@/lib/questEscrow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { useToast } from "@/hooks/use-toast";
@@ -48,6 +49,7 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
   const [currencyMode, setCurrencyMode] = useState<CurrencyMode>("coins");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [requestId, setRequestId] = useState<string | null>(null);
   const [manualAmounts, setManualAmounts] = useState<Record<string, { coins: string; ctg: string }>>({});
 
   const coinsEscrow = Number((quest as any).coins_escrow ?? 0);
@@ -149,11 +151,11 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
       }));
     }
 
-    // Manual
+    // Manual (only the currencies on screen: a hidden column keeps no forgotten amount)
     return contributors.map((c) => ({
       ...c,
-      coins_amount: parseFloat(manualAmounts[c.user_id]?.coins || "0") || 0,
-      ctg_amount: parseFloat(manualAmounts[c.user_id]?.ctg || "0") || 0,
+      coins_amount: currencyMode === "ctg" ? 0 : parseFloat(manualAmounts[c.user_id]?.coins || "0") || 0,
+      ctg_amount: currencyMode === "coins" ? 0 : parseFloat(manualAmounts[c.user_id]?.ctg || "0") || 0,
     }));
   };
 
@@ -163,130 +165,44 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
   const overCoins = totalCoins > coinsEscrow;
   const overCtg = totalCtg > ctgEscrow;
 
+  // Une demande par ouverture de la confirmation : un double clic ou un nouvel essai ne distribue pas deux fois.
+  const openConfirm = () => {
+    setRequestId(crypto.randomUUID());
+    setConfirmOpen(true);
+  };
+
   const handleConfirm = async () => {
-    if (preview.length === 0) return;
+    const recipients = preview
+      .filter((c) => c.coins_amount > 0 || c.ctg_amount > 0)
+      .map((c) => ({ user_id: c.user_id, coins: c.coins_amount, ctg: c.ctg_amount }));
+    if (!requestId || recipients.length === 0) return;
     setSubmitting(true);
     try {
-      const recipientSnapshot = {
-        recipients: preview.filter((c) => c.coins_amount > 0 || c.ctg_amount > 0).map((c) => ({
-          user_id: c.user_id,
-          name: c.name,
-          amount_coins: c.coins_amount,
-          amount_ctg: c.ctg_amount,
-          pct: c.pie_pct,
-          basis: distMode,
-        })),
-      };
-
-      // 1. Insert quest_distributions
-      const distInsertResult = await supabase.from("quest_distributions" as any).insert({
-        quest_id: quest.id,
-        distribution_mode: distMode,
+      // La base vérifie le responsable, les bénéficiaires et le séquestre, crédite et écrit tout d'un bloc.
+      const { data, error } = await distributeQuestEscrow({
+        questId: quest.id,
+        mode: distMode,
         currency: currencyMode,
-        total_amount: totalCoins + totalCtg,
-        distributed_by: currentUser.id,
-        recipient_snapshot: recipientSnapshot,
-      }).select("id").single();
-      const distId = (distInsertResult.data as any)?.id;
-
-      // 2. For each recipient, credit wallets
-      for (const r of recipientSnapshot.recipients) {
-        if (r.amount_coins > 0) {
-          await supabase.from("coin_transactions" as any).insert({
-            user_id: r.user_id,
-            amount: r.amount_coins,
-            type: "QUEST_DISTRIBUTION",
-            quest_id: quest.id,
-            source: `quest_distribution:${distId}`,
-          });
-          // Update balance
-          const { data: prof } = await supabase
-            .from("profiles")
-            .select("coins_balance")
-            .eq("user_id", r.user_id)
-            .single();
-          if (prof) {
-            await supabase.from("profiles").update({
-              coins_balance: Number((prof as any).coins_balance ?? 0) + r.amount_coins,
-            } as any).eq("user_id", r.user_id);
-          }
-        }
-
-        if (r.amount_ctg > 0) {
-          await supabase.from("ctg_transactions" as any).insert({
-            user_id: r.user_id,
-            amount: r.amount_ctg,
-            type: "QUEST_DISTRIBUTION",
-            related_entity_id: quest.id,
-            related_entity_type: "quest",
-          });
-          const { data: prof } = await supabase
-            .from("profiles")
-            .select("ctg_balance")
-            .eq("user_id", r.user_id)
-            .single();
-          if (prof) {
-            await supabase.from("profiles").update({
-              ctg_balance: Number((prof as any).ctg_balance ?? 0) + r.amount_ctg,
-            } as any).eq("user_id", r.user_id);
-          }
-        }
-
-        // 4. Insert contribution_compensation
-        await supabase.from("contribution_compensations" as any).insert({
-          contribution_id: quest.id,
-          quest_id: quest.id,
-          user_id: r.user_id,
-          amount_coins: r.amount_coins,
-          amount_fiat: r.amount_coins > 0 ? r.amount_coins * coinsRate : null,
-          compensation_mode: currencyMode === "both" ? "mixed" : currencyMode === "coins" ? "coins" : "ctg",
-          currency: "EUR",
-          note: `Distribution (${distMode}): ${r.amount_coins} Coins + ${r.amount_ctg} $CTG`,
-          compensated_by: currentUser.id,
-        });
-
-      }
-
-      // 3. Update quest escrow
-      const questUpdate: any = {};
-      if (totalCoins > 0) {
-        questUpdate.coins_escrow = Math.max(0, coinsEscrow - totalCoins);
-        if (coinsEscrow - totalCoins <= 0) questUpdate.coins_escrow_status = "released";
-      }
-      if (totalCtg > 0) {
-        questUpdate.ctg_escrow = Math.max(0, ctgEscrow - totalCtg);
-        if (ctgEscrow - totalCtg <= 0) questUpdate.ctg_escrow_status = "released";
-      }
-      if (Object.keys(questUpdate).length > 0) {
-        await supabase.from("quests").update(questUpdate as any).eq("id", quest.id);
-      }
-
-      // 5. Bénéficiaires réellement crédités : choisis et prévenus par la base.
-      if (distId) notifyQuestDistribution(distId);
-
-      // 6. Activity log
-      await supabase.from("activity_log").insert({
-        actor_user_id: currentUser.id,
-        action_type: "quest_distribution",
-        target_type: "quest",
-        target_id: quest.id,
-        target_name: quest.title,
-        metadata: {
-          distribution_id: distId,
-          mode: distMode,
-          total_coins: totalCoins,
-          total_ctg: totalCtg,
-        },
+        recipients,
+        requestId,
       });
+      if (error) {
+        toast({ title: t("distribution.toast.error"), description: escrowErrorText(t, error), variant: "destructive" });
+        return;
+      }
+      // Bénéficiaires réellement crédités : choisis et prévenus par la base (une seule fois chacun).
+      await notifyQuestDistribution(data.distribution_id);
 
-      toast({ title: t("distribution.toast.distributionConfirmed"), description: t("distribution.toast.distributionConfirmedDesc", { count: recipientSnapshot.recipients.length }) });
+      toast({
+        title: t("distribution.toast.distributionConfirmed"),
+        description: t("distribution.toast.distributionConfirmedDesc", { count: data.recipients ?? recipients.length }),
+      });
       qc.invalidateQueries({ queryKey: ["quest-distributions", quest.id] });
       qc.invalidateQueries({ queryKey: ["quest", quest.id] });
       qc.invalidateQueries({ queryKey: ["distribution-contributors", quest.id] });
       qc.invalidateQueries({ queryKey: ["compensation-summary", quest.id] });
       setConfirmOpen(false);
-    } catch (e: any) {
-      toast({ title: t("distribution.toast.error"), description: e.message, variant: "destructive" });
+      setRequestId(null);
     } finally {
       setSubmitting(false);
     }
@@ -459,7 +375,7 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
                   (totalCoins === 0 && totalCtg === 0) ||
                   overCoins || overCtg
                 }
-                onClick={() => setConfirmOpen(true)}
+                onClick={openConfirm}
               >
                 <Send className="h-3.5 w-3.5 mr-1" /> {t("distribution.previewAndConfirm")}
               </Button>

@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, Save, Trash2, Puzzle, Calendar,
@@ -49,6 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
+import { escrowErrorText, fundQuestEscrow } from "@/lib/questEscrow";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestAccessSettings } from "@/components/quest/QuestAccessSettings";
 import { QuestRegisterSettings } from "@/components/quest/QuestRegisterSettings";
@@ -144,6 +145,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   const [addCoinsAmount, setAddCoinsAmount] = useState("");
   const [addCtgAmount, setAddCtgAmount] = useState("");
   const [addingSaving, setAddingSaving] = useState(false);
+  const fundRequestIds = useRef<Partial<Record<"coins" | "ctg", string>>>({});
 
   // ── General tab state ──
   const { data: allTopicsList } = useTopics();
@@ -397,69 +399,27 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   };
 
   const addFundsToPool = async (currency: "coins" | "ctg") => {
-    setAddingSaving(true);
     const amount = Number(currency === "coins" ? addCoinsAmount : addCtgAmount);
     if (!amount || amount <= 0) {
       toast({ title: t("uiQuestSettings.enterAValidAmount"), variant: "destructive" });
-      setAddingSaving(false);
       return;
     }
-
-    const balanceField = currency === "coins" ? "coins_balance" : "ctg_balance";
-    const currentBalance = (userProfile as any)?.[balanceField] ?? 0;
-    if (amount > currentBalance) {
-      toast({ title: `Insufficient ${currency === "coins" ? "Coins" : "$CTG"} balance`, variant: "destructive" });
-      setAddingSaving(false);
+    setAddingSaving(true);
+    // La base débite le portefeuille (solde suffisant), inscrit la transaction et remplit le séquestre d'un bloc.
+    // La même demande est rejouée tant qu'elle n'a pas abouti : un nouvel essai ne débite pas deux fois.
+    const requestId = (fundRequestIds.current[currency] ??= crypto.randomUUID());
+    const { error } = await fundQuestEscrow({ questId, currency, amount, requestId });
+    setAddingSaving(false);
+    if (error) {
+      toast({ title: escrowErrorText(t, error), variant: "destructive" });
       return;
     }
-
-    const budgetField = currency === "coins" ? "coins_budget" : "ctg_budget";
-    const escrowField = currency === "coins" ? "coins_escrow" : "ctg_escrow";
-    const escrowStatusField = currency === "coins" ? "coins_escrow_status" : "ctg_escrow_status";
-    const currentBudget = Number((quest as any)[budgetField] ?? 0);
-    const currentEscrow = Number((quest as any)[escrowField] ?? 0);
-
-    // Update quest pools
-    const questUpdate: any = {
-      [budgetField]: currentBudget + amount,
-      [escrowField]: currentEscrow + amount,
-      [escrowStatusField]: "active",
-    };
-    if (currency === "ctg") {
-      questUpdate.ctg_escrow_frozen_at = new Date().toISOString();
-    }
-
-    // Deduct from user
-    await supabase.from("profiles").update({
-      [balanceField]: currentBalance - amount,
-    } as any).eq("user_id", currentUser.id);
-
-    // Log transaction
-    const txTable = currency === "coins" ? "coin_transactions" : "ctg_transactions";
-    await supabase.from(txTable as any).insert({
-      user_id: currentUser.id,
-      amount: -amount,
-      type: "QUEST_BUDGET_ALLOCATED",
-      quest_id: questId,
-      ...(currency === "ctg" ? { related_entity_id: questId, related_entity_type: "quest" } : {}),
-    });
-
-    // Funding contribution record
-    await supabase.from("quest_funding_contributions" as any).insert({
-      quest_id: questId,
-      funder_user_id: currentUser.id,
-      currency,
-      amount,
-    });
-
-    // Update quest
-    await supabase.from("quests").update(questUpdate as any).eq("id", questId);
+    delete fundRequestIds.current[currency];
 
     qc.invalidateQueries({ queryKey: ["quest", questId] });
     qc.invalidateQueries({ queryKey: ["quest-settings", questId] });
     qc.invalidateQueries({ queryKey: ["profile-balances"] });
     toast({ title: `${currency === "coins" ? "Coins" : "$CTG"} added to quest pool` });
-    setAddingSaving(false);
     if (currency === "coins") { setAddCoinsOpen(false); setAddCoinsAmount(""); }
     else { setAddCtgOpen(false); setAddCtgAmount(""); }
   };

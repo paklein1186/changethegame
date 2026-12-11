@@ -22,6 +22,7 @@ import { useRateLimit } from "@/hooks/useRateLimit";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { usePersona } from "@/hooks/usePersona";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
+import { escrowErrorText, fundQuestEscrow } from "@/lib/questEscrow";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 import { FundingPoolWizard } from "@/components/quest/FundingPoolWizard";
 import { PageShell } from "@/components/PageShell";
@@ -405,13 +406,6 @@ export default function QuestCreate() {
           price_fiat: fiatCents,
           price_currency: "EUR",
           payout_user_id: currentUser.id,
-          coins_budget: finalCoinsBudget,
-          coins_escrow: finalCoinsBudget,
-          coins_escrow_status: finalCoinsBudget > 0 ? "active" : "idle",
-          ctg_budget: finalCtgBudget,
-          ctg_escrow: finalCtgBudget,
-          ctg_escrow_status: finalCtgBudget > 0 ? "active" : "idle",
-          ctg_escrow_frozen_at: finalCtgBudget > 0 ? new Date().toISOString() : null,
           ocu_enabled: ocuEnabled,
           allow_fundraising: allowFundraising,
           funding_goal_credits: fundingGoalCredits ? Number(fundingGoalCredits) : null,
@@ -532,43 +526,12 @@ export default function QuestCreate() {
 
       await limits.recordQuestCreation();
 
-      // Deduct Coins from user wallet
-      if (finalCoinsBudget > 0) {
-        await supabase.from("coin_transactions").insert({
-          user_id: currentUser.id,
-          type: "QUEST_BUDGET_ALLOCATED",
-          amount: -finalCoinsBudget,
-          quest_id: quest.id,
-          source: `Quest budget: ${title.trim()}`,
-        } as any);
-        const newCoins = coinsBalance - finalCoinsBudget;
-        await supabase.from("profiles").update({ coins_balance: newCoins } as any).eq("user_id", currentUser.id);
-        await supabase.from("quest_funding_contributions" as any).insert({
-          quest_id: quest.id,
-          funder_user_id: currentUser.id,
-          currency: "coins",
-          amount: finalCoinsBudget,
-        });
-      }
-
-      // Deduct $CTG from user wallet
-      if (finalCtgBudget > 0) {
-        await supabase.from("ctg_transactions" as any).insert({
-          user_id: currentUser.id,
-          type: "QUEST_BUDGET_ALLOCATED",
-          amount: -finalCtgBudget,
-          related_entity_id: quest.id,
-          related_entity_type: "quest",
-          source: `Quest budget: ${title.trim()}`,
-        });
-        const newCtg = ctgBalance - finalCtgBudget;
-        await supabase.from("profiles").update({ ctg_balance: newCtg } as any).eq("user_id", currentUser.id);
-        await supabase.from("quest_funding_contributions" as any).insert({
-          quest_id: quest.id,
-          funder_user_id: currentUser.id,
-          currency: "ctg",
-          amount: finalCtgBudget,
-        });
+      // Budget : la base débite le portefeuille et remplit le séquestre d'un bloc (fund_quest_escrow).
+      // La quête existe déjà : si un débit est refusé, elle reste sans ce budget et on le dit.
+      for (const [currency, amount] of [["coins", finalCoinsBudget], ["ctg", finalCtgBudget]] as const) {
+        if (amount <= 0) continue;
+        const { error: fundError } = await fundQuestEscrow({ questId: quest.id, currency, amount, requestId: crypto.randomUUID() });
+        if (fundError) toast({ title: escrowErrorText(t, fundError), variant: "destructive" });
       }
 
       await grantXp(currentUser.id, {

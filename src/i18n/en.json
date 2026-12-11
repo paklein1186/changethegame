@@ -16326,5 +16326,19 @@
     "savedTitle_other": "Your skills are saved. What is your name?",
     "openProfile": "See my profile",
     "linkedinPlaceholder": "linkedin.com/in/…"
+  },
+  "questEscrow": {
+    "errors": {
+      "sign_in": "Sign in to continue.",
+      "invalid_request": "Incomplete request: reload the page and try again.",
+      "invalid_amount": "Invalid amount: a positive number, to the cent, in the chosen currency.",
+      "not_lead": "Only the quest's leads manage its escrow.",
+      "balance_insufficient": "Your balance is not enough for this amount.",
+      "invalid_recipients": "Invalid list of recipients.",
+      "duplicate_recipient": "The same person appears twice in the distribution.",
+      "not_member": "A recipient is not a member of the quest (contributor or above, or a verified contribution).",
+      "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
+      "direct_write": "The escrow only changes through funding or a distribution."
+    }
   }
 }
