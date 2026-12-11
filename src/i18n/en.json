@@ -15520,7 +15520,10 @@
     "restore": "Restore",
     "restored": "Restored",
     "restoreFailed": "Restoring failed",
-    "deleteFailed": "Nothing was deleted: your rights do not allow it."
+    "deleteFailed": "Nothing was deleted: your rights do not allow it.",
+    "adminTitle": "Deleted guilds and quests",
+    "kindGuild": "Guild",
+    "kindQuest": "Quest"
   },
   "integrateTeaser": {
     "label": "Your network already exists",

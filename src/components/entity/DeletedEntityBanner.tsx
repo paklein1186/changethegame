@@ -15,9 +15,9 @@ export function DeletedEntityBanner({ table, id, queryKey }: { table: "guilds" |
 
   const restore = async () => {
     setBusy(true);
-    const { data, error } = await supabase.from(table).update({ is_deleted: false, deleted_at: null }).eq("id", id).select("id");
+    const { error } = await supabase.rpc("set_entity_deleted", { p_kind: table === "guilds" ? "guild" : "quest", p_id: id, p_deleted: false });
     setBusy(false);
-    if (error || !data?.length) {
+    if (error) {
       toast({ title: t("deletedEntity.restoreFailed"), description: error?.message, variant: "destructive" });
       return;
     }

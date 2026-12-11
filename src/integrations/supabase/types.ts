@@ -13773,6 +13773,15 @@ export type Database = {
         Args: { p_action: string; p_link_id: string }
         Returns: undefined
       }
+      deleted_entities: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          deleted_at: string
+          id: string
+          kind: string
+          name: string
+        }[]
+      }
       decide_guild_quest_proposal: {
         Args: { p_action: string; p_note?: string; p_proposal_id: string }
         Returns: string
@@ -14844,6 +14853,10 @@ export type Database = {
           guild_name: string
           logo_url: string
         }[]
+      }
+      set_entity_deleted: {
+        Args: { p_deleted: boolean; p_id: string; p_kind: string }
+        Returns: undefined
       }
       propose_guild_quest: {
         Args: {

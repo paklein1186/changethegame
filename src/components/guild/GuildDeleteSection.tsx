@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 
 /**
  * Supprimer une guilde (ses administrateurs et les admins de la plateforme) : la fiche est retirée, pas effacée, et
- * un admin de la plateforme peut la restaurer depuis sa page. La base refuse tant que des adhésions ou des sièges
+ * un admin de la plateforme peut la restaurer (Admin › Guildes). La base refuse tant que des adhésions ou des sièges
  * payés sont en cours (guard_guild_deletion), pour qu'aucun abonnement ne continue sur une guilde disparue.
  */
 export function GuildDeleteSection({ guildId, guildName }: { guildId: string; guildName: string }) {
@@ -22,14 +22,11 @@ export function GuildDeleteSection({ guildId, guildName }: { guildId: string; gu
 
   const remove = async () => {
     setBusy(true);
-    const { data, error } = await supabase
-      .from("guilds")
-      .update({ is_deleted: true, deleted_at: new Date().toISOString() })
-      .eq("id", guildId)
-      .select("id");
+    // Par une fonction : la règle de lecture cache les guildes supprimées, une écriture directe était refusée.
+    const { error } = await supabase.rpc("set_entity_deleted", { p_kind: "guild", p_id: guildId, p_deleted: true });
     setBusy(false);
-    if (error || !data?.length) {
-      toast({ title: t("guildDelete.failed"), description: error?.message ?? t("guildDelete.notAllowed"), variant: "destructive" });
+    if (error) {
+      toast({ title: t("guildDelete.failed"), description: error.message, variant: "destructive" });
       return;
     }
     toast({ title: t("guildDelete.done") });
