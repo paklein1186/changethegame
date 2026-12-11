@@ -45,3 +45,10 @@
 - [x] Contrôler la sécurité avant la republication incluant mcp (aucune alerte critique).
 
 - [x] Appliquer aussi la quatrième migration PR 139 avant la republication (accord reçu).
+
+# Preproduction notification validation
+
+- [x] Check available environments: current main shares the production database; no isolated draft exists.
+- [ ] Run supplied preprod-1-migrations.sql verbatim in order (blocked: file not attached and isolated test project not identified).
+- [ ] Run supplied preprod-2-tests.sql and report exact success or ÉCHEC lines (blocked: file not attached and isolated test project not identified).
+- [ ] Verify matching application code accompanies the test migrations (blocked: test project and unmerged branch code not identified).
