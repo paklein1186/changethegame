@@ -45,37 +45,27 @@ import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "./components/AdminLayout";
 
 const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
-const AdminCommunityUsers = lazy(() => import("./pages/admin/AdminCommunityUsers"));
+const AdminPeople = lazy(() => import("./pages/admin/AdminPeople"));
+const AdminModeration = lazy(() => import("./pages/admin/AdminModeration"));
+const AdminTerritoriesTopics = lazy(() => import("./pages/admin/AdminTerritoriesTopics"));
+const AdminTreasuryCtg = lazy(() => import("./pages/admin/AdminTreasuryCtg"));
+const AdminCommunications = lazy(() => import("./pages/admin/AdminCommunications"));
+const AdminLegacyRedirect = lazy(() => import("./components/admin/AdminLegacyRedirect"));
 const AdminCommunityGuilds = lazy(() => import("./pages/admin/AdminCommunityGuilds"));
-const AdminCommunityPods = lazy(() => import("./pages/admin/AdminCommunityPods"));
 const AdminCommunityCompanies = lazy(() => import("./pages/admin/AdminCommunityCompanies"));
 const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests"));
-const AdminContentTerritoryCovers = lazy(() => import("./pages/admin/AdminContentTerritoryCovers"));
-const AdminContentCourses = lazy(() => import("./pages/admin/AdminContentCourses"));
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
-const AdminContentReports = lazy(() => import("./pages/admin/AdminContentReports"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
 const AdminEconomyPayments = lazy(() => import("./pages/admin/AdminEconomyPayments"));
 const AdminEconomyCommissions = lazy(() => import("./pages/admin/AdminEconomyCommissions"));
 const AdminEconomyXp = lazy(() => import("./pages/admin/AdminEconomyXp"));
-const AdminEconomyPlans = lazy(() => import("./pages/admin/AdminEconomyPlans"));
-const AdminEconomyNotifications = lazy(() => import("./pages/admin/AdminEconomyNotifications"));
-const AdminEconomyEmails = lazy(() => import("./pages/admin/AdminEconomyEmails"));
-const AdminEconomyTreasury = lazy(() => import("./pages/admin/AdminEconomyTreasury"));
 const AdminEconomyAgentBilling = lazy(() => import("./pages/admin/AdminEconomyAgentBilling"));
-const AdminEconomyCTG = lazy(() => import("./pages/admin/AdminEconomyCTG"));
-const AdminSystemRoles = lazy(() => import("./pages/admin/AdminSystemRoles"));
-const AdminSystemHouses = lazy(() => import("./pages/admin/AdminSystemHouses"));
 const AdminSystemGovernance = lazy(() => import("./pages/admin/AdminSystemGovernance"));
 const AdminStewardship = lazy(() => import("./pages/admin/AdminStewardship"));
 const AdminSystemAudit = lazy(() => import("./pages/admin/AdminSystemAudit"));
-const AdminSystemIntegrations = lazy(() => import("./pages/admin/AdminSystemIntegrations"));
 const AdminFeatureToggles = lazy(() => import("./pages/admin/AdminFeatureToggles"));
 const AdminSuperMode = lazy(() => import("./pages/admin/AdminSuperMode"));
-const AdminExcerptReports = lazy(() => import("./pages/admin/AdminExcerptReports"));
-const AdminMilestones = lazy(() => import("./pages/admin/AdminMilestones"));
 const AdminFeatureSuggestions = lazy(() => import("./pages/admin/AdminFeatureSuggestions"));
-const AdminEmailTemplates = lazy(() => import("./pages/admin/AdminEmailTemplates"));
 const AdminDistributionConcerns = lazy(() => import("./pages/admin/AdminDistributionConcerns"));
 import AchievementDetail from "./pages/AchievementDetail";
 import PodDetail from "./pages/PodDetail";
@@ -380,37 +370,28 @@ const App = () => (
                 <Route path="/notifications" element={<RequireAuth><NotificationsCenter /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth><Suspense fallback={null}><AdminLayout /></Suspense></RequireAuth>}>
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />
-                  <Route path="community/users" element={<Suspense fallback={null}><AdminCommunityUsers /></Suspense>} />
+                  <Route path="community/users" element={<Suspense fallback={null}><AdminPeople /></Suspense>} />
                   <Route path="community/guilds" element={<Suspense fallback={null}><AdminCommunityGuilds /></Suspense>} />
-                  <Route path="community/pods" element={<Suspense fallback={null}><AdminCommunityPods /></Suspense>} />
                   <Route path="community/companies" element={<Suspense fallback={null}><AdminCommunityCompanies /></Suspense>} />
                   <Route path="content/quests" element={<Suspense fallback={null}><AdminContentQuests /></Suspense>} />
-                  <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminContentTerritoryCovers /></Suspense>} />
-                  <Route path="content/courses" element={<Suspense fallback={null}><AdminContentCourses /></Suspense>} />
+                  <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminTerritoriesTopics /></Suspense>} />
                   <Route path="content/services" element={<Suspense fallback={null}><AdminContentServices /></Suspense>} />
-                  <Route path="content/reports" element={<Suspense fallback={null}><AdminContentReports /></Suspense>} />
-                  <Route path="content/excerpt-reports" element={<Suspense fallback={null}><AdminExcerptReports /></Suspense>} />
+                  <Route path="content/reports" element={<Suspense fallback={null}><AdminModeration /></Suspense>} />
                   <Route path="economy/bookings" element={<Suspense fallback={null}><AdminEconomyBookings /></Suspense>} />
                   <Route path="economy/payments" element={<Suspense fallback={null}><AdminEconomyPayments /></Suspense>} />
                   <Route path="economy/commissions" element={<Suspense fallback={null}><AdminEconomyCommissions /></Suspense>} />
                   <Route path="economy/xp" element={<Suspense fallback={null}><AdminEconomyXp /></Suspense>} />
-                  <Route path="economy/plans" element={<Suspense fallback={null}><AdminEconomyPlans /></Suspense>} />
-                  <Route path="economy/notifications" element={<Suspense fallback={null}><AdminEconomyNotifications /></Suspense>} />
-                  <Route path="economy/emails" element={<Suspense fallback={null}><AdminEconomyEmails /></Suspense>} />
-                  <Route path="economy/treasury" element={<Suspense fallback={null}><AdminEconomyTreasury /></Suspense>} />
+                  <Route path="economy/notifications" element={<Suspense fallback={null}><AdminCommunications /></Suspense>} />
+                  <Route path="economy/treasury" element={<Suspense fallback={null}><AdminTreasuryCtg /></Suspense>} />
                   <Route path="economy/agent-billing" element={<Suspense fallback={null}><AdminEconomyAgentBilling /></Suspense>} />
-                  <Route path="economy/ctg" element={<Suspense fallback={null}><AdminEconomyCTG /></Suspense>} />
-                  <Route path="system/roles" element={<Suspense fallback={null}><AdminSystemRoles /></Suspense>} />
-                  <Route path="system/houses" element={<Suspense fallback={null}><AdminSystemHouses /></Suspense>} />
                   <Route path="system/stewardship" element={<Suspense fallback={null}><AdminStewardship /></Suspense>} />
                   <Route path="system/governance" element={<Suspense fallback={null}><AdminSystemGovernance /></Suspense>} />
                   <Route path="system/audit" element={<Suspense fallback={null}><AdminSystemAudit /></Suspense>} />
-                  <Route path="system/integrations" element={<Suspense fallback={null}><AdminSystemIntegrations /></Suspense>} />
                   <Route path="system/feature-toggles" element={<Suspense fallback={null}><AdminFeatureToggles /></Suspense>} />
                   <Route path="system/super-mode" element={<Suspense fallback={null}><AdminSuperMode /></Suspense>} />
-                  <Route path="economy/milestones" element={<Suspense fallback={null}><AdminMilestones /></Suspense>} />
                   <Route path="content/feature-suggestions" element={<Suspense fallback={null}><AdminFeatureSuggestions /></Suspense>} />
-                  <Route path="system/email-templates" element={<Suspense fallback={null}><AdminEmailTemplates /></Suspense>} />
+                  {/* Anciennes adresses du super admin (lot 3) : vers la page et l'onglet d'aujourd'hui. */}
+                  <Route path="*" element={<Suspense fallback={null}><AdminLegacyRedirect /></Suspense>} />
                   <Route path="economy/distribution-concerns" element={<Suspense fallback={null}><AdminDistributionConcerns /></Suspense>} />
                 </Route>
                 <Route path="/search" element={<RequireAuth><SearchPage /></RequireAuth>} />

@@ -89,6 +89,8 @@
 
 - The admin home (`/admin`) is « À traiter »: it reads only `platform_pending_actions()` (SECURITY DEFINER with an explicit admin/superadmin check, `src/lib/platformPending.ts`), five items per kind with the kind's total, then the key figures. Add a new kind of platform decision there rather than a client query, return only what its admin page already shows (never amounts, Stripe ids or e-mails), and keep disputed distributions for superadmins. Claims are decided from the list through `decide_guild_claim`; `can_decide_guild_claim` accepts superadmins too.
 
+- The super admin navigation is `src/lib/adminNav.ts` (six groups by subject, PA's decision of 2026-12-11): add a page to a group there, never a new group per service. Pages that duplicated each other are tabs of one page (`AdminTabbedPage`, `?tab=`); old addresses go to the right tab through `ADMIN_REDIRECTS`, and admin addresses never change because sent notifications link to them. Superadmin-only items are refused by the layout even when typed by hand. Milestones, alpha credit plans, Pods, Courses and Integrations pages were removed from admin (the data stays).
+
 ## Guild messages
 
 - A person writes to a guild only through `message_guild` (one conversation per person and guild, `conversations.guild_inbox_id`); every guild admin reads it, and `sync_guild_inbox_readers` adds new admins and removes former ones (PA's decision, 2026-12-04). Never add participants to these conversations by hand: the restrictive policies refuse it, because `cp_insert_restricted` would otherwise let any participant invite strangers into a member's messages.
