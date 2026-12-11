@@ -14349,6 +14349,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      home_pending_actions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          context_id: string
+          context_name: string
+          context_type: string
+          first_id: string
+          kind: string
+          total: number
+        }[]
+      }
       i_can_order_for: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean

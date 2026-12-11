@@ -15164,5 +15164,45 @@
       "climate_cell": "Climate cell",
       "other": "Natural system"
     }
+  },
+  "homePending": {
+    "title": "To do",
+    "kinds": {
+      "booking_one": "{{count}} booking to accept or decline",
+      "booking_other": "{{count}} bookings to accept or decline",
+      "integration_draft_one": "{{count}} integration dossier to review",
+      "integration_draft_other": "{{count}} integration dossiers to review",
+      "role_request_one": "{{count}} badge request",
+      "role_request_other": "{{count}} badge requests",
+      "guild_application_one": "{{count}} application to the guild",
+      "guild_application_other": "{{count}} applications to the guild",
+      "affiliation_one": "{{count}} affiliation to confirm",
+      "affiliation_other": "{{count}} affiliations to confirm",
+      "link_entity_one": "{{count}} link proposed to your organisation",
+      "link_entity_other": "{{count}} links proposed to your organisation",
+      "link_guild_one": "{{count}} link request to the guild",
+      "link_guild_other": "{{count}} link requests to the guild",
+      "link_quest_one": "{{count}} link request to the quest",
+      "link_quest_other": "{{count}} link requests to the quest",
+      "claim_one": "{{count}} page claim",
+      "claim_other": "{{count}} page claims",
+      "free_seat_one": "{{count}} free seat to assign",
+      "free_seat_other": "{{count}} free seats to assign",
+      "skill_to_confirm_one": "{{count}} guessed skill to confirm",
+      "skill_to_confirm_other": "{{count}} guessed skills to confirm"
+    },
+    "actions": {
+      "booking": "Answer",
+      "integration_draft": "Review",
+      "role_request": "Decide",
+      "guild_application": "Decide",
+      "affiliation": "Confirm",
+      "link_entity": "Answer",
+      "link_guild": "Answer",
+      "link_quest": "Answer",
+      "claim": "Decide",
+      "free_seat": "Assign",
+      "skill_to_confirm": "Confirm"
+    }
   }
 }

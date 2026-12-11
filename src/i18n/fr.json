@@ -15164,5 +15164,45 @@
       "climate_cell": "Cellule climatique",
       "other": "Milieu naturel"
     }
+  },
+  "homePending": {
+    "title": "À traiter",
+    "kinds": {
+      "booking_one": "{{count}} réservation à accepter ou refuser",
+      "booking_other": "{{count}} réservations à accepter ou refuser",
+      "integration_draft_one": "{{count}} dossier d'intégration à relire",
+      "integration_draft_other": "{{count}} dossiers d'intégration à relire",
+      "role_request_one": "{{count}} demande de badge",
+      "role_request_other": "{{count}} demandes de badge",
+      "guild_application_one": "{{count}} candidature à la guilde",
+      "guild_application_other": "{{count}} candidatures à la guilde",
+      "affiliation_one": "{{count}} appartenance à confirmer",
+      "affiliation_other": "{{count}} appartenances à confirmer",
+      "link_entity_one": "{{count}} lien proposé à votre structure",
+      "link_entity_other": "{{count}} liens proposés à votre structure",
+      "link_guild_one": "{{count}} demande de lien avec la guilde",
+      "link_guild_other": "{{count}} demandes de lien avec la guilde",
+      "link_quest_one": "{{count}} demande de lien avec la quête",
+      "link_quest_other": "{{count}} demandes de lien avec la quête",
+      "claim_one": "{{count}} revendication de fiche",
+      "claim_other": "{{count}} revendications de fiche",
+      "free_seat_one": "{{count}} siège libre à attribuer",
+      "free_seat_other": "{{count}} sièges libres à attribuer",
+      "skill_to_confirm_one": "{{count}} compétence devinée à confirmer",
+      "skill_to_confirm_other": "{{count}} compétences devinées à confirmer"
+    },
+    "actions": {
+      "booking": "Répondre",
+      "integration_draft": "Relire",
+      "role_request": "Décider",
+      "guild_application": "Décider",
+      "affiliation": "Confirmer",
+      "link_entity": "Répondre",
+      "link_guild": "Répondre",
+      "link_quest": "Répondre",
+      "claim": "Décider",
+      "free_seat": "Attribuer",
+      "skill_to_confirm": "Confirmer"
+    }
   }
 }

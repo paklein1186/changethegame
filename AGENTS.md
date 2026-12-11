@@ -6,6 +6,8 @@
 
 - Work lists use compact company memberships and one-minute query freshness; load drafts only when opened so inactive drafts do not compete with visible lists.
 
+- The home's « À traiter » reads only `home_pending_actions()` (one SECURITY INVOKER query; links in `src/lib/pendingActions.ts`): add a new kind of request there rather than a client query, and keep each branch's « who decides » rule, because RLS alone would show guild admins every seat and affiliation of their guild. A kind belongs there only once a screen exists to answer it.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
