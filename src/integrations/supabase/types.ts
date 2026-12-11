@@ -7109,6 +7109,43 @@ export type Database = {
         }
         Relationships: []
       }
+      lesson_completions: {
+        Row: {
+          completed_at: string
+          course_id: string
+          lesson_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          course_id: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          course_id?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_completions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_completions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lessons: {
         Row: {
           content_markdown: string | null
@@ -13620,6 +13657,15 @@ export type Database = {
         Args: { _amendment_id: string }
         Returns: string
       }
+      course_outline: {
+        Args: { p_course_id: string }
+        Returns: {
+          id: string
+          is_preview: boolean
+          position: number
+          title: string
+        }[]
+      }
       create_and_link_natural_system: {
         Args: {
           p_description?: string
@@ -14361,6 +14407,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      home_pending_actions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          context_id: string
+          context_name: string
+          context_type: string
+          first_id: string
+          kind: string
+          total: number
+        }[]
+      }
       i_can_order_for: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -14547,6 +14604,19 @@ export type Database = {
       message_guild: {
         Args: { p_body: string; p_guild_id: string }
         Returns: string
+      }
+      my_journeys: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          context_id: string
+          context_name: string
+          context_type: string
+          journey: string
+          ref_id: string
+          ref_name: string
+          started_at: string
+          steps: Json
+        }[]
       }
       my_occupied_seats: {
         Args: { p_guild_id: string }
@@ -14748,6 +14818,10 @@ export type Database = {
       recompute_all_indicators: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      recompute_course_progress: {
+        Args: { p_course: string; p_user?: string }
+        Returns: undefined
       }
       recompute_natural_system_indicators: {
         Args: { p_natural_system_id: string }
