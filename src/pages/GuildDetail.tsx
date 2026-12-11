@@ -12,7 +12,7 @@ import {
   Shield, Users, Compass, ArrowLeft, Heart, Briefcase, Star, Handshake,
   CircleDot, MapPin, Hash, CheckCircle, AlertCircle, Plus, Clock, Euro, Video,
   UserMinus, Settings, LayoutGrid, FileText, CalendarDays, Bot, Sparkles, Brain,
-  MoreHorizontal, Pencil, Trash2, Vote, MessageCircle, ListChecks, Wallet, Calendar,
+  MoreHorizontal, Pencil, Trash2, Vote, MessageCircle, ListChecks, Wallet, Calendar, CreditCard, Building2,
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -67,6 +67,8 @@ import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate, useIsGuest } from "@/components/GuestContentGate";
+import { guildDescriptionIsPublic } from "@/lib/guildCard";
+import { guildDuesMode, hidesInternalEconomy } from "@/lib/guildSettingsSections";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
@@ -166,6 +168,8 @@ function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig 
 
 /** Clustered subtabs: Discussions, Docs, Decisions, Rituals */
 const ACTIVITY_SUBS = ["discussions", "docs", "decisions", "rituals"];
+/** Ancre de la carte de cotisation, où mène « Adhérer ». */
+const DUES_ANCHOR = "guild-dues";
 
 function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, currentMembership, members, territories, topics, guildMembership, duesInOrder, initialSub }: {
   guild: any; fc: any; isAdmin: boolean; isMember: boolean; currentUser: any; currentMembership: any; members: any[]; territories: any[]; topics: any[];
@@ -397,6 +401,13 @@ export default function GuildDetail() {
   const isMember = !!currentMembership;
   const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : tab === "matchmaker" ? isAdmin : true));
   const followState = guildFollowState(isFollowing, isMember, isAdmin);
+  const descriptionPublic = guildDescriptionIsPublic(guild.join_policy);
+  const duesMode = guildDuesMode(guild);
+  const hideEconomy = hidesInternalEconomy(guild);
+  const openDues = () => {
+    setActiveTab("overview");
+    window.setTimeout(() => document.getElementById(DUES_ANCHOR)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   const requireAuth = (action: string, callback?: () => void) => {
     if (!isLoggedIn) {
@@ -518,17 +529,27 @@ export default function GuildDetail() {
               <Badge variant="secondary" className="capitalize">{translateEntityType(guild.type || "guild", t)}</Badge>
               <span>{t("guildHeader.createdBy")} <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
             </div>
-            <GuestContentGate blur previewText={trDesc || ""} previewSentences={3}><p className="text-muted-foreground max-w-4xl mt-2 line-clamp-3">{trDesc}</p></GuestContentGate>
           </div>
           <div className="flex flex-row sm:flex-col gap-2 shrink-0 flex-wrap">
               <Button size="sm" variant={followState.checked ? "outline" : "default"} disabled={followState.locked} aria-pressed={followState.checked} className={followState.locked ? "disabled:opacity-100" : undefined} onClick={() => requireAuth("follow this guild", toggleFollow)}>
                 {followState.locked ? <CheckCircle className="h-4 w-4 mr-1 text-primary" /> : <Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />}
                 {followState.locked ? t("common.followed") : isFollowing ? t("common.unfollow") : t("common.follow")}
               </Button>
-              {!isMember && (
+              {/* Guilde à cotisation : une seule entrée, « Adhérer », qui mène à la carte de cotisation (décision de PA du 2026-12-11). */}
+              {!isMember && duesMode !== "none" && (
+                <Button size="sm" onClick={openDues}>
+                  <CreditCard className="h-4 w-4 mr-1" /> {t("guildHeader.adhere")}
+                </Button>
+              )}
+              {!isMember && duesMode === "euros" && (
+                <Button size="sm" variant="outline" asChild>
+                  <Link to={`/rejoindre/${guild.id}`}><Building2 className="h-4 w-4 mr-1" /> {t("guildHeader.registerOrganisation")}</Link>
+                </Button>
+              )}
+              {!isMember && duesMode === "none" && (
                 isLoggedIn ? (
                   <div className="flex flex-col gap-1 sm:items-stretch [&>button]:w-full">
-                    <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={(guild.application_questions as string[]) || []} currentUserId={currentUser.id} currentUserName={currentUser.name} membershipHint={((guild as any).euro_membership_enabled || guild.enable_membership) ? "Cette guilde propose une adhésion avec cotisation : vous êtes observateur jusqu'à votre adhésion (carte Cotisation, onglet Overview)." : undefined} onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
+                    <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={(guild.application_questions as string[]) || []} currentUserId={currentUser.id} currentUserName={currentUser.name} onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
                     <PlanLimitBadge limitReached={limits.guildLimitReached} xpCost={EXTRA_GUILD_CREDIT_COST} itemLabel="guild slot" compact />
                   </div>
                 ) : (
@@ -560,7 +581,7 @@ export default function GuildDetail() {
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.overview")}</TabsTrigger>
-            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.network", { count: members.length })}</TabsTrigger>
+            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn ? t("guildActivity.mainTabs.network", { count: members.length }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
             {(isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public")) && (
               <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.activity")}</TabsTrigger>
@@ -613,9 +634,13 @@ export default function GuildDetail() {
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiGuildDetail.about")}</h3>
               <div className="rounded-xl border border-border bg-card/50 p-4">
-                <GuestContentGate blur previewText={trDesc || ""} previewSentences={3}>
+                {descriptionPublic ? (
                   <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">{trDesc}</p>
-                </GuestContentGate>
+                ) : (
+                  <GuestContentGate blur previewText={trDesc || ""} previewSentences={3}>
+                    <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">{trDesc}</p>
+                  </GuestContentGate>
+                )}
               </div>
             </div>
           )}
@@ -709,11 +734,12 @@ export default function GuildDetail() {
             );
           })()}
 
-          <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-7">
+          <div className={`grid gap-4 grid-cols-2 md:grid-cols-3 ${hideEconomy ? "lg:grid-cols-4" : "lg:grid-cols-7"}`}>
             <EntityFollowersCount entityId={guild.id} entityType="GUILD" />
-            <button onClick={() => setActiveTab("network")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{members.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.members")}</p></button>
+            {isLoggedIn && <button onClick={() => setActiveTab("network")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{members.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.members")}</p></button>}
             <button onClick={() => setActiveTab("work")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{quests.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.quests")}</p></button>
             <button onClick={() => setActiveTab("work")} className="rounded-lg border border-border bg-card p-4 text-center hover:border-primary/30 transition-all cursor-pointer"><p className="text-2xl font-bold text-primary">{services.length}</p><p className="text-sm text-muted-foreground">{t("uiGuildDetail.services")}</p></button>
+            {!hideEconomy && <>
             <div className="rounded-lg border border-border bg-card p-4 text-center">
               <p className="text-2xl font-bold text-primary flex items-center justify-center gap-1"><Wallet className="h-5 w-5" />{guild.credits_balance ?? 0}</p>
               <p className="text-sm text-muted-foreground">{t("uiGuildDetail.guildWallet")}</p>
@@ -723,12 +749,15 @@ export default function GuildDetail() {
               <p className="text-sm text-muted-foreground">{t("uiGuildDetail.membersCtg")}</p>
             </div>
             <GuildCTGStat guildId={guild.id} />
+            </>}
           </div>
 
           <HighlightedPostsTiles guildId={guild.id} onViewAll={() => setActiveTab("activity")} />
-          {(guild as any).euro_membership_enabled
-            ? <GuildEuroMembershipCard guild={guild} />
-            : <GuildMembershipCard guild={guild} />}
+          <div id={DUES_ANCHOR} className="scroll-mt-24">
+            {(guild as any).euro_membership_enabled
+              ? <GuildEuroMembershipCard guild={guild} />
+              : <GuildMembershipCard guild={guild} />}
+          </div>
           <PartnersBlock entityType="GUILD" entityId={guild.id} />
           <LinkedEntitiesBlock entityType="GUILD" entityId={guild.id} />
         </TabsContent>

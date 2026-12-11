@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDescription, guildCardView, guildInitials, guildLocation, sharedTopicIds } from "@/lib/guildCard";
+import { cleanDescription, guildCardView, guildDescriptionIsPublic, guildInitials, guildLocation, sharedTopicIds } from "@/lib/guildCard";
 
 const tiersLieux = { id: "t1", name: "Third Spaces" };
 const agri = { id: "t2", name: "Urban agriculture" };
@@ -59,5 +59,12 @@ describe("guildCard", () => {
     const many = guildCardView(g([1, 2, 3, 4, 5, 6].map((n) => ({ id: `n${n}`, name: `T${n}` }))));
     expect(many.topics).toHaveLength(4);
     expect(many.hiddenTopicCount).toBe(2);
+  });
+  it("montre la description aux visiteurs sauf pour une guilde sur invitation", () => {
+    expect(guildDescriptionIsPublic("OPEN")).toBe(true);
+    expect(guildDescriptionIsPublic("APPROVAL_REQUIRED")).toBe(true);
+    expect(guildDescriptionIsPublic(null)).toBe(true);
+    expect(guildDescriptionIsPublic("INVITE_ONLY")).toBe(false);
+    expect(guildCardView({ name: "Cercle", description: "Texte", join_policy: "INVITE_ONLY" }).descriptionPublic).toBe(false);
   });
 });

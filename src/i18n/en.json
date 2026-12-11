@@ -3916,7 +3916,8 @@
       "overview": "Overview",
       "network": "Network ({{count}})",
       "work": "Work",
-      "activity": "Activity"
+      "activity": "Activity",
+      "networkPlain": "Network"
     },
     "aiModes": {
       "chat": "Chat",
@@ -4573,7 +4574,9 @@
     "awaitingModeration": "Awaiting moderation",
     "loading": "Loading…",
     "notFound": "Guild not found.",
-    "removed": "This guild has been removed."
+    "removed": "This guild has been removed.",
+    "adhere": "Become a member",
+    "registerOrganisation": "Register my organisation"
   },
   "guildSettings": {
     "physicalPlace": {

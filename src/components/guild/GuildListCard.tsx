@@ -47,7 +47,7 @@ export function GuildListCard({ guildId, name, type, view, isLoggedIn }: Props) 
           </div>
         </div>
 
-        {isLoggedIn ? (
+        {isLoggedIn || view.descriptionPublic ? (
           view.description && <p className="text-sm text-muted-foreground line-clamp-3 whitespace-pre-line">{view.description}</p>
         ) : (
           <p className="text-sm text-muted-foreground italic">{t("uiGuildsList.logInToSeeDetails")}</p>
