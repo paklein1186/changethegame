@@ -7597,9 +7597,6 @@
     "onlyAuthor": "Only the author can edit this course.",
     "saveFailed": "Could not save",
     "priceRequired": "Enter a price above 0 for a paid course.",
-    "notifTitle": "New course: {{title}}",
-    "notifBodyIn": "A new course is open in {{name}}",
-    "notifBodyBy": "{{name}} published a new course",
     "confirmDeleteLesson": "Delete the lesson “{{title}}”? Its content and learners' progress on it will be lost.",
     "moveUp": "Move up",
     "moveDown": "Move down",
@@ -15334,6 +15331,181 @@
     "interests": {
       "title": "Your interests",
       "subtitle": "The topics you care about: you will follow their news."
+    }
+  },
+  "notif": {
+    "comment": {
+      "title": "New comment",
+      "body": "{{actor}} commented: “{{snippet}}”"
+    },
+    "commentGuild": {
+      "title": "New comment",
+      "body": "{{actor}} commented on your guild: “{{snippet}}”"
+    },
+    "commentUpvoted": {
+      "title": "Comment upvoted",
+      "body": "{{actor}} upvoted your comment: “{{snippet}}”"
+    },
+    "questUpdate": {
+      "title": "Quest update",
+      "body": "“{{update}}”"
+    },
+    "bookingRequested": {
+      "title": "New booking request",
+      "body": "{{requester}} requested “{{service}}”"
+    },
+    "bookingConfirmed": {
+      "title": "Booking confirmed",
+      "body": "Your booking for “{{service}}” is confirmed"
+    },
+    "bookingCancelled": {
+      "title": "Booking cancelled",
+      "body": "The booking for “{{service}}” was cancelled"
+    },
+    "bookingDeclined": {
+      "title": "Booking declined",
+      "body": "The booking for “{{service}}” was declined"
+    },
+    "bookingUpdated": {
+      "title": "Booking updated",
+      "body": "The booking for “{{service}}” changed"
+    },
+    "guildMemberAdded": {
+      "title": "Added to a guild",
+      "body": "You were added to {{guild}}"
+    },
+    "guildRoleChanged": {
+      "title": "Role changed",
+      "body": "Your role in {{guild}} is now: {{role}}"
+    },
+    "guildQuestCreated": {
+      "title": "New quest in your guild",
+      "body": "The quest “{{quest}}” was just created"
+    },
+    "followedUserQuest": {
+      "title": "New quest from someone you follow",
+      "body": "The quest “{{quest}}” was just created"
+    },
+    "podInvite": {
+      "title": "Pod invitation",
+      "body": "You were invited to {{pod}}"
+    },
+    "podMessage": {
+      "title": "New pod message",
+      "body": "“{{snippet}}”"
+    },
+    "newFollower": {
+      "title": "New follower",
+      "body": "{{actor}} started following you"
+    },
+    "xpGained": {
+      "title": "+{{amount}} XP",
+      "body": "{{reason}}"
+    },
+    "achievementUnlocked": {
+      "title": "Achievement unlocked!",
+      "body": "{{achievement}}"
+    },
+    "postUpvoted": {
+      "title": "Your post was upvoted",
+      "body": "{{actor}} upvoted your post"
+    },
+    "joinRequest": {
+      "title": "New join request for {{entity}}",
+      "body": "{{applicant}} wants to join {{entity}}"
+    },
+    "applicationApproved": {
+      "title": "Application approved",
+      "body": "Your application to {{entity}} was approved"
+    },
+    "applicationRefused": {
+      "title": "Application not accepted",
+      "body": "Your application to {{entity}} was not accepted"
+    },
+    "entityDecision": {
+      "title": "New decision in {{entity}}",
+      "body": "“{{question}}”"
+    },
+    "entityMeeting": {
+      "title": "New meeting in {{entity}}",
+      "body": "“{{meeting}}”"
+    },
+    "mentionMembers": {
+      "title": "All members were mentioned",
+      "body": "{{actor}} mentioned @members: “{{snippet}}”"
+    },
+    "mentionFollowers": {
+      "title": "All followers were mentioned",
+      "body": "{{actor}} mentioned @followers: “{{snippet}}”"
+    },
+    "entityPost": {
+      "title": "New post in {{entity}}"
+    },
+    "entityPostBy": {
+      "title": "New post in {{entity}}",
+      "body": "{{actor}} posted in {{entity}}"
+    },
+    "entityPostInRoom": {
+      "title": "New post in {{entity}}",
+      "body": "{{actor}} posted in #{{room}} — {{entity}}"
+    },
+    "contributionLogged": {
+      "title": "Contribution recorded",
+      "body": "{{amount}} {{unit}} for “{{quest}}” in {{entity}}"
+    },
+    "mentioned": {
+      "title": "You were mentioned",
+      "body": "{{actor}} mentioned you: “{{snippet}}”"
+    },
+    "entityMentioned": {
+      "title": "Your organisation was mentioned",
+      "body": "{{actor}} mentioned {{entities}}: “{{snippet}}”"
+    },
+    "roleAssigned": {
+      "title": "New role",
+      "body": "You were given the “{{role}}” role"
+    },
+    "wallPost": {
+      "title": "New post on your wall",
+      "body": "{{actor}} posted on your wall"
+    },
+    "courseInEntity": {
+      "title": "New course: {{course}}",
+      "body": "A new course is open in {{entity}}"
+    },
+    "courseByUser": {
+      "title": "New course: {{course}}",
+      "body": "{{actor}} published a new course"
+    },
+    "invitedTo": {
+      "quest": {
+        "title": "Quest invitation",
+        "body": "{{inviter}} invited you to “{{entity}}”"
+      },
+      "guild": {
+        "title": "Guild invitation",
+        "body": "{{inviter}} invited you to “{{entity}}”"
+      },
+      "pod": {
+        "title": "Pod invitation",
+        "body": "{{inviter}} invited you to “{{entity}}”"
+      },
+      "company": {
+        "title": "Organisation invitation",
+        "body": "{{inviter}} invited you to “{{entity}}”"
+      }
+    },
+    "partnershipAccepted": {
+      "title": "Partnership accepted",
+      "body": "Your partnership with {{partner}} was accepted"
+    },
+    "creditsReceived": {
+      "title": "+{{amount}} credits received",
+      "body": "{{source}}"
+    },
+    "followedUserService": {
+      "title": "New service from {{actor}}",
+      "body": "“{{service}}” — book a session"
     }
   }
 }

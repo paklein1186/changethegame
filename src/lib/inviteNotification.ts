@@ -1,13 +1,7 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { supabase } from "@/integrations/supabase/client";
 
 type EntityType = "quest" | "guild" | "pod" | "company";
-
-const ENTITY_LABELS: Record<EntityType, string> = {
-  quest: "Quest",
-  guild: "Guild",
-  pod: "Pod",
-  company: "Organization",
-};
 
 const DEEP_LINKS: Record<EntityType, (id: string) => string> = {
   quest: (id) => `/quests/${id}`,
@@ -50,13 +44,10 @@ export async function sendInviteNotification(params: {
       .limit(1);
     if (existing && existing.length > 0) return;
 
-    const label = ENTITY_LABELS[params.entityType];
-
     await supabase.from("notifications").insert({
       user_id: params.invitedUserId,
       type: "USER_INVITED_TO_UNIT",
-      title: `You've been invited to a ${label}`,
-      body: `${params.inviterName} invited you to "${params.entityName}"`,
+      ...notifColumns(notifText(`invitedTo.${params.entityType}`, { inviter: params.inviterName, entity: params.entityName })),
       related_entity_type: params.entityType.toUpperCase(),
       related_entity_id: params.entityId,
       deep_link_url: DEEP_LINKS[params.entityType](params.entityId),

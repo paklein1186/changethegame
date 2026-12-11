@@ -7597,9 +7597,6 @@
     "onlyAuthor": "Seul·e l'auteur·rice peut modifier cette formation.",
     "saveFailed": "Enregistrement impossible",
     "priceRequired": "Indiquez un prix supérieur à 0 pour une formation payante.",
-    "notifTitle": "Nouvelle formation : {{title}}",
-    "notifBodyIn": "Une nouvelle formation est ouverte dans {{name}}",
-    "notifBodyBy": "{{name}} publie une nouvelle formation",
     "confirmDeleteLesson": "Supprimer la leçon « {{title}} » ? Son contenu et l'avancement des apprenant·es sur cette leçon seront perdus.",
     "moveUp": "Monter",
     "moveDown": "Descendre",
@@ -15334,6 +15331,181 @@
     "interests": {
       "title": "Vos centres d'intérêt",
       "subtitle": "Les sujets qui vous tiennent à cœur : vous suivrez leur actualité."
+    }
+  },
+  "notif": {
+    "comment": {
+      "title": "Nouveau commentaire",
+      "body": "{{actor}} a commenté : « {{snippet}} »"
+    },
+    "commentGuild": {
+      "title": "Nouveau commentaire",
+      "body": "{{actor}} a commenté votre guilde : « {{snippet}} »"
+    },
+    "commentUpvoted": {
+      "title": "Commentaire apprécié",
+      "body": "{{actor}} a voté pour votre commentaire : « {{snippet}} »"
+    },
+    "questUpdate": {
+      "title": "Nouvelle actualité de quête",
+      "body": "« {{update}} »"
+    },
+    "bookingRequested": {
+      "title": "Nouvelle demande de réservation",
+      "body": "{{requester}} demande « {{service}} »"
+    },
+    "bookingConfirmed": {
+      "title": "Réservation confirmée",
+      "body": "La réservation de « {{service}} » est confirmée"
+    },
+    "bookingCancelled": {
+      "title": "Réservation annulée",
+      "body": "La réservation de « {{service}} » est annulée"
+    },
+    "bookingDeclined": {
+      "title": "Réservation refusée",
+      "body": "La réservation de « {{service}} » a été refusée"
+    },
+    "bookingUpdated": {
+      "title": "Réservation mise à jour",
+      "body": "La réservation de « {{service}} » a changé"
+    },
+    "guildMemberAdded": {
+      "title": "Ajout à une guilde",
+      "body": "Vous avez été ajouté·e à {{guild}}"
+    },
+    "guildRoleChanged": {
+      "title": "Rôle modifié",
+      "body": "Votre rôle dans {{guild}} est maintenant : {{role}}"
+    },
+    "guildQuestCreated": {
+      "title": "Nouvelle quête dans votre guilde",
+      "body": "La quête « {{quest}} » vient d'être créée"
+    },
+    "followedUserQuest": {
+      "title": "Nouvelle quête d'une personne suivie",
+      "body": "La quête « {{quest}} » vient d'être créée"
+    },
+    "podInvite": {
+      "title": "Invitation à un pod",
+      "body": "Vous êtes invité·e dans {{pod}}"
+    },
+    "podMessage": {
+      "title": "Nouveau message dans un pod",
+      "body": "« {{snippet}} »"
+    },
+    "newFollower": {
+      "title": "Nouvel abonné·e",
+      "body": "{{actor}} vous suit"
+    },
+    "xpGained": {
+      "title": "+{{amount}} XP",
+      "body": "{{reason}}"
+    },
+    "achievementUnlocked": {
+      "title": "Succès débloqué !",
+      "body": "{{achievement}}"
+    },
+    "postUpvoted": {
+      "title": "Votre publication plaît",
+      "body": "{{actor}} a voté pour votre publication"
+    },
+    "joinRequest": {
+      "title": "Nouvelle demande pour {{entity}}",
+      "body": "{{applicant}} demande à rejoindre {{entity}}"
+    },
+    "applicationApproved": {
+      "title": "Candidature acceptée",
+      "body": "Votre candidature à {{entity}} est acceptée"
+    },
+    "applicationRefused": {
+      "title": "Candidature non retenue",
+      "body": "Votre candidature à {{entity}} n'a pas été retenue"
+    },
+    "entityDecision": {
+      "title": "Nouvelle décision dans {{entity}}",
+      "body": "« {{question}} »"
+    },
+    "entityMeeting": {
+      "title": "Nouvelle réunion dans {{entity}}",
+      "body": "« {{meeting}} »"
+    },
+    "mentionMembers": {
+      "title": "Tous les membres ont été mentionnés",
+      "body": "{{actor}} a mentionné @membres : « {{snippet}} »"
+    },
+    "mentionFollowers": {
+      "title": "Tous les abonné·es ont été mentionné·es",
+      "body": "{{actor}} a mentionné @abonnés : « {{snippet}} »"
+    },
+    "entityPost": {
+      "title": "Nouvelle publication dans {{entity}}"
+    },
+    "entityPostBy": {
+      "title": "Nouvelle publication dans {{entity}}",
+      "body": "{{actor}} a publié dans {{entity}}"
+    },
+    "entityPostInRoom": {
+      "title": "Nouvelle publication dans {{entity}}",
+      "body": "{{actor}} a publié dans #{{room}} — {{entity}}"
+    },
+    "contributionLogged": {
+      "title": "Contribution enregistrée",
+      "body": "{{amount}} {{unit}} pour « {{quest}} » dans {{entity}}"
+    },
+    "mentioned": {
+      "title": "On vous a mentionné·e",
+      "body": "{{actor}} vous a mentionné·e : « {{snippet}} »"
+    },
+    "entityMentioned": {
+      "title": "Votre structure a été mentionnée",
+      "body": "{{actor}} a mentionné {{entities}} : « {{snippet}} »"
+    },
+    "roleAssigned": {
+      "title": "Nouveau rôle",
+      "body": "Vous avez reçu le rôle « {{role}} »"
+    },
+    "wallPost": {
+      "title": "Nouvelle publication sur votre mur",
+      "body": "{{actor}} a publié sur votre mur"
+    },
+    "courseInEntity": {
+      "title": "Nouvelle formation : {{course}}",
+      "body": "Une nouvelle formation est ouverte dans {{entity}}"
+    },
+    "courseByUser": {
+      "title": "Nouvelle formation : {{course}}",
+      "body": "{{actor}} publie une nouvelle formation"
+    },
+    "invitedTo": {
+      "quest": {
+        "title": "Invitation à une quête",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "guild": {
+        "title": "Invitation à une guilde",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "pod": {
+        "title": "Invitation à un pod",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      },
+      "company": {
+        "title": "Invitation à une organisation",
+        "body": "{{inviter}} vous invite dans « {{entity}} »"
+      }
+    },
+    "partnershipAccepted": {
+      "title": "Partenariat accepté",
+      "body": "Votre partenariat avec {{partner}} est accepté"
+    },
+    "creditsReceived": {
+      "title": "+{{amount}} crédits reçus",
+      "body": "{{source}}"
+    },
+    "followedUserService": {
+      "title": "Nouveau service de {{actor}}",
+      "body": "« {{service}} » — réserver une séance"
     }
   }
 }

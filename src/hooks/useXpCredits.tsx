@@ -1,3 +1,4 @@
+import { notifText, notifColumns } from "@/lib/notificationText";
 import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -88,8 +89,7 @@ export function useXpCredits() {
         await supabase.from("notifications").insert({
           user_id: userId,
           type: "CREDIT_RECEIVED",
-          title: `+${params.amount} credits received`,
-          body: `You received ${params.amount} credits. ${params.source ?? ""}`.trim(),
+          ...notifColumns(notifText("creditsReceived", { amount: params.amount, source: params.source ?? "" })),
           deep_link_url: "/work?tab=wallet",
         });
         toast({ title: `+${params.amount} Credits`, description: params.source ?? t("uiUseXpCredits.creditsEarned") });
