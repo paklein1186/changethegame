@@ -33,7 +33,7 @@ import { FeedSection } from "@/components/feed/FeedSection";
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { UserPlus } from "lucide-react";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyUnitInvite } from "@/lib/membershipNotifications";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
@@ -303,7 +303,7 @@ export default function PodDetail() {
                           pod_id: pod.id, user_id: user.user_id, role: "MEMBER" as any,
                         });
                         if (error) { toast({ title: t("uiPodDetail.failedToInvite"), variant: "destructive" }); return; }
-                        sendInviteNotification({ invitedUserId: user.user_id, inviterName: currentUser.name, entityType: "pod", entityId: pod.id, entityName: pod.name });
+                        notifyUnitInvite("pod", pod.id, user.user_id);
                         setInviteOpen(false);
                         qc.invalidateQueries({ queryKey: ["pod", id] });
                         toast({ title: `${user.display_name || "User"} invited!` });

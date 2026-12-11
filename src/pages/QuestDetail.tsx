@@ -77,7 +77,6 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";

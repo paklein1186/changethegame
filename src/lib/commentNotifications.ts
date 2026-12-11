@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { announce } from "@/lib/notifyRpc";
 
 /**
  * Notifications de commentaires, votes et mentions : les écrans ne les rédigent plus.
@@ -10,19 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
  * @membres / @abonnés ne partent que si l'auteur parle pour l'entité (admin, hôte, lui-même).
  * Ne lève jamais : une notification manquée ne doit pas casser l'action qui l'a causée.
  */
-async function announce(fn: string, args: Record<string, string>): Promise<number> {
-  try {
-    const { data, error } = await supabase.rpc(fn as any, args);
-    if (error) {
-      console.warn(`[${fn}] Notification not sent`, error.message);
-      return 0;
-    }
-    return (data as { inserted?: number } | null)?.inserted ?? 0;
-  } catch (err) {
-    console.warn(`[${fn}] Notification not sent`, err);
-    return 0;
-  }
-}
 
 /** Un commentaire qu'on vient d'écrire : responsable de la cible, parent, mentions, @membres / @abonnés. */
 export const notifyComment = (commentId: string) => announce("notify_comment", { p_comment_id: commentId });

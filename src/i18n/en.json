@@ -15369,6 +15369,18 @@
       "title": "Role changed",
       "body": "Your role in {{guild}} is now: {{role}}"
     },
+    "membershipInvite": {
+      "title": "Become a member of {{guild}}",
+      "body": "Your application was accepted. You are an observer; membership with dues opens full access."
+    },
+    "podHostGranted": {
+      "title": "You are now a pod host",
+      "body": "You've been made a host of “{{pod}}”"
+    },
+    "podHostRemoved": {
+      "title": "Pod host role updated",
+      "body": "Your host role in “{{pod}}” was changed"
+    },
     "guildQuestCreated": {
       "title": "New quest in your guild",
       "body": "The quest “{{quest}}” was just created"

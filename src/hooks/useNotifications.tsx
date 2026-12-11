@@ -245,17 +245,12 @@ interface NotificationStore {
   preferences: NotificationPreferences;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => void;
   notifyQuestUpdate: (params: { questId: string; questUpdateId: string; updateTitle: string; }) => void;
-  notifyGuildMemberAdded: (params: { guildId: string; userId: string }) => void;
-  notifyGuildRoleChanged: (params: { guildId: string; userId: string; newRole: string }) => void;
   notifyGuildQuestCreated: (params: { guildId: string; questId: string; questTitle: string }) => void;
   notifyFollowersQuestCreated: (params: { questId: string; questTitle: string }) => void;
-  notifyPodInvite: (params: { podId: string; userId: string }) => void;
   notifyPodMessage: (params: { podId: string; authorId: string; snippet: string }) => void;
   notifyNewFollower: (params: { followerId: string; targetUserId: string }) => void;
   notifyXpGained: (params: { userId: string; amount: number; reason: string }) => void;
   notifyAchievement: (params: { userId: string; achievementTitle: string }) => void;
-  notifyJoinRequest: (params: { entityType: string; entityId: string; entityName: string; applicantName: string }) => void;
-  notifyApplicationDecision: (params: { entityType: string; entityId: string; entityName: string; applicantUserId: string; decision: "APPROVED" | "REJECTED" }) => void;
   notifyDecisionCreated: (params: { entityType: string; entityId: string; entityName: string; question: string; creatorUserId: string; decisionId?: string }) => void;
   notifyRitualCreated: (params: { entityType: string; entityId: string; entityName: string; ritualTitle: string; creatorUserId: string }) => void;
   notifyFollowedEntityNewPost: (params: { entityType: string; entityId: string; entityName: string; postId: string; authorUserId: string; authorName?: string; roomId?: string; roomName?: string; deepLinkUrl?: string; body?: string }) => void;
@@ -552,40 +547,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, [userId, addNotification]);
 
-  // ── Trigger: Guild member added ──
-
-  const notifyGuildMemberAdded = useCallback(async ({ guildId, userId: targetUserId }: any) => {
-    if (targetUserId === userId) return;
-    let guildName = "a guild";
-    try {
-      const { data } = await supabase.from("guilds").select("name").eq("id", guildId).maybeSingle();
-      if (data?.name) guildName = data.name;
-    } catch { /* silent */ }
-    await addNotification({
-      userId: targetUserId, type: NotificationType.GUILD_MEMBER_ADDED,
-      text: notifText("guildMemberAdded", { guild: guildName }),
-      relatedEntityType: NotificationEntityType.GUILD, relatedEntityId: guildId,
-      deepLinkUrl: `/guilds/${guildId}`,
-    });
-  }, [userId, addNotification]);
-
-  // ── Trigger: Guild role changed ──
-
-  const notifyGuildRoleChanged = useCallback(async ({ guildId, userId: targetUserId, newRole }: any) => {
-    if (targetUserId === userId) return;
-    let guildName = "your guild";
-    try {
-      const { data } = await supabase.from("guilds").select("name").eq("id", guildId).maybeSingle();
-      if (data?.name) guildName = data.name;
-    } catch { /* silent */ }
-    await addNotification({
-      userId: targetUserId, type: NotificationType.GUILD_ROLE_CHANGED,
-      text: notifText("guildRoleChanged", { guild: guildName, role: newRole }),
-      relatedEntityType: NotificationEntityType.GUILD, relatedEntityId: guildId,
-      deepLinkUrl: `/guilds/${guildId}`,
-    });
-  }, [userId, addNotification]);
-
   // ── Trigger: Guild quest created — notify ALL guild members + creator's followers ──
 
   const notifyGuildQuestCreated = useCallback(async ({ guildId, questId, questTitle }: any) => {
@@ -633,23 +594,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     } catch (err) {
       console.error("[Notifications] notifyGuildQuestCreated error:", err);
     }
-  }, [userId, addNotification]);
-
-  // ── Trigger: Pod invite ──
-
-  const notifyPodInvite = useCallback(async ({ podId, userId: targetUserId }: any) => {
-    if (targetUserId === userId) return;
-    let podName = "a pod";
-    try {
-      const { data } = await supabase.from("pods").select("name").eq("id", podId).maybeSingle();
-      if (data?.name) podName = data.name;
-    } catch { /* silent */ }
-    await addNotification({
-      userId: targetUserId, type: NotificationType.USER_INVITED_TO_UNIT,
-      text: notifText("podInvite", { pod: podName }),
-      relatedEntityType: NotificationEntityType.POD, relatedEntityId: podId,
-      deepLinkUrl: `/pods/${podId}`,
-    });
   }, [userId, addNotification]);
 
   // ── Trigger: Pod message — notify ALL pod members except author ──
@@ -711,53 +655,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       deepLinkUrl: deepLinkUrl || "/me/milestones",
     });
   }, [addNotification]);
-
-  // ── Trigger: Join request — notify entity admins ──
-
-  const notifyJoinRequest = useCallback(async ({ entityType, entityId, entityName, applicantName }: any) => {
-    const adminIds: string[] = [];
-    try {
-      if (entityType === "guild") {
-        const { data } = await supabase.from("guild_members").select("user_id").eq("guild_id", entityId).eq("role", "ADMIN");
-        (data ?? []).forEach((r: any) => adminIds.push(r.user_id));
-      } else if (entityType === "company") {
-        const { data } = await supabase.from("company_members").select("user_id").eq("company_id", entityId).in("role", ["admin", "owner", "ADMIN"]);
-        (data ?? []).forEach((r: any) => adminIds.push(r.user_id));
-      } else if (entityType === "pod") {
-        const { data } = await supabase.from("pod_members").select("user_id").eq("pod_id", entityId).eq("role", "HOST");
-        (data ?? []).forEach((r: any) => adminIds.push(r.user_id));
-      }
-    } catch { /* silent */ }
-
-    const notifType = entityType === "pod" ? NotificationType.UNIT_NEW_POD_JOIN_REQUEST : NotificationType.UNIT_NEW_GUILD_JOIN_REQUEST;
-    // Route to the members tab where applications are shown
-    const deepLink = `/${entityType === "company" ? "companies" : entityType + "s"}/${entityId}?tab=members`;
-
-    for (const adminId of adminIds) {
-      if (adminId === userId) continue;
-      await addNotification({
-        userId: adminId, type: notifType,
-        text: notifText("joinRequest", { entity: entityName, applicant: applicantName }),
-        relatedEntityType: entityType.toUpperCase(), relatedEntityId: entityId,
-        deepLinkUrl: deepLink,
-      });
-    }
-  }, [userId, addNotification]);
-
-  // ── Trigger: Application decision — notify applicant ──
-
-  const notifyApplicationDecision = useCallback(async ({ entityType, entityId, entityName, applicantUserId, decision }: any) => {
-    if (applicantUserId === userId) return;
-    const approved = decision === "APPROVED";
-    const deepLink = `/${entityType === "company" ? "companies" : entityType + "s"}/${entityId}`;
-    await addNotification({
-      userId: applicantUserId,
-      type: approved ? NotificationType.APPLICATION_APPROVED : NotificationType.APPLICATION_REJECTED,
-      text: notifText(approved ? "applicationApproved" : "applicationRefused", { entity: entityName }),
-      relatedEntityType: entityType.toUpperCase(), relatedEntityId: entityId,
-      deepLinkUrl: deepLink,
-    });
-  }, [userId, addNotification]);
 
   // ── Trigger: Decision created — notify entity members + followers via bulk insert ──
 
@@ -893,11 +790,10 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       notifications: dbNotifications, unreadCount, markAsRead, markAllAsRead,
       preferences, updatePreferences,
       notifyQuestUpdate,
-      notifyGuildMemberAdded, notifyGuildRoleChanged, notifyGuildQuestCreated,
+      notifyGuildQuestCreated,
       notifyFollowersQuestCreated,
-      notifyPodInvite, notifyPodMessage, notifyNewFollower,
+      notifyPodMessage, notifyNewFollower,
       notifyXpGained, notifyAchievement,
-      notifyJoinRequest, notifyApplicationDecision,
       notifyDecisionCreated, notifyRitualCreated,
       notifyFollowedEntityNewPost,
       notifyContributionLogged,

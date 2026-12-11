@@ -54,12 +54,11 @@ import { UnitWalletTab } from "@/components/UnitWalletTab";
 import { GuildGiveBackReceived } from "@/components/giveback/GiveBackHistory";
 import { GuildMembershipIncome } from "@/components/guild/GuildMembershipIncome";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyRoleChanged, notifyUnitInvite } from "@/lib/membershipNotifications";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
 import { GuildBadgesSettings } from "@/components/guild/GuildBadgesSettings";
 import { GuildConfigModelPanel } from "@/components/guild/GuildConfigModelPanel";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
-import { useNotifications } from "@/hooks/useNotifications";
 import { SourceRoleTransfer } from "@/components/guild/SourceRoleTransfer";
 import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
@@ -155,7 +154,6 @@ export default function GuildSettings() {
 function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any }) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
-  const { notifyGuildMemberAdded, notifyGuildRoleChanged } = useNotifications();
   const { toast } = useToast();
   const { getRolesForUser } = useEntityRoles("guild", guildId);
   const navigate = useNavigate();
@@ -348,8 +346,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
       guild_id: guildId, user_id: selectedUserId, role: "MEMBER" as any,
     });
     if (error) { toast({ title: t("uiGuildSettings.failedToAddMember"), variant: "destructive" }); return; }
-    sendInviteNotification({ invitedUserId: selectedUserId, inviterName: currentUser.name, entityType: "guild", entityId: guildId!, entityName: guild?.name || "Guild" });
-    notifyGuildMemberAdded({ guildId: guildId!, userId: selectedUserId });
+    notifyUnitInvite("guild", guildId!, selectedUserId);
     setInviteOpen(false);
     refetchMembers();
     // Notify followers about new member (skip if private)
@@ -377,7 +374,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
     const newRole = gm.role === "ADMIN" ? "MEMBER" : "ADMIN";
     const { error } = await supabase.from("guild_members").update({ role: newRole as any }).eq("id", memberId);
     if (error) { toast({ title: t("uiGuildSettings.failedToUpdateRole"), description: error.message, variant: "destructive" }); return; }
-    notifyGuildRoleChanged({ guildId: guildId!, userId: gm.user_id, newRole });
+    notifyRoleChanged("guild", guildId!, gm.user_id);
     refetchMembers();
     toast({ title: `Role changed to ${newRole.toLowerCase()}` });
   };

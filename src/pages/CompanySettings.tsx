@@ -48,8 +48,7 @@ import { SearchableTagPicker } from "@/components/SearchableTagPicker";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyRoleChanged, notifyUnitInvite } from "@/lib/membershipNotifications";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
@@ -105,7 +104,6 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
   const { toast } = useToast();
   const qc = useQueryClient();
   const { getRolesForUser } = useEntityRoles("company", companyId);
-  const { notifyGuildRoleChanged } = useNotifications();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { data: membersData } = useCompanyMembersWithProfiles(companyId);
@@ -153,7 +151,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
       company_id: companyId, user_id: selectedUserId, role: "member",
     });
     if (error) { toast({ title: t("uiCompanySettings.failedToAddMember"), variant: "destructive" }); return; }
-    sendInviteNotification({ invitedUserId: selectedUserId, inviterName: currentUser.name, entityType: "company", entityId: companyId, entityName: company?.name || "Organization" });
+    notifyUnitInvite("company", companyId, selectedUserId);
     setInviteOpen(false);
     qc.invalidateQueries({ queryKey: ["company-members", companyId] });
     // Notify followers about new member (skip if private)
@@ -173,7 +171,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
   const promoteMember = async (memberId: string) => {
     const gm = members.find((m: any) => m.id === memberId);
     await supabase.from("company_members").update({ role: "admin" as any }).eq("id", memberId);
-    if (gm) notifyGuildRoleChanged({ guildId: companyId, userId: gm.user_id, newRole: "Admin" });
+    if (gm) notifyRoleChanged("company", companyId, gm.user_id);
     qc.invalidateQueries({ queryKey: ["company-members", companyId] });
     toast({ title: t("uiCompanySettings.memberPromotedToAdmin") });
   };
@@ -187,7 +185,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
       return;
     }
     await supabase.from("company_members").update({ role: "member" as any }).eq("id", memberId);
-    notifyGuildRoleChanged({ guildId: companyId, userId: gm.user_id, newRole: "Member" });
+    notifyRoleChanged("company", companyId, gm.user_id);
     qc.invalidateQueries({ queryKey: ["company-members", companyId] });
     toast({ title: t("uiCompanySettings.memberDemotedToMember") });
   };

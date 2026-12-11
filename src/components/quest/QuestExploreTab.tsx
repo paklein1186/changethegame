@@ -13,7 +13,7 @@ import { QuestProposals } from "@/components/quest/QuestProposals";
 import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/QuestCoHosts";
 import { TopTrustedMembers } from "@/components/trust/TopTrustedMembers";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyUnitInvite } from "@/lib/membershipNotifications";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
@@ -233,7 +233,7 @@ export function QuestExploreTab({
                               quest_id: quest.id, user_id: user.user_id, role: "COLLABORATOR", status: "ACCEPTED",
                             });
                             if (error) { toast({ title: t("uiQuestExploreTab.failedToInvite"), variant: "destructive" }); return; }
-                            sendInviteNotification({ invitedUserId: user.user_id, inviterName: currentUser.name, entityType: "quest", entityId: quest.id, entityName: quest.title });
+                            notifyUnitInvite("quest", quest.id, user.user_id);
                             setInviteOpen(false);
                             qc.invalidateQueries({ queryKey: ["quest-participants", quest.id] });
                             toast({ title: `${user.display_name || "User"} invited!` });

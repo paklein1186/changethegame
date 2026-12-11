@@ -45,7 +45,7 @@ $$;
 SELECT pg_temp.expect('aucune politique d''insertion sur notifications, quel que soit son nom',
   (SELECT count(*)::text FROM pg_policies WHERE schemaname = 'public' AND tablename = 'notifications' AND cmd IN ('INSERT', 'ALL')), '0');
 SELECT pg_temp.expect('plus d''insertion directe par un compte connecté',
-  pg_temp.ask(3, $q$INSERT INTO notifications (user_id, type, title) VALUES ('f9100000-0000-4000-8000-000000000002', 'GUILD_ROLE_CHANGED', 'Hameçon') RETURNING id::text$q$), '42501');
+  pg_temp.ask(3, $q$INSERT INTO notifications (user_id, type, title) VALUES ('f9100000-0000-4000-8000-000000000002', 'ENTITY_NEW_DECISION', 'Hameçon') RETURNING id::text$q$), '42501');
 SELECT pg_temp.expect('un visiteur non connecté n''appelle pas la fonction',
   (SELECT CASE WHEN has_function_privilege('anon', 'public.send_notifications(jsonb)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
 SELECT pg_temp.expect('les règles de lien ne sont pas appelables directement',
@@ -53,22 +53,22 @@ SELECT pg_temp.expect('les règles de lien ne sont pas appelables directement',
 
 -- Formes refusées
 SELECT pg_temp.expect('un lien extérieur est refusé',
-  pg_temp.send(1, 2, 'GUILD_ROLE_CHANGED', ',"deep_link_url":"https://evil.example"'), 'Links must be internal paths');
+  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"https://evil.example"'), 'Links must be internal paths');
 SELECT pg_temp.expect('un lien « //hôte » est refusé',
-  pg_temp.send(1, 2, 'GUILD_ROLE_CHANGED', ',"deep_link_url":"//evil.example/x"'), 'Links must be internal paths');
+  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"//evil.example/x"'), 'Links must be internal paths');
 SELECT pg_temp.expect('un type réservé au serveur est refusé',
   pg_temp.send(1, 2, 'CREDIT_RECEIVED'), 'Notification type CREDIT_RECEIVED cannot be sent from the app');
 
 -- Lien entre l'expéditeur et le destinataire
 SELECT pg_temp.expect('un inconnu ne prévient pas un membre de la guilde',
-  pg_temp.send(3, 2, 'GUILD_ROLE_CHANGED', ',"deep_link_url":"/guilds/f9100000-0000-4000-8000-0000000000a1"'), '0/1');
+  pg_temp.send(3, 2, 'ENTITY_NEW_DECISION', ',"deep_link_url":"/guilds/f9100000-0000-4000-8000-0000000000a1"'), '0/1');
 SELECT pg_temp.expect('l''admin prévient un membre de sa guilde',
-  pg_temp.send(1, 2, 'GUILD_ROLE_CHANGED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
+  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
 SELECT pg_temp.expect('l''expéditeur est enregistré',
-  (SELECT sender_user_id::text FROM notifications WHERE user_id = 'f9100000-0000-4000-8000-000000000002' AND type = 'GUILD_ROLE_CHANGED'),
+  (SELECT sender_user_id::text FROM notifications WHERE user_id = 'f9100000-0000-4000-8000-000000000002' AND type = 'ENTITY_NEW_DECISION'),
   'f9100000-0000-4000-8000-000000000001');
 SELECT pg_temp.expect('un doublon de moins d''une minute est ignoré',
-  pg_temp.send(1, 2, 'GUILD_ROLE_CHANGED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/0');
+  pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/0');
 SELECT pg_temp.expect('un abonné reçoit les nouveautés de la personne suivie',
   pg_temp.send(1, 4, 'FOLLOWED_USER_NEW_POST'), '1/0');
 SELECT pg_temp.expect('mais la personne suivie ne reçoit rien de son abonné à ce titre',
@@ -76,23 +76,11 @@ SELECT pg_temp.expect('mais la personne suivie ne reçoit rien de son abonné à
 SELECT pg_temp.expect('chacun peut se prévenir soi-même',
   pg_temp.send(3, 3, 'milestone_completed'), '1/0');
 
--- Invitations : seul un membre de l'entité y invite
-SELECT pg_temp.expect('un inconnu n''invite personne dans la guilde',
-  pg_temp.send(3, 4, 'USER_INVITED_TO_UNIT', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
-SELECT pg_temp.expect('un membre y invite quelqu''un',
-  pg_temp.send(2, 3, 'USER_INVITED_TO_UNIT', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
-
--- Admins de l'entité concernée, candidatures
-SELECT pg_temp.expect('une demande d''adhésion va aux admins de la guilde',
-  pg_temp.send(3, 1, 'UNIT_NEW_GUILD_JOIN_REQUEST', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
+-- Admins de l'entité concernée (les candidatures ont leur preuve : notify_memberships_rls.sql)
+SELECT pg_temp.expect('un partenariat accepté va aux admins de la guilde',
+  pg_temp.send(3, 1, 'UNIT_PARTNERSHIP_ACCEPTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '1/0');
 SELECT pg_temp.expect('mais pas à ses simples membres',
-  pg_temp.send(3, 2, 'UNIT_NEW_GUILD_JOIN_REQUEST', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
-SELECT pg_temp.expect('sans candidature, l''admin ne répond pas à un inconnu',
-  pg_temp.send(1, 3, 'APPLICATION_REJECTED'), '0/1');
-INSERT INTO public.guild_applications (guild_id, applicant_user_id)
-VALUES ('f9100000-0000-4000-8000-0000000000a1', 'f9100000-0000-4000-8000-000000000003');
-SELECT pg_temp.expect('avec sa candidature, l''admin lui répond',
-  pg_temp.send(1, 3, 'APPLICATION_REJECTED'), '1/0');
+  pg_temp.send(3, 2, 'UNIT_PARTNERSHIP_ACCEPTED', ',"related_entity_type":"GUILD","related_entity_id":"f9100000-0000-4000-8000-0000000000a1"'), '0/1');
 
 -- Signalements : seulement vers les admins de la plateforme
 SELECT pg_temp.expect('un signalement va aux admins de la plateforme',
@@ -102,7 +90,7 @@ SELECT pg_temp.expect('un « signalement » vers quelqu''un d''autre est refusé
 
 -- Plafond par destinataire
 SELECT pg_temp.expect('au-delà de 30 par heure vers la même personne, l''envoi est refusé',
-  ((SELECT string_agg(pg_temp.send(1, 2, 'GUILD_ROLE_CHANGED', format(',"related_entity_id":"tour-%s"', g)), ',' ORDER BY g)
+  ((SELECT string_agg(pg_temp.send(1, 2, 'ENTITY_NEW_DECISION', format(',"related_entity_id":"tour-%s"', g)), ',' ORDER BY g)
     FROM generate_series(1, 31) g) LIKE '%,0/1')::text, 'true');
 
 SELECT 'Tous les contrôles des notifications sont passés' AS resultat;
