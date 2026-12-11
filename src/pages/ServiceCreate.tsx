@@ -220,7 +220,7 @@ export default function ServiceCreate() {
       if (isEditMode && editId) {
         navigate(`/services/${editId}`);
       } else {
-        navigate("/me?tab=services");
+        navigate("/work?tab=services");
       }
     },
     onError: (err: any) => {
@@ -245,7 +245,7 @@ export default function ServiceCreate() {
               <p className="text-xs text-muted-foreground mt-0.5">
                 {t("uiServiceCreate.youDonTHaveGlobalAvailability")}
               </p>
-              <Link to="/me/availability">
+              <Link to="/work?tab=services">
                 <Button variant="outline" size="sm" className="mt-2 gap-1.5">
                   {t("uiServiceCreate.setUpAvailability")} <ArrowRight className="h-3.5 w-3.5" />
                 </Button>

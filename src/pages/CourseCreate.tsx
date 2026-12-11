@@ -274,7 +274,7 @@ function CourseForm({ course }: { course: CourseRow | null }) {
   return (
     <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
-        <Link to={course ? `/courses/${course.id}` : "/work/courses"}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCourseCreate.back")}</Link>
+        <Link to={course ? `/courses/${course.id}` : "/work?tab=courses"}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCourseCreate.back")}</Link>
       </Button>
 
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>

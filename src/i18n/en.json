@@ -2,15 +2,15 @@
   "nav": {
     "home": "Home",
     "explore": "Explore",
-    "work": "Work",
+    "work": "My space",
     "network": "Network",
     "notifications": "Notifications",
     "admin": "Admin Dashboard",
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
-    "me": "Me",
-    "myHub": "My Hub",
+    "me": "Settings",
+    "myHub": "Settings",
     "myPublicProfile": "My public profile",
     "feed": "Feed",
     "messages": "Messages",
@@ -119,7 +119,7 @@
     "otherNextSteps": "Other next steps:"
   },
   "settings": {
-    "title": "My Hub",
+    "title": "Settings",
     "groupProfile": "Profile & Identity",
     "groupActivity": "My Activity",
     "groupCalendar": "Calendar & Bookings",
@@ -980,8 +980,8 @@
     "costPerUse": "Cost per use (credits)"
   },
   "work": {
-    "title": "Work",
-    "subtitle": "Your quests, pods, services, and bookings.",
+    "title": "My space",
+    "subtitle": "Your tasks, quests, organisations, services, bookings, courses and contributions.",
     "tasks": "Tasks",
     "myQuests": "My Quests",
     "myEntities": "My Entities",
@@ -1000,7 +1000,9 @@
     "guildDrafts": "Guild Drafts",
     "podDrafts": "Pod Drafts",
     "serviceDrafts": "Service Drafts",
-    "client": "Client"
+    "client": "Client",
+    "wallet": "Wallet",
+    "createOrganisation": "Create an organisation"
   },
   "matchmaker": {
     "title": "AI Matchmaker",
@@ -1037,7 +1039,13 @@
     "subtitle": "Activity from across the platform",
     "searchPosts": "Search posts…",
     "noPostsFound": "No posts found",
-    "tryAdjusting": "Try adjusting your filters or be the first to post!"
+    "tryAdjusting": "Try adjusting your filters or be the first to post!",
+    "views": {
+      "label": "What to show",
+      "posts": "Posts",
+      "following": "Following",
+      "activity": "Activity"
+    }
   },
   "filters": {
     "filters": "Filters",
@@ -2729,9 +2737,9 @@
     "home": "Home",
     "explore": "Explore",
     "feed": "Feed",
-    "work": "Work",
+    "work": "My space",
     "network": "Network",
-    "myHub": "My Hub",
+    "myHub": "Settings",
     "login": "Log in",
     "signup": "Sign up",
     "welcome": "Welcome",
@@ -9857,35 +9865,6 @@
     "notifyAll": "Notify all",
     "searching": "Searching…"
   },
-  "uiMyContentTabs": {
-    "questsICreated": "Quests I Created",
-    "newQuest": "New quest",
-    "noQuestsCreatedYet": "No quests created yet.",
-    "xpReward": "XP reward",
-    "coins": "Coins",
-    "draft": "Draft",
-    "questsIJoined": "Quests I Joined",
-    "youHavenTJoinedAnyQuests": "You haven't joined any quests yet.",
-    "role": "Role:",
-    "myGuilds": "My Guilds",
-    "youReNotAMemberOf": "You're not a member of any guilds yet.",
-    "exploreGuilds": "Explore guilds",
-    "myPods": "My Pods",
-    "youReNotInAnyPods": "You're not in any pods yet.",
-    "newCourse": "New course",
-    "noCoursesCreatedYet": "No courses created yet.",
-    "youHavenTEnrolledInAny": "You haven't enrolled in any courses.",
-    "completed": "Completed",
-    "inProgress": "In progress",
-    "explorePods": "Explore pods",
-    "coursesITeach": "Courses I Teach",
-    "published": "Published",
-    "free": "Free",
-    "paid": "Paid",
-    "coursesIMTaking": "Courses I'm Taking",
-    "browseCourses": "Browse courses",
-    "complete": "% complete"
-  },
   "uiMyServicesPanel": {
     "error": "Error",
     "serviceStatusToggled": "Service status toggled",
@@ -10992,18 +10971,6 @@
     "processing": "Processing…",
     "buy": "Buy"
   },
-  "uiCalendarPage": {
-    "eventsFromYour": "Events from your",
-    "andRegistrations": "and registrations.",
-    "eventsFromMy": "Events from my",
-    "eventsIMRegisteredTo": "Events I'm registered to",
-    "loadingEvents": "Loading events…",
-    "noEventsFound": "No events found.",
-    "registered": "Registered",
-    "calendar": "Calendar",
-    "upcoming": "Upcoming",
-    "past": "Past"
-  },
   "uiCallRoom": {
     "couldnTLoadTheCall": "Couldn't load the call",
     "theVideoCallCouldnTBe": "The video call couldn't be initialized. Try joining directly:",
@@ -11614,16 +11581,6 @@
     "courses": "Courses",
     "unfollowed": "Unfollowed",
     "unfollow": "Unfollow"
-  },
-  "uiMyGuilds": {
-    "member": "Member",
-    "back": "Back",
-    "myGuilds": "My Guilds",
-    "loading": "Loading…",
-    "youHavenTJoinedAnyGuilds": "You haven't joined any guilds yet.",
-    "browseGuilds": "Browse guilds",
-    "iAmAdmin": "I am Admin (",
-    "iAmMember": "I am Member ("
   },
   "uiMyRequests": {
     "bookingCancelled": "Booking cancelled",

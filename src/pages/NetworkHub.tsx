@@ -1,14 +1,14 @@
 import i18n from "@/i18n/config";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
-import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName } from "@/lib/entityLabels";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import {
   Users, Building2, Shield, MapPin, Sparkles, Compass,
   Loader2, Globe, Plus, CircleDot, Briefcase, Settings,
-  ArrowRight, Hash, Rss, Trophy, Activity,
+  ArrowRight, Hash, Trophy,
   LayoutDashboard, LayoutGrid,
 } from "lucide-react";
 import { useTabOrder } from "@/hooks/useTabOrder";
@@ -22,19 +22,11 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { motion } from "framer-motion";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
-import { SectionBanner, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
+import { SectionBanner, HINTS } from "@/components/onboarding/ContextualHint";
 import { MatchmakerPanel } from "@/components/MatchmakerPanel";
-import { useFollowingFeed } from "@/hooks/useFollowingFeed";
-import { PostCard } from "@/components/feed/PostCard";
-import { PostTile } from "@/components/feed/PostTile";
-import { FeedDisplayToggle, type FeedDisplayMode } from "@/components/feed/FeedDisplayToggle";
-import { FeedSortControl, type FeedSortMode } from "@/components/feed/FeedSortControl";
-import { usePostUpvotes } from "@/hooks/usePostUpvote";
-import { sortPosts } from "@/lib/feedSort";
 import LeaderboardTab from "@/components/LeaderboardTab";
 import NetworkDashboardTab from "@/components/network/NetworkDashboardTab";
 import TerritoryTopicLeaderboard from "@/components/network/TerritoryTopicLeaderboard";
-import NetworkActivityTab from "@/components/network/NetworkActivityTab";
 import {
   useMyGuildMemberships, useMyCompanyMemberships, useMyPodMemberships,
   usePeopleInOrbit, useMyTerritories, useMyTopics, useTerritoryActivity,
@@ -71,7 +63,9 @@ function SectionHeader({ icon: Icon, title, count, seeMoreTo }: { icon: any; tit
   );
 }
 
-const NETWORK_DEFAULT_TABS = ["activity", "dashboard", "following", "overview", "people", "entities", "territories", "houses", "leaderboard"];
+const NETWORK_DEFAULT_TABS = ["overview", "dashboard", "people", "entities", "territories", "houses", "leaderboard"];
+/** « Suivis » et « Activité » ont rejoint le Fil (audit du 11/12) : leurs anciennes adresses y mènent. */
+const MOVED_TO_FEED: Record<string, string> = { following: "/feed?view=following", activity: "/feed?view=activity" };
 
 function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeople, loadingGuilds, loadingPods, loadingCompanies, overviewSections, guildMemberships, companyMemberships, podMemberships, myTerritories, myTopics, territoryActivity, label, entitySub, setEntitySub, currentUser, persona }: any) {
   const { orderedTabs, saveOrder, resetOrder, isCustomized } = useTabOrder("network_hub", NETWORK_DEFAULT_TABS);
@@ -79,8 +73,6 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
 
   const { t } = useTranslation();
   const tabDefs: TabDefinition[] = [
-    { value: "following", label: <><Rss className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("tabs.following")}</span><span className="sm:hidden">{t("tabs.following")}</span></> },
-    { value: "activity", label: <><Activity className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("tabs.activity")}</span></> },
     { value: "overview", label: t("tabs.overview") },
     { value: "dashboard", label: <><LayoutDashboard className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("uiNetworkHub.dashboard")}</span></> },
     { value: "people", label: <><Users className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("tabs.people")} ({people.length})</span><span className="sm:hidden">{people.length}</span></> },
@@ -123,10 +115,6 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
         <NetworkDashboardTab />
       </TabsContent>
 
-      <TabsContent value="following" className="mt-0">
-        <FollowingFeedTab />
-      </TabsContent>
-
       <TabsContent value="people" className="mt-0">
         <PeopleTab people={people} loading={loadingPeople} />
       </TabsContent>
@@ -162,10 +150,6 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
         <ExploreHouses bare />
       </TabsContent>
 
-      <TabsContent value="activity" className="mt-0">
-        <NetworkActivityTab />
-      </TabsContent>
-
       <TabsContent value="leaderboard" className="mt-0">
         <LeaderboardTab />
       </TabsContent>
@@ -178,7 +162,8 @@ export default function NetworkHub() {
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.network"));
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = searchParams.get("tab") || "activity";
+  const rawTab = searchParams.get("tab") || "overview";
+  const tab = NETWORK_DEFAULT_TABS.includes(rawTab) ? rawTab : "overview";
   const setTab = (t: string) => setSearchParams({ tab: t });
   const currentUser = useCurrentUser();
   const { persona, label } = usePersona();
@@ -205,6 +190,9 @@ export default function NetworkHub() {
     if (persona === "CREATIVE") return ["people", "guilds", "territories", "companies", "ai"];
     return sections;
   }, [persona]);
+
+  const movedToFeed = MOVED_TO_FEED[searchParams.get("tab") ?? ""];
+  if (movedToFeed) return <Navigate to={movedToFeed} replace />;
 
   return (
     <PageShell>
@@ -632,127 +620,5 @@ function CompanyCard({ membership, index }: { membership: any; index: number }) 
         </div>
       </Link>
     </motion.div>
-  );
-}
-
-// ─── Following Feed Tab ──────────────────────────────────────
-const FEED_FILTERS = [
-  { key: "ALL", get label() { return i18n.t("uiNetworkHub.all"); } },
-  { key: "USER", get label() { return i18n.t("uiNetworkHub.people"); } },
-  { key: "GUILD", get label() { return i18n.t("uiNetworkHub.guilds"); } },
-  { key: "COMPANY", get label() { return i18n.t("uiNetworkHub.statCompanies"); } },
-  { key: "QUEST", get label() { return i18n.t("uiNetworkHub.quests"); } },
-  { key: "SERVICE", get label() { return i18n.t("uiNetworkHub.services"); } },
-  { key: "POD", get label() { return i18n.t("uiNetworkHub.pods"); } },
-  { key: "COURSE", get label() { return i18n.t("uiNetworkHub.courses"); } },
-  { key: "EVENT", get label() { return i18n.t("uiNetworkHub.events"); } },
-  { key: "TERRITORY", get label() { return i18n.t("uiNetworkHub.territories"); } },
-] as const;
-
-const contextRoute: Record<string, string> = {
-  GUILD: "/guilds",
-  COMPANY: "/companies",
-  POD: "/pods",
-  QUEST: "/quests",
-  COURSE: "/courses",
-  SERVICE: "/services",
-  USER: "/users",
-};
-
-function FollowingFeedTab() {
-  const { t } = useTranslation();
-  const [filter, setFilter] = useState("ALL");
-  const [sortMode, setSortMode] = useState<FeedSortMode>("recent");
-  const currentUser = useCurrentUser();
-  const { persona } = usePersona();
-
-  // Per-user display mode persistence
-  const storageKey = currentUser?.id ? `following_display_${currentUser.id}` : null;
-  const [displayMode, setDisplayMode] = useState<FeedDisplayMode>(() => {
-    if (!storageKey) return "large";
-    return (localStorage.getItem(storageKey) as FeedDisplayMode) || "large";
-  });
-
-  const handleDisplayChange = useCallback((mode: FeedDisplayMode) => {
-    setDisplayMode(mode);
-    if (storageKey) localStorage.setItem(storageKey, mode);
-  }, [storageKey]);
-
-  // Sync when user changes
-  useEffect(() => {
-    if (storageKey) {
-      const saved = localStorage.getItem(storageKey) as FeedDisplayMode | null;
-      if (saved) setDisplayMode(saved);
-    }
-  }, [storageKey]);
-
-  const { data: posts = [], isLoading } = useFollowingFeed(filter);
-
-  const postIds = useMemo(() => posts.map((p) => p.id), [posts]);
-  const { data: myUpvotes = [] } = usePostUpvotes(postIds);
-  const upvotedSet = useMemo(() => new Set(myUpvotes.map((u) => u.post_id)), [myUpvotes]);
-  const sortedPosts = useMemo(() => sortPosts(posts, sortMode), [posts, sortMode]);
-
-  const gridClass =
-    displayMode === "list" ? "space-y-3" :
-    displayMode === "small" ? "grid grid-cols-3 gap-2" :
-    displayMode === "medium" ? "grid grid-cols-2 md:grid-cols-3 gap-3" :
-    "grid grid-cols-2 gap-3";
-
-  return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl font-semibold flex items-center gap-2">
-            <Rss className="h-5 w-5 text-primary" /> {t("uiNetworkHub.yourNetworkFeed")}
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {t("uiNetworkHub.postsAndUpdatesFromPeopleAnd")}
-          </p>
-        </div>
-        <FeedDisplayToggle value={displayMode} onChange={handleDisplayChange} />
-      </div>
-
-      {/* Filter chips */}
-      <div className="flex flex-wrap gap-1.5">
-        {FEED_FILTERS.map((f) => (
-          <Button
-            key={f.key}
-            size="sm"
-            variant={filter === f.key ? "default" : "outline"}
-            className="text-xs h-7"
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </Button>
-        ))}
-      </div>
-
-      {/* Sort control */}
-      {posts.length > 0 && (
-        <div className="flex justify-end">
-          <FeedSortControl value={sortMode} onChange={setSortMode} />
-        </div>
-      )}
-
-      {/* Posts */}
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : sortedPosts.length === 0 ? (
-        <EmptyHint {...HINTS.empty.networkFeed} persona={persona} />
-      ) : (
-        <div className={gridClass}>
-          {sortedPosts.map((post) =>
-            displayMode === "list" ? (
-              <PostCard key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} />
-            ) : (
-              <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode} />
-            )
-          )}
-        </div>
-      )}
-    </div>
   );
 }
