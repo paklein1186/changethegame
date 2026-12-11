@@ -708,15 +708,17 @@ export default function SettingsPage() {
 
                   <Section title={t("uiSettingsPage.onboardingWizard")} icon={<Compass className="h-5 w-5" />}>
                     <p className="text-sm text-muted-foreground mb-3">{t("uiSettingsPage.reopenTheOnboardingWizardToReview")}</p>
-                    <Button variant="outline" asChild>
-                      <Link to="/onboarding/complet"><Sparkles className="h-4 w-4 mr-1" /> {t("uiSettingsPage.openWizard")}</Link>
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setEconomyOpen(true)}>
-                      {t("uiSettingsPage.reWatchEconomyTour")}
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={async () => { await clearAllHints(currentUser.id); window.location.reload(); }}>
-                      {t("uiSettingsPage.resetAllPageHints")}
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button variant="outline" asChild>
+                        <Link to="/onboarding/complet"><Sparkles className="h-4 w-4 mr-1" /> {t("uiSettingsPage.openWizard")}</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setEconomyOpen(true)}>
+                        {t("uiSettingsPage.reWatchEconomyTour")}
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={async () => { await clearAllHints(currentUser.id); window.location.reload(); }}>
+                        {t("uiSettingsPage.resetAllPageHints")}
+                      </Button>
+                    </div>
                   </Section>
                 </div>
               )}

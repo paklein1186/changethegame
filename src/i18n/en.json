@@ -8166,7 +8166,9 @@
     "exploreCreators": "Explore Creators",
     "step": "Step",
     "onboardingProgress": "Onboarding progress",
-    "finish": "Finish"
+    "finish": "Finish",
+    "generateSessionDescription": "Write the session description with AI",
+    "generateServiceDescription": "Write the service description with AI"
   },
   "uiOnboardingChecklist": {
     "completeTheseStepsToGetThe": "Complete these steps to get the most out of the platform.",
@@ -8652,7 +8654,7 @@
     "labelsLikeSkillSessionsCollectivesQuests": "Labels like Skill Sessions, Collectives, Quests & Creations",
     "aMixOfImpactAndCreative": "A mix of impact and creative language",
     "noPersonaSetYetCompleteOnboarding": "No persona set yet. Complete onboarding or select one above.",
-    "overrideTheUiLanguageWithoutChanging": "Override the UI language without changing your persona. This only affects labels and display.",
+    "overrideTheUiLanguageWithoutChanging": "Choose the interface's words (guild, quest, pod…) for your world, without changing language or usage profile.",
     "resetToPersonaDefault": "Reset to persona default",
     "autoFilterByYourTopics": "Auto-filter by your Topics",
     "whenEnabledExploreFeedAndSearch": "When enabled, Explore, Feed, and Search will prioritize content from your selected Topics.",
@@ -8748,7 +8750,7 @@
     "passwordsDonTMatch": "Passwords don't match",
     "passwordUpdated": "Password updated!",
     "both": "Both",
-    "worldLexiconToggle": "World / Lexicon Toggle",
+    "worldLexiconToggle": "World labels",
     "email": "Email",
     "verified": "Verified",
     "changePassword": "Change Password",
@@ -9095,7 +9097,8 @@
     "redo": "Redo",
     "dismiss": "Dismiss",
     "use": "Use",
-    "generating": "Generating…"
+    "generating": "Generating…",
+    "generateWithAi": "Write with AI"
   },
   "uiAppNav": {
     "switchToLightMode": "Switch to light mode",
@@ -9235,7 +9238,12 @@
     "lastSynced": "Last synced:",
     "howCalendarSyncWorks": "How Calendar Sync works",
     "read": "Read:",
-    "write": "Write:"
+    "write": "Write:",
+    "disconnectedFrom": "{{provider}} disconnected",
+    "calendarsConnected_one": "{{count}} calendar connected",
+    "calendarsConnected_other": "{{count}} calendars connected",
+    "busyEvents_one": "{{count}} upcoming event blocks slots",
+    "busyEvents_other": "{{count}} upcoming events block slots"
   },
   "uiMiniChatWindow": {
     "openFullMessenger": "Open full messenger",
@@ -13627,7 +13635,19 @@
     "emailTemplatesDigests": "Email Templates & Digests",
     "template": "Template",
     "subject": "Subject",
-    "enabled": "Enabled"
+    "enabled": "Enabled",
+    "bookingStatusSaved": "Booking status saved",
+    "bookingStatusFailed": "The status could not be changed",
+    "paymentStatus": {
+      "NONE": "None",
+      "NOT_REQUIRED": "Not required",
+      "REQUIRED": "To pay",
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "REFUND_PENDING": "Refund pending",
+      "REFUNDED": "Refunded",
+      "FAILED": "Failed"
+    }
   },
   "uiDeepAnalyticsSection": {
     "signupsOverTime90d": "Signups Over Time (90d)",

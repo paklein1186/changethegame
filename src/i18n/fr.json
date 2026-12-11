@@ -8166,7 +8166,9 @@
     "exploreCreators": "Explorer les créateurs",
     "step": "Étape",
     "onboardingProgress": "Progression de l'accueil",
-    "finish": "Terminer"
+    "finish": "Terminer",
+    "generateSessionDescription": "Écrire la description de la séance avec l'IA",
+    "generateServiceDescription": "Écrire la description du service avec l'IA"
   },
   "uiOnboardingChecklist": {
     "completeTheseStepsToGetThe": "Terminez ces étapes pour profiter pleinement de la plateforme.",
@@ -8652,7 +8654,7 @@
     "labelsLikeSkillSessionsCollectivesQuests": "Libellés comme Séances de transmission, Collectifs, Quêtes et Créations",
     "aMixOfImpactAndCreative": "Un mélange d'impact et de création",
     "noPersonaSetYetCompleteOnboarding": "Aucun profil d'usage choisi. Terminez l'accueil guidé ou choisissez-en un ci-dessus.",
-    "overrideTheUiLanguageWithoutChanging": "Changer la langue de l'interface sans changer votre profil d'usage. Cela ne touche que les libellés et l'affichage.",
+    "overrideTheUiLanguageWithoutChanging": "Choisissez les mots de l'interface (guilde, quête, pod…) selon votre monde, sans changer de langue ni de profil d'usage.",
     "resetToPersonaDefault": "Revenir au réglage de mon profil d'usage",
     "autoFilterByYourTopics": "Filtrer automatiquement selon vos sujets",
     "whenEnabledExploreFeedAndSearch": "Activé, Explorer, le fil et la recherche mettent en avant les contenus de vos sujets.",
@@ -8748,7 +8750,7 @@
     "passwordsDonTMatch": "Les mots de passe ne correspondent pas",
     "passwordUpdated": "Mot de passe mis à jour !",
     "both": "Les deux",
-    "worldLexiconToggle": "Bascule de monde / lexique",
+    "worldLexiconToggle": "Libellés du monde",
     "email": "E-mail",
     "verified": "Vérifié",
     "changePassword": "Changer de mot de passe",
@@ -9095,7 +9097,8 @@
     "redo": "Refaire",
     "dismiss": "Ignorer",
     "use": "Utiliser",
-    "generating": "Génération…"
+    "generating": "Génération…",
+    "generateWithAi": "Écrire avec l'IA"
   },
   "uiAppNav": {
     "switchToLightMode": "Passer en mode clair",
@@ -9235,7 +9238,12 @@
     "lastSynced": "Dernière synchronisation :",
     "howCalendarSyncWorks": "Comment fonctionne la synchronisation d'agenda",
     "read": "Lecture :",
-    "write": "Écriture :"
+    "write": "Écriture :",
+    "disconnectedFrom": "{{provider}} déconnecté",
+    "calendarsConnected_one": "{{count}} agenda connecté",
+    "calendarsConnected_other": "{{count}} agendas connectés",
+    "busyEvents_one": "{{count}} événement à venir bloque des créneaux",
+    "busyEvents_other": "{{count}} événements à venir bloquent des créneaux"
   },
   "uiMiniChatWindow": {
     "openFullMessenger": "Ouvrir la messagerie complète",
@@ -13627,7 +13635,19 @@
     "emailTemplatesDigests": "Modèles d'e-mails et synthèses",
     "template": "Modèle",
     "subject": "Objet",
-    "enabled": "Activé"
+    "enabled": "Activé",
+    "bookingStatusSaved": "Statut de la réservation enregistré",
+    "bookingStatusFailed": "Le statut n'a pas pu être changé",
+    "paymentStatus": {
+      "NONE": "Aucun",
+      "NOT_REQUIRED": "Non requis",
+      "REQUIRED": "À payer",
+      "PENDING": "En attente",
+      "PAID": "Payé",
+      "REFUND_PENDING": "Remboursement en cours",
+      "REFUNDED": "Remboursé",
+      "FAILED": "Échoué"
+    }
   },
   "uiDeepAnalyticsSection": {
     "signupsOverTime90d": "Inscriptions dans le temps (90 j)",

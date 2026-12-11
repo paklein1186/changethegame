@@ -725,7 +725,8 @@ export function BookingsSection() {
   });
 
   const { data: nameMap = {} } = useQuery({
-    queryKey: ["admin-booking-names"],
+    // La clé suit les réservations chargées : sans elle, les noms restaient ceux d'une liste précédente (« — »).
+    queryKey: ["admin-booking-names", bookings.map((b) => b.id).join(",")],
     enabled: bookings.length > 0,
     queryFn: async () => {
       const userIds = [...new Set([
@@ -752,9 +753,13 @@ export function BookingsSection() {
   });
 
   const updateStatus = async (id: string, status: string) => {
-    await supabase.from("bookings").update({ status }).eq("id", id);
+    const { data, error } = await supabase.from("bookings").update({ status }).eq("id", id).select("id");
+    if (error || !data?.length) {
+      toast({ title: t("uiContentTabs.bookingStatusFailed"), description: error?.message, variant: "destructive" });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["admin-bookings"] });
-    toast({ title: `Booking set to ${status.toLowerCase()}` });
+    toast({ title: t("uiContentTabs.bookingStatusSaved") });
   };
 
   const filtered = bookings.filter((b) => statusFilter === "all" || b.status === statusFilter);
@@ -813,7 +818,7 @@ export function BookingsSection() {
                     </SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell><Badge variant="outline" className="text-xs capitalize">{(b.payment_status ?? "—").toLowerCase().replace(/_/g, " ")}</Badge></TableCell>
+                <TableCell><Badge variant="outline" className="text-xs">{b.payment_status ? t(`uiContentTabs.paymentStatus.${b.payment_status}`, { defaultValue: b.payment_status.toLowerCase().replace(/_/g, " ") }) : "—"}</Badge></TableCell>
                 <TableCell className="text-right text-sm">{b.amount != null ? `${b.amount} ${b.currency}` : "—"}</TableCell>
               </TableRow>
             ))}
