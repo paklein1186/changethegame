@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { notifText, notifColumns, localizeNotification, type NotifText } from "@/lib/notificationText";
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import type { Notification } from "@/types";
-import { NotificationType, NotificationEntityType, CommentTargetType } from "@/types/enums";
+import { NotificationType, NotificationEntityType } from "@/types/enums";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { sendNotifications } from "@/lib/sendNotifications";
@@ -244,8 +244,6 @@ interface NotificationStore {
   markAllAsRead: () => void;
   preferences: NotificationPreferences;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => void;
-  notifyComment: (params: { commentAuthorId: string; targetType: CommentTargetType; targetId: string; commentId: string; commentSnippet: string; }) => void;
-  notifyUpvote: (params: { upvoterId: string; commentAuthorId: string; commentId: string; commentSnippet: string; }) => void;
   notifyQuestUpdate: (params: { questId: string; questUpdateId: string; updateTitle: string; }) => void;
   notifyGuildMemberAdded: (params: { guildId: string; userId: string }) => void;
   notifyGuildRoleChanged: (params: { guildId: string; userId: string; newRole: string }) => void;
@@ -256,12 +254,10 @@ interface NotificationStore {
   notifyNewFollower: (params: { followerId: string; targetUserId: string }) => void;
   notifyXpGained: (params: { userId: string; amount: number; reason: string }) => void;
   notifyAchievement: (params: { userId: string; achievementTitle: string }) => void;
-  notifyPostUpvote: (params: { postId: string; postAuthorId: string; upvoterName: string }) => void;
   notifyJoinRequest: (params: { entityType: string; entityId: string; entityName: string; applicantName: string }) => void;
   notifyApplicationDecision: (params: { entityType: string; entityId: string; entityName: string; applicantUserId: string; decision: "APPROVED" | "REJECTED" }) => void;
   notifyDecisionCreated: (params: { entityType: string; entityId: string; entityName: string; question: string; creatorUserId: string; decisionId?: string }) => void;
   notifyRitualCreated: (params: { entityType: string; entityId: string; entityName: string; ritualTitle: string; creatorUserId: string }) => void;
-  notifyBulkMention: (params: { mentionType: "members" | "followers"; entityType: string; entityId: string; authorUserId: string; authorName: string; snippet: string; targetType: string; targetId: string }) => void;
   notifyFollowedEntityNewPost: (params: { entityType: string; entityId: string; entityName: string; postId: string; authorUserId: string; authorName?: string; roomId?: string; roomName?: string; deepLinkUrl?: string; body?: string }) => void;
   notifyContributionLogged: (params: { contributorUserId: string; questTitle: string; amount: number; unit: string; entityName: string }) => void;
 }
@@ -532,110 +528,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     } catch { return "Someone"; }
   }, []);
 
-  // ── Trigger: Comment on entity ──
-
-  const notifyComment = useCallback(async ({ commentAuthorId, targetType, targetId, commentId, commentSnippet }: any) => {
-    if (commentAuthorId === userId) return;
-
-    // Resolve the owner of the target entity
-    let ownerUserId: string | null = null;
-    try {
-      if (targetType === "QUEST") {
-        const { data } = await supabase.from("quests").select("created_by_user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.created_by_user_id ?? null;
-      } else if (targetType === "GUILD") {
-        // Notify ALL guild admins, not just one
-        const { data: admins } = await supabase.from("guild_members").select("user_id").eq("guild_id", targetId).eq("role", "ADMIN").limit(10);
-        const actorName = await resolveActorName(commentAuthorId);
-        const truncated = (commentSnippet || "").slice(0, 60);
-        for (const admin of admins ?? []) {
-          if (admin.user_id === commentAuthorId) continue;
-          await addNotification({
-            userId: admin.user_id,
-            type: NotificationType.COMMENT,
-            text: notifText("commentGuild", { actor: actorName, snippet: truncated }),
-            relatedEntityType: targetType,
-            relatedEntityId: commentId,
-            deepLinkUrl: buildNotifDeepLink(targetType, targetId),
-            data: { targetType, targetId, commentId },
-          });
-        }
-        return; // handled, skip single-owner path
-      } else if (targetType === "POD") {
-        const { data: podAdmins } = await supabase.from("pod_members" as any).select("user_id").eq("pod_id", targetId).eq("role", "HOST").limit(5);
-        ownerUserId = (podAdmins as any)?.[0]?.user_id ?? null;
-      } else if (targetType === "GUILD_EVENT" || targetType === "EVENT") {
-        const { data: evData } = await supabase.from("guild_events" as any).select("created_by_user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = (evData as any)?.created_by_user_id ?? null;
-      } else if (targetType === "SERVICE") {
-        const { data } = await supabase.from("services").select("provider_user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.provider_user_id ?? null;
-      } else if (targetType === "COMPANY") {
-        // Notify ALL company admins
-        const { data: admins } = await supabase.from("company_members").select("user_id").eq("company_id", targetId).in("role", ["admin", "owner"]).limit(10);
-        const actorName = await resolveActorName(commentAuthorId);
-        const truncated = (commentSnippet || "").slice(0, 60);
-        const rows = (admins ?? [])
-          .filter(a => a.user_id !== commentAuthorId)
-          .map(a => ({
-            user_id: a.user_id,
-            type: "COMMENT",
-            ...notifColumns(notifText("comment", { actor: actorName, snippet: truncated })),
-            related_entity_type: "COMPANY",
-            related_entity_id: targetId,
-            deep_link_url: `/companies/${targetId}`,
-          }));
-        if (rows.length) await sendNotifications(rows);
-        return;
-      } else if (targetType === "COURSE") {
-        const { data } = await supabase.from("courses").select("owner_user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.owner_user_id ?? null;
-      } else if (targetType === "FEED_POST") {
-        const { data } = await supabase.from("feed_posts").select("author_user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.author_user_id ?? null;
-      } else if (targetType === "USER") {
-        ownerUserId = targetId;
-      } else if (targetType === "QUEST_UPDATE") {
-        const { data } = await supabase.from("quest_updates").select("author_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.author_id ?? null;
-      } else if (targetType === "ACHIEVEMENT") {
-        const { data } = await supabase.from("achievements").select("user_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.user_id ?? null;
-      } else if (targetType === "QUEST_PROPOSAL") {
-        const { data } = await supabase.from("quest_proposals").select("proposer_id").eq("id", targetId).maybeSingle();
-        ownerUserId = data?.proposer_id ?? null;
-      }
-    } catch { /* silent */ }
-
-    if (!ownerUserId || ownerUserId === commentAuthorId) return;
-
-    const actorName = await resolveActorName(commentAuthorId);
-    const truncated = (commentSnippet || "").slice(0, 60);
-
-    await addNotification({
-      userId: ownerUserId,
-      type: NotificationType.COMMENT,
-      text: notifText("comment", { actor: actorName, snippet: truncated }),
-      relatedEntityType: targetType,
-      relatedEntityId: commentId,
-      deepLinkUrl: buildNotifDeepLink(targetType, targetId),
-      data: { targetType, targetId, commentId },
-    });
-  }, [userId, addNotification, resolveActorName]);
-
-  // ── Trigger: Comment upvote ──
-
-  const notifyUpvote = useCallback(async ({ upvoterId, commentAuthorId, commentId, commentSnippet }: any) => {
-    if (commentAuthorId === upvoterId) return;
-    const actorName = await resolveActorName(upvoterId);
-    await addNotification({
-      userId: commentAuthorId, type: NotificationType.UPVOTE,
-      text: notifText("commentUpvoted", { actor: actorName, snippet: (commentSnippet || "").slice(0, 60) }),
-      relatedEntityType: NotificationEntityType.COMMENT, relatedEntityId: commentId,
-      deepLinkUrl: "/notifications",
-    });
-  }, [addNotification, resolveActorName]);
-
   // ── Trigger: Quest update — notify ALL participants ──
 
   const notifyQuestUpdate = useCallback(async ({ questId, questUpdateId, updateTitle }: any) => {
@@ -820,18 +712,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     });
   }, [addNotification]);
 
-  // ── Trigger: Post upvoted — notify post author ──
-
-  const notifyPostUpvote = useCallback(async ({ postId, postAuthorId, upvoterName }: any) => {
-    if (postAuthorId === userId) return;
-    await addNotification({
-      userId: postAuthorId, type: NotificationType.POST_UPVOTED,
-      text: notifText("postUpvoted", { actor: upvoterName || "" }),
-      relatedEntityType: "FEED_POST", relatedEntityId: postId,
-      deepLinkUrl: `/feed?post=${postId}`,
-    });
-  }, [userId, addNotification]);
-
   // ── Trigger: Join request — notify entity admins ──
 
   const notifyJoinRequest = useCallback(async ({ entityType, entityId, entityName, applicantName }: any) => {
@@ -923,52 +803,6 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, []);
 
-  // ── Trigger: Bulk @members / @followers mention via addNotification ──
-
-  const notifyBulkMention = useCallback(async ({ mentionType, entityType, entityId, authorUserId, authorName, snippet, targetType, targetId }: any) => {
-    try {
-      const userIds: string[] = [];
-
-      if (mentionType === "members") {
-        const TABLES: Record<string, { table: string; col: string }> = {
-          GUILD: { table: "guild_members", col: "guild_id" },
-          COMPANY: { table: "company_members", col: "company_id" },
-          QUEST: { table: "quest_participants", col: "quest_id" },
-          POD: { table: "pod_members", col: "pod_id" },
-        };
-        const cfg = TABLES[entityType];
-        if (!cfg) return;
-        const { data } = await supabase.from(cfg.table as any).select("user_id").eq(cfg.col, entityId).limit(500);
-        (data ?? []).forEach((r: any) => { if (r.user_id !== authorUserId) userIds.push(r.user_id); });
-      } else {
-        const { data } = await supabase.from("follows").select("follower_id").eq("target_type", entityType).eq("target_id", entityId).limit(500);
-        (data ?? []).forEach((r: any) => { if (r.follower_id !== authorUserId) userIds.push(r.follower_id); });
-      }
-
-      const uniqueIds = [...new Set(userIds)];
-      if (uniqueIds.length === 0) return;
-
-      const truncSnippet = snippet.length > 60 ? snippet.slice(0, 57) + "…" : snippet;
-      const deepLink = buildNotifDeepLink(targetType, targetId);
-      const notifType = mentionType === "members" ? NotificationType.BULK_MENTION_MEMBERS : NotificationType.BULK_MENTION_FOLLOWERS;
-
-      for (let i = 0; i < uniqueIds.length; i++) {
-        await addNotification({
-          userId: uniqueIds[i],
-          type: notifType,
-          text: notifText(mentionType === "members" ? "mentionMembers" : "mentionFollowers", { actor: authorName, snippet: truncSnippet }),
-          relatedEntityType: targetType,
-          relatedEntityId: targetId,
-          deepLinkUrl: deepLink,
-          
-        });
-        if (uniqueIds.length > 200 && i % 10 === 9) await new Promise(r => setTimeout(r, 10));
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyBulkMention error:", err);
-    }
-  }, [addNotification]);
-
   // ── Trigger: Notify followers of quest creator (no guild context) ──
 
   const notifyFollowersQuestCreated = useCallback(async ({ questId, questTitle }: any) => {
@@ -1058,13 +892,13 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     <NotificationContext.Provider value={{
       notifications: dbNotifications, unreadCount, markAsRead, markAllAsRead,
       preferences, updatePreferences,
-      notifyComment, notifyUpvote, notifyQuestUpdate,
+      notifyQuestUpdate,
       notifyGuildMemberAdded, notifyGuildRoleChanged, notifyGuildQuestCreated,
       notifyFollowersQuestCreated,
       notifyPodInvite, notifyPodMessage, notifyNewFollower,
       notifyXpGained, notifyAchievement,
-      notifyPostUpvote, notifyJoinRequest, notifyApplicationDecision,
-      notifyDecisionCreated, notifyRitualCreated, notifyBulkMention,
+      notifyJoinRequest, notifyApplicationDecision,
+      notifyDecisionCreated, notifyRitualCreated,
       notifyFollowedEntityNewPost,
       notifyContributionLogged,
     }}>

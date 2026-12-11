@@ -15329,6 +15329,10 @@
       "title": "New comment",
       "body": "{{actor}} commented on your guild: “{{snippet}}”"
     },
+    "commentReply": {
+      "title": "Someone replied to your comment",
+      "body": "{{actor}} replied: “{{snippet}}”"
+    },
     "commentUpvoted": {
       "title": "Comment upvoted",
       "body": "{{actor}} upvoted your comment: “{{snippet}}”"
