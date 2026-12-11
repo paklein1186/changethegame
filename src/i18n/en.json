@@ -15471,5 +15471,22 @@
       "title": "New service from {{actor}}",
       "body": "“{{service}}” — book a session"
     }
+  },
+  "guildDelete": {
+    "title": "Delete the guild",
+    "explain": "The guild disappears from the platform for everyone: its page, the directory, searches. Its quests stay in place. A platform admin can restore it. Not possible while paid memberships or seats are running: cancel them first.",
+    "typeName": "To confirm, type the guild's name: {{name}}",
+    "button": "Delete the guild",
+    "done": "Guild deleted",
+    "failed": "The guild was not deleted",
+    "notAllowed": "Your rights do not allow it."
+  },
+  "deletedEntity": {
+    "guild": "This guild is deleted: only platform admins can see it.",
+    "quest": "This quest is deleted: only platform admins can see it.",
+    "restore": "Restore",
+    "restored": "Restored",
+    "restoreFailed": "Restoring failed",
+    "deleteFailed": "Nothing was deleted: your rights do not allow it."
   }
 }

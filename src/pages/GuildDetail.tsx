@@ -1,5 +1,6 @@
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useGuildMemberCounts } from "@/hooks/useGuildMemberCounts";
+import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState, useMemo } from "react";
 import { autoFollowEntity } from "@/hooks/useFollow";
@@ -503,7 +504,7 @@ export default function GuildDetail() {
 
   return (
     <PageShell>
-      
+      {guild.is_deleted && <DeletedEntityBanner table="guilds" id={guild.id} queryKey={["guild", guild.id]} />}
       <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
 
       <XpSpendDialog open={showGuildXpDialog} onOpenChange={setShowGuildXpDialog} canAfford={limits.canAffordExtraGuild} xpCost={EXTRA_GUILD_CREDIT_COST} userXp={limits.userCredits} actionLabel="join one more guild" limitLabel="guild memberships for your plan" ctgBalance={limits.userCtgBalance} onConfirm={async () => { const ok = await limits.spendCredits(EXTRA_GUILD_CREDIT_COST, `Extra guild membership: ${guild.name}`, "GUILD", guild.id); if (ok) doJoinGuild(); }} />

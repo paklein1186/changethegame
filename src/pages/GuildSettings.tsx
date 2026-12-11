@@ -1,6 +1,7 @@
 import i18n from "@/i18n/config";
 import { attachEmails } from "@/lib/profileEmails";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { GuildDeleteSection } from "@/components/guild/GuildDeleteSection";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -581,6 +582,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     initial={!!(guild as any).is_physical_place}
                     onSaved={() => qc.invalidateQueries({ queryKey: ["guild-settings", guildId] })}
                   />
+
+                  <GuildDeleteSection guildId={guildId} guildName={guild.name} />
                 </div>
               )}
 

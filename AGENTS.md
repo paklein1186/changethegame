@@ -14,6 +14,8 @@
 
 - Sign-up onboarding (`/onboarding`, `src/pages/OnboardingStart.tsx`) asks only « Qu'est-ce qui vous amène ? », languages, territory and interests, then opens the chosen journey (`src/lib/onboardingIntent.ts`); a pending `postAuthRedirect` (invitation, `/rejoindre`) wins over the intention. The detailed profile wizard lives at `/onboarding/complet` (PA's decision, 2026-12-11): do not add steps back to the first one.
 
+- Deleting a guild or a quest marks it `is_deleted` (restorable by a platform admin from its page, `DeletedEntityBanner`), never erases it. Guild admins delete from Settings → Identity (`GuildDeleteSection`); quest leads and platform admins reach a quest's settings and tools from its page (`canAdministerQuest`), not only its creator. `guard_guild_deletion` refuses to delete a guild while paid memberships or seat orders are running, so no subscription keeps charging a vanished guild. Check the returned rows of these updates: RLS refuses silently.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
