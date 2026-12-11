@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Building2, Check, Compass, Flag, Hash, Loader2, MapPin, Network, Sparkles, Swords, Users,
 } from "lucide-react";
@@ -14,7 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { useSpokenLanguages, AVAILABLE_LANGUAGES } from "@/hooks/useSpokenLanguages";
 import { supabase } from "@/integrations/supabase/client";
-import { destinationAfterOnboarding, INTENTS, isIntent, profileFromIntent, type Intent } from "@/lib/onboardingIntent";
+import { destinationAfterOnboarding, INTENTS, isIntent, profileFromIntent, startForPosture, type Intent } from "@/lib/onboardingIntent";
+import { getPosture } from "@/lib/posture";
 import { matchesSearch } from "@/lib/searchText";
 import { uiLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
@@ -49,12 +50,15 @@ export default function OnboardingStart() {
   const { data: territories = [] } = useTerritories();
   const { saveSpokenLanguages } = useSpokenLanguages();
 
-  const [step, setStep] = useState(0);
-  const [saving, setSaving] = useState(false);
   const [pendingRedirect] = useState(() => sessionStorage.getItem("postAuthRedirect"));
+  // La porte choisie sur la home répond déjà à la première question.
+  const [fromPosture] = useState(() => startForPosture(getPosture(), searchParams.get("intent"), pendingRedirect));
+  const [step, setStep] = useState(fromPosture && "intent" in fromPosture ? 1 : 0);
+  const [saving, setSaving] = useState(false);
   const [intent, setIntent] = useState<Intent | null>(() => {
     const asked = searchParams.get("intent");
     if (isIntent(asked)) return asked;
+    if (fromPosture && "intent" in fromPosture) return fromPosture.intent;
     if (searchParams.get("org") === "1" || readGuestContext()?.is_org_rep) return "register_org";
     return null;
   });
@@ -144,6 +148,9 @@ export default function OnboardingStart() {
   const canGoOn = current !== "intent" || intent !== null;
   const next = () => (step === STEPS.length - 1 ? finish() : setStep(step + 1));
 
+
+  // Initiative, communauté, contribution : leur parcours crée tout de suite ce que la personne porte.
+  if (fromPosture && "redirect" in fromPosture) return <Navigate to={fromPosture.redirect} replace />;
   return (
     <div className="min-h-screen bg-background px-4 py-8 sm:py-14">
       <div className="mx-auto max-w-2xl">

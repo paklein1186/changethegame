@@ -117,7 +117,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => navigate("/login")}>
               {k("nav.login")}
             </Button>
-            <Button size="sm" className="gap-1.5 px-2.5 sm:px-3" onClick={() => { setPosture(mode); navigate("/signup"); }}>
+            <Button size="sm" className="gap-1.5 px-2.5 sm:px-3" onClick={() => { setPosture(mode); navigate(mode === "initiative" ? "/initiative" : "/initiative?pour=communaute"); }}>
               <span className="truncate max-w-[9rem]">{k("nav.cta")}</span> <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Button>
           </nav>
