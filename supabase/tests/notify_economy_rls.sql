@@ -45,8 +45,8 @@ SELECT pg_temp.expect('un visiteur non connecté n''appelle pas notify_quest_dis
   (SELECT CASE WHEN has_function_privilege('anon', 'public.notify_quest_distribution(uuid)', 'EXECUTE') THEN 'oui' ELSE 'non' END), 'non');
 
 -- Contribution : un responsable, au nom d'une autre personne, récente
-INSERT INTO public.contribution_logs (id, user_id, quest_id, weighted_units)
-VALUES ('f9500000-0000-4000-8000-0000000000b1', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-0000000000a1', 1.5);
+INSERT INTO public.contribution_logs (id, title, user_id, quest_id, weighted_units)
+VALUES ('f9500000-0000-4000-8000-0000000000b1', 'Contribution de test', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-0000000000a1', 1.5);
 SELECT pg_temp.expect('un simple participant n''annonce pas la contribution d''un autre', pg_temp.call(3, 'notify_contribution_logged', 'b1'), '42501');
 SELECT pg_temp.expect('le responsable l''annonce', pg_temp.call(1, 'notify_contribution_logged', 'b1'), '1');
 SELECT pg_temp.expect('avec les unités enregistrées', pg_temp.body(2, 'CONTRIBUTION_LOGGED'),
@@ -65,25 +65,32 @@ SELECT pg_temp.expect('avec le montant enregistré', pg_temp.body(1, 'QUEST_FUND
   'Quête financée ! | e4 a ajouté 20 $CTG à votre quête « Quête de test (économie) »');
 
 -- Distribution : seulement ce qui est réellement inscrit au nom de chacun
-INSERT INTO public.quest_distributions (id, quest_id, distributed_by, recipient_snapshot)
-VALUES ('f9500000-0000-4000-8000-0000000000d1', 'f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000001',
+INSERT INTO public.quest_distributions (id, quest_id, currency, distribution_mode, total_amount, distributed_by, recipient_snapshot)
+VALUES ('f9500000-0000-4000-8000-0000000000d1', 'f9500000-0000-4000-8000-0000000000a1', 'coins', 'equal', 13, 'f9500000-0000-4000-8000-000000000001',
   '{"recipients":[{"user_id":"f9500000-0000-4000-8000-000000000002","amount_coins":10},{"user_id":"f9500000-0000-4000-8000-000000000003","amount_coins":999999}]}');
 INSERT INTO public.coin_transactions (user_id, amount, type, quest_id, source)
 VALUES ('f9500000-0000-4000-8000-000000000002', 10, 'QUEST_DISTRIBUTION', 'f9500000-0000-4000-8000-0000000000a1', 'quest_distribution:f9500000-0000-4000-8000-0000000000d1');
-INSERT INTO public.ctg_transactions (user_id, amount, type, related_entity_id)
-VALUES ('f9500000-0000-4000-8000-000000000002', 3, 'QUEST_DISTRIBUTION', 'f9500000-0000-4000-8000-0000000000a1');
+INSERT INTO public.ctg_transactions (user_id, amount, balance_after, type, related_entity_id)
+VALUES ('f9500000-0000-4000-8000-000000000002', 3, 3, 'QUEST_DISTRIBUTION', 'f9500000-0000-4000-8000-0000000000a1');
 SELECT pg_temp.expect('un participant n''annonce pas la distribution d''un autre', pg_temp.call(3, 'notify_quest_distribution', 'd1'), '42501');
 SELECT pg_temp.expect('la responsable annonce : un seul bénéficiaire crédité', pg_temp.call(1, 'notify_quest_distribution', 'd1'), '1');
 SELECT pg_temp.expect('le montant vient des transactions, pas du tableau', pg_temp.body(2, 'quest_distribution'),
   'Vous avez reçu une distribution | 10 Coins + 3 $CTG reçus de la quête « Quête de test (économie) »');
 SELECT pg_temp.expect('rien pour qui n''a rien reçu, quoi qu''en dise le tableau', coalesce(pg_temp.body(3, 'quest_distribution'), ''), '');
+-- Tout responsable peut annoncer (décision de PA du 2026-12-11), mais une seule fois par bénéficiaire.
+INSERT INTO public.quest_participants (quest_id, user_id, role, access_level)
+VALUES ('f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000004', 'ADMIN', 'lead');
+SELECT pg_temp.expect('un autre responsable peut l''annoncer, sans doublon', pg_temp.call(4, 'notify_quest_distribution', 'd1'), '0');
+SELECT pg_temp.expect('la bénéficiaire n''a qu''une annonce',
+  (SELECT count(*)::text FROM public.notifications WHERE user_id = pg_temp.user(2) AND type = 'quest_distribution' AND sender_user_id IS NOT NULL), '1');
+DELETE FROM public.quest_participants WHERE quest_id = 'f9500000-0000-4000-8000-0000000000a1' AND user_id = 'f9500000-0000-4000-8000-000000000004';
 
 -- Sortie : pour soi-même, ou pour un autre si l'on est responsable
-INSERT INTO public.contributor_exits (id, quest_id, user_id, exit_initiated_by)
-VALUES ('f9500000-0000-4000-8000-0000000000e1', 'f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-000000000003');
+INSERT INTO public.contributor_exits (exit_type, leaver_class, id, quest_id, user_id, exit_initiated_by)
+VALUES ('voluntary', 'good', 'f9500000-0000-4000-8000-0000000000e1', 'f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-000000000003');
 SELECT pg_temp.expect('un participant n''annonce pas la sortie d''un autre', pg_temp.call(3, 'notify_contributor_exit', 'e1'), '42501');
-INSERT INTO public.contributor_exits (id, quest_id, user_id, exit_initiated_by, settlement_amount, settlement_pct)
-VALUES ('f9500000-0000-4000-8000-0000000000e2', 'f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-000000000001', 40, 50);
+INSERT INTO public.contributor_exits (exit_type, leaver_class, id, quest_id, user_id, exit_initiated_by, settlement_amount, settlement_pct)
+VALUES ('voluntary', 'good', 'f9500000-0000-4000-8000-0000000000e2', 'f9500000-0000-4000-8000-0000000000a1', 'f9500000-0000-4000-8000-000000000002', 'f9500000-0000-4000-8000-000000000001', 40, 50);
 SELECT pg_temp.expect('la responsable annonce la sortie qu''elle a ouverte', pg_temp.call(1, 'notify_contributor_exit', 'e2'), '1');
 SELECT pg_temp.expect('avec le règlement enregistré', pg_temp.body(2, 'ocu_exit'),
   'Sortie de la quête « Quête de test (économie) » | Votre sortie est enregistrée. Règlement : 40 Coins (50 % de la valeur).');

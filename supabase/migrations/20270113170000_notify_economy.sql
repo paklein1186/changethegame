@@ -10,9 +10,11 @@
 --     d'une autre personne, annoncée par un responsable de la quête ;
 --   - notify_quest_funded(financement) : le financement de l'appelant (moins de 15 minutes) ET la
 --     dépense de crédits correspondante ; prévient la personne qui a créé la quête ;
---   - notify_quest_distribution(distribution) : la distribution que l'appelant, responsable, vient
---     d'enregistrer ; chaque bénéficiaire n'est prévenu que des montants réellement inscrits à son
---     nom (coin_transactions / ctg_transactions), jamais du tableau saisi par l'écran ;
+--   - notify_quest_distribution(distribution) : une distribution de moins de 15 minutes, annoncée
+--     par n'importe quel responsable de la quête (décision de PA du 2026-12-11) ; chaque bénéficiaire
+--     n'est prévenu que des montants réellement inscrits à son nom (coin_transactions /
+--     ctg_transactions), jamais du tableau saisi par l'écran, et une seule fois même si plusieurs
+--     responsables l'annoncent ;
 --   - notify_contributor_exit(sortie) : la sortie que l'appelant vient d'ouvrir (pour lui-même, ou
 --     pour un autre s'il est responsable) ;
 --   - notify_contract_signatories(contrat) : un responsable, sur un contrat en attente de signatures ;
@@ -132,8 +134,9 @@ BEGIN
     'QUEST', f.quest_id::text, '/quests/' || f.quest_id, jsonb_build_object('sourceId', f.id)) THEN 1 ELSE 0 END);
 END $$;
 
--- Une distribution que l'appelant, responsable de la quête, vient d'enregistrer : chaque bénéficiaire
--- n'est prévenu que de ce qui est réellement inscrit à son nom.
+-- Une distribution récente, annoncée par un responsable de la quête (n'importe lequel : décision de PA
+-- du 2026-12-11) : chaque bénéficiaire n'est prévenu que de ce qui est réellement inscrit à son nom,
+-- une seule fois quel que soit le responsable qui annonce.
 CREATE OR REPLACE FUNCTION public.notify_quest_distribution(p_distribution_id uuid)
 RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -146,7 +149,7 @@ DECLARE
   r record;
 BEGIN
   IF v_caller IS NULL THEN RAISE EXCEPTION 'Sign in to send notifications' USING ERRCODE = '42501'; END IF;
-  SELECT * INTO d FROM quest_distributions WHERE id = p_distribution_id AND distributed_by = v_caller;
+  SELECT * INTO d FROM quest_distributions WHERE id = p_distribution_id;
   IF NOT FOUND OR NOT coalesce(public.notification_entity_admin('QUEST', d.quest_id, v_caller), false) THEN
     RAISE EXCEPTION 'Not allowed to announce this distribution' USING ERRCODE = '42501';
   END IF;
@@ -158,7 +161,8 @@ BEGIN
     SELECT DISTINCT public.notification_uuid(x->>'user_id') AS user_id
     FROM jsonb_array_elements(coalesce(d.recipient_snapshot->'recipients', '[]'::jsonb)) x
   LOOP
-    CONTINUE WHEN r.user_id IS NULL;
+    CONTINUE WHEN r.user_id IS NULL OR EXISTS (SELECT 1 FROM notifications WHERE user_id = r.user_id
+      AND type = 'quest_distribution' AND data->>'sourceId' = d.id::text);
     SELECT coalesce(sum(amount), 0) INTO v_coins FROM coin_transactions
       WHERE user_id = r.user_id AND source = 'quest_distribution:' || d.id AND amount > 0;
     SELECT coalesce(sum(amount), 0) INTO v_ctg FROM ctg_transactions
