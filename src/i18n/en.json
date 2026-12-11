@@ -15598,7 +15598,18 @@
     "empty": "You are not contributing to any active quest.",
     "emptyAction": "Find a quest to help",
     "showAll": "Show all {{count}}",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "sortLabel": "Sort my quests",
+    "sort": {
+      "viewed": "Last viewed",
+      "active": "Most active",
+      "recent": "Most recent",
+      "todo": "Most tasks to do"
+    },
+    "viewedAgo": "viewed {{ago}}",
+    "activity_one": "{{count}} activity in 30 days",
+    "activity_other": "{{count}} activities in 30 days",
+    "createdAgo": "created {{ago}}"
   },
   "homeGuilds": {
     "title": "What's moving in my guilds",

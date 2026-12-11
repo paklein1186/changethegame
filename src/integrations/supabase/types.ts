@@ -10174,6 +10174,12 @@ export type Database = {
           },
         ]
       }
+      quest_visits: {
+        Row: { quest_id: string; user_id: string; visited_at: string }
+        Insert: { quest_id: string; user_id: string; visited_at?: string }
+        Update: { quest_id?: string; user_id?: string; visited_at?: string }
+        Relationships: []
+      }
       quest_updates: {
         Row: {
           author_id: string
@@ -14707,6 +14713,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           guild_id: string
+          activity_30d: number
           guild_name: string
           last_activity_at: string
           last_update_at: string
@@ -14716,6 +14723,8 @@ export type Database = {
           next_task_due: string
           next_task_title: string
           open_needs: number
+          last_viewed_at: string | null
+          quest_created_at: string
           quest_id: string
           status: string
           title: string
@@ -15013,6 +15022,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      record_quest_visit: { Args: { p_quest_id: string }; Returns: undefined }
       recompute_course_progress: {
         Args: { p_course: string; p_user?: string }
         Returns: undefined

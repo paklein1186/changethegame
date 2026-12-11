@@ -16,7 +16,40 @@ export type ActiveQuest = {
   next_task_title: string | null;
   next_task_due: string | null;
   last_activity_at: string | null;
+  /** Dernière ouverture de la quête par la personne (`quest_visits`), null si jamais. */
+  last_viewed_at: string | null;
+  /** Nouvelles publiées, tâches modifiées et personnes arrivées ces 30 derniers jours. */
+  activity_30d: number;
+  quest_created_at: string | null;
 };
+
+/** Tris de « Mes quêtes en cours » ; le premier est celui par défaut (demande de PA, 11/12). */
+export const QUEST_SORTS = ["viewed", "active", "recent", "todo"] as const;
+export type QuestSort = (typeof QUEST_SORTS)[number];
+export const isQuestSort = (v: unknown): v is QuestSort => QUEST_SORTS.includes(v as QuestSort);
+
+const time = (d: string | null | undefined) => (d ? new Date(d).getTime() : -Infinity);
+const byTimeDesc = (a: string | null | undefined, b: string | null | undefined) => time(b) - time(a);
+const byDueAsc = (a: string | null, b: string | null) => (a ? time(a) : Infinity) - (b ? time(b) : Infinity);
+
+/**
+ * Trie les quêtes : dernières consultées (jamais ouvertes ensuite, par dernière activité), plus actives sur 30 jours,
+ * plus récemment créées, ou celles où la personne a le plus de tâches à faire (la plus urgente d'abord à égalité).
+ */
+export function sortActiveQuests(list: ActiveQuest[], sort: QuestSort): ActiveQuest[] {
+  const out = [...list];
+  const recentActivity = (a: ActiveQuest, b: ActiveQuest) => byTimeDesc(a.last_activity_at, b.last_activity_at);
+  switch (sort) {
+    case "viewed":
+      return out.sort((a, b) => byTimeDesc(a.last_viewed_at, b.last_viewed_at) || recentActivity(a, b));
+    case "active":
+      return out.sort((a, b) => (b.activity_30d ?? 0) - (a.activity_30d ?? 0) || recentActivity(a, b));
+    case "recent":
+      return out.sort((a, b) => byTimeDesc(a.quest_created_at, b.quest_created_at));
+    case "todo":
+      return out.sort((a, b) => (b.my_open_tasks ?? 0) - (a.my_open_tasks ?? 0) || byDueAsc(a.next_task_due, b.next_task_due) || recentActivity(a, b));
+  }
+}
 
 export type GuildActivity = {
   guild_id: string;
