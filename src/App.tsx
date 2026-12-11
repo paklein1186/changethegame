@@ -91,10 +91,6 @@ import BuyXpPage from "./pages/BuyXpPage";
 import CreditShopPage from "./pages/CreditShopPage";
 import PlansPage from "./pages/PlansPage";
 import SettingsPage from "./pages/SettingsPage";
-import MyBookings from "./pages/MyBookings";
-import MyRequests from "./pages/MyRequests";
-import MyGuilds from "./pages/MyGuilds";
-import MyAvailability from "./pages/MyAvailability";
 import NotFound from "./pages/NotFound";
 import ShareRedirect from "./pages/ShareRedirect";
 import OAuthConsent from "./pages/OAuthConsent";
@@ -110,7 +106,6 @@ import CookiesPage from "./pages/CookiesPage";
 import CourseDetail from "./pages/CourseDetail";
 import CourseCreate from "./pages/CourseCreate";
 import LessonView from "./pages/LessonView";
-import MyCourses from "./pages/MyCourses";
 import ExploreUsers from "./pages/ExploreUsers";
 import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
@@ -165,7 +160,6 @@ import InboxPage from "./pages/InboxPage";
 import EventDetail from "./pages/EventDetail";
 import EventEdit from "./pages/EventEdit";
 import EventSettings from "./pages/EventSettings";
-import CalendarPage from "./pages/CalendarPage";
 import AgentsMarketplace from "./pages/AgentsMarketplace";
 import AgentDetail from "./pages/AgentDetail";
 import WebhookSpecPage from "./pages/WebhookSpecPage";
@@ -360,21 +354,22 @@ const App = () => (
                 <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />
-                <Route path="/calendar" element={<RequireAuth><CalendarPage /></RequireAuth>} />
+                {/* « Mon espace » (/work) réunit les affaires de la personne ; les anciennes pages mènent à leur onglet. */}
+                <Route path="/calendar" element={<Navigate to="/work?tab=calendar" replace />} />
                 <Route path="/network" element={<RequireAuth><NetworkHub /></RequireAuth>} />
                 <Route path="/me" element={<RequireAuth><SettingsPage /></RequireAuth>} />
                 <Route path="/me/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-                <Route path="/settings/wallet" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+                <Route path="/settings/wallet" element={<Navigate to="/work?tab=wallet" replace />} />
                 <Route path="/guilds/:id/edit" element={<GuildEditRedirect />} />
                 <Route path="/guilds/:id/settings" element={<RequireAuth><GuildSettings /></RequireAuth>} />
                 <Route path="/quests/:id/settings" element={<RequireAuth><QuestSettings /></RequireAuth>} />
                 <Route path="/profile/edit" element={<RequireAuth><ProfileEdit /></RequireAuth>} />
                 <Route path="/profile/enrich" element={<RequireAuth><ProfileEnrichment /></RequireAuth>} />
-                <Route path="/me/bookings" element={<RequireAuth><MyBookings /></RequireAuth>} />
-                <Route path="/me/requests" element={<RequireAuth><MyRequests /></RequireAuth>} />
-                <Route path="/me/guilds" element={<RequireAuth><MyGuilds /></RequireAuth>} />
-                <Route path="/me/availability" element={<RequireAuth><MyAvailability /></RequireAuth>} />
-                <Route path="/me/services" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+                <Route path="/me/bookings" element={<Navigate to="/work?tab=bookings" replace />} />
+                <Route path="/me/requests" element={<Navigate to="/work?tab=bookings" replace />} />
+                <Route path="/me/guilds" element={<Navigate to="/work?tab=teams" replace />} />
+                <Route path="/me/availability" element={<Navigate to="/work?tab=services" replace />} />
+                <Route path="/me/services" element={<Navigate to="/work?tab=services" replace />} />
                 <Route path="/me/xp" element={<RequireAuth><BuyXpPage /></RequireAuth>} />
                 <Route path="/me/credits" element={<RequireAuth><BuyXpPage /></RequireAuth>} />
                 <Route path="/me/credit-shop" element={<RequireAuth><CreditShopPage /></RequireAuth>} />
@@ -421,7 +416,7 @@ const App = () => (
                 <Route path="/me/onboarding" element={<RequireAuth><OnboardingChecklist /></RequireAuth>} />
                 <Route path="/courses/new" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/courses/:id/edit" element={<RequireAuth><CourseCreate /></RequireAuth>} />
-                <Route path="/work/courses" element={<RequireAuth><MyCourses /></RequireAuth>} />
+                <Route path="/work/courses" element={<Navigate to="/work?tab=courses" replace />} />
                 <Route path="/me/starred-excerpts" element={<RequireAuth><MyStarredExcerpts /></RequireAuth>} />
                 <Route path="/me/following" element={<RequireAuth><MyFollowing /></RequireAuth>} />
                 <Route path="/me/milestones" element={<RequireAuth><MilestonesHub /></RequireAuth>} />

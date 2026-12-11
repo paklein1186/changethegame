@@ -1084,7 +1084,7 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
       body: `${amount} ${unit} logged for "${questTitle}" in ${entityName}`,
       relatedEntityType: "GUILD",
       relatedEntityId: entityName,
-      deepLinkUrl: "/me?tab=ovn",
+      deepLinkUrl: "/work?tab=contributions",
     });
   }, [userId, addNotification]);
 

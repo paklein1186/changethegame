@@ -59,7 +59,7 @@ export function stepHref(j: Journey, step: JourneyStep, userId: string): string 
     case "quest.needs": return `/quests/${id}?tab=work`;
     case "skills.confirm": return `/users/${userId}`;
     case "skills.service": return "/services/new";
-    case "skills.availability": return "/me/availability";
+    case "skills.availability": return "/work?tab=services";
     default: return null;
   }
 }

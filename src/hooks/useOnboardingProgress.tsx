@@ -72,7 +72,7 @@ export function useOnboardingProgress() {
       { key: "createdService" as const, label: t("uiUseOnboardingProgress.publishAService"), description: t("uiUseOnboardingProgress.offerYourSkills15Xp"), link: "/services/new" },
       { key: "joinedPod" as const, label: t("uiUseOnboardingProgress.collaborateInAPod"), description: t("uiUseOnboardingProgress.joinOrCreateAPod20"), link: "/explore?tab=pods" },
       { key: "contributedTerritory" as const, label: t("uiUseOnboardingProgress.contributeToATerritory"), description: t("uiUseOnboardingProgress.addAMemoryEntry40Xp"), link: "/explore?tab=territories" },
-      { key: "attendedEvent" as const, label: t("uiUseOnboardingProgress.attendAnEvent"), description: t("uiUseOnboardingProgress.registerForAGuildEvent20"), link: "/calendar" },
+      { key: "attendedEvent" as const, label: t("uiUseOnboardingProgress.attendAnEvent"), description: t("uiUseOnboardingProgress.registerForAGuildEvent20"), link: "/work?tab=calendar" },
       { key: "bookedSession" as const, label: t("uiUseOnboardingProgress.bookASession"), description: t("uiUseOnboardingProgress.connectWithSomeone"), link: "/explore?tab=services" },
       { key: "enrichedProfile" as const, label: t("uiUseOnboardingProgress.enrichYourProfileWithAi"), description: t("uiUseOnboardingProgress.letPulseAnalyzeYourResumeOr"), link: "/profile/enrich" },
     ],

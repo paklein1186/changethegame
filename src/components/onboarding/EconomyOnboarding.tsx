@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
  *
  * <EconomyModal>
  *    Full-screen dialog explaining the 5-value-layer system.
- *    Trigger: first visit to /me?tab=wallet, or manually via <EconomyModal open>.
+ *    Trigger: first visit to /work?tab=wallet, or manually via <EconomyModal open>.
  *    Also acts as "What's new in v2" for existing users when the $CTG layer is new to them.
  *    Ends with a persona-adaptive first-step CTA.
  *

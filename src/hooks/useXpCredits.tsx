@@ -90,7 +90,7 @@ export function useXpCredits() {
           type: "CREDIT_RECEIVED",
           title: `+${params.amount} credits received`,
           body: `You received ${params.amount} credits. ${params.source ?? ""}`.trim(),
-          deep_link_url: "/me?tab=wallet",
+          deep_link_url: "/work?tab=wallet",
         });
         toast({ title: `+${params.amount} Credits`, description: params.source ?? t("uiUseXpCredits.creditsEarned") });
       }

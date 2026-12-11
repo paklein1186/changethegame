@@ -59,13 +59,26 @@ export const PAGE_TABS = {
     fallback: "overview",
     aliases: { partners: { tab: "partnerships" } },
   },
+  // « Mon espace » (/work) : toutes les affaires de la personne (décision de PA du 2026-12-11).
+  work: {
+    tabs: ["tasks", "quests", "ideas", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "drafts"],
+    fallback: "tasks",
+    aliases: {
+      guilds: { tab: "teams" },
+      pods: { tab: "teams" },
+      companies: { tab: "teams" },
+      entities: { tab: "teams" },
+      availability: { tab: "services" },
+      requests: { tab: "bookings" },
+      ovn: { tab: "contributions" },
+    },
+  },
+  // Réglages (/me) : seulement ce qui règle le compte ; le reste a rejoint « Mon espace » (SPACE_TABS_FROM_SETTINGS).
   me: {
-    tabs: ["profile", "persona", "language", "quests", "guilds", "pods", "courses", "services", "calendar", "bookings",
-      "wallet", "ovn", "giveback", "houses", "starred", "notifications", "account", "privacy", "referrals", "apps",
-      "website", "history"],
+    tabs: ["profile", "persona", "language", "houses", "starred", "notifications", "account", "privacy", "referrals",
+      "apps", "website", "calendar", "giveback", "history"],
     fallback: "profile",
     aliases: {
-      contributions: { tab: "ovn" },
       overview: { tab: "profile" },
       wall: { tab: "profile" },
       territory: { tab: "persona" },
@@ -91,4 +104,32 @@ export function resolveTab(page: TabbedPage, raw: string | null | undefined, sec
 /** Repli quand l'onglet existe mais n'est pas proposé à cette personne (ex. Travail d'une quête pour un visiteur). */
 export function availableTab(page: TabbedPage, tab: string, available: (tab: string) => boolean): string {
   return available(tab) ? tab : PAGE_TABS[page].fallback;
+}
+
+/**
+ * Onglets de /me partis dans « Mon espace » : l'ancienne adresse (`/me?tab=wallet`, liens envoyés, consignes de Pi)
+ * mène à l'onglet équivalent de /work.
+ */
+export const SPACE_TABS_FROM_SETTINGS: Record<string, string> = {
+  quests: "quests",
+  guilds: "teams",
+  pods: "teams",
+  courses: "courses",
+  services: "services",
+  bookings: "bookings",
+  wallet: "wallet",
+  ovn: "contributions",
+  contributions: "contributions",
+};
+
+/**
+ * L'adresse de Mon espace qui remplace un onglet de /me, ou `null` si cet onglet reste dans les réglages. Les autres
+ * paramètres suivent : le retour d'un paiement (`coins_success`, `session_id`) arrive encore sur `/me?tab=wallet`.
+ */
+export function spaceUrlForSettingsTab(params: URLSearchParams): string | null {
+  const tab = SPACE_TABS_FROM_SETTINGS[(params.get("tab") ?? "").trim()];
+  if (!tab) return null;
+  const next = new URLSearchParams(params);
+  next.set("tab", tab);
+  return `/work?${next.toString()}`;
 }

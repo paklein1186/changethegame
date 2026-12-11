@@ -2,15 +2,15 @@
   "nav": {
     "home": "Accueil",
     "explore": "Explorer",
-    "work": "Travail",
+    "work": "Mon espace",
     "network": "Réseau",
     "notifications": "Notifications",
     "admin": "Tableau de bord admin",
     "login": "Se connecter",
     "signup": "S'inscrire",
     "logout": "Se déconnecter",
-    "me": "Moi",
-    "myHub": "Mon Hub",
+    "me": "Réglages",
+    "myHub": "Réglages",
     "myPublicProfile": "Mon profil public",
     "feed": "Fil",
     "messages": "Messages",
@@ -119,7 +119,7 @@
     "otherNextSteps": "Autres prochaines étapes :"
   },
   "settings": {
-    "title": "Mon Hub",
+    "title": "Réglages",
     "groupProfile": "Profil & Identité",
     "groupActivity": "Mon activité",
     "groupCalendar": "Calendrier & Réservations",
@@ -980,8 +980,8 @@
     "costPerUse": "Coût par utilisation (crédits)"
   },
   "work": {
-    "title": "Travail",
-    "subtitle": "Vos quêtes, pods, services et réservations.",
+    "title": "Mon espace",
+    "subtitle": "Vos tâches, quêtes, structures, services, réservations, formations et contributions.",
     "tasks": "Tâches",
     "myQuests": "Mes Quêtes",
     "myEntities": "Mes Entités",
@@ -990,7 +990,7 @@
     "bookings": "Réservations",
     "drafts": "Brouillons",
     "courses": "Formations",
-    "availability": "Disponibilité",
+    "availability": "Disponibilités",
     "requests": "Demandes",
     "noQuests": "Aucune quête pour le moment. Lancez votre première quête !",
     "noPods": "Aucun pod pour le moment. Rejoignez une guilde, une organisation ou un pod pour les voir ici.",
@@ -1000,7 +1000,9 @@
     "guildDrafts": "Brouillons de guildes",
     "podDrafts": "Brouillons de pods",
     "serviceDrafts": "Brouillons de services",
-    "client": "Client"
+    "client": "Client",
+    "wallet": "Portefeuille",
+    "createOrganisation": "Créer une organisation"
   },
   "matchmaker": {
     "title": "Matchmaker IA",
@@ -1037,7 +1039,13 @@
     "subtitle": "Activité de toute la plateforme",
     "searchPosts": "Rechercher des posts…",
     "noPostsFound": "Aucun post trouvé",
-    "tryAdjusting": "Essayez d'ajuster vos filtres ou soyez le premier à publier !"
+    "tryAdjusting": "Essayez d'ajuster vos filtres ou soyez le premier à publier !",
+    "views": {
+      "label": "Que voir",
+      "posts": "Publications",
+      "following": "Suivis",
+      "activity": "Activité"
+    }
   },
   "filters": {
     "filters": "Filtres",
@@ -2729,9 +2737,9 @@
     "home": "Accueil",
     "explore": "Explorer",
     "feed": "Fil d'activité",
-    "work": "Travail",
+    "work": "Mon espace",
     "network": "Réseau",
-    "myHub": "Mon Hub",
+    "myHub": "Réglages",
     "login": "Connexion",
     "signup": "Inscription",
     "welcome": "Bienvenue",
@@ -9857,35 +9865,6 @@
     "notifyAll": "Prévenir tout le monde",
     "searching": "Recherche…"
   },
-  "uiMyContentTabs": {
-    "questsICreated": "Quêtes que j'ai créées",
-    "newQuest": "Nouvelle quête",
-    "noQuestsCreatedYet": "Aucune quête créée pour l'instant.",
-    "xpReward": "Récompense en XP",
-    "coins": "Coins",
-    "draft": "Brouillon",
-    "questsIJoined": "Quêtes que j'ai rejointes",
-    "youHavenTJoinedAnyQuests": "Vous n'avez encore rejoint aucune quête.",
-    "role": "Rôle :",
-    "myGuilds": "Mes guildes",
-    "youReNotAMemberOf": "Vous n'êtes encore membre d'aucune guilde.",
-    "exploreGuilds": "Explorer les guildes",
-    "myPods": "Mes pods",
-    "youReNotInAnyPods": "Vous n'êtes encore dans aucun pod.",
-    "newCourse": "Nouvelle formation",
-    "noCoursesCreatedYet": "Aucune formation créée pour l'instant.",
-    "youHavenTEnrolledInAny": "Vous n'êtes inscrit à aucune formation.",
-    "completed": "Terminée",
-    "inProgress": "En cours",
-    "explorePods": "Explorer les pods",
-    "coursesITeach": "Formations que j'enseigne",
-    "published": "Publiée",
-    "free": "Gratuit",
-    "paid": "Payante",
-    "coursesIMTaking": "Formations que je suis",
-    "browseCourses": "Parcourir les formations",
-    "complete": "% terminé"
-  },
   "uiMyServicesPanel": {
     "error": "Erreur",
     "serviceStatusToggled": "Statut du service modifié",
@@ -10992,18 +10971,6 @@
     "processing": "Traitement…",
     "buy": "Acheter"
   },
-  "uiCalendarPage": {
-    "eventsFromYour": "Événements de vos",
-    "andRegistrations": "et inscriptions.",
-    "eventsFromMy": "Événements de mes",
-    "eventsIMRegisteredTo": "Événements où je suis inscrit",
-    "loadingEvents": "Chargement des événements…",
-    "noEventsFound": "Aucun événement trouvé.",
-    "registered": "Inscrit",
-    "calendar": "Agenda",
-    "upcoming": "À venir",
-    "past": "Passés"
-  },
   "uiCallRoom": {
     "couldnTLoadTheCall": "Impossible de charger l'appel",
     "theVideoCallCouldnTBe": "L'appel vidéo n'a pas pu démarrer. Essayez de rejoindre directement :",
@@ -11614,16 +11581,6 @@
     "courses": "Formations",
     "unfollowed": "Ne suit plus",
     "unfollow": "Ne plus suivre"
-  },
-  "uiMyGuilds": {
-    "member": "Membre",
-    "back": "Retour",
-    "myGuilds": "Mes guildes",
-    "loading": "Chargement…",
-    "youHavenTJoinedAnyGuilds": "Vous n'avez encore rejoint aucune guilde.",
-    "browseGuilds": "Parcourir les guildes",
-    "iAmAdmin": "Je suis admin (",
-    "iAmMember": "Je suis membre ("
   },
   "uiMyRequests": {
     "bookingCancelled": "Réservation annulée",

@@ -56,7 +56,7 @@ function getActionPaths(t: TFunction): ActionPath[] {
       icon: "🤝",
       label: t("piActions.network.label"),
       actions: [
-        { label: t("piActions.network.myGuilds"), type: "navigate", route: "/me/guilds" },
+        { label: t("piActions.network.myGuilds"), type: "navigate", route: "/work?tab=teams" },
         { label: t("piActions.network.directMessage"), type: "navigate", route: "/inbox" },
         { label: t("piActions.network.trustGraph"), type: "navigate", route: "/network" },
         { label: t("piActions.network.myFollows"), type: "navigate", route: "/me/following" },
@@ -73,7 +73,7 @@ function getActionPaths(t: TFunction): ActionPath[] {
         { label: t("piActions.create.organizeEvent"), type: "prompt", prompt: t("piActions.create.organizeEventPrompt") },
         { label: t("piActions.create.createGuild"), type: "navigate", route: "/explore?tab=entities&create=guild" },
         { label: t("piActions.create.getQuestFunded"), type: "prompt", prompt: t("piActions.create.getQuestFundedPrompt") },
-        { label: t("piActions.create.myWallet"), type: "navigate", route: "/settings/wallet" },
+        { label: t("piActions.create.myWallet"), type: "navigate", route: "/work?tab=wallet" },
       ],
     },
     {
@@ -81,7 +81,7 @@ function getActionPaths(t: TFunction): ActionPath[] {
       icon: "📊",
       label: t("piActions.impact.label"),
       actions: [
-        { label: t("piActions.impact.myContributions"), type: "navigate", route: "/me?tab=ovn" },
+        { label: t("piActions.impact.myContributions"), type: "navigate", route: "/work?tab=contributions" },
         { label: t("piActions.impact.valuePieRewards"), type: "navigate", route: "/work?tab=quests" },
         { label: t("piActions.impact.territoryIndicators"), type: "prompt", prompt: t("piActions.impact.territoryIndicatorsPrompt") },
         { label: t("piActions.impact.xpLevel"), type: "navigate", route: "/me/xp" },
