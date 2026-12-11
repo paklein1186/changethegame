@@ -105,6 +105,6 @@
 
 ## 2026-12-11 · lot 5 et tri (fichier unique)
 - Fait : correctif commentaires, lot 5 des notifications et les 7 migrations du tri appliqués en une transaction (`drizzle/migrations/0115`, source `supabase/bundles/20261211_migrations.sql`) ; `opportunity-engine` redéployée.
-- En attente de PA : reprise des compétences déjà confirmées (20 compétences sans service). La boucle de `20270114100000_skill_services.sql` échoue hors session (« Not authenticated » levé par `grant_user_xp` via `xp_on_service_created`) ; elle a été retirée de ce passage. Décider si ces services donnent l'XP, puis la rejouer à part.
+- Fait : reprise approuvée avec XP, 20 services pour 12 personnes, 20 événements de 5 XP (100 au total), vérifiés en base ; aucun doublon et aucune compétence éligible sans référence de service.
 - Non lancé : tests SQL (`notify_broadcasts_rls.sql`, `notify_comments_rls.sql`…), faute de base isolée.
-- À faire (17:02) : reprise des 20 compétences confirmées avec les 5 XP (réponse de PA) ; contrôle de la pression sur la base (cause, optimiser ou agrandir, coût avant tout changement).
+- Fait : contrôle de pression, ressources mesurées non saturées ; Tiny confirmé, Mini proposé avec coûts puis refusé. Rapport livré ; aucune optimisation ni modification de taille effectuée.
