@@ -15520,7 +15520,10 @@
     "restore": "Restaurer",
     "restored": "Restaurée",
     "restoreFailed": "La restauration a échoué",
-    "deleteFailed": "La suppression n'a pas eu lieu : vos droits ne le permettent pas."
+    "deleteFailed": "La suppression n'a pas eu lieu : vos droits ne le permettent pas.",
+    "adminTitle": "Guildes et quêtes supprimées",
+    "kindGuild": "Guilde",
+    "kindQuest": "Quête"
   },
   "integrateTeaser": {
     "label": "Votre réseau existe déjà",

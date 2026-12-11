@@ -28,6 +28,5 @@
   "lib/search.ts": 1,
   "lib/websiteTemplates.ts": 77,
   "main.tsx": 1,
-  "pages/admin/tabs/ContentTabs.tsx": 2,
-  "pages/MyBookings.tsx": 2
+  "pages/admin/tabs/ContentTabs.tsx": 2
 }

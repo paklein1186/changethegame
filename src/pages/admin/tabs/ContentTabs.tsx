@@ -24,6 +24,7 @@ import { SortableTableHead } from "@/components/ui/sortable-table-head";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { DeletedEntitiesAdmin } from "@/components/admin/DeletedEntitiesAdmin";
 import { useUserRoles, setUserRole } from "@/lib/admin";
 import { useXP } from "@/hooks/useXP";
 import { supabase } from "@/integrations/supabase/client";
@@ -244,6 +245,8 @@ export function GuildsTab() {
   if (isLoading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
 
   return (
+    <div className="space-y-4">
+    <DeletedEntitiesAdmin />
     <div className="rounded-xl border border-border overflow-hidden">
       <Table>
         <TableHeader>
@@ -275,6 +278,7 @@ export function GuildsTab() {
           {guilds.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{t("uiContentTabs.noGuildsYet")}</TableCell></TableRow>}
         </TableBody>
       </Table>
+    </div>
     </div>
   );
 }

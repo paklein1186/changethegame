@@ -1149,9 +1149,9 @@ export default function QuestDetail() {
                     className="text-destructive focus:text-destructive"
                     onClick={async () => {
                       if (!confirm(t("uiQuestDetail.areYouSureYouWantTo"))) return;
-                      const { data: removed, error: removeError } = await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id).select("id");
-                      // La base n'écrit rien, sans erreur, quand les droits manquent : ne pas annoncer une suppression qui n'a pas eu lieu.
-                      if (removeError || !removed?.length) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError?.message, variant: "destructive" }); return; }
+                      // Par une fonction qui décide des droits : une écriture directe, relue ensuite, était refusée aux responsables.
+                      const { error: removeError } = await supabase.rpc("set_entity_deleted", { p_kind: "quest", p_id: quest.id, p_deleted: true });
+                      if (removeError) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError.message, variant: "destructive" }); return; }
                       toast({ title: t("uiQuestDetail.questDeleted") });
                       navigate("/explore?tab=quests");
                     }}
