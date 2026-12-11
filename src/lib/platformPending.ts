@@ -24,7 +24,7 @@ export type PendingKind = (typeof PENDING_KINDS)[number];
  */
 export const PENDING_KIND_LINKS: Partial<Record<PendingKind, string>> = {
   report: "/admin/content/reports",
-  excerpt_report: "/admin/content/excerpt-reports",
+  excerpt_report: "/admin/content/reports?tab=excerpts",
   distribution_concern: "/admin/economy/distribution-concerns",
   idea: "/admin/content/feature-suggestions",
   new_user: "/admin/community/users",
