@@ -11058,7 +11058,6 @@ export type Database = {
           provider_user_id: string | null
           public_visibility: string
           service_type: string
-          source_capability_id: string | null
           stripe_price_id: string | null
           title: string
           universe_visibility: string
@@ -11093,7 +11092,6 @@ export type Database = {
           provider_user_id?: string | null
           public_visibility?: string
           service_type?: string
-          source_capability_id?: string | null
           stripe_price_id?: string | null
           title: string
           universe_visibility?: string
@@ -11127,7 +11125,6 @@ export type Database = {
           provider_user_id?: string | null
           public_visibility?: string
           service_type?: string
-          source_capability_id?: string | null
           stripe_price_id?: string | null
           title?: string
           universe_visibility?: string
