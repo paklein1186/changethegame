@@ -114,4 +114,4 @@
 - [x] Appliquer `20270114160000_money_functions_caller.sql` et vérifier les droits des treize fonctions.
 - [x] Corriger le type de transaction de la fonte $CTG (`DEMURRAGE`) révélé par le premier contrôle annulé.
 - [x] Faire passer `money_functions_rls.sql` jusqu’au message de succès, sans conserver de données temporaires.
-- [ ] Republier le site après le contrôle de sécurité.
+- [x] Contrôler la sécurité (13 constats non critiques) et demander la republication du site.
