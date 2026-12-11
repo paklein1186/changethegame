@@ -20,6 +20,7 @@ import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { MilestoneJourney } from "@/components/home/MilestoneJourney";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
+import { PendingActions } from "@/components/home/PendingActions";
 import { cn } from "@/lib/utils";
 
 const PERSONA_GREETING_KEYS: Record<string, string> = {
@@ -89,6 +90,7 @@ export default function HomeFeed() {
       )}
 
       <div className={cn("max-w-[960px] mx-auto px-3 sm:px-4 pb-8 space-y-5 sm:space-y-6", isPiOpen && "pt-4")}>
+        {currentUser.id && <PendingActions userId={currentUser.id} />}
         {showLegacyPathways && <PathwayCards persona={persona} progress={progress} steps={steps} />}
         {currentUser.id && (
           <>
