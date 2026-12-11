@@ -132,13 +132,19 @@ serve(async (req) => {
       return rowId;
     }
 
+    // Les territoires de la démo portent tous « (démo) » : le chargeur les retrouve par leur nom, et sans
+    // cette mention il prendrait la vraie région du même nom (Wallonie, Bourgogne-Franche-Comté…) et y
+    // rattacherait des lieux fictifs.
+    const demoTerritoryName = (name: string) => (name.endsWith("(démo)") ? name : `${name} (démo)`);
+
     async function ensureTerritory(name: string, lat: number, lng: number, summary: string, parentId: string | null = null) {
+      const label = demoTerritoryName(name);
       const { data: existing, error } = await admin.from("territories").select("id,parent_id")
-        .eq("name", name).eq("is_deleted", false).limit(1).maybeSingle();
-      if (error) throw new Error(`territoire/${name}: ${error.message}`);
+        .eq("name", label).eq("is_deleted", false).limit(1).maybeSingle();
+      if (error) throw new Error(`territoire/${label}: ${error.message}`);
       if (existing) return existing.id as string;
       return row("territories", `territory:${slug(name)}`, {
-        name, level: "LOCALITY", parent_id: parentId, slug: `${slug(name)}-demo-feve`, summary,
+        name: label, level: "LOCALITY", parent_id: parentId, slug: `${slug(name)}-demo-feve`, summary,
         latitude: lat, longitude: lng, public_visibility: "private", web_tags: TAGS,
         precision_level: "PERIMETER_MATCH", granularity: "CUSTOM_PERIMETER",
       });

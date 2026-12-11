@@ -23,6 +23,7 @@ import {
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyBooking } from "@/lib/bookingNotification";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
@@ -172,39 +173,8 @@ export default function PublicBooking() {
           toast({ title: t("uiPublicBooking.couldNotCreateBooking"), description: error?.message, variant: "destructive" });
           return;
         }
-        // Notify provider
-        if (svc.provider_user_id && svc.provider_user_id !== currentUser.id) {
-          await supabase.from("notifications").insert({
-            user_id: svc.provider_user_id,
-            type: "BOOKING_REQUESTED",
-            title: t("uiPublicBooking.newBookingRequest"),
-            body: `${currentUser.name || "Someone"} requested "${svc.title}"${data.startDateTime ? `\n📅 ${new Date(data.startDateTime).toLocaleString()}` : ""}`,
-            related_entity_type: "BOOKING",
-            related_entity_id: newBooking.id,
-            deep_link_url: `/bookings/${newBooking.id}`,
-            data: { bookingId: newBooking.id } as any,
-          });
-        }
-        // Notify guild/company admins for unit services
-        const unitOwnerType = svc.provider_guild_id ? "GUILD" : (svc as any).owner_type === "COMPANY" ? "COMPANY" : null;
-        const unitOwnerIdVal = svc.provider_guild_id || ((svc as any).owner_type === "COMPANY" ? (svc as any).owner_id : null);
-        if (unitOwnerType && unitOwnerIdVal) {
-          const memberTable = unitOwnerType === "GUILD" ? "guild_members" : "company_members";
-          const memberIdCol = unitOwnerType === "GUILD" ? "guild_id" : "company_id";
-          const { data: admins } = await (supabase as any).from(memberTable).select("user_id, role").eq(memberIdCol, unitOwnerIdVal);
-          for (const admin of (admins || []).filter((a: any) => ["ADMIN", "OWNER"].includes(a.role?.toUpperCase()) && a.user_id !== currentUser.id)) {
-            await supabase.from("notifications").insert({
-              user_id: admin.user_id,
-              type: "BOOKING_REQUESTED",
-              title: t("uiPublicBooking.newBookingRequest"),
-              body: `${currentUser.name || "Someone"} requested "${svc.title}"`,
-              related_entity_type: "BOOKING",
-              related_entity_id: newBooking.id,
-              deep_link_url: `/bookings/${newBooking.id}`,
-              data: { bookingId: newBooking.id } as any,
-            });
-          }
-        }
+        // Prestataire, admins de l'unité et récapitulatif du demandeur : calculés par la base.
+        await notifyBooking(newBooking.id, "requested");
         toast({ title: isFree ? t("uiPublicBooking.sessionConfirmed") : t("uiPublicBooking.bookingRequestSent") });
         navigate(`/bookings/${newBooking.id}`);
       })();

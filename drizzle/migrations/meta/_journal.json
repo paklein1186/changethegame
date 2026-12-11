@@ -631,6 +631,181 @@
       "when": 1796771548023,
       "tag": "0089_site_sync_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796926178470,
+      "tag": "0090_territories_names_official_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1796934587188,
+      "tag": "0091_network_integration_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1796945736231,
+      "tag": "0092_territory_activity_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1796949010728,
+      "tag": "0093_territory_highlights",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796953584214,
+      "tag": "0094_site_quest_meetings_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1796975219043,
+      "tag": "0095_home_pending_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1796975261325,
+      "tag": "0096_my_journeys",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1796975300099,
+      "tag": "0097_courses_real",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1796981052528,
+      "tag": "0098_guild_member_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1796981078015,
+      "tag": "0099_company_admins_edit_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1796981096146,
+      "tag": "0100_guild_deletion_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1796981125850,
+      "tag": "0101_integration_link_existing",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1796981190515,
+      "tag": "0102_guild_quest_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1796982128708,
+      "tag": "0103_notifications_fan_out_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1796982188131,
+      "tag": "0104_notifications_send_barrier",
+      "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1796982253848,
+      "tag": "0105_notify_booking",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1796982272575,
+      "tag": "0106_notifications_close_remaining_insert",
+      "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1796983827563,
+      "tag": "0107_entity_deletion_rpc",
+      "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1796988051502,
+      "tag": "0108_admin_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1796988131800,
+      "tag": "0109_home_quests_guilds",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1796989024254,
+      "tag": "0110_notify_comments",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1796989567064,
+      "tag": "0111_quest_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1796990693759,
+      "tag": "0112_platform_pending_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1796990919800,
+      "tag": "0113_notify_memberships",
+      "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1796993395828,
+      "tag": "0114_notify_economy",
+      "breakpoints": true
     }
   ]
 }

@@ -1,13 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
+import { uiLanguage } from "@/lib/language";
+import { localizeTerritory } from "@/lib/territoryName";
 
 /* ───── Territory detail ───── */
 
+// `name` est affiché dans la langue de l'interface ; `reference_name` garde le nom de référence.
 export function useTerritoryDetail(id: string | undefined) {
+  const { i18n } = useTranslation();
+  const language = uiLanguage(i18n.language);
   const isUuid = !!id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   return useQuery({
     queryKey: ["territory-detail", id],
@@ -21,8 +27,17 @@ export function useTerritoryDetail(id: string | undefined) {
         if (error) throw error;
         return data;
       }
-      // Fallback: lookup by name (supports AI-generated routes like /territories/Toulouse)
+      // Adresse lisible : d'abord l'adresse du territoire (/territories/bourgogne-franche-comte, liens des publications),
+      // puis son nom (routes générées comme /territories/Toulouse).
       const decoded = decodeURIComponent(id!);
+      const { data: bySlug } = await supabase
+        .from("territories")
+        .select("*")
+        .eq("slug", decoded.toLowerCase())
+        .eq("is_deleted", false)
+        .limit(1)
+        .maybeSingle();
+      if (bySlug) return bySlug;
       const { data, error } = await supabase
         .from("territories")
         .select("*")
@@ -32,6 +47,7 @@ export function useTerritoryDetail(id: string | undefined) {
       if (error) throw error;
       return data;
     },
+    select: (data) => (data ? localizeTerritory(data, language) : data),
     enabled: !!id,
   });
 }
@@ -229,22 +245,14 @@ export function useReportExcerpt() {
         .insert({ excerpt_id: excerptId, reported_by_user_id: userId, reason, custom_reason: customReason } as any);
       if (error) throw error;
 
-      // Notify admins via notification
-      const { data: admins } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("role", "admin");
-      if (admins && admins.length > 0) {
-        const notifications = admins.map((a: any) => ({
-          user_id: a.id,
-          type: "excerpt_report",
-          title: t("uiUseTerritoryDetail.excerptReported"),
-          body: `Reason: ${reason}${customReason ? ` — ${customReason}` : ""}`,
-          related_entity_type: "territory_excerpt",
-          related_entity_id: excerptId,
-        }));
-        await supabase.from("notifications").insert(notifications);
-      }
+      // Prévenir les admins de la plateforme (la base les trouve : un membre ne lit pas user_roles)
+      await notifyPlatformAdmins({
+        type: "excerpt_report",
+        title: t("uiUseTerritoryDetail.excerptReported"),
+        body: `Reason: ${reason}${customReason ? ` — ${customReason}` : ""}`,
+        relatedEntityType: "territory_excerpt",
+        relatedEntityId: excerptId,
+      });
     },
     onSuccess: () => {
       toast({ title: t("uiUseTerritoryDetail.reportSubmitted"), description: t("uiUseTerritoryDetail.adminsHaveBeenNotified") });

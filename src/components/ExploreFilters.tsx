@@ -232,7 +232,7 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
         )}
         {houseFilter && houseFilter.active && !houseFilter.hasHouses && (
           <Badge variant="secondary" className="text-xs py-1 px-2">
-            {t("filters.noTopicsSelected")} <a href="/settings?tab=persona" className="underline ml-1">{t("filters.addSome")}</a>
+            {t("filters.noTopicsSelected")} <a href="/me?tab=persona" className="underline ml-1">{t("filters.addSome")}</a>
           </Badge>
         )}
 

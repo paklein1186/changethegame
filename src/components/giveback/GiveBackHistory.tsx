@@ -5,6 +5,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 
+/**
+ * Ajoute à chaque don le nom de qui l'a fait. `from_user_id` n'a pas de clé étrangère vers `profiles`, donc la
+ * jointure `profiles:from_user_id(...)` répondait 400 et la liste restait vide : on lit les profils à part.
+ */
+async function withDonorProfiles<T extends { from_user_id: string }>(rows: T[]): Promise<(T & { profiles: { name: string | null; avatar_url: string | null } | null })[]> {
+  const ids = [...new Set(rows.map((r) => r.from_user_id))];
+  if (ids.length === 0) return [];
+  const { data } = await supabase.from("profiles").select("user_id, name, avatar_url").in("user_id", ids);
+  const byId = new Map((data ?? []).map((p) => [p.user_id, { name: p.name, avatar_url: p.avatar_url }]));
+  return rows.map((r) => ({ ...r, profiles: byId.get(r.from_user_id) ?? null }));
+}
+
 /** User's personal give-back history for wallet/dashboard */
 export function GiveBackHistory() {
   const { t } = useTranslation();
@@ -86,14 +98,15 @@ export function GuildGiveBackReceived({ guildId }: { guildId: string }) {
     queryKey: ["guild-giveback-received", guildId],
     enabled: !!guildId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("gratitude_donations")
-        .select("*, profiles:from_user_id(name, avatar_url)")
+        .select("*")
         .eq("to_target_type", "GUILD")
         .eq("to_guild_id", guildId)
         .order("created_at", { ascending: false })
         .limit(50);
-      return data ?? [];
+      if (error) throw error;
+      return withDonorProfiles(data ?? []);
     },
   });
 
@@ -118,7 +131,7 @@ export function GuildGiveBackReceived({ guildId }: { guildId: string }) {
           {donations.map((d: any) => (
             <div key={d.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50 transition-colors">
               <div>
-                <p className="text-sm font-medium">{(d.profiles as any)?.name || t("uiGiveBackHistory.member")}</p>
+                <p className="text-sm font-medium">{d.profiles?.name || t("uiGiveBackHistory.member")}</p>
                 {d.metadata?.service_name && (
                   <p className="text-xs text-muted-foreground">{d.metadata.service_name}</p>
                 )}
@@ -141,13 +154,14 @@ export function PlatformGiveBackAdmin() {
   const { data: donations = [], isLoading } = useQuery({
     queryKey: ["platform-giveback-admin"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("gratitude_donations")
-        .select("*, profiles:from_user_id(name, avatar_url)")
+        .select("*")
         .eq("to_target_type", "PLATFORM")
         .order("created_at", { ascending: false })
         .limit(100);
-      return data ?? [];
+      if (error) throw error;
+      return withDonorProfiles(data ?? []);
     },
   });
 
@@ -172,7 +186,7 @@ export function PlatformGiveBackAdmin() {
           {donations.map((d: any) => (
             <div key={d.id} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50 transition-colors">
               <div>
-                <p className="text-sm font-medium">{(d.profiles as any)?.name || t("uiGiveBackHistory.user")}</p>
+                <p className="text-sm font-medium">{d.profiles?.name || t("uiGiveBackHistory.user")}</p>
                 {d.metadata?.service_name && (
                   <p className="text-xs text-muted-foreground">{d.metadata.service_name}</p>
                 )}

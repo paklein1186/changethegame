@@ -49,7 +49,7 @@ serve(async (req) => {
     const origin = req.headers.get("origin") || "http://localhost:5173";
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${origin}/me?tab=wallet`,
+      return_url: `${origin}/work?tab=wallet`,
     });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {

@@ -309,7 +309,7 @@ export default function CallRoom() {
     <div className="min-h-screen flex flex-col">
       {/* Breadcrumb bar */}
       <div className="border-b border-border bg-card px-4 py-2 flex items-center gap-2 text-sm">
-        <Link to="/me/bookings" className="text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/work?tab=bookings" className="text-muted-foreground hover:text-foreground transition-colors">
           {t("uiCallRoom.myBookings")}
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />

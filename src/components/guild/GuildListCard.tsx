@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MapPin, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { approxCount } from "@/lib/publicMode";
 import { translateEntityType, translateTopicName } from "@/lib/entityLabels";
 import type { GuildCardView } from "@/lib/guildCard";
 
@@ -47,7 +46,7 @@ export function GuildListCard({ guildId, name, type, view, isLoggedIn }: Props) 
           </div>
         </div>
 
-        {isLoggedIn ? (
+        {isLoggedIn || view.descriptionPublic ? (
           view.description && <p className="text-sm text-muted-foreground line-clamp-3 whitespace-pre-line">{view.description}</p>
         ) : (
           <p className="text-sm text-muted-foreground italic">{t("uiGuildsList.logInToSeeDetails")}</p>
@@ -68,7 +67,7 @@ export function GuildListCard({ guildId, name, type, view, isLoggedIn }: Props) 
           ) : view.memberCount > 0 ? (
             <>
               <Users className="h-3.5 w-3.5" />
-              {t("guildCard.members", { count: view.memberCount, value: isLoggedIn ? String(view.memberCount) : approxCount(view.memberCount) })}
+              {t("guildCard.members", { count: view.memberCount, value: String(view.memberCount) })}
             </>
           ) : null}
         </div>

@@ -19,7 +19,7 @@ describe("rubriques des réglages de guilde", () => {
   it("sépare ce qu'on règle de ce qu'on gère, sans rubrique hors groupe", () => {
     for (const s of GUILD_SETTINGS_SECTIONS) expect(GUILD_SETTINGS_GROUPS).toContain(s.group);
     const manage = GUILD_SETTINGS_SECTIONS.filter((s) => s.group === "manage").flatMap((s) => [...s.tabs] as string[]);
-    expect(manage).toEqual(["members", "adherents", "applications", "partnerships", "seats"]);
+    expect(manage).toEqual(["members", "adherents", "applications", "partnerships", "seats", "quest-proposals"]);
   });
 
   it("garde valables les adresses des pages réunies à une autre", () => {

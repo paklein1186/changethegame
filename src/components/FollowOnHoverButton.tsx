@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyNewFollower } from "@/lib/membershipNotifications";
 
 /**
  * Hook: bulk-check which user IDs the current user is already following.
@@ -44,7 +44,6 @@ export function FollowOnHoverButton({
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { notifyNewFollower } = useNotifications();
   const userId = user?.id;
 
   const followMut = useMutation({
@@ -59,7 +58,7 @@ export function FollowOnHoverButton({
     },
     onSuccess: () => {
       toast.success(t("uiFollowOnHoverButton.following"));
-      if (userId) notifyNewFollower({ followerId: userId, targetUserId: targetUserId });
+      if (userId) notifyNewFollower(targetUserId);
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ["bulk-follow-check"] });

@@ -15,7 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
-import { useNotifications } from "@/hooks/useNotifications";
+import { notifyApplicationDecision } from "@/lib/membershipNotifications";
 
 type EntityType = "guild" | "pod" | "company";
 
@@ -50,30 +50,9 @@ interface EntityApplicationsTabProps {
   currentUserId: string;
 }
 
-/** Si la guilde propose une adhésion payante, invite la personne acceptée à devenir adhérente. */
-async function inviteToMembership(guildId: string, userId: string) {
-  const { data: guild } = await supabase
-    .from("guilds")
-    .select("name, enable_membership, euro_membership_enabled" as any)
-    .eq("id", guildId)
-    .maybeSingle();
-  const g = guild as any;
-  if (!g || !(g.euro_membership_enabled || g.enable_membership)) return;
-  await supabase.from("notifications").insert({
-    user_id: userId,
-    type: "GUILD_MEMBERSHIP_INVITE",
-    title: `Devenez adhérent de ${g.name}`,
-    body: "Votre candidature est acceptée. Vous êtes observateur ; l'adhésion avec cotisation ouvre l'accès complet.",
-    related_entity_type: "guild",
-    related_entity_id: guildId,
-    deep_link_url: `/guilds/${guildId}`,
-  } as any);
-}
-
 export function EntityApplicationsTab({ entityType, entityId, entityName, currentUserId }: EntityApplicationsTabProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { notifyApplicationDecision, notifyGuildMemberAdded } = useNotifications();
   const [apps, setApps] = useState<ApplicationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("PENDING");
@@ -157,13 +136,8 @@ export function EntityApplicationsTab({ entityType, entityId, entityName, curren
     setSelectedApp(null);
     setAdminNote("");
     toast({ title: action === "APPROVED" ? t("uiEntityApplicationsTab.applicationApproved") : t("uiEntityApplicationsTab.applicationRejected") });
-    // Notify applicant
-    notifyApplicationDecision({ entityType, entityId, entityName: entityName || "entity", applicantUserId: app.applicant_user_id, decision: action });
-    // If approved, also notify them they were added
-    if (action === "APPROVED") {
-      notifyGuildMemberAdded({ guildId: entityId, userId: app.applicant_user_id });
-      if (entityType === "guild") void inviteToMembership(entityId, app.applicant_user_id);
-    }
+    // Décision, ajout et invitation à adhérer : choisis et écrits par la base.
+    notifyApplicationDecision(entityType, app.id);
     fetchApps();
   };
 

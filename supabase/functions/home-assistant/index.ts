@@ -83,9 +83,9 @@ Route patterns (ALWAYS use these exact patterns — never invent routes):
 - Create company: /create/company-info
 - Create course: /courses/new
 - Create service: /services/new
-- Create event in guild: /guilds/{guild_id}?tab=events
-- Guild wall: /guilds/{guild_id}?tab=wall (use ?tab=wall query param, NEVER /wall path)
-- Quest wall: /quests/{quest_id}?tab=wall
+- Create event in guild: /guilds/{guild_id}?tab=work (events are listed in the guild's Work tab)
+- Guild discussions: /guilds/{guild_id}?tab=activity (NEVER /wall path)
+- Quest discussions: /quests/{quest_id}?tab=activity
 - Company wall: /companies/{company_id}?tab=wall
 - Event wall: /events/{event_id}?tab=wall
 - Post on global feed: /

@@ -297,7 +297,7 @@ export const HINTS = {
       id: "home-intro",
       variant: "info" as const,
       get title() { return i18n.t("uiContextualHint.yourMissionControl"); },
-      body: "Type anything you want to do or achieve — Pi will route you toward the right quests, guilds, and collaborators. Below you'll find your active tasks and what's moving in your network.",
+      get body() { return i18n.t("uiContextualHint.homeIntroBody"); },
     },
 
     explore: {

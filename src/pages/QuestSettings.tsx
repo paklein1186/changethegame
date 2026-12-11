@@ -1050,7 +1050,9 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                           className="text-destructive border-destructive/30 hover:bg-destructive/10"
                           onClick={async () => {
                             if (!confirm(t("uiQuestSettings.areYouSureYouWantTo"))) return;
-                            await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id);
+                            // Par une fonction qui décide des droits : une écriture directe, relue ensuite, était refusée aux responsables.
+                      const { error: removeError } = await supabase.rpc("set_entity_deleted", { p_kind: "quest", p_id: quest.id, p_deleted: true });
+                      if (removeError) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError.message, variant: "destructive" }); return; }
                             toast({ title: t("uiQuestSettings.questDeleted") });
                             navigate("/explore?tab=quests");
                           }}

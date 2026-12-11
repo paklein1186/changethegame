@@ -20,7 +20,7 @@ interface AIWriterButtonProps {
  * Reusable "Generate with AI" button that calls the ai-storyteller edge function.
  * Shows a preview of the generated text with accept/regenerate/dismiss actions.
  */
-export function AIWriterButton({ type, context, currentText, onAccept, label = "Generate with AI", className }: AIWriterButtonProps) {
+export function AIWriterButton({ type, context, currentText, onAccept, label, className }: AIWriterButtonProps) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, string> | null>(null);
@@ -90,7 +90,7 @@ export function AIWriterButton({ type, context, currentText, onAccept, label = "
       disabled={loading}
     >
       {loading ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Sparkles className="h-3 w-3 mr-1" />}
-      {loading ? t("uiAIWriterButton.generating") : label}
+      {loading ? t("uiAIWriterButton.generating") : (label ?? t("uiAIWriterButton.generateWithAi"))}
     </Button>
   );
 }
