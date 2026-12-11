@@ -177,7 +177,7 @@ export function useCourseById(id: string | undefined) {
         .from("courses")
         .select("*, course_topics(topic_id, topics(id, name)), course_territories(territory_id, territories(id, name))")
         .eq("id", id!)
-        .single();
+        .maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -199,6 +199,50 @@ export function useLessonsForCourse(courseId: string | undefined) {
       return data;
     },
     enabled: !!courseId,
+  });
+}
+
+// Sommaire d'une formation (titres, ordre, aperçu) : visible de quiconque voit la formation, sans le contenu
+// des leçons, que la base ne sert qu'à l'auteur, aux inscrits, ou pour une leçon en aperçu ou gratuite.
+export function useCourseOutline(courseId: string | undefined) {
+  return useQuery({
+    queryKey: ["course-outline", courseId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("course_outline", { p_course_id: courseId! });
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!courseId,
+  });
+}
+
+/** Une leçon avec son contenu ; `null` si elle n'existe pas ou si la personne n'y a pas accès. */
+export function useLessonById(lessonId: string | undefined) {
+  return useQuery({
+    queryKey: ["lesson", lessonId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("lessons").select("*").eq("id", lessonId!).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!lessonId,
+  });
+}
+
+/** Leçons terminées par la personne dans une formation ; l'avancement de l'inscription en est déduit par la base. */
+export function useLessonCompletions(courseId: string | undefined, userId: string | undefined) {
+  return useQuery({
+    queryKey: ["lesson-completions", courseId, userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lesson_completions")
+        .select("lesson_id")
+        .eq("course_id", courseId!)
+        .eq("user_id", userId!);
+      if (error) throw error;
+      return new Set((data ?? []).map((r) => r.lesson_id));
+    },
+    enabled: !!courseId && !!userId,
   });
 }
 

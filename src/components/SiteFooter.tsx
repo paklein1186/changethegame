@@ -7,6 +7,7 @@ const FOOTER_LINKS = [
   { labelKey: "footer.vision", href: "/vision" },
   { labelKey: "teamHub.footerLabel", href: "/team" },
   { labelKey: "footer.ecosystem", href: "/ecosystem" },
+  { labelKey: "footer.integrateNetwork", href: "/integrer" },
   { labelKey: "footer.legal", href: "/legal" },
   { labelKey: "footer.about", href: "/about" },
 ];

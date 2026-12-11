@@ -12,7 +12,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useUserRoles } from "@/lib/admin";
 import { useBookingById, useUpdateBookingStatus, useAvailabilityRules } from "@/hooks/useEntityQueries";
 import { useToast } from "@/hooks/use-toast";
-import { notifyRequesterOfStatus } from "@/lib/bookingNotify";
+import { notifyBooking } from "@/lib/bookingNotification";
 import { isSkillService } from "@/lib/skillService";
 
 const statusColors: Record<string, string> = {
@@ -83,7 +83,8 @@ export default function BookingDetail() {
     updateStatus.mutate({ bookingId: booking.id, status }, {
       onSuccess: async () => {
         toast({ title: t(status === "ACCEPTED" ? "skillServices.accepted" : "skillServices.declined") });
-        await notifyRequesterOfStatus(booking, status, t);
+        // Le demandeur est prévenu par la base (notify_booking), dans sa langue.
+        await notifyBooking(booking.id, status === "ACCEPTED" ? "accepted" : "declined");
       },
       onError: () => toast({ title: t("skillServices.answerFailed"), variant: "destructive" }),
     });

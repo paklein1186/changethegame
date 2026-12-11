@@ -19,7 +19,6 @@ import {
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PageShell } from "@/components/PageShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,7 +36,8 @@ const REPORT_REASONS = [
   { value: "OTHER", get label() { return i18n.t("uiMyStarredExcerpts.other"); } },
 ];
 
-export default function MyStarredExcerpts() {
+/** Extraits favoris de la personne, dans « Mon espace » › Favoris (lot 4 de l'audit du 11/12). */
+export function StarredExcerptsList() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -152,11 +152,11 @@ export default function MyStarredExcerpts() {
   };
 
   return (
-    <PageShell>
+    <>
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
           <Star className="h-6 w-6 text-accent" />
-          <h1 className="font-display text-2xl font-bold">{t("uiMyStarredExcerpts.myStarredExcerpts")}</h1>
+          <h2 className="font-display text-2xl font-bold">{t("uiMyStarredExcerpts.myStarredExcerpts")}</h2>
         </div>
 
         {/* Filters */}
@@ -248,7 +248,7 @@ export default function MyStarredExcerpts() {
           </DialogContent>
         </Dialog>
       )}
-    </PageShell>
+    </>
   );
 }
 

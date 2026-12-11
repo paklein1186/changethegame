@@ -10,10 +10,10 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useMyBookings, useUpdateBookingStatus } from "@/hooks/useEntityQueries";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyBooking } from "@/lib/bookingNotification";
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { GiveBackModal } from "@/components/giveback/GiveBackModal";
-import { notifyRequesterOfStatus } from "@/lib/bookingNotify";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-warning/10 text-warning",
@@ -61,7 +61,12 @@ export default function MyBookings({ bare }: { bare?: boolean }) {
             });
           });
         }
-        if (booking) await notifyRequesterOfStatus(booking, status, t);
+        const action = status === "ACCEPTED" || status === "CONFIRMED" ? "accepted"
+          : status === "DECLINED" ? "declined"
+          : status === "CANCELLED" ? "cancelled"
+          : status === "COMPLETED" ? "completed" : null;
+        if (action) notifyBooking(bookingId, action);
+        // Email is triggered automatically by DB trigger trg_send_notification_email
       },
     });
   };

@@ -2,7 +2,7 @@ import type { TimeSlot } from "@/lib/slots";
 
 /**
  * Services born from a person's confirmed skill (`services.source_capability_id`, migration
- * 20270109090000_skill_services.sql). They are free, every request waits for the person's answer, and until the
+ * 20270114100000_skill_services.sql). They are free, every request waits for the person's answer, and until the
  * person sets their availability the requester proposes a time freely. The database enforces the request rules;
  * these helpers only shape the screen.
  */

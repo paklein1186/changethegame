@@ -49,6 +49,10 @@ Schéma de référence : `src/lib/integration/format.ts` (zod), partagé par le 
 
 Limites : 30 quêtes, 20 besoins par quête, 200 Ko par dossier, 5 dossiers en attente par personne. Aucune donnée personnelle dans le lot 1.
 
+## La page publique
+
+`/integrer` (`src/pages/IntegrateNetwork.tsx`, décision de PA du 11 décembre 2026) explique à un réseau comment brancher son assistant : adresse du connecteur à copier, demande à copier, ce qui est créé, ce que deviennent ses documents, et un message d'invitation qui porte le lien de la page. Une personne connectée y retrouve ses dossiers en attente. Elle est liée depuis la home, le pied de page public et les réglages du connecteur d'une guilde.
+
 ## Le connecteur
 
 Trois outils s'ajoutent au serveur MCP personnel (`src/lib/mcp/`, OAuth : ils agissent comme la personne connectée, sous ses règles d'accès) :

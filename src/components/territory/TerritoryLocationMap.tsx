@@ -202,7 +202,7 @@ export function TerritoryLocationMap({ territoryId }: Props) {
             <Popup>
               <div style={{ minWidth: 120 }}>
                 <Link
-                  to={`/profile/${p.userId}`}
+                  to={`/users/${p.userId}`}
                   style={{ fontWeight: 600, fontSize: 13, color: "hsl(var(--primary))", textDecoration: "none" }}
                 >
                   {p.name}

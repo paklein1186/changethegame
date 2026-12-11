@@ -1,0 +1,72 @@
+/**
+ * « Mes parcours » : un parcours par cas d'arrivée, lu par `my_journeys()` (étapes calculées en base, jamais cochées).
+ * Ici seulement l'ordre, la prochaine étape et le lien qui permet de la faire. Une étape « en attente » dépend de
+ * quelqu'un d'autre (une décision, une première demande) : elle s'affiche sans lien.
+ */
+export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills";
+
+export interface JourneyStep { key: string; done: boolean }
+
+export interface Journey {
+  journey: JourneyKind;
+  context_type: string;
+  context_id: string | null;
+  context_name: string | null;
+  ref_id: string | null;
+  ref_name: string | null;
+  steps: JourneyStep[];
+  started_at: string | null;
+}
+
+const KINDS: JourneyKind[] = ["member", "seats", "claim", "network", "quest", "skills"];
+
+/** Étapes qui attendent quelqu'un d'autre : rien à faire, sinon patienter. */
+const WAITING = new Set(["claim.accepted", "skills.first_booking"]);
+
+export function isWaiting(j: Journey, step: JourneyStep): boolean {
+  return WAITING.has(`${j.journey}.${step.key}`);
+}
+
+export function nextStep(j: Journey): JourneyStep | undefined {
+  return j.steps.find((s) => !s.done);
+}
+
+export function progress(j: Journey): { done: number; total: number } {
+  return { done: j.steps.filter((s) => s.done).length, total: j.steps.length };
+}
+
+function entitySettings(type: string, id: string): string {
+  return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
+}
+
+/** Le lien qui permet de faire une étape ; null quand elle attend quelqu'un d'autre. */
+export function stepHref(j: Journey, step: JourneyStep, userId: string): string | null {
+  if (isWaiting(j, step)) return null;
+  const id = j.context_id ?? "";
+  switch (`${j.journey}.${step.key}`) {
+    case "member.introduce": return `/guilds/${id}?tab=activity&section=discussions`;
+    case "member.follow_quest": return `/guilds/${id}?tab=work`;
+    case "seats.assign":
+    case "seats.confirm": return `/rejoindre/${j.ref_id ?? ""}`;
+    case "seats.entity_profile": return entitySettings(j.context_type, id);
+    case "claim.profile": return entitySettings("GUILD", id);
+    case "claim.first_quest": return `/guilds/${id}/quests/new`;
+    case "network.validated": return j.ref_id ? `/integrer/${j.ref_id}` : null;
+    case "network.profile": return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
+    case "network.first_needs": return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "quest.team": return `/quests/${id}/settings?tab=register`;
+    case "quest.needs_reviewed": return `/quests/${id}?tab=explore`;
+    case "quest.needs": return `/quests/${id}?tab=work`;
+    case "skills.confirm": return `/users/${userId}`;
+    case "skills.service": return "/services/new";
+    case "skills.availability": return "/work?tab=services";
+    default: return null;
+  }
+}
+
+/** Écarte les parcours inconnus ou terminés ; les plus récents d'abord. */
+export function sortJourneys(rows: Journey[]): Journey[] {
+  return rows
+    .filter((j) => KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
+    .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
+}
