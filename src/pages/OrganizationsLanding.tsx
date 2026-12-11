@@ -80,7 +80,7 @@ export default function OrganizationsLanding() {
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-lg">
         <div className="container flex h-14 items-center justify-between">
-          <Link to="/welcome" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+          <Link to="/home" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
             <img src={logoImg} alt="changethegame" className="h-6 w-6" /> changethegame
           </Link>
           <nav className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export default function OrganizationsLanding() {
             ) : (
               <>
                 <Button size="sm" variant="ghost" asChild><Link to="/login">{t("uiOrganizationsLanding.logIn")}</Link></Button>
-                <Button size="sm" asChild><Link to="/welcome">{t("uiOrganizationsLanding.signUp")}</Link></Button>
+                <Button size="sm" asChild><Link to="/home">{t("uiOrganizationsLanding.signUp")}</Link></Button>
               </>
             )}
           </nav>
