@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ChevronRight, ChevronLeft, FileText, Scale, CheckCircle, PieChart, DoorOpen, Loader2 } from "lucide-react";
+import { contractSignatoryIds } from "@/lib/contractSignatories";
 
 interface ContractWizardProps {
   open: boolean;
@@ -49,7 +50,10 @@ export function ContractWizard({ open, onOpenChange, quest, participants }: Cont
   const [badLeaverPct, setBadLeaverPct] = useState(0);
 
   const totalSteps = 6;
-  const activeParticipants = (participants || []).filter((p: any) => p.status === "ACCEPTED");
+  // Signataires possibles : membres actifs, contributeur et plus (la base refuse le suivi).
+  const signatoryIds = new Set(contractSignatoryIds(participants));
+  const activeParticipants = (participants || []).filter((p: any) => signatoryIds.has(p.user_id))
+    .filter((p: any, i: number, all: any[]) => all.findIndex((x: any) => x.user_id === p.user_id) === i);
 
   const handleCreate = async () => {
     setSubmitting(true);
@@ -116,7 +120,9 @@ export function ContractWizard({ open, onOpenChange, quest, participants }: Cont
       }));
 
       if (signatories.length > 0) {
-        await supabase.from("contract_signatories" as any).insert(signatories as any);
+        // Sans ce contrôle, un refus de la base laissait partir le contrat sans signataires, sans message.
+        const { error: sigError } = await supabase.from("contract_signatories" as any).insert(signatories as any);
+        if (sigError) throw sigError;
       }
 
       // Update quest features config with validation settings

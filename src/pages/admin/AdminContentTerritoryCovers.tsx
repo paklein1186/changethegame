@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 
 interface Status { total: number; done: number; remaining: number; next: { name: string; level: string; score: number }[] }
-interface Processed { name: string; ok: boolean; error?: string }
+interface Processed { name: string; ok: boolean; error?: string; photos?: number }
 
 export default function AdminContentTerritoryCovers() {
   const { t } = useTranslation();
@@ -26,7 +26,7 @@ export default function AdminContentTerritoryCovers() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Runs batches of 3 until nothing is left, the admin stops it, or the AI service refuses.
+  // Runs batches of 3 until nothing is left, the admin stops it, or a whole batch fails.
   const run = async (once: boolean) => {
     stop.current = false;
     setRunning(true);
@@ -86,7 +86,7 @@ export default function AdminContentTerritoryCovers() {
         <Card>
           <CardContent className="pt-4 space-y-1 text-sm">
             {log.map((p, i) => (
-              <p key={i} className={p.ok ? "" : "text-destructive"}>{p.ok ? "✓" : "✗"} {p.name}{p.error ? ` — ${p.error}` : ""}</p>
+              <p key={i} className={p.ok ? "" : "text-destructive"}>{p.ok ? "✓" : "✗"} {p.name}{p.ok && p.photos != null ? ` — ${t("adminCovers.photos", { count: p.photos })}` : ""}{p.error ? ` — ${p.error}` : ""}</p>
             ))}
           </CardContent>
         </Card>

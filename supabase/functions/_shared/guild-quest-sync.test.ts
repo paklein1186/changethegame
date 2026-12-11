@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "jsr:@std/assert@1";
-import { accessEnforced, createQuest, publishNews, questFields, sameKey, SyncError, updateQuest, visibilityFields, withdrawQuest } from "./guild-quest-sync.ts";
+import { accessEnforced, createQuest, publishNews, questFields, registerLead, sameKey, siteOrigin, SyncError, updateQuest, visibilityFields, whoActivates, withdrawQuest } from "./guild-quest-sync.ts";
 import { fakeAdmin } from "./fake-admin.test-helper.ts";
 
 const G = "4964c699-4684-43a9-b508-cee21c77e24e";
@@ -22,6 +22,14 @@ Deno.test("face : seuls les champs de présentation, besoins dans la description
 Deno.test("face : refuse nature inconnue, adresse hors du site, titre vide ; audience guilde → privée", () => {
   assertThrows(() => questFields(face({ nature: "ACHIEVEMENT" }), ORIG), SyncError);
   assertThrows(() => questFields(face({ lien_retour: "https://evil.example/projets/x" }), ORIG), SyncError);
+  // Le site est servi sur www. : une liste posée sans www. (ou l'inverse) l'accepte, sans ouvrir d'autre site.
+  assertEquals(questFields(face({ lien_retour: `https://www.troistiers.space/projets/${P}` }), ORIG).website_url, `https://www.troistiers.space/projets/${P}`);
+  assertEquals(siteOrigin("https://troistiers.space", ["https://www.troistiers.space"]), true);
+  assertEquals(siteOrigin("http://www.troistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://wwwtroistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://evil.troistiers.space", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("https://troistiers.space.evil.example", ["https://troistiers.space"]), false);
+  assertEquals(siteOrigin("", ["https://troistiers.space"]), false);
   assertThrows(() => questFields(face({ titre: " " }), ORIG), SyncError);
   assertEquals(questFields(face({ audience: "guilde" }), ORIG).public_visibility, "private");
 });
@@ -72,6 +80,7 @@ Deno.test("visibilité : public, membres N2 / N3 ; tout le reste refusé ; absen
   assertThrows(() => visibilityFields({ mode: "membres" }), SyncError);
   assertThrows(() => visibilityFields({ mode: "membres", niveau_minimum: "N4" }), SyncError);
   assertThrows(() => visibilityFields({ mode: "cache" }), SyncError);
+  assertEquals(visibilityFields({ mode: "equipe" }), { access_mode: "hidden", public_visibility: "private" });
   assertEquals(visibilityFields(undefined), null);
 });
 
@@ -156,4 +165,24 @@ Deno.test("salle d'attente : brouillon en attente, admins notifiés, jamais repu
   await withdrawQuest(a, G, "11111111-2222-3333-4444-555555555555", r2.quest_id, true);
   const l2 = a.tables.quest_external_links.find((x: any) => x.quest_id === r2.quest_id)!;
   assertEquals([l2.pending_validation, l2.decision], [false, "private"]);
+});
+
+Deno.test("activation : la coordination, ou le référent attesté par le site et membre de la guilde ; il devient lead", async () => {
+  const a = fakeAdmin({
+    guilds: [{ id: G, created_by_user_id: "u-createur" }],
+    guild_members: [{ guild_id: G, user_id: "u-coord", role: "ADMIN" }, { guild_id: G, user_id: "u-ref", role: "MEMBER" }],
+    quests: [], quest_external_links: [], quest_participants: [],
+  }, { quest_external_links: ["source", "external_id"], quest_participants: ["quest_id", "user_id"] });
+  a.rpc = (name: string, args: any) => Promise.resolve({
+    data: name === "guild_member_level" ? (a.tables.guild_members.some((m: any) => m.user_id === args._user_id) ? 2 : 0)
+      : name === "is_guild_admin" ? false : null, error: null,
+  });
+  assertEquals(await whoActivates(a, G, "u-coord", false), "coordination");
+  assertEquals(await whoActivates(a, G, "u-ref", true), "referent");
+  assertEquals(await whoActivates(a, G, "u-ref", false), null);
+  assertEquals(await whoActivates(a, G, "u-dehors", true), null);
+  const r = await createQuest(a, G, "u-ref", P, questFields(face(), ORIG));
+  await registerLead(a, r.quest_id, "u-ref");
+  await registerLead(a, r.quest_id, "u-ref");
+  assertEquals(a.tables.quest_participants.map((p: any) => [p.user_id, p.access_level, p.status]), [["u-ref", "lead", "ACCEPTED"]]);
 });

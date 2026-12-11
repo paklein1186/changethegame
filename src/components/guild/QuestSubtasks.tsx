@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useNotifications } from "@/hooks/useNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyContributionLogged } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
@@ -14,12 +14,14 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plus, GripVertical, Trash2, CalendarDays, Undo2, Eye, EyeOff } from "lucide-react";
+import { Plus, GripVertical, Trash2, CalendarDays, Undo2, Eye, EyeOff, Lock } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PriorityPicker, type Priority } from "@/components/PriorityPicker";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { unconfirmedStatus, withLocalStatus } from "@/lib/subtaskStatus";
+import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
+import { isSubtaskBlocked } from "@/lib/questClosing";
 
 interface QuestSubtasksProps {
   questId: string;
@@ -29,6 +31,8 @@ interface QuestSubtasksProps {
   questCoinBudget?: number;
   valuePieCalculated?: boolean;
   coinBudget?: number;
+  /** Quête close : tout se fige ; les sous-tâches pas faites se lisent « bloquées ». */
+  questClosed?: boolean;
 }
 
 const STATUS_OPTIONS = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE"] as const;
@@ -39,14 +43,14 @@ const STATUS_COLORS: Record<string, string> = {
   DONE: "bg-emerald-500/10 text-emerald-600",
 };
 
-export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, questCoinBudget = 0, valuePieCalculated = false, coinBudget = 0 }: QuestSubtasksProps) {
+export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canManageQuest, questCoinBudget = 0, valuePieCalculated = false, coinBudget = 0, questClosed = false }: QuestSubtasksProps) {
+  const canManage = canManageQuest && !questClosed;
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const { i18n } = useTranslation();
   const lang = i18n.language;
   const { grantXp, grantCredits } = useXpCredits();
-  const { notifyContributionLogged } = useNotifications();
   const qc = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -231,7 +235,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
             .limit(1);
 
           if (!existing || existing.length === 0) {
-            await supabase.from("contribution_logs" as any).insert({
+            const { data: log } = await supabase.from("contribution_logs" as any).insert({
               user_id: assigneeId,
               quest_id: questId,
               guild_id: guildId || null,
@@ -244,18 +248,11 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
               weight_factor: weightFactor,
               weighted_units: weightedUnits,
               ip_licence: "CC-BY-SA",
-            } as any);
+            } as any).select("id").maybeSingle();
             qc.invalidateQueries({ queryKey: ["contribution-logs", questId] });
 
-            if (assigneeId !== currentUser.id) {
-              notifyContributionLogged({
-                contributorUserId: assigneeId,
-                questTitle: subtask?.title || "a subtask",
-                amount: weightedUnits,
-                unit: "WU",
-                entityName: guildId || questId,
-              });
-            }
+            // La base vérifie qu'un responsable annonce une contribution réellement enregistrée.
+            if (assigneeId !== currentUser.id && (log as any)?.id) notifyContributionLogged((log as any).id);
           }
 
           const ctgAmount = subtask?.ctg_reward ?? 1.0;
@@ -276,22 +273,10 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
     // Invalidate contribution logs
     qc.invalidateQueries({ queryKey: ["contribution-logs"] });
 
-    // Check if ALL subtasks are now DONE → notify quest owner for Value Pie
+    // Toutes les sous-tâches faites : le Value Pie peut être calculé (plus de notification depuis le navigateur).
     const allOtherDone = subtasks.every((s: any) => s.id === subtaskId || s.status === "DONE");
     if (allOtherDone && subtasks.length > 0 && questCoinBudget > 0 && !valuePieCalculated) {
       toast({ title: t("uiQuestSubtasks.allTasksCompleteTheValuePie") });
-      // Notify quest owner
-      if (questOwnerId && questOwnerId !== currentUser.id) {
-        supabase.from("notifications" as any).insert({
-          user_id: questOwnerId,
-          type: "value_pie_ready",
-          title: "✅ Toutes les sous-tâches sont complètes",
-          body: "Le Value Pie peut être calculé et distribué.",
-          action_url: `/quests/${questId}?tab=contributions`,
-          entity_type: "quest",
-          entity_id: questId,
-        } as any).then(() => {});
-      }
     }
   }, [questId, subtasks, currentUser.id, grantXp, grantCredits, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
 
@@ -372,7 +357,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
   const totalCount = subtasks.length;
 
   const canEditSubtask = (subtask: any) =>
-    canManage || (subtask.assignee_user_ids || []).includes(currentUser.id);
+    !questClosed && (canManage || (subtask.assignee_user_ids || []).includes(currentUser.id));
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t("uiQuestSubtasks.loadingSubtasks")}</p>;
 
@@ -449,6 +434,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage, quest
                 {subtaskTrMap.get(subtask.id) || subtask.title}
               </span>
             )}
+            {isSubtaskBlocked(subtask, questClosed) && (
+              <Badge variant="outline" className="text-[10px] gap-1 shrink-0" title={t("questClosing.blockedHint")}>
+                <Lock className="h-2.5 w-2.5" />{t("questClosing.blocked")}
+              </Badge>
+            )}
+            <SubtaskSharing questId={questId} subtask={subtask} userId={currentUser.id} canManage={canManage} questClosed={questClosed} />
             {canEditSubtask(subtask) && (
               <Select value={subtask.status} onValueChange={(v) => handleSubtaskStatusChange(subtask.id, v, subtask.status)}>
                 <SelectTrigger className="w-[110px] h-7 text-xs">

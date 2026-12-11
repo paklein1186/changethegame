@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { Link } from "react-router-dom";
 import { Trash2, ExternalLink, FileText, Download, Film, ArrowBigUp, Loader2, Globe, Compass, MessageSquare, Pencil, Check, X as XIcon, Languages, Repeat2, Send, Shield, Link2, ImagePlus, Paperclip } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -716,7 +717,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
             <Link key={pt.territory_id} to={`/territories/${pt.territories?.slug || pt.territory_id}`}>
               <Badge variant="outline" className="text-[10px] h-5 gap-1 hover:bg-accent transition-colors cursor-pointer">
                 <Globe className="h-2.5 w-2.5" />
-                {pt.territories?.name || t("uiPostCard.territory")}
+                <TerritoryLabel territory={pt.territories ? { ...pt.territories, id: pt.territory_id } : null} fallback={t("uiPostCard.territory")} />
               </Badge>
             </Link>
           ))}

@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { getInviteUrl, type ShareEntityType } from "@/lib/shareUrl";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyUnitInvite } from "@/lib/membershipNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -51,14 +51,8 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
       return;
     }
 
-    const inviterName = currentUser.name || currentUser.email || "Someone";
-    await sendInviteNotification({
-      invitedUserId: selectedUser.user_id,
-      inviterName,
-      entityType,
-      entityId,
-      entityName,
-    });
+    // Texte, nom et lien écrits par la base ; seul un membre de l'entité peut inviter.
+    await notifyUnitInvite(entityType, entityId, selectedUser.user_id);
 
     setInvitedUsers((prev) => [...prev, selectedUser.user_id]);
     toast({

@@ -1,11 +1,13 @@
 import i18n from "@/i18n/config";
 import { attachEmails } from "@/lib/profileEmails";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { GuildDeleteSection } from "@/components/guild/GuildDeleteSection";
+import { GuildQuestProposals } from "@/components/guild/GuildQuestProposals";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Save, Trash2, UserPlus, ShieldCheck, Shield,
+  ArrowLeft, Inbox, Save, Trash2, UserPlus, ShieldCheck, Shield,
   Users, Briefcase, Settings, CreditCard, Pencil, Plus, Euro,
   Clock, Video, ToggleLeft, ToggleRight, Crown, Hash, MapPin, Tag,
   AlertCircle, Check, Loader2, ClipboardList, X, Handshake, Vote,
@@ -52,12 +54,11 @@ import { UnitWalletTab } from "@/components/UnitWalletTab";
 import { GuildGiveBackReceived } from "@/components/giveback/GiveBackHistory";
 import { GuildMembershipIncome } from "@/components/guild/GuildMembershipIncome";
 import { UserSearchInput } from "@/components/UserSearchInput";
-import { sendInviteNotification } from "@/lib/inviteNotification";
+import { notifyRoleChanged, notifyUnitInvite } from "@/lib/membershipNotifications";
 import { EntityRolesManager } from "@/components/EntityRolesManager";
 import { GuildBadgesSettings } from "@/components/guild/GuildBadgesSettings";
 import { GuildConfigModelPanel } from "@/components/guild/GuildConfigModelPanel";
 import { useEntityRoles } from "@/hooks/useEntityRoles";
-import { useNotifications } from "@/hooks/useNotifications";
 import { SourceRoleTransfer } from "@/components/guild/SourceRoleTransfer";
 import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
@@ -79,6 +80,7 @@ import { GuildDuesModePicker } from "@/components/guild/GuildDuesModePicker";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
 import { EntityMemberships } from "@/components/join/EntityMemberships";
+import { GuildQuestClassesSettings } from "@/components/guild/GuildQuestClassesSettings";
 
 // Libellés et icônes des pages ; leur rangement en rubriques est dans guildSettingsSections.
 const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
@@ -94,6 +96,8 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "services", get label() { return i18n.t("uiGuildSettings.services"); }, icon: Briefcase },
   { key: "availability", get label() { return i18n.t("uiGuildSettings.availability"); }, icon: CalendarDays },
   { key: "access", get label() { return i18n.t("guildSettings.tabs.whoCan"); }, icon: KeyRound },
+  { key: "quest-classes", get label() { return i18n.t("questClasses.tab"); }, icon: ClipboardList },
+  { key: "quest-proposals", get label() { return i18n.t("guildQuestProposals.tab"); }, icon: Inbox },
   { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
   { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
@@ -150,7 +154,6 @@ export default function GuildSettings() {
 function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any }) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
-  const { notifyGuildMemberAdded, notifyGuildRoleChanged } = useNotifications();
   const { toast } = useToast();
   const { getRolesForUser } = useEntityRoles("guild", guildId);
   const navigate = useNavigate();
@@ -343,8 +346,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
       guild_id: guildId, user_id: selectedUserId, role: "MEMBER" as any,
     });
     if (error) { toast({ title: t("uiGuildSettings.failedToAddMember"), variant: "destructive" }); return; }
-    sendInviteNotification({ invitedUserId: selectedUserId, inviterName: currentUser.name, entityType: "guild", entityId: guildId!, entityName: guild?.name || "Guild" });
-    notifyGuildMemberAdded({ guildId: guildId!, userId: selectedUserId });
+    notifyUnitInvite("guild", guildId!, selectedUserId);
     setInviteOpen(false);
     refetchMembers();
     // Notify followers about new member (skip if private)
@@ -372,7 +374,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
     const newRole = gm.role === "ADMIN" ? "MEMBER" : "ADMIN";
     const { error } = await supabase.from("guild_members").update({ role: newRole as any }).eq("id", memberId);
     if (error) { toast({ title: t("uiGuildSettings.failedToUpdateRole"), description: error.message, variant: "destructive" }); return; }
-    notifyGuildRoleChanged({ guildId: guildId!, userId: gm.user_id, newRole });
+    notifyRoleChanged("guild", guildId!, gm.user_id);
     refetchMembers();
     toast({ title: `Role changed to ${newRole.toLowerCase()}` });
   };
@@ -409,7 +411,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
       entityType: "GUILD", entityId: guildId, entityName: guild.name,
       actorUserId: currentUser.id, notifType: "FOLLOWED_ENTITY_NEW_SERVICE",
       title: `New service: ${svcTitle.trim()}`, body: `A new service was added in ${guild.name}`,
-      deepLinkUrl: `/guilds/${guildId}?tab=services`,
+      deepLinkUrl: `/guilds/${guildId}?tab=work`,
     });
     setSvcTitle(""); setSvcDesc(""); setSvcDuration("60"); setSvcPrice("0");
     setSvcLocationType(OnlineLocationType.JITSI); setSvcImageUrl(undefined);
@@ -579,6 +581,8 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                     initial={!!(guild as any).is_physical_place}
                     onSaved={() => qc.invalidateQueries({ queryKey: ["guild-settings", guildId] })}
                   />
+
+                  <GuildDeleteSection guildId={guildId} guildName={guild.name} />
                 </div>
               )}
 
@@ -1084,6 +1088,9 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                   <GuildAccessSettings guild={guild} part="quests" />
                 </div>
               )}
+
+              {activeTab === "quest-classes" && <GuildQuestClassesSettings guildId={guildId} />}
+              {activeTab === "quest-proposals" && <GuildQuestProposals guildId={guildId} />}
 
               {activeTab === "website" && (
                 <div className="space-y-6">

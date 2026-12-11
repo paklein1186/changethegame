@@ -272,7 +272,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                     {[
                       ["Subtask completed", "+5 XP", "+5 $CTG"], ["Documentation", "+5 XP", "+10 $CTG"],
                       ["Review given", "+3 XP", "+10 $CTG"], ["Ecological annotation", "+3 XP", "+15 $CTG"],
-                      ["Ritual attended", "+5 XP", "+15 $CTG"], ["Ritual facilitated", "+15 XP", "+15 $CTG"],
+                      ["Meeting attended", "+5 XP", "+15 $CTG"], ["Meeting facilitated", "+15 XP", "+15 $CTG"],
                       ["Service delivered", "+15 XP", "+20 $CTG"], ["Proposal accepted", "+20 XP", "+20 $CTG"],
                       ["Mentorship", "+25 XP", "+25 $CTG"],
                       ["Quest completed — participant", "+30 XP", "+50 $CTG"],

@@ -26,6 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { levelFromOsm, nominatimSearchUrl, placementFromOsm, type Placement } from "@/lib/territoryPlacement";
+import { findExistingTerritory, findParentTerritory } from "@/lib/territoryLookup";
+import { territoryName } from "@/lib/territoryName";
 import {
   MapPin, Globe, TreePine, Mountain, Building2, Search,
   CheckCircle2, ArrowRight, ArrowLeft, Loader2, Sparkles, Leaf,
@@ -75,10 +78,7 @@ function useGeocode(query: string) {
     enabled: query.length >= 3,
     staleTime: 60_000,
     queryFn: async () => {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5`,
-        { headers: { "User-Agent": "changethegame-app" } }
-      );
+      const res = await fetch(nominatimSearchUrl(query, 5));
       if (!res.ok) return [];
       return res.json();
     },
@@ -119,7 +119,7 @@ interface TerritoryCreateWizardProps {
 }
 
 export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardProps) {
-  const { t } = useTranslation();
+  const { t, i18n: i18nInstance } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -157,18 +157,29 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
     }
   }, [open]);
 
+  // Où ranger le territoire, et s'il existe déjà (même code officiel ou même nom au même niveau).
+  const placement = selectedGeo ? placementFromOsm(selectedGeo, level) : null;
+  const { data: placementCheck, isFetching: checkingPlacement } = useQuery({
+    queryKey: ["territory-wizard-placement", selectedGeo?.place_id ?? null, level, name.trim()],
+    enabled: open && step === 3 && !!name.trim(),
+    queryFn: async () => {
+      const p: Placement = placement ?? { level: level as Placement["level"], name: name.trim(), names: {}, officialCode: null, parentCodes: [] };
+      const lookup = { ...p, name: name.trim() || p.name };
+      const [existing, parent] = await Promise.all([findExistingTerritory(lookup), findParentTerritory(p.parentCodes)]);
+      return { existing, parent };
+    },
+  });
+  const existingTerritory = placementCheck?.existing ?? null;
+  const parentTerritory = placementCheck?.parent ?? null;
+
   // Auto-infer level from geocode result
   const inferLevelFromGeo = useCallback((result: any) => {
-    const type = result.addresstype || result.type;
-    if (type === "country") setLevel("NATIONAL");
-    else if (type === "state" || type === "region") setLevel("REGION");
-    else if (type === "county" || type === "province") setLevel("PROVINCE");
-    else setLevel("TOWN");
+    setLevel(levelFromOsm(result));
   }, []);
 
   const handleSelectGeo = useCallback((result: any) => {
     setSelectedGeo(result);
-    setName(result.display_name.split(",")[0]);
+    setName(placementFromOsm(result).name || result.display_name.split(",")[0]);
     setShowGeoResults(false);
     inferLevelFromGeo(result);
   }, [inferLevelFromGeo]);
@@ -189,26 +200,38 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
     mutationFn: async () => {
       const lat = selectedGeo ? parseFloat(selectedGeo.lat) : null;
       const lng = selectedGeo ? parseFloat(selectedGeo.lon) : null;
+      if (existingTerritory) return { id: existingTerritory.id, existed: true };
 
       const { data, error } = await supabase
         .from("territories")
         .insert({
           name: name.trim(),
+          name_i18n: placement?.names ?? {},
+          official_code: placement?.officialCode ?? null,
+          parent_id: parentTerritory?.id ?? null,
           level: level as any,
           granularity: granularity as any,
           summary: description.trim() || null,
           latitude: lat,
           longitude: lng,
-        })
+        } as any)
         .select("id")
         .single();
+      if (error?.code === "23505" && placement?.officialCode) {
+        // Créé entre-temps par quelqu'un d'autre : on ouvre celui-là.
+        const again = await findExistingTerritory(placement);
+        if (again) return { id: again.id, existed: true };
+      }
       if (error) throw error;
-      return data;
+      return { id: data.id, existed: false };
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["admin-territories"] });
       qc.invalidateQueries({ queryKey: ["territory-leaderboard"] });
-      toast({ title: t("uiTerritoryCreateWizard.territoryCreated"), description: `${name} has been added.` });
+      qc.invalidateQueries({ queryKey: ["territories"] });
+      toast(data.existed
+        ? { title: t("uiTerritoryCreateWizard.alreadyExistsOpened") }
+        : { title: t("uiTerritoryCreateWizard.territoryCreated"), description: name });
       onClose();
       navigate(`/territories/${data.id}`);
     },
@@ -426,6 +449,16 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                     </p>
                   </div>
                 </div>
+                <div>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.placedUnder")}</p>
+                  <p className="text-sm font-medium">
+                    {checkingPlacement
+                      ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                      : parentTerritory
+                        ? territoryName(parentTerritory, i18nInstance.language)
+                        : <span className="text-amber-500">{t("uiTerritoryCreateWizard.noParentFound")}</span>}
+                  </p>
+                </div>
                 {description && (
                   <div>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.description")}</p>
@@ -433,6 +466,15 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                   </div>
                 )}
               </div>
+
+              {existingTerritory && (
+                <div className="rounded-xl border border-primary/30 bg-primary/5 p-3 flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <p className="text-xs text-muted-foreground">
+                    {t("uiTerritoryCreateWizard.alreadyExists", { name: territoryName(existingTerritory, i18nInstance.language) })}
+                  </p>
+                </div>
+              )}
 
               {!selectedGeo && (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 flex items-start gap-2">
@@ -451,10 +493,12 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                   size="sm"
                   className="flex-1 gap-1.5"
                   onClick={() => createMutation.mutate()}
-                  disabled={createMutation.isPending || !name.trim()}
+                  disabled={createMutation.isPending || checkingPlacement || !name.trim()}
                 >
                   {createMutation.isPending ? (
                     <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("uiTerritoryCreateWizard.creating")}</>
+                  ) : existingTerritory ? (
+                    <><ArrowRight className="h-3.5 w-3.5" /> {t("uiTerritoryCreateWizard.openExisting")}</>
                   ) : (
                     <><Globe className="h-3.5 w-3.5" /> {t("uiTerritoryCreateWizard.createTerritory")}</>
                   )}

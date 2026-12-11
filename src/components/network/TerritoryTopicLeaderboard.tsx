@@ -222,7 +222,7 @@ export default function TerritoryTopicLeaderboard() {
   const [sub, setSub] = useState<"territories" | "topics">("territories");
   const [tSort, setTSort] = useState<TerritorySort>("activity");
   const [topSort, setTopSort] = useState<TopicSort>("activity");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("map");
 
   const { data: territories = [], isLoading: loadingT } = useTerritoryLeaderboard();
   const { data: topics = [], isLoading: loadingTopics } = useTopicLeaderboard();
@@ -266,6 +266,8 @@ export default function TerritoryTopicLeaderboard() {
                   className="h-7 w-7 p-0"
                   onClick={() => setViewMode("grid")}
                   title={t("uiTerritoryTopicLeaderboard.gridView")}
+                  aria-label={t("uiTerritoryTopicLeaderboard.gridView")}
+                  aria-pressed={viewMode === "grid"}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
                 </Button>
@@ -275,6 +277,8 @@ export default function TerritoryTopicLeaderboard() {
                   className="h-7 w-7 p-0"
                   onClick={() => setViewMode("map")}
                   title={t("uiTerritoryTopicLeaderboard.mapView")}
+                  aria-label={t("uiTerritoryTopicLeaderboard.mapView")}
+                  aria-pressed={viewMode === "map"}
                 >
                   <Map className="h-3.5 w-3.5" />
                 </Button>

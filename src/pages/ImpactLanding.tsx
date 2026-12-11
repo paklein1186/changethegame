@@ -313,7 +313,7 @@ export default function ImpactLanding() {
           </div>
           <div className="flex justify-center">
             <Button variant="outline" size="sm" asChild>
-              <Link to="/explore/territories">{t("common.seeMore")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
+              <Link to="/explore?tab=territories">{t("common.seeMore")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
             </Button>
           </div>
         </div>
@@ -478,7 +478,7 @@ export default function ImpactLanding() {
                 )}
               </div>
               <Button variant="ghost" size="sm" asChild className="mt-4">
-                <Link to="/services">{t("landing.services.seeAll")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
+                <Link to="/explore?tab=services">{t("landing.services.seeAll")} <ArrowRight className="h-3.5 w-3.5 ml-1" /></Link>
               </Button>
             </div>
           </div>

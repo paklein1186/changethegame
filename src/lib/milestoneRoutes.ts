@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 /**
  * Canonical mapping from milestone codes → actionable routes.
- * Used by MilestonesHub, MilestoneTracker, MilestoneJourney.
+ * Used by MilestonesHub.
  */
 export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   // ── Phase 1: Discover ──────────────────────────────────────
@@ -24,7 +24,7 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   complete_subtask:       { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   log_contribution:       { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   add_knowledge:          { get label() { return i18n.t("uiMilestoneRoutes.exploreTerritories"); },      to: "/territories" },
-  join_event:             { get label() { return i18n.t("uiMilestoneRoutes.browseEvents"); },            to: "/calendar" },
+  join_event:             { get label() { return i18n.t("uiMilestoneRoutes.browseEvents"); },            to: "/work?tab=calendar" },
   react_discussion:       { get label() { return i18n.t("uiMilestoneRoutes.goToFeed"); },               to: "/feed" },
   help_or_resource:       { get label() { return i18n.t("uiMilestoneRoutes.browseQuests"); },            to: "/explore?tab=quests" },
   fund_quest:             { get label() { return i18n.t("uiMilestoneRoutes.browseQuests"); },            to: "/explore?tab=quests" },
@@ -38,12 +38,12 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   // ── Phase 3: Create ────────────────────────────────────────
   create_quest:           { get label() { return i18n.t("uiMilestoneRoutes.createAQuest"); },           to: "/quests/new" },
   publish_service_v2:     { get label() { return i18n.t("uiMilestoneRoutes.createAService"); },         to: "/services/new" },
-  invite_collaborator:    { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  invite_collaborator:    { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
   post_update:            { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
-  create_event:           { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  create_event:           { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
   create_course:          { get label() { return i18n.t("uiMilestoneRoutes.createACourse"); },          to: "/courses/new" },
   open_fundraising:       { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
-  set_availability:       { get label() { return i18n.t("uiMilestoneRoutes.setAvailability"); },         to: "/me/availability" },
+  set_availability:       { get label() { return i18n.t("uiMilestoneRoutes.setAvailability"); },         to: "/work?tab=services" },
   add_quest_needs:        { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   receive_first_proposal: { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   quest_with_3_participants: { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },        to: "/work" },
@@ -52,14 +52,14 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
 
   // ── Phase 4: Structure ─────────────────────────────────────
   create_guild_v2:        { get label() { return i18n.t("uiMilestoneRoutes.createAGuild"); },           to: "/create/guild-info" },
-  become_admin:           { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
-  governance_vote:        { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  become_admin:           { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
+  governance_vote:        { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
   setup_contract:         { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
-  configure_exit:         { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
-  create_partnership:     { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  configure_exit:         { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
+  create_partnership:     { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
   freeze_pie:             { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   distribute_rewards:     { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
-  guild_10_members:       { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  guild_10_members:       { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
   become_shareholder_v2:  { get label() { return i18n.t("uiMilestoneRoutes.viewShares"); },              to: "/shares" },
 
   // ── Legacy codes (backward compat) ─────────────────────────
@@ -70,7 +70,7 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   publish_service:        { get label() { return i18n.t("uiMilestoneRoutes.createAService"); },         to: "/services/new" },
   collaborate_pod:        { get label() { return i18n.t("uiMilestoneRoutes.browseQuests"); },            to: "/explore?tab=quests" },
   contribute_territory:   { get label() { return i18n.t("uiMilestoneRoutes.exploreTerritories"); },      to: "/territories" },
-  attend_event:           { get label() { return i18n.t("uiMilestoneRoutes.browseEvents"); },            to: "/calendar" },
+  attend_event:           { get label() { return i18n.t("uiMilestoneRoutes.browseEvents"); },            to: "/work?tab=calendar" },
   become_shareholder:     { get label() { return i18n.t("uiMilestoneRoutes.viewShares"); },              to: "/shares" },
   publish_course:         { get label() { return i18n.t("uiMilestoneRoutes.createACourse"); },          to: "/courses/new" },
   creative_class:         { get label() { return i18n.t("uiMilestoneRoutes.createACourse"); },          to: "/courses/new" },
@@ -79,8 +79,8 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   impact_territory_memory:{ get label() { return i18n.t("uiMilestoneRoutes.exploreTerritories"); },      to: "/territories" },
   impact_guild:           { get label() { return i18n.t("uiMilestoneRoutes.browseGuilds"); },            to: "/explore?tab=entities" },
   join_creative_circle:   { get label() { return i18n.t("uiMilestoneRoutes.browseGuilds"); },            to: "/explore?tab=entities" },
-  host_workshop:          { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
-  invite_friend:          { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/me/guilds" },
+  host_workshop:          { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
+  invite_friend:          { get label() { return i18n.t("uiMilestoneRoutes.myGuilds"); },                to: "/work?tab=teams" },
 };
 
 /** Phase display metadata */

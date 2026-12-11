@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useMyQuestAccess } from "@/components/quest/questAccess";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,8 +47,10 @@ interface NeedForm {
   description: string;
   category: string;
   status: string;
+  /** Besoin public : visible sur la face d'une quête réservée (membres de la guilde, suivi). */
+  is_public: boolean;
 }
-const emptyForm: NeedForm = { title: "", description: "", category: "GENERAL", status: "OPEN" };
+const emptyForm: NeedForm = { title: "", description: "", category: "GENERAL", status: "OPEN", is_public: false };
 
 interface QuestNeedsManagerProps {
   questId: string;
@@ -76,7 +80,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       return data?.role ?? null;
     },
   });
-  const canEdit = isOwner || participantRole === "ADMIN";
+  // Responsables de la quête (lead du registre compris), comme la base les reconnaît.
+  const { data: myAccess } = useMyQuestAccess(questId, currentUser.id);
+  const canEdit = isOwner || participantRole === "ADMIN" || !!myAccess?.is_admin;
 
   const { data: needs = [], isLoading } = useQuery({
     queryKey: ["quest-needs", questId],
@@ -110,6 +116,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       description: need.description || "",
       category: need.category || "GENERAL",
       status: need.status || "OPEN",
+      is_public: !!need.is_public,
     });
     setDialogOpen(true);
   };
@@ -122,6 +129,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       description: form.description.trim() || null,
       category: form.category,
       status: form.status,
+      is_public: form.is_public,
     };
     if (editingId) {
       const { error } = await supabase.from("quest_needs" as any).update(payload).eq("id", editingId);
@@ -195,6 +203,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
                     {cat && (
                       <Badge variant="secondary" className="text-xs">{cat.label}</Badge>
                     )}
+                    {need.is_public && <Badge variant="outline" className="text-xs">{t("questRegister.publicNeed")}</Badge>}
                   </div>
                   {need.description && (
                     <p className="text-xs text-muted-foreground leading-relaxed">{need.description}</p>
@@ -268,6 +277,13 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
                 </Select>
               </div>
             </div>
+            <label className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <span>
+                <span className="block text-sm font-medium">{t("questRegister.publicNeed")}</span>
+                <span className="block text-xs text-muted-foreground">{t("questRegister.publicNeedHint")}</span>
+              </span>
+              <Switch checked={form.is_public} onCheckedChange={(v) => setForm(f => ({ ...f, is_public: v }))} />
+            </label>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("uiQuestNeedsManager.cancel")}</Button>

@@ -242,7 +242,7 @@ export default function TerritoriesHome() {
       </div>
 
       {/* ── Territory grid/map ── */}
-      <TerritoryBrowseSection />
+      <TerritoryBrowseSection search={selectedGeo ? "" : searchQuery} />
     </div>
     </PageShell>
   );

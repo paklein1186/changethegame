@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyRoleAssigned } from "@/lib/membershipNotifications";
 import { useToast } from "@/hooks/use-toast";
 
 export interface EntityRole {
@@ -127,22 +128,8 @@ export function useEntityRoles(entityType: string, entityId: string | undefined)
     if (error && error.code !== "23505") { toast({ title: t("uiUseEntityRoles.failedToAssignRole"), description: error.code === "23514" ? error.message : undefined, variant: "destructive" }); return; }
     invalidate();
 
-    // Fire-and-forget: notify the user about the new role
-    try {
-      const role = rolesQuery.data?.find((r) => r.id === roleId);
-      if (role && entityId) {
-        const entityRoute = entityType === "company" ? "companies" : entityType + "s";
-        supabase.from("notifications").insert({
-          user_id: userId,
-          type: "GUILD_ROLE_CHANGED",
-          title: "New role assigned",
-          body: `You were assigned the "${role.name}" role`,
-          related_entity_type: entityType.toUpperCase(),
-          related_entity_id: entityId,
-          deep_link_url: `/${entityRoute}/${entityId}`,
-        } as any).then(() => {});
-      }
-    } catch { /* silent */ }
+    // La base relit l'attribution et le nom du badge.
+    notifyRoleAssigned(roleId, userId);
   };
 
   const removeRoleAssignment = async (roleId: string, userId: string) => {

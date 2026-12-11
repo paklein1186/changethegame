@@ -2,7 +2,7 @@
 // Utilisé par guild-quest-sync. Le site reste maître du contenu ; CTG n'en reçoit que la face publique, et la
 // fonction n'écrit que des champs de présentation sur des quêtes de la guilde qu'elle a reliées elle-même.
 
-import { guildQuests } from "./guild-quests.ts";
+import { guildQuests, isGuildAdmin } from "./guild-quests.ts";
 
 type Row = Record<string, any>;
 export const SOURCE = "trois-tiers";
@@ -21,9 +21,11 @@ export interface Face {
 /**
  * Visibilité envoyée par le site (contrat commun, docs/quetes/visibilite.md du site) :
  *   { "mode": "public" }                              → quête ouverte à tous, exposée sur le web ;
- *   { "mode": "membres", "niveau_minimum": "N2"|"N3" } → fiche visible des membres à partir de ce niveau, contenu à
- *                                                        l'équipe ; jamais exposée sur les pages publiques.
- * Le site n'envoie jamais « caché » : une mission devenue sensible est retirée (withdraw).
+ *   { "mode": "membres", "niveau_minimum": "N2"|"N3" } → fiche visible des membres à partir de ce niveau, contenu au
+ *                                                        registre (contributeur et plus) ; jamais sur les pages publiques.
+ *   { "mode": "equipe" }                              → quête réservée à l'équipe (opérationnel du socle) : invisible
+ *                                                        hors du registre (équipe, lead) et des admins.
+ * Une mission devenue sensible est retirée (withdraw) ou passée en « equipe ».
  * Sans `visibilite` (ancien format), l'accès n'est pas touché et seule `face.audience` compte.
  */
 export function visibilityFields(v: unknown): Row | null {
@@ -35,7 +37,9 @@ export function visibilityFields(v: unknown): Row | null {
     if (niveau !== "N2" && niveau !== "N3") throw new SyncError("invalid_visibility", "niveau_minimum : N2 ou N3");
     return { access_mode: "members", access_min_level: niveau, public_visibility: "private" };
   }
-  throw new SyncError("invalid_visibility", "mode : public ou membres");
+  // Réservée à l'équipe (opérationnel du socle, 4/12) : seuls le registre (équipe, lead) et les admins la voient.
+  if (mode === "equipe") return { access_mode: "hidden", public_visibility: "private" };
+  throw new SyncError("invalid_visibility", "mode : public, membres ou equipe");
 }
 
 /** La base applique-t-elle vraiment l'accès aux quêtes ? Mesuré par la base elle-même ; faux si on ne sait pas. */
@@ -46,6 +50,19 @@ export async function accessEnforced(admin: any): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * L'adresse de retour appartient-elle au site ? Une origine de SITE_SYNC_ORIGINS, avec ou sans « www. » :
+ * troistiers.space redirige vers www.troistiers.space, et une liste posée sans « www. » refusait en silence
+ * toute publication du site (422 invalid_face), alors que la lecture des quêtes marchait.
+ */
+export function siteOrigin(origine: string, origins: string[]): boolean {
+  if (!origine) return false;
+  if (origins.includes(origine)) return true;
+  const sansWww = (o: string) => { try { const u = new URL(o); return `${u.protocol}//${u.host.replace(/^www\./i, "")}`; } catch { return ""; } };
+  const cible = sansWww(origine);
+  return !!cible && origins.some((o) => sansWww(o) === cible);
 }
 
 /** Traduit la face envoyée par le site en champs de quête, en refusant tout ce qui sort du cadre. */
@@ -59,7 +76,7 @@ export function questFields(face: Face, origins: string[]): Row {
   const lien = typeof face.lien_retour === "string" ? face.lien_retour : "";
   let origine = "";
   try { origine = new URL(lien).origin; } catch { /* refusé plus bas */ }
-  if (!origins.includes(origine)) throw new SyncError("invalid_face", "adresse de retour hors du site");
+  if (!siteOrigin(origine, origins)) throw new SyncError("invalid_face", "adresse de retour hors du site");
   const etiquettes = Array.isArray(face.etiquettes)
     ? face.etiquettes.filter((e) => typeof e === "string" && e.trim()).map((e) => (e as string).trim().slice(0, 60)).slice(0, 20)
     : [];
@@ -82,6 +99,26 @@ export async function linkedQuest(admin: any, projetId: string): Promise<string 
   const { data } = await admin.from("quest_external_links").select("quest_id")
     .eq("source", SOURCE).eq("external_id", projetId).maybeSingle();
   return data?.quest_id ?? null;
+}
+
+/**
+ * Qui active un projet en quête (décision de PA du 8/12) : la coordination (admin de la guilde), ou le ou la
+ * référent·e que le site atteste. Les référents sont validés par la coordination sur le site : CTG ne demande pas de
+ * seconde validation, seulement un lien avec la guilde (même règle que le registre : jamais quelqu'un hors guilde).
+ */
+export async function whoActivates(admin: any, guildId: string, userId: string, referentAtteste: boolean): Promise<"coordination" | "referent" | null> {
+  if (await isGuildAdmin(admin, guildId, userId)) return "coordination";
+  if (!referentAtteste) return null;
+  const { data: lien } = await admin.rpc("guild_member_level", { _guild_id: guildId, _user_id: userId });
+  return Number(lien ?? 0) >= 1 ? "referent" : null;
+}
+
+/** Le ou la référent·e qui active entre au registre comme lead (la création fait déjà d'elle une responsable). */
+export async function registerLead(admin: any, questId: string, userId: string) {
+  const { error } = await admin.from("quest_participants").insert({
+    quest_id: questId, user_id: userId, role: "COLLABORATOR", status: "ACCEPTED", access_level: "lead",
+  });
+  if (error && error.code !== "23505") throw new SyncError("db", error.message ?? "register failed", 500);
 }
 
 /** Crée la quête (ou renvoie celle déjà reliée à ce projet : jamais de doublon). */
@@ -133,7 +170,7 @@ export async function updateQuest(admin: any, guildId: string, projetId: string,
       .eq("quest_id", questId).eq("source", SOURCE);
   }
   const enAttente = Boolean(lien?.pending_validation) && !validee;
-  const republish = !enAttente && (fields.public_visibility === "public" || fields.access_mode === "members")
+  const republish = !enAttente && (fields.public_visibility === "public" || fields.access_mode === "members" || fields.access_mode === "hidden")
     ? { is_draft: false } : {};
   const { error } = await admin.from("quests").update({ ...fields, ...republish, updated_at: new Date().toISOString() }).eq("id", questId);
   if (error) throw new SyncError("db", error.message ?? "update failed", 500);

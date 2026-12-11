@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MentionTextarea, extractMentionIds, extractAllMentions, renderMentions, type MentionedEntity } from "@/components/MentionTextarea";
-import { processMentions } from "@/lib/mentionNotifications";
-import { useNotifications } from "@/hooks/useNotifications";
+import { MentionTextarea, extractAllMentions, renderMentions, type MentionedEntity } from "@/components/MentionTextarea";
+import { notifyChatMentions } from "@/lib/commentNotifications";
+import { notifyPodMessage } from "@/lib/broadcastNotifications";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -213,7 +213,6 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { notifyPodMessage } = useNotifications();
 
   const { data: thread } = useUnitChatThread(entityType, entityId);
   const { data: messages = [] } = useUnitChatMessages(thread?.id);
@@ -267,34 +266,15 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
     try {
       const threadId = await ensureThread();
       const { data: inserted } = await supabase.from("unit_chat_messages").insert({ thread_id: threadId, sender_type: "USER", sender_user_id: currentUser.id, message_text: msg.trim() }).select("id").single();
-      const capturedMentions = [...pendingEntityMentions];
       setInput("");
       setPendingEntityMentions([]);
       qc.invalidateQueries({ queryKey: ["unit-chat-messages", threadId] });
 
-      // Notify pod members of new message
-      if (entityType === "POD") {
-        notifyPodMessage({ podId: entityId, authorId: currentUser.id, snippet: msg.trim().slice(0, 100) });
-      }
+      // Les autres membres du pod : la base relit le message et choisit les destinataires.
+      if (entityType === "POD" && inserted?.id) notifyPodMessage(inserted.id);
 
-      // Process mentions for notifications
-      if (inserted?.id) {
-        const mentionedUserIds = extractMentionIds(msg);
-        const allMentions = extractAllMentions(msg);
-        const entityMentions = allMentions.length > 0 ? allMentions : capturedMentions;
-        if (mentionedUserIds.length > 0 || entityMentions.length > 0) {
-          processMentions({
-            commentId: inserted.id,
-            authorUserId: currentUser.id,
-            authorName: currentUser.name ?? "Someone",
-            mentionedUserIds,
-            mentionedEntities: entityMentions,
-            targetType: entityType,
-            targetId: entityId,
-            snippet: msg.slice(0, 100),
-          }).catch(() => {});
-        }
-      }
+      // Mentions : lues par la base dans le message enregistré.
+      if (inserted?.id && extractAllMentions(msg).length > 0) notifyChatMentions(inserted.id);
 
       const shouldAsk = true;
       if (shouldAsk) {

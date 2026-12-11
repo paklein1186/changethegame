@@ -7,7 +7,7 @@ import {
   ArrowLeft, Save, Trash2, Puzzle, Calendar,
   ListChecks, MessageCircle, AlertTriangle, Ban, Loader2,
   Plus, Pencil, X, Lightbulb, Globe, Link2, Info,
-  PieChart, FileText, LogOut, Snowflake, Hash, MapPin, Building2, KeyRound,
+  PieChart, FileText, LogOut, Snowflake, Hash, MapPin, Building2, KeyRound, Users,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ImageUpload";
@@ -15,8 +15,8 @@ import { AIWriterButton } from "@/components/AIWriterButton";
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { useQuestParticipants } from "@/hooks/useEntityQueries";
-import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
+import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
+import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestStatus, QuestNature as QuestNatureEnum } from "@/types/enums";
 import {
   QUEST_NATURE_LABELS,
@@ -51,6 +51,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestAccessSettings } from "@/components/quest/QuestAccessSettings";
+import { QuestRegisterSettings } from "@/components/quest/QuestRegisterSettings";
 
 const ALL_TABS = [
   { key: "general", get label() { return i18n.t("uiQuestSettings.general"); }, icon: Pencil },
@@ -62,6 +63,7 @@ const ALL_TABS = [
   { key: "needs", get label() { return i18n.t("uiQuestSettings.needs"); }, icon: Lightbulb },
   { key: "features", get label() { return i18n.t("uiQuestSettings.features"); }, icon: Puzzle },
   { key: "access", get label() { return i18n.t("uiQuestSettings.access"); }, icon: KeyRound },
+  { key: "register", get label() { return i18n.t("questRegister.tab"); }, icon: Users },
   { key: "web", get label() { return i18n.t("uiQuestSettings.webVisibility"); }, icon: Globe },
   { key: "danger", get label() { return i18n.t("uiQuestSettings.dangerZone"); }, icon: AlertTriangle },
 ];
@@ -147,7 +149,8 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   const { data: allTopicsList } = useTopics();
   const { data: allTerritoriesList } = useTerritories();
   const { data: participants } = useQuestParticipants(questId);
-  const { grantXp, grantCredits, spendCredits } = useXpCredits();
+  const distributeCompletionRewards = useQuestCompletionRewards();
+  const [closeOpen, setCloseOpen] = useState(false);
 
   const [editTitle, setEditTitle] = useState(quest.title || "");
   const [editDesc, setEditDesc] = useState(quest.description || "");
@@ -229,49 +232,8 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
       await supabase.from("quest_territories" as any).insert(editTerritories.map((territory_id) => ({ quest_id: questId, territory_id })));
     }
 
-    // Quest Completion: award XP & credits
-    if (isBecomingCompleted) {
-      await grantXp(quest.created_by_user_id, {
-        type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-        relatedEntityType: "quest",
-        relatedEntityId: questId,
-      });
-      const activeParticipants = (participants || []).filter(
-        (p: any) => p.status === "ACCEPTED" && p.user_id !== quest.created_by_user_id
-      );
-      for (const p of activeParticipants) {
-        await grantXp(p.user_id, {
-          type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-          relatedEntityType: "quest",
-          relatedEntityId: questId,
-        }, true);
-      }
-      const creditRewardPerUser = quest.credit_reward;
-      if (creditRewardPerUser > 0) {
-        const allEligible = (participants || []).filter((p: any) => p.status === "ACCEPTED");
-        for (const p of allEligible) {
-          await grantCredits(p.user_id, {
-            type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-            amount: creditRewardPerUser,
-            source: `Quest completed: ${quest.title}`,
-            relatedEntityType: "quest",
-            relatedEntityId: questId,
-          }, true);
-        }
-        toast({ title: `${creditRewardPerUser} credits awarded to ${allEligible.length} participant(s)` });
-      }
-      const creditBudgetVal = Number((quest as any).credit_budget) || 0;
-      if (creditBudgetVal > 0 && currentUser.id) {
-        await spendCredits(currentUser.id, {
-          type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
-          amount: creditBudgetVal,
-          source: `Quest budget: ${quest.title}`,
-          relatedEntityType: "quest",
-          relatedEntityId: questId,
-        });
-      }
-      toast({ title: t("uiQuestSettings.questCompleted"), description: t("uiQuestSettings.xpAndRewardsHaveBeenDistributed") });
-    }
+    // Quest Completion: award XP & credits (même règle que « Clôturer la quête »)
+    if (isBecomingCompleted) await distributeCompletionRewards(quest as any, (participants || []) as any, currentUser.id);
 
     if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
       const { error: refundError } = await supabase.rpc("refund_quest_funding" as any, { _quest_id: questId });
@@ -576,7 +538,11 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                   </div>
                   <ImageUpload label={t("uiQuestSettings.coverImage")} currentImageUrl={editCoverImageUrl} onChange={setEditCoverImageUrl} onFocalPointChange={setEditCoverFocalY} focalPoint={editCoverFocalY} aspectRatio="16/9" />
                   <div><label className="text-sm font-medium mb-1 block">{t("uiQuestSettings.status")}</label>
-                    <Select value={editStatus} onValueChange={v => setEditStatus(v as QuestStatus)}>
+                    <Select value={editStatus} onValueChange={v => {
+                      // Terminer une quête passe par « Clôturer la quête » : un choix pour ses sous-tâches pas faites.
+                      if (v === QuestStatus.COMPLETED && quest.status !== QuestStatus.COMPLETED) { setCloseOpen(true); return; }
+                      setEditStatus(v as QuestStatus);
+                    }}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value={QuestStatus.DRAFT}>{t("uiQuestSettings.draft")}</SelectItem>
@@ -587,6 +553,8 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                         <SelectItem value={QuestStatus.CANCELLED}>{t("uiQuestSettings.cancelled")}</SelectItem>
                       </SelectContent>
                     </Select>
+                    <CloseQuestDialog quest={quest as any} open={closeOpen} onOpenChange={setCloseOpen}
+                      onClosed={() => setEditStatus(QuestStatus.COMPLETED)} />
                   </div>
                   <div><label className="text-sm font-medium mb-1 block">{t("uiQuestSettings.questNature")}</label>
                     <Select value={editQuestNature} onValueChange={setEditQuestNature}>
@@ -1031,6 +999,9 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
               {/* ── Access ── */}
               {activeTab === "access" && <QuestAccessSettings questId={questId} />}
 
+              {/* ── Registre : classe, personnes et niveaux, entités liées ── */}
+              {activeTab === "register" && <QuestRegisterSettings questId={questId} />}
+
               {/* ── Web Visibility ── */}
               {activeTab === "web" && (
                 <div className="space-y-5 max-w-lg">
@@ -1079,7 +1050,9 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                           className="text-destructive border-destructive/30 hover:bg-destructive/10"
                           onClick={async () => {
                             if (!confirm(t("uiQuestSettings.areYouSureYouWantTo"))) return;
-                            await supabase.from("quests").update({ is_deleted: true, deleted_at: new Date().toISOString() } as any).eq("id", quest.id);
+                            // Par une fonction qui décide des droits : une écriture directe, relue ensuite, était refusée aux responsables.
+                      const { error: removeError } = await supabase.rpc("set_entity_deleted", { p_kind: "quest", p_id: quest.id, p_deleted: true });
+                      if (removeError) { toast({ title: t("deletedEntity.deleteFailed"), description: removeError.message, variant: "destructive" }); return; }
                             toast({ title: t("uiQuestSettings.questDeleted") });
                             navigate("/explore?tab=quests");
                           }}

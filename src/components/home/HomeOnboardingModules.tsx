@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 interface Props {
   userId: string;
+  guildsOnly?: boolean;
 }
 
 interface GuildCard {
@@ -32,7 +33,7 @@ interface GuildCard {
   memberCount: number;
 }
 
-export function HomeOnboardingModules({ userId }: Props) {
+export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [pendingGuildId, setPendingGuildId] = useState<string | null>(null);
@@ -98,15 +99,15 @@ export function HomeOnboardingModules({ userId }: Props) {
   const pickerOptions = useMemo(() => sortOwnGuildOptions(data?.ownGuilds ?? [], pickerSearch), [data?.ownGuilds, pickerSearch]);
   const showTerritories = (data?.territoryIds.length ?? 0) < 3;
 
-  const { data: territoryLeaderboard = [], isLoading: territoriesLoading } = useTerritoryLeaderboard(!!data && showTerritories);
+  const { data: territoryLeaderboard = [], isLoading: territoriesLoading } = useTerritoryLeaderboard(!guildsOnly && !!data && showTerritories);
   const territories = useMemo(() => {
-    if (!showTerritories) return [];
+    if (guildsOnly || !showTerritories) return [];
     return rankHomeTerritories(territoryLeaderboard, {
       topicNames: data?.topicNames ?? [],
       territoryIds: data?.territoryIds ?? [],
       location: data?.location ?? "",
     });
-  }, [territoryLeaderboard, showTerritories, data?.topicNames, data?.territoryIds, data?.location]);
+  }, [territoryLeaderboard, guildsOnly, showTerritories, data?.topicNames, data?.territoryIds, data?.location]);
 
   const { data: guildCandidates = [], isLoading: guildsLoading } = useQuery({
     queryKey: ["home-guild-candidates", userId],
@@ -231,10 +232,13 @@ export function HomeOnboardingModules({ userId }: Props) {
   });
 
   if (!userId || isLoading || !data) return null;
+  // Les numéros 01-03 décrivent une suite : sans les étapes 01 et 02, le « 03 » des guildes resterait seul.
+  const showTerritoryStep = showTerritories && (territoriesLoading || territories.length > 0);
+  const numbered = !guildsOnly && (!data.profileComplete || showTerritoryStep);
 
   return (
-    <div className="max-w-[960px] mx-auto px-3 sm:px-4 pt-4 space-y-5 sm:space-y-6">
-      {!data.profileComplete && (
+    <div className={guildsOnly ? undefined : "max-w-[960px] mx-auto px-3 sm:px-4 pt-4 space-y-5 sm:space-y-6"}>
+      {!guildsOnly && !data.profileComplete && (
         <section className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -256,7 +260,7 @@ export function HomeOnboardingModules({ userId }: Props) {
         </section>
       )}
 
-      {showTerritories && (territoriesLoading || territories.length > 0) && (
+      {!guildsOnly && showTerritoryStep && (
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
@@ -267,7 +271,7 @@ export function HomeOnboardingModules({ userId }: Props) {
               <p className="text-xs text-muted-foreground mt-1">{t("uiHomeOnboarding.territoriesDescription")}</p>
             </div>
             <Button variant="ghost" size="sm" asChild className="shrink-0 text-xs">
-              <Link to="/explore/territories">{t("uiHomeOnboarding.viewAll")}</Link>
+              <Link to="/explore?tab=territories">{t("uiHomeOnboarding.viewAll")}</Link>
             </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -308,7 +312,7 @@ export function HomeOnboardingModules({ userId }: Props) {
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>
+              {numbered && <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>}
               <h2 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
                 <Star className="h-4 w-4 text-primary" /> {t("uiHomeOnboarding.guildsTitle")}
               </h2>

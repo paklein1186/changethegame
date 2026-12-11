@@ -1,5 +1,7 @@
 import i18n from "@/i18n/config";
+import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { isProfileSparse } from "@/lib/homeOnboarding";
+import { selectProfileHighlights } from "@/lib/profileHighlights";
 import { useParams, Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useState, useMemo } from "react";
@@ -62,6 +64,7 @@ import { LivingTab } from "@/components/living/LivingTab";
 import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
+import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
 // ─── Persona badge helper ──────────────────────────────────
 const PERSONA_META: Record<string, { label: string; color: string }> = {
@@ -199,7 +202,7 @@ function TerritoryLine({ territories }: { territories: any[] }) {
               className="hover:underline text-primary"
               onClick={(e) => e.stopPropagation()}
             >
-              {t.territory?.name}
+              <TerritoryLabel territory={t.territory} />
             </Link>
           </span>
         ))}
@@ -317,6 +320,7 @@ function UserProfileInner() {
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const [guestOnboardingOpen, setGuestOnboardingOpen] = useState(false);
   const [authActionLabel, setAuthActionLabel] = useState("perform this action");
+  const [highlightSeed] = useState(() => Math.floor(Math.random() * 4294967296));
 
   /** Wraps any authenticated action — opens guest onboarding for guests */
   const requireAuth = (action: () => void, label: string) => {
@@ -375,6 +379,19 @@ function UserProfileInner() {
     enabled: !!id,
   });
 
+  const { data: highlightedQuestOptions = [] } = useQuery({
+    queryKey: ["highlighted-quest-options", id, highlightedQuestIds],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("quests")
+        .select("id, title, status, cover_image_url")
+        .in("id", highlightedQuestIds)
+        .eq("is_deleted", false);
+      return data ?? [];
+    },
+    enabled: !!id && highlightedQuestIds.length > 0,
+  });
+
   const maskedSet = new Set(maskedItems.map((m) => `${m.target_type}:${m.target_id}`));
   const isMasked = (type: string, targetId: string) => !isOwnProfile && maskedSet.has(`${type}:${targetId}`);
 
@@ -385,6 +402,11 @@ function UserProfileInner() {
   const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
   const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
   const filteredServices = services.filter((s: any) => !isMasked("SERVICE", s.id));
+  const highlightedQuests = useMemo(() => selectProfileHighlights(
+    highlightedQuestOptions.filter((quest) => !isMasked("QUEST", quest.id)),
+    highlightedQuestIds,
+    highlightSeed,
+  ), [highlightedQuestOptions, highlightedQuestIds, maskedItems, isOwnProfile, highlightSeed]);
 
   const { data: followersCount = 0 } = useQuery({
     queryKey: ["followers-count", id],
@@ -683,8 +705,13 @@ function UserProfileInner() {
             {isLoggedIn && profile?.userId && (
               <CapabilitiesPanel ownerType="profile" ownerId={profile.userId} canManage={isOwnProfile} />
             )}
-            {/* Entities preview — shown first */}
-            {totalEntities > 0 && (
+            {/* Own profile: the same synchronized favorite-guild shortcuts as Home */}
+            {isOwnProfile && currentUser.id && (
+              <HomeOnboardingModules userId={currentUser.id} guildsOnly />
+            )}
+
+            {/* Other profiles: entities preview — shown first */}
+            {!isOwnProfile && totalEntities > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-display font-semibold">{t("uiUserProfile.entities2")}{totalEntities})</h3>
@@ -768,56 +795,26 @@ function UserProfileInner() {
             </div>
 
 
-            {/* Featured items — highlighted quests + services */}
-            {(() => {
-              const highlightedQuests = filteredQuestsCreated
-                .concat(filteredQuestsJoined.map((qm: any) => qm.quest).filter(Boolean))
-                .filter((q: any) => q && highlightedQuestIds.includes(q.id));
-              if (highlightedQuests.length === 0) return null;
-
-              // Only show explicitly highlighted quests, max 6
-              type HighlightItem = { type: "quest" | "service"; data: any };
-              const items: HighlightItem[] = highlightedQuests
-                .map((q: any) => ({ type: "quest" as const, data: q }))
-                .slice(0, 6);
-
-              return (
-                <section>
-                  <h3 className="font-display font-semibold mb-3 flex items-center gap-2">
-                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> {t("uiUserProfile.highlights")}
-                  </h3>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    {items.map((item) =>
-                      item.type === "quest" ? (
-                        <Link key={item.data.id} to={`/quests/${item.data.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all">
-                          <UnitCoverImage type="QUEST" imageUrl={item.data.cover_image_url} height="h-24" />
-                          <div className="p-4">
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{t("uiUserProfile.quest")}</p>
-                            <h4 className="font-display font-semibold truncate">{item.data.title}</h4>
-                            <Badge variant="outline" className="text-[10px] capitalize mt-1">{(item.data.status || "draft").toLowerCase().replace(/_/g, " ")}</Badge>
-                          </div>
-                        </Link>
-                      ) : (
-                        <Link key={item.data.id} to={`/services/${item.data.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all">
-                          {item.data.image_url && (
-                            <div className="h-24 bg-muted">
-                              <img src={item.data.image_url} alt={item.data.title} className="w-full h-full object-cover" />
-                            </div>
-                          )}
-                          <div className="p-4">
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{getLabel("service.label", persona)}</p>
-                            <h4 className="font-display font-semibold truncate">{item.data.title}</h4>
-                            {item.data.price_amount != null && (
-                              <Badge variant="secondary" className="text-[10px] mt-1">{item.data.price_amount === 0 ? t("uiUserProfile.free") : `€${item.data.price_amount}`}</Badge>
-                            )}
-                          </div>
-                        </Link>
-                      )
-                    )}
-                  </div>
-                </section>
-              );
-            })()}
+            {/* Three randomly selected highlighted quests */}
+            {highlightedQuests.length > 0 && (
+              <section>
+                <h3 className="font-display font-semibold mb-3 flex items-center gap-2">
+                  <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> {t("uiUserProfile.highlights")}
+                </h3>
+                <div className="grid gap-3 md:grid-cols-3">
+                  {highlightedQuests.map((quest: any) => (
+                    <Link key={quest.id} to={`/quests/${quest.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all">
+                      <UnitCoverImage type="QUEST" imageUrl={quest.cover_image_url} height="h-24" />
+                      <div className="p-4">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{t("uiUserProfile.quest")}</p>
+                        <h4 className="font-display font-semibold truncate">{quest.title}</h4>
+                        <Badge variant="outline" className="text-[10px] capitalize mt-1">{(quest.status || "draft").toLowerCase().replace(/_/g, " ")}</Badge>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Own profile: continue where left off */}
             {isOwnProfile && (
@@ -864,7 +861,7 @@ function UserProfileInner() {
               <div className="rounded-xl border border-dashed border-primary/30 p-4 text-center bg-primary/5">
                 <p className="text-sm text-foreground mb-2">{t("uiUserProfile.tellUsWhyYouReHere")}</p>
                 <Button size="sm" asChild>
-                  <Link to="/onboarding"><Sparkles className="h-4 w-4 mr-1" /> {t("uiUserProfile.takeTheQuiz")}</Link>
+                  <Link to="/onboarding/complet"><Sparkles className="h-4 w-4 mr-1" /> {t("uiUserProfile.takeTheQuiz")}</Link>
                 </Button>
               </div>
             )}

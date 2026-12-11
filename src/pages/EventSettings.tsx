@@ -121,7 +121,7 @@ export default function EventSettings() {
     if (error) { toast.error(t("uiEventSettings.failedToDeleteEvent")); return; }
     setDeleteDialogOpen(false);
     toast.success(t("uiEventSettings.eventDeleted"));
-    navigate(event.guild_id ? `/guilds/${event.guild_id}` : "/calendar");
+    navigate(event.guild_id ? `/guilds/${event.guild_id}` : "/work?tab=calendar");
   };
 
   return (

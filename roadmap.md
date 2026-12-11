@@ -30,3 +30,75 @@
 - [x] Sécuriser les émissions et réserver Commons Pulse aux admins de la plateforme.
 - [x] Créditer réellement le token d’une contribution liée à une sous-tâche.
 - [x] Tester les droits, les crédits et l’absence de double récompense (transaction annulée et parcours connecté temporaire).
+
+# Mise en production PR 95–98
+
+- [x] Confirmer main 7cda9438 et la clôture incluant les tâches du site déjà appliquée.
+- [x] Appliquer les migrations cadre, contrats et rappels du site, puis vérifier leurs objets en production.
+- [x] Redéployer guild-quest-sync sans lancer de synchronisation ni envoyer de rappel.
+- [x] Demander la republication du frontend (publication acceptée, mise en ligne en cours).
+
+# Republication des notifications PR 133–139
+
+- [x] Appliquer les trois migrations notifications dans l’ordre et vérifier leurs effets.
+- [x] Redéployer notify-fan-out.
+- [x] Contrôler la sécurité avant la republication incluant mcp (aucune alerte critique).
+
+- [x] Appliquer aussi la quatrième migration PR 139 avant la republication (accord reçu).
+
+# Preproduction notification validation
+
+- [x] Check available environments: current main shares the production database; no isolated draft exists.
+- [ ] Run supplied preprod-1-migrations.sql verbatim in order (blocked: file not attached and isolated test project not identified).
+- [ ] Run supplied preprod-2-tests.sql and report exact success or ÉCHEC lines (blocked: file not attached and isolated test project not identified).
+- [ ] Verify matching application code accompanies the test migrations (blocked: test project and unmerged branch code not identified).
+
+# Vérification et republication PR 138
+
+- [x] Vérifier les cinq migrations déjà appliquées et leurs miroirs identiques aux fichiers demandés.
+- [x] Vérifier les fonctions, les deux gardes actives et les droits des propositions de quête.
+- [x] Régénérer le manifeste MCP et confirmer les six outils demandés.
+- [x] Relancer le contrôle de sécurité avant republication (aucune alerte critique).
+- [x] Demander la republication incluant MCP (demande acceptée ; fin du déploiement non confirmée).
+
+# Mise en production PR 140
+
+- [x] Confirmer la fusion 5d4b96ee et appliquer 20270112140000_entity_deletion_rpc.sql telle quelle, sans annulation.
+- [x] Comparer le miroir appliqué au fichier demandé et vérifier la compilation après actualisation des déclarations.
+- [x] Vérifier les fonctions et leurs droits (comptes connectés seulement), et la garde des adhésions payées.
+- [x] Relancer le contrôle de sécurité : aucune alerte critique.
+- [x] Transmettre la republication du dernier main incluant la PR 140 ; fin du déploiement à confirmer.
+
+# Mise en production sécurité admin et home
+
+- [x] Appliquer 20270112160000_admin_security.sql telle quelle après l’arrivée de la PR 143.
+- [x] Appliquer 20270112150000_home_quests_guilds.sql de la PR 142 avec trois conversions de types exigées par le schéma réel.
+- [x] Vérifier les droits, les gardes, les déclencheurs et les trois lectures de la home avec un compte connecté.
+- [x] Redéployer send-dm-notification depuis la version fusionnée et vérifier qu’un appel anonyme est refusé.
+- [x] Relancer le contrôle de sécurité : aucune alerte critique.
+- [x] Demander la republication après les migrations et vérifications (fin du déploiement non confirmée).
+- [ ] Reporter dans la source de la PR 142 les trois conversions de types (bloqué : historique supabase/migrations réservé à la plateforme).
+
+# Mise en production PR 141 et 144
+
+- [x] Appliquer 20270113130000_notify_comments.sql à l’identique et vérifier les droits (seul écart du miroir : saut de ligne final ; 14 tests passent).
+- [x] Demander la republication incluant 4c842a65 et la migration PR 141 après contrôle de sécurité sans alerte critique.
+- [x] Déploiement Space2 et tri des quêtes confirmés en ligne (PR 144 et 145, migration quest_visits).
+- [ ] Exécuter hors migration la requête ponctuelle après publication (bloqué : fin de publication non confirmée et requête originale absente de l’historique accessible).
+- [x] Correction ponctuelle Wallonia exécutée après publication : Wallonia | true | 0.
+
+# Mise en production accueil admin et PR 146
+
+- [x] Appliquer la migration platform_pending_actions avant publication.
+- [x] Appliquer 20270113150000_notify_memberships.sql avec l’accord de PA ; seul écart du miroir : saut de ligne final.
+- [x] Vérifier les huit fonctions et leurs droits en production ; 14 tests passent, compilation réussie.
+- [x] Vérifier l’accueil admin connecté sans écriture : lecture 200, « À traiter » visible, aucune erreur navigateur.
+- [x] Contrôler la sécurité : aucune alerte critique ; demander ensuite la republication du dernier main incluant la PR 146.
+
+# Mise en production PR 151 et 152
+
+- [x] Confirmer main 92406859 et appliquer 20270113170000_notify_economy.sql en production avant publication (seul écart du miroir : saut de ligne final).
+- [x] Vérifier les sept fonctions et leurs droits : comptes connectés seulement.
+- [x] Contrôler la sécurité : aucune alerte critique ; onze tests de textes et traductions passent.
+- [x] Republication incluant les PR 151 et 152 demandée après la migration ; fin du déploiement non confirmée, le lot 5 n’a pas de migration.
+- [ ] Exécuter les tests SQL du lot 4 en préproduction (bloqué : aucun environnement isolé identifié ; le fichier interdit une exécution en production).

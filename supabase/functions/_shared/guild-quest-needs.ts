@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 /** La quête est bien celle reliée à ce projet, dans la guilde, non supprimée. */
-async function questOf(admin: any, guildId: string, projetId: string, questId: string) {
+export async function questOf(admin: any, guildId: string, projetId: string, questId: string) {
   if ((await linkedQuest(admin, projetId)) !== questId) throw new SyncError("not_linked", "quête non reliée à ce projet", 409);
   const { data: q } = await admin.from("quests").select("id, guild_id, is_deleted, created_by_user_id").eq("id", questId).maybeSingle();
   if (!q || q.is_deleted) throw new SyncError("gone", "quête supprimée", 410);
@@ -55,6 +55,8 @@ export interface BesoinSite { id?: unknown; need_id?: unknown; titre?: unknown; 
 /**
  * Écrit les besoins envoyés par le site (déjà fusionnés par lui : ce qui arrive ici est la version retenue).
  * Un besoin retiré côté site (supprime) est fermé, jamais effacé. Renvoie, pour chacun, l'identifiant CTG et la date.
+ * Le site n'envoie que les besoins publics (case « besoins publics » cochée par l'équipe) : ils sont marqués publics,
+ * donc visibles sur la face d'une quête réservée (membres de la guilde, suivi).
  */
 export async function pushNeeds(admin: any, guildId: string, projetId: string, questId: string, liste: BesoinSite[], auteur?: unknown) {
   const q = await questOf(admin, guildId, projetId, questId);
@@ -86,7 +88,7 @@ export async function pushNeeds(admin: any, guildId: string, projetId: string, q
       const { data: n } = await admin.from("quest_needs").select("id, quest_id").eq("id", needId).maybeSingle();
       if (!n || n.quest_id !== questId) throw new SyncError("forbidden", "besoin d'une autre quête", 403);
       const patch: Row = supprime ? { status: "CLOSED", updated_at: maj }
-        : { title: titre, description: txt(b?.description, 2000) || null, category: categorie, status: statut, updated_at: maj };
+        : { title: titre, description: txt(b?.description, 2000) || null, category: categorie, status: statut, is_public: true, updated_at: maj };
       await admin.from("quest_needs").update(patch).eq("id", needId);
       out.push({ id, need_id: needId, maj_le: maj });
       continue;
@@ -94,7 +96,7 @@ export async function pushNeeds(admin: any, guildId: string, projetId: string, q
     if (supprime) { out.push({ id, need_id: null, maj_le: null }); continue; }
     const { data: cree, error } = await admin.from("quest_needs").insert({
       quest_id: questId, title: titre, description: txt(b?.description, 2000) || null, category: categorie, status: statut,
-      created_by_user_id: author, updated_at: maj,
+      created_by_user_id: author, is_public: true, updated_at: maj,
     }).select("id").single();
     if (error || !cree) throw new SyncError("db", error?.message ?? "insert failed", 500);
     const { error: e2 } = await admin.from("quest_need_external_links").insert({ need_id: cree.id, source: SOURCE, external_id: id });

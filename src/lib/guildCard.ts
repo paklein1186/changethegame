@@ -18,6 +18,7 @@ export interface GuildCardSource {
   guild_topics?: { topics?: GuildCardTopic | null }[] | null;
   guild_territories?: { is_primary?: boolean | null; territories?: Omit<GuildCardTerritory, "is_primary"> | null }[] | null;
   guild_members?: unknown[] | null;
+  join_policy?: string | null;
 }
 
 export interface GuildCardView {
@@ -35,6 +36,8 @@ export interface GuildCardView {
   /** Fiche créée par un agent externe et que personne n'a encore revendiquée. */
   unclaimedImport: boolean;
   memberCount: number;
+  /** La description se lit sans compte (guilde ouverte ou sur candidature). */
+  descriptionPublic: boolean;
 }
 
 // Logos attribués automatiquement à la création d'une guilde : des formes au hasard, pas une identité.
@@ -46,6 +49,15 @@ const PLACEHOLDER = /\s*Fiche en cours de complétion sur [^\n]*?(?:disponible\.
 
 // Du plus précis au plus large : la commune d'abord, le pays en dernier.
 const LEVEL_RANK: Record<string, number> = { LOCALITY: 0, TOWN: 0, PROVINCE: 1, BIOREGION: 2, REGION: 2, OTHER: 3, NATIONAL: 4, CONTINENT: 5, GLOBAL: 6 };
+
+/**
+ * Une guilde ouverte (`OPEN`) ou sur candidature (`APPROVAL_REQUIRED`) se présente à tous : sa description se lit
+ * sans compte, sur sa page comme dans Explorer. Sur invitation, elle reste floutée pour les visiteurs
+ * (décision de PA du 2026-12-11).
+ */
+export function guildDescriptionIsPublic(joinPolicy: string | null | undefined): boolean {
+  return joinPolicy !== "INVITE_ONLY";
+}
 
 export function realLogo(url: string | null | undefined): string | null {
   return url && !GENERATED_LOGO.test(url) ? url : null;
@@ -63,9 +75,12 @@ export function cleanDescription(text: string | null | undefined): string {
   return (text ?? "").replace(PLACEHOLDER, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-export function guildLocation(rows: GuildCardSource["guild_territories"]): string[] {
+export function guildLocation(
+  rows: GuildCardSource["guild_territories"],
+  label: (t: Omit<GuildCardTerritory, "is_primary">) => string = (t) => t.name,
+): string[] {
   const list: GuildCardTerritory[] = [];
-  for (const r of rows ?? []) if (r.territories?.name) list.push({ ...r.territories, is_primary: r.is_primary });
+  for (const r of rows ?? []) if (r.territories?.name) list.push({ ...r.territories, name: label(r.territories) || r.territories.name, is_primary: r.is_primary });
   const rank = (t: GuildCardTerritory) => (t.is_primary ? -1 : LEVEL_RANK[(t.level ?? "").toUpperCase()] ?? 1);
   const sorted = [...list].sort((a, b) => rank(a) - rank(b));
   const names: string[] = [];
@@ -82,7 +97,13 @@ export function sharedTopicIds(guilds: GuildCardSource[]): Set<string> {
 
 export function guildCardView(
   guild: GuildCardSource,
-  opts: { hideTopicIds?: Iterable<string>; maxTopics?: number } = {},
+  opts: {
+    hideTopicIds?: Iterable<string>;
+    maxTopics?: number;
+    territoryLabel?: (t: Omit<GuildCardTerritory, "is_primary">) => string;
+    /** Nombre public (`guild_member_counts`) quand la liste des membres n'est pas lisible, pour un visiteur. */
+    memberCount?: number;
+  } = {},
 ): GuildCardView {
   const hide = new Set(opts.hideTopicIds ?? []);
   const maxTopics = opts.maxTopics ?? 4;
@@ -96,11 +117,12 @@ export function guildCardView(
     logoUrl: photoAsCover ? null : logo,
     initials: guildInitials(guild.name),
     isPlace: !!guild.is_physical_place,
-    location: guildLocation(guild.guild_territories),
+    location: guildLocation(guild.guild_territories, opts.territoryLabel),
     description: cleanDescription(guild.description),
     topics: topics.slice(0, maxTopics),
     hiddenTopicCount: Math.max(0, topics.length - maxTopics),
     unclaimedImport,
-    memberCount: guild.guild_members?.length ?? 0,
+    memberCount: opts.memberCount ?? guild.guild_members?.length ?? 0,
+    descriptionPublic: guildDescriptionIsPublic(guild.join_policy),
   };
 }
