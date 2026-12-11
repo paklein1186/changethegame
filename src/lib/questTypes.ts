@@ -65,24 +65,28 @@ export const QUEST_NATURE_LABELS: Record<QuestNature, string> = {
   IDEA:        "Idea",
   PROJECT:     "Project",
   MISSION:     "Mission",
+  METHODOLOGY: "Methodology",
 };
 
 export const QUEST_NATURE_DESCRIPTIONS: Record<QuestNature, string> = {
   IDEA:        "A rough concept — share it, gather feedback, upgrade when ready.",
   PROJECT:     "An open-ended collaboration with contributors over time.",
   MISSION:     "A scoped, funded deliverable with a clear budget and outcome.",
+  METHODOLOGY: "A shared method — also listed under Courses when public or members-only.",
 };
 
 export const QUEST_NATURE_COLORS: Record<QuestNature, string> = {
   IDEA:        "bg-gray-500/10 text-gray-400 border-gray-500/30",
   PROJECT:     "bg-violet-500/10 text-violet-700 border-violet-500/30",
   MISSION:     "bg-amber-500/10 text-amber-700 border-amber-500/30",
+  METHODOLOGY: "bg-cyan-500/10 text-cyan-700 border-cyan-500/30",
 };
 
 export const QUEST_NATURE_ICONS: Record<QuestNature, string> = {
   IDEA:        "💡",
   PROJECT:     "🔭",
   MISSION:     "💰",
+  METHODOLOGY: "🧭",
 };
 
 /** Auto-detect a funded quest — used to show the Mission badge */

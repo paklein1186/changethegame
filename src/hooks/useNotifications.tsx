@@ -1,11 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { notifText, notifColumns, localizeNotification, type NotifText } from "@/lib/notificationText";
+import { notifText, localizeNotification } from "@/lib/notificationText";
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import type { Notification } from "@/types";
-import { NotificationType, NotificationEntityType } from "@/types/enums";
+import { NotificationType } from "@/types/enums";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
-import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -34,77 +33,6 @@ const DEFAULT_PREFS: NotificationPreferences = {
   notificationFrequency: "INSTANT",
   pushEnabled: false,
 };
-
-function prefKeyForType(type: NotificationType): keyof NotificationPreferences | null {
-  switch (type) {
-    case NotificationType.QUEST_UPDATE:
-    case NotificationType.QUEST_CREATED:
-    case NotificationType.QUEST_UPDATED:
-    case NotificationType.QUEST_COMPLETED:
-      return "notifyOnQuestUpdates";
-    case NotificationType.COMMENT:
-    case NotificationType.QUEST_COMMENT:
-    case NotificationType.COMMENT_REPLY:
-    case NotificationType.UPVOTE:
-    case NotificationType.QUEST_UPVOTE:
-    case NotificationType.POST_UPVOTED:
-      return "notifyOnComments";
-    case NotificationType.BOOKING:
-    case NotificationType.BOOKING_REQUESTED:
-    case NotificationType.BOOKING_CONFIRMED:
-    case NotificationType.BOOKING_CANCELLED:
-    case NotificationType.BOOKING_UPDATED:
-    case NotificationType.BOOKING_REQUIRES_PAYMENT:
-      return "notifyOnBookings";
-    case NotificationType.POD_CREATED:
-    case NotificationType.POD_MESSAGE:
-      return "notifyOnPodMessages";
-    case NotificationType.GUILD_MEMBER_ADDED:
-    case NotificationType.GUILD_ROLE_CHANGED:
-    case NotificationType.GUILD_QUEST_CREATED:
-    case NotificationType.INVITE:
-    case NotificationType.APPLICATION_APPROVED:
-    case NotificationType.APPLICATION_REJECTED:
-    case NotificationType.UNIT_NEW_GUILD_JOIN_REQUEST:
-    case NotificationType.UNIT_NEW_POD_JOIN_REQUEST:
-    case NotificationType.ENTITY_NEW_DECISION:
-    case NotificationType.ENTITY_NEW_RITUAL:
-    case NotificationType.BULK_MENTION_MEMBERS:
-    case NotificationType.BULK_MENTION_FOLLOWERS:
-      return "notifyOnGuildActivity";
-    case NotificationType.FOLLOWER_NEW:
-    case NotificationType.FOLLOWER_ACTIVITY:
-      return "notifyOnFollowerActivity";
-    case NotificationType.XP_GAINED:
-    case NotificationType.ACHIEVEMENT_UNLOCKED:
-      return "notifyOnXpAndAchievements";
-    case NotificationType.FOLLOWED_USER_NEW_POST:
-    case NotificationType.FOLLOWED_ENTITY_NEW_POST:
-    case NotificationType.FOLLOWED_USER_NEW_SERVICE:
-    case NotificationType.FOLLOWED_USER_NEW_COURSE:
-    case NotificationType.FOLLOWED_ENTITY_NEW_SERVICE:
-    case NotificationType.FOLLOWED_ENTITY_NEW_COURSE:
-      return "notifyOnFollowerActivity";
-    case NotificationType.DIRECT_MESSAGE_RECEIVED:
-    case NotificationType.MESSAGE_PRIVATE:
-      return "notifyOnPodMessages";
-    case NotificationType.CONTRIBUTION_LOGGED:
-      return "notifyOnXpAndAchievements";
-    default:
-      return null;
-  }
-}
-
-// ─── Browser Push Helper ────────────────────────────────────
-
-function sendBrowserNotification(title: string, body: string, deepLinkUrl: string) {
-  if (!("Notification" in window)) return;
-  if (Notification.permission !== "granted") return;
-  try {
-    const n = new window.Notification(title, { body, icon: "/favicon.ico", tag: `qh-${Date.now()}` });
-    n.onclick = () => { window.focus(); window.location.href = deepLinkUrl; n.close(); };
-  } catch { /* silent */ }
-}
 
 export async function requestPushPermission(): Promise<boolean> {
   if (!("Notification" in window)) return false;
@@ -244,15 +172,8 @@ interface NotificationStore {
   markAllAsRead: () => void;
   preferences: NotificationPreferences;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => void;
-  notifyQuestUpdate: (params: { questId: string; questUpdateId: string; updateTitle: string; }) => void;
-  notifyGuildQuestCreated: (params: { guildId: string; questId: string; questTitle: string }) => void;
-  notifyFollowersQuestCreated: (params: { questId: string; questTitle: string }) => void;
-  notifyPodMessage: (params: { podId: string; authorId: string; snippet: string }) => void;
-  notifyXpGained: (params: { userId: string; amount: number; reason: string }) => void;
-  notifyAchievement: (params: { userId: string; achievementTitle: string }) => void;
   notifyDecisionCreated: (params: { entityType: string; entityId: string; entityName: string; question: string; creatorUserId: string; decisionId?: string }) => void;
   notifyRitualCreated: (params: { entityType: string; entityId: string; entityName: string; ritualTitle: string; creatorUserId: string }) => void;
-  notifyFollowedEntityNewPost: (params: { entityType: string; entityId: string; entityName: string; postId: string; authorUserId: string; authorName?: string; roomId?: string; roomName?: string; deepLinkUrl?: string; body?: string }) => void;
 }
 
 const NotificationContext = createContext<NotificationStore>(null!);
@@ -287,33 +208,6 @@ function stripMentionTokens(content: string): string {
     const name = m.match(/@\[([^\]]+)\]/)?.[1] ?? "";
     return `@${name}`;
   });
-}
-
-// ─── Helper: send one notification through the server (send_notifications) ──
-// The server checks type, link and the sender's relation to the recipient, and skips
-// a duplicate sent less than a minute ago (the client could not see others' rows).
-
-async function insertNotification(params: {
-  userId: string;
-  type: string;
-  title: string;
-  body?: string;
-  relatedEntityType?: string;
-  relatedEntityId?: string;
-  deepLinkUrl?: string;
-  data?: Record<string, unknown>;
-}): Promise<boolean> {
-  const { inserted } = await sendNotifications({
-    user_id: params.userId,
-    type: params.type,
-    title: params.title,
-    body: params.body || null,
-    related_entity_type: params.relatedEntityType || null,
-    related_entity_id: params.relatedEntityId || null,
-    deep_link_url: params.deepLinkUrl || null,
-    data: params.data || null,
-  });
-  return inserted > 0;
 }
 
 // ─── Helper: Map localStorage prefs to/from DB prefs ────────
@@ -483,155 +377,8 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     qc.invalidateQueries({ queryKey: ["notifications", userId] });
   }, [userId, qc]);
 
-  const addNotification = useCallback(async (input: {
-    userId: string; type: NotificationType | string;
-    /** Texte traduisible (src/lib/notificationText.ts) ; `title`/`body` seulement pour un texte déjà écrit par une personne. */
-    text?: NotifText; title?: string; body?: string;
-    relatedEntityType?: string; relatedEntityId?: string;
-    deepLinkUrl: string; data?: Record<string, unknown>;
-  }) => {
-    const { text, ...rest } = input;
-    const params = text
-      ? { ...rest, title: text.title, body: text.body, data: { ...(rest.data ?? {}), i18n: text.i18n } }
-      : { ...rest, title: rest.title ?? "", body: rest.body ?? "" };
-    // Only check preferences if notification is for the current user
-    if (params.userId === userId) {
-      const prefKey = prefKeyForType(params.type as NotificationType);
-      if (prefKey && !prefsRef.current[prefKey]) return;
-      if (prefsRef.current.notificationFrequency === "NEVER") return;
-    }
-
-    const inserted = await insertNotification(params);
-    if (!inserted) return;
-
-    qc.invalidateQueries({ queryKey: ["notifications", params.userId] });
-
-    // Only send browser push for current user's own notifications
-    if (params.userId === userId && prefsRef.current.pushEnabled && prefsRef.current.notificationFrequency === "INSTANT") {
-      const shown = localizeNotification({ title: params.title, body: params.body, data: params.data });
-      sendBrowserNotification(shown.title, shown.body, params.deepLinkUrl);
-    }
-  }, [userId, qc]);
-
-  // ── Trigger: Quest update — notify ALL participants ──
-
-  const notifyQuestUpdate = useCallback(async ({ questId, questUpdateId, updateTitle }: any) => {
-    try {
-      const { data: participants } = await supabase
-        .from("quest_participants")
-        .select("user_id")
-        .eq("quest_id", questId);
-      if (!participants?.length) return;
-
-      for (const p of participants) {
-        if (p.user_id === userId) continue; // skip the updater
-        await addNotification({
-          userId: p.user_id, type: NotificationType.QUEST_UPDATE,
-          text: notifText("questUpdate", { update: updateTitle }),
-          relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
-          deepLinkUrl: `/quests/${questId}#updates`,
-        });
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyQuestUpdate error:", err);
-    }
-  }, [userId, addNotification]);
-
-  // ── Trigger: Guild quest created — notify ALL guild members + creator's followers ──
-
-  const notifyGuildQuestCreated = useCallback(async ({ guildId, questId, questTitle }: any) => {
-    try {
-      const notifiedSet = new Set<string>();
-
-      // 1. Notify all guild members (not just admins)
-      const { data: members } = await supabase
-        .from("guild_members")
-        .select("user_id")
-        .eq("guild_id", guildId);
-
-      for (const m of members ?? []) {
-        if (m.user_id === userId) continue;
-        if (notifiedSet.has(m.user_id)) continue;
-        notifiedSet.add(m.user_id);
-        await addNotification({
-          userId: m.user_id, type: NotificationType.GUILD_QUEST_CREATED,
-          text: notifText("guildQuestCreated", { quest: questTitle }),
-          relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
-          deepLinkUrl: `/quests/${questId}`,
-        });
-      }
-
-      // 2. Notify followers of the quest creator
-      if (userId) {
-        const { data: followers } = await supabase
-          .from("follows")
-          .select("follower_id")
-          .eq("target_type", "USER")
-          .eq("target_id", userId);
-
-        for (const f of followers ?? []) {
-          if (f.follower_id === userId) continue;
-          if (notifiedSet.has(f.follower_id)) continue;
-          notifiedSet.add(f.follower_id);
-          await addNotification({
-            userId: f.follower_id, type: NotificationType.QUEST_CREATED,
-            text: notifText("followedUserQuest", { quest: questTitle }),
-            relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
-            deepLinkUrl: `/quests/${questId}`,
-          });
-        }
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyGuildQuestCreated error:", err);
-    }
-  }, [userId, addNotification]);
-
-  // ── Trigger: Pod message — notify ALL pod members except author ──
-
-  const notifyPodMessage = useCallback(async ({ podId, authorId, snippet }: any) => {
-    try {
-      const { data: members } = await supabase
-        .from("pod_members")
-        .select("user_id")
-        .eq("pod_id", podId);
-      if (!members?.length) return;
-
-      for (const member of members) {
-        if (member.user_id === authorId) continue; // skip the message author
-        await addNotification({
-          userId: member.user_id, type: NotificationType.POD_MESSAGE,
-          text: notifText("podMessage", { snippet: (snippet || "").slice(0, 60) }),
-          relatedEntityType: NotificationEntityType.POD, relatedEntityId: podId,
-          deepLinkUrl: `/pods/${podId}#chat`,
-        });
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyPodMessage error:", err);
-    }
-  }, [addNotification]);
-
-  // ── Trigger: XP gained ──
-
-  const notifyXpGained = useCallback(async ({ userId: targetUserId, amount, reason }: any) => {
-    await addNotification({
-      userId: targetUserId, type: NotificationType.XP_GAINED,
-      text: notifText("xpGained", { amount, reason: reason ?? "" }),
-      relatedEntityType: NotificationEntityType.USER, relatedEntityId: targetUserId,
-      deepLinkUrl: "/me",
-    });
-  }, [addNotification]);
-
-  // ── Trigger: Achievement unlocked ──
-
-  const notifyAchievement = useCallback(async ({ userId: targetUserId, achievementTitle, relatedEntityType, relatedEntityId, deepLinkUrl }: any) => {
-    await addNotification({
-      userId: targetUserId, type: NotificationType.ACHIEVEMENT_UNLOCKED,
-      text: notifText("achievementUnlocked", { achievement: achievementTitle ?? "" }),
-      relatedEntityType: relatedEntityType || NotificationEntityType.ACHIEVEMENT,
-      relatedEntityId: relatedEntityId || "",
-      deepLinkUrl: deepLinkUrl || "/me/milestones",
-    });
-  }, [addNotification]);
+  // Les notifications d'autres personnes (nouvelles de quête, quêtes créées, messages de pod,
+  // publications) sont annoncées par la base : src/lib/broadcastNotifications.ts.
 
   // ── Trigger: Decision created — notify entity members + followers via bulk insert ──
 
@@ -677,88 +424,11 @@ export function NotificationProvider({ children, currentUserId }: { children: Re
     }
   }, []);
 
-  // ── Trigger: Notify followers of quest creator (no guild context) ──
-
-  const notifyFollowersQuestCreated = useCallback(async ({ questId, questTitle }: any) => {
-    try {
-      if (!userId) return;
-      const { data: followers } = await supabase
-        .from("follows")
-        .select("follower_id")
-        .eq("target_type", "USER")
-        .eq("target_id", userId);
-
-      for (const f of followers ?? []) {
-        if (f.follower_id === userId) continue;
-        await addNotification({
-          userId: f.follower_id, type: NotificationType.QUEST_CREATED,
-          text: notifText("followedUserQuest", { quest: questTitle }),
-          relatedEntityType: NotificationEntityType.QUEST, relatedEntityId: questId,
-          deepLinkUrl: `/quests/${questId}`,
-        });
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyFollowersQuestCreated error:", err);
-    }
-  }, [userId, addNotification]);
-
-  // ── Trigger: New post in followed entity — notify members + followers ──
-
-  const notifyFollowedEntityNewPost = useCallback(async ({
-    entityType, entityId, entityName, postId, authorUserId,
-    authorName, roomId, roomName, deepLinkUrl, body,
-  }: {
-    entityType: string; entityId: string; entityName: string; postId: string; authorUserId: string;
-    authorName?: string; roomId?: string; roomName?: string; deepLinkUrl?: string; body?: string;
-  }) => {
-    try {
-      const notifiedSet = new Set<string>();
-      // Un corps fourni par l'appelant reste tel quel ; sinon le texte se traduit chez la personne qui lit.
-      const postText = body
-        ? { ...notifText("entityPost", { entity: entityName }), body }
-        : roomId
-          ? notifText("entityPostInRoom", { entity: entityName, actor: authorName || "", room: roomName || "" })
-          : notifText("entityPostBy", { entity: entityName, actor: authorName || "" });
-      const resolvedLink = deepLinkUrl || `/`;
-
-      // 1. Notify entity members
-      const tableCfg: Record<string, { table: string; col: string }> = {
-        GUILD: { table: "guild_members", col: "guild_id" },
-        COMPANY: { table: "company_members", col: "company_id" },
-      };
-      const cfg = tableCfg[entityType];
-      if (cfg) {
-        const { data: members } = await supabase.from(cfg.table as any).select("user_id").eq(cfg.col, entityId).limit(200);
-        for (const m of (members ?? []) as any[]) {
-          if (m.user_id === authorUserId) continue;
-          notifiedSet.add(m.user_id);
-          await addNotification({ userId: m.user_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, text: postText, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
-        }
-      }
-
-      // 2. Notify followers of the entity
-      const { data: followers } = await supabase.from("follows").select("follower_id").eq("target_type", entityType).eq("target_id", entityId).limit(500);
-      for (const f of followers ?? []) {
-        if (f.follower_id === authorUserId || notifiedSet.has(f.follower_id)) continue;
-        notifiedSet.add(f.follower_id);
-        await addNotification({ userId: f.follower_id, type: NotificationType.FOLLOWED_ENTITY_NEW_POST, text: postText, relatedEntityType: entityType as any, relatedEntityId: postId, deepLinkUrl: resolvedLink });
-      }
-    } catch (err) {
-      console.error("[Notifications] notifyFollowedEntityNewPost:", err);
-    }
-  }, [userId, addNotification]);
-
   return (
     <NotificationContext.Provider value={{
       notifications: dbNotifications, unreadCount, markAsRead, markAllAsRead,
       preferences, updatePreferences,
-      notifyQuestUpdate,
-      notifyGuildQuestCreated,
-      notifyFollowersQuestCreated,
-      notifyPodMessage,
-      notifyXpGained, notifyAchievement,
       notifyDecisionCreated, notifyRitualCreated,
-      notifyFollowedEntityNewPost,
     }}>
       {children}
     </NotificationContext.Provider>

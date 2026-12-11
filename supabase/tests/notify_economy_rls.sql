@@ -121,13 +121,13 @@ SELECT pg_temp.expect('son auteur prévient l''autre signataire', pg_temp.call(3
 SELECT pg_temp.expect('avec le numéro enregistré', pg_temp.body(2, 'amendment_proposed'),
   'Avenant n° 2 proposé | Un nouvel avenant est proposé au contrat de « Quête de test (économie) »');
 
--- La barrière générique ne laisse plus passer ces types ni le lien par contribution
+-- La barrière générique est fermée depuis le lot 5 (20270113190000) : un compte ne l'appelle plus
 SELECT pg_temp.expect('send_notifications refuse les distributions',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9500000-0000-4000-8000-000000000002","type":"quest_distribution","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type quest_distribution cannot be sent from the app');
+  '42501');
 SELECT pg_temp.expect('send_notifications refuse les jalons, même à soi-même',
   pg_temp.ask(1, $q$SELECT (x->>'inserted') FROM public.send_notifications('[{"user_id":"f9500000-0000-4000-8000-000000000001","type":"milestone_completed","title":"Faux"}]'::jsonb) AS x$q$),
-  'Notification type milestone_completed cannot be sent from the app');
+  '42501');
 
 SELECT 'Tous les contrôles des notifications d''économie sont passés' AS resultat;
 ROLLBACK;

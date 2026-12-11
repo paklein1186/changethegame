@@ -116,7 +116,42 @@
     "openFullEditor": "Open full editor",
     "viewQuest": "View quest",
     "localAllies": "Local Allies Who Could Help",
-    "otherNextSteps": "Other next steps:"
+    "otherNextSteps": "Other next steps:",
+    "create": "Create",
+    "createSub": "Launch something new",
+    "develop": "Develop",
+    "developSub": "Advance your work",
+    "findPeople": "Find People",
+    "findPeopleSub": "Connect with allies",
+    "explorePath": "Explore",
+    "explorePathSub": "Discover opportunities",
+    "territories": "Territories",
+    "territoriesSub": "Your local ecosystem",
+    "guidance": "Guidance",
+    "guidanceSub": "AI-assisted reflection",
+    "modelOverview": {
+      "title": "Understand the model at a glance",
+      "subtitle": "The living map of territories, and the mechanics that hold cooperation together.",
+      "mapCta": "Explore all territories",
+      "cards": {
+        "economy": {
+          "title": "Five currencies, one job each",
+          "subtitle": "Coins, $CTG, XP, Credits and Shares — never interchangeable."
+        },
+        "trust": {
+          "title": "Trust & governance",
+          "subtitle": "The Trust Graph makes trust and contribution visible, not just money invested."
+        },
+        "vision": {
+          "title": "Vision & manifesto",
+          "subtitle": "Why this commons exists, and what it refuses to be."
+        },
+        "useCases": {
+          "title": "Use cases",
+          "subtitle": "Who uses changethegame, and for what."
+        }
+      }
+    }
   },
   "settings": {
     "title": "Settings",
@@ -5013,7 +5048,10 @@
     "add": "Add",
     "cvToggle": "Paste my CV or LinkedIn profile",
     "cvPlaceholder": "Paste the text of your CV or of your LinkedIn profile (export as PDF, then copy the text).",
-    "cvPrivacy": "Private: only you can see this text. It is used only to suggest what you can offer, when you run the analysis."
+    "cvPrivacy": "Private: only you can see this text. It is used only to suggest what you can offer, when you run the analysis.",
+    "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it.",
+    "confirmed": "Capability confirmed: it now shows on your profile.",
+    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again."
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",
@@ -6250,7 +6288,8 @@
     "hideCompletedTasks": "Hide completed tasks",
     "hideDescription": "Hide description",
     "description": "+ Description",
-    "undo": "Undo"
+    "undo": "Undo",
+    "statusNotSaved": "Status not saved"
   },
   "uiSourceRoleTransfer": {
     "sourceRoleTransferred": "Source role transferred!",
@@ -6848,7 +6887,33 @@
     "ideas": "Ideas"
   },
   "uiHomeFeed": {
-    "myTaskBoard": "My Task Board"
+    "myTaskBoard": "My Task Board",
+    "couldNotSaveToTerritoryMemory": "Could not save to territory memory",
+    "questDraftSaved": "Quest draft saved!",
+    "yourContributionHasEnrichedTheTerritory": "Your contribution has enriched the territory.",
+    "questDraftGeneratedFromYourVision": "Quest draft generated from your vision:",
+    "questTitle": "Quest title…",
+    "questDescription": "Quest description…",
+    "topics": "Topics:",
+    "saveAsDraft": "Save as draft",
+    "openFullEditor": "Open full editor",
+    "viewQuest": "View quest",
+    "localAlliesWhoCouldHelp": "Local Allies Who Could Help",
+    "otherNextSteps": "Other next steps:",
+    "startOver": "Start over",
+    "thanksYourIdeaHasBeenSaved": "Thanks! Your idea has been saved for the team.",
+    "couldNotSaveIdea": "Could not save idea",
+    "voiceInputIsNotSupportedIn": "Voice input is not supported in this browser. Please use Chrome or Edge.",
+    "microphonePermissionDeniedPleaseAllowAccess": "Microphone permission denied. Please allow access in your browser settings, or open the app in a new tab.",
+    "couldNotAccessMicrophonePleaseTry": "Could not access microphone. Please try again or use a different browser.",
+    "couldNotCaptureAudioPleaseTry": "Could not capture audio. Please try again.",
+    "failedToStartVoiceCaptureTry": "Failed to start voice capture. Try opening the app in a new tab.",
+    "hereAreSomeNextSteps": "Here are some next steps:",
+    "weReNotSureHowTo": "We're not sure how to route this yet, but we've saved your idea for the team. 💡",
+    "couldNotSaveQuest": "Could not save quest",
+    "skills": "Skills:",
+    "somethingWentWrong": "Something went wrong",
+    "thinking": "Thinking…"
   },
   "uiFeedDisplayToggle": {
     "listView": "List view",
@@ -7603,7 +7668,11 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "deleteLesson": "Delete lesson",
-    "lessonContentPlaceholder": "# Lesson content\n\nWrite in Markdown…"
+    "lessonContentPlaceholder": "# Lesson content\n\nWrite in Markdown…",
+    "subtitle": "Subtitle",
+    "shortSubtitle": "Short subtitle",
+    "durationMin": "Duration (min)",
+    "summary": "Summary"
   },
   "uiCreateBioregion": {
     "bioregionName": "Bioregion name *",
@@ -11510,7 +11579,8 @@
     "watchVideo": "Watch video",
     "lessonOf": "Lesson {{n}} of {{total}}",
     "purchaseToUnlock": "Purchase this course (€{{price}}) to unlock all lessons.",
-    "saveFailed": "Could not save your progress"
+    "saveFailed": "Could not save your progress",
+    "lesson": "Lesson"
   },
   "uiMilestonesHub": {
     "markAsCompleted": "Mark as completed",
@@ -13411,7 +13481,9 @@
     "badge": "Badge"
   },
   "uiAdminOverview": {
-    "keyFigures": "Key figures"
+    "keyFigures": "Key figures",
+    "viewAll": "View all",
+    "recentCriticalNotifications": "Recent Critical Notifications"
   },
   "uiAdminStewardship": {
     "error": "Error"
@@ -15547,6 +15619,18 @@
       "title": "New post in {{entity}}",
       "body": "{{actor}} posted in #{{room}} — {{entity}}"
     },
+    "followedUserPost": {
+      "title": "New post from someone you follow",
+      "body": "{{actor}} published a new post"
+    },
+    "questProposalSubmitted": {
+      "title": "New proposal on your quest",
+      "body": "{{actor}} proposed: “{{proposal}}”"
+    },
+    "decisionVote": {
+      "title": "Someone responded to your decision",
+      "body": "A member responded to “{{question}}”"
+    },
     "contributionLogged": {
       "title": "Contribution recorded",
       "body": "{{amount}} {{unit}} for “{{quest}}” in {{entity}}"
@@ -15862,6 +15946,283 @@
     "pending": "Pending",
     "earned": "+{{xp}} XP earned",
     "waiting": "Waiting"
+  },
+  "faqPage": {
+    "headerTitle": "FAQ — changethegame",
+    "headerAlpha": "(Alpha)",
+    "headerSubtitle": "An evolving platform, co-built with its users",
+    "introBannerTitle": "🌱 This is an alpha version",
+    "introBannerText": "You are a co-builder, not just a user. Features evolve based on your feedback. Your contributions shape the DNA of the platform.",
+    "searchPlaceholder": "Search a question...",
+    "noResults": "No questions match your search. Try different keywords.",
+    "ctaTitle": "Help shape changethegame",
+    "ctaText": "This FAQ evolves with you. Suggest improvements, ask questions, contribute.",
+    "ctaButton": "Give feedback",
+    "finalNote": "changethegame is an evolving commons — built with you, not for you. 🌟"
+  },
+  "uiContinueWhereLeftOff": {
+    "continueWhereYouLeftOff": "Continue where you left off",
+    "application": "Application"
+  },
+  "uiFeedToggle": {
+    "myTopicsOnly": "My Topics only",
+    "showAll": "Show All"
+  },
+  "uiGuidedPathways": {
+    "back": "Back",
+    "describeWhatYouHaveInMind": "Describe what you have in mind…",
+    "suggestedNextSteps": "Suggested next steps:",
+    "somethingWentWrong": "Something went wrong",
+    "askSomethingElse": "Ask something else",
+    "thinking": "Thinking…"
+  },
+  "uiHeroAI": {
+    "suggestionsForYou": "Suggestions for you",
+    "stopListening": "Stop listening",
+    "aiAssistant": "AI Assistant",
+    "listening": "Listening...",
+    "askMeAnything": "Ask me anything...",
+    "voiceInput": "Voice input",
+    "thinking": "Thinking...",
+    "askSomethingElse": "Ask something else"
+  },
+  "uiHomeStats": {
+    "completeYourSetup": "Complete your setup",
+    "stepsDone": "steps done",
+    "viewChecklist": "View checklist",
+    "xp": "⭐ XP",
+    "guilds": "Guilds",
+    "quests": "Quests",
+    "viewAll": "View all"
+  },
+  "uiLandingAIGuide": {
+    "notSureWhereToStart": "Not sure where to start?",
+    "tellOurAiGuideWhatYou": "Tell our AI guide what you're looking for — it'll point you to the right quests, guilds, and collaborators.",
+    "whatAreYouLookingFor": "What are you looking for?",
+    "signUpToGetStarted": "Sign up to get started",
+    "aiGuide": "AI Guide",
+    "thinking": "Thinking...",
+    "exploreRelated": "Explore related",
+    "askSomethingElse": "Ask something else"
+  },
+  "uiMilestoneJourney": {
+    "markAsCompleted": "Mark as completed",
+    "yourJourney": "Your Journey",
+    "nextSteps": "Next steps (",
+    "showLess": "Show less",
+    "showAllNextSteps": "Show all next steps (",
+    "completed": "completed (",
+    "credits": "Credits",
+    "fullPage": "Full page",
+    "hide": "Hide",
+    "show": "Show"
+  },
+  "uiQuickShortcuts": {
+    "myBookings": "My Bookings",
+    "myPartners": "My Partners",
+    "quickAccess": "Quick access"
+  },
+  "uiShareholderCTA": {
+    "buyMoreClassB": "Buy more Class B",
+    "applyClassA": "Apply Class A",
+    "becomeAMemberOfChangethegame": "Become a member of changethegame",
+    "coOwnThePlatformVoteOn": "Co-own the platform, vote on decisions, and shape the ecosystem's future. Three share classes: Guardian, Steward, and Strategic Partner.",
+    "guardian": "Guardian",
+    "steward": "Steward",
+    "weight": "Weight:",
+    "governance": "Governance",
+    "exploreStewardshipOptions": "Explore Stewardship Options"
+  },
+  "uiThisWeekInEcosystem": {
+    "thisWeekInTheEcosystem": "This week in the ecosystem",
+    "curatedQuests": "Curated Quests",
+    "viewAll": "View all",
+    "coins": "Coins",
+    "highlightedGuilds": "Highlighted Guilds",
+    "trendingTerritories": "Trending Territories",
+    "featuredHouses": "Featured Houses"
+  },
+  "uiYourUniverse": {
+    "yourUniverse": "Your Universe",
+    "recommendedQuests": "Recommended Quests",
+    "guildsForYou": "Guilds for you",
+    "peopleToFollow": "People to follow",
+    "servicesYouMightNeed": "Services you might need",
+    "viewAll": "View all",
+    "pods": "Pods",
+    "courses": "Courses",
+    "free": "Free"
+  },
+  "uiTerritoryOverviewTab": {
+    "relatedTerritories": "Related Territories",
+    "subTerritories": "Sub-territories",
+    "parent": "Parent",
+    "neighbours": "Neighbours",
+    "connectedHumans": "Connected Humans",
+    "followers": "Followers"
+  },
+  "uiTerritoryPostsTab": {
+    "noPostsAbout": "No posts about",
+    "beTheFirstToShareSomething": "Be the first to share something!"
+  },
+  "uiContextualActions": {
+    "startANewCreation": "Start a new Creation",
+    "offerASkillSession": "Offer a Skill Session",
+    "joinACircleOrStudio": "Join a Circle or Studio",
+    "exploreYourHouses": "Explore your Houses",
+    "seeInspirationsFromYourCircles": "See inspirations from your circles",
+    "startAMission": "Start a Mission",
+    "postAService": "Post a Service",
+    "joinAGuild": "Join a Guild",
+    "exploreOpportunitiesInYourTerritories": "Explore opportunities in your territories",
+    "startAQuest": "Start a Quest",
+    "shareAnOffering": "Share an Offering",
+    "joinACircleOrGuild": "Join a Circle or Guild",
+    "checkCollaborationsInProgress": "Check collaborations in progress",
+    "exploreYourHybridHouses": "Explore your hybrid Houses",
+    "manageMyOrganizations": "Manage my Organizations",
+    "createAService": "Create a Service",
+    "postAJob": "Post a Job",
+    "exploreGuildsNetworks": "Explore Guilds & Networks",
+    "offerAService": "Offer a Service",
+    "joinACommunity": "Join a Community",
+    "reviewPartnershipRequests": "Review partnership requests",
+    "findPartners": "Find partners",
+    "explore": "Explore"
+  },
+  "uiGuildEdit": {
+    "guildNotFound": "Guild not found.",
+    "youMustBeAnAdminOf": "You must be an admin of this guild to edit it.",
+    "guildUpdated": "Guild updated!",
+    "alreadyAMember": "Already a member",
+    "memberAdded": "Member added!",
+    "memberRemoved": "Member removed",
+    "backToGuild": "Back to guild",
+    "editGuild": "Edit Guild",
+    "name": "Name",
+    "description": "Description",
+    "guild": "Guild",
+    "topicsHouses": "Topics (Houses)",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
+    "territories": "Territories",
+    "saveChanges": "Save changes",
+    "members": "Members (",
+    "addMember": "Add member",
+    "addMember2": "Add Member",
+    "selectAUser": "Select a user",
+    "addToGuild": "Add to guild",
+    "demoteToMember": "Demote to member",
+    "promoteToAdmin": "Promote to admin",
+    "approved": "Approved",
+    "awaitingModeration": "Awaiting moderation",
+    "logo": "Logo",
+    "squareLogoRecommended256256": "Square logo, recommended 256×256",
+    "bannerOptional": "Banner (optional)",
+    "wideBannerRecommended1200400": "Wide banner, recommended 1200×400",
+    "type": "Type",
+    "network": "Network",
+    "collective": "Collective",
+    "demote": "Demote",
+    "promote": "Promote"
+  },
+  "uiMyContentTabs": {
+    "questsICreated": "Quests I Created",
+    "newQuest": "New quest",
+    "noQuestsCreatedYet": "No quests created yet.",
+    "xpReward": "XP reward",
+    "coins": "Coins",
+    "draft": "Draft",
+    "questsIJoined": "Quests I Joined",
+    "youHavenTJoinedAnyQuests": "You haven't joined any quests yet.",
+    "role": "Role:",
+    "myGuilds": "My Guilds",
+    "youReNotAMemberOf": "You're not a member of any guilds yet.",
+    "exploreGuilds": "Explore guilds",
+    "myPods": "My Pods",
+    "youReNotInAnyPods": "You're not in any pods yet.",
+    "newCourse": "New course",
+    "noCoursesCreatedYet": "No courses created yet.",
+    "youHavenTEnrolledInAny": "You haven't enrolled in any courses.",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "explorePods": "Explore pods",
+    "coursesITeach": "Courses I Teach",
+    "published": "Published",
+    "free": "Free",
+    "paid": "Paid",
+    "coursesIMTaking": "Courses I'm Taking",
+    "browseCourses": "Browse courses",
+    "complete": "% complete"
+  },
+  "uiCalendarPage": {
+    "eventsFromYour": "Events from your",
+    "andRegistrations": "and registrations.",
+    "eventsFromMy": "Events from my",
+    "eventsIMRegisteredTo": "Events I'm registered to",
+    "loadingEvents": "Loading events…",
+    "noEventsFound": "No events found.",
+    "registered": "Registered",
+    "calendar": "Calendar",
+    "upcoming": "Upcoming",
+    "past": "Past"
+  },
+  "uiMyGuilds": {
+    "member": "Member",
+    "back": "Back",
+    "myGuilds": "My Guilds",
+    "loading": "Loading…",
+    "youHavenTJoinedAnyGuilds": "You haven't joined any guilds yet.",
+    "browseGuilds": "Browse guilds",
+    "iAmAdmin": "I am Admin (",
+    "iAmMember": "I am Member ("
+  },
+  "uiTerritoryDetail": {
+    "territoryNotFound": "Territory not found",
+    "backToExplore": "← Back to Explore",
+    "back": "Back",
+    "follow": "Follow",
+    "overview": "Overview",
+    "memoryEntries": "memory entries",
+    "following": "Following",
+    "posts": "Posts",
+    "ecosystem": "Ecosystem",
+    "living": "Living",
+    "library": "Library",
+    "contribute": "Contribute",
+    "graph": "Graph"
+  },
+  "skillServices": {
+    "pickATime": "Propose a day and a time.",
+    "openCalendarHint": "{{name}} has not set their availability yet: propose a time. The request is free and {{name}} accepts or declines it.",
+    "reviewHint": "Pick a slot: {{name}} accepts or declines every request.",
+    "proposeATime": "When would suit you?",
+    "requestSent": "Request sent",
+    "requestSentHint": "{{name}} has been notified and will answer here.",
+    "paused": "This service is paused for now.",
+    "answerTitle": "A request is waiting for you",
+    "answerHint": "Accept it if the time suits you, otherwise decline it: the person is told either way.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Request accepted",
+    "declined": "Request declined",
+    "answerFailed": "Your answer could not be saved. Try again.",
+    "setAvailabilityTitle": "Set your availability",
+    "setAvailabilityHint": "This service comes from a skill you confirmed: it is free and open to any date until you set your slots. Say when you are available, or edit the service (length, price, description).",
+    "setAvailability": "Set my availability",
+    "editService": "Edit the service"
+  },
+  "questNature": {
+    "IDEA": "Idea",
+    "PROJECT": "Project",
+    "MISSION": "Mission",
+    "METHODOLOGY": "Methodology"
+  },
+  "methodologyQuests": {
+    "title": "Methodologies",
+    "subtitle": "Quests that share a method, open to everyone or to their guild's members.",
+    "badge": "Quest · methodology",
+    "membersOnly": "Guild members"
   },
   "initiativeStart": {
     "initiative": {

@@ -17,6 +17,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
+import { capabilityKeys, fillMissing, i18nFrom, missingLangs } from "../_shared/capability-i18n.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +30,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // même modèle que l'index de recherche (1536 dimensions)
 const CHAT_MODEL = "google/gemini-3-flash-preview";
 const TIME_BUDGET_MS = 125_000;
-const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60 };
+const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120 };
 const SIM_MIN = 0.36;     // similarité minimale entre un besoin et une capacité
 const SCORE_MIN = 0.42;   // score minimal pour proposer une correspondance
 const PER_NEED = 4;       // correspondances gardées par besoin
@@ -107,6 +108,8 @@ Rules:
   logged contributions, services, courses or peer attestations;
   0.6 for projects they led; 0.4 when only self-declared (bio, CV, interests).
 - Write label and description in the language the evidence is mostly written in.
+- Also give the same label and description in French (label_fr, description_fr) and in English (label_en,
+  description_en): natural phrasing a native speaker would use, not word for word. Keep proper names and acronyms.
 - At most 8 capabilities. Return an empty list if the evidence is too thin.`;
 
 const NEED_SYSTEM = `You help project holders on changethegame (territorial cooperation: third places, farms, commons,
@@ -122,6 +125,11 @@ Rules:
 - priority: 1 = blocking now, 2 = needed soon, 3 = useful later.
 - Do not repeat the existing needs. At most 4 explicit and 6 implied needs.
 - Write in the language of the project description.`;
+
+const TRANSLATE_SYSTEM = `You translate the "what I can offer" capabilities of changethegame members (territorial cooperation:
+third places, farms, commons, transition projects). For each numbered line ("label — description"), give the label and
+description in French and in English: natural phrasing a native speaker would use, 3–7 words for labels, not word for
+word. Keep proper names, programme names and acronyms (Erasmus+, KA122, DAO). Return every number.`;
 
 const PAIR_SYSTEM = `You check suggested matches on changethegame between a project need and what a member can offer.
 For each pair, keep it only if the member could realistically help with this specific need (same kind of help, plausible
@@ -168,7 +176,7 @@ serve(async (req) => {
   }
 
   const report: Record<string, any> = {
-    mode, owners_inferred: 0, capabilities_written: 0, quests_analysed: 0, needs_suggested: 0,
+    mode, owners_inferred: 0, capabilities_written: 0, capabilities_translated: 0, quests_analysed: 0, needs_suggested: 0,
     embedded: 0, needs_active: 0, matches_new: 0, matches_updated: 0, matches_removed: 0, pairs_rejected: 0,
     deferred: 0, errors: [] as string[],
   };
@@ -329,25 +337,32 @@ serve(async (req) => {
                   type: "object",
                   properties: {
                     label: { type: "string" },
+                    label_fr: { type: "string" },
+                    label_en: { type: "string" },
                     category: { type: "string", enum: CAP_CATEGORIES },
                     description: { type: "string" },
+                    description_fr: { type: "string" },
+                    description_en: { type: "string" },
                     evidence: { type: "array", items: { type: "integer" } },
                     confidence: { type: "number" },
                   },
-                  required: ["label", "category", "evidence", "confidence"],
+                  required: ["label", "label_fr", "label_en", "category", "evidence", "confidence"],
                 },
               },
             },
             required: ["capabilities"],
           });
         const found: any[] = (res.capabilities ?? []).filter((c: any) => c?.label && CAP_CATEGORIES.includes(c.category)).slice(0, 8);
-        const { data: existing } = await sb.from("capabilities").select("id, label, status, source").eq("owner_type", o.type).eq("owner_id", o.id);
-        const byLabel = new Map<any, any>((existing ?? []).map((c: any) => [String(c.label).toLowerCase(), c]));
-        const keep = new Set<string>();
+        const { data: existing } = await sb.from("capabilities").select("id, label, status, source, label_i18n, description_i18n").eq("owner_type", o.type).eq("owner_id", o.id);
+        // Une capacité se reconnaît par son libellé d'origine ou ses traductions : jamais recréée dans l'autre langue.
+        const byLabel = new Map<string, any>();
+        for (const c of existing ?? []) for (const k of capabilityKeys(c.label, c.label_i18n)) if (!byLabel.has(k)) byLabel.set(k, c);
+        const keptIds = new Set<string>();
         for (const c of found) {
           const label = clip(c.label, 80);
-          const key = label.toLowerCase();
-          keep.add(key);
+          const labelI18n = i18nFrom(c, "label", 80);
+          const descriptionI18n = i18nFrom(c, "description", 400);
+          const keys = capabilityKeys(label, labelI18n);
           const evidence = (c.evidence ?? []).map((n: number) => ev[n - 1]).filter(Boolean).slice(0, 6)
             // Le texte du CV sert à l'analyse mais n'est jamais stocké : la preuve peut devenir visible.
             .map((e: Ev) => ({ kind: e.kind, title: e.kind === "cv" ? "CV / LinkedIn" : clip(e.title, 200), url: e.url ?? null }));
@@ -357,19 +372,24 @@ serve(async (req) => {
           };
           // Adossée à un service que le titulaire a lui-même publié : déjà rendue publique par lui, donc confirmée.
           const backedByService = evidence.some((e: any) => e.kind === "service");
-          const prev = byLabel.get(key);
+          const prev = keys.map((k) => byLabel.get(k)).find(Boolean);
+          if (prev) keptIds.add(prev.id);
+          const translations = prev
+            ? { label_i18n: fillMissing(prev.label_i18n, labelI18n), description_i18n: fillMissing(prev.description_i18n, descriptionI18n) }
+            : { label_i18n: labelI18n, description_i18n: descriptionI18n };
           if (!prev) {
-            const { error } = await sb.from("capabilities").insert({ owner_type: o.type, owner_id: o.id, label, ...fields, ...(backedByService ? { status: "confirmed" } : {}) });
+            const { error } = await sb.from("capabilities").insert({ owner_type: o.type, owner_id: o.id, label, ...fields, ...translations, ...(backedByService ? { status: "confirmed" } : {}) });
             if (!error) report.capabilities_written++;
           } else if (prev.status === "inferred") {
-            await sb.from("capabilities").update({ ...fields, ...(backedByService ? { status: "confirmed" } : {}) }).eq("id", prev.id);
+            // Traductions du modèle : elles suivent le texte qu'il vient de réécrire.
+            await sb.from("capabilities").update({ ...fields, label_i18n: { ...translations.label_i18n, ...labelI18n }, description_i18n: { ...translations.description_i18n, ...descriptionI18n }, ...(backedByService ? { status: "confirmed" } : {}) }).eq("id", prev.id);
             report.capabilities_written++;
           } else {
-            // confirmée ou écartée par son titulaire : on ne met à jour que les preuves
-            await sb.from("capabilities").update({ evidence }).eq("id", prev.id);
+            // confirmée ou écartée par son titulaire : on ne met à jour que les preuves et les traductions manquantes
+            await sb.from("capabilities").update({ evidence, ...translations }).eq("id", prev.id);
           }
         }
-        const stale = (existing ?? []).filter((c: any) => c.status === "inferred" && c.source === "inferred" && !keep.has(String(c.label).toLowerCase())).map((c: any) => c.id);
+        const stale = (existing ?? []).filter((c: any) => c.status === "inferred" && c.source === "inferred" && !keptIds.has(c.id)).map((c: any) => c.id);
         if (stale.length) await sb.from("capabilities").delete().in("id", stale);
         await sb.from("capability_runs").upsert({ owner_type: o.type, owner_id: o.id, evidence_hash: hash, inferred_at: new Date().toISOString() });
         report.owners_inferred++;
@@ -378,6 +398,46 @@ serve(async (req) => {
         if ((e as any)?.status === 429 || (e as any)?.status === 402) break;
       }
     }
+
+    // Traductions manquantes (ajouts à la main, capacités d'avant les traductions) : par lots, la cible d'abord.
+    try {
+      let q = sb.from("capabilities").select("id, label, description, label_i18n, description_i18n").neq("status", "dismissed")
+        .or("label_i18n->>fr.is.null,label_i18n->>en.is.null").limit(BUDGET.translations);
+      if (target.ownerId) q = q.eq("owner_type", target.ownerType!).eq("owner_id", target.ownerId);
+      const { data: untranslated } = await q;
+      for (let i = 0; i < (untranslated ?? []).length && timeLeft() > 45_000; i += 40) {
+        const batch = untranslated!.slice(i, i + 40);
+        const res = await callTool(apiKey, TRANSLATE_SYSTEM,
+          batch.map((c: any, k: number) => `[${k + 1}] ${c.label}${c.description ? ` — ${c.description}` : ""}`).join("\n"),
+          "report_translations", {
+            type: "object",
+            properties: {
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    n: { type: "integer" }, label_fr: { type: "string" }, label_en: { type: "string" },
+                    description_fr: { type: "string" }, description_en: { type: "string" },
+                  },
+                  required: ["n", "label_fr", "label_en"],
+                },
+              },
+            },
+            required: ["items"],
+          });
+        for (const it of res.items ?? []) {
+          const c = batch[Number(it.n) - 1];
+          if (!c) continue;
+          const labelI18n = fillMissing(c.label_i18n, i18nFrom(it, "label", 80));
+          const descriptionI18n = c.description ? fillMissing(c.description_i18n, i18nFrom(it, "description", 400)) : c.description_i18n ?? {};
+          if (!missingLangs(labelI18n).length) {
+            await sb.from("capabilities").update({ label_i18n: labelI18n, description_i18n: descriptionI18n }).eq("id", c.id);
+            report.capabilities_translated++;
+          }
+        }
+      }
+    } catch (e) { fail("traductions des capacités", e); }
 
     // Vecteurs des capacités nouvelles ou modifiées.
     try {
