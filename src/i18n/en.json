@@ -15338,5 +15338,62 @@
         "first_booking": "Waiting for a first request."
       }
     }
+  },
+  "onboardingStart": {
+    "stepOf": "Step {{step}} of {{total}}",
+    "back": "Back",
+    "next": "Continue",
+    "skip": "Skip",
+    "finish": "Let's go",
+    "fullProfileHint": "Photo, links, organisations, project, services: complete them whenever you like,",
+    "fullProfileLink": "in the detailed profile.",
+    "intent": {
+      "title": "What brings you here?",
+      "subtitle": "Choose what brings you today: you will land in the right place.",
+      "options": {
+        "join_guild": {
+          "label": "Join a guild",
+          "desc": "Join a collective, a third place, a network."
+        },
+        "register_org": {
+          "label": "Register my organisation",
+          "desc": "Create the page of an association, a company, a place."
+        },
+        "claim": {
+          "label": "Claim a page",
+          "desc": "My organisation is already here: I want to manage it."
+        },
+        "network": {
+          "label": "Bring my network",
+          "desc": "Let my AI assistant prepare guilds, quests and needs."
+        },
+        "join_quest": {
+          "label": "Join a quest",
+          "desc": "Contribute to an ongoing project."
+        },
+        "skills": {
+          "label": "Offer my skills",
+          "desc": "Make them known and bookable."
+        },
+        "discover": {
+          "label": "Just look around",
+          "desc": "I'll see what's happening first."
+        }
+      }
+    },
+    "languages": {
+      "title": "Your languages",
+      "subtitle": "The ones you speak: we show what is written in them first."
+    },
+    "territory": {
+      "title": "Your territory",
+      "subtitle": "Where do you live and act? Your town, your region, your country.",
+      "search": "Search a territory",
+      "none": "No territory matches. You can add it."
+    },
+    "interests": {
+      "title": "Your interests",
+      "subtitle": "The topics you care about: you will follow their news."
+    }
   }
 }
