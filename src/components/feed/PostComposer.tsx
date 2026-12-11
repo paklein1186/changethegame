@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { compressImage } from "@/lib/compressImage";
 import { MentionTextarea, extractMentionIds, extractAllMentions, type MentionedUser } from "@/components/MentionTextarea";
-import { processMentions } from "@/lib/mentionNotifications";
 import { ImagePlus, Paperclip, Link2, Send, X, Loader2, Film, Globe, Lock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

@@ -13,14 +13,12 @@ import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { AdminBadge } from "@/components/AdminBadge";
 import { supabase } from "@/integrations/supabase/client";
-import { sendNotifications } from "@/lib/sendNotifications";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRateLimit } from "@/hooks/useRateLimit";
 import ImageLightbox from "@/components/ImageLightbox";
-import { MentionTextarea, extractMentionIds, extractAllMentions, extractBulkMentions, renderMentions, type MentionedUser } from "@/components/MentionTextarea";
+import { MentionTextarea, renderMentions, type MentionedUser } from "@/components/MentionTextarea";
 import { renderPostContent } from "@/lib/renderPostContent";
-import { processMentions } from "@/lib/mentionNotifications";
-import { useNotifications, stripMentionTokens } from "@/hooks/useNotifications";
+import { notifyComment, notifyCommentUpvote } from "@/lib/commentNotifications";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,7 +41,6 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const { checkRateLimit } = useRateLimit();
-  const { notifyComment, notifyUpvote, notifyBulkMention } = useNotifications();
 
   // Derive entity context for @members/@followers
   const entityContext = (() => {
@@ -173,26 +170,8 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
     } else {
       await supabase.from("comment_upvotes").insert({ comment_id: commentId, user_id: currentUser.id });
       await supabase.from("comments").update({ upvote_count: (comment?.upvote_count ?? 0) + 1 }).eq("id", commentId);
-      // Notify the comment author about the upvote (with 24h dedup)
-      if (comment && comment.author_id !== currentUser.id) {
-        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-        const { data: existing } = await supabase
-          .from("notifications")
-          .select("id")
-          .eq("user_id", comment.author_id)
-          .eq("type", "UPVOTE")
-          .eq("related_entity_id", commentId)
-          .gte("created_at", since)
-          .limit(1);
-        if (!existing?.length) {
-          notifyUpvote({
-            upvoterId: currentUser.id,
-            commentAuthorId: comment.author_id,
-            commentId,
-            commentSnippet: comment.content,
-          });
-        }
-      }
+      // L'auteur du commentaire : la base vérifie le vote et ne prévient qu'une fois par 24 heures.
+      if (comment && comment.author_id !== currentUser.id) notifyCommentUpvote(commentId);
     }
     qc.invalidateQueries({ queryKey });
     qc.invalidateQueries({ queryKey: ["comment-upvotes", targetType, targetId] });
@@ -234,67 +213,8 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
         p_related_entity_type: targetType,
       } as any).then(() => {});
 
-      // Process @mentions (users + entities)
-      const mentionIds = extractMentionIds(content);
-      const allEntityMentions = extractAllMentions(content);
-      const cleanSnippet = stripMentionTokens(content);
-
-      if ((mentionIds.length > 0 || allEntityMentions.length > 0) && inserted) {
-        await processMentions({
-          commentId: inserted.id,
-          authorUserId: currentUser.id,
-          authorName: currentUser.name,
-          mentionedUserIds: mentionIds,
-          mentionedEntities: allEntityMentions,
-          targetType,
-          targetId,
-          snippet: cleanSnippet,
-        });
-      }
-
-      // Process @members / @followers bulk mentions
-      const bulkMentions = extractBulkMentions(content);
-      if (bulkMentions.length > 0 && inserted) {
-        for (const bm of bulkMentions) {
-          notifyBulkMention({
-            mentionType: bm.mentionType,
-            entityType: bm.entityType,
-            entityId: bm.entityId,
-            authorUserId: currentUser.id,
-            authorName: currentUser.name,
-            snippet: cleanSnippet,
-            targetType,
-            targetId,
-          });
-        }
-      }
-
-      // Notify the target entity owner about the comment
-      if (inserted) {
-        notifyComment({
-          commentAuthorId: currentUser.id,
-          targetType,
-          targetId,
-          commentId: inserted.id,
-          commentSnippet: cleanSnippet,
-        });
-      }
-
-      // Notify parent comment author on reply
-      if (parentId && inserted) {
-        const parentComment = comments.find(c => c.id === parentId);
-        if (parentComment && parentComment.author_id !== currentUser.id) {
-          await sendNotifications({
-            user_id: parentComment.author_id,
-            type: "COMMENT_REPLY",
-            title: t("uiCommentThread.someoneRepliedToYourComment"),
-            body: `${currentUser.name || "Someone"} replied: "${cleanSnippet.slice(0, 60)}"`,
-            related_entity_type: targetType,
-            related_entity_id: inserted.id,
-            deep_link_url: `/${targetType === "FEED_POST" ? "feed" : targetType.toLowerCase() + "s"}/${targetId}`,
-          });
-        }
-      }
+      // Responsable de la cible, auteur du parent, mentions, @membres / @abonnés : calculés par la base.
+      if (inserted) notifyComment(inserted.id);
 
       if (parentId) { setReplyText(""); setReplyingTo(null); setReplyMentions([]); clearImage(true); } else { setNewComment(""); setPendingMentions([]); clearImage(false); }
       toast({ title: t("uiCommentThread.commentAdded") });

@@ -15323,6 +15323,10 @@
       "title": "Nouveau commentaire",
       "body": "{{actor}} a commenté votre guilde : « {{snippet}} »"
     },
+    "commentReply": {
+      "title": "Quelqu'un a répondu à votre commentaire",
+      "body": "{{actor}} a répondu : « {{snippet}} »"
+    },
     "commentUpvoted": {
       "title": "Commentaire apprécié",
       "body": "{{actor}} a voté pour votre commentaire : « {{snippet}} »"
