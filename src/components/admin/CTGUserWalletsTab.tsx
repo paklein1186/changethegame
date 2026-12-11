@@ -531,10 +531,10 @@ function WalletAdjustDialog({
     try {
       const rpcName = action === "grant" ? "admin_grant_ctg" : "admin_deduct_ctg";
       const { error } = await supabase.rpc(rpcName as any, {
-        target_user_id: wallet.user_id,
-        admin_user_id: user!.id,
-        amount: action === "deduct" ? effectiveDeduction : amtNum,
-        reason: reason.trim(),
+        p_user_id: wallet.user_id,
+        p_admin_id: user!.id,
+        p_amount: action === "deduct" ? effectiveDeduction : amtNum,
+        p_note: reason.trim(),
       });
       if (error) throw error;
       toast.success(
