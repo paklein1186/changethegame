@@ -5066,7 +5066,9 @@
       "submit_one": "Fusionner ({{count}} compétence en moins)",
       "submit_other": "Fusionner ({{count}} compétences en moins)",
       "done_one": "{{count}} doublon fusionné",
-      "done_other": "{{count}} doublons fusionnés"
+      "done_other": "{{count}} doublons fusionnés",
+      "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
+      "addAnyway": "Ajouter quand même"
     }
   },
   "needSuggestions": {

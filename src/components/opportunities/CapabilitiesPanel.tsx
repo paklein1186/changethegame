@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib/capabilityText";
-import { suggestMergeGroups } from "@/lib/capabilityMerge";
+import { capabilitySimilarity, MERGE_THRESHOLD, suggestMergeGroups } from "@/lib/capabilityMerge";
 import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMergeDialog";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
@@ -46,6 +46,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const [cvOpen, setCvOpen] = useState(false);
   const [cv, setCv] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
+  // Une compétence proche d'une déjà listée : on le dit avant de l'ajouter (PA, 2026-12-12 : n'ajouter que ce qui est différent).
+  const [closeTo, setCloseTo] = useState<string | null>(null);
 
   const { data: caps = [], isLoading } = useQuery({
     queryKey: key,
@@ -96,9 +98,16 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       setSaving(null);
     }
   };
-  const add = async () => {
+  const add = async (force = false) => {
     const label = newLabel.trim();
     if (!label) return;
+    if (!force) {
+      const near = caps.filter((c) => c.status !== "dismissed")
+        .map((c) => ({ label: capabilityLabel(c, lang), score: capabilitySimilarity(label, capabilityLabel(c, lang)) }))
+        .sort((a, b) => b.score - a.score)[0];
+      if (near && near.score >= MERGE_THRESHOLD) { setCloseTo(near.label); return; }
+    }
+    setCloseTo(null);
     const { error } = await (supabase as any).from("capabilities").insert({
       owner_type: ownerType, owner_id: ownerId, label, category: newCategory, source: "manual", status: "confirmed", confidence: 0.7,
       // Écrite dans la langue de l'interface ; le moteur ajoute l'autre langue.
@@ -258,13 +267,20 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
 
           {canManage && (
             <div className="flex flex-wrap gap-2">
-              <Input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+              <Input value={newLabel} onChange={(e) => { setNewLabel(e.target.value); setCloseTo(null); }} onKeyDown={(e) => { if (e.key === "Enter") add(); }}
                 placeholder={t("capabilities.addPlaceholder")} className="h-8 text-sm flex-1 min-w-[180px]" maxLength={80} />
               <Select value={newCategory} onValueChange={setNewCategory}>
                 <SelectTrigger className="h-8 w-auto text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{t(`matchOpportunities.category.${c}`, c)}</SelectItem>)}</SelectContent>
               </Select>
-              <Button size="sm" variant="outline" className="h-8 gap-1" onClick={add} disabled={!newLabel.trim()}><Plus className="h-3.5 w-3.5" /> {t("capabilities.add")}</Button>
+              <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => add()} disabled={!newLabel.trim()}><Plus className="h-3.5 w-3.5" /> {t("capabilities.add")}</Button>
+              {closeTo && (
+                <div className="w-full rounded-lg bg-muted/60 p-2.5 text-xs flex flex-wrap items-center gap-2">
+                  <span className="flex-1 min-w-[200px]">{t("capabilities.merge.closeTo", { label: closeTo })}</span>
+                  <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => { setCloseTo(null); setNewLabel(""); }}>{t("questJoin.cancel")}</Button>
+                  <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => add(true)}>{t("capabilities.merge.addAnyway")}</Button>
+                </div>
+              )}
             </div>
           )}
 

@@ -5066,7 +5066,9 @@
       "submit_one": "Merge ({{count}} fewer skill)",
       "submit_other": "Merge ({{count}} fewer skills)",
       "done_one": "{{count}} duplicate merged",
-      "done_other": "{{count}} duplicates merged"
+      "done_other": "{{count}} duplicates merged",
+      "closeTo": "You already have “{{label}}”: is this really a different skill?",
+      "addAnyway": "Add anyway"
     }
   },
   "needSuggestions": {
