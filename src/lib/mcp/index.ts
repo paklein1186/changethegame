@@ -16,6 +16,11 @@ import getEntity from "./tools/get-entity";
 import updateEntity from "./tools/update-entity";
 import proposeQuestToGuild from "./tools/propose-quest-to-guild";
 import listMyQuestProposals from "./tools/list-my-quest-proposals";
+import describeSignals from "./tools/describe-signals";
+import shareSignals from "./tools/share-signals";
+import getMyUseCase from "./tools/get-my-use-case";
+import confirmUseCase from "./tools/confirm-use-case";
+import forgetSignals from "./tools/forget-signals";
 
 // The OAuth issuer must be the direct Supabase host, built from the project ref
 // (inlined by Vite at build time) so this module stays import-safe.
@@ -26,7 +31,7 @@ export default defineMcp({
   title: "changethegame",
   version: "0.1.0",
   instructions:
-    "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` → `find_existing` → `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. All data is scoped by the platform's access rules — only what this user may see is returned.",
+    "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` → `find_existing` → `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. All data is scoped by the platform's access rules — only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -49,5 +54,10 @@ export default defineMcp({
     updateEntity,
     proposeQuestToGuild,
     listMyQuestProposals,
+    describeSignals,
+    shareSignals,
+    getMyUseCase,
+    confirmUseCase,
+    forgetSignals,
   ],
 });

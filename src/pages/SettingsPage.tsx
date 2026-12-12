@@ -87,6 +87,7 @@ import { StripeConnectSection } from "@/components/StripeConnectSection";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
+import { MyUseCaseSignals } from "@/components/settings/MyUseCaseSignals";
 
 import { IcsFeedsManager } from "@/components/IcsFeedsManager";
 
@@ -829,6 +830,10 @@ export default function SettingsPage() {
                       <NotifToggle label={t("uiSettingsPage.allowPeopleToFollowMe")} checked={allowFollow} onChange={(v) => updatePrivacy("allowFollows", v, setAllowFollow)} />
                       <NotifToggle label={t("uiSettingsPage.allowCommentsOnMyProfileWall")} checked={allowWallComments} onChange={(v) => updatePrivacy("allowProfileComments", v, setAllowWallComments, "allow_wall_comments")} />
                     </div>
+                  </Section>
+
+                  <Section title={t("profileSignals.title")} icon={<Compass className="h-5 w-5" />}>
+                    <MyUseCaseSignals />
                   </Section>
 
                   <Separator />

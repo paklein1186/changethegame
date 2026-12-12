@@ -16352,6 +16352,38 @@
       "formateur": "Researcher, trainer",
       "creatif": "Creative, artist",
       "steward": "Thematic steward, shareholder"
+    },
+    "confirmedAccounts": "Use confirmed",
+    "withAssistantSignals": "With assistant signals",
+    "confirmedColumn": "Confirmed"
+  },
+  "profileSignals": {
+    "title": "How I use changethegame",
+    "intro": "What changethegame assumes about how you use it, from your activity and what your assistant (for example Claude) passed on. Your assistant reads on your side; only short signals arrive here, with their source. Only you see them. They are erased after 90 days, except those of a use you confirmed.",
+    "casesTitle": "Likely uses",
+    "casesHelp": "Choose one or two uses that fit you: they will shape your journeys. Click again to remove.",
+    "noCase": "Not enough clues yet to suggest a use.",
+    "atMostTwo": "Two uses at most.",
+    "signalsTitle_one": "{{count}} signal shared",
+    "signalsTitle_other": "{{count}} signals shared",
+    "noSignal": "Your assistant has not shared any signal.",
+    "forgetAll": "Erase all",
+    "forgetOne": "Erase this signal",
+    "forgotten_one": "{{count}} signal erased",
+    "forgotten_other": "{{count}} signals erased",
+    "kept": "kept (confirmed use)",
+    "expiresIn_one": "erased in {{count}} day",
+    "expiresIn_other": "erased in {{count}} days",
+    "error": "Action failed",
+    "sources": {
+      "conversation": "conversation",
+      "lien": "pasted link",
+      "email": "e-mail address",
+      "boite_mail": "mailbox",
+      "agenda": "calendar",
+      "document": "document",
+      "connecteur": "connected tool",
+      "registre": "public register"
     }
   }
 }

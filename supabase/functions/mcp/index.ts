@@ -979,13 +979,158 @@ var list_my_quest_proposals_default = defineTool17({
   }
 });
 
+// src/lib/mcp/tools/describe-signals.ts
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@0.24.0";
+var describe_signals_default = defineTool18({
+  name: "describe_signals",
+  title: "Describe the signals you may share",
+  description: "Return the closed list of signal types changethegame accepts (each tied to one of twelve use cases, with a weight and examples), the allowed sources and the reading rules. Call it before share_signals. Use it to recognise how the user uses changethegame: project initiator, entrepreneur, organisation, funder, investor, network, place, territory manager, contributor, trainer, creative or steward.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_input, ctx) => {
+    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("profile_signal_types").select("code, use_case, weight, label_en, examples").order("use_case");
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const payload = {
+      rules: [
+        "Read only what the user gave you or allowed for this purpose (a pasted link, a dropped document, a connector they enabled for it). Never search for them elsewhere.",
+        "Send extracted signals, never content: a domain (not the address), a job title (not the signature), a page type (not the page), a document kind (not its text). No names of other people.",
+        "value: one line, 120 characters at most. evidence: where it comes from, one line, 200 characters at most (e.g. 'e-mail domain', 'LinkedIn company page').",
+        "Ask the user before sharing, and tell them what you shared. They see and erase every signal in Settings \u203A Visibility; signals are erased after 90 days unless they confirm the use case.",
+        "A use case is only a guess until the user confirms it with confirm_use_case."
+      ],
+      sources: ["conversation", "lien", "email", "boite_mail", "agenda", "document", "connecteur", "registre"],
+      types: data ?? []
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/share-signals.ts
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z15 } from "npm:zod@^3.25.76";
+var share_signals_default = defineTool19({
+  name: "share_signals",
+  title: "Share signals about how the user uses changethegame",
+  description: "Store short, typed, sourced signals that help recognise the user's use case (see describe_signals for the types and rules). Only extracted facts, never content: a domain, a title, a page type. Ask the user first and tell them what you shared; they can see and erase each signal in Settings \u203A Visibility. At most 20 per call. Returns how many were saved and why others were refused.",
+  inputSchema: {
+    signals: z15.array(
+      z15.object({
+        type: z15.string().trim().min(2).max(60).describe("A signal type code from describe_signals."),
+        source: z15.enum(["conversation", "lien", "email", "boite_mail", "agenda", "document", "connecteur", "registre"]).describe("Where it comes from: conversation, lien (pasted link), email (address domain), boite_mail, agenda, document, connecteur (a connected tool), registre (public register)."),
+        value: z15.string().trim().min(1).max(120).describe("The extracted fact, one short line: a domain, a title, a URL the user gave."),
+        evidence: z15.string().trim().max(200).optional().describe("How you know it, one short line, e.g. 'e-mail domain'."),
+        weight: z15.number().int().min(1).max(3).optional().describe("Lower the catalogue weight if you are unsure; it can never be raised.")
+      })
+    ).min(1).max(20)
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ signals }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("share_profile_signals", { p_signals: signals });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const result = Object(data ?? {});
+    const payload = {
+      saved: Number(result.saved ?? 0),
+      refused: Array.from(Object(result.refused ?? [])),
+      next: "Call get_my_use_case to see the likely use cases, then ask the user which one or two fit and record their answer with confirm_use_case."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/get-my-use-case.ts
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.24.0";
+var get_my_use_case_default = defineTool20({
+  name: "get_my_use_case",
+  title: "Get the user's likely use cases",
+  description: "Return the user's likely use cases on changethegame with their score, whether the user confirmed them, and the signals behind each (platform activity such as quests, guilds, services, organisations, territories, shares, plus the signals you shared). A score of 3 or more means the case is recognised; it stays a guess until the user confirms it. Also returns the signals you shared, with their ids, so you can erase some with forget_signals.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_input, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const [scores, signals] = await Promise.all([
+      client.rpc("use_case_scores"),
+      client.from("profile_signals").select("id, signal_type, source, value, evidence, weight, expires_at, confirmed_at").order("created_at", { ascending: false })
+    ]);
+    if (scores.error) return { content: [{ type: "text", text: scores.error.message }], isError: true };
+    const payload = {
+      use_cases: Array.from(Object(scores.data ?? [])),
+      recognised_from_score: 3,
+      shared_signals: Array.from(Object(signals.data ?? [])),
+      advice: "Present the top cases as a question ('You seem to run a network, is that right?'), never as a conclusion."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/confirm-use-case.ts
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z16 } from "npm:zod@^3.25.76";
+var confirm_use_case_default = defineTool21({
+  name: "confirm_use_case",
+  title: "Record the use cases the user confirmed",
+  description: "Record the one or two use cases the user explicitly said fit them (an empty list removes their confirmation). Call it only after asking the user, never on your own inference. Signals behind confirmed cases are kept; the others are erased after their 90 days. Codes: porteur_projet (project initiator), entrepreneur, organisation, financeur (funder, foundation), investisseur (impact investor), reseau (network, community), lieu (place, third place), territoire (territory manager, local authority), contributeur (contributor, freelancer, expert), formateur (researcher, trainer), creatif (creative, artist), steward (thematic steward, shareholder).",
+  inputSchema: {
+    use_cases: z16.array(
+      z16.enum([
+        "porteur_projet",
+        "entrepreneur",
+        "organisation",
+        "financeur",
+        "investisseur",
+        "reseau",
+        "lieu",
+        "territoire",
+        "contributeur",
+        "formateur",
+        "creatif",
+        "steward"
+      ])
+    ).max(2).describe("One or two use case codes the user confirmed; empty to remove.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ use_cases }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("confirm_use_cases", { p_codes: use_cases });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const payload = { confirmed: Array.from(Object(data ?? [])) };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/forget-signals.ts
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z17 } from "npm:zod@^3.25.76";
+var forget_signals_default = defineTool22({
+  name: "forget_signals",
+  title: "Erase signals you shared",
+  description: "Erase signals shared about the user: the ids given (from get_my_use_case), or all of them when all is true. Use it whenever the user asks you to forget something. Their confirmed use cases are kept; use confirm_use_case with an empty list to remove those.",
+  inputSchema: {
+    ids: z17.array(z17.string().uuid()).max(200).optional().describe("Signal ids to erase."),
+    all: z17.boolean().optional().describe("Erase every signal of the user.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ ids, all }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    if (!all && !(ids && ids.length)) return { content: [{ type: "text", text: "Give ids, or all: true." }], isError: true };
+    let query = supabaseForToken(ctx.getToken() ?? "").from("profile_signals").delete().eq("user_id", userId);
+    if (!all) query = query.in("id", ids ?? []);
+    const { data, error } = await query.select("id");
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const payload = { erased: Array.from(Object(data ?? [])).length };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1007,7 +1152,12 @@ var mcp_default = defineMcp({
     get_entity_default,
     update_entity_default,
     propose_quest_to_guild_default,
-    list_my_quest_proposals_default
+    list_my_quest_proposals_default,
+    describe_signals_default,
+    share_signals_default,
+    get_my_use_case_default,
+    confirm_use_case_default,
+    forget_signals_default
   ]
 });
 
