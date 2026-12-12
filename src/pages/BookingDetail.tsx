@@ -14,6 +14,9 @@ import { useBookingById, useUpdateBookingStatus, useAvailabilityRules } from "@/
 import { useToast } from "@/hooks/use-toast";
 import { notifyBooking } from "@/lib/bookingNotification";
 import { isSkillService } from "@/lib/skillService";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { capabilityLabel } from "@/lib/capabilityText";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-warning/10 text-warning",
@@ -27,7 +30,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function BookingDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const currentUser = useCurrentUser();
@@ -35,7 +38,17 @@ export default function BookingDetail() {
   const { isAdmin: userIsAdmin } = useUserRoles(currentUser.id);
   const { toast } = useToast();
   const updateStatus = useUpdateBookingStatus();
-  const bookingService = (booking?.services ?? null) as { id: string; source_capability_id?: string | null } | null;
+  const bookingService = (booking?.services ?? null) as unknown as { id: string; source_capability_id?: string | null; format?: string | null } | null;
+  // Le sujet choisi sur un format (échange découverte, accompagnement).
+  const topicId = (booking as any)?.topic_capability_id as string | null | undefined;
+  const { data: topic } = useQuery({
+    queryKey: ["booking-topic", topicId],
+    enabled: !!topicId,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("capabilities").select("id, label, label_i18n").eq("id", topicId).maybeSingle();
+      return data as { label: string; label_i18n: Record<string, string> | null } | null;
+    },
+  });
   const providerIsMe = !!booking && currentUser.id === booking.provider_user_id;
   // The person behind a skill service has no availability yet: invite them to set it from their first request.
   const { data: myRules } = useAvailabilityRules(providerIsMe && isSkillService(bookingService) ? currentUser.id : undefined, bookingService?.id);
@@ -163,6 +176,13 @@ export default function BookingDetail() {
             <p className="text-sm">
               🟩 {Math.round(booking.amount / 0.04).toLocaleString()} {t("uiBookingDetail.coins")}{booking.amount}) — <span className="capitalize">{booking.payment_status?.toLowerCase().replace(/_/g, " ") || "N/A"}</span>
             </p>
+          </section>
+        )}
+
+        {topic && (
+          <section className="rounded-xl border border-border bg-card p-5 mb-4">
+            <h2 className="text-xs font-semibold uppercase text-muted-foreground mb-2">{t("serviceFormats.topic")}</h2>
+            <p className="text-sm">{capabilityLabel(topic, i18n.language)}</p>
           </section>
         )}
 

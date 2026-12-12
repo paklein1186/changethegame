@@ -18,6 +18,8 @@ import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { PageShell } from "@/components/PageShell";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
+import { closestOffer, serviceFormat, type Offer } from "@/lib/serviceFormats";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function ServiceCreate() {
   const { t } = useTranslation();
@@ -65,6 +67,26 @@ export default function ServiceCreate() {
   });
 
   const hasNoGlobalAvailability = !isEditMode && globalRulesCount === 0;
+
+  // Un service de plus seulement s'il est « réellement différenciant » (PA, 2026-12-12) : on compare le titre aux
+  // services et compétences confirmées de la personne, qui se réservent déjà par son échange découverte.
+  const { data: offers = [] } = useQuery({
+    queryKey: ["my-offers", user?.id],
+    enabled: !!user?.id && !isEditMode,
+    queryFn: async () => {
+      const [{ data: svcs }, { data: caps }] = await Promise.all([
+        supabase.from("services").select("title").eq("provider_user_id", user!.id).eq("is_deleted", false),
+        (supabase as any).from("capabilities").select("label").eq("owner_type", "profile").eq("owner_id", user!.id)
+          .eq("status", "confirmed").in("category", ["SKILLS", "MENTORSHIP"]),
+      ]);
+      return [
+        ...(svcs ?? []).map((s) => ({ title: s.title, kind: "service" as const })),
+        ...((caps ?? []) as { label: string }[]).map((c) => ({ title: c.label, kind: "skill" as const })),
+      ] as Offer[];
+    },
+  });
+  const closeOffer = isEditMode ? null : closestOffer(title, offers);
+  const [differentOffer, setDifferentOffer] = useState(false);
 
   // Load existing service for editing
   const { data: existingService, isLoading: loadingService } = useQuery({
@@ -292,7 +314,19 @@ export default function ServiceCreate() {
 
         <div>
           <label className="text-sm font-medium mb-1 block">{t("uiServiceCreate.title")}</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("uiServiceCreate.eGStrategyWorkshop")} maxLength={120} />
+          <Input value={title} onChange={(e) => { setTitle(e.target.value); setDifferentOffer(false); }} placeholder={t("uiServiceCreate.eGStrategyWorkshop")} maxLength={120} />
+          {closeOffer && (
+            <div className="mt-2 rounded-lg border border-dashed border-border p-3 text-xs space-y-2">
+              <p className="text-muted-foreground">{t(closeOffer.kind === "skill" ? "serviceFormats.closeToSkill" : "serviceFormats.closeToService", { title: closeOffer.title })}</p>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <Checkbox checked={differentOffer} onCheckedChange={(v) => setDifferentOffer(v === true)} />
+                <span>{t("serviceFormats.reallyDifferent")}</span>
+              </label>
+            </div>
+          )}
+          {isEditMode && serviceFormat(existingService as any) === "accompagnement" && (
+            <p className="mt-2 text-xs text-muted-foreground">{t("serviceFormats.accompanimentEditHint")}</p>
+          )}
         </div>
         <div>
           <label className="text-sm font-medium mb-1 block">{t("uiServiceCreate.description")}</label>
@@ -446,7 +480,7 @@ export default function ServiceCreate() {
             initialFeaturedOrder={(existingService as any).featured_order ?? null}
           />
         )}
-        <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending} className="w-full" size="lg">
+        <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending || (!!closeOffer && !differentOffer)} className="w-full" size="lg">
           {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
           {isEditMode ? t("uiServiceCreate.saveChanges") : t("uiServiceCreate.createService2")}
         </Button>

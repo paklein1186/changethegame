@@ -200,7 +200,7 @@ serve(async (req) => {
       fetchAll((a, b) => sb.from("quest_participants").select("quest_id, user_id, role").range(a, b)),
       fetchAll((a, b) => sb.from("quest_subtasks").select("quest_id, title, description, status, completed_by_user_id, assignee_user_id, estimated_minutes").range(a, b)),
       fetchAll((a, b) => sb.from("contribution_logs").select("user_id, quest_id, title, description, task_type, contribution_type, hours_logged, verified_at, status").range(a, b)),
-      fetchAll((a, b) => sb.from("services").select("id, title, description, provider_user_id, provider_guild_id, owner_type, owner_id, location_text, source_capability_id").eq("is_deleted", false).eq("is_draft", false).range(a, b)),
+      fetchAll((a, b) => sb.from("services").select("id, title, description, provider_user_id, provider_guild_id, owner_type, owner_id, location_text, source_capability_id, format").eq("is_deleted", false).eq("is_draft", false).range(a, b)),
       fetchAll((a, b) => sb.from("courses").select("id, title, description, owner_user_id, owner_guild_id, owner_company_id, level").eq("is_deleted", false).eq("is_published", true).range(a, b)),
       fetchAll((a, b) => sb.from("trust_edges").select("to_node_type, to_node_id, edge_type, tags, note, status, visibility").range(a, b)),
       fetchAll((a, b) => sb.from("guild_members").select("guild_id, user_id, role").range(a, b)),
@@ -237,7 +237,9 @@ serve(async (req) => {
       // Les services nés d'une compétence ne prouvent rien de plus que la compétence elle-même : les compter comme
       // preuve faisait reformuler la compétence, confirmer la reformulation (adossée à un service) et créer un
       // nouveau service, d'analyse en analyse (51 compétences sur un profil le 2026-12-12).
-      services: groupBy(services.filter((r: any) => !r.source_capability_id), (r: any) => r.provider_user_id ?? (r.owner_type === "user" || r.owner_type === "USER" ? r.owner_id : null)),
+      // Les services nés de compétences et les formats (échange découverte, accompagnement) ne prouvent rien :
+      // les compter ferait confirmer des compétences par le service qu'elles ont elles-mêmes créé.
+      services: groupBy(services.filter((r: any) => !r.source_capability_id && !r.format), (r: any) => r.provider_user_id ?? (r.owner_type === "user" || r.owner_type === "USER" ? r.owner_id : null)),
       courses: groupBy(courses, (r: any) => r.owner_user_id),
       guilds: groupBy(guildMembers, (r: any) => r.user_id),
       topics: groupBy(userTopics, (r: any) => r.user_id),
