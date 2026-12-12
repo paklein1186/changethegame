@@ -238,11 +238,11 @@ var list_my_guilds_default = defineTool5({
     const { data: guilds, error: guildsError } = await supabase.from("guilds").select("id, name, description, type, is_deleted").in("id", guildIds).eq("is_deleted", false);
     if (guildsError) return { content: [{ type: "text", text: guildsError.message }], isError: true };
     const visible = guilds ?? [];
-    const rows = (memberships ?? []).flatMap((row) => {
+    const rows2 = (memberships ?? []).flatMap((row) => {
       const guild = visible.find((item) => item.id === row.guild_id);
       return guild ? [{ id: guild.id, name: guild.name, description: guild.description, type: guild.type, my_role: row.role, joined_at: row.joined_at }] : [];
     });
-    const payload = { count: rows.length, guilds: rows };
+    const payload = { count: rows2.length, guilds: rows2 };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -1511,7 +1511,7 @@ var get_watch_default = defineTool25({
       const { data: ups } = await client.from("quest_updates").select("quest_id, title, created_at").in("quest_id", questIds).eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
       const { data: links } = await client.from("guild_entity_links").select("quest_id, entity_type, entity_id, link_type, status").in("quest_id", questIds).limit(200);
       for (const q of Array.from(Object(qs ?? []), (r) => Object(r))) {
-        const mine = (rows = ANY3()) => Array.from(Object(rows ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
+        const mine = (rows2 = ANY3()) => Array.from(Object(rows2 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
         quests.push({
           id: q.id,
           title: q.title,
@@ -1599,13 +1599,312 @@ var log_watch_run_default = defineTool26({
   }
 });
 
+// src/lib/mcp/tools/what-awaits-me.ts
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.24.0";
+
+// src/lib/pendingActions.ts
+var PENDING_ORDER = [
+  "booking",
+  "guild_application",
+  "quest_proposal",
+  "role_request",
+  "affiliation",
+  "claim",
+  "link_entity",
+  "link_guild",
+  "link_quest",
+  "free_seat",
+  "integration_draft",
+  "assistant_proposal",
+  "skill_to_confirm"
+];
+var ANY4 = () => JSON.parse("null");
+function pendingHref(a = ANY4()) {
+  const id = a.context_id ?? "";
+  switch (a.kind) {
+    case "booking":
+      return a.total === 1 ? `/bookings/${a.first_id}` : "/work?tab=bookings";
+    case "integration_draft":
+      return `/integrer/${a.first_id}`;
+    case "role_request":
+      return `/guilds/${id}/settings?tab=roles`;
+    case "guild_application":
+      return `/guilds/${id}/settings?tab=applications`;
+    case "affiliation":
+    case "free_seat":
+      return `/rejoindre/${id}`;
+    case "link_entity":
+      if (a.context_type === "COMPANY") return `/companies/${id}/settings?tab=partnerships`;
+      if (a.context_type === "TERRITORY") return `/territories/${id}`;
+      return `/guilds/${id}/settings?tab=partnerships`;
+    case "link_guild":
+      return `/guilds/${id}/settings?tab=partnerships`;
+    case "link_quest":
+      return `/quests/${id}/settings?tab=register`;
+    case "claim":
+      return `/guilds/${id}`;
+    case "skill_to_confirm":
+      return `/users/${id}`;
+    case "quest_proposal":
+      return `/guilds/${id}/settings?tab=quest-proposals`;
+    case "assistant_proposal":
+      return "/work?tab=assistant";
+  }
+}
+
+// src/lib/journeys.ts
+var JOURNEY_KINDS = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
+var WAITING = /* @__PURE__ */ new Set(["claim.accepted", "skills.first_booking"]);
+var ANY5 = () => JSON.parse("null");
+function isWaiting(j = ANY5(), step = ANY5()) {
+  return WAITING.has(`${j.journey}.${step.key}`);
+}
+function entitySettings(type = "", id = "") {
+  return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
+}
+function stepHref(j = ANY5(), step = ANY5(), userId = "") {
+  if (isWaiting(j, step)) return null;
+  const id = j.context_id ?? "";
+  switch (`${j.journey}.${step.key}`) {
+    case "member.introduce":
+      return `/guilds/${id}?tab=activity&section=discussions`;
+    case "member.follow_quest":
+      return `/guilds/${id}?tab=work`;
+    case "seats.assign":
+    case "seats.confirm":
+      return `/rejoindre/${j.ref_id ?? ""}`;
+    case "seats.entity_profile":
+      return entitySettings(j.context_type, id);
+    case "claim.profile":
+      return entitySettings("GUILD", id);
+    case "claim.first_quest":
+      return `/guilds/${id}/quests/new`;
+    case "network.validated":
+      return j.ref_id ? `/integrer/${j.ref_id}` : null;
+    case "network.profile":
+      return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
+    case "network.first_needs":
+      return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "quest.team":
+      return `/quests/${id}/settings?tab=register`;
+    case "quest.needs_reviewed":
+      return `/quests/${id}?tab=explore`;
+    case "quest.needs":
+      return `/quests/${id}?tab=work`;
+    case "skills.confirm":
+      return `/users/${userId}`;
+    case "skills.service":
+      return "/services/new";
+    case "skills.availability":
+      return "/work?tab=services";
+    // Votre profil, complété à son rythme après l'ouverture du compte.
+    case "profile.name":
+    case "profile.photo":
+    case "profile.linkedin":
+      return "/me?tab=profile";
+    case "profile.territory":
+    case "profile.interests":
+      return "/me?tab=houses";
+    // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    case "initiative.presentation":
+    case "initiative.picture":
+      return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.members":
+      return `/guilds/${id}/settings?tab=members`;
+    case "initiative.team":
+      return `/quests/${id}/settings?tab=register`;
+    case "initiative.first_need":
+      return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
+    default:
+      return null;
+  }
+}
+
+// src/lib/mcp/awaiting.ts
+var SITE6 = "https://changethegame.xyz";
+var ANY6 = () => JSON.parse("null");
+var rows = (x = ANY6()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+var PENDING_LABELS = {
+  booking: "service requests to accept or decline",
+  guild_application: "applications to a guild to decide",
+  quest_proposal: "quests proposed to a guild to activate or decline",
+  role_request: "badge requests to decide",
+  affiliation: "affiliations to an entity to confirm",
+  claim: "claims of an imported page to decide",
+  link_entity: "link requests from organisations or places",
+  link_guild: "link requests from guilds",
+  link_quest: "link requests on a quest",
+  free_seat: "free seats to assign",
+  integration_draft: "integration drafts to review and validate",
+  assistant_proposal: "items the assistant proposed, to publish or dismiss",
+  skill_to_confirm: "skills the engine inferred, to confirm or remove"
+};
+var order = Array.from(PENDING_ORDER, (k) => String(k));
+function awaitingDecisions(pending = ANY6()) {
+  return rows(pending).map((r) => ({ ...r, total: Number(r.total ?? 0) })).filter((r) => order.includes(r.kind) && r.total > 0).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || String(a.context_name ?? "").localeCompare(String(b.context_name ?? ""))).map((a) => ({
+    kind: a.kind,
+    what: Object(PENDING_LABELS)[a.kind] ?? a.kind,
+    about: a.context_name ?? null,
+    count: a.total,
+    url: SITE6 + pendingHref(a)
+  }));
+}
+function awaitingJourneySteps(journeys = ANY6(), userId = "") {
+  const kinds = Array.from(JOURNEY_KINDS, (k) => String(k));
+  const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).filter((x) => x.steps.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
+  const out = [];
+  for (const { j, steps } of list) {
+    const step = steps.find((s) => !s.done);
+    if (!step) continue;
+    const href = stepHref({ ...j, steps }, step, userId);
+    out.push({
+      journey: j.journey,
+      about: j.context_name ?? null,
+      next_step: step.key,
+      progress: `${steps.filter((s) => s.done).length}/${steps.length}`,
+      // Une étape sans lien attend quelqu'un d'autre : rien à faire, sinon patienter.
+      url: href ? SITE6 + href : null,
+      waiting_for_someone_else: !href
+    });
+  }
+  return out;
+}
+function awaitingQuestTasks(quests = ANY6()) {
+  return rows(quests).filter((q) => Number(q.my_open_tasks ?? 0) > 0).sort((a, b) => String(a.next_task_due ?? "9999").localeCompare(String(b.next_task_due ?? "9999"))).map((q) => ({
+    quest: q.title,
+    my_open_tasks: Number(q.my_open_tasks),
+    next_task: q.next_task_title ?? null,
+    next_task_due: q.next_task_due ?? null,
+    url: `${SITE6}/quests/${q.quest_id}?tab=work`
+  }));
+}
+function awaitingBookings(bookings = ANY6(), titles = ANY6(), userId = "") {
+  const names = Object(titles ?? {});
+  return rows(bookings).map((b) => ({
+    service: names[b.service_id] ?? null,
+    starts_at: b.start_date_time ?? b.requested_date_time ?? null,
+    my_side: b.provider_user_id === userId ? "provider" : "requester",
+    call_url: b.call_url ?? null,
+    url: `${SITE6}/bookings/${b.id}`
+  }));
+}
+var HELPER_PATH = { profile: "/users/", guild: "/guilds/", company: "/companies/" };
+function groupHelpers(opps = ANY6(), questId = "", needText = "", language = "fr") {
+  const needle = needText.trim().toLowerCase();
+  const quests = /* @__PURE__ */ new Map();
+  for (const o of rows(opps)) {
+    if (o.direction !== "help_for_you") continue;
+    if (questId && o.quest_id !== questId) continue;
+    if (o.my_verdict === "not_relevant") continue;
+    if (needle && !String(o.need_label ?? "").toLowerCase().includes(needle)) continue;
+    if (!quests.has(o.quest_id)) {
+      quests.set(o.quest_id, {
+        quest_id: o.quest_id,
+        quest: o.quest_title,
+        opportunities_url: `${SITE6}/quests/${o.quest_id}?tab=activity`,
+        needs: /* @__PURE__ */ new Map()
+      });
+    }
+    const q = quests.get(o.quest_id);
+    const key = `${o.need_kind ?? ""}:${o.need_label ?? ""}`;
+    if (!q.needs.has(key)) q.needs.set(key, { need: o.need_label, kind: o.need_kind ?? null, helpers: [] });
+    q.needs.get(key).helpers.push({
+      name: o.helper_name ?? null,
+      type: o.helper_type === "profile" ? "person" : o.helper_type === "company" ? "organisation" : o.helper_type,
+      url: Object(HELPER_PATH)[o.helper_type] ? SITE6 + Object(HELPER_PATH)[o.helper_type] + o.helper_id : null,
+      skill: o.capability_label ?? null,
+      // Une compétence seulement déduite par le moteur est une piste, pas une affirmation.
+      confirmed_by_them: o.capability_status === "confirmed",
+      why: (language === "en" ? o.reason_en : o.reason_fr) ?? o.reason_fr ?? o.reason_en ?? null,
+      book_url: o.capability_service_url ? SITE6 + o.capability_service_url : null,
+      already_asked: !!o.request_sent,
+      done: !!o.done,
+      match_id: o.match_id
+    });
+  }
+  return Array.from(quests.values(), (q) => ({ ...q, needs: Array.from(q.needs.values()) }));
+}
+
+// src/lib/mcp/tools/what-awaits-me.ts
+var what_awaits_me_default = defineTool27({
+  name: "what_awaits_me",
+  title: "What awaits me on changethegame",
+  description: "Everything that waits for the signed-in user, each with the link where they act: decisions others are waiting for (service requests, applications, badge and link requests, proposed quests, claims\u2026), the next step of each of their journeys (some only wait for someone else), quests where tasks are assigned to them with the next due one, and their upcoming bookings. Read-only. Present the decisions first, because other people wait for them; never answer a request in the user's place.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_args, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const [pending, journeys, quests, bookings] = await Promise.all([
+      client.rpc("home_pending_actions"),
+      client.rpc("my_journeys"),
+      client.rpc("my_active_quests"),
+      client.from("bookings").select("id, service_id, provider_user_id, requester_id, start_date_time, requested_date_time, call_url, status").or(`requester_id.eq.${userId},provider_user_id.eq.${userId}`).in("status", ["ACCEPTED", "CONFIRMED"]).eq("is_deleted", false).gte("start_date_time", now).order("start_date_time").limit(20)
+    ]);
+    if (pending.error) return { content: [{ type: "text", text: pending.error.message }], isError: true };
+    const titles = Object({});
+    const serviceIds = Array.from(Object(bookings.data ?? []), (b) => String(Object(b).service_id));
+    if (serviceIds.length) {
+      const { data } = await client.from("services").select("id, title").in("id", serviceIds);
+      for (const s of Array.from(Object(data ?? []), (r) => Object(r))) titles[s.id] = s.title;
+    }
+    const payload = {
+      decisions_waiting_for_me: awaitingDecisions(pending.data),
+      next_journey_steps: awaitingJourneySteps(journeys.data, userId),
+      my_quest_tasks: awaitingQuestTasks(quests.data),
+      upcoming_bookings: awaitingBookings(bookings.data, titles, userId),
+      home_url: `${SITE6}/`,
+      tasks_url: `${SITE6}/work?tab=tasks`
+    };
+    const empty = !payload.decisions_waiting_for_me.length && !payload.next_journey_steps.length && !payload.my_quest_tasks.length && !payload.upcoming_bookings.length;
+    return {
+      content: [{ type: "text", text: empty ? "Nothing waits for the user right now. `list_my_tasks` lists their personal to-do list." : JSON.stringify(payload, null, 2) }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
+// src/lib/mcp/tools/who-could-help.ts
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z23 } from "npm:zod@^3.25.76";
+var who_could_help_default = defineTool28({
+  name: "who_could_help",
+  title: "Who could help on my quests",
+  description: "People, guilds and organisations whose skills match the open needs of the quests the signed-in user leads, as changethegame's matching found them, grouped by quest and need, with why, a booking link when the helper offers a service, and whether the user already asked them. Read-only, and only for quests the user leads: the platform shows these matches to a quest's leads and to the helpers themselves. A skill that is not `confirmed_by_them` was only inferred by the engine: present it as a lead to check, never as a fact. To contact someone, send the user to `opportunities_url` (\xAB Demander de l'aide \xBB) or `book_url`; do not message helpers yourself. Leads the user dismissed are left out.",
+  inputSchema: {
+    quest_id: z23.string().uuid().optional().describe("Only this quest; omit for all the quests the user leads."),
+    need: z23.string().max(120).optional().describe("Only needs whose label contains this text.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ quest_id, need }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const [opps, me] = await Promise.all([
+      client.rpc("get_opportunities", { p_scope: "me", p_guild_id: null, p_limit: 200 }),
+      client.from("profiles").select("preferred_language").eq("user_id", userId).maybeSingle()
+    ]);
+    if (opps.error) return { content: [{ type: "text", text: opps.error.message }], isError: true };
+    const language = String(Object(me.data ?? {}).preferred_language ?? "fr");
+    const quests = groupHelpers(opps.data, quest_id ?? "", need ?? "", language);
+    if (!quests.length) {
+      const hint = quest_id ? `No match for this quest. Either its needs have no match yet, or the user does not lead it (only its leads see who could help). Its needs: ${SITE6}/quests/${quest_id}?tab=work` : "No match on the quests the user leads. Writing needs on a quest (its Work tab) lets the matching look for helpers.";
+      return { content: [{ type: "text", text: hint }], structuredContent: { quests: [] } };
+    }
+    const payload = { quests };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1638,7 +1937,9 @@ var mcp_default = defineMcp({
     propose_quest_items_default,
     set_watch_default,
     get_watch_default,
-    log_watch_run_default
+    log_watch_run_default,
+    what_awaits_me_default,
+    who_could_help_default
   ]
 });
 

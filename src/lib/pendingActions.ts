@@ -44,7 +44,10 @@ export const PENDING_ORDER: PendingKind[] = [
   "skill_to_confirm",
 ];
 
-export function pendingHref(a: PendingAction): string {
+// Le connecteur MCP réutilise ce lien : esbuild efface les annotations, le paramètre garde une valeur par défaut typée.
+const ANY = (): any => JSON.parse("null");
+
+export function pendingHref(a: PendingAction = ANY()): string {
   const id = a.context_id ?? "";
   switch (a.kind) {
     case "booking":
