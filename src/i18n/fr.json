@@ -5151,7 +5151,9 @@
       "direct": "Vous l'administrez : le lien est fait tout de suite.",
       "ask": "Ses responsables recevront la demande et décideront.",
       "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
-    }
+    },
+    "signedInAs": "Vous êtes connecté·e avec {{email}} : seul le compte qui a branché l'assistant voit ses dossiers.",
+    "myDrafts": "Voir mes dossiers en attente"
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",

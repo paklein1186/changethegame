@@ -17,6 +17,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
@@ -50,11 +51,15 @@ export default function IntegrationReview() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const me = useCurrentUser();
+  // La session arrive avant le profil : attendre l'un ou l'autre faisait conclure au dossier introuvable
+  // (requête désactivée, donc « pas en chargement ») le temps que le profil se charge.
+  const { session } = useAuth();
+  const userId = session?.user?.id ?? me.id;
   const isMobile = useIsMobile();
 
   const { data: draft, isLoading } = useQuery({
-    queryKey: ["integration-draft", draftId],
-    enabled: !!draftId && !!me.id,
+    queryKey: ["integration-draft", draftId, userId],
+    enabled: !!draftId && !!userId,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("integration_drafts")
         .select("id, assistant, payload, created_at, updated_at, expires_at").eq("id", draftId).maybeSingle();
@@ -140,7 +145,7 @@ export default function IntegrationReview() {
     setRunning({ done: 0, total: 1 });
     try {
       const { guildId } = await applyIntegration({
-        client: supabase as any, userId: me.id, draftId: draft.id, rawPayload: draft.payload, dossier,
+        client: supabase as any, userId, draftId: draft.id, rawPayload: draft.payload, dossier,
         progress: parsed.progress, decision: decision as any, territoryId: territory?.id ?? null, selection: applied,
         onStep: (done, total) => setRunning({ done, total }),
       });
@@ -159,7 +164,7 @@ export default function IntegrationReview() {
     navigate("/");
   };
 
-  if (isLoading || (draft && dossier && !selection)) {
+  if (!userId || isLoading || (draft && dossier && !selection)) {
     return <PageShell><div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div></PageShell>;
   }
   if (!draft) {
@@ -168,6 +173,10 @@ export default function IntegrationReview() {
         <div className="max-w-xl mx-auto py-16 text-center space-y-3">
           <h1 className="font-display text-2xl font-semibold">{t("integrationReview.notFoundTitle")}</h1>
           <p className="text-muted-foreground">{t("integrationReview.notFound")}</p>
+          {session?.user?.email && (
+            <p className="text-sm text-muted-foreground">{t("integrationReview.signedInAs", { email: session.user.email })}</p>
+          )}
+          <Button asChild variant="outline"><Link to="/integrer">{t("integrationReview.myDrafts")}</Link></Button>
         </div>
       </PageShell>
     );

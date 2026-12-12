@@ -5151,7 +5151,9 @@
       "direct": "You administer it: the link is made right away.",
       "ask": "Its leads will receive the request and decide.",
       "needsElsewhere": "Needs are only added to quests you administer."
-    }
+    },
+    "signedInAs": "You are signed in as {{email}}: only the account that connected the assistant sees its dossiers.",
+    "myDrafts": "See my pending dossiers"
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
