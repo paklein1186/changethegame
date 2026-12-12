@@ -16385,5 +16385,74 @@
       "connecteur": "outil branché",
       "registre": "registre public"
     }
+  },
+  "questResources": {
+    "title": "Ressources",
+    "intro": "Ce que le projet a et peut partager, et ce que chaque membre a dit pouvoir apporter.",
+    "project": "Du projet",
+    "offered": "Apportées par les membres",
+    "empty": "Aucune ressource indiquée pour l'instant.",
+    "add": "Ajouter une ressource du projet",
+    "addTitle": "Une ressource du projet",
+    "addHint": "Un lieu, du matériel, un savoir-faire, des données, un financement obtenu… que le projet a et peut partager.",
+    "offer": "Proposer ce que j'apporte",
+    "offerTitle": "Ce que je peux apporter",
+    "save": "Enregistrer",
+    "saved": "Ressources enregistrées",
+    "failed": "Impossible d'enregistrer",
+    "remove": "Retirer",
+    "by": "Proposée par",
+    "someone": "un membre",
+    "descriptionPlaceholder": "Précisions : disponibilité, conditions…",
+    "kinds": {
+      "lieu": "Lieu",
+      "materiel": "Matériel",
+      "savoir_faire": "Savoir-faire",
+      "competence": "Compétence",
+      "donnees": "Données",
+      "financement": "Financement",
+      "reseau": "Réseau",
+      "temps": "Temps",
+      "autre": "Autre"
+    }
+  },
+  "questJoin": {
+    "title": "Rejoindre « {{title}} »",
+    "intro": "Dites en une phrase ce qui vous amène et ce que vous pensez pouvoir apporter : les membres le verront.",
+    "byRequest": "Cette quête se rejoint sur demande : ses responsables liront votre intention et ce que vous proposez avant de répondre.",
+    "closed": "Cette quête s'ouvre sur invitation seulement : demandez à l'un de ses responsables de vous inviter.",
+    "pending": "Votre demande attend la réponse des responsables : vous pouvez la préciser ici.",
+    "pendingShort": "Demande envoyée",
+    "cadreTitle": "Le cadre de la quête (version {{version}})",
+    "accept": "J'ai lu ce cadre et je l'accepte",
+    "intention": "Votre intention",
+    "intentionPlaceholder": "Ex. : aider à animer les ateliers du printemps",
+    "bring": "Ce que je peux apporter",
+    "bringHint": "Vos compétences déjà listées sur votre profil, ou toute autre ressource : un lieu, du matériel, du temps, des contacts…",
+    "mySkills": "Mes compétences",
+    "noSkills": "Aucune compétence confirmée sur votre profil pour l'instant.",
+    "otherResources": "Autres ressources",
+    "resourcePlaceholder": "Ex. : une salle de 30 places le jeudi soir",
+    "addResource": "Ajouter une ressource",
+    "submit": "Rejoindre la quête",
+    "submitRequest": "Envoyer ma demande",
+    "cancel": "Annuler",
+    "failed": "Impossible de rejoindre la quête",
+    "someRefused_one": "{{count}} proposition n'a pas été retenue.",
+    "someRefused_other": "{{count}} propositions n'ont pas été retenues.",
+    "result": {
+      "membre": "Vous avez rejoint la quête",
+      "demande": "Demande envoyée aux responsables",
+      "deja_membre": "Votre intention et le cadre sont à jour"
+    },
+    "modalites": {
+      "reunions": "Réunions",
+      "reunions_note": "Rythme",
+      "attentes": "Attentes",
+      "duree": "Durée",
+      "confidentialite": "Confidentialité",
+      "qui_peut_entrer": "Qui peut entrer",
+      "sortie": "Sortie"
+    }
   }
 }
