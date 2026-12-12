@@ -841,6 +841,34 @@
       "when": 1797076583812,
       "tag": "0119_quest_creator_reads_back",
       "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1797119471367,
+      "tag": "0120_profile_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1797119488509,
+      "tag": "0121_quest_resources",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1797119501821,
+      "tag": "0122_capability_merge",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1797119575997,
+      "tag": "0123_assistant_proposals",
+      "breakpoints": true
     }
   ]
 }

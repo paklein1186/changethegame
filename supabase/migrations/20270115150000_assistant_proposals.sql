@@ -112,7 +112,7 @@ BEGIN
     IF v_kind NOT IN ('besoin', 'ressource', 'nouvelle', 'tache') THEN
       v_skipped := v_skipped || jsonb_build_object('title', left(v_title, 80), 'reason', 'type inconnu'); CONTINUE;
     END IF;
-    IF length(v_title) NOT BETWEEN 1 AND 200 OR length(coalesce(v_desc, '')) > CASE WHEN v_kind = 'nouvelle' THEN 5000 ELSE 2000 END THEN
+    IF length(v_title) NOT BETWEEN 1 AND 200 OR length(coalesce(v_desc, '')) > (CASE WHEN v_kind = 'nouvelle' THEN 5000 ELSE 2000 END) THEN
       v_skipped := v_skipped || jsonb_build_object('title', left(v_title, 80), 'reason', 'titre de 1 à 200 caractères, texte trop long'); CONTINUE;
     END IF;
     IF NOT public.assistant_can_propose(p_quest_id, v_kind, v_uid) THEN

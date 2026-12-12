@@ -911,6 +911,63 @@ export type Database = {
           },
         ]
       }
+      assistant_proposals: {
+        Row: {
+          applied_id: string | null
+          assistant: string | null
+          created_at: string
+          decided_at: string | null
+          expires_at: string
+          id: string
+          kind: string
+          origin: string
+          payload: NonNullable<Json>
+          quest_id: string
+          source: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_id?: string | null
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          expires_at?: string
+          id?: string
+          kind: string
+          origin?: string
+          payload: NonNullable<Json>
+          quest_id: string
+          source?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          applied_id?: string | null
+          assistant?: string | null
+          created_at?: string
+          decided_at?: string | null
+          expires_at?: string
+          id?: string
+          kind?: string
+          origin?: string
+          payload?: NonNullable<Json>
+          quest_id?: string
+          source?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_proposals_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assistant_sessions: {
         Row: {
           context_id: string | null
@@ -932,6 +989,25 @@ export type Database = {
           context_type?: string
           created_at?: string
           id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      assistant_settings: {
+        Row: {
+          auto_kinds: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_kinds?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_kinds?: string[]
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -1584,6 +1660,7 @@ export type Database = {
           id: string
           label: string
           label_i18n: NonNullable<Json>
+          merged_into: string | null
           owner_id: string
           owner_type: string
           source: string
@@ -1603,6 +1680,7 @@ export type Database = {
           id?: string
           label: string
           label_i18n?: NonNullable<Json>
+          merged_into?: string | null
           owner_id: string
           owner_type: string
           source?: string
@@ -1621,13 +1699,22 @@ export type Database = {
           id?: string
           label?: string
           label_i18n?: NonNullable<Json>
+          merged_into?: string | null
           owner_id?: string
           owner_type?: string
           source?: string
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "capabilities_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       capability_inputs: {
         Row: {
@@ -8842,6 +8929,82 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_signal_types: {
+        Row: {
+          code: string
+          examples: string
+          label_en: string
+          label_fr: string
+          use_case: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          examples?: string
+          label_en: string
+          label_fr: string
+          use_case: string
+          weight: number
+        }
+        Update: {
+          code?: string
+          examples?: string
+          label_en?: string
+          label_fr?: string
+          use_case?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      profile_signals: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          evidence: string | null
+          expires_at: string
+          id: string
+          signal_type: string
+          source: string
+          user_id: string
+          value: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          evidence?: string | null
+          expires_at?: string
+          id?: string
+          signal_type: string
+          source: string
+          user_id: string
+          value: string
+          weight: number
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          evidence?: string | null
+          expires_at?: string
+          id?: string
+          signal_type?: string
+          source?: string
+          user_id?: string
+          value?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_signals_signal_type_fkey"
+            columns: ["signal_type"]
+            isOneToOne: false
+            referencedRelation: "profile_signal_types"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           agent_interactions_reset_at: string | null
@@ -8852,6 +9015,7 @@ export type Database = {
           biopoints_balance: number
           coins_balance: number
           community_xp: number
+          confirmed_use_cases: string[] | null
           contribution_index: number
           created_at: string
           credits_balance: number
@@ -8911,6 +9075,7 @@ export type Database = {
           trust_xp_month_key: string
           twitter_url: string | null
           updated_at: string
+          use_cases_confirmed_at: string | null
           user_id: string
           web_scopes: string[]
           web_tags: string[]
@@ -8931,6 +9096,7 @@ export type Database = {
           biopoints_balance?: number
           coins_balance?: number
           community_xp?: number
+          confirmed_use_cases?: string[] | null
           contribution_index?: number
           created_at?: string
           credits_balance?: number
@@ -8990,6 +9156,7 @@ export type Database = {
           trust_xp_month_key?: string
           twitter_url?: string | null
           updated_at?: string
+          use_cases_confirmed_at?: string | null
           user_id: string
           web_scopes?: string[]
           web_tags?: string[]
@@ -9009,6 +9176,7 @@ export type Database = {
           biopoints_balance?: number
           coins_balance?: number
           community_xp?: number
+          confirmed_use_cases?: string[] | null
           contribution_index?: number
           created_at?: string
           credits_balance?: number
@@ -9068,6 +9236,7 @@ export type Database = {
           trust_xp_month_key?: string
           twitter_url?: string | null
           updated_at?: string
+          use_cases_confirmed_at?: string | null
           user_id?: string
           web_scopes?: string[]
           web_tags?: string[]
@@ -9946,6 +10115,61 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "quest_register_optouts_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quest_resources: {
+        Row: {
+          capability_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          kind: string
+          offered_by: string | null
+          quest_id: string
+          source: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          capability_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind: string
+          offered_by?: string | null
+          quest_id: string
+          source?: string
+          title: string
+        }
+        Update: {
+          capability_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          kind?: string
+          offered_by?: string | null
+          quest_id?: string
+          source?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_resources_capability_id_fkey"
+            columns: ["capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_resources_quest_id_fkey"
             columns: ["quest_id"]
             isOneToOne: false
             referencedRelation: "quests"
@@ -13677,6 +13901,10 @@ export type Database = {
         Args: { _affiliation_id: string }
         Returns: undefined
       }
+      assistant_can_propose: {
+        Args: { p_kind: string; p_quest_id: string; p_uid: string }
+        Returns: boolean
+      }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
       can_access_quest_ref: { Args: { _ref: string }; Returns: boolean }
       can_decide_guild_claim: { Args: { p_guild_id: string }; Returns: boolean }
@@ -13763,6 +13991,7 @@ export type Database = {
         }
         Returns: number
       }
+      confirm_use_cases: { Args: { p_codes: string[] }; Returns: string[] }
       contract_amendment_quest_id: {
         Args: { _amendment_id: string }
         Returns: string
@@ -14746,6 +14975,10 @@ export type Database = {
         Args: { p_guild_id: string; p_user_id: string }
         Returns: Json
       }
+      merge_capabilities: {
+        Args: { p_keep: string; p_merge: string[] }
+        Returns: number
+      }
       message_guild: {
         Args: { p_body: string; p_guild_id: string }
         Returns: string
@@ -15076,6 +15309,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_user_id: string }
         Returns: Json
       }
+      offer_quest_resources: {
+        Args: { p_items: Json; p_quest_id: string }
+        Returns: Json
+      }
       org_type_of_kind: { Args: { _kind: string }; Returns: string }
       oversees_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
@@ -15162,6 +15399,10 @@ export type Database = {
         }
         Returns: number
       }
+      purge_expired_profile_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       purge_integration_drafts: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -15206,6 +15447,7 @@ export type Database = {
       }
       quest_effective_access: { Args: { _quest_id: string }; Returns: Json }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
+      quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
         Args: { _quest_id: string; _user_id: string }
         Returns: boolean
@@ -15345,6 +15587,15 @@ export type Database = {
       save_affiliation_categories: {
         Args: { p_categories: Json; p_guild_id: string }
         Returns: undefined
+      }
+      save_assistant_proposals: {
+        Args: {
+          p_assistant?: string
+          p_items: Json
+          p_origin?: string
+          p_quest_id: string
+        }
+        Returns: Json
       }
       save_integration_draft: {
         Args: { p_assistant?: string; p_payload: Json }
@@ -15508,6 +15759,7 @@ export type Database = {
             }
             Returns: undefined
           }
+      share_profile_signals: { Args: { p_signals: Json }; Returns: Json }
       site_host: { Args: { _url: string }; Returns: string }
       site_quest_decision: {
         Args: {
@@ -15607,6 +15859,7 @@ export type Database = {
         }
         Returns: Json
       }
+      unmerge_capability: { Args: { p_id: string }; Returns: undefined }
       update_living_system_external_data: {
         Args: { p_natural_system_id: string }
         Returns: undefined
@@ -15627,10 +15880,20 @@ export type Database = {
         }
         Returns: string
       }
+      use_case_assistant_signals: {
+        Args: { p_user: string }
+        Returns: {
+          n: number
+          points: number
+          signal: string
+          use_case: string
+        }[]
+      }
       use_case_coverage: { Args: Record<PropertyKey, never>; Returns: Json }
       use_case_scores: {
         Args: Record<PropertyKey, never>
         Returns: {
+          confirmed: boolean
           score: number
           signals: Json
           use_case: string
