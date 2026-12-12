@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
@@ -192,6 +193,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
     toast({ title: t("uiPodSettings.memberRemoved") });
   };
 
+  const currentTab = TABS.find((tab) => tab.key === activeTab);
   return (
     <PageShell><FrenchTextOverlay>
       <Button variant="ghost" size="sm" asChild className="mb-4">
@@ -214,7 +216,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
-          <nav className="md:w-52 shrink-0 space-y-1">
+          <ResponsiveSettingsNav className="md:w-52 shrink-0" listClassName="space-y-1" current={currentTab?.label} icon={currentTab?.icon}>
             {TABS.map((tab) => (
               <button
                 key={tab.key}
@@ -229,7 +231,7 @@ function PodSettingsInner({ podId, pod }: { podId: string; pod: any }) {
                 {tab.label}
               </button>
             ))}
-          </nav>
+          </ResponsiveSettingsNav>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
