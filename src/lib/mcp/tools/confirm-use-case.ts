@@ -23,7 +23,9 @@ export default defineTool({
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const { data, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("confirm_use_cases", { p_codes: use_cases });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { confirmed: Array.from(Object(data ?? [])) };
+    // slice.call: same list, typed loosely enough for the SDK 3 JSON result type
+    // (annotations are erased in the generated function, so a cast would not do).
+    const payload = { confirmed: Array.prototype.slice.call(Array.from(Object(data ?? []))) };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },
 });

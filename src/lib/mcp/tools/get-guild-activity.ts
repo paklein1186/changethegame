@@ -30,7 +30,8 @@ export default defineTool({
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { activity: data as unknown },
+      // `never`: the RPC result is JSON; SDK 3 no longer accepts `unknown` here.
+      structuredContent: { activity: data as never },
     };
   },
 });

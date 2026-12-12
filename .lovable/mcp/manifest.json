@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.24.0",
+  "sdk_version": "3.7.1",
   "path": "/functions/v1/mcp",
   "auth": {
     "type": "oauth",
@@ -26,9 +26,10 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -331,16 +332,17 @@
       {
         "name": "describe_integration_format",
         "title": "Describe the network integration dossier",
-        "description": "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules and an example. Call this before preparing a dossier for find_existing and propose_integration.",
+        "description": "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules, an example and the catalogue of themes to categorise the organisation and its projects. Call this before preparing a dossier for find_existing and propose_integration.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
         },
         "outputSchema": null
       },
@@ -456,6 +458,62 @@
                       "format": "uri",
                       "maxLength": 300
                     },
+                    "reseaux": {
+                      "type": "object",
+                      "properties": {
+                        "linkedin": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "pattern": "^https:\\/\\/([a-z0-9-]+\\.)?(linkedin\\.com)\\/\\S+$"
+                        },
+                        "instagram": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "pattern": "^https:\\/\\/([a-z0-9-]+\\.)?(instagram\\.com)\\/\\S+$"
+                        },
+                        "x": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "pattern": "^https:\\/\\/([a-z0-9-]+\\.)?(x\\.com|twitter\\.com)\\/\\S+$"
+                        },
+                        "source": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "description": "Where this comes from: a document name, page or URL. Every item should cite one."
+                        }
+                      },
+                      "additionalProperties": false,
+                      "description": "The organisation's own profiles, as linked from its website (footer, contact page). Never a person's profile."
+                    },
+                    "thematiques": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "maxItems": 5,
+                      "default": [],
+                      "description": "Up to 5 theme slugs from the catalogue returned by describe_integration_format, chosen from what the documents say. Unknown slugs are ignored."
+                    },
+                    "logo": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "maxLength": 1000,
+                          "pattern": "^https:\\/\\/\\S+$"
+                        },
+                        "source": {
+                          "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The organisation's own logo as published on its website (header logo or og:image of the home page), with that page as source. Never a generated or stock image."
+                    },
                     "presentation": {
                       "type": "object",
                       "properties": {
@@ -465,9 +523,7 @@
                           "maxLength": 4000
                         },
                         "source": {
-                          "type": "string",
-                          "maxLength": 300,
-                          "description": "Where this comes from: a document name, page or URL. Every item should cite one."
+                          "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
                         }
                       },
                       "required": [
@@ -490,7 +546,7 @@
                           "description": "Official code when known: ISO 3166-2 (BE-WNA, FR-BFC) or FR:89206 for a French commune."
                         },
                         "source": {
-                          "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                          "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
                         }
                       },
                       "additionalProperties": false
@@ -525,8 +581,62 @@
                         ],
                         "default": "en_cours"
                       },
+                      "nature": {
+                        "type": "string",
+                        "enum": [
+                          "projet",
+                          "mission",
+                          "methode"
+                        ],
+                        "default": "projet",
+                        "description": "projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."
+                      },
+                      "thematiques": {
+                        "$ref": "#/properties/dossier/properties/organisation/properties/thematiques"
+                      },
+                      "dimensions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "territorial",
+                            "impact_social",
+                            "impact_environnemental",
+                            "communaute",
+                            "cooperation",
+                            "multi_acteurs",
+                            "contributif"
+                          ]
+                        },
+                        "maxItems": 7,
+                        "default": [],
+                        "description": "What the documents show about this project: territorial, social or environmental impact, a community, cooperation, several actors, a contributive way of working."
+                      },
+                      "vitrine": {
+                        "type": "object",
+                        "properties": {
+                          "raison": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "description": "In one or two sentences, what others could learn from it or why it deserves to be shown, taken from the documents."
+                          },
+                          "source": {
+                            "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
+                          }
+                        },
+                        "required": [
+                          "raison"
+                        ],
+                        "additionalProperties": false,
+                        "description": "Only for a project that deserves a showcase or could inspire other territories."
+                      },
+                      "image": {
+                        "$ref": "#/properties/dossier/properties/organisation/properties/logo",
+                        "description": "A picture the network itself published for this project (main photo or og:image of the project page), with that page as source. Leave it out rather than use a stock or generated picture."
+                      },
                       "source": {
-                        "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                        "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
                       },
                       "besoins": {
                         "type": "array",
@@ -558,7 +668,7 @@
                               "default": "GENERAL"
                             },
                             "source": {
-                              "$ref": "#/properties/dossier/properties/organisation/properties/presentation/properties/source"
+                              "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
                             }
                           },
                           "required": [
@@ -803,9 +913,498 @@
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "describe_signals",
+        "title": "Describe the signals you may share",
+        "description": "Return the closed list of signal types changethegame accepts (each tied to one of twelve use cases, with a weight and examples), the allowed sources and the reading rules. Call it before share_signals. Use it to recognise how the user uses changethegame: project initiator, entrepreneur, organisation, funder, investor, network, place, territory manager, contributor, trainer, creative or steward.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "share_signals",
+        "title": "Share signals about how the user uses changethegame",
+        "description": "Store short, typed, sourced signals that help recognise the user's use case (see describe_signals for the types and rules). Only extracted facts, never content: a domain, a title, a page type. Ask the user first and tell them what you shared; they can see and erase each signal in Settings › Visibility. At most 20 per call. Returns how many were saved and why others were refused.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "signals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "description": "A signal type code from describe_signals."
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "conversation",
+                      "lien",
+                      "email",
+                      "boite_mail",
+                      "agenda",
+                      "document",
+                      "connecteur",
+                      "registre"
+                    ],
+                    "description": "Where it comes from: conversation, lien (pasted link), email (address domain), boite_mail, agenda, document, connecteur (a connected tool), registre (public register)."
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "The extracted fact, one short line: a domain, a title, a URL the user gave."
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "How you know it, one short line, e.g. 'e-mail domain'."
+                  },
+                  "weight": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "Lower the catalogue weight if you are unsure; it can never be raised."
+                  }
+                },
+                "required": [
+                  "type",
+                  "source",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "signals"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_my_use_case",
+        "title": "Get the user's likely use cases",
+        "description": "Return the user's likely use cases on changethegame with their score, whether the user confirmed them, and the signals behind each (platform activity such as quests, guilds, services, organisations, territories, shares, plus the signals you shared). A score of 3 or more means the case is recognised; it stays a guess until the user confirms it. Also returns the signals you shared, with their ids, so you can erase some with forget_signals.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "confirm_use_case",
+        "title": "Record the use cases the user confirmed",
+        "description": "Record the one or two use cases the user explicitly said fit them (an empty list removes their confirmation). Call it only after asking the user, never on your own inference. Signals behind confirmed cases are kept; the others are erased after their 90 days. Codes: porteur_projet (project initiator), entrepreneur, organisation, financeur (funder, foundation), investisseur (impact investor), reseau (network, community), lieu (place, third place), territoire (territory manager, local authority), contributeur (contributor, freelancer, expert), formateur (researcher, trainer), creatif (creative, artist), steward (thematic steward, shareholder).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "use_cases": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "porteur_projet",
+                  "entrepreneur",
+                  "organisation",
+                  "financeur",
+                  "investisseur",
+                  "reseau",
+                  "lieu",
+                  "territoire",
+                  "contributeur",
+                  "formateur",
+                  "creatif",
+                  "steward"
+                ]
+              },
+              "maxItems": 2,
+              "description": "One or two use case codes the user confirmed; empty to remove."
+            }
+          },
+          "required": [
+            "use_cases"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "forget_signals",
+        "title": "Erase signals you shared",
+        "description": "Erase signals shared about the user: the ids given (from get_my_use_case), or all of them when all is true. Use it whenever the user asks you to forget something. Their confirmed use cases are kept; use confirm_use_case with an empty list to remove those.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 200,
+              "description": "Signal ids to erase."
+            },
+            "all": {
+              "type": "boolean",
+              "description": "Erase every signal of the user."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_quest_items",
+        "title": "Propose needs, resources, news, tasks, projects or actors",
+        "description": "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in « Mon espace › Mon assistant »; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame is listed « to invite », never created. Mark source_visibility interne for anything from an e-mail, a drive, a chat, your conversations with the user or a private document. When a conversation mentions something about one of the user's quests or guilds, offer to send it here, and send it once they agree. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quest_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The quest, from list_my_quests or get_quest. Give a quest or a guild, not both."
+            },
+            "guild_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The guild, from list_my_guilds, for new projects and actors of its network."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "besoin",
+                      "ressource",
+                      "nouvelle",
+                      "tache",
+                      "projet",
+                      "acteur"
+                    ],
+                    "description": "On a quest — besoin: something the project lacks; ressource: something it has and can share; nouvelle: news for its followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team; acteur: an organisation or collective involved (partner, funder, sponsor, place). On a guild — projet: a new project of the network, proposed as a quest; acteur: an organisation or place joining its network."
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Short and concrete. For a nouvelle, its headline."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "description": "Details, in the quest's language. For a nouvelle, the text people will read. Never filler."
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "SKILLS",
+                      "FUNDING",
+                      "TOOLS",
+                      "MENTORSHIP",
+                      "VISIBILITY",
+                      "PARTNERSHIPS",
+                      "VOLUNTEER"
+                    ],
+                    "description": "For a besoin only."
+                  },
+                  "resource_kind": {
+                    "type": "string",
+                    "enum": [
+                      "lieu",
+                      "materiel",
+                      "savoir_faire",
+                      "competence",
+                      "donnees",
+                      "financement",
+                      "reseau",
+                      "temps",
+                      "autre"
+                    ],
+                    "description": "For a ressource only."
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."
+                  },
+                  "source_visibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "interne"
+                    ],
+                    "description": "public when the source is a public web page; interne for an e-mail, a shared drive, a chat, a private document. Internal items are never published without the user unless they allowed it."
+                  },
+                  "nature": {
+                    "type": "string",
+                    "enum": [
+                      "idee",
+                      "projet",
+                      "mission"
+                    ],
+                    "description": "For a projet: an idea, a project, or a mission (a precise, bounded task)."
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "partner",
+                      "funder",
+                      "sponsor",
+                      "place_concerned",
+                      "member",
+                      "network_place"
+                    ],
+                    "description": "For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."
+                  },
+                  "entity_type": {
+                    "type": "string",
+                    "enum": [
+                      "GUILD",
+                      "COMPANY"
+                    ],
+                    "description": "For an acteur already on changethegame (found with find_existing)."
+                  },
+                  "entity_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Its id, from find_existing. Leave out when it is not on changethegame: it will be listed « to invite », never created."
+                  },
+                  "url": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^https:\\/\\/",
+                    "description": "For an acteur or a projet: its own website."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 20
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "conversation",
+                "veille"
+              ],
+              "default": "conversation",
+              "description": "veille when sent by a scheduled watch agent."
+            },
+            "assistant": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Your name, e.g. Claude."
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_watch",
+        "title": "Set up a watch on the user's projects",
+        "description": "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat…) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you « lance ma veille » when they want. Pass active false to pause a watch.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "watch_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "To change an existing watch (from get_watch); leave out to create one."
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "A short name, e.g. the network's name. Required to create."
+            },
+            "guild_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The guild to follow (new projects and actors of its network)."
+            },
+            "quest_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "maxItems": 30,
+              "description": "Quests to follow (needs, resources, news, tasks, actors)."
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 40,
+              "description": "Public pages to revisit: the network's site, news pages, partners' pages, calls for projects (https only)."
+            },
+            "other_sources": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "In plain words, what else the assistant may read for this watch, as the user said it (e.g. « les e-mails avec les partenaires du projet », « le Drive Coordination »)."
+            },
+            "cadence": {
+              "type": "string",
+              "enum": [
+                "quotidienne",
+                "hebdomadaire",
+                "mensuelle"
+              ],
+              "description": "How often; weekly by default."
+            },
+            "active": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_watch",
+        "title": "Read a watch and what is already on changethegame",
+        "description": "Without watch_id: list the user's watches. With watch_id: everything a watch run needs — the guild and quests followed, the sources and what else the user allowed the assistant to read, what is already on changethegame (open needs, resources, recent news, linked actors, the guild's quests), what was already proposed in the last 90 days (do not propose it again), the user's auto-publish settings and the date of the last run (look only at what is newer). Call it at the start of every watch run.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "watch_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "log_watch_run",
+        "title": "Record a watch run",
+        "description": "At the end of a watch run, record that it happened with a one or two sentence note (what was looked at, what was proposed). The next run reads this date from get_watch and looks only at what is newer.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "watch_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "What you looked at and what you proposed, without copying internal content."
+            }
+          },
+          "required": [
+            "watch_id",
+            "note"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
       }

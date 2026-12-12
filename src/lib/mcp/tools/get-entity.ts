@@ -40,11 +40,12 @@ export default defineTool({
       id: targetId,
       url: entityPath(type, record),
       editable_fields: spec.fields,
-      profile: record,
+      // Object() : même ligne, typée assez souplement pour le résultat JSON du SDK 3.
+      profile: Object(record),
       // Object() : la relation embarquée est typée comme une liste par supabase-js, c'est une ligne.
       topics: spec.topics ? (topics.data ?? []).map((t: { topics?: unknown }) => Object(t.topics).name ?? null).filter(Boolean) : undefined,
       territories: spec.territories
-        ? (territories.data ?? []).map((t: { territory_id?: unknown; territories?: unknown }) => ({ id: t.territory_id, name: Object(t.territories).name ?? null }))
+        ? (territories.data ?? []).map((t: { territory_id?: unknown; territories?: unknown }) => ({ id: Object(t).territory_id, name: Object(t.territories).name ?? null }))
         : undefined,
     };
     return {

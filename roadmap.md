@@ -128,3 +128,9 @@
 - [x] Migration `20270115120000_quest_creator_reads_back` appliquée (miroir `0119`), règle de lecture vérifiée en base.
 - [x] Tests `supabase/tests/quest_creator_reads_back.sql` : 3 contrôles passés, transaction annulée, aucun résidu.
 - [ ] Dossier Climate Farmers (`/integrer/cf468098-…`) : à revalider par Pierre-Alexandre avec son compte après publication ; guilde créée, 7 quêtes restantes.
+
+## MCP : passage à la spec 2026-07-28 (SDK 3.7.1)
+
+- [x] `@lovable.dev/mcp-js` ^3.7.1, fonction `mcp` régénérée, télémétrie coupée, 5 outils ajustés (typage seulement), contrôles locaux passés sur les deux générations du protocole.
+- [ ] Publication (seule voie de déploiement de la fonction `mcp`) : attend la décision de PA sur les six migrations de main absentes de la base (`20270115110000` à `20270115170000`).
+- [ ] Essai réel depuis Claude après publication (whoami, list_my_quests, list_my_guilds, get_guild_activity, propose_quest_to_guild) : à faire par PA, jeton OAuth requis.

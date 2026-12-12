@@ -20,10 +20,12 @@ export default defineTool({
         .order("created_at", { ascending: false }),
     ]);
     if (scores.error) return { content: [{ type: "text", text: scores.error.message }], isError: true };
+    // slice.call: same list, typed loosely enough for the SDK 3 JSON result type
+    // (annotations are erased in the generated function, so a cast would not do).
     const payload = {
-      use_cases: Array.from(Object(scores.data ?? [])),
+      use_cases: Array.prototype.slice.call(Array.from(Object(scores.data ?? []))),
       recognised_from_score: 3,
-      shared_signals: Array.from(Object(signals.data ?? [])),
+      shared_signals: Array.prototype.slice.call(Array.from(Object(signals.data ?? []))),
       advice: "Present the top cases as a question ('You seem to run a network, is that right?'), never as a conclusion.",
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };

@@ -40,6 +40,8 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
+  // PA's decision (2026-12-12): no usage telemetry leaves this server.
+  metrics: false,
   tools: [
     whoami,
     searchQuests,

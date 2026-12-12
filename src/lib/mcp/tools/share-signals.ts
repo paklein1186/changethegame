@@ -30,9 +30,11 @@ export default defineTool({
     const { data, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("share_profile_signals", { p_signals: signals });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const result = Object(data ?? {});
+    // slice.call: same list, typed loosely enough for the SDK 3 JSON result type
+    // (annotations are erased in the generated function, so a cast would not do).
     const payload = {
       saved: Number(result.saved ?? 0),
-      refused: Array.from(Object(result.refused ?? [])),
+      refused: Array.prototype.slice.call(Array.from(Object(result.refused ?? []))),
       next: "Call get_my_use_case to see the likely use cases, then ask the user which one or two fit and record their answer with confirm_use_case.",
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
