@@ -918,12 +918,14 @@ export type Database = {
           created_at: string
           decided_at: string | null
           expires_at: string
+          guild_id: string | null
           id: string
           kind: string
           origin: string
           payload: NonNullable<Json>
-          quest_id: string
+          quest_id: string | null
           source: string | null
+          source_visibility: string
           status: string
           user_id: string
         }
@@ -934,12 +936,14 @@ export type Database = {
           created_at?: string
           decided_at?: string | null
           expires_at?: string
+          guild_id?: string | null
           id?: string
           kind: string
           origin?: string
           payload: NonNullable<Json>
-          quest_id: string
+          quest_id?: string | null
           source?: string | null
+          source_visibility?: string
           status?: string
           user_id?: string
         }
@@ -949,16 +953,25 @@ export type Database = {
           created_at?: string
           decided_at?: string | null
           expires_at?: string
+          guild_id?: string | null
           id?: string
           kind?: string
           origin?: string
           payload?: NonNullable<Json>
-          quest_id?: string
+          quest_id?: string | null
           source?: string | null
+          source_visibility?: string
           status?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "assistant_proposals_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "assistant_proposals_quest_id_fkey"
             columns: ["quest_id"]
@@ -995,22 +1008,82 @@ export type Database = {
       }
       assistant_settings: {
         Row: {
+          auto_internal: boolean
           auto_kinds: string[]
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          auto_internal?: boolean
           auto_kinds?: string[]
           updated_at?: string
           user_id: string
         }
         Update: {
+          auto_internal?: boolean
           auto_kinds?: string[]
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      assistant_watches: {
+        Row: {
+          active: boolean
+          cadence: string
+          created_at: string
+          guild_id: string | null
+          id: string
+          label: string
+          last_run_at: string | null
+          last_run_note: string | null
+          other_sources: string | null
+          quest_ids: string[]
+          sources: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          cadence?: string
+          created_at?: string
+          guild_id?: string | null
+          id?: string
+          label: string
+          last_run_at?: string | null
+          last_run_note?: string | null
+          other_sources?: string | null
+          quest_ids?: string[]
+          sources?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          active?: boolean
+          cadence?: string
+          created_at?: string
+          guild_id?: string | null
+          id?: string
+          label?: string
+          last_run_at?: string | null
+          last_run_note?: string | null
+          other_sources?: string | null
+          quest_ids?: string[]
+          sources?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assistant_watches_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       attachment_upvotes: {
         Row: {
@@ -1323,6 +1396,7 @@ export type Database = {
           status: string
           stripe_checkout_session_id: string | null
           stripe_payment_intent_id: string | null
+          topic_capability_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -1347,6 +1421,7 @@ export type Database = {
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_payment_intent_id?: string | null
+          topic_capability_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -1370,6 +1445,7 @@ export type Database = {
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_payment_intent_id?: string | null
+          topic_capability_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1392,6 +1468,13 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_topic_capability_id_fkey"
+            columns: ["topic_capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
             referencedColumns: ["id"]
           },
         ]
@@ -1661,6 +1744,7 @@ export type Database = {
           label: string
           label_i18n: NonNullable<Json>
           merged_into: string | null
+          own_service: boolean
           owner_id: string
           owner_type: string
           source: string
@@ -1681,6 +1765,7 @@ export type Database = {
           label: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
+          own_service?: boolean
           owner_id: string
           owner_type: string
           source?: string
@@ -1700,6 +1785,7 @@ export type Database = {
           label?: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
+          own_service?: boolean
           owner_id?: string
           owner_type?: string
           source?: string
@@ -11270,6 +11356,7 @@ export type Database = {
           description: string | null
           duration_minutes: number | null
           featured_order: number | null
+          format: string | null
           id: string
           image_url: string | null
           is_active: boolean
@@ -11305,6 +11392,7 @@ export type Database = {
           description?: string | null
           duration_minutes?: number | null
           featured_order?: number | null
+          format?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean
@@ -11339,6 +11427,7 @@ export type Database = {
           description?: string | null
           duration_minutes?: number | null
           featured_order?: number | null
+          format?: string | null
           id?: string
           image_url?: string | null
           is_active?: boolean
@@ -13902,7 +13991,12 @@ export type Database = {
         Returns: undefined
       }
       assistant_can_propose: {
-        Args: { p_kind: string; p_quest_id: string; p_uid: string }
+        Args: {
+          p_guild_id: string
+          p_kind: string
+          p_quest_id: string
+          p_uid: string
+        }
         Returns: boolean
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
@@ -14153,6 +14247,7 @@ export type Database = {
         Args: { _guild_id: string }
         Returns: undefined
       }
+      ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
       entity_has_seats: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -15591,6 +15686,7 @@ export type Database = {
       save_assistant_proposals: {
         Args: {
           p_assistant?: string
+          p_guild_id?: string
           p_items: Json
           p_origin?: string
           p_quest_id: string
@@ -15791,6 +15887,7 @@ export type Database = {
         Args: { p_quest_id: string; p_ref: string; p_source: string }
         Returns: string
       }
+      skim_capability_services: { Args: { p_apply?: boolean }; Returns: Json }
       spend_user_coins: {
         Args: {
           _amount: number

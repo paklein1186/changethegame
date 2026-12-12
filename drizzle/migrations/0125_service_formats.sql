@@ -251,7 +251,3 @@ END $$;
 REVOKE ALL ON FUNCTION public.skim_capability_services(boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.skim_capability_services(boolean) TO authenticated, service_role;
 
--- Les services nés d'une compétence avant ce lot restent tels quels : « offre à part ».
-UPDATE public.capabilities c SET own_service = true
-WHERE EXISTS (SELECT 1 FROM public.services s WHERE s.source_capability_id = c.id AND NOT s.is_deleted);
-

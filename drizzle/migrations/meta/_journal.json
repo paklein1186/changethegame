@@ -869,6 +869,27 @@
       "when": 1797119575997,
       "tag": "0123_assistant_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1797119752699,
+      "tag": "0124_assistant_watch",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1797119818736,
+      "tag": "0125_service_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1797119841363,
+      "tag": "0126_opportunities_format_links",
+      "breakpoints": true
     }
   ]
 }
