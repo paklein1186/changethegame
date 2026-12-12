@@ -25,7 +25,7 @@ function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
   const day = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
   const overdue = isOverdue(q.next_task_due);
   return (
-    <li>
+    <li className="min-w-0">
       <Link to={`/quests/${q.quest_id}`} className="block h-full rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-accent/30">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -132,7 +132,7 @@ export function MyActiveQuests({ userId }: { userId: string }) {
         </div>
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} sort={sort} />)}</ul>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} sort={sort} />)}</ul>
           {data.length > SHOWN && (
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
               {all ? t("homeQuests.showLess") : t("homeQuests.showAll", { count: data.length })}
