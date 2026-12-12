@@ -19,22 +19,72 @@ Schéma de référence : `src/lib/integration/format.ts` (zod), partagé par le 
 ```json
 {
   "format": "ctg-integration/0.1",
-  "prepare_par": { "assistant": "Claude", "le": "2026-12-10" },
+  "prepare_par": {
+    "assistant": "Claude",
+    "le": "2026-12-10"
+  },
   "organisation": {
     "nom": "Réseau apprenant (exemple)",
     "type": "reseau_apprenant",
     "site": "https://exemple.org",
-    "presentation": { "texte": "Texte repris du site.", "source": "exemple.org/qui-sommes-nous" },
-    "territoire": { "nom": "Province de Namur", "code": "BE-WNA" }
+    "logo": {
+      "url": "https://exemple.org/images/logo.png",
+      "source": "exemple.org (en-tête du site)"
+    },
+    "reseaux": {
+      "linkedin": "https://www.linkedin.com/company/exemple",
+      "instagram": "https://www.instagram.com/exemple",
+      "source": "exemple.org (pied de page)"
+    },
+    "thematiques": [
+      "land-regeneration",
+      "transformative-education"
+    ],
+    "presentation": {
+      "texte": "Texte repris du site.",
+      "source": "exemple.org/qui-sommes-nous"
+    },
+    "territoire": {
+      "nom": "Province de Namur",
+      "code": "BE-WNA"
+    }
   },
-  "quetes": [{
-    "titre": "Jardins-écoles dans 5 communes",
-    "description": "Résumé repris du rapport d'activité.",
-    "statut": "en_cours",
-    "source": "rapport-2026.pdf, p. 4",
-    "besoins": [{ "titre": "Animateur·rice nature, 2 jours par mois", "categorie": "SKILLS", "source": "note-jardins-ecoles.docx" }]
-  }],
-  "manquant": ["logo", "budget par projet"]
+  "quetes": [
+    {
+      "titre": "Jardins-écoles dans 5 communes",
+      "description": "Résumé repris du rapport d'activité.",
+      "statut": "en_cours",
+      "nature": "projet",
+      "thematiques": [
+        "land-regeneration"
+      ],
+      "dimensions": [
+        "territorial",
+        "impact_environnemental",
+        "communaute",
+        "multi_acteurs"
+      ],
+      "vitrine": {
+        "raison": "Cinq communes, leurs écoles et des maraîchers partagent un même jardin-école : la méthode est décrite pour être reprise.",
+        "source": "rapport-2026.pdf, p. 6"
+      },
+      "image": {
+        "url": "https://exemple.org/images/jardins-ecoles.jpg",
+        "source": "exemple.org/projets/jardins-ecoles"
+      },
+      "source": "rapport-2026.pdf, p. 4",
+      "besoins": [
+        {
+          "titre": "Animateur·rice nature, 2 jours par mois",
+          "categorie": "SKILLS",
+          "source": "note-jardins-ecoles.docx"
+        }
+      ]
+    }
+  ],
+  "manquant": [
+    "budget par projet"
+  ]
 }
 ```
 
@@ -45,6 +95,11 @@ Schéma de référence : `src/lib/integration/format.ts` (zod), partagé par le 
 | `quetes[].statut` | `en_cours` → IN_PROGRESS, `ouverte` → OPEN, `idee` → IDEA |
 | `besoins[].categorie` | les catégories des besoins saisis à la main (GENERAL, SKILLS, FUNDING, TOOLS, MENTORSHIP, VISIBILITY, PARTNERSHIPS, VOLUNTEER) |
 | `source` | chaque présentation, quête et besoin cite le document ou la page d'où il vient |
+| `organisation.logo`, `quetes[].image` | adresse https directe d'une image que le réseau publie lui-même (logo de l'en-tête, photo ou og:image de la page du projet), avec la page en `source` ; jamais d'image générée ou de banque d'images. La personne coche chaque image, et une adresse qui ne mène à aucune image n'est pas reprise. Écrites dans `guilds.logo_url` et `quests.cover_image_url`. |
+| `organisation.reseaux` | pages LinkedIn, Instagram et X de l'organisation (jamais d'une personne), sur le domaine du réseau ; écrites dans `guilds.linkedin_url`, `instagram_url`, `twitter_url` |
+| `thematiques` | 5 slugs au plus du catalogue `topics`, que `describe_integration_format` renvoie ; écrits dans `guild_topics` et `quest_topics`, un slug inconnu est ignoré |
+| `quetes[].nature` | `projet` → PROJECT, `mission` → MISSION, `methode` → METHODOLOGY (aussi listée dans Formations si elle est publique ou réservée aux membres) |
+| `quetes[].dimensions`, `quetes[].vitrine` | la consigne de PA (12 décembre 2026) : retenir d'abord les projets territoriaux ou à impact social et environnemental, avec une communauté, des coopérations ou plusieurs acteurs, contributifs, qui mériteraient une vitrine ou pourraient en inspirer d'autres. Affichés à la revue pour aider la personne à choisir ; pas encore enregistrés sur la quête. |
 | `manquant` | ce que l'assistant a cherché sans le trouver : ces champs restent vides, jamais de texte de remplissage |
 
 Limites : 30 quêtes, 20 besoins par quête, 200 Ko par dossier, 5 dossiers en attente par personne. Aucune donnée personnelle dans le lot 1.

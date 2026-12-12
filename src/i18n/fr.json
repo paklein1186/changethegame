@@ -5100,7 +5100,9 @@
       "openGuild": "Ouvrir la page de la guilde",
       "closeTitle": "Des guildes portent un nom proche. Est-ce l'une d'elles ?",
       "createNew": "Non, créer une nouvelle guilde",
-      "presentation": "Reprendre cette présentation"
+      "presentation": "Reprendre cette présentation",
+      "logo": "Logo publié par l'organisation",
+      "socials": "Ses réseaux sociaux"
     },
     "territory": {
       "link": "Relier au territoire",
@@ -5112,7 +5114,8 @@
       "include": "Créer cette quête",
       "noDescription": "Pas de description trouvée",
       "visible": "Visible tout de suite",
-      "hidden": "En brouillon, visible plus tard"
+      "hidden": "En brouillon, visible plus tard",
+      "image": "Image du projet"
     },
     "questState": {
       "en_cours": "En cours",
@@ -5151,6 +5154,26 @@
       "direct": "Vous l'administrez : le lien est fait tout de suite.",
       "ask": "Ses responsables recevront la demande et décideront.",
       "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
+    },
+    "themes": {
+      "title": "Thèmes",
+      "hint": "Repris sur la guilde et sur ses quêtes, depuis le catalogue de la plateforme."
+    },
+    "imageBroken": "Aucune image à cette adresse : elle ne sera pas reprise.",
+    "showcase": "Mérite une vitrine",
+    "nature": {
+      "projet": "Projet",
+      "mission": "Mission",
+      "methode": "Méthode partagée"
+    },
+    "dimensions": {
+      "territorial": "Territorial",
+      "impact_social": "Impact social",
+      "impact_environnemental": "Impact environnemental",
+      "communaute": "Communauté",
+      "cooperation": "Coopération",
+      "multi_acteurs": "Multi-acteurs",
+      "contributif": "Contributif"
     }
   },
   "metaHome": {
