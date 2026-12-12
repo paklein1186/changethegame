@@ -16326,5 +16326,32 @@
     "savedTitle_other": "Your skills are saved. What is your name?",
     "openProfile": "See my profile",
     "linkedinPlaceholder": "linkedin.com/in/…"
+  },
+  "useCases": {
+    "title": "Recognised use cases",
+    "intro": "Based on what the database already knows (guilds, quests, services, organisations, territories, shares). Totals only; a use case stays a guess until the person confirms it.",
+    "accounts": "Accounts",
+    "recognized": "Recognised",
+    "weak": "Weak signals",
+    "unknown": "No signal",
+    "case": "Use case",
+    "top": "Main use case",
+    "any": "At least one signal",
+    "noDoor": "no door yet",
+    "error": "Measurement unavailable.",
+    "cases": {
+      "porteur_projet": "Project initiator",
+      "entrepreneur": "Social entrepreneur, start-up",
+      "organisation": "Organisation, SME, CSR",
+      "financeur": "Foundation, philanthropist, funder",
+      "investisseur": "Impact investor",
+      "reseau": "Network, catalyst, community",
+      "lieu": "Place, third place",
+      "territoire": "Territory manager, local authority",
+      "contributeur": "Contributor, freelancer, expert",
+      "formateur": "Researcher, trainer",
+      "creatif": "Creative, artist",
+      "steward": "Thematic steward, shareholder"
+    }
   }
 }
