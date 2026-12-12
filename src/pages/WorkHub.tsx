@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSearchParams, Link } from "react-router-dom";
-import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, GraduationCap, Coins, Star } from "lucide-react";
+import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, GraduationCap, Coins, Star, Bot } from "lucide-react";
+import { AssistantTab } from "@/components/work/AssistantTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useTabOrder } from "@/hooks/useTabOrder";
@@ -144,6 +145,7 @@ export default function WorkHub() {
             { value: "contributions", label: <><Scale className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("uiWorkHub.contributions")}</span></> },
             { value: "starred", label: <><Star className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("work.starred")}</span></> },
             { value: "drafts", label: <>{t("tabs.drafts")} ({drafts ? totalDrafts : "…"})</> },
+            { value: "assistant", label: <><Bot className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("assistantTab.tab")}</span></> },
           ];
           return <WorkTabsListInner tabs={workTabs} />;
         })()}
@@ -295,6 +297,8 @@ export default function WorkHub() {
 
         <TabsContent value="starred"><StarredExcerptsList /></TabsContent>
 
+        <TabsContent value="assistant">{currentUser.id && <AssistantTab userId={currentUser.id} />}</TabsContent>
+
         {/* ── Drafts ── */}
         <TabsContent value="drafts">
           {draftsLoading && <WorkListLoading />}
@@ -400,7 +404,7 @@ export default function WorkHub() {
   );
 }
 
-const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts"];
+const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts", "assistant"];
 
 function WorkListLoading() {
   return <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
