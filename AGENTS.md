@@ -144,6 +144,8 @@
 
 - A skill a person confirmed (`capabilities`, profile, SKILLS or MENTORSHIP) becomes a free service automatically (`ensure_capability_service`, `services.source_capability_id`); skills only inferred by the engine never do, because nothing is published in someone's name that they did not choose (PA's decisions, 2026-12-11). Removing the skill pauses the service, deleting the service is final: never recreate it. Requests on these services are always PENDING until the person accepts or declines (`bookings_skill_service_guard`), and the requester proposes any future time until the person sets availability.
 
+- Duplicate skills are merged by their owner only (`merge_capabilities`, « Regrouper les doublons » in the skills panel, PA's decision of 2026-12-12): the others become `dismissed` with `merged_into`, so their free service pauses and is never deleted, and `unmerge_capability` undoes it. `opportunity-engine` must never count a service born from a skill (`services.source_capability_id`) as evidence, and gives the model the labels already listed so it reuses them: both together made it rephrase a skill, auto-confirm the rephrasing (backed by a service) and publish one more service at each run. Rerun `supabase/tests/capability_merge.sql` after touching them.
+
 ## Bookings
 
 - What a signed-in person may write on `bookings` is decided by `bookings_insert_guard` / `bookings_update_guard`, not by the update policies (their column checks compared each column with itself and protected nothing): amount, currency and payment come from the service, payment fields, Stripe ids, service and parties never change from the browser, and the requester can only cancel. Only Stripe functions with the service key confirm a payment.

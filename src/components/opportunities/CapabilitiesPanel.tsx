@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib/capabilityText";
+import { suggestMergeGroups } from "@/lib/capabilityMerge";
+import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMergeDialog";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
@@ -43,6 +45,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const [newCategory, setNewCategory] = useState("SKILLS");
   const [cvOpen, setCvOpen] = useState(false);
   const [cv, setCv] = useState("");
+  const [mergeOpen, setMergeOpen] = useState(false);
 
   const { data: caps = [], isLoading } = useQuery({
     queryKey: key,
@@ -130,6 +133,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const toReview = shown.filter((c) => c.status === "inferred");
   // Visiteurs : les compétences confirmées, puis celles que la plateforme suggère à partir de l'activité publique.
   const suggested = canManage ? [] : toReview.filter((c) => c.evidence?.some((e) => e.kind !== "cv"));
+  const duplicateGroups = canManage ? suggestMergeGroups(confirmed).length : 0;
   if (!canManage && !confirmed.length && !suggested.length) return null;
 
   return (
@@ -140,10 +144,21 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           {canManage && <p className="text-xs text-muted-foreground mt-0.5">{t("capabilities.subtitle")}</p>}
         </div>
         {canManage && (
+          <div className="flex flex-wrap gap-2">
+          {confirmed.length > 1 && (
+            <Button size="sm" variant={duplicateGroups ? "default" : "outline"} className="gap-1.5" onClick={() => setMergeOpen(true)}>
+              <Combine className="h-3.5 w-3.5" />
+              {duplicateGroups ? t("capabilities.merge.open", { count: duplicateGroups }) : t("capabilities.merge.openNone")}
+            </Button>
+          )}
           <Button size="sm" variant="outline" className="gap-1.5" onClick={analyse} disabled={analysing}>
             {analysing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
             {analysing ? t("capabilities.analysing") : t("capabilities.analyse")}
           </Button>
+          </div>
+        )}
+        {canManage && (
+          <CapabilityMergeDialog caps={confirmed} open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
         )}
       </div>
 

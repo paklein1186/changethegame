@@ -110,6 +110,9 @@ Rules:
 - Write label and description in the language the evidence is mostly written in.
 - Also give the same label and description in French (label_fr, description_fr) and in English (label_en,
   description_en): natural phrasing a native speaker would use, not word for word. Keep proper names and acronyms.
+- ALREADY LISTED gives the member's existing capabilities. When one you find is the same capability, return its
+  exact label, never a rephrasing: a new wording creates a duplicate on their profile. Return a new label only for
+  a capability that is genuinely different from all of them.
 - At most 8 capabilities. Return an empty list if the evidence is too thin.`;
 
 const NEED_SYSTEM = `You help project holders on changethegame (territorial cooperation: third places, farms, commons,
@@ -197,7 +200,7 @@ serve(async (req) => {
       fetchAll((a, b) => sb.from("quest_participants").select("quest_id, user_id, role").range(a, b)),
       fetchAll((a, b) => sb.from("quest_subtasks").select("quest_id, title, description, status, completed_by_user_id, assignee_user_id, estimated_minutes").range(a, b)),
       fetchAll((a, b) => sb.from("contribution_logs").select("user_id, quest_id, title, description, task_type, contribution_type, hours_logged, verified_at, status").range(a, b)),
-      fetchAll((a, b) => sb.from("services").select("id, title, description, provider_user_id, provider_guild_id, owner_type, owner_id, location_text").eq("is_deleted", false).eq("is_draft", false).range(a, b)),
+      fetchAll((a, b) => sb.from("services").select("id, title, description, provider_user_id, provider_guild_id, owner_type, owner_id, location_text, source_capability_id").eq("is_deleted", false).eq("is_draft", false).range(a, b)),
       fetchAll((a, b) => sb.from("courses").select("id, title, description, owner_user_id, owner_guild_id, owner_company_id, level").eq("is_deleted", false).eq("is_published", true).range(a, b)),
       fetchAll((a, b) => sb.from("trust_edges").select("to_node_type, to_node_id, edge_type, tags, note, status, visibility").range(a, b)),
       fetchAll((a, b) => sb.from("guild_members").select("guild_id, user_id, role").range(a, b)),
@@ -231,7 +234,10 @@ serve(async (req) => {
       participations: groupBy(participants, (r: any) => r.user_id),
       tasks: groupBy(subtasks.filter((t: any) => DONE_TASK.has(String(t.status ?? "").toUpperCase())), (r: any) => r.completed_by_user_id ?? r.assignee_user_id),
       contributions: groupBy(contributions, (r: any) => r.user_id),
-      services: groupBy(services, (r: any) => r.provider_user_id ?? (r.owner_type === "user" || r.owner_type === "USER" ? r.owner_id : null)),
+      // Les services nés d'une compétence ne prouvent rien de plus que la compétence elle-même : les compter comme
+      // preuve faisait reformuler la compétence, confirmer la reformulation (adossée à un service) et créer un
+      // nouveau service, d'analyse en analyse (51 compétences sur un profil le 2026-12-12).
+      services: groupBy(services.filter((r: any) => !r.source_capability_id), (r: any) => r.provider_user_id ?? (r.owner_type === "user" || r.owner_type === "USER" ? r.owner_id : null)),
       courses: groupBy(courses, (r: any) => r.owner_user_id),
       guilds: groupBy(guildMembers, (r: any) => r.user_id),
       topics: groupBy(userTopics, (r: any) => r.user_id),
@@ -326,8 +332,10 @@ serve(async (req) => {
       }
       ownersDone++;
       try {
+        const { data: existing } = await sb.from("capabilities").select("id, label, status, source, label_i18n, description_i18n").eq("owner_type", o.type).eq("owner_id", o.id);
+        const listed = (existing ?? []).filter((c: any) => c.status !== "dismissed").map((c: any) => `- ${c.label}`).slice(0, 80);
         const res = await callTool(apiKey, CAP_SYSTEM,
-          `Member type: ${o.type}\nEVIDENCE:\n${ev.map((e, i) => `[${i + 1}] (${e.kind}) ${e.title}`).join("\n")}`,
+          `Member type: ${o.type}\n${listed.length ? `ALREADY LISTED:\n${listed.join("\n")}\n` : ""}EVIDENCE:\n${ev.map((e, i) => `[${i + 1}] (${e.kind}) ${e.title}`).join("\n")}`,
           "report_capabilities", {
             type: "object",
             properties: {
@@ -353,7 +361,6 @@ serve(async (req) => {
             required: ["capabilities"],
           });
         const found: any[] = (res.capabilities ?? []).filter((c: any) => c?.label && CAP_CATEGORIES.includes(c.category)).slice(0, 8);
-        const { data: existing } = await sb.from("capabilities").select("id, label, status, source, label_i18n, description_i18n").eq("owner_type", o.type).eq("owner_id", o.id);
         // Une capacité se reconnaît par son libellé d'origine ou ses traductions : jamais recréée dans l'autre langue.
         const byLabel = new Map<string, any>();
         for (const c of existing ?? []) for (const k of capabilityKeys(c.label, c.label_i18n)) if (!byLabel.has(k)) byLabel.set(k, c);
