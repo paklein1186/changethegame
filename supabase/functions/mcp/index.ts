@@ -3,13 +3,13 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/tools/whoami.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/supabase.ts
-import { createClient } from "npm:@supabase/supabase-js@2.95.3";
+import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
 function supabaseForToken(token = "") {
   const url = process.env.SUPABASE_URL ?? "";
   const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";
@@ -43,7 +43,7 @@ var whoami_default = defineTool({
 });
 
 // src/lib/mcp/tools/search-quests.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
 
 // src/lib/searchText.ts
@@ -143,7 +143,7 @@ var search_quests_default = defineTool2({
 });
 
 // src/lib/mcp/tools/get-quest.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
 var get_quest_default = defineTool3({
   name: "get_quest",
@@ -180,7 +180,7 @@ var get_quest_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-my-quests.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z3 } from "npm:zod@^3.25.76";
 var list_my_quests_default = defineTool4({
   name: "list_my_quests",
@@ -218,7 +218,7 @@ var list_my_quests_default = defineTool4({
 });
 
 // src/lib/mcp/tools/list-my-guilds.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z4 } from "npm:zod@^3.25.76";
 var list_my_guilds_default = defineTool5({
   name: "list_my_guilds",
@@ -238,11 +238,11 @@ var list_my_guilds_default = defineTool5({
     const { data: guilds, error: guildsError } = await supabase.from("guilds").select("id, name, description, type, is_deleted").in("id", guildIds).eq("is_deleted", false);
     if (guildsError) return { content: [{ type: "text", text: guildsError.message }], isError: true };
     const visible = guilds ?? [];
-    const rows2 = (memberships ?? []).flatMap((row) => {
+    const rows3 = (memberships ?? []).flatMap((row) => {
       const guild = visible.find((item) => item.id === row.guild_id);
       return guild ? [{ id: guild.id, name: guild.name, description: guild.description, type: guild.type, my_role: row.role, joined_at: row.joined_at }] : [];
     });
-    const payload = { count: rows2.length, guilds: rows2 };
+    const payload = { count: rows3.length, guilds: rows3 };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -251,7 +251,7 @@ var list_my_guilds_default = defineTool5({
 });
 
 // src/lib/mcp/tools/list-my-tasks.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z5 } from "npm:zod@^3.25.76";
 var list_my_tasks_default = defineTool6({
   name: "list_my_tasks",
@@ -285,7 +285,7 @@ var list_my_tasks_default = defineTool6({
 });
 
 // src/lib/mcp/tools/create-personal-task.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z6 } from "npm:zod@^3.25.76";
 var create_personal_task_default = defineTool7({
   name: "create_personal_task",
@@ -319,7 +319,7 @@ var create_personal_task_default = defineTool7({
 });
 
 // src/lib/mcp/tools/update-personal-task.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z7 } from "npm:zod@^3.25.76";
 var update_personal_task_default = defineTool8({
   name: "update_personal_task",
@@ -353,7 +353,7 @@ var update_personal_task_default = defineTool8({
 });
 
 // src/lib/mcp/tools/get-guild-activity.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z8 } from "npm:zod@^3.25.76";
 var get_guild_activity_default = defineTool9({
   name: "get_guild_activity",
@@ -388,7 +388,7 @@ var get_guild_activity_default = defineTool9({
 });
 
 // src/lib/mcp/tools/describe-integration-format.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/integration/format.ts
 import { z as z9 } from "npm:zod@^3.25.76";
@@ -663,7 +663,7 @@ ${JSON.stringify(INTEGRATION_EXAMPLE, null, 2)}`;
 });
 
 // src/lib/mcp/tools/find-existing.ts
-import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z10 } from "npm:zod@^3.25.76";
 var find_existing_default = defineTool11({
   name: "find_existing",
@@ -719,7 +719,7 @@ var find_existing_default = defineTool11({
 });
 
 // src/lib/mcp/tools/propose-integration.ts
-import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var SITE2 = "https://changethegame.xyz";
 var propose_integration_default = defineTool12({
   name: "propose_integration",
@@ -747,7 +747,7 @@ var propose_integration_default = defineTool12({
 });
 
 // src/lib/mcp/tools/list-my-entities.ts
-import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z11 } from "npm:zod@^3.25.76";
 var list_my_entities_default = defineTool13({
   name: "list_my_entities",
@@ -815,7 +815,7 @@ var list_my_entities_default = defineTool13({
 });
 
 // src/lib/mcp/tools/get-entity.ts
-import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z12 } from "npm:zod@^3.25.76";
 var get_entity_default = defineTool14({
   name: "get_entity",
@@ -860,7 +860,7 @@ var get_entity_default = defineTool14({
 });
 
 // src/lib/mcp/tools/update-entity.ts
-import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z13 } from "npm:zod@^3.25.76";
 var update_entity_default = defineTool15({
   name: "update_entity",
@@ -951,7 +951,7 @@ var update_entity_default = defineTool15({
 });
 
 // src/lib/mcp/tools/propose-quest-to-guild.ts
-import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z14 } from "npm:zod@^3.25.76";
 var propose_quest_to_guild_default = defineTool16({
   name: "propose_quest_to_guild",
@@ -1008,7 +1008,7 @@ var propose_quest_to_guild_default = defineTool16({
 });
 
 // src/lib/mcp/tools/list-my-quest-proposals.ts
-import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var list_my_quest_proposals_default = defineTool17({
   name: "list_my_quest_proposals",
   title: "List my quest proposals",
@@ -1036,7 +1036,7 @@ var list_my_quest_proposals_default = defineTool17({
 });
 
 // src/lib/mcp/tools/describe-signals.ts
-import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var describe_signals_default = defineTool18({
   name: "describe_signals",
   title: "Describe the signals you may share",
@@ -1062,7 +1062,7 @@ var describe_signals_default = defineTool18({
 });
 
 // src/lib/mcp/tools/share-signals.ts
-import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z15 } from "npm:zod@^3.25.76";
 var share_signals_default = defineTool19({
   name: "share_signals",
@@ -1095,7 +1095,7 @@ var share_signals_default = defineTool19({
 });
 
 // src/lib/mcp/tools/get-my-use-case.ts
-import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var get_my_use_case_default = defineTool20({
   name: "get_my_use_case",
   title: "Get the user's likely use cases",
@@ -1121,7 +1121,7 @@ var get_my_use_case_default = defineTool20({
 });
 
 // src/lib/mcp/tools/confirm-use-case.ts
-import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z16 } from "npm:zod@^3.25.76";
 var confirm_use_case_default = defineTool21({
   name: "confirm_use_case",
@@ -1156,7 +1156,7 @@ var confirm_use_case_default = defineTool21({
 });
 
 // src/lib/mcp/tools/forget-signals.ts
-import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z17 } from "npm:zod@^3.25.76";
 var forget_signals_default = defineTool22({
   name: "forget_signals",
@@ -1181,7 +1181,7 @@ var forget_signals_default = defineTool22({
 });
 
 // src/lib/mcp/tools/propose-quest-items.ts
-import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z19 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantProposals.ts
@@ -1375,7 +1375,7 @@ var propose_quest_items_default = defineTool23({
 });
 
 // src/lib/mcp/tools/set-watch.ts
-import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z20 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantWatch.ts
@@ -1468,7 +1468,7 @@ ${task.prompt}` : "Paused: remove or pause the scheduled task in the user's assi
 });
 
 // src/lib/mcp/tools/get-watch.ts
-import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z21 } from "npm:zod@^3.25.76";
 var SITE5 = "https://changethegame.xyz";
 var ANY3 = () => JSON.parse("null");
@@ -1511,7 +1511,7 @@ var get_watch_default = defineTool25({
       const { data: ups } = await client.from("quest_updates").select("quest_id, title, created_at").in("quest_id", questIds).eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
       const { data: links } = await client.from("guild_entity_links").select("quest_id, entity_type, entity_id, link_type, status").in("quest_id", questIds).limit(200);
       for (const q of Array.from(Object(qs ?? []), (r) => Object(r))) {
-        const mine = (rows2 = ANY3()) => Array.from(Object(rows2 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
+        const mine = (rows3 = ANY3()) => Array.from(Object(rows3 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
         quests.push({
           id: q.id,
           title: q.title,
@@ -1529,16 +1529,16 @@ var get_watch_default = defineTool25({
       if (l.entity_type === "GUILD") ids.GUILD.add(l.entity_id);
       if (l.entity_type === "COMPANY") ids.COMPANY.add(l.entity_id);
     }
-    const names = /* @__PURE__ */ new Map();
+    const names2 = /* @__PURE__ */ new Map();
     if (ids.GUILD.size) {
       const { data } = await client.from("guilds").select("id, name").in("id", [...ids.GUILD]);
-      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names.set(r.id, r.name);
+      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names2.set(r.id, r.name);
     }
     if (ids.COMPANY.size) {
       const { data } = await client.from("companies").select("id, name").in("id", [...ids.COMPANY]);
-      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names.set(r.id, r.name);
+      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names2.set(r.id, r.name);
     }
-    const named = (l = ANY3()) => ({ name: names.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
+    const named = (l = ANY3()) => ({ name: names2.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
     if (guild) guild.network = guild.network.map(named);
     for (const q of quests) q.actors = q.actors.map(named);
     const since = new Date(Date.now() - 90 * 864e5).toISOString();
@@ -1578,7 +1578,7 @@ var get_watch_default = defineTool25({
 });
 
 // src/lib/mcp/tools/log-watch-run.ts
-import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z22 } from "npm:zod@^3.25.76";
 var log_watch_run_default = defineTool26({
   name: "log_watch_run",
@@ -1779,9 +1779,9 @@ function awaitingQuestTasks(quests = ANY6()) {
   }));
 }
 function awaitingBookings(bookings = ANY6(), titles = ANY6(), userId = "") {
-  const names = Object(titles ?? {});
+  const names2 = Object(titles ?? {});
   return rows(bookings).map((b) => ({
-    service: names[b.service_id] ?? null,
+    service: names2[b.service_id] ?? null,
     starts_at: b.start_date_time ?? b.requested_date_time ?? null,
     my_side: b.provider_user_id === userId ? "provider" : "requester",
     call_url: b.call_url ?? null,
@@ -1898,13 +1898,172 @@ var who_could_help_default = defineTool28({
   }
 });
 
+// src/lib/mcp/tools/propose-my-skills.ts
+import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z24 } from "npm:zod@^3.25.76";
+
+// src/lib/capabilityMerge.ts
+var STOP = /* @__PURE__ */ new Set([
+  "and",
+  "for",
+  "of",
+  "the",
+  "a",
+  "an",
+  "in",
+  "to",
+  "with",
+  "on",
+  "by",
+  "et",
+  "de",
+  "des",
+  "du",
+  "la",
+  "le",
+  "les",
+  "pour",
+  "en",
+  "au",
+  "aux",
+  "d",
+  "l",
+  "un",
+  "une",
+  "sur",
+  "avec"
+]);
+var SAME = Object({
+  thirdplace: "thirdspace",
+  thirdplaces: "thirdspace",
+  thirdspaces: "thirdspace",
+  tierslieu: "thirdspace",
+  tierslieux: "thirdspace",
+  eu: "europe",
+  european: "europe",
+  europeen: "europe",
+  europeenne: "europe",
+  europe: "europe",
+  ai: "ia",
+  ia: "ia",
+  storycrafting: "narrative",
+  storytelling: "narrative",
+  narratives: "narrative",
+  narrative: "narrative",
+  recit: "narrative",
+  recits: "narrative",
+  realestate: "realestate",
+  immobilier: "realestate"
+});
+function capabilityTokens(label = "") {
+  const plain = label.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/&/g, " and ").replace(/real[\s-]*estate/g, "realestate").replace(/third[\s-]*(place|space)s?/g, "thirdspace").replace(/tiers[\s-]*lieux?/g, "thirdspace").replace(/[^a-z0-9+]+/g, " ");
+  const out = /* @__PURE__ */ new Set();
+  for (const w of plain.split(" ")) {
+    if (!w || STOP.has(w)) continue;
+    const base = SAME[w] ?? w;
+    out.add(SAME[w] ? base : base.slice(0, 6));
+  }
+  return out;
+}
+function capabilitySimilarity(a = "", b = "") {
+  const ta = capabilityTokens(a), tb = capabilityTokens(b);
+  if (!ta.size || !tb.size) return 0;
+  let common = 0;
+  for (const t of ta) if (tb.has(t)) common++;
+  return common / Math.min(ta.size, tb.size);
+}
+var MERGE_THRESHOLD = 0.67;
+
+// src/lib/mcp/skills.ts
+var ANY7 = () => JSON.parse("null");
+var rows2 = (x = ANY7()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+function names(c = ANY7()) {
+  const i18n = Object(c.label_i18n ?? {});
+  return [c.label, i18n.fr, i18n.en, c.label_fr, c.label_en].filter((n) => typeof n === "string" && n.trim().length > 1).map((n) => String(n));
+}
+function closestExisting(skill = ANY7(), existing = ANY7()) {
+  let best = null;
+  let bestScore = 0;
+  for (const c of rows2(existing)) {
+    for (const a of names(skill)) {
+      for (const b of names(c)) {
+        if (a.trim().toLowerCase() === b.trim().toLowerCase()) return { label: String(c.label), status: String(c.status), exact: true };
+        const score = capabilitySimilarity(a, b);
+        if (score > bestScore) {
+          bestScore = score;
+          best = c;
+        }
+      }
+    }
+  }
+  return bestScore >= MERGE_THRESHOLD && best ? { label: String(best.label), status: String(best.status), exact: false } : null;
+}
+function splitProposed(skills = ANY7(), existing = ANY7()) {
+  const send = [];
+  const close = [];
+  const seen = rows2(existing);
+  for (const s of rows2(skills)) {
+    const near = s.really_different ? null : closestExisting(s, seen);
+    if (near && !near.exact) {
+      close.push({ label: String(s.label), close_to: near.label, its_status: near.status });
+      continue;
+    }
+    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description });
+    seen.push({ label: s.label, label_i18n: { fr: s.label_fr, en: s.label_en }, status: "sent" });
+  }
+  return { send, close };
+}
+
+// src/lib/mcp/tools/propose-my-skills.ts
+var SITE7 = "https://changethegame.xyz";
+var propose_my_skills_default = defineTool29({
+  name: "propose_my_skills",
+  title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
+  description: "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+  inputSchema: {
+    origin: z24.enum(["cv", "linkedin", "conversation", "document"]).describe("Where you read these skills."),
+    skills: z24.array(z24.object({
+      label: z24.string().min(2).max(80).describe("The skill, in the user's language."),
+      label_fr: z24.string().max(80).optional(),
+      label_en: z24.string().max(80).optional(),
+      category: z24.enum(["SKILLS", "TOOLS", "MENTORSHIP", "VOLUNTEER"]).default("SKILLS").describe("SKILLS a know-how, TOOLS a tool or method they master, MENTORSHIP something they can teach, VOLUNTEER something they give time for."),
+      description: z24.string().max(300).optional().describe("One sentence in your words; no quote from the CV."),
+      really_different: z24.boolean().default(false).describe("The user said it differs from the close skill they already have.")
+    })).min(1).max(30)
+  },
+  annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ origin, skills }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: existing, error: readError } = await client.from("capabilities").select("label, label_i18n, status").eq("owner_type", "profile").eq("owner_id", userId);
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    const { send, close } = splitProposed(skills, existing);
+    let result = Object({ added: [], skipped: [], waiting_for_confirmation: null });
+    if (send.length) {
+      const { data, error } = await client.rpc("propose_my_skills", { p_skills: send, p_origin: origin });
+      if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+      result = Object(data ?? result);
+    }
+    const payload = {
+      added: result.added,
+      already_there: result.skipped,
+      close_to_existing: close,
+      waiting_for_confirmation: result.waiting_for_confirmation,
+      confirm_url: `${SITE7}/users/${userId}`,
+      next_step: "Tell the user which skills were added and where to confirm them (confirm_url, or \xAB \xC0 traiter \xBB on their home); ask about each close one before resending it."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1939,10 +2098,11 @@ var mcp_default = defineMcp({
     get_watch_default,
     log_watch_run_default,
     what_awaits_me_default,
-    who_could_help_default
+    who_could_help_default,
+    propose_my_skills_default
   ]
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.7.1/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.24.0/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
