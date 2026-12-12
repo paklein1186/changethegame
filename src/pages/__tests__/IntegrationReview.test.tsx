@@ -41,6 +41,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/components/PageShell", () => ({ PageShell: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ id: "u1" }) }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ session: { user: { id: "u1", email: "u1@exemple.test" } } }) }));
 vi.mock("@/hooks/useTerritoryLabel", () => ({ TerritoryLabel: ({ territory }: any) => <span>{territory?.name}</span> }));
 vi.mock("@/hooks/useFollow", () => ({ autoFollowEntity: vi.fn(async () => {}) }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));

@@ -7,6 +7,7 @@ import { GuildDecisions } from "@/components/guild/GuildDecisions";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Send, MessageCircle, Sparkles, Megaphone, BookOpen, MoreHorizontal, Pencil, Calendar, Lightbulb, LayoutDashboard, Vote, FileText } from "lucide-react";
+import { QuestResources } from "@/components/quest/QuestResources";
 import { QuestNeedsManager } from "@/components/quest/QuestNeedsManager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,8 @@ interface QuestActivityTabProps {
   isOwner: boolean;
   /** Responsables de la quête (créateur, leads, coordination) : gèrent ses réunions, comme la base (quest_meeting_manager). */
   canManageMeetings?: boolean;
+  /** Responsables de la quête : ajoutent ses ressources. */
+  canAdminister?: boolean;
   isParticipant: boolean;
   canPostUpdate: boolean;
   qfc: { rituals: boolean; subtasks: boolean; discussion: boolean };
@@ -63,6 +66,7 @@ export function QuestActivityTab({
   currentUser,
   isOwner,
   canManageMeetings,
+  canAdminister,
   isParticipant,
   canPostUpdate,
   qfc,
@@ -238,6 +242,7 @@ export function QuestActivityTab({
         <TabsContent value="opportunities" className="mt-4">
           <NeedSuggestionsPanel questId={quest.id} />
           <QuestNeedsManager questId={quest.id} questOwnerId={quest.created_by_user_id} />
+          <QuestResources questId={quest.id} userId={currentUser.id || null} isAdmin={!!canAdminister || isOwner} isMember={isParticipant || isOwner} />
           {currentUser.id && <OpportunitiesPanel questId={quest.id} className="mt-4" />}
         </TabsContent>
 

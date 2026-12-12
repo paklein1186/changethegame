@@ -5174,7 +5174,9 @@
       "cooperation": "Cooperation",
       "multi_acteurs": "Multi-stakeholder",
       "contributif": "Contributive"
-    }
+    },
+    "signedInAs": "You are signed in as {{email}}: only the account that connected the assistant sees its dossiers.",
+    "myDrafts": "See my pending dossiers"
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -16407,6 +16409,75 @@
       "document": "document",
       "connecteur": "connected tool",
       "registre": "public register"
+    }
+  },
+  "questResources": {
+    "title": "Resources",
+    "intro": "What the project has and can share, and what each member said they could bring.",
+    "project": "From the project",
+    "offered": "Brought by members",
+    "empty": "No resources listed yet.",
+    "add": "Add a project resource",
+    "addTitle": "A project resource",
+    "addHint": "A place, equipment, know-how, data, funding secured… that the project has and can share.",
+    "offer": "Offer what I bring",
+    "offerTitle": "What I can bring",
+    "save": "Save",
+    "saved": "Resources saved",
+    "failed": "Could not save",
+    "remove": "Remove",
+    "by": "Offered by",
+    "someone": "a member",
+    "descriptionPlaceholder": "Details: availability, conditions…",
+    "kinds": {
+      "lieu": "Place",
+      "materiel": "Equipment",
+      "savoir_faire": "Know-how",
+      "competence": "Skill",
+      "donnees": "Data",
+      "financement": "Funding",
+      "reseau": "Network",
+      "temps": "Time",
+      "autre": "Other"
+    }
+  },
+  "questJoin": {
+    "title": "Join “{{title}}”",
+    "intro": "Say in one sentence what brings you here and what you think you can bring: members will see it.",
+    "byRequest": "This quest is joined on request: its leads will read your intention and what you offer before answering.",
+    "closed": "This quest is invitation-only: ask one of its leads to invite you.",
+    "pending": "Your request is waiting for the leads' answer: you can refine it here.",
+    "pendingShort": "Request sent",
+    "cadreTitle": "The quest's framework (version {{version}})",
+    "accept": "I have read this framework and accept it",
+    "intention": "Your intention",
+    "intentionPlaceholder": "E.g. help run the spring workshops",
+    "bring": "What I can bring",
+    "bringHint": "Skills already listed on your profile, or any other resource: a place, equipment, time, contacts…",
+    "mySkills": "My skills",
+    "noSkills": "No confirmed skills on your profile yet.",
+    "otherResources": "Other resources",
+    "resourcePlaceholder": "E.g. a 30-seat room on Thursday evenings",
+    "addResource": "Add a resource",
+    "submit": "Join the quest",
+    "submitRequest": "Send my request",
+    "cancel": "Cancel",
+    "failed": "Could not join the quest",
+    "someRefused_one": "{{count}} offer was not kept.",
+    "someRefused_other": "{{count}} offers were not kept.",
+    "result": {
+      "membre": "You joined the quest",
+      "demande": "Request sent to the leads",
+      "deja_membre": "Your intention and the framework are up to date"
+    },
+    "modalites": {
+      "reunions": "Meetings",
+      "reunions_note": "Rhythm",
+      "attentes": "Expectations",
+      "duree": "Duration",
+      "confidentialite": "Confidentiality",
+      "qui_peut_entrer": "Who can join",
+      "sortie": "Leaving"
     }
   }
 }
