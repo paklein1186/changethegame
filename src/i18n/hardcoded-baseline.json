@@ -33,6 +33,8 @@
   "lib/mcp/tools/share-signals.ts": 3,
   "lib/mcp/tools/update-entity.ts": 6,
   "lib/mcp/tools/update-personal-task.ts": 5,
+  "lib/mcp/tools/what-awaits-me.ts": 4,
+  "lib/mcp/tools/who-could-help.ts": 3,
   "lib/mcp/tools/whoami.ts": 4,
   "lib/search.ts": 1,
   "lib/websiteTemplates.ts": 77,
