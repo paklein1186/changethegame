@@ -6,12 +6,14 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { autoFollowEntity } from "@/hooks/useFollow";
-import { guildTypeFor, questStatusFor, type IntegrationDossier, type IntegrationProgress } from "./format";
+import { guildTypeFor, questNatureFor, questStatusFor, type IntegrationDossier, type IntegrationProgress } from "./format";
 import type { OrgDecision } from "./plan";
 
 export interface QuestChoice {
   on: boolean;
   visible: boolean;
+  /** Reprendre l'image publiée pour ce projet (cochée par la personne). */
+  image?: boolean;
   title: string;
   description: string;
   needs: boolean[];
@@ -21,6 +23,12 @@ export interface QuestChoice {
 
 export interface IntegrationSelection {
   presentation: boolean;
+  /** Reprendre le logo publié par l'organisation (cochée par la personne). */
+  logo?: boolean;
+  /** Reprendre ses pages LinkedIn, Instagram et X. */
+  socials?: boolean;
+  /** Reprendre les thèmes proposés pour l'organisation et ses projets. */
+  themes?: boolean;
   territory: boolean;
   quests: QuestChoice[];
 }
@@ -66,6 +74,17 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     if (error) throw error;
   };
 
+  // Thèmes du catalogue (topics) : les slugs inconnus sont ignorés. Une erreur ici ne bloque pas la validation.
+  const themeIds = new Map<string, string>();
+  if (selection.themes) {
+    const slugs = [...new Set([...(dossier.organisation.thematiques ?? []), ...dossier.quetes.flatMap((q) => q.thematiques ?? [])])];
+    if (slugs.length) {
+      const { data } = await client.from("topics").select("id, slug").in("slug", slugs).eq("is_deleted", false);
+      for (const row of (data ?? []) as { id: string; slug: string }[]) themeIds.set(row.slug, row.id);
+    }
+  }
+  const idsOf = (slugs: string[] = []) => [...new Set(slugs.map((s) => themeIds.get(s)).filter((id): id is string => !!id))];
+
   // 1. La guilde
   let guildId = decision.kind === "link" ? decision.guild.id : progress.guild_id;
   if (!guildId) {
@@ -73,7 +92,10 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     const { data: guild, error } = await client.from("guilds").insert({
       name: org.nom,
       description: selection.presentation ? org.presentation?.texte ?? null : null,
-      logo_url: null,
+      logo_url: selection.logo ? org.logo?.url ?? null : null,
+      linkedin_url: selection.socials ? org.reseaux?.linkedin ?? null : null,
+      instagram_url: selection.socials ? org.reseaux?.instagram ?? null : null,
+      twitter_url: selection.socials ? org.reseaux?.x ?? null : null,
       website_url: org.site ?? null,
       type: guildTypeFor(org.type),
       is_draft: false,
@@ -85,6 +107,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     const { error: memErr } = await client.from("guild_members").insert({ guild_id: guildId, user_id: userId, role: "ADMIN" } as any);
     if (memErr) throw memErr;
     await autoFollowEntity(userId, "GUILD", guildId);
+    const guildThemes = idsOf(org.thematiques);
+    if (guildThemes.length) await client.from("guild_topics").insert(guildThemes.map((topic_id) => ({ guild_id: guildId!, topic_id })));
     client.rpc("emit_ctg_for_contribution", {
       p_user_id: userId, p_contribution_type: "guild_created", p_related_entity_id: guildId, p_related_entity_type: "guild",
     } as any).then(() => {});
@@ -135,6 +159,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
         created_by_user_id: userId,
         guild_id: guildId,
         is_draft: !choice.visible,
+        cover_image_url: choice.image ? source.image?.url ?? null : null,
+        quest_nature: questNatureFor(source.nature),
         payout_user_id: userId,
         price_currency: "EUR",
       } as any).select("id").single();
@@ -143,6 +169,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       if (withTerritory) await client.from("quest_territories").insert({ quest_id: questId, territory_id: input.territoryId! });
       await client.from("quest_hosts").insert({ quest_id: questId, entity_type: "GUILD", entity_id: guildId, role: "PRIMARY", created_by_user_id: userId } as any);
       await client.from("quest_affiliations" as any).insert({ quest_id: questId, entity_type: "GUILD", entity_id: guildId, created_by_user_id: userId } as any);
+      const questThemes = idsOf(source.thematiques);
+      if (questThemes.length) await client.from("quest_topics").insert(questThemes.map((topic_id) => ({ quest_id: questId!, topic_id })));
       progress.quests[String(qi)] = questId;
       await step();
     }

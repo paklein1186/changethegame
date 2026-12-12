@@ -39,6 +39,11 @@ function StateBadge({ state }: { state: State }) {
   return <Badge variant="outline" className={`shrink-0 text-[11px] ${tone[state]}`}>{t(`integrationReview.state.${state}`)}</Badge>;
 }
 
+/** Aperçu d'une image proposée par l'assistant ; signale une adresse qui ne mène à aucune image. */
+function ImagePreview({ url, className, onBroken }: { url: string; className: string; onBroken: (url: string) => void }) {
+  return <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className={className} onError={() => onBroken(url)} />;
+}
+
 function SourceLine({ source }: { source?: string }) {
   const { t } = useTranslation();
   if (!source) return null;
@@ -105,17 +110,35 @@ export default function IntegrationReview() {
     },
   });
 
+  // Noms des thèmes proposés (topics.slug) ; un slug inconnu du catalogue n'est pas repris.
+  const allThemes = dossier ? [...new Set([...(dossier.organisation.thematiques ?? []), ...dossier.quetes.flatMap((q) => q.thematiques ?? [])])] : [];
+  const { data: themeRows = [] } = useQuery({
+    queryKey: ["integration-themes", allThemes],
+    enabled: allThemes.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase.from("topics").select("slug, name").in("slug", allThemes).eq("is_deleted", false);
+      return (data ?? []) as { slug: string; name: string }[];
+    },
+  });
+  const themeName = (slug: string) => themeRows.find((r) => r.slug === slug)?.name ?? slug;
+
   const [choice, setChoice] = useState<string | undefined>(undefined);
   const [projectChoice, setProjectChoice] = useState<Record<number, string>>({});
   const [selection, setSelection] = useState<IntegrationSelection | null>(null);
   const [running, setRunning] = useState<{ done: number; total: number } | null>(null);
+  // Images dont l'adresse ne mène à rien : jamais reprises.
+  const [broken, setBroken] = useState<Set<string>>(() => new Set());
+  const markBroken = (url: string) => setBroken((prev) => (prev.has(url) ? prev : new Set(prev).add(url)));
 
   useEffect(() => {
     if (!dossier || selection) return;
     setSelection({
       presentation: !!dossier.organisation.presentation,
+      logo: !!dossier.organisation.logo,
+      socials: !!dossier.organisation.reseaux,
+      themes: true,
       territory: true,
-      quests: dossier.quetes.map((q) => ({ on: true, visible: true, title: q.titre, description: q.description ?? "", needs: q.besoins.map(() => true) })),
+      quests: dossier.quetes.map((q) => ({ on: true, visible: true, image: !!q.image, title: q.titre, description: q.description ?? "", needs: q.besoins.map(() => true) })),
     });
   }, [dossier, selection]);
 
@@ -127,7 +150,14 @@ export default function IntegrationReview() {
   });
   const linkOf = (d: ProjectDecision) => (d.kind === "create" ? null : { kind: d.match.kind, id: d.match.id, i_am_admin: d.match.i_am_admin });
   /** La sélection telle qu'elle sera appliquée, avec le rattachement choisi pour chaque projet. */
-  const applied = selection && { ...selection, quests: selection.quests.map((q, qi) => ({ ...q, link: projects[qi] ? linkOf(projects[qi].decision) : null })) };
+  const applied = selection && {
+    ...selection,
+    logo: !!selection.logo && !!org?.logo && !broken.has(org.logo.url),
+    quests: selection.quests.map((q, qi) => {
+      const img = dossier?.quetes[qi]?.image?.url;
+      return { ...q, image: !!q.image && !!img && !broken.has(img), link: projects[qi] ? linkOf(projects[qi].decision) : null };
+    }),
+  };
   const close = closeMatches(matches);
   const later = dossier ? LATER_KEYS.filter((k) => Array.isArray((dossier as any)[k]) && (dossier as any)[k].length) : [];
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" });
@@ -240,6 +270,44 @@ export default function IntegrationReview() {
               </span>
             </label>
           )}
+          {decision.kind === "create" && org.logo && (
+            <label className="flex items-center gap-3 rounded-xl border border-border p-3 cursor-pointer">
+              <Checkbox checked={!!selection.logo && !broken.has(org.logo.url)} disabled={broken.has(org.logo.url)}
+                onCheckedChange={(v) => setSelection({ ...selection, logo: v === true })} />
+              {!broken.has(org.logo.url) && (
+                <ImagePreview url={org.logo.url} onBroken={markBroken} className="h-12 w-12 shrink-0 rounded-lg border border-border bg-background object-contain" />
+              )}
+              <span className="min-w-0">
+                <span className="text-sm font-medium">{t("integrationReview.org.logo")}</span>
+                {broken.has(org.logo.url) && <span className="block text-xs text-destructive">{t("integrationReview.imageBroken")}</span>}
+                <SourceLine source={org.logo.source} />
+              </span>
+            </label>
+          )}
+          {decision.kind === "create" && org.reseaux && (org.reseaux.linkedin || org.reseaux.instagram || org.reseaux.x) && (
+            <label className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer">
+              <Checkbox checked={!!selection.socials} onCheckedChange={(v) => setSelection({ ...selection, socials: v === true })} className="mt-0.5" />
+              <span className="min-w-0">
+                <span className="text-sm font-medium">{t("integrationReview.org.socials")}</span>
+                {[org.reseaux.linkedin, org.reseaux.instagram, org.reseaux.x].filter(Boolean).map((u) => (
+                  <span key={u} className="block text-xs text-muted-foreground break-all">{u}</span>
+                ))}
+                <SourceLine source={org.reseaux.source} />
+              </span>
+            </label>
+          )}
+          {allThemes.length > 0 && (
+            <label className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer">
+              <Checkbox checked={!!selection.themes} onCheckedChange={(v) => setSelection({ ...selection, themes: v === true })} className="mt-0.5" />
+              <span className="min-w-0 space-y-1">
+                <span className="block text-sm font-medium">{t("integrationReview.themes.title")}</span>
+                <span className="block text-xs text-muted-foreground">{t("integrationReview.themes.hint")}</span>
+                {(org.thematiques ?? []).length > 0 && (
+                  <span className="flex flex-wrap gap-1">{org.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[10px]">{themeName(s)}</Badge>)}</span>
+                )}
+              </span>
+            </label>
+          )}
           {wanted && (wanted.nom || wanted.code) && (
             territory ? (
               <label className="flex items-center gap-3 text-sm cursor-pointer">
@@ -297,6 +365,34 @@ export default function IntegrationReview() {
                           </p>
                         )}
                       </fieldset>
+                    )}
+                    {(q.nature !== "projet" || q.dimensions.length > 0 || (selection.themes && q.thematiques.length > 0)) && (
+                      <div className="flex flex-wrap gap-1">
+                        {q.nature !== "projet" && <Badge variant="secondary" className="text-[10px]">{t(`integrationReview.nature.${q.nature}`)}</Badge>}
+                        {q.dimensions.map((d) => <Badge key={d} variant="secondary" className="text-[10px]">{t(`integrationReview.dimensions.${d}`)}</Badge>)}
+                        {selection.themes && q.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[10px]">{themeName(s)}</Badge>)}
+                      </div>
+                    )}
+                    {q.vitrine && (
+                      <div className="rounded-lg bg-primary/5 p-2.5">
+                        <p className="text-xs font-medium text-primary flex items-center gap-1"><Sparkles className="h-3 w-3" />{t("integrationReview.showcase")}</p>
+                        <p className="text-sm mt-0.5">{q.vitrine.raison}</p>
+                        <SourceLine source={q.vitrine.source} />
+                      </div>
+                    )}
+                    {q.image && !linked && (
+                      <label className="flex items-center gap-3 text-sm cursor-pointer">
+                        <Checkbox checked={!!c.image && !broken.has(q.image.url)} disabled={!c.on || broken.has(q.image.url)}
+                          onCheckedChange={(v) => setQuest(qi, { image: v === true })} />
+                        {!broken.has(q.image.url) && (
+                          <ImagePreview url={q.image.url} onBroken={markBroken} className="h-14 w-24 shrink-0 rounded-md border border-border object-cover" />
+                        )}
+                        <span className="min-w-0">
+                          {t("integrationReview.quests.image")}
+                          {broken.has(q.image.url) && <span className="block text-xs text-destructive">{t("integrationReview.imageBroken")}</span>}
+                          <SourceLine source={q.image.source} />
+                        </span>
+                      </label>
                     )}
                     <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${linked ? "hidden" : ""}`}>
                       <span className="text-xs text-muted-foreground">{t(`integrationReview.questState.${q.statut}`)}</span>

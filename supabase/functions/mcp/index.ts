@@ -391,11 +391,158 @@ import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/integration/format.ts
 import { z as z9 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/entityProfiles.ts
+var LINKS = ["website_url", "linkedin_url", "twitter_url", "instagram_url"];
+var ENTITY_SPECS = {
+  organisation: {
+    table: "companies",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["name", "description", "mission_statement", "sector", "logo_url", "banner_url", ...LINKS],
+    required: ["name"],
+    topics: { table: "company_topics", fk: "company_id" },
+    territories: { table: "company_territories", fk: "company_id" },
+    path: "/companies/{id}"
+  },
+  guild: {
+    table: "guilds",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["name", "description", "logo_url", "banner_url", ...LINKS],
+    required: ["name"],
+    topics: { table: "guild_topics", fk: "guild_id" },
+    territories: { table: "guild_territories", fk: "guild_id" },
+    path: "/guilds/{id}"
+  },
+  quest: {
+    table: "quests",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "cover_image_url", "website_url"],
+    required: ["title"],
+    topics: { table: "quest_topics", fk: "quest_id" },
+    territories: { table: "quest_territories", fk: "quest_id" },
+    path: "/quests/{id}"
+  },
+  territory: {
+    table: "territories",
+    idColumn: "id",
+    nameField: "name",
+    fields: ["summary"],
+    required: [],
+    path: "/territories/{id}"
+  },
+  course: {
+    table: "courses",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "cover_image_url", "level"],
+    required: ["title", "level"],
+    topics: { table: "course_topics", fk: "course_id" },
+    territories: { table: "course_territories", fk: "course_id" },
+    path: "/courses/{id}"
+  },
+  need: {
+    table: "quest_needs",
+    idColumn: "id",
+    nameField: "title",
+    fields: ["title", "description", "category"],
+    required: ["title"],
+    extraColumns: ["quest_id", "status"],
+    path: "/quests/{quest_id}?tab=work"
+  },
+  profile: {
+    table: "profiles",
+    idColumn: "user_id",
+    nameField: "name",
+    fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
+    required: ["name"],
+    path: "/users/{user_id}"
+  }
+};
+var SITE = "https://changethegame.xyz";
+function specOf(type = "organisation") {
+  return Object(ENTITY_SPECS)[type];
+}
+function entityPath(type = "organisation", row = Object({})) {
+  return SITE + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
+}
+function entityColumns(type = "organisation") {
+  const spec = specOf(type);
+  return [.../* @__PURE__ */ new Set([spec.idColumn, "id", spec.nameField, ...spec.fields, ...spec.extraColumns ?? []])].join(", ");
+}
+function pickColumns(type = "organisation", row = Object({})) {
+  const picked = Object({});
+  for (const column of entityColumns(type).split(", ")) if (column in row) picked[column] = row[column];
+  return picked;
+}
+var MAX_LENGTH = 1e4;
+var FILLER = /(en cours de compl[ée]tion|fiche en cours|lorem ipsum|à compléter|a completer|to be completed|coming soon|placeholder)/i;
+var GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
+function valueProblem(field = "", value = Object(null)) {
+  if (value === null) return null;
+  if (typeof value !== "string") return `${field} must be text or null`;
+  if (value.length > MAX_LENGTH) return `${field} is longer than ${MAX_LENGTH} characters`;
+  if (FILLER.test(value)) return `${field} looks like placeholder text: leave it empty rather than filling it`;
+  if (field.endsWith("_url")) {
+    if (!/^https:\/\/[^\s]+$/i.test(value)) return `${field} must be an https:// address`;
+    if (GENERATED_IMAGE.test(value)) return `${field} points to a generated image: leave it empty rather than filling it`;
+  }
+  return null;
+}
+function pickPatch(type = "organisation", changes = Object({})) {
+  const spec = specOf(type);
+  const patch = Object({});
+  const rejected = new Array();
+  for (const [field, raw] of Object.entries(changes ?? {})) {
+    if (!spec.fields.includes(field)) {
+      rejected.push(`${field}: not editable here (editable: ${spec.fields.join(", ")})`);
+      continue;
+    }
+    const value = typeof raw === "string" ? raw.trim() === "" ? null : raw.trim() : raw;
+    if (value === null && spec.required.includes(field)) {
+      rejected.push(`${field}: cannot be empty`);
+      continue;
+    }
+    const problem = valueProblem(field, value);
+    if (problem) {
+      rejected.push(problem);
+      continue;
+    }
+    patch[field] = value;
+  }
+  return { patch, rejected };
+}
+
+// src/lib/integration/format.ts
 var INTEGRATION_FORMAT = "ctg-integration/0.1";
 var NEED_CATEGORY_VALUES = ["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 var ORGANISATION_TYPES = ["reseau_apprenant", "association", "cooperative", "collectif", "entreprise", "autre"];
 var QUEST_STATES = ["en_cours", "ouverte", "idee"];
+var natureEnum = z9.enum(["projet", "mission", "methode"]);
+var QUEST_NATURES = natureEnum.options;
+var MAX_THEMES = 5;
+var dimensionEnum = z9.enum([
+  "territorial",
+  "impact_social",
+  "impact_environnemental",
+  "communaute",
+  "cooperation",
+  "multi_acteurs",
+  "contributif"
+]);
+var PROJECT_DIMENSIONS = dimensionEnum.options;
 var source = z9.string().trim().max(300).optional().describe("Where this comes from: a document name, page or URL. Every item should cite one.");
+var image = z9.object({
+  url: z9.string().trim().max(1e3).regex(/^https:\/\/\S+$/i, "must be a direct https:// image address").refine((u) => !GENERATED_IMAGE.test(u), "points to a generated image: leave it out and list it in `manquant`"),
+  source
+}).optional();
+var social = (hosts = [""]) => z9.string().trim().max(300).regex(
+  new RegExp(`^https://([a-z0-9-]+\\.)?(${hosts.map((h) => h.replace(/\./g, "\\.")).join("|")})/\\S+$`, "i"),
+  `must be an https:// address on ${hosts.join(" or ")}`
+).optional();
+var themes = z9.array(z9.string().trim().min(1).max(60)).max(MAX_THEMES).default([]).describe(`Up to ${MAX_THEMES} theme slugs from the catalogue returned by describe_integration_format, chosen from what the documents say. Unknown slugs are ignored.`);
 var required = (max = 200) => z9.string().trim().min(1).max(max);
 var needSchema = z9.object({
   titre: required(200).describe("What the project is looking for, in the network's own words."),
@@ -407,6 +554,14 @@ var questSchema = z9.object({
   titre: required(200),
   description: z9.string().trim().max(4e3).optional().describe("Taken from the network's documents, never invented."),
   statut: z9.enum(QUEST_STATES).default("en_cours"),
+  nature: natureEnum.default("projet").describe("projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."),
+  thematiques: themes,
+  dimensions: z9.array(dimensionEnum).max(7).default([]).describe("What the documents show about this project: territorial, social or environmental impact, a community, cooperation, several actors, a contributive way of working."),
+  vitrine: z9.object({
+    raison: required(300).describe("In one or two sentences, what others could learn from it or why it deserves to be shown, taken from the documents."),
+    source
+  }).optional().describe("Only for a project that deserves a showcase or could inspire other territories."),
+  image: image.describe("A picture the network itself published for this project (main photo or og:image of the project page), with that page as source. Leave it out rather than use a stock or generated picture."),
   source,
   besoins: z9.array(needSchema).max(20).default([]).describe("Needs written in the documents only: the platform suggests the others itself.")
 });
@@ -420,6 +575,14 @@ var integrationSchema = z9.object({
     nom: required(200),
     type: z9.enum(ORGANISATION_TYPES).default("reseau_apprenant"),
     site: z9.string().trim().url().max(300).optional(),
+    reseaux: z9.object({
+      linkedin: social(["linkedin.com"]),
+      instagram: social(["instagram.com"]),
+      x: social(["x.com", "twitter.com"]),
+      source
+    }).optional().describe("The organisation's own profiles, as linked from its website (footer, contact page). Never a person's profile."),
+    thematiques: themes,
+    logo: image.describe("The organisation's own logo as published on its website (header logo or og:image of the home page), with that page as source. Never a generated or stock image."),
     presentation: z9.object({ texte: required(4e3), source }).optional().describe("A presentation found in the network's own documents or website. Leave it out rather than write one."),
     territoire: z9.object({
       nom: z9.string().trim().min(1).max(120).optional(),
@@ -437,6 +600,9 @@ var INTEGRATION_EXAMPLE = {
     nom: "R\xE9seau apprenant (exemple)",
     type: "reseau_apprenant",
     site: "https://exemple.org",
+    logo: { url: "https://exemple.org/images/logo.png", source: "exemple.org (en-t\xEAte du site)" },
+    reseaux: { linkedin: "https://www.linkedin.com/company/exemple", instagram: "https://www.instagram.com/exemple", source: "exemple.org (pied de page)" },
+    thematiques: ["land-regeneration", "transformative-education"],
     presentation: { texte: "Texte repris de la page \xAB Qui sommes-nous \xBB du site.", source: "exemple.org/qui-sommes-nous" },
     territoire: { nom: "Province de Namur", code: "BE-WNA" }
   },
@@ -444,10 +610,15 @@ var INTEGRATION_EXAMPLE = {
     titre: "Jardins-\xE9coles dans 5 communes",
     description: "R\xE9sum\xE9 repris du rapport d'activit\xE9.",
     statut: "en_cours",
+    nature: "projet",
+    thematiques: ["land-regeneration"],
+    dimensions: ["territorial", "impact_environnemental", "communaute", "multi_acteurs"],
+    vitrine: { raison: "Cinq communes, leurs \xE9coles et des mara\xEEchers partagent un m\xEAme jardin-\xE9cole : la m\xE9thode est d\xE9crite pour \xEAtre reprise.", source: "rapport-2026.pdf, p. 6" },
+    image: { url: "https://exemple.org/images/jardins-ecoles.jpg", source: "exemple.org/projets/jardins-ecoles" },
     source: "rapport-2026.pdf, p. 4",
     besoins: [{ titre: "Animateur\xB7rice nature, 2 jours par mois", categorie: "SKILLS", source: "note-jardins-ecoles.docx" }]
   }],
-  manquant: ["logo", "budget par projet"]
+  manquant: ["budget par projet"]
 };
 var INTEGRATION_GUIDE = [
   `Format ${INTEGRATION_FORMAT}: a dossier that brings a learning network (or another organisation) onto changethegame.`,
@@ -455,7 +626,10 @@ var INTEGRATION_GUIDE = [
   "Rules:",
   "1. Only write what you found. Every presentation, quest and need cites its source (document, page or URL).",
   "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
-  "3. Quests are the network's projects or learning communities that are active or about to start. Needs are what those projects say they are looking for.",
+  "2b. Images: look for the organisation's logo (site header, or the home page's og:image) and, for each project, the picture its own page publishes (main photo or og:image). Give `organisation.logo` and each quest's `image` as a direct https address of that image file, with the page as `source`. Never a generated, stock or AI image, never a picture of an identifiable person without the network's say; if you find none, leave it out and add it to `manquant`. The person ticks each image before it is used.",
+  "2c. Social media: give the organisation's own LinkedIn, Instagram and X pages in `organisation.reseaux`, as its website links them. Never a person's profile.",
+  "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode).",
+  "3. Quests are the network's projects or learning communities that are active or about to start. Focus on the projects that matter most here: territorial projects or projects with a social or environmental impact, that involve a community, cooperation or several actors, that work in a contributive way, and that deserve a showcase or could inspire others. Say which of these apply in `dimensions`, and add `vitrine` with the reason when a project deserves to be shown. Leave out internal or purely administrative projects. Needs are what those projects say they are looking for.",
   "4. Do not include people's personal details. Invitations, places, know-how and meetings come in later versions of the format and are ignored for now.",
   "5. Call find_existing first, with the titles of its projects: if the network, a guild of it, one of its projects or its territory already exists, reuse its exact name and the territory's official code; existing projects are linked, not created again.",
   "6. Then call propose_integration with the dossier and give the person the review link it returns.",
@@ -466,18 +640,23 @@ var INTEGRATION_GUIDE = [
 var describe_integration_format_default = defineTool10({
   name: "describe_integration_format",
   title: "Describe the network integration dossier",
-  description: "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules and an example. Call this before preparing a dossier for find_existing and propose_integration.",
+  description: "Explain how to bring the signed-in person's learning network or organisation onto changethegame: the dossier format, its rules, an example and the catalogue of themes to categorise the organisation and its projects. Call this before preparing a dossier for find_existing and propose_integration.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data } = await supabaseForToken(ctx.getToken() ?? "").from("topics").select("slug, name, universe_type").eq("is_deleted", false).order("universe_type").order("name");
+    const themes2 = (data ?? []).map((row) => ({ slug: String(row.slug), name: String(row.name), universe: String(row.universe_type) }));
     const text = `${INTEGRATION_GUIDE}
+
+Themes (use the slug):
+${themes2.map((th) => `- ${th.slug}: ${th.name}`).join("\n")}
 
 Example:
 ${JSON.stringify(INTEGRATION_EXAMPLE, null, 2)}`;
     return {
       content: [{ type: "text", text }],
-      structuredContent: { format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, example: INTEGRATION_EXAMPLE }
+      structuredContent: { format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, themes: themes2, example: INTEGRATION_EXAMPLE }
     };
   }
 });
@@ -540,7 +719,7 @@ var find_existing_default = defineTool11({
 
 // src/lib/mcp/tools/propose-integration.ts
 import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.24.0";
-var SITE = "https://changethegame.xyz";
+var SITE2 = "https://changethegame.xyz";
 var propose_integration_default = defineTool12({
   name: "propose_integration",
   title: "Propose a network integration",
@@ -553,7 +732,7 @@ var propose_integration_default = defineTool12({
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const { data: id, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("save_integration_draft", { p_payload: dossier, p_assistant: dossier.prepare_par?.assistant ?? null });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const url = `${SITE}/integrer/${id}`;
+    const url = `${SITE2}/integrer/${id}`;
     const quests = dossier.quetes?.length ?? 0;
     const needs = (dossier.quetes ?? []).reduce((n, q) => n + (q.besoins?.length ?? 0), 0);
     return {
@@ -637,131 +816,6 @@ var list_my_entities_default = defineTool13({
 // src/lib/mcp/tools/get-entity.ts
 import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z12 } from "npm:zod@^3.25.76";
-
-// src/lib/mcp/entityProfiles.ts
-var LINKS = ["website_url", "linkedin_url", "twitter_url", "instagram_url"];
-var ENTITY_SPECS = {
-  organisation: {
-    table: "companies",
-    idColumn: "id",
-    nameField: "name",
-    fields: ["name", "description", "mission_statement", "sector", "logo_url", "banner_url", ...LINKS],
-    required: ["name"],
-    topics: { table: "company_topics", fk: "company_id" },
-    territories: { table: "company_territories", fk: "company_id" },
-    path: "/companies/{id}"
-  },
-  guild: {
-    table: "guilds",
-    idColumn: "id",
-    nameField: "name",
-    fields: ["name", "description", "logo_url", "banner_url", ...LINKS],
-    required: ["name"],
-    topics: { table: "guild_topics", fk: "guild_id" },
-    territories: { table: "guild_territories", fk: "guild_id" },
-    path: "/guilds/{id}"
-  },
-  quest: {
-    table: "quests",
-    idColumn: "id",
-    nameField: "title",
-    fields: ["title", "description", "cover_image_url", "website_url"],
-    required: ["title"],
-    topics: { table: "quest_topics", fk: "quest_id" },
-    territories: { table: "quest_territories", fk: "quest_id" },
-    path: "/quests/{id}"
-  },
-  territory: {
-    table: "territories",
-    idColumn: "id",
-    nameField: "name",
-    fields: ["summary"],
-    required: [],
-    path: "/territories/{id}"
-  },
-  course: {
-    table: "courses",
-    idColumn: "id",
-    nameField: "title",
-    fields: ["title", "description", "cover_image_url", "level"],
-    required: ["title", "level"],
-    topics: { table: "course_topics", fk: "course_id" },
-    territories: { table: "course_territories", fk: "course_id" },
-    path: "/courses/{id}"
-  },
-  need: {
-    table: "quest_needs",
-    idColumn: "id",
-    nameField: "title",
-    fields: ["title", "description", "category"],
-    required: ["title"],
-    extraColumns: ["quest_id", "status"],
-    path: "/quests/{quest_id}?tab=work"
-  },
-  profile: {
-    table: "profiles",
-    idColumn: "user_id",
-    nameField: "name",
-    fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
-    required: ["name"],
-    path: "/users/{user_id}"
-  }
-};
-var SITE2 = "https://changethegame.xyz";
-function specOf(type = "organisation") {
-  return Object(ENTITY_SPECS)[type];
-}
-function entityPath(type = "organisation", row = Object({})) {
-  return SITE2 + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
-}
-function entityColumns(type = "organisation") {
-  const spec = specOf(type);
-  return [.../* @__PURE__ */ new Set([spec.idColumn, "id", spec.nameField, ...spec.fields, ...spec.extraColumns ?? []])].join(", ");
-}
-function pickColumns(type = "organisation", row = Object({})) {
-  const picked = Object({});
-  for (const column of entityColumns(type).split(", ")) if (column in row) picked[column] = row[column];
-  return picked;
-}
-var MAX_LENGTH = 1e4;
-var FILLER = /(en cours de compl[ée]tion|fiche en cours|lorem ipsum|à compléter|a completer|to be completed|coming soon|placeholder)/i;
-var GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
-function valueProblem(field = "", value = Object(null)) {
-  if (value === null) return null;
-  if (typeof value !== "string") return `${field} must be text or null`;
-  if (value.length > MAX_LENGTH) return `${field} is longer than ${MAX_LENGTH} characters`;
-  if (FILLER.test(value)) return `${field} looks like placeholder text: leave it empty rather than filling it`;
-  if (field.endsWith("_url")) {
-    if (!/^https:\/\/[^\s]+$/i.test(value)) return `${field} must be an https:// address`;
-    if (GENERATED_IMAGE.test(value)) return `${field} points to a generated image: leave it empty rather than filling it`;
-  }
-  return null;
-}
-function pickPatch(type = "organisation", changes = Object({})) {
-  const spec = specOf(type);
-  const patch = Object({});
-  const rejected = new Array();
-  for (const [field, raw] of Object.entries(changes ?? {})) {
-    if (!spec.fields.includes(field)) {
-      rejected.push(`${field}: not editable here (editable: ${spec.fields.join(", ")})`);
-      continue;
-    }
-    const value = typeof raw === "string" ? raw.trim() === "" ? null : raw.trim() : raw;
-    if (value === null && spec.required.includes(field)) {
-      rejected.push(`${field}: cannot be empty`);
-      continue;
-    }
-    const problem = valueProblem(field, value);
-    if (problem) {
-      rejected.push(problem);
-      continue;
-    }
-    patch[field] = value;
-  }
-  return { patch, rejected };
-}
-
-// src/lib/mcp/tools/get-entity.ts
 var get_entity_default = defineTool14({
   name: "get_entity",
   title: "Read an entity's public profile",
@@ -922,7 +976,7 @@ var propose_quest_to_guild_default = defineTool16({
         id: m.id,
         name: m.name,
         status: m.status,
-        url: m.kind === "guild" ? `${SITE2}/guilds/${m.id}` : `${SITE2}/quests/${m.id}`
+        url: m.kind === "guild" ? `${SITE}/guilds/${m.id}` : `${SITE}/quests/${m.id}`
       }));
       if (existing.length) {
         const payload2 = {
@@ -972,7 +1026,7 @@ var list_my_quest_proposals_default = defineTool17({
       decided_at: p.decided_at,
       message: p.decision_note,
       guild: Object(p.guilds).name ?? null,
-      quest_url: p.quest_id ? `${SITE2}/quests/${p.quest_id}` : null
+      quest_url: p.quest_id ? `${SITE}/quests/${p.quest_id}` : null
     }));
     const payload = { proposals };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };

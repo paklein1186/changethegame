@@ -5100,7 +5100,9 @@
       "openGuild": "Open the guild's page",
       "closeTitle": "Some guilds have a similar name. Is it one of them?",
       "createNew": "No, create a new guild",
-      "presentation": "Use this presentation"
+      "presentation": "Use this presentation",
+      "logo": "Logo published by the organisation",
+      "socials": "Its social media"
     },
     "territory": {
       "link": "Link to the territory",
@@ -5112,7 +5114,8 @@
       "include": "Create this quest",
       "noDescription": "No description found",
       "visible": "Visible right away",
-      "hidden": "As a draft, visible later"
+      "hidden": "As a draft, visible later",
+      "image": "Project picture"
     },
     "questState": {
       "en_cours": "In progress",
@@ -5151,6 +5154,26 @@
       "direct": "You administer it: the link is made right away.",
       "ask": "Its leads will receive the request and decide.",
       "needsElsewhere": "Needs are only added to quests you administer."
+    },
+    "themes": {
+      "title": "Themes",
+      "hint": "Applied to the guild and its quests, from the platform's catalogue."
+    },
+    "imageBroken": "No image at this address: it will not be used.",
+    "showcase": "Deserves a showcase",
+    "nature": {
+      "projet": "Project",
+      "mission": "Mission",
+      "methode": "Shared method"
+    },
+    "dimensions": {
+      "territorial": "Territorial",
+      "impact_social": "Social impact",
+      "impact_environnemental": "Environmental impact",
+      "communaute": "Community",
+      "cooperation": "Cooperation",
+      "multi_acteurs": "Multi-stakeholder",
+      "contributif": "Contributive"
     }
   },
   "metaHome": {
