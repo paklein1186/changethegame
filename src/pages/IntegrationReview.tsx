@@ -17,6 +17,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
 import { parseDossier } from "@/lib/integration/format";
@@ -49,6 +50,7 @@ export default function IntegrationReview() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const me = useCurrentUser();
+  const isMobile = useIsMobile();
 
   const { data: draft, isLoading } = useQuery({
     queryKey: ["integration-draft", draftId],
@@ -189,7 +191,7 @@ export default function IntegrationReview() {
 
   return (
     <PageShell>
-      <div className="max-w-3xl mx-auto space-y-6 pb-28">
+      <div className="max-w-3xl mx-auto space-y-6 pb-44 md:pb-28">
         <header className="space-y-2">
           <p className="text-sm text-primary font-medium flex items-center gap-1.5"><Sparkles className="h-4 w-4" />{t("integrationReview.kicker")}</p>
           <h1 className="font-display text-3xl font-semibold leading-tight">{t("integrationReview.title", { name: org.nom })}</h1>
@@ -342,8 +344,12 @@ export default function IntegrationReview() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+      {/* Sur mobile, la barre d'onglets du bas (AppNav, h-14) couvrait ces boutons : on se pose au-dessus. */}
+      <div
+        className="fixed inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur"
+        style={{ bottom: isMobile ? "calc(3.5rem + env(safe-area-inset-bottom, 0px))" : 0 }}
+      >
+        <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           {running ? (
             <div className="flex-1 min-w-[200px] space-y-1">
               <Progress value={(running.done / Math.max(1, running.total)) * 100} />
@@ -358,6 +364,7 @@ export default function IntegrationReview() {
                 : t("integrationReview.cannotValidate")}
             </p>
           )}
+          <div className="flex w-full sm:w-auto items-center justify-end gap-2">
           <AlertDialog>
             <AlertDialogTrigger asChild><Button variant="ghost" disabled={!!running}>{t("integrationReview.delete")}</Button></AlertDialogTrigger>
             <AlertDialogContent>
@@ -375,6 +382,7 @@ export default function IntegrationReview() {
             {running && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
             {decision.kind === "link" ? t("integrationReview.validateLink") : t("integrationReview.validate")}
           </Button>
+          </div>
         </div>
       </div>
     </PageShell>

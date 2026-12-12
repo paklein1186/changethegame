@@ -79,7 +79,7 @@ export function MyJourneys({ userId }: { userId: string }) {
       <h2 id="my-journeys-title" className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
         <Route className="h-4 w-4 text-primary" />{t("myJourneys.title")}
       </h2>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {shown.map((j) => <JourneyCard key={`${j.journey}:${j.context_id}:${j.ref_id}`} j={j} userId={userId} />)}
       </ul>
       {data.length > SHOWN && (
