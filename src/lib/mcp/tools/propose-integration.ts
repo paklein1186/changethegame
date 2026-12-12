@@ -24,7 +24,7 @@ export default defineTool({
     return {
       content: [{
         type: "text",
-        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url}`,
+        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url} . Once validated, the page offers to prepare a watch: then call get_watch and offer to install it as a scheduled task in your client (or set_watch to adjust it).`,
       }],
       structuredContent: { draft_id: id, review_url: url, quests, needs },
     };

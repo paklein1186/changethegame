@@ -56,7 +56,7 @@ export function addsNeeds(q: QuestChoice): boolean {
   return !q.link || (q.link.kind === "quest" && q.link.i_am_admin);
 }
 
-export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string; recordId: string }> {
+export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string; recordId: string; questIds: string[] }> {
   const { client, userId, draftId, dossier, decision, selection } = input;
   const progress: IntegrationProgress = { quests: {}, needs: {}, ...input.progress };
   progress.quests = { ...(progress.quests ?? {}) };
@@ -209,5 +209,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   };
   const { data: recordId, error } = await client.rpc("finish_integration" as any, { p_draft_id: draftId, p_guild_id: guildId, p_created: created } as any);
   if (error) throw error;
-  return { guildId, recordId: recordId as unknown as string };
+  // Les quêtes créées ou reliées : ce que la veille de l'assistant suivra, si la personne la prépare.
+  const questIds = [...created.quests.map((q) => q.id), ...created.linked.filter((l) => l.kind === "quest").map((l) => l.id)];
+  return { guildId, recordId: recordId as unknown as string, questIds };
 }

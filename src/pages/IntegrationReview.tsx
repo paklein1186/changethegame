@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Loader2, FileText, MapPin, Sparkles } from "lucide-react";
+import { Loader2, FileText, MapPin, Sparkles, Radar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { parseDossier } from "@/lib/integration/format";
 import { canValidate, closeMatches, decideOrganisation, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectDecision, type ProjectMatch } from "@/lib/integration/plan";
 import { addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
+import { watchFromDossier } from "@/lib/assistantWatch";
 
 /** Éléments des lots suivants : signalés, jamais créés ici. */
 const LATER_KEYS = ["savoir_faire", "cercles", "rencontres", "lieux", "invitations"] as const;
@@ -131,6 +132,8 @@ export default function IntegrationReview() {
   const [projectChoice, setProjectChoice] = useState<Record<number, string>>({});
   const [selection, setSelection] = useState<IntegrationSelection | null>(null);
   const [running, setRunning] = useState<{ done: number; total: number } | null>(null);
+  // Décision de PA (2026-12-12) : après validation, préparer la veille que l'assistant de la personne fera tourner.
+  const [prepareWatch, setPrepareWatch] = useState(true);
   // Images dont l'adresse ne mène à rien : jamais reprises.
   const [broken, setBroken] = useState<Set<string>>(() => new Set());
   const markBroken = (url: string) => setBroken((prev) => (prev.has(url) ? prev : new Set(prev).add(url)));
@@ -174,12 +177,21 @@ export default function IntegrationReview() {
     if (!dossier || !applied || !draft || !parsed?.ok || !canValidate(decision)) return;
     setRunning({ done: 0, total: 1 });
     try {
-      const { guildId } = await applyIntegration({
+      const { guildId, questIds } = await applyIntegration({
         client: supabase as any, userId, draftId: draft.id, rawPayload: draft.payload, dossier,
         progress: parsed.progress, decision: decision as any, territoryId: territory?.id ?? null, selection: applied,
         onStep: (done, total) => setRunning({ done, total }),
       });
       toast.success(t("integrationReview.done"));
+      if (prepareWatch) {
+        const { error: watchError } = await (supabase as any).from("assistant_watches")
+          .insert({ ...watchFromDossier(dossier, guildId, questIds), user_id: userId });
+        if (watchError) toast.error(t("integrationReview.watch.failed"), { description: watchError.message });
+        else toast.success(t("integrationReview.watch.ready"), {
+          action: { label: t("integrationReview.watch.install"), onClick: () => navigate("/work?tab=assistant") },
+          duration: 12000,
+        });
+      }
       navigate(`/guilds/${guildId}`);
     } catch (e: any) {
       toast.error(t("integrationReview.failed"), { description: e?.message });
@@ -435,6 +447,15 @@ export default function IntegrationReview() {
               </article>
             );
           })}
+        </section>
+
+        <section className="rounded-2xl border border-border p-4 flex items-start gap-3">
+          <Radar className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+          <div className="flex-1 space-y-1">
+            <label htmlFor="prepare-watch" className="text-sm font-medium">{t("integrationReview.watch.title")}</label>
+            <p className="text-xs text-muted-foreground">{t("integrationReview.watch.text")}</p>
+          </div>
+          <Switch id="prepare-watch" checked={prepareWatch} onCheckedChange={setPrepareWatch} />
         </section>
 
         {(dossier.manquant.length > 0 || later.length > 0) && (

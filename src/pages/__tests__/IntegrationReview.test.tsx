@@ -77,8 +77,10 @@ describe("IntegrationReview", () => {
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !["rpc:find_integration_matches", "rpc:find_integration_project_matches"].includes(c.table)).map((c) => c.table);
     expect(writes).toEqual([
       "guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories",
-      "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs", "rpc:finish_integration",
+      "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs", "rpc:finish_integration", "assistant_watches",
     ]);
+    // La veille préparée suit la guilde créée et sa quête (décision de PA, 2026-12-12).
+    expect(calls.find((c) => c.table === "assistant_watches")!.values).toMatchObject({ guild_id: "guilds-1", quest_ids: ["quests-1"], cadence: "hebdomadaire", user_id: "u1" });
     const guild = calls.find((c) => c.table === "guilds" && c.op === "insert")!.values;
     expect(guild).toMatchObject({ name: "Réseau apprenant (exemple)", type: "NETWORK", logo_url: "https://exemple.org/images/logo.png", created_by_user_id: "u1" });
     expect(calls.find((c) => c.table === "quests" && c.op === "insert")!.values).toMatchObject({ status: "IN_PROGRESS", is_draft: false, guild_id: "guilds-1" });
@@ -105,7 +107,8 @@ describe("IntegrationReview", () => {
     fireEvent.click(screen.getByText("integrationReview.validate"));
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !["rpc:find_integration_matches", "rpc:find_integration_project_matches"].includes(c.table)).map((c) => c.table);
-    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:finish_integration"]);
+    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:finish_integration", "assistant_watches"]);
+    expect(calls.find((c) => c.table === "assistant_watches")!.values.quest_ids).toEqual(["q9"]);
     expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "q9", p_entity_type: "GUILD", p_entity_id: "guilds-1", p_link_type: "partner" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
     expect(finish.p_created.linked).toEqual([{ kind: "quest", id: "q9", status: "pending", source: "rapport-2026.pdf, p. 4" }]);
