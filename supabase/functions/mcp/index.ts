@@ -1600,7 +1600,7 @@ var log_watch_run_default = defineTool26({
 });
 
 // src/lib/mcp/tools/what-awaits-me.ts
-import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
 
 // src/lib/pendingActions.ts
 var PENDING_ORDER = [
@@ -1867,7 +1867,7 @@ var what_awaits_me_default = defineTool27({
 });
 
 // src/lib/mcp/tools/who-could-help.ts
-import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z23 } from "npm:zod@^3.25.76";
 var who_could_help_default = defineTool28({
   name: "who_could_help",

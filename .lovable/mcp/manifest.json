@@ -1407,6 +1407,51 @@
           "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
+      },
+      {
+        "name": "what_awaits_me",
+        "title": "What awaits me on changethegame",
+        "description": "Everything that waits for the signed-in user, each with the link where they act: decisions others are waiting for (service requests, applications, badge and link requests, proposed quests, claims…), the next step of each of their journeys (some only wait for someone else), quests where tasks are assigned to them with the next due one, and their upcoming bookings. Read-only. Present the decisions first, because other people wait for them; never answer a request in the user's place.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "who_could_help",
+        "title": "Who could help on my quests",
+        "description": "People, guilds and organisations whose skills match the open needs of the quests the signed-in user leads, as changethegame's matching found them, grouped by quest and need, with why, a booking link when the helper offers a service, and whether the user already asked them. Read-only, and only for quests the user leads: the platform shows these matches to a quest's leads and to the helpers themselves. A skill that is not `confirmed_by_them` was only inferred by the engine: present it as a lead to check, never as a fact. To contact someone, send the user to `opportunities_url` (« Demander de l'aide ») or `book_url`; do not message helpers yourself. Leads the user dismissed are left out.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quest_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Only this quest; omit for all the quests the user leads."
+            },
+            "need": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Only needs whose label contains this text."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
       }
     ]
   }
