@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 
 import { resolveTab, spaceUrlForSettingsTab } from "@/lib/tabAliases";
 
@@ -381,6 +382,7 @@ export default function SettingsPage() {
 
   if (movedToSpace) return <Navigate to={movedToSpace} replace />;
 
+  const currentTab = SETTINGS_GROUPS.flatMap((g) => g.tabs).find((tab) => tab.key === activeTab);
   return (
     <PageShell><FrenchTextOverlay>
       <div className="max-w-5xl mx-auto">
@@ -388,7 +390,7 @@ export default function SettingsPage() {
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar nav — grouped */}
-          <nav className="md:w-56 shrink-0 space-y-3">
+          <ResponsiveSettingsNav className="md:w-56 shrink-0" listClassName="space-y-3" current={currentTab ? t(currentTab.label) : null} icon={currentTab?.icon}>
             {SETTINGS_GROUPS.map((group) => {
               const isGroupActive = group.tabs.some((t) => t.key === activeTab);
               return (
@@ -415,7 +417,7 @@ export default function SettingsPage() {
                 </div>
               );
             })}
-          </nav>
+          </ResponsiveSettingsNav>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
