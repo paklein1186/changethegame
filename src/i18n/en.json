@@ -5051,7 +5051,25 @@
     "cvPrivacy": "Private: only you can see this text. It is used only to suggest what you can offer, when you run the analysis.",
     "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it.",
     "confirmed": "Capability confirmed: it now shows on your profile.",
-    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again."
+    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again.",
+    "merge": {
+      "open_one": "Group duplicates ({{count}} group)",
+      "open_other": "Group duplicates ({{count}} groups)",
+      "openNone": "Group skills",
+      "title": "Group duplicate skills",
+      "intro": "These skills seem to say the same thing. In each group, tick the real duplicates and choose the label you keep.",
+      "keepHint": "The selected label is kept",
+      "none": "No obvious duplicates: you can build a group below.",
+      "manual": "Build a group: pick at least two skills",
+      "addGroup": "Add this group",
+      "services": "Merged skills are removed from your profile and their free service is paused, not deleted. The one you keep stays a service.",
+      "submit_one": "Merge ({{count}} fewer skill)",
+      "submit_other": "Merge ({{count}} fewer skills)",
+      "done_one": "{{count}} duplicate merged",
+      "done_other": "{{count}} duplicates merged",
+      "closeTo": "You already have “{{label}}”: is this really a different skill?",
+      "addAnyway": "Add anyway"
+    }
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",

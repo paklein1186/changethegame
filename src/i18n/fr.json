@@ -5051,7 +5051,25 @@
     "cvPrivacy": "Privé : vous seul voyez ce texte. Il sert uniquement à proposer ce que vous pouvez offrir, quand vous lancez l'analyse.",
     "skillsBookableHint": "Vos compétences confirmées sont proposées comme services gratuits : on vous propose une date, vous acceptez ou refusez. Supprimez un service pour ne plus le proposer.",
     "confirmed": "Compétence confirmée : elle est maintenant visible sur votre profil.",
-    "notAllowed": "La confirmation n'a pas été enregistrée : vous ne pouvez pas modifier cette fiche. Rechargez la page, puis réessayez."
+    "notAllowed": "La confirmation n'a pas été enregistrée : vous ne pouvez pas modifier cette fiche. Rechargez la page, puis réessayez.",
+    "merge": {
+      "open_one": "Regrouper les doublons ({{count}} groupe)",
+      "open_other": "Regrouper les doublons ({{count}} groupes)",
+      "openNone": "Regrouper des compétences",
+      "title": "Regrouper les compétences en double",
+      "intro": "Ces compétences semblent dire la même chose. Dans chaque groupe, cochez celles qui sont bien des doublons et choisissez le libellé que vous gardez.",
+      "keepHint": "Le libellé coché est gardé",
+      "none": "Aucun doublon évident : vous pouvez composer un groupe ci-dessous.",
+      "manual": "Composer un groupe : choisissez au moins deux compétences",
+      "addGroup": "Ajouter ce groupe",
+      "services": "Les compétences fusionnées sont retirées de votre profil et leur service gratuit est mis en pause, pas supprimé. Celle que vous gardez reste un service.",
+      "submit_one": "Fusionner ({{count}} compétence en moins)",
+      "submit_other": "Fusionner ({{count}} compétences en moins)",
+      "done_one": "{{count}} doublon fusionné",
+      "done_other": "{{count}} doublons fusionnés",
+      "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
+      "addAnyway": "Ajouter quand même"
+    }
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
