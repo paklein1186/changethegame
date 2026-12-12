@@ -738,7 +738,7 @@ var propose_integration_default = defineTool12({
     return {
       content: [{
         type: "text",
-        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url}`
+        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url} . Once validated, the page offers to prepare a watch: then call get_watch and offer to install it as a scheduled task in your client (or set_watch to adjust it).`
       }],
       structuredContent: { draft_id: id, review_url: url, quests, needs }
     };
@@ -1184,24 +1184,76 @@ import { z as z19 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantProposals.ts
 import { z as z18 } from "npm:zod@^3.25.76";
-var PROPOSAL_KINDS = ["besoin", "ressource", "nouvelle", "tache"];
+var AUTO_KINDS = ["besoin", "ressource", "nouvelle", "tache"];
 var proposalItemSchema = z18.object({
-  kind: z18.enum(["besoin", "ressource", "nouvelle", "tache"]).describe("besoin: something the project lacks; ressource: something the project has and can share; nouvelle: a news item for the quest's followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team."),
+  kind: z18.enum(["besoin", "ressource", "nouvelle", "tache", "projet", "acteur"]).describe("On a quest \u2014 besoin: something the project lacks; ressource: something it has and can share; nouvelle: news for its followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team; acteur: an organisation or collective involved (partner, funder, sponsor, place). On a guild \u2014 projet: a new project of the network, proposed as a quest; acteur: an organisation or place joining its network."),
   title: z18.string().trim().min(1).max(200).describe("Short and concrete. For a nouvelle, its headline."),
   description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. Never filler."),
   category: z18.enum(["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"]).optional().describe("For a besoin only."),
   resource_kind: z18.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
-  source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, or 'conversation'.")
+  source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),
+  source_visibility: z18.enum(["public", "interne"]).optional().describe("public when the source is a public web page; interne for an e-mail, a shared drive, a chat, a private document. Internal items are never published without the user unless they allowed it."),
+  nature: z18.enum(["idee", "projet", "mission"]).optional().describe("For a projet: an idea, a project, or a mission (a precise, bounded task)."),
+  role: z18.enum(["partner", "funder", "sponsor", "place_concerned", "member", "network_place"]).optional().describe("For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."),
+  entity_type: z18.enum(["GUILD", "COMPANY"]).optional().describe("For an acteur already on changethegame (found with find_existing)."),
+  entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: it will be listed \xAB to invite \xBB, never created."),
+  url: z18.string().trim().max(500).regex(/^https:\/\//).optional().describe("For an acteur or a projet: its own website.")
 });
 var ANY = () => JSON.parse("null");
 function autoKinds(settings = ANY()) {
   const raw = Array.isArray(settings?.auto_kinds) ? settings.auto_kinds : [];
-  return PROPOSAL_KINDS.filter((k) => raw.includes(k));
+  return AUTO_KINDS.filter((k) => raw.includes(k));
+}
+function mayAutoApply(p = ANY(), settings = ANY()) {
+  if (!autoKinds(settings).includes(p.kind)) return false;
+  return p.source_visibility !== "interne" || settings?.auto_internal === true;
 }
 async function applyProposal(client = ANY(), userId = "", p = ANY(), auto = false) {
   const { title, description, category, resource_kind } = p.payload;
   let appliedId;
-  if (p.kind === "besoin") {
+  if (p.kind === "projet") {
+    if (auto) throw new Error("projects are always validated by hand");
+    if (p.payload.route === "create") {
+      const { data, error } = await client.from("quests").insert({
+        title,
+        description: description ?? null,
+        status: "OPEN",
+        monetization_type: "FREE",
+        reward_xp: 100,
+        is_featured: false,
+        created_by_user_id: userId,
+        guild_id: p.guild_id,
+        is_draft: true,
+        quest_nature: p.payload.nature === "idee" ? "IDEA" : p.payload.nature === "mission" ? "MISSION" : "PROJECT",
+        payout_user_id: userId,
+        price_currency: "EUR"
+      }).select("id").single();
+      if (error) throw error;
+      appliedId = data.id;
+      await client.from("quest_hosts").insert({ quest_id: appliedId, entity_type: "GUILD", entity_id: p.guild_id, role: "PRIMARY", created_by_user_id: userId });
+      await client.from("quest_affiliations").insert({ quest_id: appliedId, entity_type: "GUILD", entity_id: p.guild_id, created_by_user_id: userId });
+    } else {
+      const { data, error } = await client.rpc("propose_guild_quest", {
+        p_guild_id: p.guild_id,
+        p_title: title,
+        p_description: description ?? null,
+        p_why: p.source ?? null,
+        p_assistant: p.assistant ?? null
+      });
+      if (error) throw error;
+      appliedId = data;
+    }
+  } else if (p.kind === "acteur") {
+    if (auto) throw new Error("actors are always validated by hand");
+    if (!p.payload.entity_id || !p.payload.entity_type) {
+      const { data, error: error2 } = await client.from("assistant_proposals").update({ status: "a_inviter" }).eq("id", p.id).select("id");
+      if (error2 || !data?.length) throw error2 ?? new Error("not saved");
+      return "";
+    }
+    const { error } = p.quest_id ? await client.rpc("request_quest_link", { p_quest_id: p.quest_id, p_entity_type: p.payload.entity_type, p_entity_id: p.payload.entity_id, p_link_type: p.payload.role ?? "partner" }) : await client.rpc("request_guild_link", { p_guild_id: p.guild_id, p_entity_type: p.payload.entity_type, p_entity_id: p.payload.entity_id, p_link_type: p.payload.role ?? "member" });
+    if (error) throw error;
+    appliedId = p.payload.entity_id;
+  } else if (p.kind === "besoin") {
     const { data, error } = await client.from("quest_needs").insert({
       quest_id: p.quest_id,
       title,
@@ -1260,33 +1312,36 @@ async function applyProposal(client = ANY(), userId = "", p = ANY(), auto = fals
 var SITE3 = "https://changethegame.xyz";
 var propose_quest_items_default = defineTool23({
   name: "propose_quest_items",
-  title: "Propose needs, resources, news or tasks for a quest",
-  description: "Propose items for one of the user's quests, found in a document, a web page or the conversation: needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner) and tasks. By default each item waits until the user publishes or dismisses it in \xAB Mon espace \u203A Mon assistant \xBB; the user may have chosen, kind by kind, to let you publish directly (the result says which). Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources for its members. Guilds, quests and organisations are never created here: use propose_integration.",
+  title: "Propose needs, resources, news, tasks, projects or actors",
+  description: "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in \xAB Mon espace \u203A Mon assistant \xBB; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame is listed \xAB to invite \xBB, never created. Mark source_visibility interne for anything from an e-mail, a drive, a chat or a private document. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
   inputSchema: {
-    quest_id: z19.string().uuid().describe("The quest, from list_my_quests or get_quest."),
+    quest_id: z19.string().uuid().optional().describe("The quest, from list_my_quests or get_quest. Give a quest or a guild, not both."),
+    guild_id: z19.string().uuid().optional().describe("The guild, from list_my_guilds, for new projects and actors of its network."),
     items: z19.array(proposalItemSchema).min(1).max(20),
     origin: z19.enum(["conversation", "veille"]).default("conversation").describe("veille when sent by a scheduled watch agent."),
     assistant: z19.string().max(60).optional().describe("Your name, e.g. Claude.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  handler: async ({ quest_id, items, origin, assistant }, ctx) => {
+  handler: async ({ quest_id, guild_id, items, origin, assistant }, ctx) => {
     const userId = ctx.getUserId();
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    if (!quest_id === !guild_id) return { content: [{ type: "text", text: "Give a quest_id or a guild_id, not both." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
     const { data: saved, error } = await client.rpc("save_assistant_proposals", {
-      p_quest_id: quest_id,
+      p_quest_id: quest_id ?? null,
       p_items: items,
       p_origin: origin ?? "conversation",
-      p_assistant: assistant ?? null
+      p_assistant: assistant ?? null,
+      p_guild_id: guild_id ?? null
     });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const { data: settings } = await client.from("assistant_settings").select("auto_kinds").eq("user_id", userId).maybeSingle();
+    const { data: settings } = await client.from("assistant_settings").select("auto_kinds, auto_internal").eq("user_id", userId).maybeSingle();
     const auto = autoKinds(settings);
     const published = [];
     const waiting = [];
     const failed = [];
     for (const s of saved?.saved ?? []) {
-      if (!auto.includes(s.kind)) {
+      if (!mayAutoApply(s, settings)) {
         waiting.push(`${s.kind}: ${s.title}`);
         continue;
       }
@@ -1302,18 +1357,243 @@ var propose_quest_items_default = defineTool23({
     const skipped = [];
     for (const s of saved?.skipped ?? []) skipped.push(`${s.title} (${s.reason})`);
     const reviewUrl = `${SITE3}/work?tab=assistant`;
-    const questUrl = `${SITE3}/quests/${quest_id}`;
+    const questUrl = quest_id ? `${SITE3}/quests/${quest_id}` : `${SITE3}/guilds/${guild_id}`;
     const lines = [
       published.length ? `Published directly (the user chose this for these kinds): ${published.join("; ")}.` : "",
       waiting.length ? `Waiting for the user to publish or dismiss: ${waiting.join("; ")}. Review: ${reviewUrl}` : "",
       skipped.length ? `Skipped: ${skipped.join("; ")}.` : "",
       failed.length ? `Could not publish directly, left to review: ${failed.join("; ")}.` : "",
-      `Quest page: ${questUrl}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.`
+      quest_id ? `Quest page: ${questUrl}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.` : `Guild page: ${questUrl}. Next steps on changethegame: validate the proposed projects and actors; actors not on changethegame get an invitation text to send yourself.`
     ].filter(Boolean);
     return {
       content: [{ type: "text", text: lines.join("\n") }],
-      structuredContent: { published, waiting, skipped, review_url: reviewUrl, quest_url: questUrl, auto_kinds: auto }
+      structuredContent: { published, waiting, skipped, review_url: reviewUrl, page_url: questUrl, auto_kinds: auto, auto_internal: settings?.auto_internal === true }
     };
+  }
+});
+
+// src/lib/mcp/tools/set-watch.ts
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z20 } from "npm:zod@^3.25.76";
+
+// src/lib/assistantWatch.ts
+var ANY2 = () => JSON.parse("null");
+function cadenceCron(cadence = "hebdomadaire") {
+  if (cadence === "quotidienne") return "0 8 * * *";
+  if (cadence === "mensuelle") return "0 8 1 * *";
+  return "0 8 * * 1";
+}
+function cleanSources(raw = ANY2()) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const list = Array.isArray(raw) ? raw : [];
+  for (const item of list) {
+    const o = Object(item);
+    const url = typeof o.url === "string" ? o.url.trim() : "";
+    if (!/^https:\/\/[^\s]+$/.test(url) || url.length > 500 || seen.has(url.toLowerCase())) continue;
+    seen.add(url.toLowerCase());
+    const label = typeof o.label === "string" && o.label.trim() ? o.label.trim().slice(0, 120) : void 0;
+    out.push(label ? { url, label } : { url });
+    if (out.length >= 40) break;
+  }
+  return out;
+}
+function watchPrompt(watch = ANY2()) {
+  return [
+    `Veille changethegame \xAB ${watch.label} \xBB (id ${watch.id}).`,
+    "",
+    `1. Appelle l'outil changethegame get_watch avec watch_id ${watch.id} : il donne les qu\xEAtes et la guilde suivies, les sources, ce qui est d\xE9j\xE0 sur changethegame, ce qui a d\xE9j\xE0 \xE9t\xE9 propos\xE9 et la date du dernier passage.`,
+    "2. Parcours tout ce que tu peux lire : les sources list\xE9es, le web public (site et actualit\xE9s du r\xE9seau, des projets, des partenaires, appels \xE0 projets), et les connecteurs que j'ai branch\xE9s (messagerie, Drive, Slack, Notion, agenda\u2026) dans la limite de ce que la veille indique. Ne garde que ce qui est nouveau depuis le dernier passage.",
+    "3. Ne retiens que les \xE9l\xE9ments probants : un besoin ou une ressource r\xE9els, un \xE9v\xE9nement dat\xE9, un r\xE9sultat, un financement obtenu, un nouveau partenaire, une t\xE2che concr\xE8te, un nouveau projet du r\xE9seau, un nouvel acteur. Rien de sp\xE9culatif, rien d'invent\xE9, toujours avec la source. Pour un acteur, cherche-le d'abord avec find_existing.",
+    "4. Envoie-les avec propose_quest_items, origin \xAB veille \xBB : sur la qu\xEAte concern\xE9e (quest_id) ou, pour un nouveau projet ou un acteur du r\xE9seau, sur la guilde (guild_id). Marque source_visibility \xAB interne \xBB tout ce qui vient d'un e-mail, d'un drive, d'une messagerie ou d'un document priv\xE9, et ne recopie de ces sources que le strict n\xE9cessaire.",
+    `5. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regard\xE9, ce que tu as propos\xE9).`,
+    "6. R\xE9sume-moi en quelques lignes ce que tu as propos\xE9, avec le lien vers Mon espace \u203A Mon assistant. Si rien de nouveau, dis-le simplement."
+  ].join("\n");
+}
+
+// src/lib/mcp/tools/set-watch.ts
+var SITE4 = "https://changethegame.xyz";
+var set_watch_default = defineTool24({
+  name: "set_watch",
+  title: "Set up a watch on the user's projects",
+  description: "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat\u2026) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you \xAB lance ma veille \xBB when they want. Pass active false to pause a watch.",
+  inputSchema: {
+    watch_id: z20.string().uuid().optional().describe("To change an existing watch (from get_watch); leave out to create one."),
+    label: z20.string().trim().min(1).max(120).optional().describe("A short name, e.g. the network's name. Required to create."),
+    guild_id: z20.string().uuid().optional().describe("The guild to follow (new projects and actors of its network)."),
+    quest_ids: z20.array(z20.string().uuid()).max(30).optional().describe("Quests to follow (needs, resources, news, tasks, actors)."),
+    sources: z20.array(z20.object({ url: z20.string().max(500), label: z20.string().max(120).optional() })).max(40).optional().describe("Public pages to revisit: the network's site, news pages, partners' pages, calls for projects (https only)."),
+    other_sources: z20.string().max(1e3).optional().describe("In plain words, what else the assistant may read for this watch, as the user said it (e.g. \xAB les e-mails avec les partenaires du projet \xBB, \xAB le Drive Coordination \xBB)."),
+    cadence: z20.enum(["quotidienne", "hebdomadaire", "mensuelle"]).optional().describe("How often; weekly by default."),
+    active: z20.boolean().optional()
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ watch_id, label, guild_id, quest_ids, sources, other_sources, cadence, active }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const fields = Object({});
+    if (label !== void 0) fields.label = label;
+    if (guild_id !== void 0) fields.guild_id = guild_id;
+    if (quest_ids !== void 0) fields.quest_ids = quest_ids;
+    if (sources !== void 0) fields.sources = cleanSources(sources);
+    if (other_sources !== void 0) fields.other_sources = other_sources.trim() || null;
+    if (cadence !== void 0) fields.cadence = cadence;
+    if (active !== void 0) fields.active = active;
+    let result;
+    if (watch_id) {
+      result = await client.from("assistant_watches").update(fields).eq("id", watch_id).eq("user_id", userId).select("*");
+    } else {
+      if (!label) return { content: [{ type: "text", text: "Give the watch a label." }], isError: true };
+      if (!guild_id && !(quest_ids ?? []).length) return { content: [{ type: "text", text: "Follow a guild or at least one quest." }], isError: true };
+      result = await client.from("assistant_watches").insert({ ...fields, user_id: userId }).select("*");
+    }
+    if (result.error) return { content: [{ type: "text", text: result.error.message }], isError: true };
+    const row = Object((result.data ?? [])[0] ?? null);
+    if (!row.id) return { content: [{ type: "text", text: "Watch not found." }], isError: true };
+    const task = { name: `Veille changethegame : ${row.label}`, cron: cadenceCron(row.cadence), prompt: watchPrompt(row) };
+    const lines = [
+      `Watch \xAB ${row.label} \xBB ${watch_id ? "updated" : "created"} (id ${row.id}), ${row.cadence}${row.active ? "" : ", paused"}.`,
+      row.active ? `Scheduled task to install in the user's assistant \u2014 name: ${task.name}; schedule (cron): ${task.cron}; prompt:
+${task.prompt}` : "Paused: remove or pause the scheduled task in the user's assistant too.",
+      `The user sees and pauses their watches in Mon espace \u203A Mon assistant: ${SITE4}/work?tab=assistant`
+    ];
+    return {
+      content: [{ type: "text", text: lines.join("\n\n") }],
+      structuredContent: { watch: row, scheduled_task: task, review_url: `${SITE4}/work?tab=assistant` }
+    };
+  }
+});
+
+// src/lib/mcp/tools/get-watch.ts
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z21 } from "npm:zod@^3.25.76";
+var SITE5 = "https://changethegame.xyz";
+var ANY3 = () => JSON.parse("null");
+var get_watch_default = defineTool25({
+  name: "get_watch",
+  title: "Read a watch and what is already on changethegame",
+  description: "Without watch_id: list the user's watches. With watch_id: everything a watch run needs \u2014 the guild and quests followed, the sources and what else the user allowed the assistant to read, what is already on changethegame (open needs, resources, recent news, linked actors, the guild's quests), what was already proposed in the last 90 days (do not propose it again), the user's auto-publish settings and the date of the last run (look only at what is newer). Call it at the start of every watch run.",
+  inputSchema: {
+    watch_id: z21.string().uuid().optional()
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ watch_id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    if (!watch_id) {
+      const { data, error: error2 } = await client.from("assistant_watches").select("id, label, cadence, active, last_run_at, guild_id, quest_ids").eq("user_id", userId).order("created_at");
+      if (error2) return { content: [{ type: "text", text: error2.message }], isError: true };
+      const watches = Array.from(Object(data ?? []), (row) => Object(row));
+      const payload2 = { watches, review_url: `${SITE5}/work?tab=assistant` };
+      return { content: [{ type: "text", text: watches.length ? JSON.stringify(payload2, null, 2) : "No watch yet: offer set_watch once the user's network or projects are on changethegame." }], structuredContent: { ...payload2 } };
+    }
+    const { data: w, error } = await client.from("assistant_watches").select("*").eq("id", watch_id).eq("user_id", userId).maybeSingle();
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (!w) return { content: [{ type: "text", text: "Watch not found." }], isError: true };
+    const watch = Object(w);
+    const questIds = Array.from(Object(Array.isArray(watch.quest_ids) ? watch.quest_ids : []), (x) => String(x));
+    let guild = null;
+    if (watch.guild_id) {
+      const { data: g } = await client.from("guilds").select("id, name, website_url").eq("id", watch.guild_id).maybeSingle();
+      const { data: gq } = await client.from("quests").select("id, title, status").eq("guild_id", watch.guild_id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(60);
+      const { data: gl } = await client.from("guild_entity_links").select("entity_type, entity_id, link_type, status").eq("guild_id", watch.guild_id).is("quest_id", null).limit(100);
+      guild = { ...Object(g ?? {}), url: `${SITE5}/guilds/${watch.guild_id}`, quests: Array.from(Object(gq ?? []), (r) => Object(r)), network: Array.from(Object(gl ?? []), (r) => Object(r)) };
+    }
+    const quests = [];
+    if (questIds.length) {
+      const { data: qs } = await client.from("quests").select("id, title, status").in("id", questIds);
+      const { data: needs } = await client.from("quest_needs").select("quest_id, title, category, status").in("quest_id", questIds).limit(300);
+      const { data: res } = await client.from("quest_resources").select("quest_id, title, kind").in("quest_id", questIds).limit(300);
+      const { data: ups } = await client.from("quest_updates").select("quest_id, title, created_at").in("quest_id", questIds).eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
+      const { data: links } = await client.from("guild_entity_links").select("quest_id, entity_type, entity_id, link_type, status").in("quest_id", questIds).limit(200);
+      for (const q of Array.from(Object(qs ?? []), (r) => Object(r))) {
+        const mine = (rows = ANY3()) => Array.from(Object(rows ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
+        quests.push({
+          id: q.id,
+          title: q.title,
+          status: q.status,
+          url: `${SITE5}/quests/${q.id}`,
+          needs: mine(needs),
+          resources: mine(res),
+          recent_news: mine(ups).slice(0, 10),
+          actors: mine(links)
+        });
+      }
+    }
+    const ids = { GUILD: /* @__PURE__ */ new Set(), COMPANY: /* @__PURE__ */ new Set() };
+    for (const l of [...guild?.network ?? [], ...quests.flatMap((q) => q.actors)]) {
+      if (l.entity_type === "GUILD") ids.GUILD.add(l.entity_id);
+      if (l.entity_type === "COMPANY") ids.COMPANY.add(l.entity_id);
+    }
+    const names = /* @__PURE__ */ new Map();
+    if (ids.GUILD.size) {
+      const { data } = await client.from("guilds").select("id, name").in("id", [...ids.GUILD]);
+      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names.set(r.id, r.name);
+    }
+    if (ids.COMPANY.size) {
+      const { data } = await client.from("companies").select("id, name").in("id", [...ids.COMPANY]);
+      for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names.set(r.id, r.name);
+    }
+    const named = (l = ANY3()) => ({ name: names.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
+    if (guild) guild.network = guild.network.map(named);
+    for (const q of quests) q.actors = q.actors.map(named);
+    const since = new Date(Date.now() - 90 * 864e5).toISOString();
+    let proposals = client.from("assistant_proposals").select("kind, payload, status, created_at, quest_id, guild_id").eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: false }).limit(300);
+    const targets = [...questIds.map((id) => `quest_id.eq.${id}`), ...watch.guild_id ? [`guild_id.eq.${watch.guild_id}`] : []];
+    if (targets.length) proposals = proposals.or(targets.join(","));
+    const { data: props } = await proposals;
+    const already_proposed = Array.from(Object(props ?? []), (r) => Object(r)).map((p) => ({
+      kind: p.kind,
+      title: Object(p.payload).title,
+      status: p.status,
+      quest_id: p.quest_id,
+      guild_id: p.guild_id
+    }));
+    const { data: settings } = await client.from("assistant_settings").select("auto_kinds, auto_internal").eq("user_id", userId).maybeSingle();
+    const payload = {
+      watch: {
+        id: watch.id,
+        label: watch.label,
+        cadence: watch.cadence,
+        active: watch.active,
+        sources: watch.sources,
+        other_sources_allowed: watch.other_sources,
+        last_run_at: watch.last_run_at,
+        last_run_note: watch.last_run_note
+      },
+      look_only_after: watch.last_run_at ?? watch.created_at,
+      guild,
+      quests,
+      already_proposed,
+      auto_publish: { kinds: Object(settings ?? {}).auto_kinds ?? [], internal_sources_too: Object(settings ?? {}).auto_internal === true },
+      prompt: watchPrompt(watch),
+      review_url: `${SITE5}/work?tab=assistant`
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/log-watch-run.ts
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z22 } from "npm:zod@^3.25.76";
+var log_watch_run_default = defineTool26({
+  name: "log_watch_run",
+  title: "Record a watch run",
+  description: "At the end of a watch run, record that it happened with a one or two sentence note (what was looked at, what was proposed). The next run reads this date from get_watch and looks only at what is newer.",
+  inputSchema: {
+    watch_id: z22.string().uuid(),
+    note: z22.string().trim().max(1e3).describe("What you looked at and what you proposed, without copying internal content.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async ({ watch_id, note }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("assistant_watches").update({ last_run_at: (/* @__PURE__ */ new Date()).toISOString(), last_run_note: note || null }).eq("id", watch_id).eq("user_id", userId).select("id");
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (!(data ?? []).length) return { content: [{ type: "text", text: "Watch not found." }], isError: true };
+    return { content: [{ type: "text", text: "Run recorded." }], structuredContent: { watch_id, recorded: true } };
   }
 });
 
@@ -1323,7 +1603,7 @@ var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1351,7 +1631,10 @@ var mcp_default = defineMcp({
     get_my_use_case_default,
     confirm_use_case_default,
     forget_signals_default,
-    propose_quest_items_default
+    propose_quest_items_default,
+    set_watch_default,
+    get_watch_default,
+    log_watch_run_default
   ]
 });
 

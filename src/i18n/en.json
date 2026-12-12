@@ -5194,7 +5194,14 @@
       "contributif": "Contributive"
     },
     "signedInAs": "You are signed in as {{email}}: only the account that connected the assistant sees its dossiers.",
-    "myDrafts": "See my pending dossiers"
+    "myDrafts": "See my pending dossiers",
+    "watch": {
+      "title": "Prepare a watch in my assistant",
+      "text": "After validation, your assistant can follow this network and its projects (website, news, and the tools you connect) and propose what is new. Nothing is published without you by default.",
+      "ready": "Watch prepared: install it in your assistant",
+      "install": "Install",
+      "failed": "The watch could not be prepared"
+    }
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -16504,7 +16511,7 @@
   "assistantTab": {
     "tab": "My assistant",
     "title": "What my assistant proposes",
-    "intro": "Your assistant (Claude, ChatGPT…) connected to changethegame proposes needs, resources, news and tasks for your quests, from a document, a page, your conversation or its watch. You publish or dismiss them here.",
+    "intro": "Your assistant (Claude, ChatGPT…) connected to changethegame proposes needs, resources, news, tasks, projects and actors for your quests and guilds, from a document, a page, your conversation or its watch. You publish or dismiss them here.",
     "connect": "Connect my assistant",
     "pendingTitle_one": "{{count}} proposal to review",
     "pendingTitle_other": "{{count}} proposals to review",
@@ -16519,20 +16526,77 @@
     "failed": "Could not save",
     "autoTitle": "What my assistant may publish without me",
     "autoHint": "By default, everything waits for your approval here. Tick a kind to let your assistant publish it directly, with your rights: it will tell you what it published.",
-    "autoNever": "Guilds, quests and organisations are never created this way: they go through an integration dossier you validate.",
+    "autoNever": "Projects and actors always wait for your agreement. Guilds and organisations are never created this way: they go through an integration dossier you validate.",
     "doneTitle": "Recently published",
     "auto": "published by the assistant",
     "kinds": {
       "besoin": "Need",
       "ressource": "Resource",
       "nouvelle": "News",
-      "tache": "Task"
+      "tache": "Task",
+      "projet": "Project",
+      "acteur": "Actor"
     },
     "autoKinds": {
       "besoin": "What a quest you lead lacks.",
       "ressource": "What a quest has and can share, or what you bring to it.",
       "nouvelle": "An event, a result, funding: its followers are notified.",
       "tache": "A task for the quest's team."
+    },
+    "guild": "Guild",
+    "internal": "Internal source",
+    "listedToInvite": "Added to the actors to invite",
+    "projectCreate": "Create as draft",
+    "projectPropose": "Propose to the guild",
+    "projectCreateHint": "The quest will be created as a draft in the guild: you complete it before showing it.",
+    "projectProposeHint": "The guild's coordination will activate or decline it; you will lead it if activated.",
+    "actorLink": "Request the link",
+    "actorInvite": "To invite",
+    "onPlatform": "already on changethegame: the link waits for its agreement",
+    "notOnPlatform": "not on changethegame yet",
+    "website": "website",
+    "copied": "Copied",
+    "inviteTitle_one": "{{count}} actor to invite",
+    "inviteTitle_other": "{{count}} actors to invite",
+    "inviteHint": "These actors are not on changethegame yet: nothing is created on their behalf. Copy the invitation text, send it yourself, then mark them invited.",
+    "copyInvitation": "Copy the invitation",
+    "invited": "Invited",
+    "autoInternal": "Also for what comes from internal sources",
+    "autoInternalHint": "Without this box, what your assistant finds in your e-mails, drives or chats always waits for your agreement, even for the ticked kinds.",
+    "natures": {
+      "idee": "Idea",
+      "projet": "Project",
+      "mission": "Mission"
+    },
+    "roles": {
+      "partner": "Partner",
+      "funder": "Funder",
+      "sponsor": "Sponsor",
+      "place_concerned": "Place concerned",
+      "member": "Network member",
+      "network_place": "Network place"
+    },
+    "watches": {
+      "title": "My watches",
+      "hint": "A watch is a scheduled task in your assistant: at each run it goes through everything it can read (public web and the tools you connected) and proposes here what is new and sourced. Copy the instructions and paste them into your assistant to install it.",
+      "none": "No watch yet. Your assistant offers one when your network or projects arrive on changethegame.",
+      "paused": "paused",
+      "cadence": "Frequency",
+      "cadences": {
+        "quotidienne": "Every day",
+        "hebdomadaire": "Every week",
+        "mensuelle": "Every month"
+      },
+      "sources_one": "{{count}} source",
+      "sources_other": "{{count}} sources",
+      "lastRun": "Last run on {{date}}",
+      "neverRun": "Not run yet",
+      "installPrefix": "Create a scheduled task « Veille changethegame: {{name}} » (cron {{cron}}) with these instructions:",
+      "copy": "Copy the instructions",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleted": "Watch deleted"
     }
   }
 }

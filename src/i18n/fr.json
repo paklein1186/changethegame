@@ -5194,7 +5194,14 @@
       "contributif": "Contributif"
     },
     "signedInAs": "Vous êtes connecté·e avec {{email}} : seul le compte qui a branché l'assistant voit ses dossiers.",
-    "myDrafts": "Voir mes dossiers en attente"
+    "myDrafts": "Voir mes dossiers en attente",
+    "watch": {
+      "title": "Préparer une veille dans mon assistant",
+      "text": "Après la validation, votre assistant pourra suivre ce réseau et ses projets (site, actualités, et les outils que vous lui branchez) et vous proposer ce qui est nouveau. Rien n'est publié sans vous par défaut.",
+      "ready": "Veille préparée : installez-la dans votre assistant",
+      "install": "Installer",
+      "failed": "La veille n'a pas pu être préparée"
+    }
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -16504,7 +16511,7 @@
   "assistantTab": {
     "tab": "Mon assistant",
     "title": "Ce que mon assistant propose",
-    "intro": "Votre assistant (Claude, ChatGPT…) branché à changethegame propose des besoins, des ressources, des nouvelles et des tâches pour vos quêtes, à partir d'un document, d'une page ou de votre conversation, ou de sa veille. Vous publiez ou écartez ici.",
+    "intro": "Votre assistant (Claude, ChatGPT…) branché à changethegame propose des besoins, des ressources, des nouvelles, des tâches, des projets et des acteurs pour vos quêtes et vos guildes, à partir d'un document, d'une page, de votre conversation ou de sa veille. Vous publiez ou écartez ici.",
     "connect": "Brancher mon assistant",
     "pendingTitle_one": "{{count}} proposition à traiter",
     "pendingTitle_other": "{{count}} propositions à traiter",
@@ -16519,20 +16526,77 @@
     "failed": "Impossible d'enregistrer",
     "autoTitle": "Ce que mon assistant peut publier sans moi",
     "autoHint": "Par défaut, tout attend votre accord ici. Cochez un type pour que votre assistant le publie directement, avec vos droits : il vous dira ce qu'il a publié.",
-    "autoNever": "Guildes, quêtes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
+    "autoNever": "Projets et acteurs attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
     "doneTitle": "Publié récemment",
     "auto": "publié par l'assistant",
     "kinds": {
       "besoin": "Besoin",
       "ressource": "Ressource",
       "nouvelle": "Nouvelle",
-      "tache": "Tâche"
+      "tache": "Tâche",
+      "projet": "Projet",
+      "acteur": "Acteur"
     },
     "autoKinds": {
       "besoin": "Ce qui manque à une quête que vous menez.",
       "ressource": "Ce qu'une quête a et peut partager, ou ce que vous y apportez.",
       "nouvelle": "Un événement, un résultat, un financement : ses abonnés sont prévenus.",
       "tache": "Une tâche pour l'équipe de la quête."
+    },
+    "guild": "Guilde",
+    "internal": "Source interne",
+    "listedToInvite": "Ajouté aux acteurs à inviter",
+    "projectCreate": "Créer en brouillon",
+    "projectPropose": "Proposer à la guilde",
+    "projectCreateHint": "La quête sera créée en brouillon dans la guilde : vous la complétez avant de la montrer.",
+    "projectProposeHint": "La coordination de la guilde l'activera ou la refusera ; vous en serez responsable si elle l'active.",
+    "actorLink": "Demander le lien",
+    "actorInvite": "À inviter",
+    "onPlatform": "déjà sur changethegame : le lien attend son accord",
+    "notOnPlatform": "pas encore sur changethegame",
+    "website": "site",
+    "copied": "Copié",
+    "inviteTitle_one": "{{count}} acteur à inviter",
+    "inviteTitle_other": "{{count}} acteurs à inviter",
+    "inviteHint": "Ces acteurs ne sont pas encore sur changethegame : rien n'est créé à leur place. Copiez le texte d'invitation, envoyez-le vous-même, puis marquez-les invités.",
+    "copyInvitation": "Copier l'invitation",
+    "invited": "Invité",
+    "autoInternal": "Aussi pour ce qui vient de sources internes",
+    "autoInternalHint": "Sans cette case, ce que votre assistant trouve dans vos e-mails, drives ou messageries attend toujours votre accord, même pour les types cochés.",
+    "natures": {
+      "idee": "Idée",
+      "projet": "Projet",
+      "mission": "Mission"
+    },
+    "roles": {
+      "partner": "Partenaire",
+      "funder": "Financeur",
+      "sponsor": "Mécène",
+      "place_concerned": "Lieu concerné",
+      "member": "Membre du réseau",
+      "network_place": "Lieu du réseau"
+    },
+    "watches": {
+      "title": "Mes veilles",
+      "hint": "Une veille est une tâche planifiée dans votre assistant : à chaque passage, il parcourt tout ce qu'il peut lire (web public et outils que vous lui avez branchés) et propose ici ce qui est nouveau et sourcé. Copiez la consigne et collez-la dans votre assistant pour l'installer.",
+      "none": "Aucune veille. Votre assistant en propose une quand votre réseau ou vos projets arrivent sur changethegame.",
+      "paused": "en pause",
+      "cadence": "Rythme",
+      "cadences": {
+        "quotidienne": "Chaque jour",
+        "hebdomadaire": "Chaque semaine",
+        "mensuelle": "Chaque mois"
+      },
+      "sources_one": "{{count}} source",
+      "sources_other": "{{count}} sources",
+      "lastRun": "Dernier passage le {{date}}",
+      "neverRun": "Pas encore passée",
+      "installPrefix": "Crée une tâche planifiée « Veille changethegame : {{name}} » (cron {{cron}}) avec cette consigne :",
+      "copy": "Copier la consigne",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "delete": "Supprimer",
+      "deleted": "Veille supprimée"
     }
   }
 }
