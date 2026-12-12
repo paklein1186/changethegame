@@ -19,7 +19,7 @@ function builder(table: string) {
     return { data: [], error: null };
   };
   const b: any = {
-    select: () => b, eq: () => b, ilike: () => b, limit: () => b,
+    select: () => b, eq: () => b, ilike: () => b, limit: () => b, in: () => b, order: () => b,
     insert: (v: any) => { op = "insert"; values = v; return b; },
     update: (v: any) => { op = "update"; values = v; return b; },
     delete: () => { op = "delete"; return b; },
@@ -70,7 +70,7 @@ describe("IntegrationReview", () => {
     expect(await screen.findByDisplayValue("Jardins-écoles dans 5 communes")).toBeTruthy();
     expect(screen.getByText("Animateur·rice nature, 2 jours par mois")).toBeTruthy();
     expect(await screen.findByText("Province de Namur")).toBeTruthy();
-    expect(screen.getByText("logo, budget par projet")).toBeTruthy();
+    expect(screen.getByText("budget par projet")).toBeTruthy();
 
     fireEvent.click(screen.getByText("integrationReview.validate"));
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
@@ -80,7 +80,7 @@ describe("IntegrationReview", () => {
       "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs", "rpc:finish_integration",
     ]);
     const guild = calls.find((c) => c.table === "guilds" && c.op === "insert")!.values;
-    expect(guild).toMatchObject({ name: "Réseau apprenant (exemple)", type: "NETWORK", logo_url: null, created_by_user_id: "u1" });
+    expect(guild).toMatchObject({ name: "Réseau apprenant (exemple)", type: "NETWORK", logo_url: "https://exemple.org/images/logo.png", created_by_user_id: "u1" });
     expect(calls.find((c) => c.table === "quests" && c.op === "insert")!.values).toMatchObject({ status: "IN_PROGRESS", is_draft: false, guild_id: "guilds-1" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
     expect(finish.p_created.needs).toEqual([{ id: "quest_needs-1", source: "note-jardins-ecoles.docx" }]);

@@ -116,7 +116,7 @@ export function pickColumns(type: EntityType = "organisation", row: Record<strin
 const MAX_LENGTH = 10_000;
 // Texte de remplissage et images générées : ils seraient recopiés dans chaque carte, recherche et flux (AGENTS.md).
 const FILLER = /(en cours de compl[ée]tion|fiche en cours|lorem ipsum|à compléter|a completer|to be completed|coming soon|placeholder)/i;
-const GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
+export const GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
 
 /** Ce qui ne va pas dans une valeur proposée, ou null si elle est acceptable. */
 export function valueProblem(field: string = "", value: unknown = Object(null)): string | null {
