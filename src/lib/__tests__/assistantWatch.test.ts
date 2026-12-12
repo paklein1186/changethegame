@@ -25,5 +25,6 @@ describe("assistantWatch", () => {
     expect(p).toContain("propose_quest_items");
     expect(p).toContain("log_watch_run avec watch_id w1");
     expect(p).toContain("interne");
+    expect(p).toContain("conversations passées");
   });
 });
