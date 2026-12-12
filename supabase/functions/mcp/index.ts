@@ -1178,13 +1178,152 @@ var forget_signals_default = defineTool22({
   }
 });
 
+// src/lib/mcp/tools/propose-quest-items.ts
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { z as z19 } from "npm:zod@^3.25.76";
+
+// src/lib/assistantProposals.ts
+import { z as z18 } from "npm:zod@^3.25.76";
+var PROPOSAL_KINDS = ["besoin", "ressource", "nouvelle", "tache"];
+var proposalItemSchema = z18.object({
+  kind: z18.enum(["besoin", "ressource", "nouvelle", "tache"]).describe("besoin: something the project lacks; ressource: something the project has and can share; nouvelle: a news item for the quest's followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team."),
+  title: z18.string().trim().min(1).max(200).describe("Short and concrete. For a nouvelle, its headline."),
+  description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. Never filler."),
+  category: z18.enum(["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"]).optional().describe("For a besoin only."),
+  resource_kind: z18.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
+  source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, or 'conversation'.")
+});
+var ANY = () => JSON.parse("null");
+function autoKinds(settings = ANY()) {
+  const raw = Array.isArray(settings?.auto_kinds) ? settings.auto_kinds : [];
+  return PROPOSAL_KINDS.filter((k) => raw.includes(k));
+}
+async function applyProposal(client = ANY(), userId = "", p = ANY(), auto = false) {
+  const { title, description, category, resource_kind } = p.payload;
+  let appliedId;
+  if (p.kind === "besoin") {
+    const { data, error } = await client.from("quest_needs").insert({
+      quest_id: p.quest_id,
+      title,
+      description: description ?? null,
+      category: category ?? "GENERAL",
+      status: "OPEN",
+      created_by_user_id: userId
+    }).select("id").single();
+    if (error) throw error;
+    appliedId = data.id;
+  } else if (p.kind === "tache") {
+    const { data, error } = await client.from("quest_subtasks").insert({
+      quest_id: p.quest_id,
+      title,
+      description: description ?? null,
+      status: "TODO",
+      order_index: 0
+    }).select("id").single();
+    if (error) throw error;
+    appliedId = data.id;
+  } else if (p.kind === "nouvelle") {
+    const { data, error } = await client.from("quest_updates").insert({
+      quest_id: p.quest_id,
+      author_id: userId,
+      title,
+      content: description ?? null,
+      type: "GENERAL",
+      is_draft: false
+    }).select("id").single();
+    if (error) throw error;
+    appliedId = data.id;
+    try {
+      await client.rpc("notify_quest_update", { p_update_id: appliedId });
+    } catch {
+    }
+  } else {
+    const row = { quest_id: p.quest_id, kind: resource_kind ?? "autre", title, description: description ?? null, source: "projet" };
+    const { data, error } = await client.from("quest_resources").insert(row).select("id").single();
+    if (!error) appliedId = data.id;
+    else {
+      const offered = await client.rpc("offer_quest_resources", {
+        p_quest_id: p.quest_id,
+        p_items: [{ kind: resource_kind ?? "autre", title, description }]
+      });
+      if (offered.error) throw offered.error;
+      if (!offered.data?.saved) throw new Error(offered.data?.refused?.[0]?.reason ?? "not saved");
+      appliedId = p.id;
+    }
+  }
+  const { data: marked, error: markError } = await client.from("assistant_proposals").update({ status: auto ? "auto_applied" : "applied", applied_id: appliedId, decided_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", p.id).select("id");
+  if (markError || !marked?.length) throw markError ?? new Error("proposal not marked");
+  return appliedId;
+}
+
+// src/lib/mcp/tools/propose-quest-items.ts
+var SITE3 = "https://changethegame.xyz";
+var propose_quest_items_default = defineTool23({
+  name: "propose_quest_items",
+  title: "Propose needs, resources, news or tasks for a quest",
+  description: "Propose items for one of the user's quests, found in a document, a web page or the conversation: needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner) and tasks. By default each item waits until the user publishes or dismisses it in \xAB Mon espace \u203A Mon assistant \xBB; the user may have chosen, kind by kind, to let you publish directly (the result says which). Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources for its members. Guilds, quests and organisations are never created here: use propose_integration.",
+  inputSchema: {
+    quest_id: z19.string().uuid().describe("The quest, from list_my_quests or get_quest."),
+    items: z19.array(proposalItemSchema).min(1).max(20),
+    origin: z19.enum(["conversation", "veille"]).default("conversation").describe("veille when sent by a scheduled watch agent."),
+    assistant: z19.string().max(60).optional().describe("Your name, e.g. Claude.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ quest_id, items, origin, assistant }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: saved, error } = await client.rpc("save_assistant_proposals", {
+      p_quest_id: quest_id,
+      p_items: items,
+      p_origin: origin ?? "conversation",
+      p_assistant: assistant ?? null
+    });
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const { data: settings } = await client.from("assistant_settings").select("auto_kinds").eq("user_id", userId).maybeSingle();
+    const auto = autoKinds(settings);
+    const published = [];
+    const waiting = [];
+    const failed = [];
+    for (const s of saved?.saved ?? []) {
+      if (!auto.includes(s.kind)) {
+        waiting.push(`${s.kind}: ${s.title}`);
+        continue;
+      }
+      const { data: row } = await client.from("assistant_proposals").select("*").eq("id", s.id).maybeSingle();
+      try {
+        await applyProposal(client, userId, row, true);
+        published.push(`${s.kind}: ${s.title}`);
+      } catch (e) {
+        failed.push(`${s.kind}: ${s.title} (${e && typeof e === "object" && "message" in e ? String(e.message) : "refused"})`);
+        waiting.push(`${s.kind}: ${s.title}`);
+      }
+    }
+    const skipped = [];
+    for (const s of saved?.skipped ?? []) skipped.push(`${s.title} (${s.reason})`);
+    const reviewUrl = `${SITE3}/work?tab=assistant`;
+    const questUrl = `${SITE3}/quests/${quest_id}`;
+    const lines = [
+      published.length ? `Published directly (the user chose this for these kinds): ${published.join("; ")}.` : "",
+      waiting.length ? `Waiting for the user to publish or dismiss: ${waiting.join("; ")}. Review: ${reviewUrl}` : "",
+      skipped.length ? `Skipped: ${skipped.join("; ")}.` : "",
+      failed.length ? `Could not publish directly, left to review: ${failed.join("; ")}.` : "",
+      `Quest page: ${questUrl}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.`
+    ].filter(Boolean);
+    return {
+      content: [{ type: "text", text: lines.join("\n") }],
+      structuredContent: { published, waiting, skipped, review_url: reviewUrl, quest_url: questUrl, auto_kinds: auto }
+    };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1211,7 +1350,8 @@ var mcp_default = defineMcp({
     share_signals_default,
     get_my_use_case_default,
     confirm_use_case_default,
-    forget_signals_default
+    forget_signals_default,
+    propose_quest_items_default
   ]
 });
 

@@ -15262,7 +15262,9 @@
       "skill_to_confirm_one": "{{count}} guessed skill to confirm",
       "skill_to_confirm_other": "{{count}} guessed skills to confirm",
       "quest_proposal_one": "{{count}} proposed quest to activate or decline",
-      "quest_proposal_other": "{{count}} proposed quests to activate or decline"
+      "quest_proposal_other": "{{count}} proposed quests to activate or decline",
+      "assistant_proposal_one": "{{count}} proposal from your assistant",
+      "assistant_proposal_other": "{{count}} proposals from your assistant"
     },
     "actions": {
       "booking": "Answer",
@@ -15276,7 +15278,8 @@
       "claim": "Decide",
       "free_seat": "Assign",
       "skill_to_confirm": "Confirm",
-      "quest_proposal": "Decide"
+      "quest_proposal": "Decide",
+      "assistant_proposal": "Publish"
     }
   },
   "integrateNetwork": {
@@ -16496,6 +16499,40 @@
       "confidentialite": "Confidentiality",
       "qui_peut_entrer": "Who can join",
       "sortie": "Leaving"
+    }
+  },
+  "assistantTab": {
+    "tab": "My assistant",
+    "title": "What my assistant proposes",
+    "intro": "Your assistant (Claude, ChatGPT…) connected to changethegame proposes needs, resources, news and tasks for your quests, from a document, a page, your conversation or its watch. You publish or dismiss them here.",
+    "connect": "Connect my assistant",
+    "pendingTitle_one": "{{count}} proposal to review",
+    "pendingTitle_other": "{{count}} proposals to review",
+    "none": "Nothing to review for now.",
+    "quest": "Quest",
+    "watch": "Watch",
+    "source": "Source:",
+    "publish": "Publish",
+    "edit": "Edit",
+    "dismiss": "Dismiss",
+    "published": "Published",
+    "failed": "Could not save",
+    "autoTitle": "What my assistant may publish without me",
+    "autoHint": "By default, everything waits for your approval here. Tick a kind to let your assistant publish it directly, with your rights: it will tell you what it published.",
+    "autoNever": "Guilds, quests and organisations are never created this way: they go through an integration dossier you validate.",
+    "doneTitle": "Recently published",
+    "auto": "published by the assistant",
+    "kinds": {
+      "besoin": "Need",
+      "ressource": "Resource",
+      "nouvelle": "News",
+      "tache": "Task"
+    },
+    "autoKinds": {
+      "besoin": "What a quest you lead lacks.",
+      "ressource": "What a quest has and can share, or what you bring to it.",
+      "nouvelle": "An event, a result, funding: its followers are notified.",
+      "tache": "A task for the quest's team."
     }
   }
 }

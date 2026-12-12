@@ -15262,7 +15262,9 @@
       "skill_to_confirm_one": "{{count}} compétence devinée à confirmer",
       "skill_to_confirm_other": "{{count}} compétences devinées à confirmer",
       "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
-      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser"
+      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser",
+      "assistant_proposal_one": "{{count}} proposition de votre assistant",
+      "assistant_proposal_other": "{{count}} propositions de votre assistant"
     },
     "actions": {
       "booking": "Répondre",
@@ -15276,7 +15278,8 @@
       "claim": "Décider",
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer",
-      "quest_proposal": "Décider"
+      "quest_proposal": "Décider",
+      "assistant_proposal": "Publier"
     }
   },
   "integrateNetwork": {
@@ -16496,6 +16499,40 @@
       "confidentialite": "Confidentialité",
       "qui_peut_entrer": "Qui peut entrer",
       "sortie": "Sortie"
+    }
+  },
+  "assistantTab": {
+    "tab": "Mon assistant",
+    "title": "Ce que mon assistant propose",
+    "intro": "Votre assistant (Claude, ChatGPT…) branché à changethegame propose des besoins, des ressources, des nouvelles et des tâches pour vos quêtes, à partir d'un document, d'une page ou de votre conversation, ou de sa veille. Vous publiez ou écartez ici.",
+    "connect": "Brancher mon assistant",
+    "pendingTitle_one": "{{count}} proposition à traiter",
+    "pendingTitle_other": "{{count}} propositions à traiter",
+    "none": "Rien à traiter pour l'instant.",
+    "quest": "Quête",
+    "watch": "Veille",
+    "source": "Source :",
+    "publish": "Publier",
+    "edit": "Modifier",
+    "dismiss": "Écarter",
+    "published": "Publié",
+    "failed": "Impossible d'enregistrer",
+    "autoTitle": "Ce que mon assistant peut publier sans moi",
+    "autoHint": "Par défaut, tout attend votre accord ici. Cochez un type pour que votre assistant le publie directement, avec vos droits : il vous dira ce qu'il a publié.",
+    "autoNever": "Guildes, quêtes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
+    "doneTitle": "Publié récemment",
+    "auto": "publié par l'assistant",
+    "kinds": {
+      "besoin": "Besoin",
+      "ressource": "Ressource",
+      "nouvelle": "Nouvelle",
+      "tache": "Tâche"
+    },
+    "autoKinds": {
+      "besoin": "Ce qui manque à une quête que vous menez.",
+      "ressource": "Ce qu'une quête a et peut partager, ou ce que vous y apportez.",
+      "nouvelle": "Un événement, un résultat, un financement : ses abonnés sont prévenus.",
+      "tache": "Une tâche pour l'équipe de la quête."
     }
   }
 }
