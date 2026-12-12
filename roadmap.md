@@ -123,3 +123,8 @@
 - [x] Lire la mesure réelle (83 reconnus, 22 faibles, 24 inconnus sur 129) et confirmer l’absence de données temporaires.
 - [x] Contrôler la sécurité après la migration (aucune alerte critique ; 13 constats non critiques existants).
 - [ ] Après fusion de la PR 163, vérifier la carte admin dans main et demander la republication (bloqué : PR encore ouverte).
+
+## Création de quête (12/12)
+- [x] Migration `20270115120000_quest_creator_reads_back` appliquée (miroir `0119`), règle de lecture vérifiée en base.
+- [x] Tests `supabase/tests/quest_creator_reads_back.sql` : 3 contrôles passés, transaction annulée, aucun résidu.
+- [ ] Dossier Climate Farmers (`/integrer/cf468098-…`) : à revalider par Pierre-Alexandre avec son compte après publication ; guilde créée, 7 quêtes restantes.
