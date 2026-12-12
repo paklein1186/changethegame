@@ -16598,5 +16598,20 @@
       "delete": "Delete",
       "deleted": "Watch deleted"
     }
+  },
+  "serviceFormats": {
+    "topic": "Topic",
+    "topicFree": "Open topic (say more in the message)",
+    "topics": "Possible topics:",
+    "accompanimentOff": "Your 2-hour in-depth session is not published yet: set your price, then untick « draft ». changethegame suggests no amount.",
+    "setPrice": "Set my price",
+    "accompanimentEditHint": "In-depth session: it is published once your price is set and « draft » is unticked.",
+    "ownService": "Make it a separate offer (its own service)",
+    "joinFormat": "No longer a separate offer: it is booked through your discovery call",
+    "ownServiceDone": "This skill now has its own service",
+    "joinFormatDone": "This skill is now booked through your discovery call",
+    "closeToSkill": "Your skill « {{title}} » is close: it can already be booked through your discovery call (30 min, free) or your in-depth session.",
+    "closeToService": "You already offer « {{title}} », a close service.",
+    "reallyDifferent": "This is a really different offer"
   }
 }

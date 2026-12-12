@@ -16598,5 +16598,20 @@
       "delete": "Supprimer",
       "deleted": "Veille supprimée"
     }
+  },
+  "serviceFormats": {
+    "topic": "Sujet",
+    "topicFree": "Sujet libre (précisez dans le message)",
+    "topics": "Sujets possibles :",
+    "accompanimentOff": "Votre accompagnement de 2 h n'est pas encore publié : fixez votre prix, puis décochez « brouillon ». changethegame ne suggère aucun montant.",
+    "setPrice": "Fixer mon prix",
+    "accompanimentEditHint": "Accompagnement : il se publie une fois votre prix fixé et « brouillon » décoché.",
+    "ownService": "En faire une offre à part (son propre service)",
+    "joinFormat": "Ne plus en faire une offre à part : elle se réserve par votre échange découverte",
+    "ownServiceDone": "Cette compétence a maintenant son propre service",
+    "joinFormatDone": "Cette compétence se réserve maintenant par votre échange découverte",
+    "closeToSkill": "Votre compétence « {{title}} » est proche : elle se réserve déjà par votre échange découverte (30 min, gratuit) ou votre accompagnement.",
+    "closeToService": "Vous proposez déjà « {{title}} », un service proche.",
+    "reallyDifferent": "C'est une offre vraiment différente"
   }
 }

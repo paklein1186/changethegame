@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +17,15 @@ import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMerg
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
 const COLUMNS = `${BASE_COLUMNS}, label_i18n, description_i18n`;
+// « Offre à part » (services par format, 20270115170000) : lue seulement si la base la connaît déjà.
+const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
 
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
   status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual";
   evidence: { kind: string; title: string; url: string | null }[];
   label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
+  own_service?: boolean;
 }
 
 /**
@@ -54,7 +57,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     queryFn: async () => {
       const read = (columns: string) => (supabase as any).from("capabilities").select(columns)
         .eq("owner_type", ownerType).eq("owner_id", ownerId).order("confidence", { ascending: false });
-      let { data, error } = await read(COLUMNS);
+      let { data, error } = await read(COLUMNS_WITH_FORMATS);
+      if (error?.code === "42703") ({ data, error } = await read(COLUMNS));
       // Base pas encore migrée (colonnes de traduction absentes) : les libellés d'origine.
       if (error?.code === "42703") ({ data, error } = await read(BASE_COLUMNS));
       if (error) throw error;
@@ -82,6 +86,18 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   // Une mise à jour refusée par les règles de la base ne renvoie pas d'erreur, seulement aucune ligne :
   // on lit la ligne modifiée pour ne jamais laisser un clic sans réponse.
   // ids : toutes les capacités d'un même groupe (la même compétence dans les deux langues).
+  // « Offre à part » : la compétence a son propre service ; sinon elle se réserve par l'échange découverte.
+  const setOwnService = async (id: string, on: boolean) => {
+    if (saving) return;
+    setSaving(id);
+    try {
+      const { data, error } = await (supabase as any).from("capabilities").update({ own_service: on }).eq("id", id).select("id");
+      if (error || !data?.length) { toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed")); return; }
+      toast.success(t(on ? "serviceFormats.ownServiceDone" : "serviceFormats.joinFormatDone"));
+      refresh();
+    } finally { setSaving(null); }
+  };
+
   const setStatus = async (ids: string[], status: Capability["status"]) => {
     if (saving) return;
     setSaving(ids[0]);
@@ -177,6 +193,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             <div className="flex flex-wrap gap-1.5">
               {confirmed.map((c) => {
                 const serviceUrl = c.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
+                // Une compétence se réserve par l'échange découverte (sujet) ou, cochée « offre à part », par son propre service.
+                const canSplit = canManage && ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
                 const makeService = `/services/new?${new URLSearchParams({ title: c.label, description: c.description ?? "" })}`;
                 return (
                 <Badge key={c.id} variant="secondary" className="text-xs gap-1 py-1">
@@ -189,6 +207,14 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                     <Link to={makeService} title={t("capabilities.makeService")} aria-label={t("capabilities.makeService")} className="opacity-60 hover:opacity-100">
                       <CalendarPlus className="h-3 w-3" />
                     </Link>
+                  )}
+                  {canSplit && (
+                    <button onClick={() => setOwnService(c.id, !c.own_service)} disabled={!!saving}
+                      title={t(c.own_service ? "serviceFormats.joinFormat" : "serviceFormats.ownService")}
+                      aria-label={t(c.own_service ? "serviceFormats.joinFormat" : "serviceFormats.ownService")}
+                      className={`opacity-60 hover:opacity-100 ${c.own_service ? "text-primary" : ""}`}>
+                      <Layers className="h-3 w-3" />
+                    </button>
                   )}
                   {canManage && (
                     <button onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.remove")} className="ml-0.5 opacity-60 hover:opacity-100">

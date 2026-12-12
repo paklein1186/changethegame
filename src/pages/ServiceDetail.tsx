@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -23,6 +23,8 @@ import { DraftBanner } from "@/components/DraftBanner";
 import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvailabilityRules, useAvailabilityExceptions, useBookingsForProvider } from "@/hooks/useEntityQueries";
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { isSkillService, proposedSlot, minProposalValue } from "@/lib/skillService";
+import { serviceFormat, topicFromSearch } from "@/lib/serviceFormats";
+import { capabilityLabel } from "@/lib/capabilityText";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyBooking } from "@/lib/bookingNotification";
@@ -40,7 +42,7 @@ import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
 
 export default function ServiceDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: svc, isLoading } = useServiceById(id);
@@ -64,6 +66,22 @@ export default function ServiceDetail() {
   const { data: rules } = useAvailabilityRules(svc?.provider_user_id ?? undefined, svc?.id);
   const { data: exceptions } = useAvailabilityExceptions(svc?.provider_user_id ?? undefined);
   const { data: providerBookings } = useBookingsForProvider(svc?.provider_user_id ?? undefined);
+  // Un format (échange découverte, accompagnement) : le demandeur choisit le sujet parmi les compétences
+  // confirmées de la personne (décisions de PA, 2026-12-12).
+  const format = serviceFormat(svc as any);
+  const location = useLocation();
+  const { data: topics = [] } = useQuery({
+    queryKey: ["service-format-topics", svc?.provider_user_id],
+    enabled: !!format && !!svc?.provider_user_id,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("capabilities").select("id, label, label_i18n")
+        .eq("owner_type", "profile").eq("owner_id", svc!.provider_user_id).eq("status", "confirmed")
+        .in("category", ["SKILLS", "MENTORSHIP"]).order("label");
+      return (data ?? []) as { id: string; label: string; label_i18n: Record<string, string> | null }[];
+    },
+  });
+  const [topicId, setTopicId] = useState<string | null>(null);
+  const chosenTopic = topicId ?? topicFromSearch(location.search, topics.map((c) => c.id));
   const { data: unitAvailability } = useUnitAvailability(
     ownerType === "GUILD" ? "GUILD" : ownerType === "COMPANY" ? "COMPANY" : "",
     guildIdForAvail || companyId || undefined
@@ -180,6 +198,7 @@ export default function ServiceDetail() {
       payment_status: isFree ? "NOT_REQUIRED" : "PENDING",
       amount: svc.price_amount || 0, currency: svc.price_currency,
       notes: bookNotes.trim() || null, call_url: callUrl,
+      ...(format && chosenTopic ? { topic_capability_id: chosenTopic } : {}),
     };
     const { data: newBooking, error } = await supabase.from("bookings").insert(bookingPayload).select("id").single();
     if (error || !newBooking) { toast({ title: t("uiServiceDetail.failedToBook"), description: error?.message || t("uiServiceDetail.thisSlotMayNoLongerBe"), variant: "destructive" }); return; }
@@ -306,6 +325,18 @@ export default function ServiceDetail() {
           )}
         </div>
 
+        {isOwnService && format === "accompagnement" && (svc.is_draft || svc.is_active === false) && (
+          <div className="rounded-xl border border-dashed border-border p-3 text-sm space-y-2">
+            <p className="text-muted-foreground">{t("serviceFormats.accompanimentOff")}</p>
+            <Button size="sm" variant="outline" asChild><Link to={`/services/${svc.id}/edit`}>{t("serviceFormats.setPrice")}</Link></Button>
+          </div>
+        )}
+        {format && topics.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            <span className="text-xs text-muted-foreground mr-1">{t("serviceFormats.topics")}</span>
+            {topics.map((c) => <Badge key={c.id} variant="outline" className="text-[11px] font-normal">{capabilityLabel(c, i18n.language)}</Badge>)}
+          </div>
+        )}
         {!isOwnService && svc.is_active === false && (
           <p className="text-sm text-muted-foreground">{t("skillServices.paused")}</p>
         )}
@@ -341,6 +372,16 @@ export default function ServiceDetail() {
                   )
                 ) : <p className="text-sm text-muted-foreground">{t("uiServiceDetail.serviceAvailabilityNotConfigured")}</p>}
                 </>)}
+                {format && topics.length > 0 && (
+                  <div>
+                    <label htmlFor="booking-topic" className="text-sm font-medium mb-1 block">{t("serviceFormats.topic")}</label>
+                    <select id="booking-topic" className="w-full h-9 rounded-md border border-input bg-background px-2 text-sm"
+                      value={chosenTopic ?? ""} onChange={(e) => setTopicId(e.target.value || null)}>
+                      <option value="">{t("serviceFormats.topicFree")}</option>
+                      {topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)}
+                    </select>
+                  </div>
+                )}
                 <div><label className="text-sm font-medium mb-1 block">{t("uiServiceDetail.notesOptional")}</label><Textarea value={bookNotes} onChange={e => setBookNotes(e.target.value)} maxLength={500} className="resize-none" /></div>
                 <Button onClick={createBooking} className="w-full" disabled={!chosenSlot}><Send className="h-4 w-4 mr-1" />{requiresApproval ? (isFree ? t("uiServiceDetail.submitRequestFree") : `Submit request (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`) : isFree ? t("uiServiceDetail.confirmFree") : `Book & Pay (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`}</Button>
               </div>
