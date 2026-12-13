@@ -9,7 +9,11 @@ import type { NotificationPreferencesRow } from "@/hooks/useNotificationPreferen
 type PrefKey = keyof NotificationPreferencesRow;
 
 export type NotificationRow = { key: PrefKey; labelKey: string; managersOnly?: boolean };
-export type NotificationTheme = { id: string; rows: NotificationRow[]; emailKey?: PrefKey };
+export type NotificationTheme = {
+  id: string; rows: NotificationRow[]; emailKey?: PrefKey;
+  /** Quand l'e-mail n'est pas « tout de suite » (pistes : regroupées, au plus une fois par jour). */
+  emailHintKey?: string;
+};
 
 export const NOTIFICATION_THEMES: NotificationTheme[] = [
   {
@@ -29,6 +33,13 @@ export const NOTIFICATION_THEMES: NotificationTheme[] = [
       { key: "notify_new_join_requests_pods", labelKey: "joinRequestsPods", managersOnly: true },
       { key: "notify_new_partnership_requests", labelKey: "partnershipRequests", managersOnly: true },
     ],
+  },
+  {
+    // Pistes repérées par le moteur (décision de PA, 2026-12-13) : les deux côtés sont prévenus, regroupé.
+    id: "opportunities",
+    emailKey: "email_opportunity_matches",
+    emailHintKey: "dailyAtMost",
+    rows: [{ key: "notify_opportunity_matches", labelKey: "opportunityMatches" }],
   },
   {
     id: "quests",

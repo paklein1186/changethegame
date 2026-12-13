@@ -46,6 +46,9 @@ export interface NotificationPreferencesRow {
   // Instant email overrides (new simplified model)
   instant_email_for_bookings: boolean;
   instant_email_for_invites: boolean;
+  // Pistes repérées par le moteur d'opportunités (20270117090000)
+  notify_opportunity_matches: boolean;
+  email_opportunity_matches: boolean;
   // Delivery
   notification_frequency: string;
   push_enabled: boolean;
@@ -88,6 +91,8 @@ const DEFAULTS: NotificationPreferencesRow = {
   digest_frequency: "twice_weekly",
   instant_email_for_bookings: true,
   instant_email_for_invites: true,
+  notify_opportunity_matches: true,
+  email_opportunity_matches: true,
   notification_frequency: "INSTANT",
   push_enabled: false,
 };

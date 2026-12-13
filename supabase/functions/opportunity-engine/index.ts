@@ -797,6 +797,13 @@ serve(async (req) => {
         report.nudges_sent = sent;
       } catch (e) { fail("relances", e); }
     }
+    // ── 6. pings : prévenir les deux côtés des nouvelles correspondances (au plus une fois par jour chacun) ──
+    // notify_opportunity_matches choisit les destinataires, regroupe et retient qui a été prévenu de quoi.
+    if (timeLeft() > 3_000) {
+      const { data: pinged, error } = await sb.rpc("notify_opportunity_matches");
+      if (error) fail("pings des correspondances", error);
+      else report.match_pings = pinged ?? 0;
+    }
   } catch (e) {
     fail("moteur", e);
   }

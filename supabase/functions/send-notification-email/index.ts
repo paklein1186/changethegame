@@ -17,6 +17,8 @@ const ALWAYS_EMAIL_TYPES = new Set([
   "APPLICATION_REJECTED",
   "TRUST_RENEWAL_DUE",
   "TRUST_EDGE_OUTDATED",
+  // Déjà regroupée par la base (au plus une par personne et par jour) : l'e-mail part avec elle.
+  "OPPORTUNITY_MATCHES",
 ]);
 
 const DIGEST_ONLY_TYPES = new Set([
@@ -45,10 +47,45 @@ function prefKeyForType(type: string): { key: string | null; alwaysSend: boolean
   if (["QUEST_PROPOSAL_SUBMITTED", "QUEST_PROPOSAL_ACCEPTED", "QUEST_PROPOSAL_REJECTED", "QUEST_FUNDED_CREDITS"].includes(type)) return { key: "notify_quest_updates_and_comments", alwaysSend: false };
   if (["ACHIEVEMENT_UNLOCKED", "XP_GAINED", "CREDIT_RECEIVED", "milestone_completed"].includes(type)) return { key: "notify_xp_and_achievements", alwaysSend: false };
   if (["TRUST_RENEWAL_DUE", "TRUST_EDGE_OUTDATED"].includes(type)) return { key: null, alwaysSend: true };
+  if (type === "OPPORTUNITY_MATCHES") return { key: "email_opportunity_matches", alwaysSend: false };
   return { key: null, alwaysSend: false };
 }
 
 const BASE_URL = "https://changethegame.xyz";
+
+/**
+ * Pistes repérées par le moteur (OPPORTUNITY_MATCHES) : le titre enregistré est le texte français de secours ;
+ * l'anglais se reconstruit ici depuis data.i18n, dans la langue de la personne qui reçoit.
+ */
+const OPPORTUNITY_TEXT: Record<string, { fr: [string, string, string]; en: [string, string, string] }> = {
+  opportunityLead: {
+    fr: ["Quelqu'un pourrait aider « {{quest}} »", "{{names}} — pour : {{need}}", "Voir les pistes"],
+    en: ["Someone could help “{{quest}}”", "{{names}} — for: {{need}}", "See the leads"],
+  },
+  opportunityLeadMany: {
+    fr: ["De nouvelles pistes pour vos quêtes", "{{quests}}", "Voir les pistes"],
+    en: ["New leads for your quests", "{{quests}}", "See the leads"],
+  },
+  opportunityHelper: {
+    fr: ["« {{quest}} » pourrait avoir besoin de vous", "Besoin : {{need}} — vous proposez : {{offer}}", "Voir la quête"],
+    en: ["“{{quest}}” could use your help", "Need: {{need}} — you offer: {{offer}}", "See the quest"],
+  },
+  opportunityHelperMany: {
+    fr: ["Des quêtes pourraient avoir besoin de vous", "{{quests}}", "Voir les pistes"],
+    en: ["Some quests could use your help", "{{quests}}", "See the leads"],
+  },
+};
+
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+function opportunityText(notification: any, language: string | null): { subject: string; title: string; body: string; cta: string } | null {
+  const spec = notification?.data?.i18n;
+  const entry = spec?.key ? OPPORTUNITY_TEXT[spec.key] : undefined;
+  if (!entry) return null;
+  const [title, body, cta] = String(language ?? "fr").startsWith("en") ? entry.en : entry.fr;
+  const fill = (tpl: string, esc: (v: string) => string) => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => esc(String(spec.params?.[k] ?? "")));
+  return { subject: fill(title, (v) => v), title: fill(title, escapeHtml), body: fill(body, escapeHtml), cta };
+}
 
 async function sendEmailViaResend(to: string, subject: string, html: string) {
   const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -162,14 +199,15 @@ function buildBookingConfirmationEmail(notification: any, recipientName: string)
   return { subject, html };
 }
 
-function buildNotificationEmail(notification: any, recipientName: string): { subject: string; html: string } {
+function buildNotificationEmail(notification: any, recipientName: string, language: string | null = null): { subject: string; html: string } {
   // Use rich template for booking confirmations
   if (notification.type === "BOOKING_CONFIRMED") {
     return buildBookingConfirmationEmail(notification, recipientName);
   }
 
-  const title = notification.title || "New notification";
-  const body = notification.body || "";
+  const opportunity = notification.type === "OPPORTUNITY_MATCHES" ? opportunityText(notification, language) : null;
+  const title = opportunity?.title || notification.title || "New notification";
+  const body = opportunity?.body ?? (notification.body || "");
   const deepLink = notification.deep_link_url
     ? `${BASE_URL}${notification.deep_link_url}`
     : BASE_URL;
@@ -245,6 +283,9 @@ function buildNotificationEmail(notification: any, recipientName: string): { sub
   } else if (type === "BOOKING_UPDATED") {
     subject = `Booking update`;
     ctaLabel = "View booking";
+  } else if (opportunity) {
+    subject = opportunity.subject;
+    ctaLabel = opportunity.cta;
   }
 
   const html = `<!DOCTYPE html>
@@ -399,7 +440,7 @@ serve(async (req) => {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("email, name")
+      .select("email, name, preferred_language")
       .eq("user_id", userId)
       .single();
 
@@ -420,7 +461,7 @@ serve(async (req) => {
 */
     }
 
-    const { subject, html } = buildNotificationEmail(notification, profile.name || "there");
+    const { subject, html } = buildNotificationEmail(notification, profile.name || "there", (profile as any).preferred_language ?? null);
     const sent = await sendEmailViaResend(profile.email, subject, html);
 
     return new Response(

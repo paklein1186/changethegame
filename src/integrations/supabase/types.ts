@@ -8053,6 +8053,8 @@ export type Database = {
           id: string
           instant_email_for_bookings: boolean
           instant_email_for_invites: boolean
+          notify_opportunity_matches: boolean
+          email_opportunity_matches: boolean
           last_digest_sent_at: string | null
           notification_frequency: string
           notify_abuse_reports: boolean
@@ -8099,6 +8101,8 @@ export type Database = {
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
+          notify_opportunity_matches?: boolean
+          email_opportunity_matches?: boolean
           last_digest_sent_at?: string | null
           notification_frequency?: string
           notify_abuse_reports?: boolean
@@ -8144,6 +8148,8 @@ export type Database = {
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
+          notify_opportunity_matches?: boolean
+          email_opportunity_matches?: boolean
           last_digest_sent_at?: string | null
           notification_frequency?: string
           notify_abuse_reports?: boolean
