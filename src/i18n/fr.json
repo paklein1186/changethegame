@@ -14293,7 +14293,8 @@
     "types": {
       "member": "Membre",
       "territorial_support": "Soutien territorial",
-      "network_place": "Lieu du réseau"
+      "network_place": "Lieu du réseau",
+      "holder": "Structure porteuse"
     },
     "states": {
       "pending": "En attente",
@@ -14314,7 +14315,9 @@
       "suspend": "Lien suspendu",
       "resume": "Lien rétabli",
       "remove": "Lien retiré"
-    }
+    },
+    "holder": "Structure porteuse",
+    "carries": "Porte la communauté"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",

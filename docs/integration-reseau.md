@@ -127,7 +127,8 @@ Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/Integratio
 - **Porteur** (`organisation.porteur`) : `guilde` (réseau ou collectif qui rassemble des membres : rencontres,
   décisions, quêtes partagées), `organisation` (structure qui cherche visibilité, partenariats ou financements :
   entreprise, banque éthique, fondation, collectivité ; jamais une guilde), ou `les_deux` (l'organisation et la guilde
-  de sa communauté, reliées par `request_guild_link`, ses quêtes co-portées). La personne confirme à la revue ; une
+  de sa communauté : l'organisation en devient la structure porteuse, lien `holder` par `request_guild_link`, une seule
+  par guilde, jamais une guilde ; ses quêtes co-portées). La personne confirme à la revue ; une
   organisation de même nom n'est jamais recréée (`find_integration_actor_matches`). Une validation sans guilde se
   termine par `finish_integration_org` (trace sur `integration_records.company_id`).
 - **Projets** (`quetes[].forme`) : une quête est une mission précise avec un `objectif` (et une `echeance` si les
