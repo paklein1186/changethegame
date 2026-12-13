@@ -16827,5 +16827,20 @@
     "refused": "Request declined",
     "decideFailed": "The decision was not saved.",
     "addedBy": "Added by {{guild}}"
+  },
+  "inspirations": {
+    "title": "Inspirations",
+    "subtitle": "Quests and guilds close to yours that you are not part of yet.",
+    "other": "Show other inspirations",
+    "kind": {
+      "quest": "Quest",
+      "guild": "Guild"
+    },
+    "reason": {
+      "themes": "Theme: {{labels}}",
+      "my_skills": "Needs your skills: {{labels}}",
+      "same_needs": "Also looking for: {{labels}}",
+      "resources": "Offers: {{labels}}"
+    }
   }
 }

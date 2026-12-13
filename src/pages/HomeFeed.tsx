@@ -18,6 +18,7 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
 import { MyJourneys } from "@/components/home/MyJourneys";
+import { Inspirations } from "@/components/home/Inspirations";
 import { MyActiveQuests } from "@/components/home/MyActiveQuests";
 import { MyGuildsActivity } from "@/components/home/MyGuildsActivity";
 import { cn } from "@/lib/utils";
@@ -96,6 +97,7 @@ export default function HomeFeed() {
               </div>
               <MyTaskBoard userId={currentUser.id} />
             </div>
+            <Inspirations userId={currentUser.id} />
           </>
         )}
         <FollowingActivity />
