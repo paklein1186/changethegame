@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@lovable.dev/mcp-js": "0.24.0",
+    "@lovable.dev/mcp-js": "3.7.1",
     "@supabase/supabase-js": "2.57.2",
     "hono": "4",
     "mcp-lite": "^0.10.0",

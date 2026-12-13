@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { questUrl } from "../links";
 
 export default defineTool({
   name: "get_quest",
@@ -46,6 +47,12 @@ export default defineTool({
     ]);
 
     const payload = {
+      url: questUrl(quest_id),
+      work_url: questUrl(quest_id, "work"),
+      next_steps: [
+        "propose_quest_items sends news, needs, resources or tasks the user mentions about this quest, for them to publish.",
+        "If the user leads it, who_could_help lists who could help on its open needs.",
+      ],
       quest,
       subtasks: subtasks.data ?? [],
       participants: participants.data ?? [],

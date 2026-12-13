@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 import { attachEmails } from "@/lib/profileEmails";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { GuildDeleteSection } from "@/components/guild/GuildDeleteSection";
@@ -426,6 +427,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
     toast({ title: svc.is_active ? t("uiGuildSettings.servicePaused") : t("uiGuildSettings.serviceResumed") });
   };
 
+  const currentTab = TABS.find((tab) => tab.key === activeTab);
   return (
     <PageShell><FrenchTextOverlay>
       <Button variant="ghost" size="sm" asChild className="mb-4">
@@ -448,7 +450,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
-          <nav className="md:w-52 shrink-0 space-y-1">
+          <ResponsiveSettingsNav className="md:w-52 shrink-0" listClassName="space-y-1" current={currentTab?.label} icon={currentTab?.icon}>
             {GUILD_SETTINGS_GROUPS.map((group) => (
               <div key={group} className="pb-2">
                 <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-foreground/70">{t(`guildSettings.groups.${group}`)}</p>
@@ -480,7 +482,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                 <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setShowEconomy(true)}>{t("guildSettings.showEconomy")}</Button>
               </div>
             )}
-          </nav>
+          </ResponsiveSettingsNav>
 
           {/* Content */}
           <div className="flex-1 min-w-0">

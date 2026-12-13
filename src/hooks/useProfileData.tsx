@@ -271,7 +271,9 @@ export function useProfileData(userId: string | undefined) {
     questsJoined: questsJoinedQuery.data ?? [],
     proposals: proposalsQuery.data ?? [],
     fundedQuests: fundedQuery.data ?? [],
-    services: servicesQuery.data ?? [],
+    // Un service en pause n'est plus proposé : le profil ne montre que les services actifs (retour de PA, 2026-12-13).
+    services: (servicesQuery.data ?? []).filter((svc) => svc.is_active !== false),
+    pausedServiceCount: (servicesQuery.data ?? []).filter((svc) => svc.is_active === false).length,
     isLoading: profileQuery.isLoading,
     isError: profileQuery.isError,
   };

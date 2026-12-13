@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { questUrl, withUrls } from "../links";
 
 export default defineTool({
   name: "list_my_quests",
@@ -49,7 +50,14 @@ export default defineTool({
       return quest ? [{ ...quest, my_role: row.role, my_status: row.status }] : [];
     });
 
-    const payload = { created: created.data ?? [], participating };
+    const payload = {
+      created: withUrls(created.data, questUrl),
+      participating: withUrls(participating, questUrl),
+      next_steps: [
+        "get_quest reads one of them; what_awaits_me shows the tasks waiting for the user; who_could_help finds helpers for the quests they lead.",
+        "propose_quest_items brings news, needs or resources the user mentions into a quest, for them to publish.",
+      ],
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

@@ -35,20 +35,26 @@ function CopyBlock({ text, label }: { text: string; label: string }) {
   );
 }
 
-function MyDrafts({ userId }: { userId: string }) {
-  const { t, i18n } = useTranslation();
-  const { data = [] } = useQuery({
+type DraftRow = { id: string; payload: { organisation?: { nom?: string } }; updated_at: string; held_at: string | null };
+
+function useMyDrafts(userId: string | undefined) {
+  return useQuery({
     queryKey: ["integration-drafts-mine", userId],
+    enabled: !!userId,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("integration_drafts")
-        .select("id, payload, updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
+        .select("id, payload, updated_at, held_at").eq("user_id", userId).order("updated_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as { id: string; payload: { organisation?: { nom?: string } }; updated_at: string }[];
+      return (data ?? []) as DraftRow[];
     },
   });
+}
+
+function MyDrafts({ data }: { data: DraftRow[] }) {
+  const { t, i18n } = useTranslation();
   if (!data.length) return null;
   return (
-    <section className="rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
+    <section id="mes-dossiers" className="scroll-mt-20 rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
       <h2 className="mb-3 font-display text-lg font-semibold">{t("integrateNetwork.drafts.title")}</h2>
       <ul className="space-y-2">
         {data.map((d) => (
@@ -56,6 +62,7 @@ function MyDrafts({ userId }: { userId: string }) {
             <Link to={`/integrer/${d.id}`} className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/40">
               <FileText className="h-4 w-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{d.payload?.organisation?.nom || t("integrateNetwork.drafts.untitled")}</span>
+              {d.held_at && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{t("integrateNetwork.drafts.held")}</span>}
               <span className="shrink-0 text-xs text-muted-foreground">{new Date(d.updated_at).toLocaleDateString(i18n.language, { day: "numeric", month: "short" })}</span>
             </Link>
           </li>
@@ -75,6 +82,9 @@ export default function IntegrateNetwork() {
   const creates = t("integrateNetwork.creates.items", { returnObjects: true }) as string[];
   const later = t("integrateNetwork.creates.later", { returnObjects: true }) as string[];
   const data = t("integrateNetwork.data.items", { returnObjects: true }) as string[];
+  const { data: drafts = [] } = useMyDrafts(userId);
+  // Qui a déjà des dossiers a déjà branché son assistant : le mode d'emploi passe sous ses dossiers, replié.
+  const returning = drafts.length > 0;
 
   const steps = [
     {
@@ -110,6 +120,34 @@ export default function IntegrateNetwork() {
     { key: "review", body: <p className="text-sm text-muted-foreground">{t("integrateNetwork.steps.review.body")}</p> },
   ];
 
+  const howto = (
+    <>
+      <ol className="space-y-6">
+        {steps.map((s, i) => (
+          <li key={s.key} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
+            <div className="space-y-2.5 pt-1">
+              <h2 className="font-display text-lg font-semibold text-foreground">{t(`integrateNetwork.steps.${s.key}.title`)}</h2>
+              {s.body}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <section className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <h2 className="mb-2 font-display text-lg font-semibold">{t("integrateNetwork.creates.title")}</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{creates.map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="mt-3 text-sm text-muted-foreground">{t("integrateNetwork.creates.laterIntro")}</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{later.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div>
+          <h2 className="mb-2 font-display text-lg font-semibold">{t("integrateNetwork.data.title")}</h2>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{data.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      </section>
+    </>
+  );
+
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl space-y-10 pb-12">
@@ -119,32 +157,14 @@ export default function IntegrateNetwork() {
           <p className="text-lg text-muted-foreground">{t("integrateNetwork.subtitle")}</p>
         </header>
 
-        {userId && <MyDrafts userId={userId} />}
+        {returning && <MyDrafts data={drafts} />}
 
-        <ol className="space-y-6">
-          {steps.map((s, i) => (
-            <li key={s.key} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
-              <div className="space-y-2.5 pt-1">
-                <h2 className="font-display text-lg font-semibold text-foreground">{t(`integrateNetwork.steps.${s.key}.title`)}</h2>
-                {s.body}
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <section className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <h2 className="mb-2 font-display text-lg font-semibold">{t("integrateNetwork.creates.title")}</h2>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{creates.map((x) => <li key={x}>{x}</li>)}</ul>
-            <p className="mt-3 text-sm text-muted-foreground">{t("integrateNetwork.creates.laterIntro")}</p>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{later.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-          <div>
-            <h2 className="mb-2 font-display text-lg font-semibold">{t("integrateNetwork.data.title")}</h2>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{data.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-        </section>
+        {returning ? (
+          <details className="group rounded-2xl border border-border p-5">
+            <summary className="cursor-pointer font-display text-lg font-semibold text-foreground">{t("integrateNetwork.howto")}</summary>
+            <div className="mt-6 space-y-10">{howto}</div>
+          </details>
+        ) : howto}
 
         <section className="space-y-2.5">
           <h2 className="font-display text-lg font-semibold">{t("integrateNetwork.invite.title")}</h2>

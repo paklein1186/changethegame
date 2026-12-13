@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
+import { groupJourneys, nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
 
 const j = (over: Partial<Journey>): Journey => ({
   journey: "seats", context_type: "COMPANY", context_id: "c", context_name: "Coopé", ref_id: "g", ref_name: "Guilde",
@@ -54,5 +54,16 @@ describe("journeys", () => {
       j({ journey: "unknown" as never }),
     ]);
     expect(rows.map((r) => r.context_name)).toEqual(["new", "old"]);
+  });
+
+  it("groups integrated networks into one card from two of them, in place of the most recent", () => {
+    const net = (id: string) => j({ journey: "network", context_type: "GUILD", context_id: id, context_name: id, ref_id: null });
+    const quest = j({ journey: "quest", context_type: "QUEST", context_id: "q" });
+    const one = groupJourneys([quest, net("a")]);
+    expect(one.map((i) => i.kind)).toEqual(["one", "one"]);
+    const items = groupJourneys([net("a"), quest, net("b"), net("c")]);
+    expect(items.map((i) => i.kind)).toEqual(["networks", "one"]);
+    expect(items[0].kind === "networks" && items[0].journeys.map((x) => x.context_id)).toEqual(["a", "b", "c"]);
+    expect(groupJourneys([quest, net("a"), net("b")]).map((i) => i.kind)).toEqual(["one", "networks"]);
   });
 });

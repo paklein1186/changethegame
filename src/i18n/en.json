@@ -5051,7 +5051,25 @@
     "cvPrivacy": "Private: only you can see this text. It is used only to suggest what you can offer, when you run the analysis.",
     "skillsBookableHint": "Your confirmed skills are offered as free services: people propose a time, you accept or decline. Delete a service to stop offering it.",
     "confirmed": "Capability confirmed: it now shows on your profile.",
-    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again."
+    "notAllowed": "The confirmation was not saved: you can't change this profile. Reload the page and try again.",
+    "merge": {
+      "open_one": "Group duplicates ({{count}} group)",
+      "open_other": "Group duplicates ({{count}} groups)",
+      "openNone": "Group skills",
+      "title": "Group duplicate skills",
+      "intro": "These skills seem to say the same thing. In each group, tick the real duplicates and choose the label you keep.",
+      "keepHint": "The selected label is kept",
+      "none": "No obvious duplicates: you can build a group below.",
+      "manual": "Build a group: pick at least two skills",
+      "addGroup": "Add this group",
+      "services": "Merged skills are removed from your profile and their free service is paused, not deleted. The one you keep stays a service.",
+      "submit_one": "Merge ({{count}} fewer skill)",
+      "submit_other": "Merge ({{count}} fewer skills)",
+      "done_one": "{{count}} duplicate merged",
+      "done_other": "{{count}} duplicates merged",
+      "closeTo": "You already have “{{label}}”: is this really a different skill?",
+      "addAnyway": "Add anyway"
+    }
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",
@@ -5068,6 +5086,15 @@
     "dismiss": "Dismiss"
   },
   "integrationReview": {
+    "nav": {
+      "label": "My dossiers",
+      "prev": "Previous dossier",
+      "next": "Next dossier",
+      "choose": "Choose a dossier",
+      "position": "{{n}} of {{total}}",
+      "openGuild": "Open the guild",
+      "openCompany": "Open the organisation"
+    },
     "kicker": "Integration prepared by an AI",
     "title": "Review the integration of “{{name}}”",
     "preparedBy": "Prepared by {{assistant}} on {{date}}.",
@@ -5091,7 +5118,11 @@
       "cooperative": "Cooperative",
       "collectif": "Collective",
       "entreprise": "Company",
-      "autre": "Organisation"
+      "autre": "Organisation",
+      "lieu": "Place",
+      "banque_finance": "Bank or funder",
+      "fondation": "Foundation",
+      "collectivite": "Local authority"
     },
     "org": {
       "link": "This network already exists and you administer it: the quests are added to it, nothing is created twice.",
@@ -5100,19 +5131,28 @@
       "openGuild": "Open the guild's page",
       "closeTitle": "Some guilds have a similar name. Is it one of them?",
       "createNew": "No, create a new guild",
-      "presentation": "Use this presentation"
+      "presentation": "Use this presentation",
+      "logo": "Logo published by the organisation",
+      "socials": "Its social media"
     },
     "territory": {
       "link": "Link to the territory",
       "notFound": "Territory “{{name}}” not found: you can add it from the guild's settings."
     },
     "quests": {
-      "title": "Projects proposed as quests ({{count}})",
+      "title": "Proposed projects ({{count}})",
       "none": "The assistant proposed no project.",
       "include": "Create this quest",
       "noDescription": "No description found",
       "visible": "Visible right away",
-      "hidden": "As a draft, visible later"
+      "hidden": "As a draft, visible later",
+      "image": "Project picture",
+      "objective": "Mission objective",
+      "objectivePlaceholder": "What will be done or obtained, e.g. « Recruit 40 cooperative members by June »",
+      "needsObjective": "A quest is a precise mission: give it an objective to create it.",
+      "deadline": "Deadline: {{when}}",
+      "form": "This project becomes",
+      "notQuest": "A collective or a place becomes a guild, linked to the carrier's network. Needs go into quests, not here."
     },
     "questState": {
       "en_cours": "In progress",
@@ -5151,7 +5191,78 @@
       "direct": "You administer it: the link is made right away.",
       "ask": "Its leads will receive the request and decide.",
       "needsElsewhere": "Needs are only added to quests you administer."
-    }
+    },
+    "themes": {
+      "title": "Themes",
+      "hint": "Applied to the guild and its quests, from the platform's catalogue."
+    },
+    "imageBroken": "No image at this address: it will not be used.",
+    "showcase": "Deserves a showcase",
+    "nature": {
+      "projet": "Project",
+      "mission": "Mission",
+      "methode": "Shared method"
+    },
+    "dimensions": {
+      "territorial": "Territorial",
+      "impact_social": "Social impact",
+      "impact_environnemental": "Environmental impact",
+      "communaute": "Community",
+      "cooperation": "Cooperation",
+      "multi_acteurs": "Multi-stakeholder",
+      "contributif": "Contributive"
+    },
+    "signedInAs": "You are signed in as {{email}}: only the account that connected the assistant sees its dossiers.",
+    "myDrafts": "See my pending dossiers",
+    "watch": {
+      "title": "Prepare a watch in my assistant",
+      "text": "After validation, your assistant can follow this network and its projects (website, news, and the tools you connect) and propose what is new. Nothing is published without you by default.",
+      "ready": "Watch prepared: install it in your assistant",
+      "install": "Install",
+      "failed": "The watch could not be prepared"
+    },
+    "form": {
+      "quete": "A quest (mission)",
+      "collectif": "A collective (guild)",
+      "lieu": "A place (guild)"
+    },
+    "holder": {
+      "title": "In what form?",
+      "guilde": "A guild",
+      "guildeHint": "For a network or collective that gathers members: meetings, decisions, shared quests.",
+      "organisation": "An organisation",
+      "organisationHint": "For a structure seeking visibility, partnerships or funding: company, ethical bank, foundation, local authority.",
+      "les_deux": "Both",
+      "les_deuxHint": "The organisation, and the guild of the community it runs, linked to each other.",
+      "companyExists": "This organisation already exists and you administer it: nothing is created twice.",
+      "companyAskAdmins": "This organisation already exists on changethegame and you do not administer it: ask its admins to add you, or choose the guild form.",
+      "openCompany": "Open the organisation"
+    },
+    "actors": {
+      "title": "Actors around the projects ({{count}})",
+      "hint": "Those already on changethegame are linked to the quests they support, pending their agreement. The others are yours to invite: nothing is created in their name.",
+      "include": "Take this actor into account",
+      "link": "Link to « {{name}} »",
+      "invite": "To invite",
+      "noProject": "No quest of the dossier is named for this actor: you can link it from the quest later.",
+      "projects": "Supports: {{titles}}",
+      "inviteText": "Invitation to send yourself",
+      "copy": "Copy",
+      "copied": "Copied",
+      "pending": "Pending their agreement"
+    },
+    "role": {
+      "financeur": "Funder",
+      "partenaire": "Partner",
+      "sponsor": "Sponsor",
+      "lieu": "Place"
+    },
+    "hold": "Put on hold",
+    "held": "On hold: this dossier no longer shows in « To do » and stays in your list of dossiers.",
+    "resume": "Resume",
+    "resumed": "This dossier is back in « To do ».",
+    "cannotValidateObjective": "Give each ticked quest an objective, or untick it.",
+    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{invite}} to invite."
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -12530,7 +12641,10 @@
     "pods2": "Pods (",
     "organizations2": "Organizations (",
     "pulseReminder": "Pulse can fill in your headline, bio and topics from LinkedIn, a resume or a few lines. You approve every suggestion.",
-    "enrichWithPulse": "Enrich with Pulse"
+    "enrichWithPulse": "Enrich with Pulse",
+    "pausedServices_one": "{{count}} paused service, hidden from your profile.",
+    "pausedServices_other": "{{count}} paused services, hidden from your profile.",
+    "manageServices": "Manage them in My space"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Enter a webhook URL",
@@ -15219,7 +15333,9 @@
       "skill_to_confirm_one": "{{count}} guessed skill to confirm",
       "skill_to_confirm_other": "{{count}} guessed skills to confirm",
       "quest_proposal_one": "{{count}} proposed quest to activate or decline",
-      "quest_proposal_other": "{{count}} proposed quests to activate or decline"
+      "quest_proposal_other": "{{count}} proposed quests to activate or decline",
+      "assistant_proposal_one": "{{count}} proposal from your assistant",
+      "assistant_proposal_other": "{{count}} proposals from your assistant"
     },
     "actions": {
       "booking": "Answer",
@@ -15233,10 +15349,13 @@
       "claim": "Decide",
       "free_seat": "Assign",
       "skill_to_confirm": "Confirm",
-      "quest_proposal": "Decide"
-    }
+      "quest_proposal": "Decide",
+      "assistant_proposal": "Publish"
+    },
+    "allDrafts": "All my dossiers, including those on hold"
   },
   "integrateNetwork": {
+    "howto": "Connecting an assistant: how it works",
     "kicker": "Learning networks, collectives, organisations",
     "title": "Bring your network in through your AI assistant",
     "subtitle": "No form to fill in: your assistant reads your documents, prepares your network's dossier (organisation, territory, projects, needs), and you review it before anything is created.",
@@ -15245,7 +15364,9 @@
     "copyFailed": "Couldn't copy: select the text by hand.",
     "drafts": {
       "title": "Your pending dossiers",
-      "untitled": "Untitled dossier"
+      "untitled": "Untitled dossier",
+      "held": "On hold",
+      "all": "All my dossiers"
     },
     "steps": {
       "account": {
@@ -15263,8 +15384,8 @@
       "ask": {
         "title": "Ask it to prepare the dossier",
         "copyLabel": "Copy the request",
-        "prompt": "Bring our network onto changethegame. Read our documents (website, presentation, project list), first check what already exists on changethegame, then prepare the integration dossier and give me the link to review it.",
-        "hint": "Give it access to the useful documents: website, presentation, list of projects and their needs. It first checks whether your network already exists, so nothing is created twice."
+        "prompt": "Bring our network onto changethegame. Start from what you already know about our projects from our conversations, documents and notes: scope, deliverables, expected outcomes, deadlines, partners and funders. Use our website only to confirm or fill gaps. Check what already exists on changethegame, prepare the integration dossier, then give me the link to review it.",
+        "hint": "Most useful are your conversations with the assistant, your project documents and your notes: they say what each project will deliver better than a website. It first checks whether your network already exists, so nothing is created twice."
       },
       "review": {
         "title": "Review, correct, validate",
@@ -15304,6 +15425,12 @@
     "homeLink": "Bring your network in through your AI assistant"
   },
   "myJourneys": {
+    "networks": {
+      "title": "My integrated networks",
+      "count_one": "{{count}} to complete",
+      "count_other": "{{count}} to complete",
+      "showAll": "See all {{count}} networks"
+    },
     "title": "My journeys",
     "progress": "{{done}} / {{total}}",
     "showAll": "See all {{count}} journeys",
@@ -16326,6 +16453,247 @@
     "savedTitle_other": "Your skills are saved. What is your name?",
     "openProfile": "See my profile",
     "linkedinPlaceholder": "linkedin.com/in/…"
+  },
+  "useCases": {
+    "title": "Recognised use cases",
+    "intro": "Based on what the database already knows (guilds, quests, services, organisations, territories, shares). Totals only; a use case stays a guess until the person confirms it.",
+    "accounts": "Accounts",
+    "recognized": "Recognised",
+    "weak": "Weak signals",
+    "unknown": "No signal",
+    "case": "Use case",
+    "top": "Main use case",
+    "any": "At least one signal",
+    "noDoor": "no door yet",
+    "error": "Measurement unavailable.",
+    "cases": {
+      "porteur_projet": "Project initiator",
+      "entrepreneur": "Social entrepreneur, start-up",
+      "organisation": "Organisation, SME, CSR",
+      "financeur": "Foundation, philanthropist, funder",
+      "investisseur": "Impact investor",
+      "reseau": "Network, catalyst, community",
+      "lieu": "Place, third place",
+      "territoire": "Territory manager, local authority",
+      "contributeur": "Contributor, freelancer, expert",
+      "formateur": "Researcher, trainer",
+      "creatif": "Creative, artist",
+      "steward": "Thematic steward, shareholder"
+    },
+    "confirmedAccounts": "Use confirmed",
+    "withAssistantSignals": "With assistant signals",
+    "confirmedColumn": "Confirmed"
+  },
+  "profileSignals": {
+    "title": "How I use changethegame",
+    "intro": "What changethegame assumes about how you use it, from your activity and what your assistant (for example Claude) passed on. Your assistant reads on your side; only short signals arrive here, with their source. Only you see them. They are erased after 90 days, except those of a use you confirmed.",
+    "casesTitle": "Likely uses",
+    "casesHelp": "Choose one or two uses that fit you: they will shape your journeys. Click again to remove.",
+    "noCase": "Not enough clues yet to suggest a use.",
+    "atMostTwo": "Two uses at most.",
+    "signalsTitle_one": "{{count}} signal shared",
+    "signalsTitle_other": "{{count}} signals shared",
+    "noSignal": "Your assistant has not shared any signal.",
+    "forgetAll": "Erase all",
+    "forgetOne": "Erase this signal",
+    "forgotten_one": "{{count}} signal erased",
+    "forgotten_other": "{{count}} signals erased",
+    "kept": "kept (confirmed use)",
+    "expiresIn_one": "erased in {{count}} day",
+    "expiresIn_other": "erased in {{count}} days",
+    "error": "Action failed",
+    "sources": {
+      "conversation": "conversation",
+      "lien": "pasted link",
+      "email": "e-mail address",
+      "boite_mail": "mailbox",
+      "agenda": "calendar",
+      "document": "document",
+      "connecteur": "connected tool",
+      "registre": "public register"
+    }
+  },
+  "questResources": {
+    "title": "Resources",
+    "intro": "What the project has and can share, and what each member said they could bring.",
+    "project": "From the project",
+    "offered": "Brought by members",
+    "empty": "No resources listed yet.",
+    "add": "Add a project resource",
+    "addTitle": "A project resource",
+    "addHint": "A place, equipment, know-how, data, funding secured… that the project has and can share.",
+    "offer": "Offer what I bring",
+    "offerTitle": "What I can bring",
+    "save": "Save",
+    "saved": "Resources saved",
+    "failed": "Could not save",
+    "remove": "Remove",
+    "by": "Offered by",
+    "someone": "a member",
+    "descriptionPlaceholder": "Details: availability, conditions…",
+    "kinds": {
+      "lieu": "Place",
+      "materiel": "Equipment",
+      "savoir_faire": "Know-how",
+      "competence": "Skill",
+      "donnees": "Data",
+      "financement": "Funding",
+      "reseau": "Network",
+      "temps": "Time",
+      "autre": "Other"
+    }
+  },
+  "questJoin": {
+    "title": "Join “{{title}}”",
+    "intro": "Say in one sentence what brings you here and what you think you can bring: members will see it.",
+    "byRequest": "This quest is joined on request: its leads will read your intention and what you offer before answering.",
+    "closed": "This quest is invitation-only: ask one of its leads to invite you.",
+    "pending": "Your request is waiting for the leads' answer: you can refine it here.",
+    "pendingShort": "Request sent",
+    "cadreTitle": "The quest's framework (version {{version}})",
+    "accept": "I have read this framework and accept it",
+    "intention": "Your intention",
+    "intentionPlaceholder": "E.g. help run the spring workshops",
+    "bring": "What I can bring",
+    "bringHint": "Skills already listed on your profile, or any other resource: a place, equipment, time, contacts…",
+    "mySkills": "My skills",
+    "noSkills": "No confirmed skills on your profile yet.",
+    "otherResources": "Other resources",
+    "resourcePlaceholder": "E.g. a 30-seat room on Thursday evenings",
+    "addResource": "Add a resource",
+    "submit": "Join the quest",
+    "submitRequest": "Send my request",
+    "cancel": "Cancel",
+    "failed": "Could not join the quest",
+    "someRefused_one": "{{count}} offer was not kept.",
+    "someRefused_other": "{{count}} offers were not kept.",
+    "result": {
+      "membre": "You joined the quest",
+      "demande": "Request sent to the leads",
+      "deja_membre": "Your intention and the framework are up to date"
+    },
+    "modalites": {
+      "reunions": "Meetings",
+      "reunions_note": "Rhythm",
+      "attentes": "Expectations",
+      "duree": "Duration",
+      "confidentialite": "Confidentiality",
+      "qui_peut_entrer": "Who can join",
+      "sortie": "Leaving"
+    }
+  },
+  "assistantTab": {
+    "tab": "My assistant",
+    "title": "What my assistant proposes",
+    "intro": "Your assistant (Claude, ChatGPT…) connected to changethegame proposes needs, resources, news, tasks, projects and actors for your quests and guilds, from a document, a page, your conversation or its watch. You publish or dismiss them here.",
+    "connect": "Connect my assistant",
+    "pendingTitle_one": "{{count}} proposal to review",
+    "pendingTitle_other": "{{count}} proposals to review",
+    "none": "Nothing to review for now.",
+    "quest": "Quest",
+    "watch": "Watch",
+    "source": "Source:",
+    "publish": "Publish",
+    "edit": "Edit",
+    "dismiss": "Dismiss",
+    "published": "Published",
+    "failed": "Could not save",
+    "autoTitle": "What my assistant may publish without me",
+    "autoHint": "By default, everything waits for your approval here. Tick a kind to let your assistant publish it directly, with your rights: it will tell you what it published.",
+    "autoNever": "Projects and actors always wait for your agreement. Guilds and organisations are never created this way: they go through an integration dossier you validate.",
+    "doneTitle": "Recently published",
+    "auto": "published by the assistant",
+    "kinds": {
+      "besoin": "Need",
+      "ressource": "Resource",
+      "nouvelle": "News",
+      "tache": "Task",
+      "projet": "Project",
+      "acteur": "Actor"
+    },
+    "autoKinds": {
+      "besoin": "What a quest you lead lacks.",
+      "ressource": "What a quest has and can share, or what you bring to it.",
+      "nouvelle": "An event, a result, funding: its followers are notified.",
+      "tache": "A task for the quest's team."
+    },
+    "guild": "Guild",
+    "internal": "Internal source",
+    "listedToInvite": "Added to the actors to invite",
+    "projectCreate": "Create as draft",
+    "projectPropose": "Propose to the guild",
+    "projectCreateHint": "The quest will be created as a draft in the guild: you complete it before showing it.",
+    "projectProposeHint": "The guild's coordination will activate or decline it; you will lead it if activated.",
+    "actorLink": "Request the link",
+    "actorInvite": "To invite",
+    "onPlatform": "already on changethegame: the link waits for its agreement",
+    "notOnPlatform": "not on changethegame yet",
+    "website": "website",
+    "copied": "Copied",
+    "inviteTitle_one": "{{count}} actor to invite",
+    "inviteTitle_other": "{{count}} actors to invite",
+    "inviteHint": "These actors are not on changethegame yet: nothing is created on their behalf. Copy the invitation text, send it yourself, then mark them invited.",
+    "copyInvitation": "Copy the invitation",
+    "invited": "Invited",
+    "autoInternal": "Also for what comes from internal sources",
+    "autoInternalHint": "Without this box, what your assistant finds in your e-mails, drives or chats always waits for your agreement, even for the ticked kinds.",
+    "natures": {
+      "idee": "Idea",
+      "projet": "Project",
+      "mission": "Mission"
+    },
+    "roles": {
+      "partner": "Partner",
+      "funder": "Funder",
+      "sponsor": "Sponsor",
+      "place_concerned": "Place concerned",
+      "member": "Network member",
+      "network_place": "Network place"
+    },
+    "watches": {
+      "title": "My watches",
+      "hint": "A watch is a scheduled task in your assistant: at each run it goes through everything it can read (public web and the tools you connected) and proposes here what is new and sourced. Copy the instructions and paste them into your assistant to install it.",
+      "none": "No watch yet. Your assistant offers one when your network or projects arrive on changethegame.",
+      "paused": "paused",
+      "cadence": "Frequency",
+      "cadences": {
+        "quotidienne": "Every day",
+        "hebdomadaire": "Every week",
+        "mensuelle": "Every month"
+      },
+      "sources_one": "{{count}} source",
+      "sources_other": "{{count}} sources",
+      "lastRun": "Last run on {{date}}",
+      "neverRun": "Not run yet",
+      "installPrefix": "Create a scheduled task « Veille changethegame: {{name}} » (cron {{cron}}) with these instructions:",
+      "copy": "Copy the instructions",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleted": "Watch deleted"
+    }
+  },
+  "serviceFormats": {
+    "topic": "Topic",
+    "topicFree": "Open topic (say more in the message)",
+    "topics": "Possible topics:",
+    "accompanimentOff": "Your 2-hour in-depth session is not published yet: set your price, then untick « draft ». changethegame suggests no amount.",
+    "setPrice": "Set my price",
+    "accompanimentEditHint": "In-depth session: it is published once your price is set and « draft » is unticked.",
+    "ownService": "Make it a separate offer (its own service)",
+    "joinFormat": "No longer a separate offer: it is booked through your discovery call",
+    "ownServiceDone": "This skill now has its own service",
+    "joinFormatDone": "This skill is now booked through your discovery call",
+    "closeToSkill": "Your skill « {{title}} » is close: it can already be booked through your discovery call (30 min, free) or your in-depth session.",
+    "closeToService": "You already offer « {{title}} », a close service.",
+    "reallyDifferent": "This is a really different offer"
+  },
+  "territoryChooser": {
+    "none": "No territory chosen.",
+    "search": "Search a territory to add",
+    "noMatch": "No territory with this name.",
+    "remove": "Remove {{name}}",
+    "fromProfile": "Taken from your profile: remove some or add others."
   },
   "questEscrow": {
     "errors": {

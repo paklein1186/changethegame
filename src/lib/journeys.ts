@@ -18,12 +18,16 @@ export interface Journey {
   started_at: string | null;
 }
 
-const KINDS: JourneyKind[] = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
+export const JOURNEY_KINDS: JourneyKind[] = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
 
 /** Étapes qui attendent quelqu'un d'autre : rien à faire, sinon patienter. */
 const WAITING = new Set(["claim.accepted", "skills.first_booking"]);
 
-export function isWaiting(j: Journey, step: JourneyStep): boolean {
+// Le connecteur MCP réutilise isWaiting et stepHref : esbuild efface les annotations, les paramètres gardent une
+// valeur par défaut typée.
+const ANY = (): any => JSON.parse("null");
+
+export function isWaiting(j: Journey = ANY(), step: JourneyStep = ANY()): boolean {
   return WAITING.has(`${j.journey}.${step.key}`);
 }
 
@@ -35,12 +39,12 @@ export function progress(j: Journey): { done: number; total: number } {
   return { done: j.steps.filter((s) => s.done).length, total: j.steps.length };
 }
 
-function entitySettings(type: string, id: string): string {
+function entitySettings(type = "", id = ""): string {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
 }
 
 /** Le lien qui permet de faire une étape ; null quand elle attend quelqu'un d'autre. */
-export function stepHref(j: Journey, step: JourneyStep, userId: string): string | null {
+export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId = ""): string | null {
   if (isWaiting(j, step)) return null;
   const id = j.context_id ?? "";
   switch (`${j.journey}.${step.key}`) {
@@ -79,6 +83,24 @@ export function stepHref(j: Journey, step: JourneyStep, userId: string): string 
 /** Écarte les parcours inconnus ou terminés ; les plus récents d'abord. */
 export function sortJourneys(rows: Journey[]): Journey[] {
   return rows
-    .filter((j) => KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
+    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
     .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
+}
+
+export type JourneyItem = { kind: "one"; journey: Journey } | { kind: "networks"; journeys: Journey[] };
+
+/**
+ * Les réseaux intégrés tiennent dans une seule carte dès qu'il y en a deux (PA, 2026-12-13) : une personne qui intègre
+ * dix réseaux voyait dix cartes presque identiques, toutes à « Ajouter des besoins ». La carte prend la place du plus
+ * récent ; les autres parcours gardent leur carte et leur ordre.
+ */
+export function groupJourneys(rows: Journey[]): JourneyItem[] {
+  const networks = rows.filter((j) => j.journey === "network");
+  if (networks.length < 2) return rows.map((journey) => ({ kind: "one", journey }));
+  const items: JourneyItem[] = [];
+  for (const journey of rows) {
+    if (journey.journey !== "network") items.push({ kind: "one", journey });
+    else if (journey === networks[0]) items.push({ kind: "networks", journeys: networks });
+  }
+  return items;
 }

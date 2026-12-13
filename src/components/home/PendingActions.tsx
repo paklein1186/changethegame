@@ -42,6 +42,11 @@ export function PendingActions({ userId }: { userId: string }) {
               <span className="shrink-0 text-xs font-medium text-primary">{t(`homePending.actions.${a.kind}`)}</span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>
+            {a.kind === "integration_draft" && (
+              <Link to="/integrer#mes-dossiers" className="block px-4 pb-3 -mt-1 text-xs text-primary underline-offset-2 hover:underline">
+                {t("homePending.allDrafts")}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

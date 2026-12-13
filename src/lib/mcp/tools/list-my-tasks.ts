@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES, questUrl, withUrls } from "../links";
 
 export default defineTool({
   name: "list_my_tasks",
@@ -38,8 +39,10 @@ export default defineTool({
     if (personal.error) return { content: [{ type: "text", text: personal.error.message }], isError: true };
 
     const payload = {
+      tasks_url: PAGES.tasks,
       personal_tasks: personal.data ?? [],
-      assigned_quest_subtasks: subtasks.data ?? [],
+      assigned_quest_subtasks: withUrls(subtasks.data, (id = "") => questUrl(id, "work"), "quest_id"),
+      next_steps: ["update_personal_task marks a personal task done; a quest subtask is done from its quest's Work tab (url)."],
     };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],

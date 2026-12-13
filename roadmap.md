@@ -115,3 +115,29 @@
 - [x] Corriger le type de transaction de la fonte $CTG (`DEMURRAGE`) révélé par le premier contrôle annulé.
 - [x] Faire passer `money_functions_rls.sql` jusqu’au message de succès, sans conserver de données temporaires.
 - [x] Contrôler la sécurité (13 constats non critiques) et demander la republication du site.
+
+# Signaux, lot A · PR 163
+
+- [x] Appliquer `20270115100000_use_case_scores.sql` et vérifier les droits des trois fonctions.
+- [x] Faire passer les huit contrôles fournis, avec une session fictive pendant la préparation et annulation complète.
+- [x] Lire la mesure réelle (83 reconnus, 22 faibles, 24 inconnus sur 129) et confirmer l’absence de données temporaires.
+- [x] Contrôler la sécurité après la migration (aucune alerte critique ; 13 constats non critiques existants).
+- [ ] Après fusion de la PR 163, vérifier la carte admin dans main et demander la republication (bloqué : PR encore ouverte).
+
+## Création de quête (12/12)
+- [x] Migration `20270115120000_quest_creator_reads_back` appliquée (miroir `0119`), règle de lecture vérifiée en base.
+- [x] Tests `supabase/tests/quest_creator_reads_back.sql` : 3 contrôles passés, transaction annulée, aucun résidu.
+- [ ] Dossier Climate Farmers (`/integrer/cf468098-…`) : à revalider par Pierre-Alexandre avec son compte après publication ; guilde créée, 7 quêtes restantes.
+
+## MCP : passage à la spec 2026-07-28 (SDK 3.7.1)
+
+- [x] `@lovable.dev/mcp-js` ^3.7.1, fonction `mcp` régénérée, télémétrie coupée, 5 outils ajustés (typage seulement), contrôles locaux passés sur les deux générations du protocole.
+- [ ] Publication (seule voie de déploiement de la fonction `mcp`) : attend la décision de PA sur les six migrations de main absentes de la base (`20270115110000` à `20270115170000`).
+- [ ] Essai réel depuis Claude après publication (whoami, list_my_quests, list_my_guilds, get_guild_activity, propose_quest_to_guild) : à faire par PA, jeton OAuth requis.
+
+## Mise en production PR 178–179 (13/12)
+- [x] Appliquer dans l’ordre les migrations integration_forms et company_topics_admins, telles quelles (miroirs 0128 et 0129).
+- [x] Régénérer le serveur MCP depuis main avec le SDK 3.7.1 : manifeste de 29 outils, télémétrie désactivée.
+- [x] Vérifier les objets et les droits en base ; 46 tests ciblés passent, compilation OK.
+- [x] Republication demandée pour déployer le serveur MCP sur changethegame.xyz ; fin du déploiement non confirmée.
+- [ ] Essai des outils sur l’adresse publiée avec un compte Claude : attend le contrôle de PA.

@@ -63,7 +63,7 @@ export const PAGE_TABS = {
   },
   // « Mon espace » (/work) : toutes les affaires de la personne (décision de PA du 2026-12-11).
   work: {
-    tabs: ["tasks", "quests", "ideas", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts"],
+    tabs: ["tasks", "quests", "ideas", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts", "assistant"],
     fallback: "tasks",
     aliases: {
       guilds: { tab: "teams" },

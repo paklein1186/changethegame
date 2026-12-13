@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 export default defineTool({
   name: "create_personal_task",
@@ -34,7 +35,7 @@ export default defineTool({
       .select("id, title, status, priority, due_date")
       .single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { created: data };
+    const payload = { created: data, tasks_url: PAGES.tasks, next_steps: [`The task is in the user's list: ${PAGES.tasks}.`] };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

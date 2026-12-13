@@ -15,7 +15,8 @@ export type PendingKind =
   | "claim"
   | "free_seat"
   | "skill_to_confirm"
-  | "quest_proposal";
+  | "quest_proposal"
+  | "assistant_proposal";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -39,16 +40,21 @@ export const PENDING_ORDER: PendingKind[] = [
   "link_quest",
   "free_seat",
   "integration_draft",
+  "assistant_proposal",
   "skill_to_confirm",
 ];
 
-export function pendingHref(a: PendingAction): string {
+// Le connecteur MCP réutilise ce lien : esbuild efface les annotations, le paramètre garde une valeur par défaut typée.
+const ANY = (): any => JSON.parse("null");
+
+export function pendingHref(a: PendingAction = ANY()): string {
   const id = a.context_id ?? "";
   switch (a.kind) {
     case "booking":
       return a.total === 1 ? `/bookings/${a.first_id}` : "/work?tab=bookings";
     case "integration_draft":
-      return `/integrer/${a.first_id}`;
+      // Plusieurs dossiers : la liste de /integrer, où sont aussi ceux mis en attente.
+      return a.total === 1 ? `/integrer/${a.first_id}` : "/integrer#mes-dossiers";
     case "role_request":
       return `/guilds/${id}/settings?tab=roles`;
     case "guild_application":
@@ -70,6 +76,8 @@ export function pendingHref(a: PendingAction): string {
       return `/users/${id}`;
     case "quest_proposal":
       return `/guilds/${id}/settings?tab=quest-proposals`;
+    case "assistant_proposal":
+      return "/work?tab=assistant";
   }
 }
 
