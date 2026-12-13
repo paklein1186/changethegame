@@ -74,9 +74,16 @@ export default function ServiceDetail() {
     queryKey: ["service-format-topics", svc?.provider_user_id],
     enabled: !!format && !!svc?.provider_user_id,
     queryFn: async () => {
-      const { data } = await (supabase as any).from("capabilities").select("id, label, label_i18n")
-        .eq("owner_type", "profile").eq("owner_id", svc!.provider_user_id).eq("status", "confirmed")
-        .in("category", ["SKILLS", "MENTORSHIP"]).order("label");
+      // Une compétence rangée dans un domaine se réserve par lui : seuls les domaines et les compétences seules sont des sujets.
+      const read = (withDomains: boolean) => {
+        let q = (supabase as any).from("capabilities").select("id, label, label_i18n")
+          .eq("owner_type", "profile").eq("owner_id", svc!.provider_user_id).eq("status", "confirmed")
+          .in("category", ["SKILLS", "MENTORSHIP"]);
+        if (withDomains) q = q.is("domain_id", null);
+        return q.order("label");
+      };
+      const first = await read(true);
+      const { data } = first.error?.code === "42703" ? await read(false) : first;
       return (data ?? []) as { id: string; label: string; label_i18n: Record<string, string> | null }[];
     },
   });

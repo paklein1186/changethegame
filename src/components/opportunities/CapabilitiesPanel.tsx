@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers, FolderTree, Undo2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +13,15 @@ import { toast } from "sonner";
 import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib/capabilityText";
 import { capabilitySimilarity, MERGE_THRESHOLD, suggestMergeGroups } from "@/lib/capabilityMerge";
 import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMergeDialog";
+import { arrangeByDomain } from "@/lib/capabilityDomains";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
 const COLUMNS = `${BASE_COLUMNS}, label_i18n, description_i18n`;
 // « Offre à part » (services par format, 20270115170000) : lue seulement si la base la connaît déjà.
 const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
+// Domaines (20270116150000) : lus seulement si la base les connaît déjà.
+const COLUMNS_WITH_DOMAINS = `${COLUMNS_WITH_FORMATS}, is_domain, domain_id, proposed_members`;
 
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
@@ -26,6 +29,7 @@ interface Capability {
   evidence: { kind: string; title: string; url: string | null; origin?: string }[];
   label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
   own_service?: boolean;
+  is_domain?: boolean; domain_id?: string | null; proposed_members?: string[] | null;
 }
 
 /**
@@ -57,7 +61,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     queryFn: async () => {
       const read = (columns: string) => (supabase as any).from("capabilities").select(columns)
         .eq("owner_type", ownerType).eq("owner_id", ownerId).order("confidence", { ascending: false });
-      let { data, error } = await read(COLUMNS_WITH_FORMATS);
+      let { data, error } = await read(COLUMNS_WITH_DOMAINS);
+      if (error?.code === "42703") ({ data, error } = await read(COLUMNS_WITH_FORMATS));
       if (error?.code === "42703") ({ data, error } = await read(COLUMNS));
       // Base pas encore migrée (colonnes de traduction absentes) : les libellés d'origine.
       if (error?.code === "42703") ({ data, error } = await read(BASE_COLUMNS));
@@ -114,6 +119,27 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       setSaving(null);
     }
   };
+  // Sortir une compétence de son domaine, ou défaire un domaine entier (ses compétences restent confirmées).
+  const ungroup = async (id: string, domain: boolean) => {
+    if (saving) return;
+    setSaving(id);
+    try {
+      const { error } = await (supabase as any).rpc("ungroup_capability", { p_id: id });
+      if (error) { toast.error(t("capabilities.saveFailed"), { description: error.message }); return; }
+      if (domain) toast.success(t("capabilities.domains.dissolved"));
+      refresh();
+    } finally { setSaving(null); }
+  };
+  const confirmDomain = async (c: Capability) => {
+    if (saving) return;
+    setSaving(c.id);
+    try {
+      const { error } = await (supabase as any).rpc("group_capabilities", { p_ids: c.proposed_members ?? [], p_domain: c.id, p_lang: lang });
+      if (error) { toast.error(t("capabilities.saveFailed"), { description: error.message }); return; }
+      toast.success(t("capabilities.domains.confirmed"));
+      refresh();
+    } finally { setSaving(null); }
+  };
   const add = async (force = false) => {
     const label = newLabel.trim();
     if (!label) return;
@@ -151,17 +177,27 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   };
 
   // Dans la langue de l'interface ; la même compétence trouvée en français et en anglais n'apparaît qu'une fois.
-  const shown = groupCapabilities(caps.filter((c) => c.status !== "dismissed"), lang)
-    .map((c) => ({ ...c, label: capabilityLabel(c, lang), description: capabilityDescription(c, lang) }));
+  // Les domaines à part : un domaine ne se confond jamais avec une compétence de même libellé.
+  const translate = <C extends Capability & { ids: string[] }>(c: C) => ({ ...c, label: capabilityLabel(c, lang), description: capabilityDescription(c, lang) });
+  const shown = [
+    ...caps.filter((c) => c.is_domain && c.status !== "dismissed").map((c) => translate({ ...c, ids: [c.id] })),
+    ...groupCapabilities(caps.filter((c) => !c.is_domain && c.status !== "dismissed"), lang).map(translate),
+  ];
   // Ce que l'assistant a lu (CV, conversation…) : le titre est enregistré en français, on le traduit par son origine.
   const evidenceTitle = (e: Capability["evidence"][number]) =>
     e.kind === "cv" && e.origin ? t(`capabilities.evidenceOrigin.${e.origin}`, e.title) : e.title;
   const hiddenCount = (ids: string[]) => ids.reduce((n, id) => n + (hiddenOpportunities?.[id] ?? 0), 0);
   const confirmed = shown.filter((c) => c.status === "confirmed");
-  const toReview = shown.filter((c) => c.status === "inferred");
+  const { domains, loose } = arrangeByDomain(confirmed);
+  // Compétences seules (hors domaines) : ce que la fenêtre « Regrouper » peut fusionner ou ranger.
+  const skills = confirmed.filter((c) => !c.is_domain);
+  const toReview = shown.filter((c) => c.status === "inferred" && !c.is_domain);
+  // Domaines proposés par l'assistant : à confirmer, avec les compétences qu'ils regrouperaient.
+  const proposedDomains = shown.filter((c) => c.status === "inferred" && c.is_domain);
+  const labelOf = (id: string) => shown.find((c) => c.ids.includes(id))?.label;
   // Visiteurs : les compétences confirmées, puis celles que la plateforme suggère à partir de l'activité publique.
   const suggested = canManage ? [] : toReview.filter((c) => c.evidence?.some((e) => e.kind !== "cv"));
-  const duplicateGroups = canManage ? suggestMergeGroups(confirmed).length : 0;
+  const duplicateGroups = canManage ? suggestMergeGroups(skills).length : 0;
   if (!canManage && !confirmed.length && !suggested.length) return null;
 
   return (
@@ -173,7 +209,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
         </div>
         {canManage && (
           <div className="flex flex-wrap gap-2">
-          {confirmed.length > 1 && (
+          {skills.length > 1 && (
             <Button size="sm" variant={duplicateGroups ? "default" : "outline"} className="gap-1.5" onClick={() => setMergeOpen(true)}>
               <Combine className="h-3.5 w-3.5" />
               {duplicateGroups ? t("capabilities.merge.open", { count: duplicateGroups }) : t("capabilities.merge.openNone")}
@@ -186,15 +222,61 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           </div>
         )}
         {canManage && (
-          <CapabilityMergeDialog caps={confirmed} open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
+          <CapabilityMergeDialog caps={skills} domains={domains.map((d) => ({ id: d.domain.id, label: d.domain.label }))}
+            open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
         )}
       </div>
 
       {isLoading ? null : (
         <div className="space-y-4">
-          {confirmed.length > 0 && (
+          {domains.length > 0 && (
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {domains.map(({ domain, members }) => {
+                const bookUrl = domain.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
+                return (
+                  <li key={domain.id} className="rounded-xl border border-border bg-muted/30 p-3">
+                    <div className="flex items-start gap-1.5">
+                      <FolderTree className="h-3.5 w-3.5 mt-0.5 text-primary shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium leading-tight">{domain.label}</p>
+                        <p className="text-[11px] text-muted-foreground">{t("capabilities.domains.count", { count: members.length })}</p>
+                      </div>
+                      {bookUrl && (
+                        <Link to={bookUrl} title={t("capabilities.seeService")} aria-label={t("capabilities.seeService")} className="opacity-70 hover:opacity-100">
+                          <CalendarCheck className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                      {canManage && (
+                        <button onClick={() => ungroup(domain.id, true)} disabled={!!saving} title={t("capabilities.domains.dissolve")}
+                          aria-label={t("capabilities.domains.dissolve")} className="opacity-60 hover:opacity-100">
+                          <Undo2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    {members.length > 0 && (
+                      <ul className="mt-2 flex flex-wrap gap-1">
+                        {members.map((m) => (
+                          <li key={m.id} className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                            {m.label}
+                            {canManage && (
+                              <button onClick={() => ungroup(m.ids[0], false)} disabled={!!saving} aria-label={t("capabilities.domains.ungroup")}
+                                title={t("capabilities.domains.ungroup")} className="opacity-60 hover:opacity-100">
+                                <X className="h-2.5 w-2.5" />
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {loose.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {confirmed.map((c) => {
+              {loose.map((c) => {
                 const serviceUrl = c.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
                 // Une compétence se réserve par l'échange découverte (sujet) ou, cochée « offre à part », par son propre service.
                 const canSplit = canManage && ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
@@ -253,6 +335,31 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
               <CalendarPlus className="h-3 w-3" /> {t("capabilities.makeServiceHint")}
             </p>
+          )}
+
+          {canManage && proposedDomains.length > 0 && (
+            <ul className="space-y-2">
+              {proposedDomains.map((c) => (
+                <li key={c.id} className="rounded-xl border border-dashed border-primary/40 p-3 flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium flex items-center gap-1.5">
+                      <FolderTree className="h-3.5 w-3.5 text-primary" /> {c.label}
+                      <span className="text-[10px] font-normal text-muted-foreground">· {t("capabilities.domains.proposed")}</span>
+                    </p>
+                    {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {t("capabilities.domains.proposedHint", { labels: (c.proposed_members ?? []).map(labelOf).filter(Boolean).join(" · ") })}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => confirmDomain(c)}>
+                      {saving === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.confirm")}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
 
           {canManage && toReview.length > 0 && (

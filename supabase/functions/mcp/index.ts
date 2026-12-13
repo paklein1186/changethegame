@@ -2149,13 +2149,31 @@ function splitProposed(skills = ANY8(), existing = ANY8()) {
   }
   return { send, close };
 }
+function skillsWithDomains(list = ANY8()) {
+  const all = rows2(list);
+  const view = (c = ANY8()) => ({
+    id: String(c.id),
+    label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
+    label_en: Object(c.label_i18n ?? {}).en ?? c.label,
+    category: c.category ?? null,
+    status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status)
+  });
+  const domains = all.filter((c) => c.is_domain).map((d) => ({
+    ...view(d),
+    skills: all.filter((c) => !c.is_domain && c.domain_id === d.id).map(view),
+    // Un domaine proposé, pas encore confirmé : les compétences qu'il regrouperait.
+    proposed_skill_ids: Array.isArray(d.proposed_members) ? d.proposed_members : void 0
+  }));
+  const inDomain = new Set(all.filter((c) => !c.is_domain && c.domain_id && all.some((d) => d.id === c.domain_id)).map((c) => c.id));
+  return { domains, skills: all.filter((c) => !c.is_domain && !inDomain.has(c.id)).map(view) };
+}
 
 // src/lib/mcp/tools/propose-my-skills.ts
 var SITE8 = "https://changethegame.xyz";
 var propose_my_skills_default = defineTool29({
   name: "propose_my_skills",
   title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
-  description: "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+  description: "Read `list_my_skills` first. When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. When several skills (new or existing) say close things, propose a domain that groups them with `propose_skill_domains` instead of adding near-duplicates. For a LinkedIn address, use `update_entity` on their profile instead.",
   inputSchema: {
     origin: z24.enum(["cv", "linkedin", "conversation", "document"]).describe("Where you read these skills."),
     skills: z24.array(z24.object({
@@ -2195,13 +2213,94 @@ var propose_my_skills_default = defineTool29({
   }
 });
 
+// src/lib/mcp/tools/list-my-skills.ts
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z25 } from "npm:zod@^3.25.76";
+var SITE9 = "https://changethegame.xyz";
+var list_my_skills_default = defineTool30({
+  name: "list_my_skills",
+  title: "List the skills on my profile, by domain",
+  description: "Read the skills already on the signed-in user's profile before proposing new ones or domains: confirmed skills, skills waiting for their confirmation, and the domains that group close skills (a domain keeps each skill as a nuance and is what people book). Each skill has its id, its French and English labels, its status and its domain. Use it to avoid proposing a skill they already have, to spot close skills worth grouping, and to send `propose_skill_domains` with these ids.",
+  inputSchema: {
+    include_removed: z25.boolean().default(false).describe("Also list skills the user removed, so you never propose them again.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ include_removed }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const FULL = "id, label, label_i18n, category, status, is_domain, domain_id, proposed_members";
+    const BASIC = "id, label, label_i18n, category, status";
+    const res = await client.from("capabilities").select(FULL).eq("owner_type", "profile").eq("owner_id", userId).order("label");
+    let data = Object(res.data ?? []);
+    if (res.error?.code === "42703") {
+      const basic = await client.from("capabilities").select(BASIC).eq("owner_type", "profile").eq("owner_id", userId).order("label");
+      if (basic.error) return { content: [{ type: "text", text: basic.error.message }], isError: true };
+      data = Object(basic.data ?? []);
+    } else if (res.error) return { content: [{ type: "text", text: res.error.message }], isError: true };
+    const rows3 = Array.from(Object(data ?? []), (r) => Object(r)).filter((r) => include_removed || r.status !== "dismissed");
+    const payload = { ...skillsWithDomains(rows3), profile_url: `${SITE9}/users/${userId}` };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/propose-skill-domains.ts
+import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z26 } from "npm:zod@^3.25.76";
+var SITE10 = "https://changethegame.xyz";
+var propose_skill_domains_default = defineTool31({
+  name: "propose_skill_domains",
+  title: "Propose domains that group close skills on my profile",
+  description: "After reading `list_my_skills`, when several of the user's skills say close things (for example three wordings of territorial strategy), propose a domain that groups them instead of adding more skills or merging them: the profile then shows the domain with each skill as a nuance, and people book the domain. Name each domain in French and English (2 to 80 characters), give the ids of 2 to 12 of the user's own skills, and optionally one sentence in both languages. Domains arrive \xAB to confirm \xBB on the user's profile: nothing moves until they confirm. A domain with the same name as an existing one is left out. Ask the user before sending, and tell them where to confirm (confirm_url).",
+  inputSchema: {
+    domains: z26.array(z26.object({
+      label_fr: z26.string().trim().min(2).max(80),
+      label_en: z26.string().trim().min(2).max(80),
+      skill_ids: z26.array(z26.string().uuid()).min(2).max(12).describe("Ids from list_my_skills; skills already in a domain move to this one once confirmed."),
+      description_fr: z26.string().trim().max(300).optional(),
+      description_en: z26.string().trim().max(300).optional()
+    })).min(1).max(10)
+  },
+  annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ domains }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const proposed = [];
+    const skipped = [];
+    for (const d of domains) {
+      const { data, error } = await client.rpc("propose_skill_domain", {
+        p_label_fr: d.label_fr,
+        p_label_en: d.label_en,
+        p_member_ids: d.skill_ids,
+        p_description_fr: d.description_fr ?? null,
+        p_description_en: d.description_en ?? null
+      });
+      if (error) {
+        skipped.push({ label: d.label_fr, reason: error.message });
+        continue;
+      }
+      const r = Object(data ?? {});
+      if (r.skipped) skipped.push({ label: d.label_fr, reason: "a domain with this name already exists", existing: r.existing });
+      else proposed.push({ id: r.id, label: d.label_fr, skills: r.members });
+    }
+    const payload = {
+      proposed,
+      skipped,
+      confirm_url: `${SITE10}/users/${userId}`,
+      next_step: "Tell the user which domains wait for their confirmation on their profile (confirm_url) and why some were left out."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_skill_domains` to group close skills under a domain rather than adding near-duplicates, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2237,7 +2336,9 @@ var mcp_default = defineMcp({
     log_watch_run_default,
     what_awaits_me_default,
     who_could_help_default,
-    propose_my_skills_default
+    propose_my_skills_default,
+    list_my_skills_default,
+    propose_skill_domains_default
   ]
 });
 
