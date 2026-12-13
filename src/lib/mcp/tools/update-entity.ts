@@ -104,7 +104,7 @@ export default defineTool({
       done.push(`${link.label}: ${link.rows.length}`);
     }
 
-    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done };
+    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done, next_steps: ["Give the user the url so they can check the page."] };
     return {
       content: [{ type: "text", text: `Updated ${type} ${targetId} (${done.join("; ")}). ${payload.url}` }],
       structuredContent: { ...payload },

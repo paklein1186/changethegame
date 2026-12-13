@@ -3,19 +3,43 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/tools/whoami.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/supabase.ts
-import { createClient } from "npm:@supabase/supabase-js@2.95.3";
+import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
 function supabaseForToken(token = "") {
   const url = process.env.SUPABASE_URL ?? "";
   const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";
   return createClient(url, key, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false }
+  });
+}
+
+// src/lib/mcp/links.ts
+var SITE = "https://changethegame.xyz";
+var ANY = () => JSON.parse("null");
+var withTab = (path = "", tab = "") => SITE + path + (tab ? `?tab=${tab}` : "");
+var questUrl = (id = "", tab = "") => withTab(`/quests/${id}`, tab);
+var guildUrl = (id = "", tab = "") => withTab(`/guilds/${id}`, tab);
+var userUrl = (id = "") => `${SITE}/users/${id}`;
+var PAGES = {
+  home: `${SITE}/`,
+  space: `${SITE}/work`,
+  tasks: `${SITE}/work?tab=tasks`,
+  assistant: `${SITE}/work?tab=assistant`,
+  profileSettings: `${SITE}/me?tab=profile`,
+  visibility: `${SITE}/me?tab=privacy`,
+  integrate: `${SITE}/integrer`,
+  explore: `${SITE}/explore`
+};
+function withUrls(rows3 = ANY(), url = (_id = "") => "", idKey = "id") {
+  return Array.from(Object(Array.isArray(rows3) ? rows3 : []), (r) => {
+    const row = Object(r);
+    return { ...row, url: url(String(row[idKey] ?? "")) };
   });
 }
 
@@ -34,7 +58,14 @@ var whoami_default = defineTool({
     ).eq("user_id", userId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "No profile found for this account." }], isError: true };
-    const payload = { profile: data };
+    const payload = {
+      profile: data,
+      profile_url: userUrl(userId),
+      next_steps: [
+        `what_awaits_me: what is waiting for them (decisions, next steps, tasks, bookings).`,
+        `Their own space (tasks, quests, services, bookings, wallet): ${PAGES.space}; settings: ${PAGES.profileSettings}.`
+      ]
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -43,7 +74,7 @@ var whoami_default = defineTool({
 });
 
 // src/lib/mcp/tools/search-quests.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z } from "npm:zod@^3.25.76";
 
 // src/lib/searchText.ts
@@ -134,7 +165,11 @@ var search_quests_default = defineTool2({
     if (guild_id) q = q.eq("guild_id", guild_id);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { count: data?.length ?? 0, quests: data ?? [] };
+    const payload = {
+      count: data?.length ?? 0,
+      quests: withUrls(data, questUrl),
+      next_steps: [`get_quest reads one of them. More to explore: ${PAGES.explore}.`]
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -143,7 +178,7 @@ var search_quests_default = defineTool2({
 });
 
 // src/lib/mcp/tools/get-quest.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z2 } from "npm:zod@^3.25.76";
 var get_quest_default = defineTool3({
   name: "get_quest",
@@ -167,6 +202,12 @@ var get_quest_default = defineTool3({
       supabase.from("quest_updates").select("id, content, created_at").eq("quest_id", quest_id).order("created_at", { ascending: false }).limit(10)
     ]);
     const payload = {
+      url: questUrl(quest_id),
+      work_url: questUrl(quest_id, "work"),
+      next_steps: [
+        "propose_quest_items sends news, needs, resources or tasks the user mentions about this quest, for them to publish.",
+        "If the user leads it, who_could_help lists who could help on its open needs."
+      ],
       quest,
       subtasks: subtasks.data ?? [],
       participants: participants.data ?? [],
@@ -180,7 +221,7 @@ var get_quest_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-my-quests.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z3 } from "npm:zod@^3.25.76";
 var list_my_quests_default = defineTool4({
   name: "list_my_quests",
@@ -209,7 +250,14 @@ var list_my_quests_default = defineTool4({
       const quest = visible.find((item) => item.id === row.quest_id);
       return quest ? [{ ...quest, my_role: row.role, my_status: row.status }] : [];
     });
-    const payload = { created: created.data ?? [], participating };
+    const payload = {
+      created: withUrls(created.data, questUrl),
+      participating: withUrls(participating, questUrl),
+      next_steps: [
+        "get_quest reads one of them; what_awaits_me shows the tasks waiting for the user; who_could_help finds helpers for the quests they lead.",
+        "propose_quest_items brings news, needs or resources the user mentions into a quest, for them to publish."
+      ]
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -218,7 +266,7 @@ var list_my_quests_default = defineTool4({
 });
 
 // src/lib/mcp/tools/list-my-guilds.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z4 } from "npm:zod@^3.25.76";
 var list_my_guilds_default = defineTool5({
   name: "list_my_guilds",
@@ -242,7 +290,13 @@ var list_my_guilds_default = defineTool5({
       const guild = visible.find((item) => item.id === row.guild_id);
       return guild ? [{ id: guild.id, name: guild.name, description: guild.description, type: guild.type, my_role: row.role, joined_at: row.joined_at }] : [];
     });
-    const payload = { count: rows3.length, guilds: rows3 };
+    const payload = {
+      count: rows3.length,
+      guilds: withUrls(rows3, guildUrl),
+      next_steps: [
+        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild proposes a new quest to a guild the user does not administer."
+      ]
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -251,7 +305,7 @@ var list_my_guilds_default = defineTool5({
 });
 
 // src/lib/mcp/tools/list-my-tasks.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z5 } from "npm:zod@^3.25.76";
 var list_my_tasks_default = defineTool6({
   name: "list_my_tasks",
@@ -274,8 +328,10 @@ var list_my_tasks_default = defineTool6({
     const [personal, subtasks] = await Promise.all([personalQuery, subtaskQuery]);
     if (personal.error) return { content: [{ type: "text", text: personal.error.message }], isError: true };
     const payload = {
+      tasks_url: PAGES.tasks,
       personal_tasks: personal.data ?? [],
-      assigned_quest_subtasks: subtasks.data ?? []
+      assigned_quest_subtasks: withUrls(subtasks.data, (id = "") => questUrl(id, "work"), "quest_id"),
+      next_steps: ["update_personal_task marks a personal task done; a quest subtask is done from its quest's Work tab (url)."]
     };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
@@ -285,7 +341,7 @@ var list_my_tasks_default = defineTool6({
 });
 
 // src/lib/mcp/tools/create-personal-task.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z6 } from "npm:zod@^3.25.76";
 var create_personal_task_default = defineTool7({
   name: "create_personal_task",
@@ -310,7 +366,7 @@ var create_personal_task_default = defineTool7({
       status: "todo"
     }).select("id, title, status, priority, due_date").single();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { created: data };
+    const payload = { created: data, tasks_url: PAGES.tasks, next_steps: [`The task is in the user's list: ${PAGES.tasks}.`] };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -319,7 +375,7 @@ var create_personal_task_default = defineTool7({
 });
 
 // src/lib/mcp/tools/update-personal-task.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z7 } from "npm:zod@^3.25.76";
 var update_personal_task_default = defineTool8({
   name: "update_personal_task",
@@ -344,7 +400,7 @@ var update_personal_task_default = defineTool8({
     const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("personal_tasks").update(patch).eq("id", task_id).eq("user_id", userId).select("id, title, status, priority, due_date").maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Task not found or not yours." }], isError: true };
-    const payload = { updated: data };
+    const payload = { updated: data, tasks_url: PAGES.tasks };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload }
@@ -353,7 +409,7 @@ var update_personal_task_default = defineTool8({
 });
 
 // src/lib/mcp/tools/get-guild-activity.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z8 } from "npm:zod@^3.25.76";
 var get_guild_activity_default = defineTool9({
   name: "get_guild_activity",
@@ -380,15 +436,19 @@ var get_guild_activity_default = defineTool9({
     });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      content: [{ type: "text", text: JSON.stringify({ guild_url: guildUrl(guild_id), activity: data }, null, 2) }],
       // `never`: the RPC result is JSON; SDK 3 no longer accepts `unknown` here.
-      structuredContent: { activity: data }
+      structuredContent: {
+        activity: data,
+        guild_url: guildUrl(guild_id),
+        next_steps: ["Summarise what changed for the user and link to the guild; propose_quest_items brings what they want to add to one of its quests."]
+      }
     };
   }
 });
 
 // src/lib/mcp/tools/describe-integration-format.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/integration/format.ts
 import { z as z9 } from "npm:zod@^3.25.76";
@@ -462,12 +522,12 @@ var ENTITY_SPECS = {
     path: "/users/{user_id}"
   }
 };
-var SITE = "https://changethegame.xyz";
+var SITE2 = "https://changethegame.xyz";
 function specOf(type = "organisation") {
   return Object(ENTITY_SPECS)[type];
 }
 function entityPath(type = "organisation", row = Object({})) {
-  return SITE + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
+  return SITE2 + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
 }
 function entityColumns(type = "organisation") {
   const spec = specOf(type);
@@ -657,13 +717,20 @@ Example:
 ${JSON.stringify(INTEGRATION_EXAMPLE, null, 2)}`;
     return {
       content: [{ type: "text", text }],
-      structuredContent: { format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, themes: themes2, example: INTEGRATION_EXAMPLE }
+      structuredContent: {
+        format: INTEGRATION_FORMAT,
+        guide: INTEGRATION_GUIDE,
+        themes: themes2,
+        example: INTEGRATION_EXAMPLE,
+        how_to_url: PAGES.integrate,
+        next_steps: ["find_existing checks what is already on changethegame, then propose_integration saves the draft."]
+      }
     };
   }
 });
 
 // src/lib/mcp/tools/find-existing.ts
-import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z10 } from "npm:zod@^3.25.76";
 var find_existing_default = defineTool11({
   name: "find_existing",
@@ -708,6 +775,7 @@ var find_existing_default = defineTool11({
         status: m.status,
         you_administer_it: m.i_am_admin
       })),
+      next_steps: ["propose_integration saves the dossier as a draft; the user reviews it at the address it returns before anything is created."],
       projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier.",
       advice: (guilds ?? []).some((g) => g.same) ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one." : "No guild with this name or website: the review page will create one. Close names are listed in case one of them is the same network."
     };
@@ -719,8 +787,8 @@ var find_existing_default = defineTool11({
 });
 
 // src/lib/mcp/tools/propose-integration.ts
-import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var SITE2 = "https://changethegame.xyz";
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@0.24.0";
+var SITE3 = "https://changethegame.xyz";
 var propose_integration_default = defineTool12({
   name: "propose_integration",
   title: "Propose a network integration",
@@ -733,7 +801,7 @@ var propose_integration_default = defineTool12({
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const { data: id, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("save_integration_draft", { p_payload: dossier, p_assistant: dossier.prepare_par?.assistant ?? null });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const url = `${SITE2}/integrer/${id}`;
+    const url = `${SITE3}/integrer/${id}`;
     const quests = dossier.quetes?.length ?? 0;
     const needs = (dossier.quetes ?? []).reduce((n, q) => n + (q.besoins?.length ?? 0), 0);
     return {
@@ -747,7 +815,7 @@ var propose_integration_default = defineTool12({
 });
 
 // src/lib/mcp/tools/list-my-entities.ts
-import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z11 } from "npm:zod@^3.25.76";
 var list_my_entities_default = defineTool13({
   name: "list_my_entities",
@@ -792,20 +860,23 @@ var list_my_entities_default = defineTool13({
         id: c.id,
         name: c.name,
         my_role: companyRole.get(c.id) ?? null,
-        is_contact: contactIds.has(c.id)
+        is_contact: contactIds.has(c.id),
+        url: `${SITE}/companies/${c.id}`
       })),
       guilds: (guilds.data ?? []).map((g) => ({
         id: g.id,
         name: g.name,
-        my_role: guildRole.get(g.id) ?? null
+        my_role: guildRole.get(g.id) ?? null,
+        url: guildUrl(g.id)
       })),
       quests: (quests.data ?? []).map((q) => {
         const row = questRole.get(q.id);
-        return { id: q.id, title: q.title, status: q.status, my_role: row?.role ?? null, my_access_level: row?.access_level ?? null };
+        return { id: q.id, title: q.title, status: q.status, my_role: row?.role ?? null, my_access_level: row?.access_level ?? null, url: questUrl(q.id) };
       }),
       territories_i_steward: territories.data ?? [],
       courses_i_author: courses.data ?? [],
-      needs_i_wrote: needs.data ?? []
+      needs_i_wrote: needs.data ?? [],
+      next_steps: ["get_entity reads one of them in full; update_entity changes its public profile with the user's rights."]
     };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
@@ -815,7 +886,7 @@ var list_my_entities_default = defineTool13({
 });
 
 // src/lib/mcp/tools/get-entity.ts
-import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z12 } from "npm:zod@^3.25.76";
 var get_entity_default = defineTool14({
   name: "get_entity",
@@ -846,6 +917,7 @@ var get_entity_default = defineTool14({
       id: targetId,
       url: entityPath(type, record),
       editable_fields: spec.fields,
+      next_steps: ["update_entity changes the editable fields, topics and territories; tell the user what you changed and give them the url."],
       // Object() : même ligne, typée assez souplement pour le résultat JSON du SDK 3.
       profile: Object(record),
       // Object() : la relation embarquée est typée comme une liste par supabase-js, c'est une ligne.
@@ -860,7 +932,7 @@ var get_entity_default = defineTool14({
 });
 
 // src/lib/mcp/tools/update-entity.ts
-import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z13 } from "npm:zod@^3.25.76";
 var update_entity_default = defineTool15({
   name: "update_entity",
@@ -942,7 +1014,7 @@ var update_entity_default = defineTool15({
       }
       done.push(`${link.label}: ${link.rows.length}`);
     }
-    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done };
+    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done, next_steps: ["Give the user the url so they can check the page."] };
     return {
       content: [{ type: "text", text: `Updated ${type} ${targetId} (${done.join("; ")}). ${payload.url}` }],
       structuredContent: { ...payload }
@@ -951,7 +1023,7 @@ var update_entity_default = defineTool15({
 });
 
 // src/lib/mcp/tools/propose-quest-to-guild.ts
-import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z14 } from "npm:zod@^3.25.76";
 var propose_quest_to_guild_default = defineTool16({
   name: "propose_quest_to_guild",
@@ -978,7 +1050,7 @@ var propose_quest_to_guild_default = defineTool16({
         id: m.id,
         name: m.name,
         status: m.status,
-        url: m.kind === "guild" ? `${SITE}/guilds/${m.id}` : `${SITE}/quests/${m.id}`
+        url: m.kind === "guild" ? `${SITE2}/guilds/${m.id}` : `${SITE2}/quests/${m.id}`
       }));
       if (existing.length) {
         const payload2 = {
@@ -1008,7 +1080,7 @@ var propose_quest_to_guild_default = defineTool16({
 });
 
 // src/lib/mcp/tools/list-my-quest-proposals.ts
-import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var list_my_quest_proposals_default = defineTool17({
   name: "list_my_quest_proposals",
   title: "List my quest proposals",
@@ -1028,7 +1100,7 @@ var list_my_quest_proposals_default = defineTool17({
       decided_at: p.decided_at,
       message: p.decision_note,
       guild: Object(p.guilds).name ?? null,
-      quest_url: p.quest_id ? `${SITE}/quests/${p.quest_id}` : null
+      quest_url: p.quest_id ? `${SITE2}/quests/${p.quest_id}` : null
     }));
     const payload = { proposals };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
@@ -1036,7 +1108,7 @@ var list_my_quest_proposals_default = defineTool17({
 });
 
 // src/lib/mcp/tools/describe-signals.ts
-import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var describe_signals_default = defineTool18({
   name: "describe_signals",
   title: "Describe the signals you may share",
@@ -1055,14 +1127,16 @@ var describe_signals_default = defineTool18({
         "A use case is only a guess until the user confirms it with confirm_use_case."
       ],
       sources: ["conversation", "lien", "email", "boite_mail", "agenda", "document", "connecteur", "registre"],
-      types: data ?? []
+      types: data ?? [],
+      signals_settings_url: PAGES.visibility,
+      next_steps: ["share_signals sends what you extracted, once the user agrees; they see and erase it at signals_settings_url."]
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
 });
 
 // src/lib/mcp/tools/share-signals.ts
-import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z15 } from "npm:zod@^3.25.76";
 var share_signals_default = defineTool19({
   name: "share_signals",
@@ -1088,6 +1162,7 @@ var share_signals_default = defineTool19({
     const payload = {
       saved: Number(result.saved ?? 0),
       refused: Array.prototype.slice.call(Array.from(Object(result.refused ?? []))),
+      signals_settings_url: PAGES.visibility,
       next: "Call get_my_use_case to see the likely use cases, then ask the user which one or two fit and record their answer with confirm_use_case."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
@@ -1095,7 +1170,7 @@ var share_signals_default = defineTool19({
 });
 
 // src/lib/mcp/tools/get-my-use-case.ts
-import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@0.24.0";
 var get_my_use_case_default = defineTool20({
   name: "get_my_use_case",
   title: "Get the user's likely use cases",
@@ -1114,6 +1189,7 @@ var get_my_use_case_default = defineTool20({
       use_cases: Array.prototype.slice.call(Array.from(Object(scores.data ?? []))),
       recognised_from_score: 3,
       shared_signals: Array.prototype.slice.call(Array.from(Object(signals.data ?? []))),
+      signals_settings_url: PAGES.visibility,
       advice: "Present the top cases as a question ('You seem to run a network, is that right?'), never as a conclusion."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
@@ -1121,7 +1197,7 @@ var get_my_use_case_default = defineTool20({
 });
 
 // src/lib/mcp/tools/confirm-use-case.ts
-import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z16 } from "npm:zod@^3.25.76";
 var confirm_use_case_default = defineTool21({
   name: "confirm_use_case",
@@ -1150,13 +1226,16 @@ var confirm_use_case_default = defineTool21({
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const { data, error } = await supabaseForToken(ctx.getToken() ?? "").rpc("confirm_use_cases", { p_codes: use_cases });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { confirmed: Array.prototype.slice.call(Array.from(Object(data ?? []))) };
+    const payload = {
+      confirmed: Array.prototype.slice.call(Array.from(Object(data ?? []))),
+      next_steps: [`what_awaits_me shows the first steps that fit; the user can change this at ${PAGES.visibility}.`]
+    };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
 });
 
 // src/lib/mcp/tools/forget-signals.ts
-import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z17 } from "npm:zod@^3.25.76";
 var forget_signals_default = defineTool22({
   name: "forget_signals",
@@ -1175,13 +1254,13 @@ var forget_signals_default = defineTool22({
     if (!all) query = query.in("id", ids ?? []);
     const { data, error } = await query.select("id");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { erased: Array.from(Object(data ?? [])).length };
+    const payload = { erased: Array.from(Object(data ?? [])).length, signals_settings_url: PAGES.visibility };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
 });
 
 // src/lib/mcp/tools/propose-quest-items.ts
-import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z19 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantProposals.ts
@@ -1201,16 +1280,16 @@ var proposalItemSchema = z18.object({
   entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: it will be listed \xAB to invite \xBB, never created."),
   url: z18.string().trim().max(500).regex(/^https:\/\//).optional().describe("For an acteur or a projet: its own website.")
 });
-var ANY = () => JSON.parse("null");
-function autoKinds(settings = ANY()) {
+var ANY2 = () => JSON.parse("null");
+function autoKinds(settings = ANY2()) {
   const raw = Array.isArray(settings?.auto_kinds) ? settings.auto_kinds : [];
   return AUTO_KINDS.filter((k) => raw.includes(k));
 }
-function mayAutoApply(p = ANY(), settings = ANY()) {
+function mayAutoApply(p = ANY2(), settings = ANY2()) {
   if (!autoKinds(settings).includes(p.kind)) return false;
   return p.source_visibility !== "interne" || settings?.auto_internal === true;
 }
-async function applyProposal(client = ANY(), userId = "", p = ANY(), auto = false) {
+async function applyProposal(client = ANY2(), userId = "", p = ANY2(), auto = false) {
   const { title, description, category, resource_kind } = p.payload;
   let appliedId;
   if (p.kind === "projet") {
@@ -1311,7 +1390,7 @@ async function applyProposal(client = ANY(), userId = "", p = ANY(), auto = fals
 }
 
 // src/lib/mcp/tools/propose-quest-items.ts
-var SITE3 = "https://changethegame.xyz";
+var SITE4 = "https://changethegame.xyz";
 var propose_quest_items_default = defineTool23({
   name: "propose_quest_items",
   title: "Propose needs, resources, news, tasks, projects or actors",
@@ -1358,34 +1437,34 @@ var propose_quest_items_default = defineTool23({
     }
     const skipped = [];
     for (const s of saved?.skipped ?? []) skipped.push(`${s.title} (${s.reason})`);
-    const reviewUrl = `${SITE3}/work?tab=assistant`;
-    const questUrl = quest_id ? `${SITE3}/quests/${quest_id}` : `${SITE3}/guilds/${guild_id}`;
+    const reviewUrl = `${SITE4}/work?tab=assistant`;
+    const questUrl2 = quest_id ? `${SITE4}/quests/${quest_id}` : `${SITE4}/guilds/${guild_id}`;
     const lines = [
       published.length ? `Published directly (the user chose this for these kinds): ${published.join("; ")}.` : "",
       waiting.length ? `Waiting for the user to publish or dismiss: ${waiting.join("; ")}. Review: ${reviewUrl}` : "",
       skipped.length ? `Skipped: ${skipped.join("; ")}.` : "",
       failed.length ? `Could not publish directly, left to review: ${failed.join("; ")}.` : "",
-      quest_id ? `Quest page: ${questUrl}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.` : `Guild page: ${questUrl}. Next steps on changethegame: validate the proposed projects and actors; actors not on changethegame get an invitation text to send yourself.`
+      quest_id ? `Quest page: ${questUrl2}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.` : `Guild page: ${questUrl2}. Next steps on changethegame: validate the proposed projects and actors; actors not on changethegame get an invitation text to send yourself.`
     ].filter(Boolean);
     return {
       content: [{ type: "text", text: lines.join("\n") }],
-      structuredContent: { published, waiting, skipped, review_url: reviewUrl, page_url: questUrl, auto_kinds: auto, auto_internal: settings?.auto_internal === true }
+      structuredContent: { published, waiting, skipped, review_url: reviewUrl, page_url: questUrl2, auto_kinds: auto, auto_internal: settings?.auto_internal === true }
     };
   }
 });
 
 // src/lib/mcp/tools/set-watch.ts
-import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z20 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantWatch.ts
-var ANY2 = () => JSON.parse("null");
+var ANY3 = () => JSON.parse("null");
 function cadenceCron(cadence = "hebdomadaire") {
   if (cadence === "quotidienne") return "0 8 * * *";
   if (cadence === "mensuelle") return "0 8 1 * *";
   return "0 8 * * 1";
 }
-function cleanSources(raw = ANY2()) {
+function cleanSources(raw = ANY3()) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const list = Array.isArray(raw) ? raw : [];
@@ -1400,7 +1479,7 @@ function cleanSources(raw = ANY2()) {
   }
   return out;
 }
-function watchPrompt(watch = ANY2()) {
+function watchPrompt(watch = ANY3()) {
   return [
     `Veille changethegame \xAB ${watch.label} \xBB (id ${watch.id}).`,
     "",
@@ -1414,7 +1493,7 @@ function watchPrompt(watch = ANY2()) {
 }
 
 // src/lib/mcp/tools/set-watch.ts
-var SITE4 = "https://changethegame.xyz";
+var SITE5 = "https://changethegame.xyz";
 var set_watch_default = defineTool24({
   name: "set_watch",
   title: "Set up a watch on the user's projects",
@@ -1458,20 +1537,20 @@ var set_watch_default = defineTool24({
       `Watch \xAB ${row.label} \xBB ${watch_id ? "updated" : "created"} (id ${row.id}), ${row.cadence}${row.active ? "" : ", paused"}.`,
       row.active ? `Scheduled task to install in the user's assistant \u2014 name: ${task.name}; schedule (cron): ${task.cron}; prompt:
 ${task.prompt}` : "Paused: remove or pause the scheduled task in the user's assistant too.",
-      `The user sees and pauses their watches in Mon espace \u203A Mon assistant: ${SITE4}/work?tab=assistant`
+      `The user sees and pauses their watches in Mon espace \u203A Mon assistant: ${SITE5}/work?tab=assistant`
     ];
     return {
       content: [{ type: "text", text: lines.join("\n\n") }],
-      structuredContent: { watch: row, scheduled_task: task, review_url: `${SITE4}/work?tab=assistant` }
+      structuredContent: { watch: row, scheduled_task: task, review_url: `${SITE5}/work?tab=assistant` }
     };
   }
 });
 
 // src/lib/mcp/tools/get-watch.ts
-import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z21 } from "npm:zod@^3.25.76";
-var SITE5 = "https://changethegame.xyz";
-var ANY3 = () => JSON.parse("null");
+var SITE6 = "https://changethegame.xyz";
+var ANY4 = () => JSON.parse("null");
 var get_watch_default = defineTool25({
   name: "get_watch",
   title: "Read a watch and what is already on changethegame",
@@ -1488,7 +1567,7 @@ var get_watch_default = defineTool25({
       const { data, error: error2 } = await client.from("assistant_watches").select("id, label, cadence, active, last_run_at, guild_id, quest_ids").eq("user_id", userId).order("created_at");
       if (error2) return { content: [{ type: "text", text: error2.message }], isError: true };
       const watches = Array.from(Object(data ?? []), (row) => Object(row));
-      const payload2 = { watches, review_url: `${SITE5}/work?tab=assistant` };
+      const payload2 = { watches, review_url: `${SITE6}/work?tab=assistant` };
       return { content: [{ type: "text", text: watches.length ? JSON.stringify(payload2, null, 2) : "No watch yet: offer set_watch once the user's network or projects are on changethegame." }], structuredContent: { ...payload2 } };
     }
     const { data: w, error } = await client.from("assistant_watches").select("*").eq("id", watch_id).eq("user_id", userId).maybeSingle();
@@ -1501,7 +1580,7 @@ var get_watch_default = defineTool25({
       const { data: g } = await client.from("guilds").select("id, name, website_url").eq("id", watch.guild_id).maybeSingle();
       const { data: gq } = await client.from("quests").select("id, title, status").eq("guild_id", watch.guild_id).eq("is_deleted", false).order("created_at", { ascending: false }).limit(60);
       const { data: gl } = await client.from("guild_entity_links").select("entity_type, entity_id, link_type, status").eq("guild_id", watch.guild_id).is("quest_id", null).limit(100);
-      guild = { ...Object(g ?? {}), url: `${SITE5}/guilds/${watch.guild_id}`, quests: Array.from(Object(gq ?? []), (r) => Object(r)), network: Array.from(Object(gl ?? []), (r) => Object(r)) };
+      guild = { ...Object(g ?? {}), url: `${SITE6}/guilds/${watch.guild_id}`, quests: Array.from(Object(gq ?? []), (r) => Object(r)), network: Array.from(Object(gl ?? []), (r) => Object(r)) };
     }
     const quests = [];
     if (questIds.length) {
@@ -1511,12 +1590,12 @@ var get_watch_default = defineTool25({
       const { data: ups } = await client.from("quest_updates").select("quest_id, title, created_at").in("quest_id", questIds).eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
       const { data: links } = await client.from("guild_entity_links").select("quest_id, entity_type, entity_id, link_type, status").in("quest_id", questIds).limit(200);
       for (const q of Array.from(Object(qs ?? []), (r) => Object(r))) {
-        const mine = (rows3 = ANY3()) => Array.from(Object(rows3 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
+        const mine = (rows3 = ANY4()) => Array.from(Object(rows3 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
         quests.push({
           id: q.id,
           title: q.title,
           status: q.status,
-          url: `${SITE5}/quests/${q.id}`,
+          url: `${SITE6}/quests/${q.id}`,
           needs: mine(needs),
           resources: mine(res),
           recent_news: mine(ups).slice(0, 10),
@@ -1538,7 +1617,7 @@ var get_watch_default = defineTool25({
       const { data } = await client.from("companies").select("id, name").in("id", [...ids.COMPANY]);
       for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names2.set(r.id, r.name);
     }
-    const named = (l = ANY3()) => ({ name: names2.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
+    const named = (l = ANY4()) => ({ name: names2.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
     if (guild) guild.network = guild.network.map(named);
     for (const q of quests) q.actors = q.actors.map(named);
     const since = new Date(Date.now() - 90 * 864e5).toISOString();
@@ -1571,14 +1650,14 @@ var get_watch_default = defineTool25({
       already_proposed,
       auto_publish: { kinds: Object(settings ?? {}).auto_kinds ?? [], internal_sources_too: Object(settings ?? {}).auto_internal === true },
       prompt: watchPrompt(watch),
-      review_url: `${SITE5}/work?tab=assistant`
+      review_url: `${SITE6}/work?tab=assistant`
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
 });
 
 // src/lib/mcp/tools/log-watch-run.ts
-import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z22 } from "npm:zod@^3.25.76";
 var log_watch_run_default = defineTool26({
   name: "log_watch_run",
@@ -1595,12 +1674,12 @@ var log_watch_run_default = defineTool26({
     const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("assistant_watches").update({ last_run_at: (/* @__PURE__ */ new Date()).toISOString(), last_run_note: note || null }).eq("id", watch_id).eq("user_id", userId).select("id");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!(data ?? []).length) return { content: [{ type: "text", text: "Watch not found." }], isError: true };
-    return { content: [{ type: "text", text: "Run recorded." }], structuredContent: { watch_id, recorded: true } };
+    return { content: [{ type: "text", text: `Run recorded. The user reviews what was sent at ${PAGES.assistant}.` }], structuredContent: { watch_id, recorded: true, review_url: PAGES.assistant } };
   }
 });
 
 // src/lib/mcp/tools/what-awaits-me.ts
-import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/pendingActions.ts
 var PENDING_ORDER = [
@@ -1618,8 +1697,8 @@ var PENDING_ORDER = [
   "assistant_proposal",
   "skill_to_confirm"
 ];
-var ANY4 = () => JSON.parse("null");
-function pendingHref(a = ANY4()) {
+var ANY5 = () => JSON.parse("null");
+function pendingHref(a = ANY5()) {
   const id = a.context_id ?? "";
   switch (a.kind) {
     case "booking":
@@ -1655,14 +1734,14 @@ function pendingHref(a = ANY4()) {
 // src/lib/journeys.ts
 var JOURNEY_KINDS = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
 var WAITING = /* @__PURE__ */ new Set(["claim.accepted", "skills.first_booking"]);
-var ANY5 = () => JSON.parse("null");
-function isWaiting(j = ANY5(), step = ANY5()) {
+var ANY6 = () => JSON.parse("null");
+function isWaiting(j = ANY6(), step = ANY6()) {
   return WAITING.has(`${j.journey}.${step.key}`);
 }
 function entitySettings(type = "", id = "") {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
 }
-function stepHref(j = ANY5(), step = ANY5(), userId = "") {
+function stepHref(j = ANY6(), step = ANY6(), userId = "") {
   if (isWaiting(j, step)) return null;
   const id = j.context_id ?? "";
   switch (`${j.journey}.${step.key}`) {
@@ -1721,9 +1800,9 @@ function stepHref(j = ANY5(), step = ANY5(), userId = "") {
 }
 
 // src/lib/mcp/awaiting.ts
-var SITE6 = "https://changethegame.xyz";
-var ANY6 = () => JSON.parse("null");
-var rows = (x = ANY6()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+var SITE7 = "https://changethegame.xyz";
+var ANY7 = () => JSON.parse("null");
+var rows = (x = ANY7()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
 var PENDING_LABELS = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
@@ -1740,16 +1819,16 @@ var PENDING_LABELS = {
   skill_to_confirm: "skills the engine inferred, to confirm or remove"
 };
 var order = Array.from(PENDING_ORDER, (k) => String(k));
-function awaitingDecisions(pending = ANY6()) {
+function awaitingDecisions(pending = ANY7()) {
   return rows(pending).map((r) => ({ ...r, total: Number(r.total ?? 0) })).filter((r) => order.includes(r.kind) && r.total > 0).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || String(a.context_name ?? "").localeCompare(String(b.context_name ?? ""))).map((a) => ({
     kind: a.kind,
     what: Object(PENDING_LABELS)[a.kind] ?? a.kind,
     about: a.context_name ?? null,
     count: a.total,
-    url: SITE6 + pendingHref(a)
+    url: SITE7 + pendingHref(a)
   }));
 }
-function awaitingJourneySteps(journeys = ANY6(), userId = "") {
+function awaitingJourneySteps(journeys = ANY7(), userId = "") {
   const kinds = Array.from(JOURNEY_KINDS, (k) => String(k));
   const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).filter((x) => x.steps.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];
@@ -1763,33 +1842,33 @@ function awaitingJourneySteps(journeys = ANY6(), userId = "") {
       next_step: step.key,
       progress: `${steps.filter((s) => s.done).length}/${steps.length}`,
       // Une étape sans lien attend quelqu'un d'autre : rien à faire, sinon patienter.
-      url: href ? SITE6 + href : null,
+      url: href ? SITE7 + href : null,
       waiting_for_someone_else: !href
     });
   }
   return out;
 }
-function awaitingQuestTasks(quests = ANY6()) {
+function awaitingQuestTasks(quests = ANY7()) {
   return rows(quests).filter((q) => Number(q.my_open_tasks ?? 0) > 0).sort((a, b) => String(a.next_task_due ?? "9999").localeCompare(String(b.next_task_due ?? "9999"))).map((q) => ({
     quest: q.title,
     my_open_tasks: Number(q.my_open_tasks),
     next_task: q.next_task_title ?? null,
     next_task_due: q.next_task_due ?? null,
-    url: `${SITE6}/quests/${q.quest_id}?tab=work`
+    url: `${SITE7}/quests/${q.quest_id}?tab=work`
   }));
 }
-function awaitingBookings(bookings = ANY6(), titles = ANY6(), userId = "") {
+function awaitingBookings(bookings = ANY7(), titles = ANY7(), userId = "") {
   const names2 = Object(titles ?? {});
   return rows(bookings).map((b) => ({
     service: names2[b.service_id] ?? null,
     starts_at: b.start_date_time ?? b.requested_date_time ?? null,
     my_side: b.provider_user_id === userId ? "provider" : "requester",
     call_url: b.call_url ?? null,
-    url: `${SITE6}/bookings/${b.id}`
+    url: `${SITE7}/bookings/${b.id}`
   }));
 }
 var HELPER_PATH = { profile: "/users/", guild: "/guilds/", company: "/companies/" };
-function groupHelpers(opps = ANY6(), questId = "", needText = "", language = "fr") {
+function groupHelpers(opps = ANY7(), questId = "", needText = "", language = "fr") {
   const needle = needText.trim().toLowerCase();
   const quests = /* @__PURE__ */ new Map();
   for (const o of rows(opps)) {
@@ -1801,7 +1880,7 @@ function groupHelpers(opps = ANY6(), questId = "", needText = "", language = "fr
       quests.set(o.quest_id, {
         quest_id: o.quest_id,
         quest: o.quest_title,
-        opportunities_url: `${SITE6}/quests/${o.quest_id}?tab=activity`,
+        opportunities_url: `${SITE7}/quests/${o.quest_id}?tab=activity`,
         needs: /* @__PURE__ */ new Map()
       });
     }
@@ -1811,12 +1890,12 @@ function groupHelpers(opps = ANY6(), questId = "", needText = "", language = "fr
     q.needs.get(key).helpers.push({
       name: o.helper_name ?? null,
       type: o.helper_type === "profile" ? "person" : o.helper_type === "company" ? "organisation" : o.helper_type,
-      url: Object(HELPER_PATH)[o.helper_type] ? SITE6 + Object(HELPER_PATH)[o.helper_type] + o.helper_id : null,
+      url: Object(HELPER_PATH)[o.helper_type] ? SITE7 + Object(HELPER_PATH)[o.helper_type] + o.helper_id : null,
       skill: o.capability_label ?? null,
       // Une compétence seulement déduite par le moteur est une piste, pas une affirmation.
       confirmed_by_them: o.capability_status === "confirmed",
       why: (language === "en" ? o.reason_en : o.reason_fr) ?? o.reason_fr ?? o.reason_en ?? null,
-      book_url: o.capability_service_url ? SITE6 + o.capability_service_url : null,
+      book_url: o.capability_service_url ? SITE7 + o.capability_service_url : null,
       already_asked: !!o.request_sent,
       done: !!o.done,
       match_id: o.match_id
@@ -1855,8 +1934,8 @@ var what_awaits_me_default = defineTool27({
       next_journey_steps: awaitingJourneySteps(journeys.data, userId),
       my_quest_tasks: awaitingQuestTasks(quests.data),
       upcoming_bookings: awaitingBookings(bookings.data, titles, userId),
-      home_url: `${SITE6}/`,
-      tasks_url: `${SITE6}/work?tab=tasks`
+      home_url: `${SITE7}/`,
+      tasks_url: `${SITE7}/work?tab=tasks`
     };
     const empty = !payload.decisions_waiting_for_me.length && !payload.next_journey_steps.length && !payload.my_quest_tasks.length && !payload.upcoming_bookings.length;
     return {
@@ -1867,7 +1946,7 @@ var what_awaits_me_default = defineTool27({
 });
 
 // src/lib/mcp/tools/who-could-help.ts
-import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z23 } from "npm:zod@^3.25.76";
 var who_could_help_default = defineTool28({
   name: "who_could_help",
@@ -1890,7 +1969,7 @@ var who_could_help_default = defineTool28({
     const language = String(Object(me.data ?? {}).preferred_language ?? "fr");
     const quests = groupHelpers(opps.data, quest_id ?? "", need ?? "", language);
     if (!quests.length) {
-      const hint = quest_id ? `No match for this quest. Either its needs have no match yet, or the user does not lead it (only its leads see who could help). Its needs: ${SITE6}/quests/${quest_id}?tab=work` : "No match on the quests the user leads. Writing needs on a quest (its Work tab) lets the matching look for helpers.";
+      const hint = quest_id ? `No match for this quest. Either its needs have no match yet, or the user does not lead it (only its leads see who could help). Its needs: ${SITE7}/quests/${quest_id}?tab=work` : "No match on the quests the user leads. Writing needs on a quest (its Work tab) lets the matching look for helpers.";
       return { content: [{ type: "text", text: hint }], structuredContent: { quests: [] } };
     }
     const payload = { quests };
@@ -1899,7 +1978,7 @@ var who_could_help_default = defineTool28({
 });
 
 // src/lib/mcp/tools/propose-my-skills.ts
-import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@0.24.0";
 import { z as z24 } from "npm:zod@^3.25.76";
 
 // src/lib/capabilityMerge.ts
@@ -1975,13 +2054,13 @@ function capabilitySimilarity(a = "", b = "") {
 var MERGE_THRESHOLD = 0.67;
 
 // src/lib/mcp/skills.ts
-var ANY7 = () => JSON.parse("null");
-var rows2 = (x = ANY7()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
-function names(c = ANY7()) {
+var ANY8 = () => JSON.parse("null");
+var rows2 = (x = ANY8()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+function names(c = ANY8()) {
   const i18n = Object(c.label_i18n ?? {});
   return [c.label, i18n.fr, i18n.en, c.label_fr, c.label_en].filter((n) => typeof n === "string" && n.trim().length > 1).map((n) => String(n));
 }
-function closestExisting(skill = ANY7(), existing = ANY7()) {
+function closestExisting(skill = ANY8(), existing = ANY8()) {
   let best = null;
   let bestScore = 0;
   for (const c of rows2(existing)) {
@@ -1998,7 +2077,7 @@ function closestExisting(skill = ANY7(), existing = ANY7()) {
   }
   return bestScore >= MERGE_THRESHOLD && best ? { label: String(best.label), status: String(best.status), exact: false } : null;
 }
-function splitProposed(skills = ANY7(), existing = ANY7()) {
+function splitProposed(skills = ANY8(), existing = ANY8()) {
   const send = [];
   const close = [];
   const seen = rows2(existing);
@@ -2015,7 +2094,7 @@ function splitProposed(skills = ANY7(), existing = ANY7()) {
 }
 
 // src/lib/mcp/tools/propose-my-skills.ts
-var SITE7 = "https://changethegame.xyz";
+var SITE8 = "https://changethegame.xyz";
 var propose_my_skills_default = defineTool29({
   name: "propose_my_skills",
   title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
@@ -2050,7 +2129,7 @@ var propose_my_skills_default = defineTool29({
       already_there: result.skipped,
       close_to_existing: close,
       waiting_for_confirmation: result.waiting_for_confirmation,
-      confirm_url: `${SITE7}/users/${userId}`,
+      confirm_url: `${SITE8}/users/${userId}`,
       next_step: "Tell the user which skills were added and where to confirm them (confirm_url, or \xAB \xC0 traiter \xBB on their home); ask about each close one before resending it."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
@@ -2104,5 +2183,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.7.1/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.24.0/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

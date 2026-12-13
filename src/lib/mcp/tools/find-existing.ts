@@ -48,6 +48,7 @@ export default defineTool({
       existing_projects: Array.from(Object(found), (row) => Object(row)).map((m) => ({
         project: titles[m.idx], kind: m.kind, id: m.id, name: m.name, status: m.status, you_administer_it: m.i_am_admin,
       })),
+      next_steps: ["propose_integration saves the dossier as a draft; the user reviews it at the address it returns before anything is created."],
       projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier.",
       advice: (guilds ?? []).some((g: any) => g.same)
         ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one."

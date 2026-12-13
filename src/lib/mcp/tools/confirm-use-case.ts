@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 
 /** Enregistrer le choix de la personne : un ou deux cas d'usage (lot B). Seulement sur sa réponse explicite. */
@@ -25,7 +26,10 @@ export default defineTool({
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     // slice.call: same list, typed loosely enough for the SDK 3 JSON result type
     // (annotations are erased in the generated function, so a cast would not do).
-    const payload = { confirmed: Array.prototype.slice.call(Array.from(Object(data ?? []))) };
+    const payload = {
+      confirmed: Array.prototype.slice.call(Array.from(Object(data ?? []))),
+      next_steps: [`what_awaits_me shows the first steps that fit; the user can change this at ${PAGES.visibility}.`],
+    };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },
 });
