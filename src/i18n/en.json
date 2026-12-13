@@ -12632,7 +12632,10 @@
     "pods2": "Pods (",
     "organizations2": "Organizations (",
     "pulseReminder": "Pulse can fill in your headline, bio and topics from LinkedIn, a resume or a few lines. You approve every suggestion.",
-    "enrichWithPulse": "Enrich with Pulse"
+    "enrichWithPulse": "Enrich with Pulse",
+    "pausedServices_one": "{{count}} paused service, hidden from your profile.",
+    "pausedServices_other": "{{count}} paused services, hidden from your profile.",
+    "manageServices": "Manage them in My space"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Enter a webhook URL",
@@ -16668,5 +16671,12 @@
     "closeToSkill": "Your skill « {{title}} » is close: it can already be booked through your discovery call (30 min, free) or your in-depth session.",
     "closeToService": "You already offer « {{title}} », a close service.",
     "reallyDifferent": "This is a really different offer"
+  },
+  "territoryChooser": {
+    "none": "No territory chosen.",
+    "search": "Search a territory to add",
+    "noMatch": "No territory with this name.",
+    "remove": "Remove {{name}}",
+    "fromProfile": "Taken from your profile: remove some or add others."
   }
 }

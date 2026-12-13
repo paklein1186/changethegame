@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { notifyServiceCreated } from "@/lib/broadcastNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
+import { TerritoryChooser } from "@/components/TerritoryChooser";
 import { PageShell } from "@/components/PageShell";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
@@ -45,11 +46,28 @@ export default function ServiceCreate() {
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>([]);
   const [selectedTerritoryIds, setSelectedTerritoryIds] = useState<string[]>([]);
+  // Un nouveau service part des territoires du profil ; la personne en retire ou en ajoute (retour de PA, 2026-12-13).
+  const [territoriesTouched, setTerritoriesTouched] = useState(false);
+  const [fromProfile, setFromProfile] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   // Fetch topics, territories, and global availability
   const { data: topics = [] } = useTopics();
   const { data: territories = [] } = useTerritories();
+  const { data: profileTerritoryIds = [] } = useQuery({
+    queryKey: ["service-create-profile-territories", user?.id],
+    enabled: !!user?.id && !isEditMode,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_territories").select("territory_id, is_primary").eq("user_id", user!.id);
+      return ((data ?? []) as { territory_id: string; is_primary: boolean }[])
+        .sort((a, b) => Number(b.is_primary) - Number(a.is_primary)).map((r) => r.territory_id);
+    },
+  });
+  useEffect(() => {
+    if (isEditMode || territoriesTouched || !profileTerritoryIds.length) return;
+    setSelectedTerritoryIds((prev) => (prev.length ? prev : profileTerritoryIds));
+    setFromProfile(true);
+  }, [isEditMode, territoriesTouched, profileTerritoryIds]);
 
   // Check if user has any global availability rules
   const { data: globalRulesCount = 0 } = useQuery({
@@ -434,25 +452,12 @@ export default function ServiceCreate() {
 
         <div>
           <label className="text-sm font-medium mb-2 block">{t("uiServiceCreate.territories")}</label>
-          <div className="flex flex-wrap gap-2">
-            {territories.map(territory => {
-              const isSelected = selectedTerritoryIds.includes(territory.id);
-              return (
-                <button
-                  key={territory.id}
-                  onClick={() => setSelectedTerritoryIds(p => isSelected ? p.filter(id => id !== territory.id) : [...p, territory.id])}
-                  className={`px-3 py-1.5 rounded-full border text-sm transition-all flex items-center gap-2 ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border hover:border-foreground/50"
-                  }`}
-                >
-                  {territory.name}
-                  {isSelected && <Check className="h-3.5 w-3.5" />}
-                </button>
-              );
-            })}
-          </div>
+          <TerritoryChooser
+            territories={territories as { id: string; name: string }[]}
+            selected={selectedTerritoryIds}
+            onChange={(ids) => { setTerritoriesTouched(true); setSelectedTerritoryIds(ids); }}
+            hint={!isEditMode && fromProfile ? t("territoryChooser.fromProfile") : undefined}
+          />
         </div>
 
         {isEditMode && (
