@@ -1548,7 +1548,7 @@
       {
         "name": "propose_my_skills",
         "title": "Propose skills to my profile from my CV, LinkedIn or our conversation",
-        "description": "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive « to confirm », visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+        "description": "Read `list_my_skills` first. When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive « to confirm », visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. When several skills (new or existing) say close things, propose a domain that groups them with `propose_skill_domains` instead of adding near-duplicates. For a LinkedIn address, use `update_entity` on their profile instead.",
         "annotations": {
           "readOnlyHint": false,
           "idempotentHint": true,
@@ -1580,11 +1580,13 @@
                   },
                   "label_fr": {
                     "type": "string",
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "The skill in French. Always send it, with label_en: the site shows the interface language."
                   },
                   "label_en": {
                     "type": "string",
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "The skill in English."
                   },
                   "category": {
                     "type": "string",
@@ -1600,7 +1602,17 @@
                   "description": {
                     "type": "string",
                     "maxLength": 300,
-                    "description": "One sentence in your words; no quote from the CV."
+                    "description": "One sentence in your words, in the user's language; no quote from the CV."
+                  },
+                  "description_fr": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "The same sentence in French."
+                  },
+                  "description_en": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "The same sentence in English."
                   },
                   "really_different": {
                     "type": "boolean",
@@ -1620,6 +1632,94 @@
           "required": [
             "origin",
             "skills"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_skills",
+        "title": "List the skills on my profile, by domain",
+        "description": "Read the skills already on the signed-in user's profile before proposing new ones or domains: confirmed skills, skills waiting for their confirmation, and the domains that group close skills (a domain keeps each skill as a nuance and is what people book). Each skill has its id, its French and English labels, its status and its domain. Use it to avoid proposing a skill they already have, to spot close skills worth grouping, and to send `propose_skill_domains` with these ids.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "include_removed": {
+              "type": "boolean",
+              "default": false,
+              "description": "Also list skills the user removed, so you never propose them again."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_skill_domains",
+        "title": "Propose domains that group close skills on my profile",
+        "description": "After reading `list_my_skills`, when several of the user's skills say close things (for example three wordings of territorial strategy), propose a domain that groups them instead of adding more skills or merging them: the profile then shows the domain with each skill as a nuance, and people book the domain. Name each domain in French and English (2 to 80 characters), give the ids of 2 to 12 of the user's own skills, and optionally one sentence in both languages. Domains arrive « to confirm » on the user's profile: nothing moves until they confirm. A domain with the same name as an existing one is left out. Ask the user before sending, and tell them where to confirm (confirm_url).",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "domains": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label_fr": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "label_en": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "skill_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 2,
+                    "maxItems": 12,
+                    "description": "Ids from list_my_skills; skills already in a domain move to this one once confirmed."
+                  },
+                  "description_fr": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "description_en": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "label_fr",
+                  "label_en",
+                  "skill_ids"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          },
+          "required": [
+            "domains"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
