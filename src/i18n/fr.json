@@ -5086,6 +5086,15 @@
     "dismiss": "Écarter"
   },
   "integrationReview": {
+    "nav": {
+      "label": "Mes dossiers",
+      "prev": "Dossier précédent",
+      "next": "Dossier suivant",
+      "choose": "Choisir un dossier",
+      "position": "{{n}} sur {{total}}",
+      "openGuild": "Ouvrir la guilde",
+      "openCompany": "Ouvrir l'organisation"
+    },
     "kicker": "Intégration préparée par une IA",
     "title": "Vérifier l'intégration de « {{name}} »",
     "preparedBy": "Préparé par {{assistant}} le {{date}}.",

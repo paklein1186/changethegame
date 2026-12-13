@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Loader2, FileText, MapPin, Sparkles, Radar, Copy, PauseCircle, PlayCircle } from "lucide-react";
+import { Loader2, FileText, MapPin, Sparkles, Radar, Copy, PauseCircle, PlayCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import {
 import { actorTargets, addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
 import { invitationText } from "@/lib/assistantProposals";
 import { watchFromDossier } from "@/lib/assistantWatch";
+import { neighbours, nextToReview, orderDrafts, type DraftNavRow } from "@/lib/integration/navigation";
 
 /** Éléments des lots suivants : signalés, jamais créés ici. */
 const LATER_KEYS = ["savoir_faire", "cercles", "rencontres", "lieux", "invitations"] as const;
@@ -57,8 +58,57 @@ function SourceLine({ source }: { source?: string }) {
   return <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><FileText className="h-3 w-3" />{t("integrationReview.source", { source })}</p>;
 }
 
+/** Les dossiers de la personne, sans leur contenu : de quoi passer de l'un à l'autre. */
+function useDraftNav(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["integration-drafts-nav", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("integration_drafts")
+        .select("id, name:payload->organisation->>nom, updated_at, held_at").eq("user_id", userId);
+      if (error) throw error;
+      return orderDrafts((data ?? []) as DraftNavRow[]);
+    },
+  });
+}
+
+function DraftNavigator({ rows, currentId }: { rows: DraftNavRow[]; currentId: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { prev, next, index } = neighbours(rows, currentId);
+  if (rows.length < 2 || index < 0) return null;
+  return (
+    <nav aria-label={t("integrationReview.nav.label")} className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <Button size="sm" variant="ghost" onClick={() => prev && navigate(`/integrer/${prev}`)} aria-label={t("integrationReview.nav.prev")}>
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+      <select
+        aria-label={t("integrationReview.nav.choose")}
+        value={currentId}
+        onChange={(e) => navigate(`/integrer/${e.target.value}`)}
+        className="min-w-0 flex-1 truncate rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+      >
+        {rows.map((r, i) => (
+          <option key={r.id} value={r.id}>
+            {`${i + 1}. ${r.name || t("integrateNetwork.drafts.untitled")}${r.held_at ? ` (${t("integrateNetwork.drafts.held")})` : ""}`}
+          </option>
+        ))}
+      </select>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("integrationReview.nav.position", { n: index + 1, total: rows.length })}</span>
+      <Button size="sm" variant="ghost" onClick={() => next && navigate(`/integrer/${next}`)} aria-label={t("integrationReview.nav.next")}>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </nav>
+  );
+}
+
+/** Une page par dossier : changer de dossier repart d'un état neuf (choix, cases, mise en attente). */
 export default function IntegrationReview() {
   const { draftId = "" } = useParams();
+  return <DraftReview key={draftId} draftId={draftId} />;
+}
+
+function DraftReview({ draftId }: { draftId: string }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const me = useCurrentUser();
@@ -67,6 +117,17 @@ export default function IntegrationReview() {
   const { session } = useAuth();
   const userId = session?.user?.id ?? me.id;
   const isMobile = useIsMobile();
+  const qc = useQueryClient();
+  const { data: navRows = [] } = useDraftNav(userId);
+  /** Après une décision : le dossier à traiter suivant, sinon `fallback`. */
+  const goOn = (fallback: string) => {
+    qc.invalidateQueries({ queryKey: ["integration-drafts-nav"] });
+    qc.invalidateQueries({ queryKey: ["integration-drafts-mine"] });
+    qc.invalidateQueries({ queryKey: ["home-pending-actions"] });
+    const next = nextToReview(navRows, draftId);
+    navigate(next ? `/integrer/${next}` : fallback);
+    return next;
+  };
 
   const { data: draft, isLoading } = useQuery({
     queryKey: ["integration-draft", draftId, userId],
@@ -218,7 +279,11 @@ export default function IntegrationReview() {
         progress: parsed.progress, decision: decision as any, company: companyDecision as any, territoryId: territory?.id ?? null, selection: applied,
         onStep: (done, total) => setRunning({ done, total }),
       });
-      toast.success(t("integrationReview.done"));
+      const created = guildId ? `/guilds/${guildId}` : `/companies/${companyId}`;
+      const hasNext = !!nextToReview(navRows, draftId);
+      toast.success(t("integrationReview.done"), hasNext
+        ? { action: { label: t(guildId ? "integrationReview.nav.openGuild" : "integrationReview.nav.openCompany"), onClick: () => navigate(created) }, duration: 12000 }
+        : undefined);
       if (prepareWatch) {
         const { error: watchError } = await (supabase as any).from("assistant_watches")
           .insert({ ...watchFromDossier(dossier, guildId, questIds), user_id: userId });
@@ -228,7 +293,7 @@ export default function IntegrationReview() {
           duration: 12000,
         });
       }
-      navigate(guildId ? `/guilds/${guildId}` : `/companies/${companyId}`);
+      goOn(created);
     } catch (e: any) {
       toast.error(t("integrationReview.failed"), { description: e?.message });
       setRunning(null);
@@ -244,14 +309,14 @@ export default function IntegrationReview() {
     if (error || !data?.length) { toast.error(t("integrationReview.failed"), { description: error?.message }); return; }
     setHeld(next);
     toast.success(t(next ? "integrationReview.held" : "integrationReview.resumed"));
-    if (next) navigate("/integrer");
+    if (next) goOn("/integrer");
   };
 
   const remove = async () => {
     const { error } = await (supabase as any).from("integration_drafts").delete().eq("id", draftId);
     if (error) { toast.error(t("integrationReview.failed")); return; }
     toast.success(t("integrationReview.deleted"));
-    navigate("/");
+    goOn("/integrer");
   };
 
   if (!userId || isLoading || (draft && dossier && !selection)) {
@@ -302,6 +367,7 @@ export default function IntegrationReview() {
   return (
     <PageShell>
       <div className="max-w-3xl mx-auto space-y-6 pb-44 md:pb-28">
+        <DraftNavigator rows={navRows} currentId={draftId} />
         <header className="space-y-2">
           <p className="text-sm text-primary font-medium flex items-center gap-1.5"><Sparkles className="h-4 w-4" />{t("integrationReview.kicker")}</p>
           <h1 className="font-display text-3xl font-semibold leading-tight">{t("integrationReview.title", { name: org.nom })}</h1>
