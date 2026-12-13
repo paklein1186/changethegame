@@ -16071,8 +16071,7 @@
     "createFailed": "The link could not be created.",
     "signedUp": "Signed up",
     "pending": "Pending",
-    "earned": "+{{xp}} XP earned",
-    "waiting": "Waiting"
+    "earned": "+{{xp}} XP earned"
   },
   "faqPage": {
     "headerTitle": "FAQ — changethegame",
