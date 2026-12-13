@@ -3,17 +3,14 @@ import { Link } from "react-router-dom";
 import { Network } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEntityLinks } from "@/hooks/useEntityLinks";
-import { entityPath, linkState } from "@/lib/entityLinks";
+import { entityPath, linkGroups, linkState } from "@/lib/entityLinks";
 
 /** Page publique d'une guilde ou d'une organisation : ses liens validés et en cours. Rien si elle n'en a pas. */
 export function LinkedEntitiesBlock({ entityType, entityId }: { entityType: "GUILD" | "COMPANY"; entityId: string }) {
   const { t } = useTranslation();
   const { data = [] } = useEntityLinks(entityType, entityId);
   const links = data.filter((l) => linkState(l) === "validated");
-  const groups = [
-    { key: "inside", items: links.filter((l) => l.side === "guild") },
-    { key: "belongsTo", items: links.filter((l) => l.side === "entity") },
-  ].filter((g) => g.items.length > 0);
+  const groups = linkGroups(links);
 
   return (
     <>
@@ -31,7 +28,7 @@ export function LinkedEntitiesBlock({ entityType, entityId }: { entityType: "GUI
                     <AvatarFallback className="rounded-md text-xs">{l.other.name[0]}</AvatarFallback>
                   </Avatar>
                   <span className="text-sm font-medium">{l.other.name}</span>
-                  <span className="text-xs text-muted-foreground">{t(`entityLinks.types.${l.link_type}`)}</span>
+                  {l.link_type !== "holder" && <span className="text-xs text-muted-foreground">{t(`entityLinks.types.${l.link_type}`)}</span>}
                 </Link>
               </li>
             ))}

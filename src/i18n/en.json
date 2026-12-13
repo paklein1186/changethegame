@@ -14293,7 +14293,8 @@
     "types": {
       "member": "Member",
       "territorial_support": "Territorial support",
-      "network_place": "Network place"
+      "network_place": "Network place",
+      "holder": "Carrying organisation"
     },
     "states": {
       "pending": "Pending",
@@ -14314,7 +14315,9 @@
       "suspend": "Link suspended",
       "resume": "Link restored",
       "remove": "Link removed"
-    }
+    },
+    "holder": "Carrying organisation",
+    "carries": "Carries the community"
   },
   "seatPlans": {
     "perSeat": "Price per seat",

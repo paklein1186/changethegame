@@ -189,9 +189,9 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     await step();
   }
 
-  // 1 ter. « Les deux » : l'organisation entre dans le réseau de la guilde de sa communauté.
+  // 1 ter. « Les deux » : l'organisation devient la structure porteuse de la guilde de sa communauté (pas un membre).
   if (holder === "les_deux" && !progress.holder_link) {
-    const { data: status, error } = await client.rpc("request_guild_link" as any, { p_guild_id: guildId, p_entity_type: "COMPANY", p_entity_id: companyId, p_link_type: "member" } as any);
+    const { data: status, error } = await client.rpc("request_guild_link" as any, { p_guild_id: guildId, p_entity_type: "COMPANY", p_entity_id: companyId, p_link_type: "holder" } as any);
     if (error) throw error;
     progress.holder_link = String(status);
     await step();

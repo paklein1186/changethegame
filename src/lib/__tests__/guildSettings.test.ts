@@ -3,7 +3,7 @@ import {
   GUILD_SETTINGS_GROUPS, GUILD_SETTINGS_SECTIONS, TOOL_FEATURE_KEYS, duesModeUpdate, guildDuesMode, guildSettingsSections, mergeFeatures, resolveGuildSettingsTab,
 } from "../guildSettingsSections";
 import { territoryChanges } from "../guildTerritories";
-import { linkActions, linkSide, linkState, linkTypesFor, otherEnd } from "../entityLinks";
+import { linkActions, linkGroups, linkSide, linkState, linkTypesFor, otherEnd } from "../entityLinks";
 
 const keys = (guild: { euro_membership_enabled?: boolean }, showEconomy = false, activeTab = "identity") =>
   guildSettingsSections(guild, { showEconomy, activeTab }).map((s) => s.key);
@@ -86,5 +86,20 @@ describe("entités liées", () => {
     expect(otherEnd(l, linkSide(l, "GUILD", "g1"))).toEqual({ type: "GUILD", id: "g2" });
     expect(otherEnd(l, linkSide(l, "GUILD", "g2"))).toEqual({ type: "GUILD", id: "g1" });
     expect(linkTypesFor("TERRITORY")).toEqual(["territorial_support"]);
+  });
+
+  it("met la structure porteuse à part, jamais parmi les membres, et seulement pour une organisation", () => {
+    expect(linkTypesFor("COMPANY")).toContain("holder");
+    expect(linkTypesFor("GUILD")).not.toContain("holder");
+    const links = [
+      { id: "1", side: "guild", link_type: "member" },
+      { id: "2", side: "guild", link_type: "holder" },
+      { id: "3", side: "entity", link_type: "holder" },
+      { id: "4", side: "entity", link_type: "member" },
+    ] as const;
+    expect(linkGroups([...links]).map((g) => [g.key, g.items.map((l) => l.id)])).toEqual([
+      ["holder", ["2"]], ["inside", ["1"]], ["carries", ["3"]], ["belongsTo", ["4"]],
+    ]);
+    expect(linkGroups([links[0]]).map((g) => g.key)).toEqual(["inside"]);
   });
 });
