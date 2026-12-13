@@ -349,7 +349,7 @@
       {
         "name": "find_existing",
         "title": "Find what already exists",
-        "description": "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name), whether its projects already exist as quests or guilds (same name), and find its territory by official code or name. Reuse what exists rather than duplicating it.",
+        "description": "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name), whether it already exists as an organisation (a bank, a foundation, a company), whether its projects already exist as quests or guilds (same name), whether the outside actors of its projects (funders, partners) are already on changethegame, and find its territory by official code or name. Reuse what exists rather than duplicating it.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -388,6 +388,16 @@
               },
               "maxItems": 50,
               "description": "Titles of the network's projects, to check whether they already exist as quests or guilds."
+            },
+            "actors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "maxItems": 49,
+              "description": "Names of the outside actors of its projects (funders such as an ethical bank, partners, sponsors), to check whether they already have a page."
             }
           },
           "required": [
@@ -448,10 +458,23 @@
                         "association",
                         "cooperative",
                         "collectif",
+                        "lieu",
                         "entreprise",
+                        "banque_finance",
+                        "fondation",
+                        "collectivite",
                         "autre"
                       ],
                       "default": "reseau_apprenant"
+                    },
+                    "porteur": {
+                      "type": "string",
+                      "enum": [
+                        "guilde",
+                        "organisation",
+                        "les_deux"
+                      ],
+                      "description": "guilde: a network or collective that runs meetings and gatherings with its members; organisation: a legal structure that gives visibility, partnerships or funding (a company, a bank, a foundation, a local authority); les_deux: a structure that also hosts a community. The person confirms on the review page."
                     },
                     "site": {
                       "type": "string",
@@ -566,6 +589,26 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 200
+                      },
+                      "forme": {
+                        "type": "string",
+                        "enum": [
+                          "quete",
+                          "collectif",
+                          "lieu"
+                        ],
+                        "default": "quete",
+                        "description": "quete: a mission with a precise, actionable objective; collectif: a group or network of its own (becomes a guild); lieu: a place (garden, third place, farm), which is never a quest by itself (becomes a place guild, unticked by default)."
+                      },
+                      "objectif": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "For a quete: what will be done or obtained, concrete and checkable (e.g. « Recruter 40 coopérateurs d'ici juin »), taken from the documents. A quete without one is left unticked on the review page."
+                      },
+                      "echeance": {
+                        "type": "string",
+                        "maxLength": 60,
+                        "description": "Deadline or period when the documents give one (e.g. « juin 2027 »)."
                       },
                       "description": {
                         "type": "string",
@@ -688,6 +731,55 @@
                   },
                   "maxItems": 30,
                   "default": []
+                },
+                "acteurs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "nom": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "financeur",
+                          "partenaire",
+                          "sponsor",
+                          "lieu"
+                        ],
+                        "default": "partenaire"
+                      },
+                      "site": {
+                        "type": "string",
+                        "format": "uri",
+                        "maxLength": 300
+                      },
+                      "projets": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "maxItems": 30,
+                        "default": [],
+                        "description": "Titles of the dossier's quests this actor supports."
+                      },
+                      "source": {
+                        "$ref": "#/properties/dossier/properties/organisation/properties/reseaux/properties/source"
+                      }
+                    },
+                    "required": [
+                      "nom"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 30,
+                  "default": [],
+                  "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."
                 },
                 "manquant": {
                   "type": "array",
@@ -839,7 +931,7 @@
                 "format": "uuid"
               },
               "maxItems": 20,
-              "description": "Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses). Find ids with find_existing."
+              "description": "Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses and the user's own profile). Find ids with find_existing."
             }
           },
           "required": [
