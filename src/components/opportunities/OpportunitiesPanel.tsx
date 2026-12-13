@@ -67,12 +67,34 @@ export interface Opportunity {
   trust_given?: boolean;
 }
 
+type Scope = "me" | "guilds" | "all";
+
+/** Clé partagée : l'aperçu sous les besoins d'une quête relit le cache du panneau, sans seconde requête. */
+export const opportunitiesQueryKey = (userId: string | null, guildId: string | null, scope: Scope) =>
+  ["opportunities", userId, guildId, scope] as const;
+
+export async function fetchOpportunities(scope: Scope, guildId: string | null): Promise<Opportunity[]> {
+  const { data, error } = await (supabase as any).rpc("get_opportunities", {
+    p_scope: scope,
+    p_guild_id: guildId,
+    p_limit: 120,
+  });
+  if (error) throw error;
+  const rows = (data ?? []) as Opportunity[];
+  // Compétences dans la langue de l'interface : leurs traductions, quand la base les a.
+  const ids = [...new Set(rows.map((o) => o.capability_id).filter(Boolean))] as string[];
+  if (ids.length) {
+    const { data: caps } = await (supabase as any).from("capabilities").select("id, label_i18n").in("id", ids);
+    const byId = new Map<string, Record<string, string>>((caps ?? []).map((c: any) => [c.id, c.label_i18n]));
+    for (const o of rows) if (o.capability_id) o.capability_label_i18n = byId.get(o.capability_id);
+  }
+  return rows;
+}
+
 const trustNodeType = (o: Opportunity) =>
   o.helper_type === "profile" ? TrustNodeType.PROFILE : o.helper_type === "guild" ? TrustNodeType.GUILD : TrustNodeType.PARTNER_ENTITY;
 
-type Scope = "me" | "guilds" | "all";
-
-const helperUrl = (o: Opportunity) =>
+export const helperUrl = (o: Opportunity) =>
   o.helper_type === "profile" ? `/users/${o.helper_id}` : o.helper_type === "guild" ? `/guilds/${o.helper_id}` : `/companies/${o.helper_id}`;
 
 /**
@@ -81,7 +103,9 @@ const helperUrl = (o: Opportunity) =>
  * - Guild: everything around one guild (its quests, the guild itself, its members).
  * - Quest: who could help this quest.
  */
-export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", initialCount = 5, className, asDigest = false, showMapLink = false, varySelection = false }: {
+export function OpportunitiesPanel({ id, guildId, questId, defaultScope = "me", initialCount = 5, className, asDigest = false, showMapLink = false, varySelection = false }: {
+  /** Ancre du panneau (l'aperçu des besoins d'une quête y renvoie). */
+  id?: string;
   guildId?: string;
   questId?: string;
   defaultScope?: Scope;
@@ -120,26 +144,10 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
   const onNeedCount = useCallback((count: number) => setNeedCount(count), []);
   const showingNeeds = isHomeDigest && digestMode !== "matches";
 
-  const queryKey = ["opportunities", currentUser.id ?? null, guildId ?? null, questId ? "all" : scope];
+  const queryKey = opportunitiesQueryKey(currentUser.id ?? null, guildId ?? null, questId ? "all" : scope);
   const { data = [], isLoading } = useQuery({
     queryKey,
-    queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_opportunities", {
-        p_scope: questId ? "all" : scope,
-        p_guild_id: guildId ?? null,
-        p_limit: 120,
-      });
-      if (error) throw error;
-      const rows = (data ?? []) as Opportunity[];
-      // Compétences dans la langue de l'interface : leurs traductions, quand la base les a.
-      const ids = [...new Set(rows.map((o) => o.capability_id).filter(Boolean))] as string[];
-      if (ids.length) {
-        const { data: caps } = await (supabase as any).from("capabilities").select("id, label_i18n").in("id", ids);
-        const byId = new Map<string, Record<string, string>>((caps ?? []).map((c: any) => [c.id, c.label_i18n]));
-        for (const o of rows) if (o.capability_id) o.capability_label_i18n = byId.get(o.capability_id);
-      }
-      return rows;
-    },
+    queryFn: () => fetchOpportunities(questId ? "all" : scope, guildId ?? null),
     staleTime: 60_000,
   });
 
@@ -254,7 +262,7 @@ export function OpportunitiesPanel({ guildId, questId, defaultScope = "me", init
   if (guildId && (isLoading || rows.length === 0)) return null;
 
   return (
-    <section className={cn("rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 sm:p-5", className)}>
+    <section id={id} className={cn("scroll-mt-20 rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 sm:p-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
