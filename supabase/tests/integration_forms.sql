@@ -89,4 +89,19 @@ SELECT pg_temp.expect('une propriétaire « owner » relie un territoire',
   pg_temp.ask(3, 'INSERT INTO company_territories (company_id, territory_id) SELECT ''f2000000-0000-4000-8000-0000000000c1'', id FROM territories ORDER BY id LIMIT 1 RETURNING 1::text'), '1');
 SELECT pg_temp.expect('un tiers ne relie rien',
   pg_temp.ask(2, 'INSERT INTO company_territories (company_id, territory_id) SELECT ''f2000000-0000-4000-8000-0000000000c1'', id FROM territories ORDER BY id DESC LIMIT 1 RETURNING 1::text'), '42501');
+-- Structure porteuse (20270116130000) : une organisation porte la guilde, une seule par guilde, jamais une guilde.
+INSERT INTO public.guilds (id, name, created_by_user_id) VALUES ('f2000000-0000-4000-8000-0000000000a1', 'Guilde formes', 'f2000000-0000-4000-8000-000000000003');
+INSERT INTO public.guild_members (guild_id, user_id, role) VALUES ('f2000000-0000-4000-8000-0000000000a1', 'f2000000-0000-4000-8000-000000000003', 'ADMIN');
+INSERT INTO public.companies (id, name, contact_user_id) VALUES ('f2000000-0000-4000-8000-0000000000c2', 'Autre structure formes', 'f2000000-0000-4000-8000-000000000003');
+INSERT INTO public.company_members (company_id, user_id, role) VALUES ('f2000000-0000-4000-8000-0000000000c2', 'f2000000-0000-4000-8000-000000000003', 'owner');
+SELECT pg_temp.expect('l''administratrice des deux côtés relie sa structure porteuse',
+  pg_temp.ask(3, 'SELECT request_guild_link(''f2000000-0000-4000-8000-0000000000a1'', ''COMPANY'', ''f2000000-0000-4000-8000-0000000000c1'', ''holder'')'), 'validated');
+SELECT pg_temp.expect('redemander le même lien ne change rien',
+  pg_temp.ask(3, 'SELECT request_guild_link(''f2000000-0000-4000-8000-0000000000a1'', ''COMPANY'', ''f2000000-0000-4000-8000-0000000000c1'', ''holder'')'), 'validated');
+SELECT pg_temp.expect('une seconde structure porteuse est refusée',
+  pg_temp.ask(3, 'SELECT request_guild_link(''f2000000-0000-4000-8000-0000000000a1'', ''COMPANY'', ''f2000000-0000-4000-8000-0000000000c2'', ''holder'')'), '23505');
+SELECT pg_temp.expect('elle peut rester membre du réseau',
+  pg_temp.ask(3, 'SELECT request_guild_link(''f2000000-0000-4000-8000-0000000000a1'', ''COMPANY'', ''f2000000-0000-4000-8000-0000000000c2'', ''member'')'), 'validated');
+SELECT pg_temp.expect('une guilde ne porte pas une guilde',
+  pg_temp.ask(3, 'SELECT request_guild_link(''f2000000-0000-4000-8000-0000000000a1'', ''GUILD'', id, ''holder'') FROM guilds WHERE id <> ''f2000000-0000-4000-8000-0000000000a1'' LIMIT 1'), '23514');
 ROLLBACK;

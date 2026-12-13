@@ -5056,19 +5056,50 @@
       "open_one": "Regrouper les doublons ({{count}} groupe)",
       "open_other": "Regrouper les doublons ({{count}} groupes)",
       "openNone": "Regrouper des compétences",
-      "title": "Regrouper les compétences en double",
-      "intro": "Ces compétences semblent dire la même chose. Dans chaque groupe, cochez celles qui sont bien des doublons et choisissez le libellé que vous gardez.",
+      "title": "Regrouper mes compétences",
+      "intro": "Fusionnez les vrais doublons, ou rangez des compétences proches dans un domaine : elles restent visibles comme nuances, et c'est le domaine qui se réserve.",
       "keepHint": "Le libellé coché est gardé",
-      "none": "Aucun doublon évident : vous pouvez composer un groupe ci-dessous.",
+      "none": "Aucun doublon évident : composez un groupe ci-dessous, par exemple pour ranger plusieurs compétences dans un domaine.",
       "manual": "Composer un groupe : choisissez au moins deux compétences",
       "addGroup": "Ajouter ce groupe",
-      "services": "Les compétences fusionnées sont retirées de votre profil et leur service gratuit est mis en pause, pas supprimé. Celle que vous gardez reste un service.",
+      "services": "Fusionner retire les autres libellés de votre profil (leur service est mis en pause, pas supprimé). Ranger dans un domaine garde chaque compétence : on réserve alors le domaine.",
       "submit_one": "Fusionner ({{count}} compétence en moins)",
       "submit_other": "Fusionner ({{count}} compétences en moins)",
       "done_one": "{{count}} doublon fusionné",
       "done_other": "{{count}} doublons fusionnés",
       "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
-      "addAnyway": "Ajouter quand même"
+      "addAnyway": "Ajouter quand même",
+      "apply_one": "Appliquer ({{count}} groupe)",
+      "apply_other": "Appliquer ({{count}} groupes)",
+      "applied_one": "{{count}} groupe appliqué",
+      "applied_other": "{{count}} groupes appliqués"
+    },
+    "evidenceOrigin": {
+      "cv": "CV / LinkedIn",
+      "linkedin": "CV / LinkedIn",
+      "conversation": "Conversation avec l'assistant",
+      "document": "Document"
+    },
+    "domains": {
+      "hint": "Les compétences cochées restent, rangées sous le domaine",
+      "mode": "Que faire de ce groupe",
+      "modes": {
+        "domain": "Ranger dans un domaine (garder les nuances)",
+        "merge": "Fusionner (un seul libellé)"
+      },
+      "target": "Domaine",
+      "newDomain": "Nouveau domaine",
+      "name": "Nom du domaine",
+      "namePlaceholder": "Nom du domaine, par ex. Stratégie territoriale",
+      "count_one": "{{count}} compétence",
+      "count_other": "{{count}} compétences",
+      "ungroup": "Sortir du domaine",
+      "dissolve": "Défaire le domaine (les compétences restent)",
+      "dissolved": "Domaine défait : ses compétences restent sur votre profil",
+      "proposed": "Domaine proposé",
+      "proposedHint": "Regrouperait : {{labels}}",
+      "confirmed": "Domaine créé",
+      "bookHint": "On réserve le domaine ; ses compétences en précisent les nuances."
     }
   },
   "needSuggestions": {
@@ -14295,7 +14326,8 @@
     "types": {
       "member": "Membre",
       "territorial_support": "Soutien territorial",
-      "network_place": "Lieu du réseau"
+      "network_place": "Lieu du réseau",
+      "holder": "Structure porteuse"
     },
     "states": {
       "pending": "En attente",
@@ -14316,7 +14348,9 @@
       "suspend": "Lien suspendu",
       "resume": "Lien rétabli",
       "remove": "Lien retiré"
-    }
+    },
+    "holder": "Structure porteuse",
+    "carries": "Porte la communauté"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",
