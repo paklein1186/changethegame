@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock, Copy, Route, SkipForward } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clock, Copy, Route, SkipForward } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
+import { entityHref, groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
 
 const SHOWN = 3;
 const NETWORKS_SHOWN = 5;
@@ -52,12 +52,21 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
     name: j.context_name || t("integrateNetwork.drafts.untitled"), ref: j.ref_name ?? "",
   });
   const href = next ? stepHref(j, next, userId) : null;
+  const page = entityHref(j);
   const waiting = next ? isWaiting(j, next) : false;
 
   return (
     <li className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-sm font-semibold text-foreground">{title}</h3>
+        <h3 className="min-w-0 text-sm font-semibold text-foreground">
+          {page ? (
+            <Link to={page} className="group/title hover:text-primary" title={t("myJourneys.openPage")}>
+              {title}
+              <ArrowUpRight aria-hidden className="ml-1 inline h-3.5 w-3.5 align-[-2px] text-muted-foreground group-hover/title:text-primary" />
+              <span className="sr-only"> — {t("myJourneys.openPage")}</span>
+            </Link>
+          ) : title}
+        </h3>
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden="true">

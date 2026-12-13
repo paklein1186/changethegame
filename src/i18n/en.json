@@ -15694,7 +15694,8 @@
     "resume": "Resume",
     "resumeLabel": "Resume the step “{{step}}”",
     "skipFailed": "The step could not be saved: try again",
-    "skipThis": "Skip this step"
+    "skipThis": "Skip this step",
+    "openPage": "Open the page"
   },
   "onboardingStart": {
     "stepOf": "Step {{step}} of {{total}}",
