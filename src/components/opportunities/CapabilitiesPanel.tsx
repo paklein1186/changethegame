@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers, FolderTree, Undo2, Tag } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, FolderTree, Undo2, Tag, MoreHorizontal } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,7 +18,10 @@ import { arrangeByDomain } from "@/lib/capabilityDomains";
 import { arrangeBySector, sectorGroupIds } from "@/lib/capabilitySectors";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useTopics } from "@/hooks/useSupabaseData";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+  DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
@@ -148,6 +151,24 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       setSaving(null);
     }
   };
+  // Tous les secteurs proposés d'un coup : chacun garde le secteur que le moteur a proposé.
+  const confirmSectors = async (ids: string[]) => {
+    if (saving || !ids.length) return;
+    setSaving("sector");
+    try {
+      const { data, error } = await (supabase as any).from("capabilities").update({ sector_confirmed: true }).in("id", ids).select("id");
+      if (error || !data?.length) {
+        console.error("capabilities.sectors", error ?? "aucune ligne modifiée", { count: ids.length });
+        toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
+        return;
+      }
+      toast.success(t("capabilities.sectors.saved"));
+      refresh();
+    } finally {
+      setSaving(null);
+    }
+  };
+
 
   // En lot (PA, 2026-12-13) : les compétences à vérifier sont toutes cochées ; on décoche celles qu'on ne veut pas traiter.
   const [unpicked, setUnpicked] = useState<Set<string>>(new Set());
@@ -258,113 +279,106 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     const topic = (topics ?? []).find((x: any) => x.id === id);
     return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
   };
-  const sectorPicker = (c: Capability & { ids?: string[] }) => !(topics ?? []).length || c.sector_topic_id === undefined ? null : (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" disabled={!!saving} title={t("capabilities.sectors.change")} aria-label={t("capabilities.sectors.change")} className="opacity-60 hover:opacity-100">
-          <Tag className="h-3 w-3" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
-        <DropdownMenuLabel className="text-xs">{t("capabilities.sectors.pick")}</DropdownMenuLabel>
+  type Shown = (typeof confirmed)[number];
+  const serviceUrlOf = (c: Shown) => c.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
+  // Un seul menu « ⋯ » par ligne (PA, 2026-12-13) : quatre icônes par pastille rendaient la liste illisible.
+  const sectorSub = (c: Shown) => !(topics ?? []).length || c.sector_topic_id === undefined ? null : (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="text-xs"><Tag className="h-3.5 w-3.5 mr-2" />{t("capabilities.sectors.change")}</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
         {(topics ?? []).map((x: any) => (
-          <DropdownMenuItem key={x.id} className="text-xs" onSelect={() => setSector(c.ids ?? [c.id], x.id)}>
-            {c.sector_topic_id === x.id && <Check className="h-3 w-3 mr-1" />}{translateTopicName(x.name, t)}
+          <DropdownMenuItem key={x.id} className="text-xs" onSelect={() => setSector(c.ids, x.id)}>
+            {c.sector_topic_id === x.id ? <Check className="h-3 w-3 mr-1.5" /> : <span className="w-3 mr-1.5" />}{translateTopicName(x.name, t)}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-xs" onSelect={() => setSector(c.ids ?? [c.id], null)}>{t("capabilities.sectors.none")}</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <DropdownMenuItem className="text-xs" onSelect={() => setSector(c.ids, null)}>{t("capabilities.sectors.none")}</DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
-  const renderSkills = (domains: { domain: (typeof confirmed)[number]; members: (typeof confirmed)[number][] }[], loose: (typeof confirmed)[number][]) => (
-    <>
-          {domains.length > 0 && (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {domains.map(({ domain, members }) => {
-                const bookUrl = domain.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
-                return (
-                  <li key={domain.id} className="rounded-xl border border-border bg-muted/30 p-3">
-                    <div className="flex items-start gap-1.5">
-                      <FolderTree className="h-3.5 w-3.5 mt-0.5 text-primary shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium leading-tight">{domain.label}</p>
-                        <p className="text-[11px] text-muted-foreground">{t("capabilities.domains.count", { count: members.length })}</p>
-                      </div>
-                      {bookUrl && (
-                        <Link to={bookUrl} title={t("capabilities.seeService")} aria-label={t("capabilities.seeService")} className="opacity-70 hover:opacity-100">
-                          <CalendarCheck className="h-3.5 w-3.5" />
-                        </Link>
-                      )}
-                      {canManage && sectorPicker(domain)}
-                      {canManage && (
-                        <button onClick={() => ungroup(domain.id, true)} disabled={!!saving} title={t("capabilities.domains.dissolve")}
-                          aria-label={t("capabilities.domains.dissolve")} className="opacity-60 hover:opacity-100">
-                          <Undo2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                    {members.length > 0 && (
-                      <ul className="mt-2 flex flex-wrap gap-1">
-                        {members.map((m) => (
-                          <li key={m.id} className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
-                            {m.label}
-                            {canManage && (
-                              <button onClick={() => ungroup(m.ids[0], false)} disabled={!!saving} aria-label={t("capabilities.domains.ungroup")}
-                                title={t("capabilities.domains.ungroup")} className="opacity-60 hover:opacity-100">
-                                <X className="h-2.5 w-2.5" />
-                              </button>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+  const actionsMenu = (c: Shown, kind: "skill" | "domain" | "member") => {
+    if (!canManage) return null;
+    const serviceUrl = serviceUrlOf(c);
+    // Une compétence se réserve par l'échange découverte (sujet) ou, cochée « offre à part », par son propre service.
+    const canSplit = kind === "skill" && ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
+    const makeService = `/services/new?${new URLSearchParams({ title: c.label, description: c.description ?? "" })}`;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" disabled={!!saving} aria-label={t("capabilities.actions", { name: c.label })} title={t("capabilities.actions", { name: c.label })}
+            className="shrink-0 rounded p-0.5 text-muted-foreground opacity-50 hover:bg-muted hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100">
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuLabel className="text-xs font-medium line-clamp-2">{c.label}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {serviceUrl ? (
+            <DropdownMenuItem asChild className="text-xs"><Link to={serviceUrl}><CalendarCheck className="h-3.5 w-3.5 mr-2" />{t("capabilities.seeService")}</Link></DropdownMenuItem>
+          ) : kind === "skill" && ownerType === "profile" && (
+            <DropdownMenuItem asChild className="text-xs"><Link to={makeService}><CalendarPlus className="h-3.5 w-3.5 mr-2" />{t("capabilities.makeService")}</Link></DropdownMenuItem>
           )}
-
-          {loose.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {loose.map((c) => {
-                const serviceUrl = c.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
-                // Une compétence se réserve par l'échange découverte (sujet) ou, cochée « offre à part », par son propre service.
-                const canSplit = canManage && ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
-                const makeService = `/services/new?${new URLSearchParams({ title: c.label, description: c.description ?? "" })}`;
-                return (
-                <Badge key={c.id} variant="secondary" className="text-xs gap-1 py-1">
-                  {c.label}
-                  {serviceUrl ? (
-                    <Link to={serviceUrl} title={t("capabilities.seeService")} aria-label={t("capabilities.seeService")} className="opacity-70 hover:opacity-100">
-                      <CalendarCheck className="h-3 w-3" />
-                    </Link>
-                  ) : canManage && ownerType === "profile" && (
-                    <Link to={makeService} title={t("capabilities.makeService")} aria-label={t("capabilities.makeService")} className="opacity-60 hover:opacity-100">
-                      <CalendarPlus className="h-3 w-3" />
-                    </Link>
-                  )}
-                  {canSplit && (
-                    <button onClick={() => setOwnService(c.id, !c.own_service)} disabled={!!saving}
-                      title={t(c.own_service ? "serviceFormats.joinFormat" : "serviceFormats.ownService")}
-                      aria-label={t(c.own_service ? "serviceFormats.joinFormat" : "serviceFormats.ownService")}
-                      className={`opacity-60 hover:opacity-100 ${c.own_service ? "text-primary" : ""}`}>
-                      <Layers className="h-3 w-3" />
-                    </button>
-                  )}
-                  {canManage && sectorPicker(c)}
-                  {canManage && (
-                    <button onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.remove")} className="ml-0.5 opacity-60 hover:opacity-100">
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </Badge>
-                );
-              })}
-            </div>
+          {canSplit && (
+            <DropdownMenuCheckboxItem className="text-xs" checked={!!c.own_service} onCheckedChange={(on) => setOwnService(c.id, !!on)}>
+              {t("capabilities.ownServiceToggle")}
+            </DropdownMenuCheckboxItem>
           )}
-    </>
+          {kind !== "member" && sectorSub(c)}
+          <DropdownMenuSeparator />
+          {kind === "domain" && (
+            <DropdownMenuItem className="text-xs" onSelect={() => ungroup(c.id, true)}><Undo2 className="h-3.5 w-3.5 mr-2" />{t("capabilities.domains.dissolve")}</DropdownMenuItem>
+          )}
+          {kind === "member" && (
+            <DropdownMenuItem className="text-xs" onSelect={() => ungroup(c.ids[0], false)}><Undo2 className="h-3.5 w-3.5 mr-2" />{t("capabilities.domains.ungroup")}</DropdownMenuItem>
+          )}
+          {kind !== "domain" && (
+            <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onSelect={() => setStatus(c.ids, "dismissed")}>
+              <X className="h-3.5 w-3.5 mr-2" />{t("capabilities.remove")}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+  // Un visiteur réserve en cliquant le libellé ; la titulaire voit seulement ce qui change quelque chose (offre à part).
+  const label = (c: Shown, className: string) => {
+    const serviceUrl = serviceUrlOf(c);
+    return !canManage && serviceUrl ? (
+      <Link to={serviceUrl} title={t("capabilities.seeService")} className={`${className} hover:text-primary hover:underline underline-offset-2`}>
+        {c.label}<CalendarCheck className="inline h-3 w-3 ml-1 align-[-1px] text-primary opacity-70" />
+      </Link>
+    ) : <span className={className}>{c.label}</span>;
+  };
+  const skillRow = (c: Shown, kind: "skill" | "member") => (
+    <li key={c.id} className="group flex break-inside-avoid items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
+      <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" />
+      {label(c, "min-w-0 flex-1 text-sm leading-snug")}
+      {canManage && c.own_service && (
+        <span className="mt-0.5 shrink-0 rounded-full border border-primary/30 px-1.5 text-[10px] leading-4 text-primary">{t("capabilities.ownServiceBadge")}</span>
+      )}
+      {actionsMenu(c, kind)}
+    </li>
   );
+  const domainBlock = ({ domain, members }: { domain: Shown; members: Shown[] }) => (
+    <li key={domain.id} className="break-inside-avoid py-1">
+      <div className="group flex items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
+        <FolderTree className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1">
+          {label(domain, "text-sm font-medium leading-snug")}
+          <span className="ml-1.5 text-[11px] text-muted-foreground">{t("capabilities.domains.count", { count: members.length })}</span>
+        </div>
+        {actionsMenu(domain, "domain")}
+      </div>
+      {members.length > 0 && <ul className="ml-3 border-l border-border pl-1">{members.map((m) => skillRow(m, "member"))}</ul>}
+    </li>
+  );
+  const renderSkills = (domains: { domain: Shown; members: Shown[] }[], loose: Shown[], columns = false) => (
+    <ul className={columns ? "gap-x-6 sm:columns-2" : ""}>
+      {domains.map(domainBlock)}
+      {loose.map((c) => skillRow(c, "skill"))}
+    </ul>
+  );
+  const proposedGroups = canManage ? sectorGroups.filter((g) => g.proposed) : [];
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
@@ -395,29 +409,44 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
 
       {isLoading ? null : (
         <div className="space-y-4">
-          {sectorGroups.length === 1 && sectorGroups[0].sectorId === null ? renderSkills(domains, loose) : sectorGroups.map((g) => {
-            const inGroup = new Set<unknown>(g.items);
-            return (
-              <section key={g.sectorId ?? "none"} aria-label={g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none")} className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2 border-b border-border pb-1">
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none")}
-                  </h4>
-                  <span className="text-[11px] text-muted-foreground">{t("capabilities.sectors.count", { count: g.items.length })}</span>
-                  {canManage && g.proposed && (
-                    <>
-                      <span className="text-[11px] text-primary">{t("capabilities.sectors.proposed")}</span>
-                      <Button size="sm" variant="ghost" className="ml-auto h-6 px-2 text-[11px]" disabled={!!saving}
-                        onClick={() => setSector(sectorGroupIds(g), g.sectorId)}>
-                        <Check className="h-3 w-3 mr-1" />{t("capabilities.sectors.validate")}
-                      </Button>
-                    </>
-                  )}
-                </div>
-                {renderSkills(domains.filter((d) => inGroup.has(d.domain)), loose.filter((c) => inGroup.has(c)))}
-              </section>
-            );
-          })}
+          {proposedGroups.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
+              <Tag className="h-3.5 w-3.5 text-primary" />
+              <p className="flex-1 text-xs text-muted-foreground">{t("capabilities.sectors.proposedHint", { count: proposedGroups.length })}</p>
+              <Button size="sm" variant="outline" className="h-7 text-xs" disabled={!!saving}
+                onClick={() => confirmSectors(proposedGroups.flatMap((g) => sectorGroupIds(g)))}>
+                <Check className="h-3 w-3 mr-1" />{t("capabilities.sectors.validateAll", { count: proposedGroups.length })}
+              </Button>
+            </div>
+          )}
+          {sectorGroups.length === 1 && sectorGroups[0].sectorId === null ? renderSkills(domains, loose, true) : (
+            // Une carte par secteur, en colonnes : on lit un secteur d'un coup d'œil, sans pastilles qui se chevauchent.
+            <div className="gap-3 md:columns-2">
+              {sectorGroups.map((g) => {
+                const inGroup = new Set<unknown>(g.items);
+                const name = g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none");
+                return (
+                  <section key={g.sectorId ?? "none"} aria-label={name}
+                    className={`mb-3 break-inside-avoid rounded-xl border p-3 ${g.proposed && canManage ? "border-dashed border-primary/40" : "border-border"} ${g.sectorId ? "bg-muted/20" : "bg-background"}`}>
+                    <div className="mb-1 flex flex-wrap items-center gap-2 px-1.5">
+                      <h4 className="text-sm font-semibold">{name}</h4>
+                      <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">{t("capabilities.sectors.count", { count: g.items.length })}</span>
+                      {canManage && g.proposed && (
+                        <>
+                          <span className="text-[11px] text-primary">{t("capabilities.sectors.proposed")}</span>
+                          <Button size="sm" variant="ghost" className="ml-auto h-6 px-2 text-[11px]" disabled={!!saving}
+                            onClick={() => setSector(sectorGroupIds(g), g.sectorId)}>
+                            <Check className="h-3 w-3 mr-1" />{t("capabilities.sectors.validate")}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                    {renderSkills(domains.filter((d) => inGroup.has(d.domain)), loose.filter((c) => inGroup.has(c)))}
+                  </section>
+                );
+              })}
+            </div>
+          )}
 
 
           {suggested.length > 0 && (
