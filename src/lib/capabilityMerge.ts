@@ -10,14 +10,16 @@ const STOP = new Set([
   "et", "de", "des", "du", "la", "le", "les", "pour", "en", "au", "aux", "d", "l", "un", "une", "sur", "avec",
 ]);
 // Formes proches ramenées à une seule (sans dépendre d'une langue complète).
-const SAME: Record<string, string> = {
+// Le connecteur MCP réutilise capabilitySimilarity : esbuild efface les annotations, d'où Object() et les valeurs
+// par défaut typées.
+const SAME: Record<string, string> = Object({
   thirdplace: "thirdspace", thirdplaces: "thirdspace", thirdspaces: "thirdspace", tierslieu: "thirdspace", tierslieux: "thirdspace",
   eu: "europe", european: "europe", europeen: "europe", europeenne: "europe", europe: "europe",
   ai: "ia", ia: "ia", storycrafting: "narrative", storytelling: "narrative", narratives: "narrative", narrative: "narrative", recit: "narrative", recits: "narrative",
   realestate: "realestate", immobilier: "realestate",
-};
+});
 
-export function capabilityTokens(label: string): Set<string> {
+export function capabilityTokens(label = ""): Set<string> {
   const plain = label.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/&/g, " and ").replace(/real[\s-]*estate/g, "realestate").replace(/third[\s-]*(place|space)s?/g, "thirdspace")
     .replace(/tiers[\s-]*lieux?/g, "thirdspace").replace(/[^a-z0-9+]+/g, " ");
@@ -32,7 +34,7 @@ export function capabilityTokens(label: string): Set<string> {
 }
 
 /** Proximité de deux libellés : part des mots du plus court que l'autre contient aussi. */
-export function capabilitySimilarity(a: string, b: string): number {
+export function capabilitySimilarity(a = "", b = ""): number {
   const ta = capabilityTokens(a), tb = capabilityTokens(b);
   if (!ta.size || !tb.size) return 0;
   let common = 0;

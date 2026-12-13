@@ -22,7 +22,7 @@ const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
 
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
-  status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual";
+  status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual" | "assistant";
   evidence: { kind: string; title: string; url: string | null }[];
   label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
   own_service?: boolean;
