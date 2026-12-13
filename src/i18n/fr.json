@@ -5100,6 +5100,17 @@
       "proposedHint": "Regrouperait : {{labels}}",
       "confirmed": "Domaine créé",
       "bookHint": "On réserve le domaine ; ses compétences en précisent les nuances."
+    },
+    "bulk": {
+      "all": "Tout sélectionner",
+      "selected": "{{count}} sur {{total}} sélectionnées",
+      "confirm": "Confirmer ({{count}})",
+      "dismiss": "Écarter ({{count}})",
+      "confirmed_one": "{{count}} compétence confirmée",
+      "confirmed_other": "{{count}} compétences confirmées",
+      "dismissed_one": "{{count}} compétence écartée",
+      "dismissed_other": "{{count}} compétences écartées",
+      "partial": "{{done}} sur {{total}} enregistrées : rechargez la page pour voir les autres"
     }
   },
   "needSuggestions": {
