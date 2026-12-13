@@ -15374,8 +15374,8 @@
       "ask": {
         "title": "Ask it to prepare the dossier",
         "copyLabel": "Copy the request",
-        "prompt": "Bring our network onto changethegame. Read our documents (website, presentation, project list), first check what already exists on changethegame, then prepare the integration dossier and give me the link to review it.",
-        "hint": "Give it access to the useful documents: website, presentation, list of projects and their needs. It first checks whether your network already exists, so nothing is created twice."
+        "prompt": "Bring our network onto changethegame. Start from what you already know about our projects from our conversations, documents and notes: scope, deliverables, expected outcomes, deadlines, partners and funders. Use our website only to confirm or fill gaps. Check what already exists on changethegame, prepare the integration dossier, then give me the link to review it.",
+        "hint": "Most useful are your conversations with the assistant, your project documents and your notes: they say what each project will deliver better than a website. It first checks whether your network already exists, so nothing is created twice."
       },
       "review": {
         "title": "Review, correct, validate",

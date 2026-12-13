@@ -15374,8 +15374,8 @@
       "ask": {
         "title": "Demandez-lui de préparer le dossier",
         "copyLabel": "Copier la demande",
-        "prompt": "Intègre notre réseau à changethegame. Lis nos documents (site, présentation, liste de projets), vérifie d'abord ce qui existe déjà sur changethegame, puis prépare le dossier d'intégration et donne-moi le lien pour le relire.",
-        "hint": "Donnez-lui accès aux documents utiles : site, présentation, liste des projets et de leurs besoins. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+        "prompt": "Intègre notre réseau à changethegame. Pars d'abord de ce que tu sais déjà de nos projets, par nos conversations, nos documents et nos notes : périmètre, livrables, résultats attendus, échéances, partenaires et financeurs. Sers-toi de notre site seulement pour confirmer ou compléter. Vérifie ce qui existe déjà sur changethegame, prépare le dossier d'intégration, puis donne-moi le lien pour le relire.",
+        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
       },
       "review": {
         "title": "Relisez, corrigez, validez",
