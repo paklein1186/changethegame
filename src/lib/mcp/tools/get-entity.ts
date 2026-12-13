@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
-import { entityPath, pickColumns, specOf } from "../entityProfiles";
+import { entityColumns, entityPath, pickColumns, specOf } from "../entityProfiles";
 
 export default defineTool({
   name: "get_entity",
@@ -21,10 +21,10 @@ export default defineTool({
     if (!targetId) return { content: [{ type: "text", text: "An id is required for this type." }], isError: true };
     const supabase = supabaseForToken(ctx.getToken() ?? "");
 
-    const { data: row, error } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    const { data: row, error } = await supabase.from(String(spec.table)).select(entityColumns(type)).eq(String(spec.idColumn), targetId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!row) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
-    const record = pickColumns(type, row);
+    const record = pickColumns(type, Object(row));
 
     const [topics, territories] = await Promise.all([
       spec.topics
@@ -40,11 +40,13 @@ export default defineTool({
       id: targetId,
       url: entityPath(type, record),
       editable_fields: spec.fields,
-      profile: record,
+      next_steps: ["update_entity changes the editable fields, topics and territories; tell the user what you changed and give them the url."],
+      // Object() : même ligne, typée assez souplement pour le résultat JSON du SDK 3.
+      profile: Object(record),
       // Object() : la relation embarquée est typée comme une liste par supabase-js, c'est une ligne.
       topics: spec.topics ? (topics.data ?? []).map((t: { topics?: unknown }) => Object(t.topics).name ?? null).filter(Boolean) : undefined,
       territories: spec.territories
-        ? (territories.data ?? []).map((t: { territory_id?: unknown; territories?: unknown }) => ({ id: t.territory_id, name: Object(t.territories).name ?? null }))
+        ? (territories.data ?? []).map((t: { territory_id?: unknown; territories?: unknown }) => ({ id: Object(t).territory_id, name: Object(t.territories).name ?? null }))
         : undefined,
     };
     return {

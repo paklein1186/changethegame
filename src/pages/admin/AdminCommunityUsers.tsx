@@ -20,6 +20,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { matchesSearch } from "@/lib/searchText";
+import { UseCaseCoverageCard } from "@/components/admin/UseCaseCoverageCard";
 
 export default function AdminCommunityUsers() {
   const { t } = useTranslation();
@@ -73,6 +74,7 @@ export default function AdminCommunityUsers() {
       <h2 className="font-display text-2xl font-bold flex items-center gap-2">
         <Users className="h-6 w-6 text-primary" /> {t("uiAdminCommunityUsers.users")}
       </h2>
+      <UseCaseCoverageCard />
       <Input
         placeholder={t("uiAdminCommunityUsers.searchByNameOrEmail")}
         value={search}

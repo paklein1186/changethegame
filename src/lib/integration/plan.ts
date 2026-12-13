@@ -85,3 +85,75 @@ export function decideProject(matches: ProjectMatch[], choice?: string): Project
   if (!chosen) return { kind: "create" };
   return chosen.kind === "quest" ? { kind: "link_quest", match: chosen } : { kind: "link_guild", match: chosen };
 }
+
+/**
+ * Porteur du dossier (décision de PA du 2026-12-12) : une guilde rassemble un réseau ou un collectif et lui donne
+ * des outils d'interaction (rencontres, décisions) ; une organisation est une structure qui gagne en visibilité,
+ * en partenariats ou en financements (entreprise, banque éthique, fondation, collectivité). « Les deux » crée
+ * l'organisation et la guilde de sa communauté, reliées.
+ */
+export type Holder = "guilde" | "organisation" | "les_deux";
+export const holderHasGuild = (h: Holder) => h !== "organisation";
+export const holderHasCompany = (h: Holder) => h !== "guilde";
+
+/** Guilde ou organisation de même nom qu'un acteur du dossier, ou que l'organisation porteuse. */
+export interface ActorMatch {
+  idx: number;
+  entity_type: "GUILD" | "COMPANY";
+  id: string;
+  name: string;
+  i_am_admin: boolean;
+}
+
+/** L'organisation porteuse : une organisation de même nom n'est jamais recréée. */
+export type CompanyDecision =
+  | { kind: "create" }
+  | { kind: "link"; company: ActorMatch }
+  | { kind: "ask_admins"; company: ActorMatch };
+
+export function decideCompany(matches: ActorMatch[]): CompanyDecision {
+  const same = matches.find((m) => m.entity_type === "COMPANY");
+  if (!same) return { kind: "create" };
+  return same.i_am_admin ? { kind: "link", company: same } : { kind: "ask_admins", company: same };
+}
+
+/** Le dossier se valide ici seulement si chaque fiche porteuse se crée ou appartient déjà à la personne. */
+export function canValidateHolder(holder: Holder, guild: OrgDecision, company: CompanyDecision): boolean {
+  return (!holderHasGuild(holder) || canValidate(guild)) && (!holderHasCompany(holder) || company.kind !== "ask_admins");
+}
+
+/** Rôle d'un acteur dans le dossier → type de lien d'une quête (guild_entity_links.link_type). */
+export const ACTOR_LINK_TYPE: Record<string, "funder" | "partner" | "sponsor" | "place_concerned"> = {
+  financeur: "funder",
+  partenaire: "partner",
+  sponsor: "sponsor",
+  lieu: "place_concerned",
+};
+
+/** Le choix « à inviter » pour un acteur qui a pourtant une fiche de même nom. */
+export const INVITE_ACTOR = "invite";
+
+export type ActorDecision = { kind: "link"; match: ActorMatch } | { kind: "invite" };
+
+/**
+ * Un acteur qui existe déjà est relié aux quêtes qu'il soutient, en attente de son accord ; un acteur absent
+ * est listé « à inviter », jamais créé à son nom. Une organisation passe avant une guilde de même nom.
+ */
+export function decideActor(all: ActorMatch[], idx: number, choice?: string): ActorDecision {
+  if (choice === INVITE_ACTOR) return { kind: "invite" };
+  const found = actorMatches(all, idx);
+  const chosen = (choice && found.find((m) => m.id === choice)) || found[0];
+  return chosen ? { kind: "link", match: chosen } : { kind: "invite" };
+}
+
+export function actorMatches(all: ActorMatch[], idx: number): ActorMatch[] {
+  return all.filter((m) => m.idx === idx).sort((a, b) => (a.entity_type === b.entity_type ? 0 : a.entity_type === "COMPANY" ? -1 : 1));
+}
+
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Les projets du dossier qu'un acteur soutient, retrouvés par leur titre. */
+export function actorProjectIndexes(projets: string[], titles: string[]): number[] {
+  const wanted = new Set(projets.map(norm).filter(Boolean));
+  return titles.flatMap((title, i) => (wanted.has(norm(title)) ? [i] : []));
+}

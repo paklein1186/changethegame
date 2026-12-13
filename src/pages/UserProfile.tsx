@@ -344,7 +344,7 @@ function UserProfileInner() {
 
   const {
     profile, topics, territories, guilds, pods, companies,
-    questsCreated, questsJoined, proposals, fundedQuests, services,
+    questsCreated, questsJoined, proposals, fundedQuests, services, pausedServiceCount,
     isLoading, isError,
   } = useProfileData(id);
 
@@ -891,6 +891,12 @@ function UserProfileInner() {
               </Button>
             )}
           </div>
+          {isOwnProfile && pausedServiceCount > 0 && (
+            <p className="mb-3 text-sm text-muted-foreground">
+              {t("uiUserProfile.pausedServices", { count: pausedServiceCount })}{" "}
+              <Link to="/work?tab=services" className="text-primary underline-offset-2 hover:underline">{t("uiUserProfile.manageServices")}</Link>
+            </p>
+          )}
           <EntityGrid items={services} emptyMsg={isOwnProfile ? `Create your first ${getLabel("service.label", persona).toLowerCase()} to get started.` : `No ${serviceLabel.toLowerCase()} offered yet.`} renderItem={(svc: any) => (
             <Link key={svc.id} to={`/services/${svc.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all block">
               {svc.image_url ? (

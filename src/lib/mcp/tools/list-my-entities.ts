@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { guildUrl, questUrl, SITE } from "../links";
 
 export default defineTool({
   name: "list_my_entities",
@@ -60,19 +61,22 @@ export default defineTool({
         name: c.name,
         my_role: companyRole.get(c.id) ?? null,
         is_contact: contactIds.has(c.id),
+        url: `${SITE}/companies/${c.id}`,
       })),
       guilds: ((guilds.data ?? []) as Array<{ id: string; name: string }>).map((g) => ({
         id: g.id,
         name: g.name,
         my_role: guildRole.get(g.id) ?? null,
+        url: guildUrl(g.id),
       })),
       quests: ((quests.data ?? []) as Array<{ id: string; title: string; status: string }>).map((q) => {
         const row = questRole.get(q.id);
-        return { id: q.id, title: q.title, status: q.status, my_role: row?.role ?? null, my_access_level: row?.access_level ?? null };
+        return { id: q.id, title: q.title, status: q.status, my_role: row?.role ?? null, my_access_level: row?.access_level ?? null, url: questUrl(q.id) };
       }),
       territories_i_steward: (territories.data ?? []) as Array<{ id: string; name: string; level: string }>,
       courses_i_author: courses.data ?? [],
       needs_i_wrote: needs.data ?? [],
+      next_steps: ["get_entity reads one of them in full; update_entity changes its public profile with the user's rights."],
     };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],

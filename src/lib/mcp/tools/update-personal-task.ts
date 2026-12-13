@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 export default defineTool({
   name: "update_personal_task",
@@ -37,7 +38,7 @@ export default defineTool({
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Task not found or not yours." }], isError: true };
-    const payload = { updated: data };
+    const payload = { updated: data, tasks_url: PAGES.tasks };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

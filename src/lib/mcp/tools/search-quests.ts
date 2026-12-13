@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES, questUrl, withUrls } from "../links";
 import { searchOr } from "../../searchText";
 
 export default defineTool({
@@ -32,7 +33,11 @@ export default defineTool({
     if (guild_id) q = q.eq("guild_id", guild_id);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { count: data?.length ?? 0, quests: data ?? [] };
+    const payload = {
+      count: data?.length ?? 0,
+      quests: withUrls(data, questUrl),
+      next_steps: [`get_quest reads one of them. More to explore: ${PAGES.explore}.`],
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

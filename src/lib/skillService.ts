@@ -6,8 +6,9 @@ import type { TimeSlot } from "@/lib/slots";
  * person sets their availability the requester proposes a time freely. The database enforces the request rules;
  * these helpers only shape the screen.
  */
-export function isSkillService(svc: { source_capability_id?: string | null } | null | undefined): boolean {
-  return !!svc?.source_capability_id;
+export function isSkillService(svc: { source_capability_id?: string | null; format?: string | null } | null | undefined): boolean {
+  // L'échange découverte (format gratuit, migration 20270115170000) suit la même règle de demande.
+  return !!svc?.source_capability_id || svc?.format === "decouverte";
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");

@@ -32,6 +32,9 @@ describe("MCP entity profiles", () => {
 
   it("reads the columns a profile needs, with the link to its page", () => {
     expect(entityColumns("need")).toContain("quest_id");
+    // Jamais `*` ni l'e-mail : une colonne fermée fait refuser toute la lecture du profil.
+    expect(entityColumns("profile").split(", ")).not.toContain("email");
+    expect(entityColumns("profile")).not.toContain("*");
     expect(entityPath("need", { id: "n", quest_id: "q" })).toBe("https://changethegame.xyz/quests/q?tab=work");
     expect(entityPath("profile", { user_id: "u" })).toBe("https://changethegame.xyz/users/u");
   });

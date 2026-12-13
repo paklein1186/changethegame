@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useRef, useState } from "react";
@@ -435,6 +436,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   const ctgEscrow = Number((quest as any).ctg_escrow ?? 0);
   const envelopeTotal = Number((quest as any).envelope_total ?? 0);
 
+  const currentTab = visibleTabs.find((tab) => tab.key === activeTab);
   return (
     <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
@@ -454,7 +456,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
-          <nav className="md:w-52 shrink-0 space-y-1">
+          <ResponsiveSettingsNav className="md:w-52 shrink-0" listClassName="space-y-1" current={currentTab?.label} icon={currentTab?.icon}>
             {visibleTabs.map((tab) => (
               <button
                 key={tab.key}
@@ -469,7 +471,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                 {tab.label}
               </button>
             ))}
-          </nav>
+          </ResponsiveSettingsNav>
 
           {/* Content */}
           <div className="flex-1 min-w-0">

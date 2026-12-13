@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTEGRATION_EXAMPLE, guildTypeFor, parseDossier, questStatusFor } from "@/lib/integration/format";
+import { INTEGRATION_EXAMPLE, guildTypeFor, parseDossier, questNatureFor, questStatusFor } from "@/lib/integration/format";
 import { canValidate, closeMatches, decideOrganisation, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectMatch } from "@/lib/integration/plan";
 import { addsNeeds, countSteps } from "@/lib/integration/apply";
 
@@ -46,6 +46,39 @@ describe("dossier d'intégration", () => {
     expect(guildTypeFor("association")).toBe("GUILD");
     expect(questStatusFor("en_cours")).toBe("IN_PROGRESS");
     expect(questStatusFor("idee")).toBe("IDEA");
+  });
+});
+
+describe("images, réseaux et classement", () => {
+  const org = INTEGRATION_EXAMPLE.organisation;
+  const withOrg = (over: Record<string, unknown>) => parseDossier({ ...INTEGRATION_EXAMPLE, organisation: { ...org, ...over } });
+  const problems = (r: ReturnType<typeof parseDossier>) => ("problems" in r ? r.problems.join(" | ") : "");
+
+  it("lit le logo, les réseaux, les thèmes et la vitrine de l'exemple", () => {
+    const r = parseDossier(INTEGRATION_EXAMPLE);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.dossier.organisation.logo?.url).toMatch(/^https:/);
+    expect(r.dossier.organisation.reseaux?.linkedin).toContain("linkedin.com");
+    expect(r.dossier.quetes[0].dimensions).toContain("territorial");
+    expect(r.dossier.quetes[0].vitrine?.raison).toBeTruthy();
+  });
+
+  it("refuse une image générée ou sans https", () => {
+    expect(problems(withOrg({ logo: { url: "https://api.dicebear.com/7.x/shapes/svg?seed=x" } }))).toContain("generated image");
+    expect(problems(withOrg({ logo: { url: "http://exemple.org/logo.png" } }))).toContain("https");
+  });
+
+  it("n'accepte un réseau social qu'à son adresse", () => {
+    expect(problems(withOrg({ reseaux: { linkedin: "https://evil.example/linkedin.com/x" } }))).toContain("linkedin.com");
+    expect(withOrg({ reseaux: { x: "https://twitter.com/exemple", instagram: "https://instagram.com/exemple" } }).ok).toBe(true);
+  });
+
+  it("limite les thèmes à cinq et traduit la nature", () => {
+    expect(problems(withOrg({ thematiques: ["a", "b", "c", "d", "e", "f"] }))).toContain("thematiques");
+    expect(questNatureFor("methode")).toBe("METHODOLOGY");
+    expect(questNatureFor("mission")).toBe("MISSION");
+    expect(questNatureFor("projet")).toBe("PROJECT");
   });
 });
 

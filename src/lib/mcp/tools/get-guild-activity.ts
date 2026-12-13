@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { guildUrl } from "../links";
 
 /**
  * Suivi de l'activité d'une guilde par un agent connecté en OAuth (ex. l'agent du Pilote Trois-Tiers) :
@@ -29,8 +30,13 @@ export default defineTool({
     } as never);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-      structuredContent: { activity: data as unknown },
+      content: [{ type: "text", text: JSON.stringify({ guild_url: guildUrl(guild_id), activity: data }, null, 2) }],
+      // `never`: the RPC result is JSON; SDK 3 no longer accepts `unknown` here.
+      structuredContent: {
+        activity: data as never,
+        guild_url: guildUrl(guild_id),
+        next_steps: ["Summarise what changed for the user and link to the guild; propose_quest_items brings what they want to add to one of its quests."],
+      },
     };
   },
 });

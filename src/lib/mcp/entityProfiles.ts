@@ -81,6 +81,10 @@ export const ENTITY_SPECS: Record<EntityType, EntitySpec> = {
     table: "profiles", idColumn: "user_id", nameField: "name",
     fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
     required: ["name"],
+    // Les territoires et thèmes d'une personne : sans eux, l'assistant concluait qu'un territoire choisi dans les
+    // réglages manquait au profil (Joigny, 2026-12-13).
+    topics: { table: "user_topics", fk: "user_id" },
+    territories: { table: "user_territories", fk: "user_id" },
     path: "/users/{user_id}",
   },
 };
@@ -97,7 +101,10 @@ export function entityPath(type: EntityType = "organisation", row: Record<string
   return SITE + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
 }
 
-/** Colonnes lues pour une fiche. */
+/**
+ * Colonnes lues pour une fiche, jamais `*` : certaines colonnes sont fermées (l'e-mail d'un profil), et un `*`
+ * faisait refuser toute la lecture (« permission denied for table profiles », 2026-12-13).
+ */
 export function entityColumns(type: EntityType = "organisation"): string {
   const spec = specOf(type);
   return [...new Set([spec.idColumn, "id", spec.nameField, ...spec.fields, ...(spec.extraColumns ?? [])])].join(", ");
@@ -116,7 +123,7 @@ export function pickColumns(type: EntityType = "organisation", row: Record<strin
 const MAX_LENGTH = 10_000;
 // Texte de remplissage et images générées : ils seraient recopiés dans chaque carte, recherche et flux (AGENTS.md).
 const FILLER = /(en cours de compl[ée]tion|fiche en cours|lorem ipsum|à compléter|a completer|to be completed|coming soon|placeholder)/i;
-const GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
+export const GENERATED_IMAGE = /(dicebear|ui-avatars\.com|robohash|placehold|via\.placeholder)/i;
 
 /** Ce qui ne va pas dans une valeur proposée, ou null si elle est acceptable. */
 export function valueProblem(field: string = "", value: unknown = Object(null)): string | null {
