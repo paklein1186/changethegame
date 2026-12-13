@@ -12707,7 +12707,8 @@
     "enrichWithPulse": "Enrich with Pulse",
     "pausedServices_one": "{{count}} paused service, hidden from your profile.",
     "pausedServices_other": "{{count}} paused services, hidden from your profile.",
-    "manageServices": "Manage them in My space"
+    "manageServices": "Manage them in My space",
+    "skillsServices": "Skills and services"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Enter a webhook URL",
@@ -16935,5 +16936,28 @@
       "courses": "Courses",
       "search": "Search"
     }
+  },
+  "profileOffers": {
+    "formats": "Book time with {{name}}",
+    "formatsOwn": "What people can book with you",
+    "formatHint": {
+      "decouverte": "A first conversation to get to know each other: you pick the topic among {{name}}'s skills.",
+      "accompagnement": "Longer support, on a topic picked among {{name}}'s skills."
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "free": "Free",
+    "book": "Book",
+    "manage": "Settings",
+    "state": {
+      "paused": "Paused",
+      "priceToSet": "Price to set",
+      "draft": "Draft"
+    },
+    "others": "Other offers",
+    "othersHint": "A skill ticked “separate offer” or a service you created.",
+    "othersEmpty": "No other offer yet.",
+    "create": "Create an offer",
+    "empty": "{{name}} doesn't offer anything to book yet."
   }
 }

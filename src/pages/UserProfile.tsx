@@ -4,7 +4,7 @@ import { isProfileSparse } from "@/lib/homeOnboarding";
 import { selectProfileHighlights } from "@/lib/profileHighlights";
 import { useParams, Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +40,6 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { XP_LEVEL_THRESHOLDS, LEVEL_LABELS, computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { getLabel, type PersonaType } from "@/lib/personaLabels";
 import { Loader2 } from "lucide-react";
-import { MatchmakerPanel } from "@/components/MatchmakerPanel";
 import { ProfileAgentsTab } from "@/components/profile/ProfileAgentsTab";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { EntityCreationWizard } from "@/components/EntityCreationWizard";
@@ -63,7 +62,8 @@ import { ProfileCTGStats } from "@/components/ctg/CTGIntegrationWidgets";
 import { LivingTab } from "@/components/living/LivingTab";
 import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
-import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
+import { ProfileSkillsServices } from "@/components/profile/ProfileSkillsServices";
+import { formatPrice } from "@/lib/profileOffers";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
 // ─── Persona badge helper ──────────────────────────────────
@@ -401,7 +401,9 @@ function UserProfileInner() {
   const filteredCompanies = companies.filter((c: any) => !isMasked("COMPANY", c.companyId));
   const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
   const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
-  const filteredServices = services.filter((s: any) => !isMasked("SERVICE", s.id));
+  // Un visiteur ne voit que les services qui se réservent (ni en pause, ni brouillon), sauf masqués.
+  const filteredServices = services.filter((s: any) => !isMasked("SERVICE", s.id)
+    && (isOwnProfile || (s.is_active !== false && !s.is_draft)));
   const highlightedQuests = useMemo(() => selectProfileHighlights(
     highlightedQuestOptions.filter((quest) => !isMasked("QUEST", quest.id)),
     highlightedQuestIds,
@@ -477,7 +479,13 @@ function UserProfileInner() {
   });
 
   const [searchParamsTab, setSearchParamsTab] = useSearchParams();
-  const tab = searchParamsTab.get("tab") || "overview";
+  const rawTab = searchParamsTab.get("tab") || "overview";
+  // L'onglet « Matchmaker » du profil faisait doublon avec les opportunités (PA, 2026-12-13) : les anciens liens
+  // mènent à Explorer › Matchmaker ; « skills » / « competences » mènent à « Compétences et services ».
+  const tab = rawTab === "skills" || rawTab === "competences" ? "services" : rawTab;
+  useEffect(() => {
+    if (rawTab === "matchmaker" && isOwnProfile) navigate("/explore?tab=matchmaker", { replace: true });
+  }, [rawTab, isOwnProfile, navigate]);
   const setTab = (v: string) => setSearchParamsTab(prev => {
     const next = new URLSearchParams(prev);
     if (v === "overview") next.delete("tab"); else next.set("tab", v);
@@ -688,23 +696,19 @@ function UserProfileInner() {
           <TabsTrigger value="overview">{t("uiUserProfile.overview")}</TabsTrigger>
           <TabsTrigger value="wall">{t("uiUserProfile.wall")}</TabsTrigger>
           <TabsTrigger value="quests">{t("uiUserProfile.quests")}</TabsTrigger>
-          <TabsTrigger value="services">{serviceLabel}</TabsTrigger>
+          <TabsTrigger value="services">{t("uiUserProfile.skillsServices")}</TabsTrigger>
           <TabsTrigger value="territories"><Globe className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.territories")}</TabsTrigger>
           <TabsTrigger value="entities">{t("uiUserProfile.entities")}</TabsTrigger>
           <TabsTrigger value="trust"><Shield className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.trust")}</TabsTrigger>
           <TabsTrigger value="living"><Leaf className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.living")}</TabsTrigger>
           <TabsTrigger value="graph"><Compass className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.graph")}</TabsTrigger>
           {isOwnProfile && <TabsTrigger value="contributions"><CurrencyIcon currency="coins" className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.contributions")}</TabsTrigger>}
-          {isOwnProfile && <TabsTrigger value="matchmaker"><Sparkles className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.matchmaker")}</TabsTrigger>}
           {isOwnProfile && <TabsTrigger value="agents"><Bot className="h-3.5 w-3.5 mr-1" /> {t("profileAgents.tab")}</TabsTrigger>}
         </TabsList>
 
         {/* ─── Overview ─── */}
         <TabsContent value="overview">
           <div className="space-y-8">
-            {isLoggedIn && profile?.userId && (
-              <CapabilitiesPanel ownerType="profile" ownerId={profile.userId} canManage={isOwnProfile} />
-            )}
             {/* Own profile: the same synchronized favorite-guild shortcuts as Home */}
             {isOwnProfile && currentUser.id && (
               <HomeOnboardingModules userId={currentUser.id} guildsOnly />
@@ -881,46 +885,10 @@ function UserProfileInner() {
           />
         </TabsContent>
 
-        {/* ─── Services ─── */}
+        {/* ─── Compétences et services (PA, 2026-12-13) ─── */}
         <TabsContent value="services">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display font-semibold">{getLabel("service.my_label", persona)} ({services.length})</h3>
-            {isOwnProfile && (
-              <Button size="sm" asChild>
-                <Link to="/services/new"><Plus className="h-4 w-4 mr-1" /> {getLabel("service.create_button", persona)}</Link>
-              </Button>
-            )}
-          </div>
-          {isOwnProfile && pausedServiceCount > 0 && (
-            <p className="mb-3 text-sm text-muted-foreground">
-              {t("uiUserProfile.pausedServices", { count: pausedServiceCount })}{" "}
-              <Link to="/work?tab=services" className="text-primary underline-offset-2 hover:underline">{t("uiUserProfile.manageServices")}</Link>
-            </p>
-          )}
-          <EntityGrid items={services} emptyMsg={isOwnProfile ? `Create your first ${getLabel("service.label", persona).toLowerCase()} to get started.` : `No ${serviceLabel.toLowerCase()} offered yet.`} renderItem={(svc: any) => (
-            <Link key={svc.id} to={`/services/${svc.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all block">
-              {svc.image_url ? (
-                <div className="h-32 bg-muted">
-                  <img src={svc.image_url} alt={svc.title} className="w-full h-full object-cover" />
-                </div>
-              ) : (
-                <div className="h-20 bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
-                  <Briefcase className="h-8 w-8 text-primary/30" />
-                </div>
-              )}
-              <div className="p-4">
-                <div className="flex items-start justify-between">
-                  <h4 className="font-display font-semibold truncate">{svc.title}</h4>
-                  {svc.price_amount != null && (
-                    <Badge className="bg-primary/10 text-primary border-0 text-xs shrink-0 ml-2">
-                      {svc.price_amount === 0 ? t("uiUserProfile.free") : `€${svc.price_amount}`}
-                    </Badge>
-                  )}
-                </div>
-                {svc.description && <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{svc.description}</p>}
-              </div>
-            </Link>
-          )} />
+          <ProfileSkillsServices userId={profile.userId} name={profile.name?.split(" ")[0] || profile.name || ""}
+            isOwner={isOwnProfile} showSkills={isLoggedIn} services={filteredServices} />
         </TabsContent>
 
         {/* ─── Territories ─── */}
@@ -1047,13 +1015,6 @@ function UserProfileInner() {
           </TabsContent>
         )}
 
-        {/* ─── Matchmaker ─── */}
-        {isOwnProfile && (
-          <TabsContent value="matchmaker">
-            <MatchmakerPanel matchType="user" userId={profile.userId} />
-          </TabsContent>
-        )}
-
         {/* ─── Agents ─── */}
         {isOwnProfile && (
           <TabsContent value="agents">
@@ -1114,7 +1075,7 @@ function UserProfileInner() {
             listDialog === "guilds" ? filteredGuilds.map((gm: any) => ({ id: gm.guildId, name: gm.guild?.name || "Guild", imageUrl: gm.guild?.logo_url, subtitle: gm.role?.toLowerCase(), link: `/guilds/${gm.guildId}` })) :
             listDialog === "pods" ? filteredPods.map((pm: any) => ({ id: pm.podId, name: pm.pod?.name || "Pod", subtitle: pm.role?.toLowerCase(), link: `/pods/${pm.podId}` })) :
             listDialog === "companies" ? filteredCompanies.map((cm: any) => ({ id: cm.companyId, name: cm.company?.name || "Organization", imageUrl: cm.company?.logo_url, subtitle: cm.role?.toLowerCase(), link: `/companies/${cm.companyId}` })) :
-            listDialog === "services" ? filteredServices.map((s: any) => ({ id: s.id, name: s.title, imageUrl: s.image_url, subtitle: s.price_amount != null ? (s.price_amount === 0 ? t("uiUserProfile.free") : `€${s.price_amount}`) : undefined, link: `/services/${s.id}` })) :
+            listDialog === "services" ? filteredServices.map((s: any) => ({ id: s.id, name: s.title, imageUrl: s.image_url, subtitle: s.price_amount != null ? (s.price_amount === 0 ? t("uiUserProfile.free") : formatPrice(s.price_amount, s.price_currency, i18n.language) ?? undefined) : undefined, link: `/services/${s.id}` })) :
             []
           }
         />

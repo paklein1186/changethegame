@@ -12707,7 +12707,8 @@
     "enrichWithPulse": "Enrichir avec Pulse",
     "pausedServices_one": "{{count}} service en pause, masqué de votre profil.",
     "pausedServices_other": "{{count}} services en pause, masqués de votre profil.",
-    "manageServices": "Les gérer dans Mon espace"
+    "manageServices": "Les gérer dans Mon espace",
+    "skillsServices": "Compétences et services"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Saisissez l'adresse d'un webhook",
@@ -16935,5 +16936,28 @@
       "courses": "Formations",
       "search": "Rechercher"
     }
+  },
+  "profileOffers": {
+    "formats": "Réserver un moment avec {{name}}",
+    "formatsOwn": "Ce qu'on peut réserver avec vous",
+    "formatHint": {
+      "decouverte": "Un premier échange pour faire connaissance : vous choisissez le sujet parmi les compétences de {{name}}.",
+      "accompagnement": "Un accompagnement plus long, sur un sujet choisi parmi les compétences de {{name}}."
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "free": "Gratuit",
+    "book": "Réserver",
+    "manage": "Régler",
+    "state": {
+      "paused": "En pause",
+      "priceToSet": "Prix à fixer",
+      "draft": "Brouillon"
+    },
+    "others": "Offres à part",
+    "othersHint": "Une compétence cochée « offre à part » ou un service que vous avez créé.",
+    "othersEmpty": "Aucune offre à part pour l'instant.",
+    "create": "Créer une offre",
+    "empty": "{{name}} ne propose encore rien à réserver."
   }
 }

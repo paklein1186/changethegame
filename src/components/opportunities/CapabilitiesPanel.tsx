@@ -47,12 +47,17 @@ interface Capability {
  * "What I can offer": capabilities inferred from activity (tasks, projects, services, courses, attestations, CV),
  * to confirm or dismiss, plus manual additions. Visitors only see confirmed capabilities.
  */
-export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportunities }: {
+export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportunities, bookTopicHref }: {
   ownerType: "profile" | "guild" | "company";
   ownerId: string;
   canManage: boolean;
   /** Par capacité à confirmer : opportunités que sa confirmation montrerait aux visiteurs (guildes). */
   hiddenOpportunities?: Record<string, number>;
+  /**
+   * Profil (PA, 2026-12-13) : où un visiteur réserve sur ce sujet (l'échange découverte, `?sujet=`). Une compétence
+   * rangée dans un domaine se réserve par son domaine, comme sur la page du service.
+   */
+  bookTopicHref?: (capabilityId: string) => string | null;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -342,7 +347,9 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   };
   // Un visiteur réserve en cliquant le libellé ; la titulaire voit seulement ce qui change quelque chose (offre à part).
   const label = (c: Shown, className: string) => {
-    const serviceUrl = serviceUrlOf(c);
+    const bookable = c.category === "SKILLS" || c.category === "MENTORSHIP";
+    const topicId = c.is_domain || !c.domain_id ? c.id : c.domain_id;
+    const serviceUrl = serviceUrlOf(c) ?? (bookable && bookTopicHref ? bookTopicHref(topicId) : null);
     return !canManage && serviceUrl ? (
       <Link to={serviceUrl} title={t("capabilities.seeService")} className={`${className} hover:text-primary hover:underline underline-offset-2`}>
         {c.label}<CalendarCheck className="inline h-3 w-3 ml-1 align-[-1px] text-primary opacity-70" />
