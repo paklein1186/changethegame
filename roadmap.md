@@ -151,6 +151,7 @@
 - [x] Confirmer les quatre premières migrations déjà appliquées et les fusions #189, #190 et #191.
 - [x] Appliquer 20270116130000, 20270116140000 et 20270116150000 telles quelles, dans cet ordre.
 - [x] Vérifier en base la structure porteuse, les descriptions bilingues, les colonnes des domaines et les droits des fonctions.
-- [ ] Appliquer 20270116160000 après fusion de #192 et arrivée de son fichier sur main (PR encore ouverte lors du contrôle).
+- [x] #192 fusionnée : appliquer 20270116160000 à l’identique ; les huit migrations sont confirmées par leurs empreintes et dans l’ordre.
+- [x] Vérifier les fonctions de revendication, leurs droits et la fermeture des traces d’origine ; 41 tests ciblés passent, compilation OK.
 - [ ] Tests SQL des domaines et essai connecté : attendent un environnement de test isolé et un compte de contrôle.
 - La revue des fiches déjà identifiées reste à Pierre-Alexandre ; aucune modification de cette revue dans cette demande.

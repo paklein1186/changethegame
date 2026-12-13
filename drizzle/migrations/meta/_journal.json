@@ -960,6 +960,13 @@
       "when": 1797149217600,
       "tag": "0136_capability_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1797167912379,
+      "tag": "0137_actor_companies",
+      "breakpoints": true
     }
   ]
 }

@@ -165,6 +165,36 @@ export type Database = {
         }
         Relationships: []
       }
+      actor_company_origins: {
+        Row: {
+          company_id: string
+          created_at: string
+          draft_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          draft_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          draft_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "actor_company_origins_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_access_consents: {
         Row: {
           agent_id: string
@@ -2132,8 +2162,10 @@ export type Database = {
       }
       companies: {
         Row: {
+          added_by_guild_id: string | null
           allow_agent_crawling: boolean
           allow_agent_subscription: boolean
+          awaiting_claim: boolean
           banner_url: string | null
           coins_balance: number
           collaboration_interests: string[] | null
@@ -2173,8 +2205,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_by_guild_id?: string | null
           allow_agent_crawling?: boolean
           allow_agent_subscription?: boolean
+          awaiting_claim?: boolean
           banner_url?: string | null
           coins_balance?: number
           collaboration_interests?: string[] | null
@@ -2213,8 +2247,10 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          added_by_guild_id?: string | null
           allow_agent_crawling?: boolean
           allow_agent_subscription?: boolean
+          awaiting_claim?: boolean
           banner_url?: string | null
           coins_balance?: number
           collaboration_interests?: string[] | null
@@ -2252,7 +2288,15 @@ export type Database = {
           web_visibility_override?: string
           website_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_added_by_guild_id_fkey"
+            columns: ["added_by_guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_applications: {
         Row: {
@@ -2295,6 +2339,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "company_applications_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_claim_requests: {
+        Row: {
+          company_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          message: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_claim_requests_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -14030,6 +14116,10 @@ export type Database = {
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
       can_access_quest_ref: { Args: { _ref: string }; Returns: boolean }
+      can_decide_company_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_decide_guild_claim: { Args: { p_guild_id: string }; Returns: boolean }
       can_decide_suggestion: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
@@ -14128,6 +14218,16 @@ export type Database = {
           title: string
         }[]
       }
+      create_actor_company: {
+        Args: {
+          p_draft: string
+          p_guild?: string
+          p_id?: string
+          p_name: string
+          p_website?: string
+        }
+        Returns: string
+      }
       create_and_link_natural_system: {
         Args: {
           p_description?: string
@@ -14154,6 +14254,10 @@ export type Database = {
       }
       decide_affiliation: {
         Args: { p_accept: boolean; p_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      decide_company_claim: {
+        Args: { p_accept: boolean; p_id: string }
         Returns: undefined
       }
       decide_entity_suggestion: {
@@ -15701,6 +15805,10 @@ export type Database = {
       request_affiliation: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: string
+      }
+      request_company_claim: {
+        Args: { p_company_id: string; p_message?: string }
+        Returns: undefined
       }
       request_guild_link: {
         Args: {
