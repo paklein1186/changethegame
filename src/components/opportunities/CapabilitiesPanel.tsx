@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers, FolderTree, Undo2 } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers, FolderTree, Undo2, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,6 +15,10 @@ import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib
 import { capabilitySimilarity, MERGE_THRESHOLD, suggestMergeGroups } from "@/lib/capabilityMerge";
 import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMergeDialog";
 import { arrangeByDomain } from "@/lib/capabilityDomains";
+import { arrangeBySector, sectorGroupIds } from "@/lib/capabilitySectors";
+import { translateTopicName } from "@/lib/entityLabels";
+import { useTopics } from "@/hooks/useSupabaseData";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, evidence, confidence, status, source";
@@ -23,6 +27,8 @@ const COLUMNS = `${BASE_COLUMNS}, label_i18n, description_i18n`;
 const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
 // Domaines (20270116150000) : lus seulement si la base les connaît déjà.
 const COLUMNS_WITH_DOMAINS = `${COLUMNS_WITH_FORMATS}, is_domain, domain_id, proposed_members`;
+// Secteurs (20270116210000) : lus seulement si la base les connaît déjà.
+const COLUMNS_WITH_SECTORS = `${COLUMNS_WITH_DOMAINS}, sector_topic_id, sector_confirmed`;
 
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
@@ -31,6 +37,7 @@ interface Capability {
   label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
   own_service?: boolean;
   is_domain?: boolean; domain_id?: string | null; proposed_members?: string[] | null;
+  sector_topic_id?: string | null; sector_confirmed?: boolean;
 }
 
 /**
@@ -54,6 +61,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const [cvOpen, setCvOpen] = useState(false);
   const [cv, setCv] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
+  const { data: topics } = useTopics();
   // Une compétence proche d'une déjà listée : on le dit avant de l'ajouter (PA, 2026-12-12 : n'ajouter que ce qui est différent).
   const [closeTo, setCloseTo] = useState<string | null>(null);
 
@@ -62,7 +70,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     queryFn: async () => {
       const read = (columns: string) => (supabase as any).from("capabilities").select(columns)
         .eq("owner_type", ownerType).eq("owner_id", ownerId).order("confidence", { ascending: false });
-      let { data, error } = await read(COLUMNS_WITH_DOMAINS);
+      let { data, error } = await read(COLUMNS_WITH_SECTORS);
+      if (error?.code === "42703") ({ data, error } = await read(COLUMNS_WITH_DOMAINS));
       if (error?.code === "42703") ({ data, error } = await read(COLUMNS_WITH_FORMATS));
       if (error?.code === "42703") ({ data, error } = await read(COLUMNS));
       // Base pas encore migrée (colonnes de traduction absentes) : les libellés d'origine.
@@ -115,6 +124,25 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
         return;
       }
       if (status === "confirmed") toast.success(t("capabilities.confirmed"));
+      refresh();
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  // Valider ou changer le secteur d'une compétence, d'un domaine ou d'un groupe entier : le moteur n'y touche plus.
+  const setSector = async (ids: string[], sectorId: string | null) => {
+    if (saving || !ids.length) return;
+    setSaving("sector");
+    try {
+      const { data, error } = await (supabase as any).from("capabilities")
+        .update({ sector_topic_id: sectorId, sector_confirmed: true }).in("id", ids).select("id");
+      if (error || !data?.length) {
+        console.error("capabilities.sector", error ?? "aucune ligne modifiée", { count: ids.length });
+        toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
+        return;
+      }
+      toast.success(t("capabilities.sectors.saved"));
       refresh();
     } finally {
       setSaving(null);
@@ -224,35 +252,33 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const duplicateGroups = canManage ? suggestMergeGroups(skills).length : 0;
   if (!canManage && !confirmed.length && !suggested.length) return null;
 
-  return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-        <div>
-          <h3 className="font-display font-semibold">{canManage ? t("capabilities.titleOwn") : t("capabilities.title")}</h3>
-          {canManage && <p className="text-xs text-muted-foreground mt-0.5">{t("capabilities.subtitle")}</p>}
-        </div>
-        {canManage && (
-          <div className="flex flex-wrap gap-2">
-          {skills.length > 1 && (
-            <Button size="sm" variant={duplicateGroups ? "default" : "outline"} className="gap-1.5" onClick={() => setMergeOpen(true)}>
-              <Combine className="h-3.5 w-3.5" />
-              {duplicateGroups ? t("capabilities.merge.open", { count: duplicateGroups }) : t("capabilities.merge.openNone")}
-            </Button>
-          )}
-          <Button size="sm" variant="outline" className="gap-1.5" onClick={analyse} disabled={analysing}>
-            {analysing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-            {analysing ? t("capabilities.analysing") : t("capabilities.analyse")}
-          </Button>
-          </div>
-        )}
-        {canManage && (
-          <CapabilityMergeDialog caps={skills} domains={domains.map((d) => ({ id: d.domain.id, label: d.domain.label }))}
-            open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
-        )}
-      </div>
-
-      {isLoading ? null : (
-        <div className="space-y-4">
+  // Secteurs (PA, 2026-12-13) : secteur → compétences précises. La titulaire voit aussi les secteurs proposés.
+  const sectorGroups = arrangeBySector([...domains.map((d) => d.domain), ...loose], canManage);
+  const sectorName = (id: string) => {
+    const topic = (topics ?? []).find((x: any) => x.id === id);
+    return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
+  };
+  const sectorPicker = (c: Capability & { ids?: string[] }) => !(topics ?? []).length || c.sector_topic_id === undefined ? null : (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" disabled={!!saving} title={t("capabilities.sectors.change")} aria-label={t("capabilities.sectors.change")} className="opacity-60 hover:opacity-100">
+          <Tag className="h-3 w-3" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+        <DropdownMenuLabel className="text-xs">{t("capabilities.sectors.pick")}</DropdownMenuLabel>
+        {(topics ?? []).map((x: any) => (
+          <DropdownMenuItem key={x.id} className="text-xs" onSelect={() => setSector(c.ids ?? [c.id], x.id)}>
+            {c.sector_topic_id === x.id && <Check className="h-3 w-3 mr-1" />}{translateTopicName(x.name, t)}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="text-xs" onSelect={() => setSector(c.ids ?? [c.id], null)}>{t("capabilities.sectors.none")}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  const renderSkills = (domains: { domain: (typeof confirmed)[number]; members: (typeof confirmed)[number][] }[], loose: (typeof confirmed)[number][]) => (
+    <>
           {domains.length > 0 && (
             <ul className="grid gap-2 sm:grid-cols-2">
               {domains.map(({ domain, members }) => {
@@ -270,6 +296,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                           <CalendarCheck className="h-3.5 w-3.5" />
                         </Link>
                       )}
+                      {canManage && sectorPicker(domain)}
                       {canManage && (
                         <button onClick={() => ungroup(domain.id, true)} disabled={!!saving} title={t("capabilities.domains.dissolve")}
                           aria-label={t("capabilities.domains.dissolve")} className="opacity-60 hover:opacity-100">
@@ -325,6 +352,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                       <Layers className="h-3 w-3" />
                     </button>
                   )}
+                  {canManage && sectorPicker(c)}
                   {canManage && (
                     <button onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.remove")} className="ml-0.5 opacity-60 hover:opacity-100">
                       <X className="h-3 w-3" />
@@ -335,6 +363,62 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
               })}
             </div>
           )}
+    </>
+  );
+
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 className="font-display font-semibold">{canManage ? t("capabilities.titleOwn") : t("capabilities.title")}</h3>
+          {canManage && <p className="text-xs text-muted-foreground mt-0.5">{t("capabilities.subtitle")}</p>}
+        </div>
+        {canManage && (
+          <div className="flex flex-wrap gap-2">
+          {skills.length > 1 && (
+            <Button size="sm" variant={duplicateGroups ? "default" : "outline"} className="gap-1.5" onClick={() => setMergeOpen(true)}>
+              <Combine className="h-3.5 w-3.5" />
+              {duplicateGroups ? t("capabilities.merge.open", { count: duplicateGroups }) : t("capabilities.merge.openNone")}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={analyse} disabled={analysing}>
+            {analysing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+            {analysing ? t("capabilities.analysing") : t("capabilities.analyse")}
+          </Button>
+          </div>
+        )}
+        {canManage && (
+          <CapabilityMergeDialog caps={skills} domains={domains.map((d) => ({ id: d.domain.id, label: d.domain.label }))}
+            open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
+        )}
+      </div>
+
+      {isLoading ? null : (
+        <div className="space-y-4">
+          {sectorGroups.length === 1 && sectorGroups[0].sectorId === null ? renderSkills(domains, loose) : sectorGroups.map((g) => {
+            const inGroup = new Set<unknown>(g.items);
+            return (
+              <section key={g.sectorId ?? "none"} aria-label={g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none")} className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2 border-b border-border pb-1">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none")}
+                  </h4>
+                  <span className="text-[11px] text-muted-foreground">{t("capabilities.sectors.count", { count: g.items.length })}</span>
+                  {canManage && g.proposed && (
+                    <>
+                      <span className="text-[11px] text-primary">{t("capabilities.sectors.proposed")}</span>
+                      <Button size="sm" variant="ghost" className="ml-auto h-6 px-2 text-[11px]" disabled={!!saving}
+                        onClick={() => setSector(sectorGroupIds(g), g.sectorId)}>
+                        <Check className="h-3 w-3 mr-1" />{t("capabilities.sectors.validate")}
+                      </Button>
+                    </>
+                  )}
+                </div>
+                {renderSkills(domains.filter((d) => inGroup.has(d.domain)), loose.filter((c) => inGroup.has(c)))}
+              </section>
+            );
+          })}
+
 
           {suggested.length > 0 && (
             <div>

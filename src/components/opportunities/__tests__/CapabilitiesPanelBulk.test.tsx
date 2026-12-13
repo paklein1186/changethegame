@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const updates: { status: string; ids: string[] }[] = [];
-const caps = [
+let caps: Record<string, unknown>[] = [
   { id: "a", owner_type: "profile", owner_id: "u1", label: "Animation", category: "SKILLS", status: "inferred", source: "inferred", confidence: 0.9, evidence: [] as unknown[] },
   { id: "b", owner_type: "profile", owner_id: "u1", label: "Comptabilité", category: "SKILLS", status: "inferred", source: "inferred", confidence: 0.8, evidence: [] as unknown[] },
   { id: "c", owner_type: "profile", owner_id: "u1", label: "Cartographie", category: "SKILLS", status: "inferred", source: "inferred", confidence: 0.7, evidence: [] as unknown[] },
@@ -20,7 +20,9 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: (table: string) => ({
-        select: () => chain(() => (table === "capabilities" ? { data: caps, error: null } : { data: null, error: null })),
+        select: () => chain(() => (table === "capabilities" ? { data: caps, error: null }
+          : table === "topics" ? { data: [{ id: "t-eau", name: "Water & Soils" }, { id: "t-art", name: "Arts & Culture" }], error: null }
+          : { data: null, error: null })),
         update: (patch: { status: string }) => ({
           in: (_col: string, ids: string[]) => ({
             select: async () => { updates.push({ status: patch.status, ids }); return { data: ids.map((id) => ({ id })), error: null as unknown }; },
@@ -50,5 +52,26 @@ describe("compétences à vérifier en lot", () => {
     fireEvent.click(screen.getByText('capabilities.bulk.confirm:{"count":2}'));
     await waitFor(() => expect(updates).toHaveLength(1));
     expect(updates[0]).toEqual({ status: "confirmed", ids: ["a", "c"] });
+  });
+
+  it("range les compétences confirmées par secteur ; un visiteur ne voit que les secteurs validés", async () => {
+    caps = [
+      { id: "s1", owner_type: "profile", owner_id: "u1", label: "Hydrologie", category: "SKILLS", status: "confirmed", source: "manual", confidence: 1, evidence: [] as unknown[], sector_topic_id: "t-eau", sector_confirmed: true },
+      { id: "s2", owner_type: "profile", owner_id: "u1", label: "Scénographie", category: "SKILLS", status: "confirmed", source: "manual", confidence: 1, evidence: [] as unknown[], sector_topic_id: "t-art", sector_confirmed: false },
+    ];
+    const view = (canManage: boolean) => render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter><CapabilitiesPanel ownerType="profile" ownerId="u1" canManage={canManage} /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const own = view(true);
+    expect(await screen.findByRole("region", { name: /Arts & Culture/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: /Water & Soils/ })).toBeTruthy();
+    expect(screen.getByText("capabilities.sectors.proposed")).toBeTruthy();
+    own.unmount();
+    view(false);
+    expect(await screen.findByRole("region", { name: /Water & Soils/ })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /Arts & Culture/ })).toBeNull();
+    expect(screen.getByRole("region", { name: "capabilities.sectors.none" })).toBeTruthy();
   });
 });
