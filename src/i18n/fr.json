@@ -6684,7 +6684,8 @@
     "today": "Aujourd'hui",
     "source": "Source",
     "backlog": "Réserve",
-    "organisation": "Organisation"
+    "organisation": "Organisation",
+    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territoires de cette biorégion"
