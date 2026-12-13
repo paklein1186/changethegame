@@ -139,5 +139,5 @@
 - [x] Appliquer dans l’ordre les migrations integration_forms et company_topics_admins, telles quelles (miroirs 0128 et 0129).
 - [x] Régénérer le serveur MCP depuis main avec le SDK 3.7.1 : manifeste de 29 outils, télémétrie désactivée.
 - [x] Vérifier les objets et les droits en base ; 46 tests ciblés passent, compilation OK.
-- [ ] Republier le site pour déployer le serveur MCP (seule voie de déploiement disponible).
+- [x] Republication demandée pour déployer le serveur MCP sur changethegame.xyz ; fin du déploiement non confirmée.
 - [ ] Essai des outils sur l’adresse publiée avec un compte Claude : attend le contrôle de PA.
