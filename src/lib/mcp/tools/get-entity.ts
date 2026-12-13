@@ -40,6 +40,7 @@ export default defineTool({
       id: targetId,
       url: entityPath(type, record),
       editable_fields: spec.fields,
+      next_steps: ["update_entity changes the editable fields, topics and territories; tell the user what you changed and give them the url."],
       // Object() : même ligne, typée assez souplement pour le résultat JSON du SDK 3.
       profile: Object(record),
       // Object() : la relation embarquée est typée comme une liste par supabase-js, c'est une ligne.

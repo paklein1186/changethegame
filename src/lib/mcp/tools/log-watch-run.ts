@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 export default defineTool({
   name: "log_watch_run",
@@ -20,6 +21,6 @@ export default defineTool({
       .eq("id", watch_id).eq("user_id", userId).select("id");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!(data ?? []).length) return { content: [{ type: "text", text: "Watch not found." }], isError: true };
-    return { content: [{ type: "text", text: "Run recorded." }], structuredContent: { watch_id, recorded: true } };
+    return { content: [{ type: "text", text: `Run recorded. The user reviews what was sent at ${PAGES.assistant}.` }], structuredContent: { watch_id, recorded: true, review_url: PAGES.assistant } };
   },
 });

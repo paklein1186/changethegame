@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 /**
  * Le catalogue des signaux et les règles de lecture (lot B, note « Signaux et collèges »). L'assistant le lit avant
@@ -28,6 +29,8 @@ export default defineTool({
       ],
       sources: ["conversation", "lien", "email", "boite_mail", "agenda", "document", "connecteur", "registre"],
       types: data ?? [],
+      signals_settings_url: PAGES.visibility,
+      next_steps: ["share_signals sends what you extracted, once the user agrees; they see and erase it at signals_settings_url."],
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },

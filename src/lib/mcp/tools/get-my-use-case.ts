@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 /** Les cas d'usage probables de la personne, leur score et les signaux qui les portent (lot B). */
 export default defineTool({
@@ -26,6 +27,7 @@ export default defineTool({
       use_cases: Array.prototype.slice.call(Array.from(Object(scores.data ?? []))),
       recognised_from_score: 3,
       shared_signals: Array.prototype.slice.call(Array.from(Object(signals.data ?? []))),
+      signals_settings_url: PAGES.visibility,
       advice: "Present the top cases as a question ('You seem to run a network, is that right?'), never as a conclusion.",
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };

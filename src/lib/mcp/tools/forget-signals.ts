@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 /** Effacer des signaux transmis, ou tous (lot B). */
 export default defineTool({
@@ -21,7 +22,7 @@ export default defineTool({
     if (!all) query = query.in("id", ids ?? []);
     const { data, error } = await query.select("id");
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const payload = { erased: Array.from(Object(data ?? [])).length };
+    const payload = { erased: Array.from(Object(data ?? [])).length, signals_settings_url: PAGES.visibility };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },
 });

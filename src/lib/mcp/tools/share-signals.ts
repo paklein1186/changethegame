@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 
 /** Transmettre des signaux typés et courts (lot B). La base refuse les types inconnus et le texte long. */
 export default defineTool({
@@ -35,6 +36,7 @@ export default defineTool({
     const payload = {
       saved: Number(result.saved ?? 0),
       refused: Array.prototype.slice.call(Array.from(Object(result.refused ?? []))),
+      signals_settings_url: PAGES.visibility,
       next: "Call get_my_use_case to see the likely use cases, then ask the user which one or two fit and record their answer with confirm_use_case.",
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };

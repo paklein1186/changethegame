@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
+import { guildUrl, withUrls } from "../links";
 
 export default defineTool({
   name: "list_my_guilds",
@@ -39,7 +40,13 @@ export default defineTool({
         : [];
     });
 
-    const payload = { count: rows.length, guilds: rows };
+    const payload = {
+      count: rows.length,
+      guilds: withUrls(rows, guildUrl),
+      next_steps: [
+        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild proposes a new quest to a guild the user does not administer.",
+      ],
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

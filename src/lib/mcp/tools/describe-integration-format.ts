@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { supabaseForToken } from "../supabase";
+import { PAGES } from "../links";
 import { INTEGRATION_EXAMPLE, INTEGRATION_FORMAT, INTEGRATION_GUIDE } from "../../integration/format";
 
 export default defineTool({
@@ -18,7 +19,11 @@ export default defineTool({
     const text = `${INTEGRATION_GUIDE}\n\nThemes (use the slug):\n${themes.map((th) => `- ${th.slug}: ${th.name}`).join("\n")}\n\nExample:\n${JSON.stringify(INTEGRATION_EXAMPLE, null, 2)}`;
     return {
       content: [{ type: "text", text }],
-      structuredContent: { format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, themes, example: INTEGRATION_EXAMPLE },
+      structuredContent: {
+        format: INTEGRATION_FORMAT, guide: INTEGRATION_GUIDE, themes, example: INTEGRATION_EXAMPLE,
+        how_to_url: PAGES.integrate,
+        next_steps: ["find_existing checks what is already on changethegame, then propose_integration saves the draft."],
+      },
     };
   },
 });
