@@ -166,6 +166,10 @@
 
 - Courses, lessons and enrolments live in the database only (`src/data/mock` is no longer read by course pages). Lesson content follows payment: readable by the author, or on a published course when the lesson is a preview, the course is free or the person is enrolled; a paid enrolment is written only by `stripe-webhook`, never by the browser. Show a course's outline through `course_outline` (titles without content); progress comes from `lesson_completions` and is computed by the database (`recompute_course_progress`), never written by the client.
 
+## Demo
+
+- The FEVE demo (`demo_seed_registry`, seed `feve-2026-12`) is seen only by demo accounts (`demo+…@changethegame.xyz`) and profiles tagged `demo-feve` while the `demo_feve` flag is on (`is_demo_feve_viewer`); admins and superadmins are not demo viewers (PA's decision, 2026-12-13), because they then saw the « Mode démo » banner and fictional records among real guilds, quests and opportunities. Rerun `supabase/tests/demo_feve_viewer.sql` after touching it.
+
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
