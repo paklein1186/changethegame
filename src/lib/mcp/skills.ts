@@ -51,11 +51,14 @@ export function splitProposed(skills = ANY(), existing = ANY()) {
 }
 
 /**
- * Les compétences d'une personne pour son assistant (list_my_skills) : les domaines avec leurs compétences, puis
- * les compétences seules. Chaque compétence garde son id, ses libellés français et anglais et son statut.
+ * Les compétences d'une personne pour son assistant (list_my_skills), par secteur (PA, 2026-12-13 : un seul classement,
+ * les thèmes du site) : chaque secteur avec sa phrase (« ce que je propose ici ») et ses compétences, puis les
+ * compétences sans secteur. Les anciens domaines (is_domain) sont écartés.
  */
-export function skillsWithDomains(list = ANY()) {
-  const all = rows(list);
+export function skillsBySector(list = ANY(), topics = ANY(), notes = ANY()) {
+  const all = rows(list).filter((c) => !c.is_domain);
+  const names = new Map(rows(topics).map((t) => [String(t.id), String(t.name)]));
+  const noteOf = new Map(rows(notes).map((n) => [String(n.topic_id), n]));
   const view = (c = ANY()) => ({
     id: String(c.id),
     label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
@@ -63,12 +66,26 @@ export function skillsWithDomains(list = ANY()) {
     category: c.category ?? null,
     status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status),
   });
-  const domains = all.filter((c) => c.is_domain).map((d) => ({
-    ...view(d),
-    skills: all.filter((c) => !c.is_domain && c.domain_id === d.id).map(view),
-    // Un domaine proposé, pas encore confirmé : les compétences qu'il regrouperait.
-    proposed_skill_ids: Array.isArray(d.proposed_members) ? d.proposed_members : undefined,
-  }));
-  const inDomain = new Set(all.filter((c) => !c.is_domain && c.domain_id && all.some((d) => d.id === c.domain_id)).map((c) => c.id));
-  return { domains, skills: all.filter((c) => !c.is_domain && !inDomain.has(c.id)).map(view) };
+  const bySector = new Map();
+  for (const c of all) {
+    if (!c.sector_topic_id) continue;
+    const id = String(c.sector_topic_id);
+    bySector.set(id, [...(bySector.get(id) ?? []), c]);
+  }
+  const sectors = [...bySector.entries()].map(([id, caps]) => {
+    const note = noteOf.get(id);
+    return {
+      sector_id: id,
+      sector: names.get(id) ?? null,
+      // Le secteur est proposé par le moteur tant que la personne ne l'a pas validé.
+      sector_status: caps.every((c = ANY()) => c.sector_confirmed) ? "confirmed" : "to_confirm",
+      sentence: note ? {
+        fr: Object(note.description_i18n ?? {}).fr ?? note.description,
+        en: Object(note.description_i18n ?? {}).en ?? null,
+        status: note.status === "proposed" ? "to_confirm" : "confirmed",
+      } : null,
+      skills: caps.map(view),
+    };
+  }).sort((a, b) => b.skills.length - a.skills.length);
+  return { sectors, skills_without_sector: all.filter((c) => !c.sector_topic_id).map(view) };
 }

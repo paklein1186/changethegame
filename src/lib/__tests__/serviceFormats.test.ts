@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestOffer, serviceFormat, topicFromSearch } from "@/lib/serviceFormats";
+import { closestOffer, serviceFormat, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
 
 describe("formats de services", () => {
   it("reconnaît les formats", () => {
@@ -20,5 +20,20 @@ describe("formats de services", () => {
     expect(closestOffer("atelier vélo", offers)?.kind).toBe("service");
     expect(closestOffer("Comptabilité associative", offers)).toBeNull();
     expect(closestOffer("ab", offers)).toBeNull();
+  });
+});
+
+describe("topicsBySector", () => {
+  it("groups booking topics by confirmed sector, unsorted ones last", () => {
+    const groups = topicsBySector([
+      { id: "a", sector_topic_id: "ia", sector_confirmed: true },
+      { id: "b", sector_topic_id: "terr", sector_confirmed: true },
+      { id: "c", sector_topic_id: "terr", sector_confirmed: true },
+      { id: "d", sector_topic_id: "ia", sector_confirmed: false },
+      { id: "e" },
+    ]);
+    expect(groups.map((g) => [g.sectorId, g.topics.map((x) => x.id)])).toEqual([
+      ["terr", ["b", "c"]], ["ia", ["a"]], [null, ["d", "e"]],
+    ]);
   });
 });

@@ -36,3 +36,19 @@ export function closestOffer(title: string, offers: Offer[]): Offer | null {
   }
   return bestScore >= MERGE_THRESHOLD ? best : null;
 }
+
+/**
+ * Les sujets d'un format rangés par secteur validé (PA, 2026-12-13 : on choisit le secteur, puis la compétence) ; les
+ * secteurs les plus fournis d'abord, les compétences sans secteur validé à la fin (`sectorId` null).
+ */
+export function topicsBySector<T extends { id: string; sector_topic_id?: string | null; sector_confirmed?: boolean | null }>(
+  topics: T[],
+): { sectorId: string | null; topics: T[] }[] {
+  const groups = new Map<string | null, T[]>();
+  for (const topic of topics) {
+    const sectorId = topic.sector_confirmed && topic.sector_topic_id ? topic.sector_topic_id : null;
+    groups.set(sectorId, [...(groups.get(sectorId) ?? []), topic]);
+  }
+  return [...groups.entries()].map(([sectorId, items]) => ({ sectorId, topics: items }))
+    .sort((a, b) => (a.sectorId === null ? 1 : b.sectorId === null ? -1 : b.topics.length - a.topics.length));
+}

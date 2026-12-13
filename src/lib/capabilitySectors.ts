@@ -1,6 +1,6 @@
 /**
  * Secteurs de compétences (PA, 2026-12-13, migration 20270116210000_capability_sectors.sql) : le profil range ses
- * compétences et ses domaines par thème du site (secteur → compétences précises). Le moteur propose, la personne valide
+ * compétences par thème du site (secteur → compétences précises). Le moteur propose, la personne valide
  * ou change ; un visiteur ne voit que les secteurs validés.
  */
 export interface SectorFields {
@@ -25,7 +25,7 @@ export function shownSector(item: SectorFields, owner: boolean): string | null {
 }
 
 /**
- * Les entrées (domaines et compétences hors domaine) groupées par secteur, les plus fournis d'abord, « sans secteur » à
+ * Les compétences groupées par secteur, les plus fournis d'abord, « sans secteur » à
  * la fin. Un seul groupe sans secteur veut dire : rien n'est rangé, l'écran garde l'affichage à plat.
  */
 export function arrangeBySector<T extends SectorFields>(items: T[], owner: boolean): SectorGroup<T>[] {

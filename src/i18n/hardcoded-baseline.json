@@ -29,7 +29,7 @@
   "lib/mcp/tools/propose-my-skills.ts": 3,
   "lib/mcp/tools/propose-quest-items.ts": 4,
   "lib/mcp/tools/propose-quest-to-guild.ts": 3,
-  "lib/mcp/tools/propose-skill-domains.ts": 3,
+  "lib/mcp/tools/propose-sector-descriptions.ts": 2,
   "lib/mcp/tools/search-quests.ts": 3,
   "lib/mcp/tools/set-watch.ts": 6,
   "lib/mcp/tools/share-signals.ts": 3,
