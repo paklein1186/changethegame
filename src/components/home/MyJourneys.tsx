@@ -78,11 +78,11 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
               <span className={cn(s.skipped && "line-through decoration-muted-foreground/50")}>{label}</span>
               {s.skipped ? <span className="text-muted-foreground/70">{t("myJourneys.skipped")}</span>
                 : isOptional(j, s) && <span className="text-muted-foreground/70">{t("myJourneys.optional")}</span>}
-              {!s.done && (
+              {/* L'étape en cours se passe par le bouton à côté de son action (PA, 2026-12-13 : caché au survol, on ne le voyait pas). */}
+              {!s.done && s !== next && (
                 <button type="button" disabled={!!busy} onClick={() => run(j, s, !s.skipped)}
                   aria-label={t(s.skipped ? "myJourneys.resumeLabel" : "myJourneys.skipLabel", { step: label })}
-                  className={cn("ml-auto shrink-0 text-[11px] font-normal text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50",
-                    !s.skipped && "md:opacity-0 md:group-hover/step:opacity-100 focus:opacity-100")}>
+                  className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50">
                   {working ? "…" : t(s.skipped ? "myJourneys.resume" : "myJourneys.skip")}
                 </button>
               )}
@@ -91,7 +91,7 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
         })}
       </ul>
       {next && (
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           {href ? (
             <Button asChild size="sm" variant="outline">
               <Link to={href}>{t(`myJourneys.actions.${j.journey}.${next.key}`)}<ArrowRight className="ml-1.5 h-3.5 w-3.5" /></Link>
@@ -99,6 +99,11 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
           ) : (
             <p className="text-xs text-muted-foreground">{t(waiting ? `myJourneys.waiting.${j.journey}.${next.key}` : "myJourneys.waiting.default")}</p>
           )}
+          <Button size="sm" variant="ghost" className="text-muted-foreground" disabled={!!busy} onClick={() => run(j, next, true)}
+            aria-label={t("myJourneys.skipLabel", { step: t(`myJourneys.steps.${j.journey}.${next.key}`) })}>
+            <SkipForward className="mr-1.5 h-3.5 w-3.5" />
+            {busy === `${j.journey}:${j.context_id ?? ""}:${next.key}` ? "…" : t("myJourneys.skipThis")}
+          </Button>
         </div>
       )}
     </li>

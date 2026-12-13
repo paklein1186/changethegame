@@ -15693,7 +15693,8 @@
     "skipped": "· passée",
     "resume": "Reprendre",
     "resumeLabel": "Reprendre l'étape « {{step}} »",
-    "skipFailed": "L'étape n'a pas pu être enregistrée : réessayez"
+    "skipFailed": "L'étape n'a pas pu être enregistrée : réessayez",
+    "skipThis": "Passer cette étape"
   },
   "onboardingStart": {
     "stepOf": "Étape {{step}} sur {{total}}",

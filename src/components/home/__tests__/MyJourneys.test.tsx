@@ -88,8 +88,9 @@ describe("MyJourneys", () => {
     rows = [initiative({ done: false })];
     show();
     await screen.findByText("myJourneys.titles.initiative");
-    // Un bouton « Passer » par étape à faire ; le premier est celui de l'image.
-    fireEvent.click(screen.getAllByRole("button", { name: "myJourneys.skipLabel" })[0]);
+    // L'étape en cours (l'image) se passe par le bouton visible à côté de son action, pas au survol.
+    expect(screen.getByText("myJourneys.skipThis")).toBeTruthy();
+    fireEvent.click(screen.getByText("myJourneys.skipThis"));
     await waitFor(() => expect(skips).toHaveLength(1));
     expect(skips[0]).toEqual({ journey: "initiative", context_key: "q1", step_key: "picture" });
   });
