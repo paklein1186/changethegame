@@ -779,7 +779,7 @@
                   },
                   "maxItems": 30,
                   "default": [],
-                  "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."
+                  "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."
                 },
                 "manquant": {
                   "type": "array",
