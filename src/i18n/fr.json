@@ -16844,5 +16844,20 @@
     "refused": "Demande refusée",
     "decideFailed": "La décision n'a pas été enregistrée.",
     "addedBy": "Ajoutée par {{guild}}"
+  },
+  "inspirations": {
+    "title": "Inspirations",
+    "subtitle": "Des quêtes et des guildes proches des vôtres, dont vous ne faites pas encore partie.",
+    "other": "Voir d'autres inspirations",
+    "kind": {
+      "quest": "Quête",
+      "guild": "Guilde"
+    },
+    "reason": {
+      "themes": "Thème : {{labels}}",
+      "my_skills": "Fait appel à vos compétences : {{labels}}",
+      "same_needs": "Cherche aussi : {{labels}}",
+      "resources": "Propose : {{labels}}"
+    }
   }
 }
