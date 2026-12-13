@@ -2144,7 +2144,7 @@ function splitProposed(skills = ANY8(), existing = ANY8()) {
       close.push({ label: String(s.label), close_to: near.label, its_status: near.status });
       continue;
     }
-    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description });
+    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description, description_fr: s.description_fr, description_en: s.description_en });
     seen.push({ label: s.label, label_i18n: { fr: s.label_fr, en: s.label_en }, status: "sent" });
   }
   return { send, close };
@@ -2155,15 +2155,17 @@ var SITE8 = "https://changethegame.xyz";
 var propose_my_skills_default = defineTool29({
   name: "propose_my_skills",
   title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
-  description: "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+  description: "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
   inputSchema: {
     origin: z24.enum(["cv", "linkedin", "conversation", "document"]).describe("Where you read these skills."),
     skills: z24.array(z24.object({
       label: z24.string().min(2).max(80).describe("The skill, in the user's language."),
-      label_fr: z24.string().max(80).optional(),
-      label_en: z24.string().max(80).optional(),
+      label_fr: z24.string().max(80).optional().describe("The skill in French. Always send it, with label_en: the site shows the interface language."),
+      label_en: z24.string().max(80).optional().describe("The skill in English."),
       category: z24.enum(["SKILLS", "TOOLS", "MENTORSHIP", "VOLUNTEER"]).default("SKILLS").describe("SKILLS a know-how, TOOLS a tool or method they master, MENTORSHIP something they can teach, VOLUNTEER something they give time for."),
-      description: z24.string().max(300).optional().describe("One sentence in your words; no quote from the CV."),
+      description: z24.string().max(300).optional().describe("One sentence in your words, in the user's language; no quote from the CV."),
+      description_fr: z24.string().max(300).optional().describe("The same sentence in French."),
+      description_en: z24.string().max(300).optional().describe("The same sentence in English."),
       really_different: z24.boolean().default(false).describe("The user said it differs from the close skill they already have.")
     })).min(1).max(30)
   },

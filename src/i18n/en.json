@@ -5069,6 +5069,12 @@
       "done_other": "{{count}} duplicates merged",
       "closeTo": "You already have “{{label}}”: is this really a different skill?",
       "addAnyway": "Add anyway"
+    },
+    "evidenceOrigin": {
+      "cv": "CV / LinkedIn",
+      "linkedin": "CV / LinkedIn",
+      "conversation": "Conversation with the assistant",
+      "document": "Document"
     }
   },
   "needSuggestions": {
