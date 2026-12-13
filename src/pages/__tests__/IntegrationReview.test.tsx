@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { INTEGRATION_EXAMPLE } from "@/lib/integration/format";
 
@@ -9,17 +9,19 @@ const calls: { table: string; op: string; values?: any }[] = [];
 const draft = { id: "d1", assistant: "Claude", payload: INTEGRATION_EXAMPLE, created_at: "2026-12-10T08:00:00Z", updated_at: "2026-12-10T08:00:00Z", expires_at: "2027-01-09T08:00:00Z" };
 let matches: any[] = [];
 let projectFound: any[] = [];
+let navList: any[] = [];
 function builder(table: string) {
-  let op = "select"; let values: any;
+  let op = "select"; let values: any; let columns = "";
   const answer = (): { data: any; error: any } => {
     calls.push({ table, op, values });
+    if (table === "integration_drafts" && op === "select" && columns.includes("name:")) return { data: navList, error: null };
     if (table === "integration_drafts" && op === "select") return { data: draft, error: null };
     if (table === "territories") return { data: [{ id: "t1", name: "Province de Namur", name_i18n: {}, level: "PROVINCE", official_code: "BE-WNA" }], error: null };
     if (op === "insert") return { data: { id: `${table}-1` }, error: null };
     return { data: [], error: null };
   };
   const b: any = {
-    select: () => b, eq: () => b, ilike: () => b, limit: () => b, in: () => b, order: () => b,
+    select: (c?: string) => { if (op === "select") columns = c ?? ""; return b; }, eq: () => b, ilike: () => b, limit: () => b, in: () => b, order: () => b,
     insert: (v: any) => { op = "insert"; values = v; return b; },
     update: (v: any) => { op = "update"; values = v; return b; },
     delete: () => { op = "delete"; return b; },
@@ -55,13 +57,17 @@ import IntegrationReview from "../IntegrationReview";
 let actorFound: any[] = [];
 const READS = ["rpc:find_integration_matches", "rpc:find_integration_project_matches", "rpc:find_integration_actor_matches"];
 
+function Where() {
+  return <p data-testid="where">{useLocation().pathname}</p>;
+}
+
 function show() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/integrer/d1"]}>
         <Routes>
-          <Route path="/integrer/:draftId" element={<IntegrationReview />} />
+          <Route path="/integrer/:draftId" element={<><IntegrationReview /><Where /></>} />
           <Route path="/guilds/:id" element={<p>page de la guilde</p>} />
           <Route path="/companies/:id" element={<p>page de l'organisation</p>} />
         </Routes>
@@ -157,5 +163,31 @@ describe("IntegrationReview", () => {
     fireEvent.change(objective, { target: { value: "" } });
     expect(screen.getByText("integrationReview.cannotValidateObjective")).toBeTruthy();
     expect((screen.getByText("integrationReview.validate").closest("button") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("passe d'un dossier à l'autre et ouvre le suivant après une décision", async () => {
+    calls.length = 0; matches = []; projectFound = []; actorFound = [];
+    navList = [
+      { id: "d0", name: "Plus récent", updated_at: "2026-12-12T08:00:00Z", held_at: null },
+      { id: "d1", name: "Ce dossier", updated_at: "2026-12-10T08:00:00Z", held_at: null },
+      { id: "d9", name: "En pause", updated_at: "2026-12-13T08:00:00Z", held_at: "2026-12-13T09:00:00Z" },
+      { id: "d2", name: "Plus ancien", updated_at: "2026-12-01T08:00:00Z", held_at: null },
+    ];
+    show();
+    const select = (await screen.findByLabelText("integrationReview.nav.choose")) as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(["d0", "d1", "d2", "d9"]);
+    expect(select.value).toBe("d1");
+    fireEvent.click(screen.getByLabelText("integrationReview.nav.next"));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/integrer/d2"));
+    fireEvent.change(await screen.findByLabelText("integrationReview.nav.choose"), { target: { value: "d1" } });
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/integrer/d1"));
+    await screen.findByDisplayValue("Ouvrir un jardin-école dans 5 communes");
+    fireEvent.click(screen.getByText("integrationReview.delete"));
+    await screen.findByText("integrationReview.deleteTitle");
+    const buttons = screen.getAllByText("integrationReview.delete");
+    fireEvent.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/integrer/d2"));
+    expect(calls.some((c) => c.table === "integration_drafts" && c.op === "delete")).toBe(true);
+    navList = [];
   });
 });
