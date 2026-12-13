@@ -911,6 +911,20 @@
       "when": 1797123309517,
       "tag": "0129_company_topics_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1797126485358,
+      "tag": "0130_integration_drafts_twelve",
+      "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1797126495274,
+      "tag": "0131_journeys_without_drafts",
+      "breakpoints": true
     }
   ]
 }
