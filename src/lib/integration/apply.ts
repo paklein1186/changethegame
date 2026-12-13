@@ -92,7 +92,13 @@ export function addsNeeds(q: QuestChoice): boolean {
 
 export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string | null; companyId: string | null; recordId: string; questIds: string[] }> {
   const { client, userId, draftId, dossier, decision, selection } = input;
-  const progress: IntegrationProgress = { quests: {}, needs: {}, ...input.progress };
+  // La reprise part de ce que la base a enregistré, jamais de la copie gardée par la page : après un échec, la page
+  // repassait l'ancienne progression, et chaque nouveau clic recréait l'organisation et son lien (makesense en trois
+  // exemplaires, 2026-12-13).
+  const { data: stored } = await client.from("integration_drafts" as any).select("payload").eq("id", draftId).maybeSingle();
+  const basePayload = ((stored as { payload?: Record<string, unknown> } | null)?.payload ?? input.rawPayload) as Record<string, unknown>;
+  const savedProgress = (basePayload?._progress && typeof basePayload._progress === "object" ? basePayload._progress : {}) as IntegrationProgress;
+  const progress: IntegrationProgress = { quests: {}, needs: {}, ...input.progress, ...savedProgress };
   progress.quests = { ...(progress.quests ?? {}) };
   progress.needs = { ...(progress.needs ?? {}) };
   progress.links = { ...(progress.links ?? {}) };
@@ -108,7 +114,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     done += 1;
     input.onStep?.(done, total);
     const { error } = await client.from("integration_drafts" as any)
-      .update({ payload: { ...input.rawPayload, _progress: progress }, updated_at: new Date().toISOString() })
+      .update({ payload: { ...basePayload, _progress: progress }, updated_at: new Date().toISOString() })
       .eq("id", draftId);
     if (error) throw error;
   };
