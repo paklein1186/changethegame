@@ -157,3 +157,22 @@ export function actorProjectIndexes(projets: string[], titles: string[]): number
   const wanted = new Set(projets.map(norm).filter(Boolean));
   return titles.flatMap((title, i) => (wanted.has(norm(title)) ? [i] : []));
 }
+
+/**
+ * L'id de la fiche à créer pour un acteur sans fiche : le même pour un dossier et un acteur, d'un affichage à l'autre,
+ * pour que le texte d'invitation, copié avant la validation, mène à la fiche qui sera créée.
+ */
+export function actorCompanyId(draftId: string, actorIndex: number): string {
+  const seed = `${draftId}:acteur:${actorIndex}`;
+  const words = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b].map((h0) => {
+    let h = h0 >>> 0;
+    for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193 + h0) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+    return (Math.imul(h ^ (h >>> 13), 0xc2b2ae35) ^ (h >>> 16)) >>> 0;
+  });
+  const hex = words.map((w) => w.toString(16).padStart(8, "0")).join("").split("");
+  hex[12] = "4";
+  hex[16] = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+  const s = hex.join("");
+  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
+}

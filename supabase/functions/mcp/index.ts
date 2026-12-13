@@ -670,7 +670,7 @@ var integrationSchema = z9.object({
     }).optional()
   }),
   quetes: z9.array(questSchema).max(30).default([]),
-  acteurs: z9.array(actorSchema).max(30).default([]).describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."),
+  acteurs: z9.array(actorSchema).max(30).default([]).describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."),
   manquant: z9.array(z9.string().trim().min(1).max(120)).max(30).default([]).describe("What was looked for and not found (logo, budget\u2026). Those fields stay empty on the platform.")
 }).passthrough();
 var INTEGRATION_EXAMPLE = {

@@ -5240,16 +5240,18 @@
     },
     "actors": {
       "title": "Acteurs autour des projets ({{count}})",
-      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Les autres sont à inviter par vous : rien n'est créé à leur nom.",
+      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Pour les autres, si vous les gardez cochés, une fiche publique est créée à la validation, sans gestionnaire : la structure pourra demander à la gérer.",
       "include": "Prendre en compte cet acteur",
       "link": "Relier à la fiche « {{name}} »",
-      "invite": "À inviter",
+      "invite": "Créer sa fiche (sans gestionnaire)",
       "noProject": "Aucune quête du dossier n'est nommée pour cet acteur : vous pourrez le relier depuis la quête.",
       "projects": "Soutient : {{titles}}",
       "inviteText": "Texte d'invitation à envoyer vous-même",
       "copy": "Copier",
       "copied": "Copié",
-      "pending": "En attente de son accord"
+      "pending": "En attente de son accord",
+      "willCreate": "Sa fiche sera créée à la validation, sans gestionnaire, et reliée aux quêtes qu'il soutient. La structure demande à la gérer, un admin de la plateforme valide ; ses liens attendent son accord.",
+      "claimInvitation": "Bonjour {{name}},\n\nNous vous citons comme acteur de « {{project}} » sur changethegame, la plateforme où nous coordonnons nos projets. Votre structure y a une fiche, sans gestionnaire pour l'instant : vous pouvez demander à la gérer, puis accepter le lien avec ce projet.\n\n{{url}}\n\nÀ bientôt !"
     },
     "role": {
       "financeur": "Financeur",
@@ -5262,7 +5264,7 @@
     "resume": "Reprendre",
     "resumed": "Ce dossier revient dans « À traiter ».",
     "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
-    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{invite}} à inviter."
+    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{created}} fiche(s) d'acteur créée(s)."
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -15877,6 +15879,18 @@
     "newUser": {
       "title": "Nouvelle personne inscrite",
       "body": "{{name}} vient de s'inscrire."
+    },
+    "companyClaimRequested": {
+      "title": "Fiche revendiquée",
+      "body": "{{actor}} demande à gérer « {{entity}} »"
+    },
+    "companyClaimAccepted": {
+      "title": "Demande acceptée",
+      "body": "Vous gérez maintenant « {{entity}} »"
+    },
+    "companyClaimRefused": {
+      "title": "Demande non retenue",
+      "body": "Votre demande pour gérer « {{entity}} » n'a pas été retenue"
     }
   },
   "guildDelete": {
@@ -16003,7 +16017,8 @@
       "distribution_concern": "Répartitions contestées",
       "payment_failed": "Paiements en échec",
       "idea": "Idées nouvelles",
-      "new_user": "Inscriptions des 7 derniers jours"
+      "new_user": "Inscriptions des 7 derniers jours",
+      "company_claim": "Revendications de fiches d'acteurs"
     }
   },
   "notifSettings": {
@@ -16707,5 +16722,22 @@
     "noMatch": "Aucun territoire de ce nom.",
     "remove": "Retirer {{name}}",
     "fromProfile": "Repris de votre profil : retirez-en ou ajoutez-en d'autres."
+  },
+  "companyClaim": {
+    "notice": "Fiche ajoutée par un réseau qui cite cette structure : elle n'a pas encore de gestionnaire.",
+    "claim": "C'est ma structure : demander à la gérer",
+    "messagePlaceholder": "Votre rôle dans la structure (facultatif)",
+    "pending": "Votre demande est envoyée : un admin de la plateforme la valide.",
+    "loginToClaim": "Se connecter pour la gérer",
+    "claimed": "Demande envoyée",
+    "claimFailed": "La demande n'a pas pu être envoyée.",
+    "requests": "Demandes pour gérer cette fiche",
+    "someone": "Quelqu'un",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "accepted": "Demande acceptée",
+    "refused": "Demande refusée",
+    "decideFailed": "La décision n'a pas été enregistrée.",
+    "addedBy": "Ajoutée par {{guild}}"
   }
 }

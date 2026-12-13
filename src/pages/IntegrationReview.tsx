@@ -23,12 +23,11 @@ import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
 import { parseDossier, porteurFor, questReady } from "@/lib/integration/format";
 import {
-  actorMatches, actorProjectIndexes, canValidateHolder, closeMatches, decideActor, decideCompany, decideOrganisation, decideProject,
+  actorCompanyId, actorMatches, actorProjectIndexes, canValidateHolder, closeMatches, decideActor, decideCompany, decideOrganisation, decideProject,
   holderHasCompany, holderHasGuild, INVITE_ACTOR, NEW_GUILD, NEW_QUEST, projectMatches,
   type ActorMatch, type Holder, type OrgMatch, type ProjectDecision, type ProjectMatch,
 } from "@/lib/integration/plan";
 import { actorTargets, addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
-import { invitationText } from "@/lib/assistantProposals";
 import { watchFromDossier } from "@/lib/assistantWatch";
 import { neighbours, nextToReview, orderDrafts, type DraftNavRow } from "@/lib/integration/navigation";
 
@@ -232,7 +231,10 @@ function DraftReview({ draftId }: { draftId: string }) {
         on: questReady(q) || q.forme === "collectif", visible: true, image: !!q.image, title: q.titre, description: q.description ?? "",
         needs: q.besoins.map(() => true), form: q.forme, objective: q.objectif ?? "",
       })),
-      actors: dossier.acteurs.map((a) => ({ on: true, link: null as { entity_type: "GUILD" | "COMPANY"; id: string } | null, projects: actorProjectIndexes(a.projets, dossier.quetes.map((q) => q.titre)) })),
+      actors: dossier.acteurs.map((a, ai) => ({
+        on: true, link: null as { entity_type: "GUILD" | "COMPANY"; id: string } | null,
+        projects: actorProjectIndexes(a.projets, dossier.quetes.map((q) => q.titre)), newId: actorCompanyId(draftId, ai),
+      })),
     });
   }, [dossier, selection]);
 
@@ -362,6 +364,7 @@ function DraftReview({ draftId }: { draftId: string }) {
     needs: selectedNeeds,
     actors: chosenActors.filter((a) => a.link && applied && actorTargets(applied, a).length).length,
     invite: chosenActors.filter((a) => !a.link).length,
+    created: chosenActors.filter((a) => !a.link).length,
   });
   const setActor = (ai: number, patch: Partial<NonNullable<IntegrationSelection["actors"]>[number]>) =>
     setSelection((s) => s && { ...s, actors: (s.actors ?? []).map((a, i) => (i === ai ? { ...a, ...patch } : a)) });
@@ -635,7 +638,9 @@ function DraftReview({ draftId }: { draftId: string }) {
               const d = decideActor(actorFound, ai, actorChoice[ai]);
               const titles = c.projects.map((qi) => (applied ?? selection).quests[qi]?.title).filter(Boolean);
               const linkedQuests = applied ? actorTargets(applied, { ...c, link: d.kind === "link" ? { entity_type: d.match.entity_type, id: d.match.id } : null }) : [];
-              const invite = invitationText(a.nom, titles[0] ?? org.nom);
+              // Sans fiche : elle sera créée à cet id, sans gestionnaire ; l'invitation y mène pour que la structure la revendique.
+              const ficheUrl = `${window.location.origin}/companies/${c.newId ?? actorCompanyId(draftId, ai)}`;
+              const invite = t("integrationReview.actors.claimInvitation", { name: a.nom, project: titles[0] ?? org.nom, url: ficheUrl });
               return (
                 <article key={ai} className={`rounded-2xl border bg-card p-4 space-y-2 ${c.on ? "border-border" : "border-dashed border-border opacity-60"}`}>
                   <div className="flex items-start gap-3">
@@ -651,7 +656,7 @@ function DraftReview({ draftId }: { draftId: string }) {
                         : <p className="text-xs text-muted-foreground">{t("integrationReview.actors.noProject")}</p>}
                       <SourceLine source={a.source} />
                     </div>
-                    <StateBadge state={d.kind === "link" ? "exist" : "gap"} />
+                    <StateBadge state={d.kind === "link" ? "exist" : c.on ? "new" : "gap"} />
                   </div>
                   {found.length > 0 && (
                     <fieldset className="ml-7 rounded-xl bg-muted/40 p-3 space-y-1" disabled={!c.on}>
@@ -667,6 +672,7 @@ function DraftReview({ draftId }: { draftId: string }) {
                   )}
                   {c.on && d.kind === "invite" && (
                     <div className="ml-7 rounded-xl border border-dashed border-border p-3 space-y-2">
+                      <p className="text-xs text-muted-foreground">{t("integrationReview.actors.willCreate")}</p>
                       <p className="text-xs font-medium">{t("integrationReview.actors.inviteText")}</p>
                       <pre className="whitespace-pre-wrap break-words font-sans text-xs text-muted-foreground">{invite}</pre>
                       <Button size="sm" variant="outline" type="button"

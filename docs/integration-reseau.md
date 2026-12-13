@@ -135,7 +135,11 @@ Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/Integratio
   écrit. Un lieu (`lieu`, jardin, tiers-lieu) ou un groupe (`collectif`) devient une guilde reliée au réseau du
   porteur, sans besoins ; un lieu arrive décoché.
 - **Acteurs** (`acteurs[]`, rôle financeur, partenaire, sponsor ou lieu, avec les titres des quêtes soutenues) :
-  ceux qui ont une fiche sont reliés à ces quêtes par `request_quest_link`, en attente de leur accord ; les autres
-  sont listés « à inviter » avec un texte à envoyer par la personne. Rien n'est créé à leur nom.
+  ceux qui ont une fiche sont reliés à ces quêtes par `request_quest_link`, en attente de leur accord. Les autres,
+  si la personne les garde cochés, reçoivent une fiche d'organisation à la validation (décision de PA du
+  2026-12-13) : `create_actor_company` la crée sans gestionnaire (`awaiting_claim`), à l'id que la page a choisi
+  (le texte d'invitation, copié avant, y mène), reprend une fiche du même nom ou du même site, et ses liens attendent.
+  La structure demande à la gérer (`request_company_claim`), un admin de la plateforme décide (`decide_company_claim`,
+  « À traiter »). Décochés, rien n'est créé.
 - **Mise en attente** : `integration_drafts.held_at` retire un dossier de « À traiter » ; il reste sur
   `/integrer#mes-dossiers` et expire toujours au bout de 30 jours.

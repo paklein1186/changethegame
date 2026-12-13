@@ -166,6 +166,7 @@
 ## Imported places
 
 - Claiming a page imported by an agent is a request (`guild_claim_requests`), decided by whoever manages that agent or a platform admin (`decide_guild_claim`). Never make the claimant admin directly: anyone could take over a real place's page.
+- An outside actor of an integration dossier that has no page gets one when the person keeps it ticked and validates (PA's decision, 2026-12-13): `create_actor_company` creates an organisation with no manager (`companies.awaiting_claim`, `added_by_guild_id`; who added it stays in `actor_company_origins`, closed to the browser), reuses a page with the same name or website, and its quest links stay pending. The organisation asks through `request_company_claim` and a platform admin decides with `decide_company_claim` (« À traiter », kind `company_claim`); never give the page to the person who added it. Rerun `supabase/tests/actor_companies.sql` after touching them.
 
 ## Language
 

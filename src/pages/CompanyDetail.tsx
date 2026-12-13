@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { CompanyClaimBanner } from "@/components/company/CompanyClaimBanner";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState, useMemo } from "react";
@@ -178,6 +179,7 @@ export default function CompanyDetail() {
 
   return (
     <PageShell>
+      <CompanyClaimBanner company={company as any} />
       <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.back")}
