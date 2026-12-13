@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupJourneys, nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
+import { entityHref, groupJourneys, nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
 
 const j = (over: Partial<Journey>): Journey => ({
   journey: "seats", context_type: "COMPANY", context_id: "c", context_name: "Coopé", ref_id: "g", ref_name: "Guilde",
@@ -77,5 +77,14 @@ describe("journeys", () => {
     expect(sortJourneys([finished, net])).toEqual([net]);
     const initiative = j({ journey: "initiative", context_type: "GUILD", steps: [{ key: "presentation", done: true }, { key: "members", done: false }, { key: "first_need", done: false }] });
     expect(sortJourneys([initiative])).toEqual([]);
+  });
+
+  it("links each card to the quest, guild or organisation it is about, never to one's own profile", () => {
+    const j = (context_type: string, context_id: string | null) => ({ journey: "initiative", context_type, context_id, steps: [] } as unknown as Journey);
+    expect(entityHref(j("QUEST", "q1"))).toBe("/quests/q1");
+    expect(entityHref(j("GUILD", "g1"))).toBe("/guilds/g1");
+    expect(entityHref(j("COMPANY", "c1"))).toBe("/companies/c1");
+    expect(entityHref(j("PROFILE", "u1"))).toBeNull();
+    expect(entityHref(j("QUEST", null))).toBeNull();
   });
 });

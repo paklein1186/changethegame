@@ -70,6 +70,22 @@ function entitySettings(type = "", id = ""): string {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
 }
 
+/**
+ * La page de ce dont parle le parcours (quête, guilde, organisation), pour la consulter depuis la carte
+ * (PA, 2026-12-13 : sans elle, une carte « Votre initiative : … » arrivait sans qu'on sache où elle mène).
+ * null pour ses propres parcours (profil, brouillon).
+ */
+export function entityHref(j: Journey = ANY()): string | null {
+  const id = j.context_id;
+  if (!id) return null;
+  switch (j.context_type) {
+    case "QUEST": return `/quests/${id}`;
+    case "GUILD": return `/guilds/${id}`;
+    case "COMPANY": return `/companies/${id}`;
+    default: return null;
+  }
+}
+
 /** Le lien qui permet de faire une étape ; null quand elle attend quelqu'un d'autre. */
 export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId = ""): string | null {
   if (isWaiting(j, step)) return null;
