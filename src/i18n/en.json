@@ -5056,25 +5056,50 @@
       "open_one": "Group duplicates ({{count}} group)",
       "open_other": "Group duplicates ({{count}} groups)",
       "openNone": "Group skills",
-      "title": "Group duplicate skills",
-      "intro": "These skills seem to say the same thing. In each group, tick the real duplicates and choose the label you keep.",
+      "title": "Group my skills",
+      "intro": "Merge real duplicates, or file close skills under a domain: they stay visible as nuances, and the domain is what people book.",
       "keepHint": "The selected label is kept",
-      "none": "No obvious duplicates: you can build a group below.",
+      "none": "No obvious duplicates: build a group below, for instance to file several skills under a domain.",
       "manual": "Build a group: pick at least two skills",
       "addGroup": "Add this group",
-      "services": "Merged skills are removed from your profile and their free service is paused, not deleted. The one you keep stays a service.",
+      "services": "Merging removes the other labels from your profile (their service is paused, not deleted). Filing under a domain keeps every skill: people then book the domain.",
       "submit_one": "Merge ({{count}} fewer skill)",
       "submit_other": "Merge ({{count}} fewer skills)",
       "done_one": "{{count}} duplicate merged",
       "done_other": "{{count}} duplicates merged",
       "closeTo": "You already have “{{label}}”: is this really a different skill?",
-      "addAnyway": "Add anyway"
+      "addAnyway": "Add anyway",
+      "apply_one": "Apply ({{count}} group)",
+      "apply_other": "Apply ({{count}} groups)",
+      "applied_one": "{{count}} group applied",
+      "applied_other": "{{count}} groups applied"
     },
     "evidenceOrigin": {
       "cv": "CV / LinkedIn",
       "linkedin": "CV / LinkedIn",
       "conversation": "Conversation with the assistant",
       "document": "Document"
+    },
+    "domains": {
+      "hint": "Ticked skills stay, filed under the domain",
+      "mode": "What to do with this group",
+      "modes": {
+        "domain": "File under a domain (keep the nuances)",
+        "merge": "Merge (one label)"
+      },
+      "target": "Domain",
+      "newDomain": "New domain",
+      "name": "Domain name",
+      "namePlaceholder": "Domain name, e.g. Territorial strategy",
+      "count_one": "{{count}} skill",
+      "count_other": "{{count}} skills",
+      "ungroup": "Take out of the domain",
+      "dissolve": "Undo the domain (the skills stay)",
+      "dissolved": "Domain undone: its skills stay on your profile",
+      "proposed": "Proposed domain",
+      "proposedHint": "Would group: {{labels}}",
+      "confirmed": "Domain created",
+      "bookHint": "People book the domain; its skills give the nuances."
     }
   },
   "needSuggestions": {

@@ -49,3 +49,26 @@ export function splitProposed(skills = ANY(), existing = ANY()) {
   }
   return { send, close };
 }
+
+/**
+ * Les compétences d'une personne pour son assistant (list_my_skills) : les domaines avec leurs compétences, puis
+ * les compétences seules. Chaque compétence garde son id, ses libellés français et anglais et son statut.
+ */
+export function skillsWithDomains(list = ANY()) {
+  const all = rows(list);
+  const view = (c = ANY()) => ({
+    id: String(c.id),
+    label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
+    label_en: Object(c.label_i18n ?? {}).en ?? c.label,
+    category: c.category ?? null,
+    status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status),
+  });
+  const domains = all.filter((c) => c.is_domain).map((d) => ({
+    ...view(d),
+    skills: all.filter((c) => !c.is_domain && c.domain_id === d.id).map(view),
+    // Un domaine proposé, pas encore confirmé : les compétences qu'il regrouperait.
+    proposed_skill_ids: Array.isArray(d.proposed_members) ? d.proposed_members : undefined,
+  }));
+  const inDomain = new Set(all.filter((c) => !c.is_domain && c.domain_id && all.some((d) => d.id === c.domain_id)).map((c) => c.id));
+  return { domains, skills: all.filter((c) => !c.is_domain && !inDomain.has(c.id)).map(view) };
+}
