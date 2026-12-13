@@ -15346,6 +15346,7 @@
     "allDrafts": "All my dossiers, including those on hold"
   },
   "integrateNetwork": {
+    "howto": "Connecting an assistant: how it works",
     "kicker": "Learning networks, collectives, organisations",
     "title": "Bring your network in through your AI assistant",
     "subtitle": "No form to fill in: your assistant reads your documents, prepares your network's dossier (organisation, territory, projects, needs), and you review it before anything is created.",

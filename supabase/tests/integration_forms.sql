@@ -35,6 +35,8 @@ BEGIN
   d := pg_temp.ask(1, 'SELECT save_integration_draft(''{"format":"ctg-integration/0.1","organisation":{"nom":"Réseau formes"}}''::jsonb, ''Claude'')');
   PERFORM pg_temp.expect('le dossier est à traiter',
     pg_temp.ask(1, 'SELECT count(*)::text FROM home_pending_actions() WHERE kind = ''integration_draft'''), '1');
+  PERFORM pg_temp.expect('un dossier pas encore validé n''est pas dans « Mes parcours » (20270116100000)',
+    pg_temp.ask(1, 'SELECT count(*)::text FROM my_journeys() WHERE journey = ''network'''), '0');
 
   -- Mise en attente
   PERFORM pg_temp.expect('l''auteur le met en attente',
