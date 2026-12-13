@@ -15365,6 +15365,12 @@
     "showAll": "Show all {{count}} needs",
     "showLess": "Show less"
   },
+  "guildQuestResources": {
+    "title": "Quest resources ({{count}})",
+    "subtitle": "What the guild's projects have and can share, and what their members said they can bring.",
+    "ofProject": "Resource of the project",
+    "showAll": "See all {{count}} resources"
+  },
   "territoryHighlights": {
     "guildsTitle": "Most active guilds",
     "guildsHint": "The collectives carrying the most quests in {{name}} right now.",
