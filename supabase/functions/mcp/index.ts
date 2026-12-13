@@ -519,6 +519,10 @@ var ENTITY_SPECS = {
     nameField: "name",
     fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
     required: ["name"],
+    // Les territoires et thèmes d'une personne : sans eux, l'assistant concluait qu'un territoire choisi dans les
+    // réglages manquait au profil (Joigny, 2026-12-13).
+    topics: { table: "user_topics", fk: "user_id" },
+    territories: { table: "user_territories", fk: "user_id" },
     path: "/users/{user_id}"
   }
 };
@@ -579,7 +583,10 @@ function pickPatch(type = "organisation", changes = Object({})) {
 // src/lib/integration/format.ts
 var INTEGRATION_FORMAT = "ctg-integration/0.1";
 var NEED_CATEGORY_VALUES = ["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
-var ORGANISATION_TYPES = ["reseau_apprenant", "association", "cooperative", "collectif", "entreprise", "autre"];
+var ORGANISATION_TYPES = ["reseau_apprenant", "association", "cooperative", "collectif", "lieu", "entreprise", "banque_finance", "fondation", "collectivite", "autre"];
+var PORTEURS = ["guilde", "organisation", "les_deux"];
+var PROJECT_FORMS = ["quete", "collectif", "lieu"];
+var ACTOR_ROLES = ["financeur", "partenaire", "sponsor", "lieu"];
 var QUEST_STATES = ["en_cours", "ouverte", "idee"];
 var natureEnum = z9.enum(["projet", "mission", "methode"]);
 var QUEST_NATURES = natureEnum.options;
@@ -613,6 +620,9 @@ var needSchema = z9.object({
 });
 var questSchema = z9.object({
   titre: required(200),
+  forme: z9.enum(["quete", "collectif", "lieu"]).default("quete").describe("quete: a mission with a precise, actionable objective; collectif: a group or network of its own (becomes a guild); lieu: a place (garden, third place, farm), which is never a quest by itself (becomes a place guild, unticked by default)."),
+  objectif: z9.string().trim().max(300).optional().describe("For a quete: what will be done or obtained, concrete and checkable (e.g. \xAB Recruter 40 coop\xE9rateurs d'ici juin \xBB), taken from the documents. A quete without one is left unticked on the review page."),
+  echeance: z9.string().trim().max(60).optional().describe("Deadline or period when the documents give one (e.g. \xAB juin 2027 \xBB)."),
   description: z9.string().trim().max(4e3).optional().describe("Taken from the network's documents, never invented."),
   statut: z9.enum(QUEST_STATES).default("en_cours"),
   nature: natureEnum.default("projet").describe("projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."),
@@ -626,6 +636,13 @@ var questSchema = z9.object({
   source,
   besoins: z9.array(needSchema).max(20).default([]).describe("Needs written in the documents only: the platform suggests the others itself.")
 });
+var actorSchema = z9.object({
+  nom: required(200),
+  role: z9.enum(["financeur", "partenaire", "sponsor", "lieu"]).default("partenaire"),
+  site: z9.string().trim().url().max(300).optional(),
+  projets: z9.array(z9.string().trim().min(1).max(200)).max(30).default([]).describe("Titles of the dossier's quests this actor supports."),
+  source
+});
 var integrationSchema = z9.object({
   format: z9.literal(INTEGRATION_FORMAT),
   prepare_par: z9.object({
@@ -635,6 +652,7 @@ var integrationSchema = z9.object({
   organisation: z9.object({
     nom: required(200),
     type: z9.enum(ORGANISATION_TYPES).default("reseau_apprenant"),
+    porteur: z9.enum(["guilde", "organisation", "les_deux"]).optional().describe("guilde: a network or collective that runs meetings and gatherings with its members; organisation: a legal structure that gives visibility, partnerships or funding (a company, a bank, a foundation, a local authority); les_deux: a structure that also hosts a community. The person confirms on the review page."),
     site: z9.string().trim().url().max(300).optional(),
     reseaux: z9.object({
       linkedin: social(["linkedin.com"]),
@@ -652,6 +670,7 @@ var integrationSchema = z9.object({
     }).optional()
   }),
   quetes: z9.array(questSchema).max(30).default([]),
+  acteurs: z9.array(actorSchema).max(30).default([]).describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."),
   manquant: z9.array(z9.string().trim().min(1).max(120)).max(30).default([]).describe("What was looked for and not found (logo, budget\u2026). Those fields stay empty on the platform.")
 }).passthrough();
 var INTEGRATION_EXAMPLE = {
@@ -660,6 +679,7 @@ var INTEGRATION_EXAMPLE = {
   organisation: {
     nom: "R\xE9seau apprenant (exemple)",
     type: "reseau_apprenant",
+    porteur: "guilde",
     site: "https://exemple.org",
     logo: { url: "https://exemple.org/images/logo.png", source: "exemple.org (en-t\xEAte du site)" },
     reseaux: { linkedin: "https://www.linkedin.com/company/exemple", instagram: "https://www.instagram.com/exemple", source: "exemple.org (pied de page)" },
@@ -668,7 +688,10 @@ var INTEGRATION_EXAMPLE = {
     territoire: { nom: "Province de Namur", code: "BE-WNA" }
   },
   quetes: [{
-    titre: "Jardins-\xE9coles dans 5 communes",
+    titre: "Ouvrir un jardin-\xE9cole dans 5 communes",
+    forme: "quete",
+    objectif: "Un jardin-\xE9cole ouvert dans chacune des 5 communes partenaires, avec un mara\xEEcher r\xE9f\xE9rent",
+    echeance: "juin 2027",
     description: "R\xE9sum\xE9 repris du rapport d'activit\xE9.",
     statut: "en_cours",
     nature: "projet",
@@ -679,6 +702,7 @@ var INTEGRATION_EXAMPLE = {
     source: "rapport-2026.pdf, p. 4",
     besoins: [{ titre: "Animateur\xB7rice nature, 2 jours par mois", categorie: "SKILLS", source: "note-jardins-ecoles.docx" }]
   }],
+  acteurs: [{ nom: "Banque \xE9thique (exemple)", role: "financeur", projets: ["Ouvrir un jardin-\xE9cole dans 5 communes"], source: "rapport-2026.pdf, p. 9" }],
   manquant: ["budget par projet"]
 };
 var INTEGRATION_GUIDE = [
@@ -690,11 +714,13 @@ var INTEGRATION_GUIDE = [
   "2b. Images: look for the organisation's logo (site header, or the home page's og:image) and, for each project, the picture its own page publishes (main photo or og:image). Give `organisation.logo` and each quest's `image` as a direct https address of that image file, with the page as `source`. Never a generated, stock or AI image, never a picture of an identifiable person without the network's say; if you find none, leave it out and add it to `manquant`. The person ticks each image before it is used.",
   "2c. Social media: give the organisation's own LinkedIn, Instagram and X pages in `organisation.reseaux`, as its website links them. Never a person's profile.",
   "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode).",
-  "3. Quests are the network's projects or learning communities that are active or about to start. Focus on the projects that matter most here: territorial projects or projects with a social or environmental impact, that involve a community, cooperation or several actors, that work in a contributive way, and that deserve a showcase or could inspire others. Say which of these apply in `dimensions`, and add `vitrine` with the reason when a project deserves to be shown. Leave out internal or purely administrative projects. Needs are what those projects say they are looking for.",
-  "4. Do not include people's personal details. Invitations, places, know-how and meetings come in later versions of the format and are ignored for now.",
+  "3. Who carries it (`organisation.porteur`): guilde for a network or collective that gathers members (meetings, events); organisation for a legal structure that gives visibility, partnerships or funding (company, ethical bank, foundation, local authority: never a guild); les_deux for a structure that also hosts a community. Set `type` accordingly (banque_finance for a bank or a funder).",
+  "3b. Quests are precise missions: something to do or obtain, with an actionable `objectif` (\xAB Recruter 40 coop\xE9rateurs d'ici juin \xBB, \xAB Ouvrir un jardin-\xE9cole dans 5 communes \xBB) and an `echeance` when the documents give one. A place (garden, third place, farm) or an ongoing activity without a goal is not a quest: give it `forme: lieu` (or `collectif` for a group of its own), and turn into quests only the concrete missions the documents describe there. Focus on territorial projects or projects with a social or environmental impact, that involve a community, cooperation or several actors, that work in a contributive way, and that deserve a showcase; say which apply in `dimensions`, add `vitrine` with the reason when one deserves to be shown. Leave out internal or purely administrative projects. Needs are what those missions say they are looking for.",
+  "3c. Outside actors (funders, partners, sponsors, places) go in `acteurs`, with the titles of the quests they support. Never as a quest or as the organisation.",
+  "4. Do not include people's personal details. Invitations, know-how and meetings come in later versions of the format and are ignored for now.",
   "5. Call find_existing first, with the titles of its projects: if the network, a guild of it, one of its projects or its territory already exists, reuse its exact name and the territory's official code; existing projects are linked, not created again.",
   "6. Then call propose_integration with the dossier and give the person the review link it returns.",
-  `Need categories: ${NEED_CATEGORY_VALUES.join(", ")}. Organisation types: ${ORGANISATION_TYPES.join(", ")}. Quest states: ${QUEST_STATES.join(", ")}.`
+  `Need categories: ${NEED_CATEGORY_VALUES.join(", ")}. Organisation types: ${ORGANISATION_TYPES.join(", ")}. Carriers: ${PORTEURS.join(", ")}. Project forms: ${PROJECT_FORMS.join(", ")}. Actor roles: ${ACTOR_ROLES.join(", ")}. Quest states: ${QUEST_STATES.join(", ")}.`
 ].join("\n");
 
 // src/lib/mcp/tools/describe-integration-format.ts
@@ -735,16 +761,17 @@ import { z as z10 } from "npm:zod@^3.25.76";
 var find_existing_default = defineTool11({
   name: "find_existing",
   title: "Find what already exists",
-  description: "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name), whether its projects already exist as quests or guilds (same name), and find its territory by official code or name. Reuse what exists rather than duplicating it.",
+  description: "Before preparing an integration dossier, check whether the network already has a guild on changethegame (same name or website, or a close name), whether it already exists as an organisation (a bank, a foundation, a company), whether its projects already exist as quests or guilds (same name), whether the outside actors of its projects (funders, partners) are already on changethegame, and find its territory by official code or name. Reuse what exists rather than duplicating it.",
   inputSchema: {
     name: z10.string().trim().min(2).max(200).describe("The network or organisation name."),
     website: z10.string().trim().max(300).optional().describe("Its website, if known."),
     territory_name: z10.string().trim().max(120).optional().describe("Where it works: a commune, province, region or country."),
     territory_code: z10.string().trim().max(20).optional().describe("Official code if known, e.g. BE-WNA, FR-BFC, FR:89206."),
-    projects: z10.array(z10.string().trim().min(2).max(200)).max(50).optional().describe("Titles of the network's projects, to check whether they already exist as quests or guilds.")
+    projects: z10.array(z10.string().trim().min(2).max(200)).max(50).optional().describe("Titles of the network's projects, to check whether they already exist as quests or guilds."),
+    actors: z10.array(z10.string().trim().min(2).max(200)).max(49).optional().describe("Names of the outside actors of its projects (funders such as an ethical bank, partners, sponsors), to check whether they already have a page.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ name, website, territory_name, territory_code, projects }, ctx) => {
+  handler: async ({ name, website, territory_name, territory_code, projects, actors }, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const supabase = supabaseForToken(ctx.getToken() ?? "");
     const { data: guilds, error } = await supabase.rpc("find_integration_matches", { p_name: name, p_website: website ?? null });
@@ -755,6 +782,9 @@ var find_existing_default = defineTool11({
     const territories = byCode.length || !place ? byCode : (await supabase.from("territories").select("id, name, level, official_code").ilike("name", place.replace(/[\\%_]/g, (c) => `\\${c}`)).eq("is_deleted", false).limit(5)).data ?? [];
     const titles = projects ?? [];
     const found = titles.length ? (await supabase.rpc("find_integration_project_matches", { p_titles: titles })).data ?? [] : [];
+    const actorNames = [...actors ?? [], name];
+    const actorRows = Array.from(Object((await supabase.rpc("find_integration_actor_matches", { p_names: actorNames })).data ?? []), (row) => Object(row));
+    const ownIdx = actorNames.length - 1;
     const payload = {
       guilds: (guilds ?? []).map((g) => ({
         id: g.id,
@@ -764,6 +794,13 @@ var find_existing_default = defineTool11({
         same: g.same,
         you_administer_it: g.i_am_admin,
         imported_page_to_claim: g.claimable
+      })),
+      organisations: actorRows.filter((m) => m.idx === ownIdx && m.entity_type === "COMPANY").map((m) => ({ id: m.id, name: m.name, you_administer_it: m.i_am_admin })),
+      existing_actors: actorRows.filter((m) => m.idx !== ownIdx).map((m) => ({
+        actor: actorNames[m.idx],
+        kind: m.entity_type === "COMPANY" ? "organisation" : "guild",
+        id: m.id,
+        name: m.name
       })),
       territories,
       // Object() garde un type lisible une fois les annotations effacées par l'empaquetage.
@@ -776,7 +813,8 @@ var find_existing_default = defineTool11({
         you_administer_it: m.i_am_admin
       })),
       next_steps: ["propose_integration saves the dossier as a draft; the user reviews it at the address it returns before anything is created."],
-      projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier.",
+      projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier. A quest is a precise mission with an `objectif`; a place or an ongoing activity is `forme: lieu` or `collectif`, not a quest.",
+      actors_advice: "Put funders, partners and sponsors in `acteurs` with the exact name found here: existing ones are linked to the quests they support once they agree, the others are listed for the user to invite. A bank, a foundation or a company carrying the dossier is `porteur: organisation`, never a guild.",
       advice: (guilds ?? []).some((g) => g.same) ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one." : "No guild with this name or website: the review page will create one. Close names are listed in case one of them is the same network."
     };
     return {
@@ -804,12 +842,16 @@ var propose_integration_default = defineTool12({
     const url = `${SITE3}/integrer/${id}`;
     const quests = dossier.quetes?.length ?? 0;
     const needs = (dossier.quetes ?? []).reduce((n, q) => n + (q.besoins?.length ?? 0), 0);
+    const rows3 = Array.from(Object(dossier.quetes ?? []), (q) => Object(q));
+    const vague = rows3.filter((q) => (q.forme ?? "quete") === "quete" && !String(q.objectif ?? "").trim()).map((q) => String(q.titre));
+    const actors = Array.from(Object(dossier.acteurs ?? []), (a) => Object(a)).length;
+    const warning = vague.length ? ` ${vague.length} quest(s) have no objectif and arrive unticked: ${vague.join("; ")}. A quest is a precise mission (what will be done or obtained); give each an objectif and send the dossier again, or mark a place or an ongoing activity as forme lieu or collectif.` : "";
     return {
       content: [{
         type: "text",
-        text: `Draft saved: ${dossier.organisation.nom}, ${quests} quest(s), ${needs} need(s). Nothing is created yet. Give the person this link to review and validate it: ${url} . Once validated, the page offers to prepare a watch: then call get_watch and offer to install it as a scheduled task in your client (or set_watch to adjust it).`
+        text: `Draft saved: ${dossier.organisation.nom}, ${quests} project(s), ${needs} need(s), ${actors} outside actor(s).${warning} Nothing is created yet. Give the person this link to review and validate it: ${url} . Once validated, the page offers to prepare a watch: then call get_watch and offer to install it as a scheduled task in your client (or set_watch to adjust it).`
       }],
-      structuredContent: { draft_id: id, review_url: url, quests, needs }
+      structuredContent: { draft_id: id, review_url: url, quests, needs, actors, quests_without_objective: vague }
     };
   }
 });
@@ -943,7 +985,7 @@ var update_entity_default = defineTool15({
     id: z13.string().uuid().optional().describe("Entity id. Omit for `profile` (the user's own)."),
     changes: z13.record(z13.string(), z13.string().nullable()).optional().describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
     topics: z13.array(z13.string().min(1).max(80)).max(20).optional().describe("Replace the entity's topics with these existing topic names (organisations, guilds, quests, courses)."),
-    territory_ids: z13.array(z13.string().uuid()).max(20).optional().describe("Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses). Find ids with find_existing.")
+    territory_ids: z13.array(z13.string().uuid()).max(20).optional().describe("Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses and the user's own profile). Find ids with find_existing.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ type, id, changes, topics, territory_ids }, ctx) => {
@@ -1704,7 +1746,7 @@ function pendingHref(a = ANY5()) {
     case "booking":
       return a.total === 1 ? `/bookings/${a.first_id}` : "/work?tab=bookings";
     case "integration_draft":
-      return `/integrer/${a.first_id}`;
+      return a.total === 1 ? `/integrer/${a.first_id}` : "/integrer#mes-dossiers";
     case "role_request":
       return `/guilds/${id}/settings?tab=roles`;
     case "guild_application":

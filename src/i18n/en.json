@@ -5109,7 +5109,11 @@
       "cooperative": "Cooperative",
       "collectif": "Collective",
       "entreprise": "Company",
-      "autre": "Organisation"
+      "autre": "Organisation",
+      "lieu": "Place",
+      "banque_finance": "Bank or funder",
+      "fondation": "Foundation",
+      "collectivite": "Local authority"
     },
     "org": {
       "link": "This network already exists and you administer it: the quests are added to it, nothing is created twice.",
@@ -5127,13 +5131,19 @@
       "notFound": "Territory “{{name}}” not found: you can add it from the guild's settings."
     },
     "quests": {
-      "title": "Projects proposed as quests ({{count}})",
+      "title": "Proposed projects ({{count}})",
       "none": "The assistant proposed no project.",
       "include": "Create this quest",
       "noDescription": "No description found",
       "visible": "Visible right away",
       "hidden": "As a draft, visible later",
-      "image": "Project picture"
+      "image": "Project picture",
+      "objective": "Mission objective",
+      "objectivePlaceholder": "What will be done or obtained, e.g. « Recruit 40 cooperative members by June »",
+      "needsObjective": "A quest is a precise mission: give it an objective to create it.",
+      "deadline": "Deadline: {{when}}",
+      "form": "This project becomes",
+      "notQuest": "A collective or a place becomes a guild, linked to the carrier's network. Needs go into quests, not here."
     },
     "questState": {
       "en_cours": "In progress",
@@ -5201,7 +5211,49 @@
       "ready": "Watch prepared: install it in your assistant",
       "install": "Install",
       "failed": "The watch could not be prepared"
-    }
+    },
+    "form": {
+      "quete": "A quest (mission)",
+      "collectif": "A collective (guild)",
+      "lieu": "A place (guild)"
+    },
+    "holder": {
+      "title": "In what form?",
+      "guilde": "A guild",
+      "guildeHint": "For a network or collective that gathers members: meetings, decisions, shared quests.",
+      "organisation": "An organisation",
+      "organisationHint": "For a structure seeking visibility, partnerships or funding: company, ethical bank, foundation, local authority.",
+      "les_deux": "Both",
+      "les_deuxHint": "The organisation, and the guild of the community it runs, linked to each other.",
+      "companyExists": "This organisation already exists and you administer it: nothing is created twice.",
+      "companyAskAdmins": "This organisation already exists on changethegame and you do not administer it: ask its admins to add you, or choose the guild form.",
+      "openCompany": "Open the organisation"
+    },
+    "actors": {
+      "title": "Actors around the projects ({{count}})",
+      "hint": "Those already on changethegame are linked to the quests they support, pending their agreement. The others are yours to invite: nothing is created in their name.",
+      "include": "Take this actor into account",
+      "link": "Link to « {{name}} »",
+      "invite": "To invite",
+      "noProject": "No quest of the dossier is named for this actor: you can link it from the quest later.",
+      "projects": "Supports: {{titles}}",
+      "inviteText": "Invitation to send yourself",
+      "copy": "Copy",
+      "copied": "Copied",
+      "pending": "Pending their agreement"
+    },
+    "role": {
+      "financeur": "Funder",
+      "partenaire": "Partner",
+      "sponsor": "Sponsor",
+      "lieu": "Place"
+    },
+    "hold": "Put on hold",
+    "held": "On hold: this dossier no longer shows in « To do » and stays in your list of dossiers.",
+    "resume": "Resume",
+    "resumed": "This dossier is back in « To do ».",
+    "cannotValidateObjective": "Give each ticked quest an objective, or untick it.",
+    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{invite}} to invite."
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -15287,7 +15339,8 @@
       "skill_to_confirm": "Confirm",
       "quest_proposal": "Decide",
       "assistant_proposal": "Publish"
-    }
+    },
+    "allDrafts": "All my dossiers, including those on hold"
   },
   "integrateNetwork": {
     "kicker": "Learning networks, collectives, organisations",
@@ -15298,7 +15351,9 @@
     "copyFailed": "Couldn't copy: select the text by hand.",
     "drafts": {
       "title": "Your pending dossiers",
-      "untitled": "Untitled dossier"
+      "untitled": "Untitled dossier",
+      "held": "On hold",
+      "all": "All my dossiers"
     },
     "steps": {
       "account": {

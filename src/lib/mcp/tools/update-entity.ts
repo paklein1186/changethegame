@@ -24,7 +24,7 @@ export default defineTool({
       .array(z.string().uuid())
       .max(20)
       .optional()
-      .describe("Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses). Find ids with find_existing."),
+      .describe("Replace the entity's territories with these territory ids, the first being the main one (organisations, guilds, quests, courses and the user's own profile). Find ids with find_existing."),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ type, id, changes, topics, territory_ids }, ctx) => {

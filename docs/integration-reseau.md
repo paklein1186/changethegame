@@ -121,3 +121,21 @@ Trois outils s'ajoutent au serveur MCP personnel (`src/lib/mcp/`, OAuth : ils ag
 La page `/integrer/<id>` (`src/pages/IntegrationReview.tsx`) calcule l'état de chaque ligne (`src/lib/integration/plan.ts`), laisse corriger titres et descriptions, puis crée tout avec les écritures d'une création à la main (`src/lib/integration/apply.ts`) : guilde et administratrice, territoire, quêtes (hôte et affiliation de la guilde), besoins. L'avancement est noté dans le brouillon après chaque écriture : une reprise après une erreur ne recrée rien. `finish_integration` garde la trace dans `integration_records` (ids créés et leurs sources, assistant, personne qui a validé, jamais le contenu du dossier) et supprime le brouillon.
 
 Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/IntegrationReview.test.tsx`, et `supabase/tests/integration_drafts_rls.sql` sur une base de test.
+
+## Formes du dossier (format 0.1 étendu, décisions de PA des 12 et 13/12/2026)
+
+- **Porteur** (`organisation.porteur`) : `guilde` (réseau ou collectif qui rassemble des membres : rencontres,
+  décisions, quêtes partagées), `organisation` (structure qui cherche visibilité, partenariats ou financements :
+  entreprise, banque éthique, fondation, collectivité ; jamais une guilde), ou `les_deux` (l'organisation et la guilde
+  de sa communauté, reliées par `request_guild_link`, ses quêtes co-portées). La personne confirme à la revue ; une
+  organisation de même nom n'est jamais recréée (`find_integration_actor_matches`). Une validation sans guilde se
+  termine par `finish_integration_org` (trace sur `integration_records.company_id`).
+- **Projets** (`quetes[].forme`) : une quête est une mission précise avec un `objectif` (et une `echeance` si les
+  documents la donnent) ; sans objectif elle arrive décochée et ne se valide pas tant que la personne ne l'a pas
+  écrit. Un lieu (`lieu`, jardin, tiers-lieu) ou un groupe (`collectif`) devient une guilde reliée au réseau du
+  porteur, sans besoins ; un lieu arrive décoché.
+- **Acteurs** (`acteurs[]`, rôle financeur, partenaire, sponsor ou lieu, avec les titres des quêtes soutenues) :
+  ceux qui ont une fiche sont reliés à ces quêtes par `request_quest_link`, en attente de leur accord ; les autres
+  sont listés « à inviter » avec un texte à envoyer par la personne. Rien n'est créé à leur nom.
+- **Mise en attente** : `integration_drafts.held_at` retire un dossier de « À traiter » ; il reste sur
+  `/integrer#mes-dossiers` et expire toujours au bout de 30 jours.

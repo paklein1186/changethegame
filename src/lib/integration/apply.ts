@@ -1,13 +1,15 @@
 /**
- * Validation d'un dossier d'intégration : crée la guilde, son territoire, ses quêtes et leurs besoins avec les
+ * Validation d'un dossier d'intégration : crée le porteur (guilde, organisation ou les deux, décision de PA du
+ * 2026-12-12), son territoire, ses quêtes et leurs besoins, ses collectifs et lieux (des guildes), et relie les
+ * acteurs extérieurs qui ont déjà une fiche, en attente de leur accord. Le tout avec les
  * mêmes écritures qu'une création à la main (useCreateGuild, QuestCreate), donc avec les règles d'accès de la
  * personne. Après chaque création, l'avancement est enregistré dans le brouillon : une reprise après une erreur
  * ne recrée rien. finish_integration garde ensuite la trace et supprime le brouillon.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { autoFollowEntity } from "@/hooks/useFollow";
-import { guildTypeFor, questNatureFor, questStatusFor, type IntegrationDossier, type IntegrationProgress } from "./format";
-import type { OrgDecision } from "./plan";
+import { companyTypeFor, guildTypeFor, questNatureFor, questStatusFor, questText, type IntegrationDossier, type IntegrationProgress } from "./format";
+import { ACTOR_LINK_TYPE, holderHasCompany, holderHasGuild, type CompanyDecision, type Holder, type OrgDecision } from "./plan";
 
 export interface QuestChoice {
   on: boolean;
@@ -19,6 +21,18 @@ export interface QuestChoice {
   needs: boolean[];
   /** Projet rattaché à une quête ou une guilde qui existe déjà, au lieu d'être créé. */
   link?: { kind: "quest" | "guild"; id: string; i_am_admin: boolean } | null;
+  /** Une quête (mission à objectif), ou un collectif ou un lieu, créés comme guildes. Quête par défaut. */
+  form?: "quete" | "collectif" | "lieu";
+  /** L'objectif de la mission, proposé par l'assistant et complété ou corrigé par la personne. */
+  objective?: string;
+}
+
+/** Un acteur extérieur : relié aux quêtes qu'il soutient s'il a une fiche, sinon listé « à inviter ». */
+export interface ActorChoice {
+  on: boolean;
+  link: { entity_type: "GUILD" | "COMPANY"; id: string } | null;
+  /** Index des projets du dossier qu'il soutient. */
+  projects: number[];
 }
 
 export interface IntegrationSelection {
@@ -31,6 +45,8 @@ export interface IntegrationSelection {
   themes?: boolean;
   territory: boolean;
   quests: QuestChoice[];
+  holder?: Holder;
+  actors?: ActorChoice[];
 }
 
 export interface ApplyInput {
@@ -40,7 +56,10 @@ export interface ApplyInput {
   rawPayload: Record<string, unknown>;
   dossier: IntegrationDossier;
   progress: IntegrationProgress;
+  /** La guilde porteuse ; ignorée quand le porteur est une organisation seule. */
   decision: Extract<OrgDecision, { kind: "create" } | { kind: "link" }>;
+  /** L'organisation porteuse ; ignorée quand le porteur est une guilde seule. */
+  company?: Extract<CompanyDecision, { kind: "create" } | { kind: "link" }>;
   territoryId: string | null;
   selection: IntegrationSelection;
   onStep?: (done: number, total: number) => void;
@@ -48,20 +67,40 @@ export interface ApplyInput {
 
 /** Nombre d'écritures à faire, pour la barre d'avancement. */
 export function countSteps(selection: IntegrationSelection, withTerritory: boolean): number {
-  return 1 + (withTerritory ? 1 : 0) + selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
+  const holder = selection.holder ?? "guilde";
+  const holders = (holderHasGuild(holder) ? 1 : 0) + (holderHasCompany(holder) ? 1 : 0) + (holder === "les_deux" ? 1 : 0);
+  const quests = selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
+  const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on && a.link ? actorTargets(selection, a).length : 0), 0);
+  return holders + (withTerritory ? 1 : 0) + quests + actors;
+}
+
+/** Les quêtes auxquelles un acteur est relié : créées ici (une quête sans guilde ne reçoit pas de lien), ou existantes que la personne administre. */
+export function actorTargets(selection: IntegrationSelection, actor: ActorChoice): number[] {
+  const withGuild = holderHasGuild(selection.holder ?? "guilde");
+  return actor.projects.filter((qi) => {
+    const q = selection.quests[qi];
+    if (!q?.on || (q.form ?? "quete") !== "quete") return false;
+    return q.link ? q.link.kind === "quest" && q.link.i_am_admin : withGuild;
+  });
 }
 
 /** Les besoins vont dans une quête créée, ou dans une quête existante que la personne administre ; jamais ailleurs. */
 export function addsNeeds(q: QuestChoice): boolean {
+  if ((q.form ?? "quete") !== "quete" && !q.link) return false;
   return !q.link || (q.link.kind === "quest" && q.link.i_am_admin);
 }
 
-export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string; recordId: string; questIds: string[] }> {
+export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string | null; companyId: string | null; recordId: string; questIds: string[] }> {
   const { client, userId, draftId, dossier, decision, selection } = input;
   const progress: IntegrationProgress = { quests: {}, needs: {}, ...input.progress };
   progress.quests = { ...(progress.quests ?? {}) };
   progress.needs = { ...(progress.needs ?? {}) };
   progress.links = { ...(progress.links ?? {}) };
+  progress.guilds = { ...(progress.guilds ?? {}) };
+  progress.actor_links = { ...(progress.actor_links ?? {}) };
+  const holder = selection.holder ?? "guilde";
+  const hasGuild = holderHasGuild(holder);
+  const hasCompany = holderHasCompany(holder);
   const withTerritory = selection.territory && !!input.territoryId;
   const total = countSteps(selection, withTerritory);
   let done = 0;
@@ -85,10 +124,10 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   }
   const idsOf = (slugs: string[] = []) => [...new Set(slugs.map((s) => themeIds.get(s)).filter((id): id is string => !!id))];
 
-  // 1. La guilde
-  let guildId = decision.kind === "link" ? decision.guild.id : progress.guild_id;
-  if (!guildId) {
-    const org = dossier.organisation;
+  const org = dossier.organisation;
+  // 1. La guilde porteuse
+  let guildId: string | null = !hasGuild ? null : decision.kind === "link" ? decision.guild.id : progress.guild_id ?? null;
+  if (hasGuild && !guildId) {
     const { data: guild, error } = await client.from("guilds").insert({
       name: org.nom,
       description: selection.presentation ? org.presentation?.texte ?? null : null,
@@ -113,16 +152,64 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       p_user_id: userId, p_contribution_type: "guild_created", p_related_entity_id: guildId, p_related_entity_type: "guild",
     } as any).then(() => {});
   }
-  progress.guild_id = guildId;
-  await step();
+  if (hasGuild) {
+    progress.guild_id = guildId!;
+    await step();
+  }
+
+  // 1 bis. L'organisation porteuse : une banque, une fondation, une collectivité, une entreprise…
+  let companyId: string | null = !hasCompany ? null : input.company?.kind === "link" ? input.company.company.id : progress.company_id ?? null;
+  if (hasCompany && !companyId) {
+    const { data: company, error } = await client.from("companies").insert({
+      name: org.nom,
+      description: selection.presentation ? org.presentation?.texte ?? null : null,
+      logo_url: selection.logo ? org.logo?.url ?? null : null,
+      linkedin_url: selection.socials ? org.reseaux?.linkedin ?? null : null,
+      instagram_url: selection.socials ? org.reseaux?.instagram ?? null : null,
+      twitter_url: selection.socials ? org.reseaux?.x ?? null : null,
+      website_url: org.site ?? null,
+      contact_user_id: userId,
+      org_type: companyTypeFor(org.type),
+    } as any).select("id").single();
+    if (error) throw error;
+    companyId = (company as { id: string }).id;
+    const { error: memErr } = await client.from("company_members").insert({ company_id: companyId, user_id: userId, role: "owner" } as any);
+    if (memErr) throw memErr;
+    const companyThemes = idsOf(org.thematiques);
+    if (companyThemes.length) await client.from("company_topics" as any).insert(companyThemes.map((topic_id) => ({ company_id: companyId!, topic_id })) as any);
+  }
+  if (hasCompany) {
+    progress.company_id = companyId!;
+    await step();
+  }
+
+  // 1 ter. « Les deux » : l'organisation entre dans le réseau de la guilde de sa communauté.
+  if (holder === "les_deux" && !progress.holder_link) {
+    const { data: status, error } = await client.rpc("request_guild_link" as any, { p_guild_id: guildId, p_entity_type: "COMPANY", p_entity_id: companyId, p_link_type: "member" } as any);
+    if (error) throw error;
+    progress.holder_link = String(status);
+    await step();
+  }
+  // Ce qui porte les quêtes : la guilde quand il y en a une, sinon l'organisation.
+  const host = hasGuild ? { type: "GUILD", id: guildId! } : { type: "COMPANY", id: companyId! };
 
   // 2. Son territoire
   if (withTerritory && !progress.territory_linked) {
-    const { data: linked } = await client.from("guild_territories").select("id")
-      .eq("guild_id", guildId).eq("territory_id", input.territoryId!).limit(1);
-    if (!linked?.length) {
-      const { error } = await client.from("guild_territories").insert({ guild_id: guildId, territory_id: input.territoryId!, is_primary: decision.kind === "create" });
-      if (error) throw error;
+    if (hasGuild) {
+      const { data: linked } = await client.from("guild_territories").select("id")
+        .eq("guild_id", guildId!).eq("territory_id", input.territoryId!).limit(1);
+      if (!linked?.length) {
+        const { error } = await client.from("guild_territories").insert({ guild_id: guildId!, territory_id: input.territoryId!, is_primary: decision.kind === "create" });
+        if (error) throw error;
+      }
+    }
+    if (hasCompany) {
+      const { data: linked } = await client.from("company_territories" as any).select("id")
+        .eq("company_id", companyId!).eq("territory_id", input.territoryId!).limit(1);
+      if (!(linked as unknown[] | null)?.length) {
+        const { error } = await client.from("company_territories" as any).insert({ company_id: companyId!, territory_id: input.territoryId! } as any);
+        if (error) throw error;
+      }
     }
     progress.territory_linked = true;
     await step();
@@ -139,8 +226,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       const link = choice.link;
       if (!progress.links[String(qi)]) {
         const { data: status, error } = link.kind === "quest"
-          ? await client.rpc("request_quest_link" as any, { p_quest_id: link.id, p_entity_type: "GUILD", p_entity_id: guildId, p_link_type: "partner" } as any)
-          : await client.rpc("request_guild_link" as any, { p_guild_id: link.id, p_entity_type: "GUILD", p_entity_id: guildId, p_link_type: "member" } as any);
+          ? await client.rpc("request_quest_link" as any, { p_quest_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "partner" } as any)
+          : await client.rpc("request_guild_link" as any, { p_guild_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "member" } as any);
         if (error) throw error;
         progress.links[String(qi)] = `${link.kind}:${link.id}:${String(status)}`;
         await step();
@@ -148,16 +235,46 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       if (!addsNeeds(choice)) continue;
       questId = link.id;
     }
+    if (!questId && !choice.link && (choice.form ?? "quete") !== "quete") {
+      // Un collectif ou un lieu n'est pas une quête : il devient une guilde, reliée au réseau de la guilde porteuse.
+      if (!progress.guilds[String(qi)]) {
+        const place = choice.form === "lieu";
+        const { data: g, error } = await client.from("guilds").insert({
+          name: choice.title.trim() || source.titre,
+          description: choice.description.trim() || null,
+          logo_url: null,
+          type: place ? "GUILD" : "COLLECTIVE",
+          is_physical_place: place,
+          is_draft: false,
+          is_approved: false,
+          created_by_user_id: userId,
+        } as any).select("id").single();
+        if (error) throw error;
+        const newId = (g as { id: string }).id;
+        const { error: memErr } = await client.from("guild_members").insert({ guild_id: newId, user_id: userId, role: "ADMIN" } as any);
+        if (memErr) throw memErr;
+        await autoFollowEntity(userId, "GUILD", newId);
+        if (withTerritory) await client.from("guild_territories").insert({ guild_id: newId, territory_id: input.territoryId!, is_primary: true });
+        if (hasGuild) {
+          const { error: linkErr } = await client.rpc("request_guild_link" as any, { p_guild_id: guildId, p_entity_type: "GUILD", p_entity_id: newId, p_link_type: place ? "network_place" : "member" } as any);
+          if (linkErr) throw linkErr;
+        }
+        progress.guilds[String(qi)] = newId;
+        await step();
+      }
+      continue;
+    }
     if (!questId) {
       const { data: quest, error } = await client.from("quests").insert({
         title: choice.title.trim() || source.titre,
-        description: choice.description.trim() || null,
+        description: questText({ objectif: choice.objective ?? source.objectif, echeance: source.echeance }, choice.description) || null,
         status: questStatusFor(source.statut),
         monetization_type: "FREE",
         reward_xp: 100,
         is_featured: false,
         created_by_user_id: userId,
         guild_id: guildId,
+        company_id: hasGuild ? null : companyId,
         is_draft: !choice.visible,
         cover_image_url: choice.image ? source.image?.url ?? null : null,
         quest_nature: questNatureFor(source.nature),
@@ -167,8 +284,13 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       if (error) throw error;
       questId = (quest as { id: string }).id;
       if (withTerritory) await client.from("quest_territories").insert({ quest_id: questId, territory_id: input.territoryId! });
-      await client.from("quest_hosts").insert({ quest_id: questId, entity_type: "GUILD", entity_id: guildId, role: "PRIMARY", created_by_user_id: userId } as any);
-      await client.from("quest_affiliations" as any).insert({ quest_id: questId, entity_type: "GUILD", entity_id: guildId, created_by_user_id: userId } as any);
+      await client.from("quest_hosts").insert({ quest_id: questId, entity_type: host.type, entity_id: host.id, role: "PRIMARY", created_by_user_id: userId } as any);
+      await client.from("quest_affiliations" as any).insert({ quest_id: questId, entity_type: host.type, entity_id: host.id, created_by_user_id: userId } as any);
+      if (holder === "les_deux") {
+        // L'organisation porte la quête avec la guilde de sa communauté.
+        await client.from("quest_hosts").insert({ quest_id: questId, entity_type: "COMPANY", entity_id: companyId, role: "CO_HOST", created_by_user_id: userId } as any);
+        await client.from("quest_affiliations" as any).insert({ quest_id: questId, entity_type: "COMPANY", entity_id: companyId, created_by_user_id: userId } as any);
+      }
       const questThemes = idsOf(source.thematiques);
       if (questThemes.length) await client.from("quest_topics").insert(questThemes.map((topic_id) => ({ quest_id: questId!, topic_id })));
       progress.quests[String(qi)] = questId;
@@ -192,9 +314,34 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     }
   }
 
-  // 4. La trace : ids créés et leurs sources, jamais le contenu du dossier
+  // 4. Les acteurs extérieurs qui ont une fiche : reliés aux quêtes qu'ils soutiennent, en attente de leur accord
+  //    (sauf si la personne les administre aussi). Les autres restent « à inviter » : rien n'est créé à leur nom.
+  for (const [ai, actor] of (selection.actors ?? []).entries()) {
+    if (!actor.on || !actor.link) continue;
+    const role = ACTOR_LINK_TYPE[dossier.acteurs[ai]?.role ?? "partenaire"] ?? "partner";
+    for (const qi of actorTargets(selection, actor)) {
+      const key = `${ai}.${qi}`;
+      const questId = progress.quests[String(qi)] ?? selection.quests[qi]?.link?.id;
+      if (progress.actor_links[key] || !questId) continue;
+      const { data: status, error } = await client.rpc("request_quest_link" as any, { p_quest_id: questId, p_entity_type: actor.link.entity_type, p_entity_id: actor.link.id, p_link_type: role } as any);
+      if (error) throw error;
+      progress.actor_links[key] = String(status);
+      await step();
+    }
+  }
+
+  // 5. La trace : ids créés et leurs sources, jamais le contenu du dossier
   const created = {
-    guild: { id: guildId, created: decision.kind === "create" },
+    guild: guildId ? { id: guildId, created: decision.kind === "create" } : null,
+    company: companyId ? { id: companyId, created: input.company?.kind !== "link" } : null,
+    holder,
+    project_guilds: Object.entries(progress.guilds).map(([qi, id]) => ({ id, form: selection.quests[Number(qi)]?.form ?? null, source: dossier.quetes[Number(qi)]?.source ?? null })),
+    actors: (selection.actors ?? []).map((a, ai) => ({
+      name: dossier.acteurs[ai]?.nom ?? null,
+      role: dossier.acteurs[ai]?.role ?? null,
+      linked: a.on && a.link ? { entity_type: a.link.entity_type, id: a.link.id } : null,
+      to_invite: a.on && !a.link,
+    })).filter((a) => a.linked || a.to_invite),
     territory_id: withTerritory ? input.territoryId : null,
     quests: Object.entries(progress.quests).map(([qi, id]) => ({ id, source: dossier.quetes[Number(qi)]?.source ?? null })),
     linked: Object.entries(progress.links).map(([qi, value]) => {
@@ -207,9 +354,11 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     }),
     missing: dossier.manquant,
   };
-  const { data: recordId, error } = await client.rpc("finish_integration" as any, { p_draft_id: draftId, p_guild_id: guildId, p_created: created } as any);
+  const { data: recordId, error } = hasGuild
+    ? await client.rpc("finish_integration" as any, { p_draft_id: draftId, p_guild_id: guildId, p_created: created } as any)
+    : await client.rpc("finish_integration_org" as any, { p_draft_id: draftId, p_company_id: companyId, p_created: created } as any);
   if (error) throw error;
   // Les quêtes créées ou reliées : ce que la veille de l'assistant suivra, si la personne la prépare.
   const questIds = [...created.quests.map((q) => q.id), ...created.linked.filter((l) => l.kind === "quest").map((l) => l.id)];
-  return { guildId, recordId: recordId as unknown as string, questIds };
+  return { guildId, companyId, recordId: recordId as unknown as string, questIds };
 }

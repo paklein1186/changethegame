@@ -81,6 +81,10 @@ export const ENTITY_SPECS: Record<EntityType, EntitySpec> = {
     table: "profiles", idColumn: "user_id", nameField: "name",
     fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
     required: ["name"],
+    // Les territoires et thèmes d'une personne : sans eux, l'assistant concluait qu'un territoire choisi dans les
+    // réglages manquait au profil (Joigny, 2026-12-13).
+    topics: { table: "user_topics", fk: "user_id" },
+    territories: { table: "user_territories", fk: "user_id" },
     path: "/users/{user_id}",
   },
 };
