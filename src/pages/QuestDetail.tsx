@@ -1,4 +1,5 @@
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
+import { QUEST_OPPORTUNITIES_ANCHOR } from "@/components/opportunities/QuestOpportunitiesPreview";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
@@ -1178,7 +1179,7 @@ export default function QuestDetail() {
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />
-          {(isParticipant || isOwner || isCollaborator) && <OpportunitiesPanel questId={quest.id} className="mt-4" />}
+          {(isParticipant || isOwner || isCollaborator) && <OpportunitiesPanel id={QUEST_OPPORTUNITIES_ANCHOR} questId={quest.id} className="mt-4" />}
         </TabsContent>
 
         {/* ═══════════ WORK TAB ═══════════ */}

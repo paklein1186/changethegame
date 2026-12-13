@@ -26,6 +26,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ProposalEvaluator } from "./ProposalEvaluator";
 import { QuestNeedsManager } from "./QuestNeedsManager";
 import { NeedSuggestionsPanel } from "@/components/opportunities/NeedSuggestionsPanel";
+import { QuestOpportunitiesPreview } from "@/components/opportunities/QuestOpportunitiesPreview";
 
 interface QuestProposalsProps {
   questId: string;
@@ -34,11 +35,13 @@ interface QuestProposalsProps {
   missionBudgetMin?: number | null;
   missionBudgetMax?: number | null;
   paymentType?: string;
+  /** Deux ou trois pistes de « qui pourrait aider » sous les besoins, pour ceux qui voient le panneau complet. */
+  showOpportunities?: boolean;
 }
 
 export function QuestProposals({
   questId, questOwnerId, questStatus,
-  missionBudgetMin, missionBudgetMax, paymentType,
+  missionBudgetMin, missionBudgetMax, paymentType, showOpportunities = false,
 }: QuestProposalsProps) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
@@ -318,6 +321,7 @@ export function QuestProposals({
         {/* Les besoins supposés par le moteur, que l'équipe confirme ou écarte ici, à côté de « Qui pourrait aider » */}
         <NeedSuggestionsPanel questId={questId} />
         <QuestNeedsManager questId={questId} questOwnerId={questOwnerId} />
+        {showOpportunities && <QuestOpportunitiesPreview questId={questId} />}
       </div>
 
       {/* ── Funding Campaigns ──────────────────────────── */}

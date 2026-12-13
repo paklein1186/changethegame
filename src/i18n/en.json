@@ -16881,5 +16881,12 @@
   "aiProposals": {
     "proposePresentation": "Suggest a presentation",
     "proposeNeed": "Suggest a description"
+  },
+  "questOpportunityPreview": {
+    "title": "Who could meet these needs",
+    "seeAll_one": "See the opportunity",
+    "seeAll_other": "See all {{count}} opportunities",
+    "need": "Need:",
+    "couldBring": "could bring: {{what}}"
   }
 }

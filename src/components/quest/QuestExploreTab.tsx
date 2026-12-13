@@ -308,6 +308,7 @@ export function QuestExploreTab({
                 missionBudgetMin={(quest as any).mission_budget_min}
                 missionBudgetMax={(quest as any).mission_budget_max}
                 paymentType={(quest as any).payment_type}
+                showOpportunities={isParticipant || isOwner || isCollaborator}
               />
             )}
           </AccordionContent>
