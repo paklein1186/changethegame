@@ -5111,6 +5111,16 @@
       "dismissed_one": "{{count}} compétence écartée",
       "dismissed_other": "{{count}} compétences écartées",
       "partial": "{{done}} sur {{total}} enregistrées : rechargez la page pour voir les autres"
+    },
+    "sectors": {
+      "none": "Autres compétences",
+      "count_one": "{{count}}",
+      "count_other": "{{count}}",
+      "proposed": "secteur proposé",
+      "validate": "Valider",
+      "change": "Changer de secteur",
+      "pick": "Secteur",
+      "saved": "Secteur enregistré"
     }
   },
   "needSuggestions": {

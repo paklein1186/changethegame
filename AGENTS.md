@@ -119,7 +119,7 @@
 
 ## Capabilities
 
-- A capability keeps its original `label` (how the engine recognises it) and its translations in `label_i18n` / `description_i18n` ({fr, en}); screens show the interface language through `src/lib/capabilityText.ts` and group the same capability found in both languages, so a removal dismisses the whole group. `opportunity-engine` writes the translations when it analyses, fills missing ones (manual additions included) and matches existing capabilities by any of their labels (`_shared/capability-i18n.ts`), so it never recreates one in the other language.
+- A capability keeps its original `label` (how the engine recognises it) and its translations in `label_i18n` / `description_i18n` ({fr, en}); screens show the interface language through `src/lib/capabilityText.ts` and group the same capability found in both languages, so a removal dismisses the whole group. `opportunity-engine` writes the translations when it analyses, fills missing ones (manual additions included) and matches existing capabilities by any of their labels (`_shared/capability-i18n.ts`), so it never recreates one in the other language. Profiles group skills and domains by sector, a site theme (`capabilities.sector_topic_id`, PA's decision, 2026-12-13: sector → precise skills): `opportunity-engine` proposes one (`sector_confirmed` false, `sector_checked_at` so it never re-proposes) and never touches a confirmed sector; the person confirms or changes it on the profile (`src/lib/capabilitySectors.ts`), and visitors see only confirmed sectors. Rerun `supabase/tests/capability_sectors.sql` after touching them.
 
 ## Territories
 

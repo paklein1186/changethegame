@@ -5111,6 +5111,16 @@
       "dismissed_one": "{{count}} skill dismissed",
       "dismissed_other": "{{count}} skills dismissed",
       "partial": "{{done}} of {{total}} saved: reload the page to see the others"
+    },
+    "sectors": {
+      "none": "Other skills",
+      "count_one": "{{count}}",
+      "count_other": "{{count}}",
+      "proposed": "suggested sector",
+      "validate": "Confirm",
+      "change": "Change sector",
+      "pick": "Sector",
+      "saved": "Sector saved"
     }
   },
   "needSuggestions": {
