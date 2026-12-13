@@ -141,3 +141,8 @@
 - [x] Vérifier les objets et les droits en base ; 46 tests ciblés passent, compilation OK.
 - [x] Republication demandée pour déployer le serveur MCP sur changethegame.xyz ; fin du déploiement non confirmée.
 - [ ] Essai des outils sur l’adresse publiée avec un compte Claude : attend le contrôle de PA.
+
+## Migrations PR 181–186 (13/12)
+- [x] Confirmer 20270116090000 et 20270116100000 déjà en base, sans les rejouer.
+- [x] Confirmer les fusions #185 et #186, puis appliquer 20270116110000 et 20270116120000 telles quelles dans cet ordre.
+- [x] Vérifier la première quête du parcours réseau, l'exclusion des dossiers non validés et les règles des territoires et candidatures d'organisation.
