@@ -15469,6 +15469,10 @@ export type Database = {
         }
         Returns: string
       }
+      propose_my_skills: {
+        Args: { p_origin?: string; p_skills: Json }
+        Returns: Json
+      }
       propose_need_contribution: {
         Args: {
           p_currency?: string

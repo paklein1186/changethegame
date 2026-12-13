@@ -890,6 +890,13 @@
       "when": 1797119841363,
       "tag": "0126_opportunities_format_links",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1797120260736,
+      "tag": "0127_assistant_skills",
+      "breakpoints": true
     }
   ]
 }
