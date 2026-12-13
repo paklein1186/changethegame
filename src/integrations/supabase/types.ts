@@ -7384,6 +7384,31 @@ export type Database = {
           },
         ]
       }
+      journey_step_skips: {
+        Row: {
+          context_key: string
+          created_at: string
+          journey: string
+          step_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          context_key?: string
+          created_at?: string
+          journey: string
+          step_key: string
+          user_id?: string
+        }
+        Update: {
+          context_key?: string
+          created_at?: string
+          journey?: string
+          step_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       languages: {
         Row: {
           code: string
@@ -15049,6 +15074,15 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
+      inspiration_engine_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          label: string
+          quest_id: string
+          reason: string
+          strength: number
+        }[]
+      }
       is_company_admin: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
@@ -15295,6 +15329,20 @@ export type Database = {
           new_members: number
           new_quests: number
           posts: number
+        }[]
+      }
+      my_inspirations: {
+        Args: { p_limit?: number }
+        Returns: {
+          description: string
+          guild_name: string
+          id: string
+          kind: string
+          last_active: string
+          name: string
+          picture: string
+          reasons: Json
+          score: number
         }[]
       }
       my_journeys: {

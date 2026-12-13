@@ -160,3 +160,9 @@
 - [x] #193 fusionnée : appliquer 20270116170000 à l’identique et vérifier les deux fonctions, leurs signatures et leurs droits ; 36 tests ciblés passent.
 - [x] #196 fusionnée à 13:48 UTC : appliquer 20270116180000 à l’identique ; lire emit_ctg_on_contribution avant et après, confirmer les comparaisons v_type, les droits fermés et les deux déclencheurs.
 - Tests SQL avec comptes fictifs et essai connecté non exécutés ; aucune republication demandée.
+
+## Migrations PR 199–202 (13/12)
+- [x] Confirmer 20270116170000 et 20270116180000 déjà appliquées à l’identique, sans les rejouer.
+- [x] Appliquer 20270116190000 puis 20270116200000 à l’identique ; vérifier la table privée des étapes passées et les droits des trois fonctions.
+- [ ] Après fusion de #201 et #202, appliquer 20270116210000 puis redéployer opportunity-engine et ai-storyteller (bloqué : #202 encore ouverte au dernier contrôle ; #201 fusionnée).
+- Tests SQL avec comptes fictifs et essai connecté non exécutés : aucun environnement isolé identifié.
