@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { groupJourneys, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
+import { groupJourneys, isOptional, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
 
 const SHOWN = 3;
 const NETWORKS_SHOWN = 5;
@@ -29,7 +29,7 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden="true">
-        {j.steps.map((s) => (
+        {j.steps.filter((s) => !isOptional(j, s)).map((s) => (
           <li key={s.key} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-primary" : s === next ? "bg-primary/40" : "bg-muted")} />
         ))}
       </ol>
@@ -38,6 +38,7 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
           <li key={s.key} className={cn("flex items-center gap-1.5", s.done ? "text-muted-foreground" : s === next ? "text-foreground font-medium" : "text-muted-foreground/70")}>
             {s.done ? <Check className="h-3.5 w-3.5 shrink-0 text-primary" /> : isWaiting(j, s) ? <Clock className="h-3.5 w-3.5 shrink-0" /> : <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-current" />}
             {t(`myJourneys.steps.${j.journey}.${s.key}`)}
+            {isOptional(j, s) && <span className="text-muted-foreground/70">{t("myJourneys.optional")}</span>}
           </li>
         ))}
       </ul>
@@ -81,7 +82,7 @@ function NetworksCard({ journeys, userId }: { journeys: Journey[]; userId: strin
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{name}</span>
               )}
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
-              {next?.key === "first_quest" && (
+              {j.steps.some((s) => s.key === "first_quest" && !s.done) && (
                 <button
                   type="button"
                   className="inline-flex shrink-0 items-center text-xs text-muted-foreground hover:text-foreground"

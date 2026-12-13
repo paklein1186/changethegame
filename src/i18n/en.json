@@ -15560,7 +15560,8 @@
       "skills": {
         "first_booking": "Waiting for a first request."
       }
-    }
+    },
+    "optional": " · optional"
   },
   "onboardingStart": {
     "stepOf": "Step {{step}} of {{total}}",

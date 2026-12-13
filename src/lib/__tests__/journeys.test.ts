@@ -66,4 +66,16 @@ describe("journeys", () => {
     expect(items[0].kind === "networks" && items[0].journeys.map((x) => x.context_id)).toEqual(["a", "b", "c"]);
     expect(groupJourneys([quest, net("a"), net("b")]).map((i) => i.kind)).toEqual(["one", "networks"]);
   });
+
+  it("treats needs and invitations as optional: never the next step, not counted, not keeping a journey open", () => {
+    const steps = [{ key: "deposited", done: true }, { key: "validated", done: true }, { key: "profile", done: false }, { key: "first_quest", done: false }];
+    const net = j({ journey: "network", context_type: "GUILD", steps });
+    expect(nextStep(net)?.key).toBe("profile");
+    expect(progress(net)).toEqual({ done: 2, total: 3 });
+    const finished = j({ journey: "network", context_type: "GUILD", steps: steps.map((s) => (s.key === "profile" ? { ...s, done: true } : s)) });
+    expect(nextStep(finished)).toBeUndefined();
+    expect(sortJourneys([finished, net])).toEqual([net]);
+    const initiative = j({ journey: "initiative", context_type: "GUILD", steps: [{ key: "presentation", done: true }, { key: "members", done: false }, { key: "first_need", done: false }] });
+    expect(sortJourneys([initiative])).toEqual([]);
+  });
 });
