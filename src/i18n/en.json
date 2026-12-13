@@ -15416,6 +15416,12 @@
     "homeLink": "Bring your network in through your AI assistant"
   },
   "myJourneys": {
+    "networks": {
+      "title": "My integrated networks",
+      "count_one": "{{count}} to complete",
+      "count_other": "{{count}} to complete",
+      "showAll": "See all {{count}} networks"
+    },
     "title": "My journeys",
     "progress": "{{done}} / {{total}}",
     "showAll": "See all {{count}} journeys",

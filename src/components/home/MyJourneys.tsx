@@ -6,9 +6,10 @@ import { ArrowRight, Check, Clock, Route } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
+import { groupJourneys, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
 
 const SHOWN = 3;
+const NETWORKS_SHOWN = 5;
 
 function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
   const { t } = useTranslation();
@@ -54,6 +55,51 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
   );
 }
 
+/** Tous les réseaux intégrés dans une carte : une ligne par réseau, avec ce qui lui manque et le lien pour le faire. */
+function NetworksCard({ journeys, userId }: { journeys: Journey[]; userId: string }) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const shown = all ? journeys : journeys.slice(0, NETWORKS_SHOWN);
+  return (
+    <li className="rounded-xl border border-border bg-card p-4 md:col-span-2">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="min-w-0 text-sm font-semibold text-foreground">{t("myJourneys.networks.title")}</h3>
+        <span className="shrink-0 text-xs text-muted-foreground">{t("myJourneys.networks.count", { count: journeys.length })}</span>
+      </div>
+      <ul className="mt-3 divide-y divide-border">
+        {shown.map((j) => {
+          const next = nextStep(j);
+          const { done, total } = progress(j);
+          const href = next ? stepHref(j, next, userId) : null;
+          const name = j.context_name || t("integrateNetwork.drafts.untitled");
+          return (
+            <li key={`${j.context_type}:${j.context_id}:${j.ref_id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              {j.context_type === "GUILD" && j.context_id ? (
+                <Link to={`/guilds/${j.context_id}`} className="min-w-0 flex-1 truncate text-sm font-medium text-foreground hover:text-primary">{name}</Link>
+              ) : (
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{name}</span>
+              )}
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
+              {next && (href ? (
+                <Link to={href} className="inline-flex shrink-0 items-center text-xs font-medium text-primary hover:underline">
+                  {t(`myJourneys.actions.network.${next.key}`)}<ArrowRight className="ml-1 h-3 w-3" />
+                </Link>
+              ) : (
+                <span className="shrink-0 text-xs text-muted-foreground">{t(`myJourneys.steps.network.${next.key}`)}</span>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+      {journeys.length > NETWORKS_SHOWN && (
+        <Button variant="ghost" size="sm" className="mt-1" onClick={() => setAll((v) => !v)}>
+          {all ? t("myJourneys.showLess") : t("myJourneys.networks.showAll", { count: journeys.length })}
+        </Button>
+      )}
+    </li>
+  );
+}
+
 /**
  * « Mes parcours » : remplace les jalons génériques (décision de PA, 11/12). Caché quand aucun parcours n'est en cours.
  */
@@ -72,7 +118,8 @@ export function MyJourneys({ userId }: { userId: string }) {
   });
 
   if (!data.length) return null;
-  const shown = all ? data : data.slice(0, SHOWN);
+  const items = groupJourneys(data);
+  const shown = all ? items : items.slice(0, SHOWN);
 
   return (
     <section aria-labelledby="my-journeys-title">
@@ -80,11 +127,13 @@ export function MyJourneys({ userId }: { userId: string }) {
         <Route className="h-4 w-4 text-primary" />{t("myJourneys.title")}
       </h2>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {shown.map((j) => <JourneyCard key={`${j.journey}:${j.context_id}:${j.ref_id}`} j={j} userId={userId} />)}
+        {shown.map((item) => item.kind === "networks"
+          ? <NetworksCard key="networks" journeys={item.journeys} userId={userId} />
+          : <JourneyCard key={`${item.journey.journey}:${item.journey.context_id}:${item.journey.ref_id}`} j={item.journey} userId={userId} />)}
       </ul>
-      {data.length > SHOWN && (
+      {items.length > SHOWN && (
         <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
-          {all ? t("myJourneys.showLess") : t("myJourneys.showAll", { count: data.length })}
+          {all ? t("myJourneys.showLess") : t("myJourneys.showAll", { count: items.length })}
         </Button>
       )}
     </section>

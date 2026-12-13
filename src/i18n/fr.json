@@ -15416,6 +15416,12 @@
     "homeLink": "Intégrer votre réseau par votre assistant IA"
   },
   "myJourneys": {
+    "networks": {
+      "title": "Mes réseaux intégrés",
+      "count_one": "{{count}} à compléter",
+      "count_other": "{{count}} à compléter",
+      "showAll": "Voir les {{count}} réseaux"
+    },
     "title": "Mes parcours",
     "progress": "{{done}} / {{total}}",
     "showAll": "Voir les {{count}} parcours",
