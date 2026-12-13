@@ -167,3 +167,7 @@
 - [x] #201 et #202 fusionnées : appliquer 20270116210000 à l’identique puis redéployer opportunity-engine et ai-storyteller ; colonnes et index vérifiés en base, deux appels sans jeton valide refusés (401), 14 tests ciblés passent et compilation OK.
 - [ ] Vérifier les propositions de secteurs et les textes dans les deux langues avec un compte connecté (aucun appel de génération authentifié effectué lors de ce déploiement).
 - Tests SQL avec comptes fictifs et essai connecté non exécutés : aucun environnement isolé identifié.
+
+## Mise en production PR 208–209 (13/12)
+- [ ] Après fusion de #208 puis #209, appliquer 20270117090000 puis 20270117100000 dans cet ordre (bloqué : les deux PR sont encore ouvertes et les fichiers absents de main).
+- [ ] Redéployer opportunity-engine et send-notification-email après les deux migrations (attend leurs fusions et applications).
