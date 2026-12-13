@@ -43,7 +43,7 @@ export function splitProposed(skills = ANY(), existing = ANY()) {
       close.push({ label: String(s.label), close_to: near.label, its_status: near.status });
       continue;
     }
-    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description });
+    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description, description_fr: s.description_fr, description_en: s.description_en });
     // Deux formulations proches dans le même envoi : seule la première part.
     seen.push({ label: s.label, label_i18n: { fr: s.label_fr, en: s.label_en }, status: "sent" });
   }

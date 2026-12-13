@@ -23,7 +23,7 @@ const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
   status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual" | "assistant";
-  evidence: { kind: string; title: string; url: string | null }[];
+  evidence: { kind: string; title: string; url: string | null; origin?: string }[];
   label_i18n?: Record<string, string>; description_i18n?: Record<string, string>;
   own_service?: boolean;
 }
@@ -153,6 +153,9 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   // Dans la langue de l'interface ; la même compétence trouvée en français et en anglais n'apparaît qu'une fois.
   const shown = groupCapabilities(caps.filter((c) => c.status !== "dismissed"), lang)
     .map((c) => ({ ...c, label: capabilityLabel(c, lang), description: capabilityDescription(c, lang) }));
+  // Ce que l'assistant a lu (CV, conversation…) : le titre est enregistré en français, on le traduit par son origine.
+  const evidenceTitle = (e: Capability["evidence"][number]) =>
+    e.kind === "cv" && e.origin ? t(`capabilities.evidenceOrigin.${e.origin}`, e.title) : e.title;
   const hiddenCount = (ids: string[]) => ids.reduce((n, id) => n + (hiddenOpportunities?.[id] ?? 0), 0);
   const confirmed = shown.filter((c) => c.status === "confirmed");
   const toReview = shown.filter((c) => c.status === "inferred");
@@ -270,7 +273,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                             {c.evidence.slice(0, 3).map((e, i) => (
                               <li key={i} className="text-[11px] text-muted-foreground flex gap-1">
                                 <FileText className="h-3 w-3 shrink-0 mt-0.5" />
-                                {e.url ? <Link to={e.url} className="hover:text-primary line-clamp-1">{e.title}</Link> : <span className="line-clamp-1">{e.title}</span>}
+                                {e.url ? <Link to={e.url} className="hover:text-primary line-clamp-1">{evidenceTitle(e)}</Link> : <span className="line-clamp-1">{evidenceTitle(e)}</span>}
                               </li>
                             ))}
                           </ul>

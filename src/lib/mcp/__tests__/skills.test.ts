@@ -25,4 +25,9 @@ describe("MCP compétences depuis un CV", () => {
     expect(send).toHaveLength(1);
     expect(close[0].close_to).toBe("Animation d'ateliers");
   });
+
+  it("passes the descriptions in both languages on to the database", () => {
+    const { send } = splitProposed([{ label: "Permaculture", description_fr: "Concevoir des jardins.", description_en: "Designing gardens." }], existing);
+    expect(send[0]).toMatchObject({ description_fr: "Concevoir des jardins.", description_en: "Designing gardens." });
+  });
 });

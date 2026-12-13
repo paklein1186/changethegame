@@ -5069,6 +5069,12 @@
       "done_other": "{{count}} doublons fusionnés",
       "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
       "addAnyway": "Ajouter quand même"
+    },
+    "evidenceOrigin": {
+      "cv": "CV / LinkedIn",
+      "linkedin": "CV / LinkedIn",
+      "conversation": "Conversation avec l'assistant",
+      "document": "Document"
     }
   },
   "needSuggestions": {
