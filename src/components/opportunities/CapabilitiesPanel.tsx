@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Layers, FolderTree, Undo2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -119,6 +120,28 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       setSaving(null);
     }
   };
+
+  // En lot (PA, 2026-12-13) : les compétences à vérifier sont toutes cochées ; on décoche celles qu'on ne veut pas traiter.
+  const [unpicked, setUnpicked] = useState<Set<string>>(new Set());
+  const setStatusBulk = async (groups: { ids: string[] }[], status: "confirmed" | "dismissed") => {
+    const ids = groups.flatMap((g) => g.ids);
+    if (saving || !ids.length) return;
+    setSaving("bulk");
+    try {
+      const { data, error } = await (supabase as any).from("capabilities").update({ status }).in("id", ids).select("id");
+      if (error || !data?.length) {
+        console.error("capabilities.bulk", error ?? "aucune ligne modifiée", { count: ids.length, status });
+        toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
+        return;
+      }
+      if (data.length < ids.length) toast.warning(t("capabilities.bulk.partial", { done: data.length, total: ids.length }));
+      else toast.success(t(status === "confirmed" ? "capabilities.bulk.confirmed" : "capabilities.bulk.dismissed", { count: groups.length }));
+      setUnpicked(new Set());
+      refresh();
+    } finally {
+      setSaving(null);
+    }
+  };
   // Sortir une compétence de son domaine, ou défaire un domaine entier (ses compétences restent confirmées).
   const ungroup = async (id: string, domain: boolean) => {
     if (saving) return;
@@ -192,6 +215,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   // Compétences seules (hors domaines) : ce que la fenêtre « Regrouper » peut fusionner ou ranger.
   const skills = confirmed.filter((c) => !c.is_domain);
   const toReview = shown.filter((c) => c.status === "inferred" && !c.is_domain);
+  const picked = toReview.filter((c) => !unpicked.has(c.id));
   // Domaines proposés par l'assistant : à confirmer, avec les compétences qu'ils regrouperaient.
   const proposedDomains = shown.filter((c) => c.status === "inferred" && c.is_domain);
   const labelOf = (id: string) => shown.find((c) => c.ids.includes(id))?.label;
@@ -365,11 +389,32 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           {canManage && toReview.length > 0 && (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-2">{t("capabilities.toReview", { count: toReview.length })}</p>
+              {toReview.length > 1 && (
+                <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 px-3 py-2">
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground mr-auto cursor-pointer">
+                    <Checkbox checked={picked.length === toReview.length ? true : picked.length ? "indeterminate" : false}
+                      onCheckedChange={(v) => setUnpicked(v === true ? new Set() : new Set(toReview.map((c) => c.id)))}
+                      aria-label={t("capabilities.bulk.all")} />
+                    {t("capabilities.bulk.selected", { count: picked.length, total: toReview.length })}
+                  </label>
+                  <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving || !picked.length} onClick={() => setStatusBulk(picked, "confirmed")}>
+                    {saving === "bulk" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                    {t("capabilities.bulk.confirm", { count: picked.length })}
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-7 text-xs gap-1" disabled={!!saving || !picked.length} onClick={() => setStatusBulk(picked, "dismissed")}>
+                    <X className="h-3.5 w-3.5" /> {t("capabilities.bulk.dismiss", { count: picked.length })}
+                  </Button>
+                </div>
+              )}
               <ul className="space-y-2">
                 {toReview.map((c) => (
                   <li key={c.id} className="rounded-xl border border-dashed border-border p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                      {toReview.length > 1 && (
+                        <Checkbox className="mt-0.5" checked={!unpicked.has(c.id)} aria-label={c.label}
+                          onCheckedChange={(v) => setUnpicked((prev) => { const next = new Set(prev); if (v === true) next.delete(c.id); else next.add(c.id); return next; })} />
+                      )}
+                      <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">{c.label} <span className="text-[10px] text-muted-foreground">· {t(`matchOpportunities.category.${c.category}`, c.category)}</span></p>
                         {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
                         {!!hiddenCount(c.ids) && (

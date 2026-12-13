@@ -5100,6 +5100,17 @@
       "proposedHint": "Would group: {{labels}}",
       "confirmed": "Domain created",
       "bookHint": "People book the domain; its skills give the nuances."
+    },
+    "bulk": {
+      "all": "Select all",
+      "selected": "{{count}} of {{total}} selected",
+      "confirm": "Confirm ({{count}})",
+      "dismiss": "Dismiss ({{count}})",
+      "confirmed_one": "{{count}} skill confirmed",
+      "confirmed_other": "{{count}} skills confirmed",
+      "dismissed_one": "{{count}} skill dismissed",
+      "dismissed_other": "{{count}} skills dismissed",
+      "partial": "{{done}} of {{total}} saved: reload the page to see the others"
     }
   },
   "needSuggestions": {
