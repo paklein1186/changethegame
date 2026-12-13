@@ -709,7 +709,8 @@ var INTEGRATION_GUIDE = [
   `Format ${INTEGRATION_FORMAT}: a dossier that brings a learning network (or another organisation) onto changethegame.`,
   "You prepare it from the person's own documents, website and notes; the person then reviews it on changethegame, and nothing is created before they validate it.",
   "Rules:",
-  "1. Only write what you found. Every presentation, quest and need cites its source (document, page or URL).",
+  "0. Start from what the person and you already know, not from the website: your conversations and memory with them, their project files, notes, documents and knowledge base. These usually say what a website does not: the precise scope of each project, its deliverables, expected outcomes, deadlines, who is involved and what is really missing. Prefer them whenever they are more precise; use public websites to confirm names, addresses, logos and pictures, and to fill gaps. A dossier built only from a website is rarely mobilising: say so in `manquant` and ask the person what each project will deliver.",
+  "1. Only write what you found. Every presentation, quest and need cites its source: a document's name, a page or URL, or \xAB conversation \xBB for what the person told you. From private sources, keep only what the network would show publicly (no personal details, no figures they keep internal).",
   "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
   "2b. Images: look for the organisation's logo (site header, or the home page's og:image) and, for each project, the picture its own page publishes (main photo or og:image). Give `organisation.logo` and each quest's `image` as a direct https address of that image file, with the page as `source`. Never a generated, stock or AI image, never a picture of an identifiable person without the network's say; if you find none, leave it out and add it to `manquant`. The person ticks each image before it is used.",
   "2c. Social media: give the organisation's own LinkedIn, Instagram and X pages in `organisation.reseaux`, as its website links them. Never a person's profile.",
@@ -946,10 +947,10 @@ var get_entity_default = defineTool14({
     const targetId = id ?? (type === "profile" ? userId : null);
     if (!targetId) return { content: [{ type: "text", text: "An id is required for this type." }], isError: true };
     const supabase = supabaseForToken(ctx.getToken() ?? "");
-    const { data: row, error } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    const { data: row, error } = await supabase.from(String(spec.table)).select(entityColumns(type)).eq(String(spec.idColumn), targetId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!row) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
-    const record = pickColumns(type, row);
+    const record = pickColumns(type, Object(row));
     const [topics, territories] = await Promise.all([
       spec.topics ? supabase.from(String(spec.topics.table)).select("topic_id, topics(name)").eq(String(spec.topics.fk), targetId) : Promise.resolve({ data: null }),
       spec.territories ? supabase.from(String(spec.territories.table)).select("territory_id, territories(name)").eq(String(spec.territories.fk), targetId) : Promise.resolve({ data: null })
@@ -1006,7 +1007,7 @@ var update_entity_default = defineTool15({
       return { content: [{ type: "text", text: "Nothing to change." }], isError: true };
     }
     const supabase = supabaseForToken(ctx.getToken() ?? "");
-    const { data: current, error: readError } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    const { data: current, error: readError } = await supabase.from(String(spec.table)).select(entityColumns(type)).eq(String(spec.idColumn), targetId).maybeSingle();
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     if (!current) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
     let topicIds = new Array();
@@ -1056,7 +1057,7 @@ var update_entity_default = defineTool15({
       }
       done.push(`${link.label}: ${link.rows.length}`);
     }
-    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done, next_steps: ["Give the user the url so they can check the page."] };
+    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, Object(current))), changed: done, next_steps: ["Give the user the url so they can check the page."] };
     return {
       content: [{ type: "text", text: `Updated ${type} ${targetId} (${done.join("; ")}). ${payload.url}` }],
       structuredContent: { ...payload }

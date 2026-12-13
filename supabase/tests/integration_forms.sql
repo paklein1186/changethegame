@@ -73,4 +73,13 @@ SELECT pg_temp.expect('un tiers ne la lit pas',
   pg_temp.ask(2, 'SELECT count(*)::text FROM integration_records WHERE company_id = ''f2000000-0000-4000-8000-0000000000c1'''), '0');
 SELECT pg_temp.expect('le brouillon a disparu',
   (SELECT count(*)::text FROM integration_drafts WHERE user_id = 'f2000000-0000-4000-8000-000000000003'), '0');
+-- Thèmes d'une organisation (20270115210000) : un admin enregistré « ADMIN » comme « owner » les gère, un tiers non.
+INSERT INTO public.topics (id, name, slug) VALUES ('f2000000-0000-4000-8000-0000000000d1', 'Thème formes', 'theme-formes-test');
+INSERT INTO public.company_members (company_id, user_id, role) VALUES ('f2000000-0000-4000-8000-0000000000c1', 'f2000000-0000-4000-8000-000000000001', 'ADMIN');
+SELECT pg_temp.expect('un admin « ADMIN » ajoute un thème',
+  pg_temp.ask(1, 'INSERT INTO company_topics (company_id, topic_id) VALUES (''f2000000-0000-4000-8000-0000000000c1'', ''f2000000-0000-4000-8000-0000000000d1'') RETURNING 1::text'), '1');
+SELECT pg_temp.expect('une propriétaire « owner » le retire',
+  pg_temp.ask(3, 'WITH x AS (DELETE FROM company_topics WHERE company_id = ''f2000000-0000-4000-8000-0000000000c1'' RETURNING 1) SELECT count(*)::text FROM x'), '1');
+SELECT pg_temp.expect('un tiers n''ajoute rien',
+  pg_temp.ask(2, 'INSERT INTO company_topics (company_id, topic_id) VALUES (''f2000000-0000-4000-8000-0000000000c1'', ''f2000000-0000-4000-8000-0000000000d1'') RETURNING 1::text'), '42501');
 ROLLBACK;

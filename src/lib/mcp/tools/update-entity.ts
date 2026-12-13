@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
-import { entityPath, pickColumns, pickPatch, specOf } from "../entityProfiles";
+import { entityColumns, entityPath, pickColumns, pickPatch, specOf } from "../entityProfiles";
 
 export default defineTool({
   name: "update_entity",
@@ -46,7 +46,7 @@ export default defineTool({
     }
 
     const supabase = supabaseForToken(ctx.getToken() ?? "");
-    const { data: current, error: readError } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    const { data: current, error: readError } = await supabase.from(String(spec.table)).select(entityColumns(type)).eq(String(spec.idColumn), targetId).maybeSingle();
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     if (!current) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
 
@@ -104,7 +104,7 @@ export default defineTool({
       done.push(`${link.label}: ${link.rows.length}`);
     }
 
-    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, current)), changed: done, next_steps: ["Give the user the url so they can check the page."] };
+    const payload = { type, id: targetId, url: entityPath(type, pickColumns(type, Object(current))), changed: done, next_steps: ["Give the user the url so they can check the page."] };
     return {
       content: [{ type: "text", text: `Updated ${type} ${targetId} (${done.join("; ")}). ${payload.url}` }],
       structuredContent: { ...payload },
