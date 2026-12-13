@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMyJourneys } from "@/hooks/useMyJourneys";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Clock, Copy, Route, SkipForward } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { entityHref, groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
+import { entityHref, groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
 
 const SHOWN = 3;
 const NETWORKS_SHOWN = 5;
@@ -180,16 +181,7 @@ function NetworksCard({ journeys, userId }: { journeys: Journey[]; userId: strin
 export function MyJourneys({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
-  const { data = [] } = useQuery({
-    queryKey: ["my-journeys", userId],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("my_journeys");
-      if (error) throw error;
-      return sortJourneys((data ?? []) as unknown as Journey[]);
-    },
-    refetchOnMount: "always",
-    staleTime: 60_000,
-  });
+  const { data = [] } = useMyJourneys(userId);
 
   if (!data.length) return null;
   const items = groupJourneys(data);
