@@ -82,8 +82,8 @@ export default function ServiceDetail() {
         if (withDomains) q = q.is("domain_id", null);
         return q.order("label");
       };
-      let { data, error } = await read(true);
-      if (error?.code === "42703") ({ data } = await read(false));
+      const first = await read(true);
+      const { data } = first.error?.code === "42703" ? await read(false) : first;
       return (data ?? []) as { id: string; label: string; label_i18n: Record<string, string> | null }[];
     },
   });
