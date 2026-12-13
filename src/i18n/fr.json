@@ -16859,5 +16859,9 @@
       "same_needs": "Cherche aussi : {{labels}}",
       "resources": "Propose : {{labels}}"
     }
+  },
+  "aiProposals": {
+    "proposePresentation": "Proposer une présentation",
+    "proposeNeed": "Proposer une description"
   }
 }

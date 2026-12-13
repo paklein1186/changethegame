@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AIWriterType = "bio" | "guild_identity" | "quest_story" | "quest_update" | "event_description" | "rewrite_title" | "rewrite_description";
+export type AIWriterType = "bio" | "guild_identity" | "quest_story" | "quest_update" | "event_description" | "rewrite_title" | "rewrite_description" | "company_presentation" | "need_description";
 
 interface AIWriterButtonProps {
   type: AIWriterType;
@@ -18,10 +18,11 @@ interface AIWriterButtonProps {
 
 /**
  * Reusable "Generate with AI" button that calls the ai-storyteller edge function.
- * Shows a preview of the generated text with accept/regenerate/dismiss actions.
+ * Shows a preview of the generated text with accept/regenerate/dismiss actions: nothing reaches the field, let alone
+ * the database, until the person clicks « Utiliser », then saves as usual (never placeholder text, cf. AGENTS.md).
  */
 export function AIWriterButton({ type, context, currentText, onAccept, label, className }: AIWriterButtonProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, string> | null>(null);
   const { toast } = useToast();
@@ -30,7 +31,8 @@ export function AIWriterButton({ type, context, currentText, onAccept, label, cl
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("ai-storyteller", {
-        body: { type, context: { ...context, currentText } },
+        // La langue de l'écran : la proposition est écrite dans la langue de la personne.
+        body: { type, context: { ...context, currentText, language: i18n.language } },
       });
       if (error) throw error;
       if (data?.error) {
