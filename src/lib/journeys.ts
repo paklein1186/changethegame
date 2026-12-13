@@ -31,12 +31,30 @@ export function isWaiting(j: Journey = ANY(), step: JourneyStep = ANY()): boolea
   return WAITING.has(`${j.journey}.${step.key}`);
 }
 
-export function nextStep(j: Journey): JourneyStep | undefined {
-  return j.steps.find((s) => !s.done);
+/**
+ * Étapes facultatives (PA, 2026-12-13) : publier des besoins quand il n'y a pas encore de quête, ou inviter des membres
+ * quand personne n'est encore sur la plateforme, ne doit pas laisser un parcours inachevé. Elles s'affichent, mais un
+ * parcours dont il ne reste qu'elles est terminé, et elles ne comptent pas dans l'avancement.
+ */
+const OPTIONAL = new Set([
+  "network.first_quest", "network.first_needs",
+  "initiative.members", "initiative.team", "initiative.first_need",
+  "quest.team", "quest.needs",
+]);
+
+export function isOptional(j: Journey = ANY(), step: JourneyStep = ANY()): boolean {
+  return OPTIONAL.has(`${j.journey}.${step.key}`);
 }
 
+/** La prochaine étape à faire, jamais une étape facultative. */
+export function nextStep(j: Journey): JourneyStep | undefined {
+  return j.steps.find((s) => !s.done && !isOptional(j, s));
+}
+
+/** L'avancement sur les étapes obligatoires seulement. */
 export function progress(j: Journey): { done: number; total: number } {
-  return { done: j.steps.filter((s) => s.done).length, total: j.steps.length };
+  const required = j.steps.filter((s) => !isOptional(j, s));
+  return { done: required.filter((s) => s.done).length, total: required.length };
 }
 
 function entitySettings(type = "", id = ""): string {
@@ -58,6 +76,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "network.validated": return j.ref_id ? `/integrer/${j.ref_id}` : null;
     case "network.profile": return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
     case "network.first_needs": return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "network.first_quest": return j.context_type === "GUILD" ? `/guilds/${id}/quests/new` : null;
     case "quest.team": return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed": return `/quests/${id}?tab=explore`;
     case "quest.needs": return `/quests/${id}?tab=work`;
@@ -83,7 +102,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
 /** Écarte les parcours inconnus ou terminés ; les plus récents d'abord. */
 export function sortJourneys(rows: Journey[]): Journey[] {
   return rows
-    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
+    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done && !isOptional(j, s)))
     .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
 }
 
