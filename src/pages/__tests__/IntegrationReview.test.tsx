@@ -10,12 +10,14 @@ const draft = { id: "d1", assistant: "Claude", payload: INTEGRATION_EXAMPLE, cre
 let matches: any[] = [];
 let projectFound: any[] = [];
 let navList: any[] = [];
+let questRow: any = null;
 function builder(table: string) {
   let op = "select"; let values: any; let columns = "";
   const answer = (): { data: any; error: any } => {
     calls.push({ table, op, values });
     if (table === "integration_drafts" && op === "select" && columns.includes("name:")) return { data: navList, error: null };
     if (table === "integration_drafts" && op === "select") return { data: draft, error: null };
+    if (table === "quests" && op === "select" && questRow) return { data: questRow, error: null };
     if (table === "territories") return { data: [{ id: "t1", name: "Province de Namur", name_i18n: {}, level: "PROVINCE", official_code: "BE-WNA" }], error: null };
     if (op === "insert") return { data: { id: `${table}-1` }, error: null };
     return { data: [], error: null };
@@ -134,6 +136,21 @@ describe("IntegrationReview", () => {
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
     expect(finish.p_created.linked).toEqual([{ kind: "quest", id: "q9", status: "pending", source: "rapport-2026.pdf, p. 4" }]);
     expect(finish.p_created.quests).toEqual([]);
+  });
+
+  it("ne relie pas la guilde à une quête qui est déjà la sienne, et y ajoute les besoins", async () => {
+    calls.length = 0;
+    matches = [{ id: "g1", name: "Réseau apprenant (exemple)", website_url: null, town: null, same: true, i_am_admin: true, claimable: false }];
+    projectFound = [{ idx: 0, kind: "quest", id: "q9", name: "Ouvrir un jardin-école dans 5 communes", status: "OPEN", i_am_admin: true }];
+    questRow = { guild_id: "g1", owner_type: null, owner_id: null };
+    show();
+    fireEvent.click(await screen.findByText("integrationReview.validateLink"));
+    expect(await screen.findByText("page de la guilde")).toBeTruthy();
+    expect(calls.filter((c) => c.table === "rpc:request_quest_link" && c.values.p_entity_type === "GUILD")).toEqual([]);
+    expect(calls.find((c) => c.table === "quest_needs" && c.op === "insert")!.values).toMatchObject({ quest_id: "q9" });
+    const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
+    expect(finish.p_created.linked).toEqual([{ kind: "quest", id: "q9", status: "own", source: "rapport-2026.pdf, p. 4" }]);
+    questRow = null; matches = []; projectFound = [];
   });
 
   it("relie un financeur qui a déjà une fiche à la quête qu'il soutient, en attente de son accord", async () => {

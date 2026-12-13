@@ -93,6 +93,18 @@ export function addsNeeds(q: QuestChoice): boolean {
   return !q.link || (q.link.kind === "quest" && q.link.i_am_admin);
 }
 
+/** La guilde d'une quête, dans l'ordre de quest_primary_guild : sa guilde, sinon sa première guilde hôte, sinon son propriétaire. */
+async function questGuildId(client: SupabaseClient, questId: string): Promise<string | null> {
+  const { data: q } = await client.from("quests").select("guild_id, owner_type, owner_id").eq("id", questId).maybeSingle();
+  const quest = q as { guild_id: string | null; owner_type: string | null; owner_id: string | null } | null;
+  if (quest?.guild_id) return quest.guild_id;
+  const { data: hosts } = await client.from("quest_hosts").select("entity_id").eq("quest_id", questId)
+    .ilike("entity_type", "guild").order("created_at").limit(1);
+  const host = (hosts as { entity_id: string }[] | null)?.[0]?.entity_id;
+  if (host) return host;
+  return quest?.owner_type?.toUpperCase() === "GUILD" ? quest.owner_id : null;
+}
+
 export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string | null; companyId: string | null; recordId: string; questIds: string[] }> {
   const { client, userId, draftId, dossier, decision, selection } = input;
   // La reprise part de ce que la base a enregistré, jamais de la copie gardée par la page : après un échec, la page
@@ -235,10 +247,17 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       // Directement si la personne administre les deux côtés, sinon les responsables de l'autre côté décident.
       const link = choice.link;
       if (!progress.links[String(qi)]) {
-        const { data: status, error } = link.kind === "quest"
-          ? await client.rpc("request_quest_link" as any, { p_quest_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "partner" } as any)
-          : await client.rpc("request_guild_link" as any, { p_guild_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "member" } as any);
-        if (error) throw error;
+        // Une quête qui appartient déjà à la guilde porteuse n'a pas besoin de lien : la guilde ne peut pas être
+        // partenaire de sa propre quête (guild_entity_links_check, Trois-Tiers le 2026-12-13).
+        const own = link.kind === "quest" && host.type === "GUILD" && (await questGuildId(client, link.id)) === host.id;
+        let status: unknown = "own";
+        if (!own) {
+          const { data, error } = link.kind === "quest"
+            ? await client.rpc("request_quest_link" as any, { p_quest_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "partner" } as any)
+            : await client.rpc("request_guild_link" as any, { p_guild_id: link.id, p_entity_type: host.type, p_entity_id: host.id, p_link_type: "member" } as any);
+          if (error) throw error;
+          status = data;
+        }
         progress.links[String(qi)] = `${link.kind}:${link.id}:${String(status)}`;
         await step();
       }
