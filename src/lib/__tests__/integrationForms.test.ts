@@ -94,7 +94,8 @@ describe("acteurs extérieurs", () => {
       quests: [quest(), quest({ form: "collectif", needs: [true, true] })],
       actors: [{ on: true, link: { entity_type: "COMPANY", id: "c" }, projects: [0] }, { on: true, link: null, projects: [0] }],
     };
-    // guilde + organisation + lien entre elles, 1 quête + 1 besoin, 1 collectif, 1 lien d'acteur
-    expect(countSteps(sel, false)).toBe(3 + 2 + 1 + 1);
+    // guilde + organisation + lien entre elles, 1 quête + 1 besoin, 1 collectif, 1 lien d'acteur,
+    // et l'acteur sans fiche : sa fiche (sans gestionnaire) puis son lien
+    expect(countSteps(sel, false)).toBe(3 + 2 + 1 + 1 + 2);
   });
 });

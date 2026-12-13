@@ -5271,16 +5271,18 @@
     },
     "actors": {
       "title": "Actors around the projects ({{count}})",
-      "hint": "Those already on changethegame are linked to the quests they support, pending their agreement. The others are yours to invite: nothing is created in their name.",
+      "hint": "Those already on changethegame are linked to the quests they support, pending their agreement. For the others, if you keep them ticked, a public page is created when you validate, with no manager: the organisation can ask to manage it.",
       "include": "Take this actor into account",
       "link": "Link to « {{name}} »",
-      "invite": "To invite",
+      "invite": "Create its page (no manager)",
       "noProject": "No quest of the dossier is named for this actor: you can link it from the quest later.",
       "projects": "Supports: {{titles}}",
       "inviteText": "Invitation to send yourself",
       "copy": "Copy",
       "copied": "Copied",
-      "pending": "Pending their agreement"
+      "pending": "Pending their agreement",
+      "willCreate": "Its page will be created when you validate, with no manager, and linked to the quests it supports. The organisation asks to manage it and a platform admin approves; its links wait for its agreement.",
+      "claimInvitation": "Hello {{name}},\n\nWe mention you as an actor of « {{project}} » on changethegame, the platform where we coordinate our projects. Your organisation has a page there, with no manager for now: you can ask to manage it, then accept the link with this project.\n\n{{url}}\n\nSee you soon!"
     },
     "role": {
       "financeur": "Funder",
@@ -5293,7 +5295,7 @@
     "resume": "Resume",
     "resumed": "This dossier is back in « To do ».",
     "cannotValidateObjective": "Give each ticked quest an objective, or untick it.",
-    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{invite}} to invite."
+    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{created}} actor page(s) created."
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
@@ -15911,6 +15913,18 @@
     "newUser": {
       "title": "New person signed up",
       "body": "{{name}} just signed up."
+    },
+    "companyClaimRequested": {
+      "title": "Page claimed",
+      "body": "{{actor}} asks to manage « {{entity}} »"
+    },
+    "companyClaimAccepted": {
+      "title": "Request accepted",
+      "body": "You now manage « {{entity}} »"
+    },
+    "companyClaimRefused": {
+      "title": "Request declined",
+      "body": "Your request to manage « {{entity}} » was not accepted"
     }
   },
   "guildDelete": {
@@ -16037,7 +16051,8 @@
       "distribution_concern": "Disputed distributions",
       "payment_failed": "Failed payments",
       "idea": "New ideas",
-      "new_user": "Sign-ups in the last 7 days"
+      "new_user": "Sign-ups in the last 7 days",
+      "company_claim": "Actor page claims"
     }
   },
   "notifSettings": {
@@ -16741,5 +16756,22 @@
     "noMatch": "No territory with this name.",
     "remove": "Remove {{name}}",
     "fromProfile": "Taken from your profile: remove some or add others."
+  },
+  "companyClaim": {
+    "notice": "Page added by a network that mentions this organisation: it has no manager yet.",
+    "claim": "This is my organisation: ask to manage it",
+    "messagePlaceholder": "Your role in the organisation (optional)",
+    "pending": "Your request is sent: a platform admin reviews it.",
+    "loginToClaim": "Sign in to manage it",
+    "claimed": "Request sent",
+    "claimFailed": "The request could not be sent.",
+    "requests": "Requests to manage this page",
+    "someone": "Someone",
+    "accept": "Accept",
+    "refuse": "Decline",
+    "accepted": "Request accepted",
+    "refused": "Request declined",
+    "decideFailed": "The decision was not saved.",
+    "addedBy": "Added by {{guild}}"
   }
 }

@@ -33,6 +33,8 @@ export interface ActorChoice {
   link: { entity_type: "GUILD" | "COMPANY"; id: string } | null;
   /** Index des projets du dossier qu'il soutient. */
   projects: number[];
+  /** Sans fiche : l'id choisi pour la fiche à créer (le texte d'invitation y mène déjà). */
+  newId?: string;
 }
 
 export interface IntegrationSelection {
@@ -70,7 +72,8 @@ export function countSteps(selection: IntegrationSelection, withTerritory: boole
   const holder = selection.holder ?? "guilde";
   const holders = (holderHasGuild(holder) ? 1 : 0) + (holderHasCompany(holder) ? 1 : 0) + (holder === "les_deux" ? 1 : 0);
   const quests = selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
-  const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on && a.link ? actorTargets(selection, a).length : 0), 0);
+  // Un acteur coché sans fiche : sa fiche, puis ses liens.
+  const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on ? (a.link ? 0 : 1) + actorTargets(selection, a).length : 0), 0);
   return holders + (withTerritory ? 1 : 0) + quests + actors;
 }
 
@@ -104,6 +107,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   progress.links = { ...(progress.links ?? {}) };
   progress.guilds = { ...(progress.guilds ?? {}) };
   progress.actor_links = { ...(progress.actor_links ?? {}) };
+  progress.actor_companies = { ...(progress.actor_companies ?? {}) };
   const holder = selection.holder ?? "guilde";
   const hasGuild = holderHasGuild(holder);
   const hasCompany = holderHasCompany(holder);
@@ -320,16 +324,32 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     }
   }
 
-  // 4. Les acteurs extérieurs qui ont une fiche : reliés aux quêtes qu'ils soutiennent, en attente de leur accord
-  //    (sauf si la personne les administre aussi). Les autres restent « à inviter » : rien n'est créé à leur nom.
+  // 4. Les acteurs extérieurs cochés : reliés aux quêtes qu'ils soutiennent, en attente de leur accord (sauf si la
+  //    personne les administre aussi). Celui qui n'a pas de fiche en reçoit une, sans gestionnaire : la structure
+  //    demande à la gérer, un admin de la plateforme décide (PA, 2026-12-13) ; ses liens attendent qu'elle la gère.
   for (const [ai, actor] of (selection.actors ?? []).entries()) {
-    if (!actor.on || !actor.link) continue;
+    if (!actor.on) continue;
+    let link = actor.link;
+    if (!link) {
+      let companyId = progress.actor_companies[String(ai)];
+      if (!companyId) {
+        const a = dossier.acteurs[ai];
+        const { data, error } = await client.rpc("create_actor_company" as any, {
+          p_draft: draftId, p_name: a?.nom ?? "", p_website: a?.site ?? null, p_guild: guildId, p_id: actor.newId ?? null,
+        } as any);
+        if (error) throw error;
+        companyId = String(data);
+        progress.actor_companies[String(ai)] = companyId;
+        await step();
+      }
+      link = { entity_type: "COMPANY", id: companyId };
+    }
     const role = ACTOR_LINK_TYPE[dossier.acteurs[ai]?.role ?? "partenaire"] ?? "partner";
     for (const qi of actorTargets(selection, actor)) {
       const key = `${ai}.${qi}`;
       const questId = progress.quests[String(qi)] ?? selection.quests[qi]?.link?.id;
       if (progress.actor_links[key] || !questId) continue;
-      const { data: status, error } = await client.rpc("request_quest_link" as any, { p_quest_id: questId, p_entity_type: actor.link.entity_type, p_entity_id: actor.link.id, p_link_type: role } as any);
+      const { data: status, error } = await client.rpc("request_quest_link" as any, { p_quest_id: questId, p_entity_type: link.entity_type, p_entity_id: link.id, p_link_type: role } as any);
       if (error) throw error;
       progress.actor_links[key] = String(status);
       await step();
@@ -346,8 +366,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       name: dossier.acteurs[ai]?.nom ?? null,
       role: dossier.acteurs[ai]?.role ?? null,
       linked: a.on && a.link ? { entity_type: a.link.entity_type, id: a.link.id } : null,
-      to_invite: a.on && !a.link,
-    })).filter((a) => a.linked || a.to_invite),
+      created: a.on && !a.link ? progress.actor_companies?.[String(ai)] ?? null : null,
+    })).filter((a) => a.linked || a.created),
     territory_id: withTerritory ? input.territoryId : null,
     quests: Object.entries(progress.quests).map(([qi, id]) => ({ id, source: dossier.quetes[Number(qi)]?.source ?? null })),
     linked: Object.entries(progress.links).map(([qi, value]) => {

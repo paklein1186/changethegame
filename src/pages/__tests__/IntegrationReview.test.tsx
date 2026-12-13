@@ -39,6 +39,7 @@ const rpc = vi.fn(async (name: string, args: any) => {
   if (name === "finish_integration_org") return { data: "r2", error: null };
   if (name === "request_quest_link") return { data: "pending", error: null };
   if (name === "finish_integration") return { data: "r1", error: null };
+  if (name === "create_actor_company") return { data: args.p_id, error: null };
   return { data: null, error: null };
 });
 vi.mock("@/integrations/supabase/client", () => ({
@@ -90,8 +91,15 @@ describe("IntegrationReview", () => {
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !READS.includes(c.table)).map((c) => c.table);
     expect(writes).toEqual([
       "guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories",
-      "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs", "rpc:finish_integration", "assistant_watches",
+      "quests", "quest_territories", "quest_hosts", "quest_affiliations", "quest_needs",
+      "rpc:create_actor_company", "rpc:request_quest_link", "rpc:finish_integration", "assistant_watches",
     ]);
+    // L'acteur sans fiche, gardé coché : sa fiche est créée sans gestionnaire, à l'id que l'invitation donne déjà,
+    // puis reliée à la quête qu'il soutient, en attente de son accord (PA, 2026-12-13).
+    const created = calls.find((c) => c.table === "rpc:create_actor_company")!.values;
+    expect(created).toMatchObject({ p_draft: "d1", p_name: "Banque éthique (exemple)", p_guild: "guilds-1" });
+    expect(created.p_id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "quests-1", p_entity_type: "COMPANY", p_entity_id: created.p_id, p_link_type: "funder" });
     // La veille préparée suit la guilde créée et sa quête (décision de PA, 2026-12-12).
     expect(calls.find((c) => c.table === "assistant_watches")!.values).toMatchObject({ guild_id: "guilds-1", quest_ids: ["quests-1"], cadence: "hebdomadaire", user_id: "u1" });
     const guild = calls.find((c) => c.table === "guilds" && c.op === "insert")!.values;
@@ -120,7 +128,7 @@ describe("IntegrationReview", () => {
     fireEvent.click(screen.getByText("integrationReview.validate"));
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !READS.includes(c.table)).map((c) => c.table);
-    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:finish_integration", "assistant_watches"]);
+    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:create_actor_company", "rpc:finish_integration", "assistant_watches"]);
     expect(calls.find((c) => c.table === "assistant_watches")!.values.quest_ids).toEqual(["q9"]);
     expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "q9", p_entity_type: "GUILD", p_entity_id: "guilds-1", p_link_type: "partner" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
@@ -137,7 +145,7 @@ describe("IntegrationReview", () => {
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "quests-1", p_entity_type: "COMPANY", p_entity_id: "c7", p_link_type: "funder" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
-    expect(finish.p_created.actors).toEqual([{ name: "Banque éthique (exemple)", role: "financeur", linked: { entity_type: "COMPANY", id: "c7" }, to_invite: false }]);
+    expect(finish.p_created.actors).toEqual([{ name: "Banque éthique (exemple)", role: "financeur", linked: { entity_type: "COMPANY", id: "c7" }, created: null }]);
   });
 
   it("crée une organisation, pas une guilde, quand la personne choisit cette forme", async () => {
@@ -189,5 +197,16 @@ describe("IntegrationReview", () => {
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/integrer/d2"));
     expect(calls.some((c) => c.table === "integration_drafts" && c.op === "delete")).toBe(true);
     navList = [];
+  });
+
+  it("ne crée pas la fiche d'un acteur décoché", async () => {
+    calls.length = 0; matches = []; projectFound = []; actorFound = [];
+    show();
+    expect(await screen.findByText("integrationReview.actors.willCreate")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("integrationReview.actors.include"));
+    expect(screen.queryByText("integrationReview.actors.willCreate")).toBeNull();
+    fireEvent.click(screen.getByText("integrationReview.validate"));
+    expect(await screen.findByText("page de la guilde")).toBeTruthy();
+    expect(calls.some((c) => c.table === "rpc:create_actor_company")).toBe(false);
   });
 });

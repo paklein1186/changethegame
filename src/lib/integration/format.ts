@@ -122,7 +122,7 @@ export const integrationSchema = z.object({
   }),
   quetes: z.array(questSchema).max(30).default([]),
   acteurs: z.array(actorSchema).max(30).default([])
-    .describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."),
+    .describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."),
   manquant: z.array(z.string().trim().min(1).max(120)).max(30).default([])
     .describe("What was looked for and not found (logo, budget…). Those fields stay empty on the platform."),
 }).passthrough();
@@ -147,6 +147,8 @@ export interface IntegrationProgress {
   guilds?: Record<string, string>;
   /** Acteurs reliés : « index acteur.index projet » → statut du lien. */
   actor_links?: Record<string, string>;
+  /** Fiches créées (sans gestionnaire) pour les acteurs cochés qui n'en avaient pas, par index de l'acteur. */
+  actor_companies?: Record<string, string>;
 }
 
 /** Lit un brouillon : le dossier validé par le schéma, ou la liste des problèmes. */
