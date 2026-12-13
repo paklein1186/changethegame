@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pageChanges, pagePatch, pickedFields, proposedPage } from "@/lib/integration/pageUpdate";
 import { decideCompany, NEW_COMPANY, type ActorMatch } from "@/lib/integration/plan";
-import { countSteps } from "@/lib/integration/apply";
+import { countSteps, type IntegrationSelection } from "@/lib/integration/apply";
 
 const org = {
   nom: "Réseau", type: "reseau_apprenant", site: "https://www.reseau.org/",
@@ -32,7 +32,7 @@ describe("mettre à jour une fiche existante", () => {
   });
 
   it("compte une écriture par fiche mise à jour", () => {
-    const base = { presentation: false, territory: false, quests: [] };
+    const base: IntegrationSelection = { presentation: false, territory: false, quests: [] };
     expect(countSteps({ ...base, pageUpdates: { guild: { logo_url: "x" } } }, false)).toBe(2);
     expect(countSteps({ ...base, pageUpdates: { guild: {} } }, false)).toBe(1);
     expect(countSteps({ ...base, holder: "les_deux", pageUpdates: { guild: { logo_url: "x" }, company: { description: "y" } } }, false)).toBe(3 + 2);
