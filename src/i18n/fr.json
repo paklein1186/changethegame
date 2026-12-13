@@ -16071,8 +16071,7 @@
     "createFailed": "Le lien n'a pas pu être créé.",
     "signedUp": "Inscrit",
     "pending": "En attente",
-    "earned": "+{{xp}} XP gagnés",
-    "waiting": "En attente"
+    "earned": "+{{xp}} XP gagnés"
   },
   "faqPage": {
     "headerTitle": "FAQ — changethegame",
