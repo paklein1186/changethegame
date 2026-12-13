@@ -1737,16 +1737,19 @@ export type Database = {
           created_at: string
           description: string | null
           description_i18n: NonNullable<Json>
+          domain_id: string | null
           embedded_hash: string | null
           embedding: string | null
           evidence: NonNullable<Json>
           id: string
+          is_domain: boolean
           label: string
           label_i18n: NonNullable<Json>
           merged_into: string | null
           own_service: boolean
           owner_id: string
           owner_type: string
+          proposed_members: string[] | null
           source: string
           status: string
           updated_at: string
@@ -1758,16 +1761,19 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_i18n?: NonNullable<Json>
+          domain_id?: string | null
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
+          is_domain?: boolean
           label: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
           own_service?: boolean
           owner_id: string
           owner_type: string
+          proposed_members?: string[] | null
           source?: string
           status?: string
           updated_at?: string
@@ -1778,21 +1784,31 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_i18n?: NonNullable<Json>
+          domain_id?: string | null
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
+          is_domain?: boolean
           label?: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
           own_service?: boolean
           owner_id?: string
           owner_type?: string
+          proposed_members?: string[] | null
           source?: string
           status?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "capabilities_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "capabilities_merged_into_fkey"
             columns: ["merged_into"]
@@ -14794,6 +14810,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      group_capabilities: {
+        Args: {
+          p_description?: string
+          p_domain?: string
+          p_ids: string[]
+          p_label?: string
+          p_lang?: string
+        }
+        Returns: string
+      }
       guild_accepts_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -15511,6 +15537,16 @@ export type Database = {
         }
         Returns: Json
       }
+      propose_skill_domain: {
+        Args: {
+          p_description_en?: string
+          p_description_fr?: string
+          p_label_en: string
+          p_label_fr: string
+          p_member_ids: string[]
+        }
+        Returns: Json
+      }
       public_entity_card: {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: Json
@@ -15987,6 +16023,7 @@ export type Database = {
         }
         Returns: Json
       }
+      ungroup_capability: { Args: { p_id: string }; Returns: undefined }
       unmerge_capability: { Args: { p_id: string }; Returns: undefined }
       update_living_system_external_data: {
         Args: { p_natural_system_id: string }

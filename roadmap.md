@@ -146,3 +146,11 @@
 - [x] Confirmer 20270116090000 et 20270116100000 déjà en base, sans les rejouer.
 - [x] Confirmer les fusions #185 et #186, puis appliquer 20270116110000 et 20270116120000 telles quelles dans cet ordre.
 - [x] Vérifier la première quête du parcours réseau, l'exclusion des dossiers non validés et les règles des territoires et candidatures d'organisation.
+
+## Migrations PR 189–192 (13/12)
+- [x] Confirmer les quatre premières migrations déjà appliquées et les fusions #189, #190 et #191.
+- [x] Appliquer 20270116130000, 20270116140000 et 20270116150000 telles quelles, dans cet ordre.
+- [x] Vérifier en base la structure porteuse, les descriptions bilingues, les colonnes des domaines et les droits des fonctions.
+- [ ] Appliquer 20270116160000 après fusion de #192 et arrivée de son fichier sur main (PR encore ouverte lors du contrôle).
+- [ ] Tests SQL des domaines et essai connecté : attendent un environnement de test isolé et un compte de contrôle.
+- La revue des fiches déjà identifiées reste à Pierre-Alexandre ; aucune modification de cette revue dans cette demande.
