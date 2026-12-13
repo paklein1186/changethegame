@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AIWriterButton } from "@/components/AIWriterButton";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
@@ -83,6 +84,17 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
   // Responsables de la quête (lead du registre compris), comme la base les reconnaît.
   const { data: myAccess } = useMyQuestAccess(questId, currentUser.id);
   const canEdit = isOwner || participantRole === "ADMIN" || !!myAccess?.is_admin;
+
+  // Le titre et la présentation de la quête nourrissent la description proposée d'un besoin (rien n'est inventé).
+  const { data: questInfo } = useQuery({
+    queryKey: ["quest-needs-context", questId],
+    enabled: !!questId && canEdit,
+    queryFn: async () => {
+      const { data } = await supabase.from("quests").select("title, description").eq("id", questId).maybeSingle();
+      return data as { title: string | null; description: string | null } | null;
+    },
+    staleTime: 5 * 60_000,
+  });
 
   const { data: needs = [], isLoading } = useQuery({
     queryKey: ["quest-needs", questId],
@@ -244,7 +256,14 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">{t("uiQuestNeedsManager.description")}</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-sm font-medium">{t("uiQuestNeedsManager.description")}</label>
+                {form.title.trim().length > 2 && (
+                  <AIWriterButton type="need_description" label={t("aiProposals.proposeNeed")}
+                    context={{ title: form.title.trim(), category: form.category, questTitle: questInfo?.title ?? "", questDescription: questInfo?.description ?? "" }}
+                    currentText={form.description} onAccept={(text) => setForm((f) => ({ ...f, description: text }))} />
+                )}
+              </div>
               <Textarea
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}

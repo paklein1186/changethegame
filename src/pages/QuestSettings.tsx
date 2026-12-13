@@ -525,7 +525,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-sm font-medium">{t("uiQuestSettings.description")}</label>
                       <AIWriterButton
-                        type="quest_story"
+                        type="quest_story" label={t("aiProposals.proposePresentation")}
                         context={{ title: editTitle, status: editStatus, creditReward, creditBudget }}
                         currentText={editDesc}
                         onAccept={(text) => setEditDesc(text)}
