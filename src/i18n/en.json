@@ -9963,7 +9963,7 @@
     "recognizingValueAcrossTheEcosystem": "Recognizing value across the ecosystem.",
     "topContributorsByCtgTokenBalance": "Top contributors by $CTG token balance.",
     "territoryPulse": "🌍 Territory Pulse",
-    "mostActiveTerritoriesByHumansQuests": "Most active territories by humans, quests & stewards.",
+    "mostActiveTerritoriesByHumansQuests": "The most active territories, each compared with those of its level.",
     "xpLeaders": "⭐ XP Leaders",
     "highestReputationByExperiencePoints": "Highest reputation by experience points.",
     "mostTrustedHumansByPeerAttestations": "Most trusted humans by peer attestations.",
@@ -9975,7 +9975,15 @@
     "leaderboard": "Leaderboard",
     "ctgChampions": "🌱 $CTG Champions",
     "trustNetwork": "🤝 Trust Network",
-    "partnershipChampions": "🏛️ Partnership Champions"
+    "partnershipChampions": "🏛️ Partnership Champions",
+    "territoryLevels": "Territory levels",
+    "territoryLevel": {
+      "local": "Towns and villages",
+      "province": "Departments and provinces",
+      "region": "Regions",
+      "country": "Countries",
+      "bioregion": "Bioregions"
+    }
   },
   "uiAddLinkNaturalSystemModal": {
     "createANewNaturalSystem": "Create a new Natural System",
