@@ -5120,8 +5120,15 @@
       "validate": "Confirm",
       "change": "Change sector",
       "pick": "Sector",
-      "saved": "Sector saved"
-    }
+      "saved": "Sector saved",
+      "proposedHint_one": "The assistant proposed a sector for your skills: check it, then confirm.",
+      "proposedHint_other": "The assistant proposed {{count}} sectors to sort your skills: check them, change what is wrong (a skill's ⋯ menu), then confirm.",
+      "validateAll_one": "Confirm",
+      "validateAll_other": "Confirm all {{count}}"
+    },
+    "actions": "Actions for “{{name}}”",
+    "ownServiceToggle": "Separate offer (its own service)",
+    "ownServiceBadge": "separate offer"
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",

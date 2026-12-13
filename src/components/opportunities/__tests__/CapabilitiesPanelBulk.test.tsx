@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const updates: { status: string; ids: string[] }[] = [];
+const updates: { status?: string; sector_confirmed?: boolean; ids: string[] }[] = [];
 let caps: Record<string, unknown>[] = [
   { id: "a", owner_type: "profile", owner_id: "u1", label: "Animation", category: "SKILLS", status: "inferred", source: "inferred", confidence: 0.9, evidence: [] as unknown[] },
   { id: "b", owner_type: "profile", owner_id: "u1", label: "Comptabilité", category: "SKILLS", status: "inferred", source: "inferred", confidence: 0.8, evidence: [] as unknown[] },
@@ -23,9 +23,9 @@ vi.mock("@/integrations/supabase/client", () => {
         select: () => chain(() => (table === "capabilities" ? { data: caps, error: null }
           : table === "topics" ? { data: [{ id: "t-eau", name: "Water & Soils" }, { id: "t-art", name: "Arts & Culture" }], error: null }
           : { data: null, error: null })),
-        update: (patch: { status: string }) => ({
+        update: (patch: { status?: string; sector_confirmed?: boolean }) => ({
           in: (_col: string, ids: string[]) => ({
-            select: async () => { updates.push({ status: patch.status, ids }); return { data: ids.map((id) => ({ id })), error: null as unknown }; },
+            select: async () => { updates.push({ ...patch, ids }); return { data: ids.map((id) => ({ id })), error: null as unknown }; },
           }),
         }),
       }),
@@ -73,5 +73,24 @@ describe("compétences à vérifier en lot", () => {
     expect(await screen.findByRole("region", { name: /Water & Soils/ })).toBeTruthy();
     expect(screen.queryByRole("region", { name: /Arts & Culture/ })).toBeNull();
     expect(screen.getByRole("region", { name: "capabilities.sectors.none" })).toBeTruthy();
+  });
+
+  it("une ligne par compétence avec un seul menu d'actions, et tous les secteurs proposés se valident d'un coup", async () => {
+    caps = [
+      { id: "p1", owner_type: "profile", owner_id: "u1", label: "Hydrologie", category: "SKILLS", status: "confirmed", source: "manual", confidence: 1, evidence: [] as unknown[], sector_topic_id: "t-eau", sector_confirmed: false },
+      { id: "p2", owner_type: "profile", owner_id: "u1", label: "Scénographie", category: "SKILLS", status: "confirmed", source: "manual", confidence: 1, evidence: [] as unknown[], sector_topic_id: "t-art", sector_confirmed: false },
+    ];
+    updates.length = 0;
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter><CapabilitiesPanel ownerType="profile" ownerId="u1" canManage /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("region", { name: /Water & Soils/ });
+    expect(screen.getAllByRole("button", { name: /^capabilities\.actions/ })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "capabilities.sectors.change" })).toBeNull();
+    fireEvent.click(screen.getByText('capabilities.sectors.validateAll:{"count":2}'));
+    await waitFor(() => expect(updates).toHaveLength(1));
+    expect(updates[0]).toEqual({ sector_confirmed: true, ids: ["p1", "p2"] });
   });
 });

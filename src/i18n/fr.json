@@ -5120,8 +5120,15 @@
       "validate": "Valider",
       "change": "Changer de secteur",
       "pick": "Secteur",
-      "saved": "Secteur enregistré"
-    }
+      "saved": "Secteur enregistré",
+      "proposedHint_one": "L'assistant a proposé un secteur pour vos compétences : vérifiez-le, puis validez.",
+      "proposedHint_other": "L'assistant a proposé {{count}} secteurs pour ranger vos compétences : vérifiez-les, changez ce qui ne va pas (menu ⋯ d'une compétence), puis validez.",
+      "validateAll_one": "Valider",
+      "validateAll_other": "Valider les {{count}}"
+    },
+    "actions": "Actions pour « {{name}} »",
+    "ownServiceToggle": "Offre à part (son propre service)",
+    "ownServiceBadge": "offre à part"
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
