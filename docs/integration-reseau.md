@@ -142,5 +142,14 @@ Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/Integratio
   (le texte d'invitation, copié avant, y mène), reprend une fiche du même nom ou du même site, et ses liens attendent.
   La structure demande à la gérer (`request_company_claim`), un admin de la plateforme décide (`decide_company_claim`,
   « À traiter »). Décochés, rien n'est créé.
+- **Fiches déjà connues** (décisions de PA du 2026-12-13) : une guilde, une organisation, un projet ou un acteur de
+  même nom est repris par défaut, mais la personne peut dire « ce n'est pas la même » (une nouvelle fiche est créée ;
+  pour un acteur, `create_actor_company(…, p_distinct => true)` ne reprend pas la fiche homonyme) ou « choisir une
+  autre fiche » par son nom (`search_integration_entities`, SECURITY INVOKER : une quête cachée reste cachée). Les
+  titres corrigés sont revérifiés 600 ms après la dernière frappe. Quand la guilde ou l'organisation porteuse existe
+  et que la personne l'administre, la page propose de **mettre à jour la fiche** (`src/lib/integration/pageUpdate.ts`) :
+  présentation, logo, site et réseaux qui diffèrent ; un champ vide est coché d'office, un champ rempli n'est remplacé
+  que si la personne le coche. L'écriture passe par RLS et la ligne relue le prouve. Test :
+  `supabase/tests/integration_review_choices.sql`.
 - **Mise en attente** : `integration_drafts.held_at` retire un dossier de « À traiter » ; il reste sur
   `/integrer#mes-dossiers` et expire toujours au bout de 30 jours.
