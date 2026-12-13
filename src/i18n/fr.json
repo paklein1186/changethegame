@@ -15346,6 +15346,7 @@
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
   "integrateNetwork": {
+    "howto": "Connecter un assistant : le mode d'emploi",
     "kicker": "Réseaux apprenants, collectifs, organisations",
     "title": "Intégrez votre réseau par votre assistant IA",
     "subtitle": "Pas de formulaire à remplir : votre assistant lit vos documents, prépare le dossier de votre réseau (organisation, territoire, projets, besoins), et vous le relisez avant que quoi que ce soit soit créé.",
