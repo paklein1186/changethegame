@@ -5051,7 +5051,25 @@
     "cvPrivacy": "Privé : vous seul voyez ce texte. Il sert uniquement à proposer ce que vous pouvez offrir, quand vous lancez l'analyse.",
     "skillsBookableHint": "Vos compétences confirmées sont proposées comme services gratuits : on vous propose une date, vous acceptez ou refusez. Supprimez un service pour ne plus le proposer.",
     "confirmed": "Compétence confirmée : elle est maintenant visible sur votre profil.",
-    "notAllowed": "La confirmation n'a pas été enregistrée : vous ne pouvez pas modifier cette fiche. Rechargez la page, puis réessayez."
+    "notAllowed": "La confirmation n'a pas été enregistrée : vous ne pouvez pas modifier cette fiche. Rechargez la page, puis réessayez.",
+    "merge": {
+      "open_one": "Regrouper les doublons ({{count}} groupe)",
+      "open_other": "Regrouper les doublons ({{count}} groupes)",
+      "openNone": "Regrouper des compétences",
+      "title": "Regrouper les compétences en double",
+      "intro": "Ces compétences semblent dire la même chose. Dans chaque groupe, cochez celles qui sont bien des doublons et choisissez le libellé que vous gardez.",
+      "keepHint": "Le libellé coché est gardé",
+      "none": "Aucun doublon évident : vous pouvez composer un groupe ci-dessous.",
+      "manual": "Composer un groupe : choisissez au moins deux compétences",
+      "addGroup": "Ajouter ce groupe",
+      "services": "Les compétences fusionnées sont retirées de votre profil et leur service gratuit est mis en pause, pas supprimé. Celle que vous gardez reste un service.",
+      "submit_one": "Fusionner ({{count}} compétence en moins)",
+      "submit_other": "Fusionner ({{count}} compétences en moins)",
+      "done_one": "{{count}} doublon fusionné",
+      "done_other": "{{count}} doublons fusionnés",
+      "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
+      "addAnyway": "Ajouter quand même"
+    }
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
@@ -5068,6 +5086,15 @@
     "dismiss": "Écarter"
   },
   "integrationReview": {
+    "nav": {
+      "label": "Mes dossiers",
+      "prev": "Dossier précédent",
+      "next": "Dossier suivant",
+      "choose": "Choisir un dossier",
+      "position": "{{n}} sur {{total}}",
+      "openGuild": "Ouvrir la guilde",
+      "openCompany": "Ouvrir l'organisation"
+    },
     "kicker": "Intégration préparée par une IA",
     "title": "Vérifier l'intégration de « {{name}} »",
     "preparedBy": "Préparé par {{assistant}} le {{date}}.",
@@ -5091,7 +5118,11 @@
       "cooperative": "Coopérative",
       "collectif": "Collectif",
       "entreprise": "Entreprise",
-      "autre": "Organisation"
+      "autre": "Organisation",
+      "lieu": "Lieu",
+      "banque_finance": "Banque ou financeur",
+      "fondation": "Fondation",
+      "collectivite": "Collectivité"
     },
     "org": {
       "link": "Ce réseau existe déjà et vous l'administrez : les quêtes s'y ajoutent, rien n'est recréé.",
@@ -5100,19 +5131,28 @@
       "openGuild": "Ouvrir la page de la guilde",
       "closeTitle": "Des guildes portent un nom proche. Est-ce l'une d'elles ?",
       "createNew": "Non, créer une nouvelle guilde",
-      "presentation": "Reprendre cette présentation"
+      "presentation": "Reprendre cette présentation",
+      "logo": "Logo publié par l'organisation",
+      "socials": "Ses réseaux sociaux"
     },
     "territory": {
       "link": "Relier au territoire",
       "notFound": "Territoire « {{name}} » introuvable : vous pourrez l'ajouter depuis les réglages de la guilde."
     },
     "quests": {
-      "title": "Projets proposés comme quêtes ({{count}})",
+      "title": "Projets proposés ({{count}})",
       "none": "L'assistant n'a proposé aucun projet.",
       "include": "Créer cette quête",
       "noDescription": "Pas de description trouvée",
       "visible": "Visible tout de suite",
-      "hidden": "En brouillon, visible plus tard"
+      "hidden": "En brouillon, visible plus tard",
+      "image": "Image du projet",
+      "objective": "Objectif de la mission",
+      "objectivePlaceholder": "Ce qui sera fait ou obtenu, par exemple « Recruter 40 coopérateurs d'ici juin »",
+      "needsObjective": "Une quête est une mission précise : donnez-lui un objectif pour pouvoir la créer.",
+      "deadline": "Échéance : {{when}}",
+      "form": "Ce projet devient",
+      "notQuest": "Un collectif ou un lieu devient une guilde, reliée au réseau du porteur. Les besoins vont dans les quêtes, pas ici."
     },
     "questState": {
       "en_cours": "En cours",
@@ -5151,7 +5191,78 @@
       "direct": "Vous l'administrez : le lien est fait tout de suite.",
       "ask": "Ses responsables recevront la demande et décideront.",
       "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
-    }
+    },
+    "themes": {
+      "title": "Thèmes",
+      "hint": "Repris sur la guilde et sur ses quêtes, depuis le catalogue de la plateforme."
+    },
+    "imageBroken": "Aucune image à cette adresse : elle ne sera pas reprise.",
+    "showcase": "Mérite une vitrine",
+    "nature": {
+      "projet": "Projet",
+      "mission": "Mission",
+      "methode": "Méthode partagée"
+    },
+    "dimensions": {
+      "territorial": "Territorial",
+      "impact_social": "Impact social",
+      "impact_environnemental": "Impact environnemental",
+      "communaute": "Communauté",
+      "cooperation": "Coopération",
+      "multi_acteurs": "Multi-acteurs",
+      "contributif": "Contributif"
+    },
+    "signedInAs": "Vous êtes connecté·e avec {{email}} : seul le compte qui a branché l'assistant voit ses dossiers.",
+    "myDrafts": "Voir mes dossiers en attente",
+    "watch": {
+      "title": "Préparer une veille dans mon assistant",
+      "text": "Après la validation, votre assistant pourra suivre ce réseau et ses projets (site, actualités, et les outils que vous lui branchez) et vous proposer ce qui est nouveau. Rien n'est publié sans vous par défaut.",
+      "ready": "Veille préparée : installez-la dans votre assistant",
+      "install": "Installer",
+      "failed": "La veille n'a pas pu être préparée"
+    },
+    "form": {
+      "quete": "Une quête (mission)",
+      "collectif": "Un collectif (guilde)",
+      "lieu": "Un lieu (guilde)"
+    },
+    "holder": {
+      "title": "Sous quelle forme ?",
+      "guilde": "Une guilde",
+      "guildeHint": "Pour un réseau ou un collectif qui rassemble des membres : rencontres, décisions, quêtes partagées.",
+      "organisation": "Une organisation",
+      "organisationHint": "Pour une structure qui veut de la visibilité, des partenariats ou des financements : entreprise, banque éthique, fondation, collectivité.",
+      "les_deux": "Les deux",
+      "les_deuxHint": "L'organisation, et la guilde de la communauté qu'elle anime, reliées l'une à l'autre.",
+      "companyExists": "Cette organisation existe déjà et vous l'administrez : rien n'est recréé.",
+      "companyAskAdmins": "Cette organisation existe déjà sur changethegame et vous ne l'administrez pas : demandez à ses administrateurs de vous ajouter, ou choisissez la forme guilde.",
+      "openCompany": "Voir l'organisation"
+    },
+    "actors": {
+      "title": "Acteurs autour des projets ({{count}})",
+      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Les autres sont à inviter par vous : rien n'est créé à leur nom.",
+      "include": "Prendre en compte cet acteur",
+      "link": "Relier à la fiche « {{name}} »",
+      "invite": "À inviter",
+      "noProject": "Aucune quête du dossier n'est nommée pour cet acteur : vous pourrez le relier depuis la quête.",
+      "projects": "Soutient : {{titles}}",
+      "inviteText": "Texte d'invitation à envoyer vous-même",
+      "copy": "Copier",
+      "copied": "Copié",
+      "pending": "En attente de son accord"
+    },
+    "role": {
+      "financeur": "Financeur",
+      "partenaire": "Partenaire",
+      "sponsor": "Sponsor",
+      "lieu": "Lieu"
+    },
+    "hold": "Mettre en attente",
+    "held": "Mis en attente : ce dossier n'apparaît plus dans « À traiter » et reste dans la liste de vos dossiers.",
+    "resume": "Reprendre",
+    "resumed": "Ce dossier revient dans « À traiter ».",
+    "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
+    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{invite}} à inviter."
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -12530,7 +12641,10 @@
     "pods2": "Pods (",
     "organizations2": "Organisations (",
     "pulseReminder": "Pulse peut compléter votre titre, votre bio et vos sujets à partir de votre LinkedIn, d'un CV ou de quelques lignes. Vous validez chaque suggestion.",
-    "enrichWithPulse": "Enrichir avec Pulse"
+    "enrichWithPulse": "Enrichir avec Pulse",
+    "pausedServices_one": "{{count}} service en pause, masqué de votre profil.",
+    "pausedServices_other": "{{count}} services en pause, masqués de votre profil.",
+    "manageServices": "Les gérer dans Mon espace"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Saisissez l'adresse d'un webhook",
@@ -15219,7 +15333,9 @@
       "skill_to_confirm_one": "{{count}} compétence devinée à confirmer",
       "skill_to_confirm_other": "{{count}} compétences devinées à confirmer",
       "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
-      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser"
+      "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser",
+      "assistant_proposal_one": "{{count}} proposition de votre assistant",
+      "assistant_proposal_other": "{{count}} propositions de votre assistant"
     },
     "actions": {
       "booking": "Répondre",
@@ -15233,10 +15349,13 @@
       "claim": "Décider",
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer",
-      "quest_proposal": "Décider"
-    }
+      "quest_proposal": "Décider",
+      "assistant_proposal": "Publier"
+    },
+    "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
   "integrateNetwork": {
+    "howto": "Connecter un assistant : le mode d'emploi",
     "kicker": "Réseaux apprenants, collectifs, organisations",
     "title": "Intégrez votre réseau par votre assistant IA",
     "subtitle": "Pas de formulaire à remplir : votre assistant lit vos documents, prépare le dossier de votre réseau (organisation, territoire, projets, besoins), et vous le relisez avant que quoi que ce soit soit créé.",
@@ -15245,7 +15364,9 @@
     "copyFailed": "Copie impossible : sélectionnez le texte à la main.",
     "drafts": {
       "title": "Vos dossiers en attente",
-      "untitled": "Dossier sans nom"
+      "untitled": "Dossier sans nom",
+      "held": "En attente",
+      "all": "Tous mes dossiers"
     },
     "steps": {
       "account": {
@@ -15263,8 +15384,8 @@
       "ask": {
         "title": "Demandez-lui de préparer le dossier",
         "copyLabel": "Copier la demande",
-        "prompt": "Intègre notre réseau à changethegame. Lis nos documents (site, présentation, liste de projets), vérifie d'abord ce qui existe déjà sur changethegame, puis prépare le dossier d'intégration et donne-moi le lien pour le relire.",
-        "hint": "Donnez-lui accès aux documents utiles : site, présentation, liste des projets et de leurs besoins. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+        "prompt": "Intègre notre réseau à changethegame. Pars d'abord de ce que tu sais déjà de nos projets, par nos conversations, nos documents et nos notes : périmètre, livrables, résultats attendus, échéances, partenaires et financeurs. Sers-toi de notre site seulement pour confirmer ou compléter. Vérifie ce qui existe déjà sur changethegame, prépare le dossier d'intégration, puis donne-moi le lien pour le relire.",
+        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
       },
       "review": {
         "title": "Relisez, corrigez, validez",
@@ -15304,6 +15425,12 @@
     "homeLink": "Intégrer votre réseau par votre assistant IA"
   },
   "myJourneys": {
+    "networks": {
+      "title": "Mes réseaux intégrés",
+      "count_one": "{{count}} à compléter",
+      "count_other": "{{count}} à compléter",
+      "showAll": "Voir les {{count}} réseaux"
+    },
     "title": "Mes parcours",
     "progress": "{{done}} / {{total}}",
     "showAll": "Voir les {{count}} parcours",
@@ -16326,5 +16453,246 @@
     "savedTitle_other": "Vos compétences sont enregistrées. Comment vous appelez-vous ?",
     "openProfile": "Voir mon profil",
     "linkedinPlaceholder": "linkedin.com/in/…"
+  },
+  "useCases": {
+    "title": "Cas d'usage reconnus",
+    "intro": "D'après ce que la base sait déjà (guildes, quêtes, services, organisations, territoires, parts). Totaux seulement ; un cas reste une hypothèse tant que la personne ne l'a pas confirmé.",
+    "accounts": "Comptes",
+    "recognized": "Reconnus",
+    "weak": "Signaux faibles",
+    "unknown": "Sans signal",
+    "case": "Cas d'usage",
+    "top": "Cas principal",
+    "any": "Avec au moins un signal",
+    "noDoor": "sans porte",
+    "error": "Mesure indisponible.",
+    "cases": {
+      "porteur_projet": "Porteur de projet",
+      "entrepreneur": "Entrepreneur social, start-up",
+      "organisation": "Organisation, PME, RSE",
+      "financeur": "Fondation, philanthrope, financeur",
+      "investisseur": "Investisseur à impact",
+      "reseau": "Réseau, catalyseur, communauté",
+      "lieu": "Lieu, tiers-lieu",
+      "territoire": "Gestionnaire de territoire, collectivité",
+      "contributeur": "Contributeur, freelance, expert",
+      "formateur": "Chercheur, formateur",
+      "creatif": "Créatif, artiste",
+      "steward": "Steward thématique, sociétaire"
+    },
+    "confirmedAccounts": "Usage confirmé",
+    "withAssistantSignals": "Avec signaux de l'assistant",
+    "confirmedColumn": "Confirmé"
+  },
+  "profileSignals": {
+    "title": "Mon usage de changethegame",
+    "intro": "Ce que changethegame suppose de votre usage, d'après votre activité et ce que votre assistant (par exemple Claude) a transmis. Votre assistant lit chez vous ; seuls des signaux courts arrivent ici, avec leur source. Vous seul les voyez. Ils s'effacent après 90 jours, sauf ceux d'un usage que vous avez confirmé.",
+    "casesTitle": "Usages probables",
+    "casesHelp": "Choisissez un ou deux usages qui vous correspondent : ils orienteront vos parcours. Cliquez à nouveau pour retirer.",
+    "noCase": "Pas encore assez d'indices pour proposer un usage.",
+    "atMostTwo": "Deux usages au plus.",
+    "signalsTitle_one": "{{count}} signal transmis",
+    "signalsTitle_other": "{{count}} signaux transmis",
+    "noSignal": "Votre assistant n'a transmis aucun signal.",
+    "forgetAll": "Tout effacer",
+    "forgetOne": "Effacer ce signal",
+    "forgotten_one": "{{count}} signal effacé",
+    "forgotten_other": "{{count}} signaux effacés",
+    "kept": "gardé (usage confirmé)",
+    "expiresIn_one": "effacé dans {{count}} jour",
+    "expiresIn_other": "effacé dans {{count}} jours",
+    "error": "Action impossible",
+    "sources": {
+      "conversation": "conversation",
+      "lien": "lien collé",
+      "email": "adresse e-mail",
+      "boite_mail": "boîte mail",
+      "agenda": "agenda",
+      "document": "document",
+      "connecteur": "outil branché",
+      "registre": "registre public"
+    }
+  },
+  "questResources": {
+    "title": "Ressources",
+    "intro": "Ce que le projet a et peut partager, et ce que chaque membre a dit pouvoir apporter.",
+    "project": "Du projet",
+    "offered": "Apportées par les membres",
+    "empty": "Aucune ressource indiquée pour l'instant.",
+    "add": "Ajouter une ressource du projet",
+    "addTitle": "Une ressource du projet",
+    "addHint": "Un lieu, du matériel, un savoir-faire, des données, un financement obtenu… que le projet a et peut partager.",
+    "offer": "Proposer ce que j'apporte",
+    "offerTitle": "Ce que je peux apporter",
+    "save": "Enregistrer",
+    "saved": "Ressources enregistrées",
+    "failed": "Impossible d'enregistrer",
+    "remove": "Retirer",
+    "by": "Proposée par",
+    "someone": "un membre",
+    "descriptionPlaceholder": "Précisions : disponibilité, conditions…",
+    "kinds": {
+      "lieu": "Lieu",
+      "materiel": "Matériel",
+      "savoir_faire": "Savoir-faire",
+      "competence": "Compétence",
+      "donnees": "Données",
+      "financement": "Financement",
+      "reseau": "Réseau",
+      "temps": "Temps",
+      "autre": "Autre"
+    }
+  },
+  "questJoin": {
+    "title": "Rejoindre « {{title}} »",
+    "intro": "Dites en une phrase ce qui vous amène et ce que vous pensez pouvoir apporter : les membres le verront.",
+    "byRequest": "Cette quête se rejoint sur demande : ses responsables liront votre intention et ce que vous proposez avant de répondre.",
+    "closed": "Cette quête s'ouvre sur invitation seulement : demandez à l'un de ses responsables de vous inviter.",
+    "pending": "Votre demande attend la réponse des responsables : vous pouvez la préciser ici.",
+    "pendingShort": "Demande envoyée",
+    "cadreTitle": "Le cadre de la quête (version {{version}})",
+    "accept": "J'ai lu ce cadre et je l'accepte",
+    "intention": "Votre intention",
+    "intentionPlaceholder": "Ex. : aider à animer les ateliers du printemps",
+    "bring": "Ce que je peux apporter",
+    "bringHint": "Vos compétences déjà listées sur votre profil, ou toute autre ressource : un lieu, du matériel, du temps, des contacts…",
+    "mySkills": "Mes compétences",
+    "noSkills": "Aucune compétence confirmée sur votre profil pour l'instant.",
+    "otherResources": "Autres ressources",
+    "resourcePlaceholder": "Ex. : une salle de 30 places le jeudi soir",
+    "addResource": "Ajouter une ressource",
+    "submit": "Rejoindre la quête",
+    "submitRequest": "Envoyer ma demande",
+    "cancel": "Annuler",
+    "failed": "Impossible de rejoindre la quête",
+    "someRefused_one": "{{count}} proposition n'a pas été retenue.",
+    "someRefused_other": "{{count}} propositions n'ont pas été retenues.",
+    "result": {
+      "membre": "Vous avez rejoint la quête",
+      "demande": "Demande envoyée aux responsables",
+      "deja_membre": "Votre intention et le cadre sont à jour"
+    },
+    "modalites": {
+      "reunions": "Réunions",
+      "reunions_note": "Rythme",
+      "attentes": "Attentes",
+      "duree": "Durée",
+      "confidentialite": "Confidentialité",
+      "qui_peut_entrer": "Qui peut entrer",
+      "sortie": "Sortie"
+    }
+  },
+  "assistantTab": {
+    "tab": "Mon assistant",
+    "title": "Ce que mon assistant propose",
+    "intro": "Votre assistant (Claude, ChatGPT…) branché à changethegame propose des besoins, des ressources, des nouvelles, des tâches, des projets et des acteurs pour vos quêtes et vos guildes, à partir d'un document, d'une page, de votre conversation ou de sa veille. Vous publiez ou écartez ici.",
+    "connect": "Brancher mon assistant",
+    "pendingTitle_one": "{{count}} proposition à traiter",
+    "pendingTitle_other": "{{count}} propositions à traiter",
+    "none": "Rien à traiter pour l'instant.",
+    "quest": "Quête",
+    "watch": "Veille",
+    "source": "Source :",
+    "publish": "Publier",
+    "edit": "Modifier",
+    "dismiss": "Écarter",
+    "published": "Publié",
+    "failed": "Impossible d'enregistrer",
+    "autoTitle": "Ce que mon assistant peut publier sans moi",
+    "autoHint": "Par défaut, tout attend votre accord ici. Cochez un type pour que votre assistant le publie directement, avec vos droits : il vous dira ce qu'il a publié.",
+    "autoNever": "Projets et acteurs attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
+    "doneTitle": "Publié récemment",
+    "auto": "publié par l'assistant",
+    "kinds": {
+      "besoin": "Besoin",
+      "ressource": "Ressource",
+      "nouvelle": "Nouvelle",
+      "tache": "Tâche",
+      "projet": "Projet",
+      "acteur": "Acteur"
+    },
+    "autoKinds": {
+      "besoin": "Ce qui manque à une quête que vous menez.",
+      "ressource": "Ce qu'une quête a et peut partager, ou ce que vous y apportez.",
+      "nouvelle": "Un événement, un résultat, un financement : ses abonnés sont prévenus.",
+      "tache": "Une tâche pour l'équipe de la quête."
+    },
+    "guild": "Guilde",
+    "internal": "Source interne",
+    "listedToInvite": "Ajouté aux acteurs à inviter",
+    "projectCreate": "Créer en brouillon",
+    "projectPropose": "Proposer à la guilde",
+    "projectCreateHint": "La quête sera créée en brouillon dans la guilde : vous la complétez avant de la montrer.",
+    "projectProposeHint": "La coordination de la guilde l'activera ou la refusera ; vous en serez responsable si elle l'active.",
+    "actorLink": "Demander le lien",
+    "actorInvite": "À inviter",
+    "onPlatform": "déjà sur changethegame : le lien attend son accord",
+    "notOnPlatform": "pas encore sur changethegame",
+    "website": "site",
+    "copied": "Copié",
+    "inviteTitle_one": "{{count}} acteur à inviter",
+    "inviteTitle_other": "{{count}} acteurs à inviter",
+    "inviteHint": "Ces acteurs ne sont pas encore sur changethegame : rien n'est créé à leur place. Copiez le texte d'invitation, envoyez-le vous-même, puis marquez-les invités.",
+    "copyInvitation": "Copier l'invitation",
+    "invited": "Invité",
+    "autoInternal": "Aussi pour ce qui vient de sources internes",
+    "autoInternalHint": "Sans cette case, ce que votre assistant trouve dans vos e-mails, drives ou messageries attend toujours votre accord, même pour les types cochés.",
+    "natures": {
+      "idee": "Idée",
+      "projet": "Projet",
+      "mission": "Mission"
+    },
+    "roles": {
+      "partner": "Partenaire",
+      "funder": "Financeur",
+      "sponsor": "Mécène",
+      "place_concerned": "Lieu concerné",
+      "member": "Membre du réseau",
+      "network_place": "Lieu du réseau"
+    },
+    "watches": {
+      "title": "Mes veilles",
+      "hint": "Une veille est une tâche planifiée dans votre assistant : à chaque passage, il parcourt tout ce qu'il peut lire (web public et outils que vous lui avez branchés) et propose ici ce qui est nouveau et sourcé. Copiez la consigne et collez-la dans votre assistant pour l'installer.",
+      "none": "Aucune veille. Votre assistant en propose une quand votre réseau ou vos projets arrivent sur changethegame.",
+      "paused": "en pause",
+      "cadence": "Rythme",
+      "cadences": {
+        "quotidienne": "Chaque jour",
+        "hebdomadaire": "Chaque semaine",
+        "mensuelle": "Chaque mois"
+      },
+      "sources_one": "{{count}} source",
+      "sources_other": "{{count}} sources",
+      "lastRun": "Dernier passage le {{date}}",
+      "neverRun": "Pas encore passée",
+      "installPrefix": "Crée une tâche planifiée « Veille changethegame : {{name}} » (cron {{cron}}) avec cette consigne :",
+      "copy": "Copier la consigne",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "delete": "Supprimer",
+      "deleted": "Veille supprimée"
+    }
+  },
+  "serviceFormats": {
+    "topic": "Sujet",
+    "topicFree": "Sujet libre (précisez dans le message)",
+    "topics": "Sujets possibles :",
+    "accompanimentOff": "Votre accompagnement de 2 h n'est pas encore publié : fixez votre prix, puis décochez « brouillon ». changethegame ne suggère aucun montant.",
+    "setPrice": "Fixer mon prix",
+    "accompanimentEditHint": "Accompagnement : il se publie une fois votre prix fixé et « brouillon » décoché.",
+    "ownService": "En faire une offre à part (son propre service)",
+    "joinFormat": "Ne plus en faire une offre à part : elle se réserve par votre échange découverte",
+    "ownServiceDone": "Cette compétence a maintenant son propre service",
+    "joinFormatDone": "Cette compétence se réserve maintenant par votre échange découverte",
+    "closeToSkill": "Votre compétence « {{title}} » est proche : elle se réserve déjà par votre échange découverte (30 min, gratuit) ou votre accompagnement.",
+    "closeToService": "Vous proposez déjà « {{title}} », un service proche.",
+    "reallyDifferent": "C'est une offre vraiment différente"
+  },
+  "territoryChooser": {
+    "none": "Aucun territoire choisi.",
+    "search": "Chercher un territoire à ajouter",
+    "noMatch": "Aucun territoire de ce nom.",
+    "remove": "Retirer {{name}}",
+    "fromProfile": "Repris de votre profil : retirez-en ou ajoutez-en d'autres."
   }
 }

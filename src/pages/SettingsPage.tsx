@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 
 import { resolveTab, spaceUrlForSettingsTab } from "@/lib/tabAliases";
 
@@ -87,6 +88,7 @@ import { StripeConnectSection } from "@/components/StripeConnectSection";
 import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
+import { MyUseCaseSignals } from "@/components/settings/MyUseCaseSignals";
 
 import { IcsFeedsManager } from "@/components/IcsFeedsManager";
 
@@ -380,6 +382,7 @@ export default function SettingsPage() {
 
   if (movedToSpace) return <Navigate to={movedToSpace} replace />;
 
+  const currentTab = SETTINGS_GROUPS.flatMap((g) => g.tabs).find((tab) => tab.key === activeTab);
   return (
     <PageShell><FrenchTextOverlay>
       <div className="max-w-5xl mx-auto">
@@ -387,7 +390,7 @@ export default function SettingsPage() {
 
         <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar nav — grouped */}
-          <nav className="md:w-56 shrink-0 space-y-3">
+          <ResponsiveSettingsNav className="md:w-56 shrink-0" listClassName="space-y-3" current={currentTab ? t(currentTab.label) : null} icon={currentTab?.icon}>
             {SETTINGS_GROUPS.map((group) => {
               const isGroupActive = group.tabs.some((t) => t.key === activeTab);
               return (
@@ -414,7 +417,7 @@ export default function SettingsPage() {
                 </div>
               );
             })}
-          </nav>
+          </ResponsiveSettingsNav>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
@@ -829,6 +832,10 @@ export default function SettingsPage() {
                       <NotifToggle label={t("uiSettingsPage.allowPeopleToFollowMe")} checked={allowFollow} onChange={(v) => updatePrivacy("allowFollows", v, setAllowFollow)} />
                       <NotifToggle label={t("uiSettingsPage.allowCommentsOnMyProfileWall")} checked={allowWallComments} onChange={(v) => updatePrivacy("allowProfileComments", v, setAllowWallComments, "allow_wall_comments")} />
                     </div>
+                  </Section>
+
+                  <Section title={t("profileSignals.title")} icon={<Compass className="h-5 w-5" />}>
+                    <MyUseCaseSignals />
                   </Section>
 
                   <Separator />

@@ -97,6 +97,7 @@ import { QuestLivingTab } from "@/components/living/QuestLivingTab";
 import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/ExternalLinksPanel";
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
+import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
 import { isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
@@ -354,6 +355,7 @@ export default function QuestDetail() {
 
   const [updateOpen, setUpdateOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
   const [uTitle, setUTitle] = useState("");
   const [uContent, setUContent] = useState("");
   const [uType, setUType] = useState("GENERAL");
@@ -495,9 +497,10 @@ export default function QuestDetail() {
       }
       return;
     }
-    await supabase.from("quest_participants").insert({ quest_id: quest.id, user_id: currentUser.id, role: "COLLABORATOR", status: "ACCEPTED" });
-    qc.invalidateQueries({ queryKey: ["quest-participants", id] });
-    toast({ title: t("uiQuestDetail.joinedQuest") });
+    // Rejoindre passe par join_quest (cadre en vigueur, intention, ce que la personne apporte) : l'écriture directe
+    // d'avant était refusée par la base sur les quêtes à cadre ou sous validation, et l'écran annonçait quand même
+    // « quête rejointe ».
+    setJoinOpen(true);
   };
 
   // Quitter la quête (décision du 26/11 : chacun peut se retirer). La base mémorise le retrait pour que la
@@ -906,6 +909,9 @@ export default function QuestDetail() {
           {territories.map((t: any) => <Link key={t.id} to={`/territories/${t.id}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Badge variant="outline" className="cursor-pointer hover:bg-accent hover:text-accent-foreground">{territoryLabel(t)}</Badge></Link>)}
         </div>
 
+        {isLoggedIn && (
+          <QuestJoinDialog questId={quest.id} questTitle={quest.title} userId={currentUser.id} open={joinOpen} onOpenChange={setJoinOpen} />
+        )}
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
 
         <div className="flex items-center gap-3 mt-4 flex-wrap">
@@ -915,7 +921,10 @@ export default function QuestDetail() {
                 toggleFollow();
               }}><Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />{isFollowing ? t("uiQuestDetail.unfollow") : t("uiQuestDetail.follow")}</Button>
             )}
-            {!isParticipant && !isCancelled && (
+            {!isParticipant && !isCancelled && !isPaidQuest && myAccess?.pending_request && (
+              <Button size="sm" variant="outline" disabled><UserPlus className="h-4 w-4 mr-1" />{t("questJoin.pendingShort")}</Button>
+            )}
+            {!isParticipant && !isCancelled && (isPaidQuest || !myAccess?.pending_request) && (
               <Button size="sm" variant={isPaidQuest ? "default" : "outline"} onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("join this quest"); setAuthPromptOpen(true); return; }
                 joinQuest();
@@ -1198,6 +1207,7 @@ export default function QuestDetail() {
             currentUser={currentUser}
             isOwner={isOwner}
             canManageMeetings={isOwner || !!myAccess?.is_admin}
+            canAdminister={canAdministerQuest}
             isParticipant={isParticipant}
             canPostUpdate={canPostUpdate}
             qfc={qfc}

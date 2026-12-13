@@ -1,0 +1,302 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bot, Check, Copy, ExternalLink, Loader2, Lock, Pause, Pencil, Play, Radar, Trash2, UserPlus, X } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  AUTO_KINDS, applyProposal, appliedHref, autoKinds, dismissProposal, invitationText, markInvited,
+  type AssistantProposal, type ProposalKind,
+} from "@/lib/assistantProposals";
+import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
+
+const db = supabase as any;
+
+/** Où va une proposition : une quête ou une guilde. */
+const targetOf = (p: AssistantProposal) => (p.quest_id ? `q:${p.quest_id}` : `g:${p.guild_id}`);
+
+/**
+ * Mon espace › Mon assistant : ce que l'assistant de la personne (conversation ou agent de veille) propose pour
+ * ses quêtes et ses guildes, à publier ou écarter, les types qu'elle le laisse publier sans elle, et ses veilles
+ * (décisions de PA, 2026-12-12).
+ */
+export function AssistantTab({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data: rows = [], isLoading } = useQuery({
+    queryKey: ["assistant-proposals", userId],
+    queryFn: async () => {
+      const { data, error } = await db.from("assistant_proposals").select("*")
+        .order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return (data ?? []) as AssistantProposal[];
+    },
+  });
+  const { data: watches = [] } = useQuery({
+    queryKey: ["assistant-watches", userId],
+    queryFn: async () => {
+      const { data } = await db.from("assistant_watches").select("*").order("created_at");
+      return (data ?? []) as AssistantWatch[];
+    },
+  });
+  const questIds = [...new Set([...rows.map((r) => r.quest_id), ...watches.flatMap((w) => w.quest_ids)].filter(Boolean))] as string[];
+  const guildIds = [...new Set([...rows.map((r) => r.guild_id), ...watches.map((w) => w.guild_id)].filter(Boolean))] as string[];
+  const { data: names = {} } = useQuery({
+    queryKey: ["assistant-proposal-targets", questIds, guildIds],
+    enabled: questIds.length + guildIds.length > 0,
+    queryFn: async () => {
+      const out: Record<string, string> = {};
+      if (questIds.length) {
+        const { data } = await supabase.from("quests").select("id, title").in("id", questIds);
+        for (const q of data ?? []) out[`q:${q.id}`] = q.title;
+      }
+      if (guildIds.length) {
+        const { data } = await supabase.from("guilds").select("id, name").in("id", guildIds);
+        for (const g of data ?? []) out[`g:${g.id}`] = g.name;
+      }
+      return out;
+    },
+  });
+  const { data: settings } = useQuery({
+    queryKey: ["assistant-settings", userId],
+    queryFn: async () => {
+      const { data } = await db.from("assistant_settings").select("auto_kinds, auto_internal").eq("user_id", userId).maybeSingle();
+      return data as { auto_kinds: string[]; auto_internal: boolean } | null;
+    },
+  });
+  const auto = autoKinds(settings);
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["assistant-proposals", userId] });
+    qc.invalidateQueries({ queryKey: ["home-pending-actions"] });
+  };
+
+  const [busy, setBusy] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Record<string, { title: string; description: string }>>({});
+  const pending = rows.filter((r) => r.status === "pending");
+  const toInvite = rows.filter((r) => r.status === "a_inviter");
+  const done = rows.filter((r) => r.status === "applied" || r.status === "auto_applied").slice(0, 10);
+  const targets = [...new Set(pending.map(targetOf))];
+  const nameOf = (key: string) => names[key] ?? t(key.startsWith("q:") ? "assistantTab.quest" : "assistantTab.guild");
+  const hrefOf = (key: string) => (key.startsWith("q:") ? `/quests/${key.slice(2)}` : `/guilds/${key.slice(2)}`);
+
+  const saveSettings = async (patch: { auto_kinds?: string[]; auto_internal?: boolean }) => {
+    const { error } = await db.from("assistant_settings").upsert({
+      user_id: userId, auto_kinds: auto, auto_internal: settings?.auto_internal === true, ...patch, updated_at: new Date().toISOString(),
+    });
+    if (error) { toast.error(t("assistantTab.failed"), { description: error.message }); return; }
+    qc.invalidateQueries({ queryKey: ["assistant-settings", userId] });
+  };
+  const setAuto = (kind: ProposalKind, on: boolean) =>
+    saveSettings({ auto_kinds: on ? [...new Set([...auto, kind])] : auto.filter((k) => k !== kind) });
+
+  const run = async (id: string, fn: () => Promise<unknown>, success?: string) => {
+    setBusy(id);
+    try { await fn(); if (success) toast.success(success); refresh(); }
+    catch (e: any) { toast.error(t("assistantTab.failed"), { description: e?.message }); }
+    finally { setBusy(null); }
+  };
+
+  const publish = (p: AssistantProposal) => run(p.id, async () => {
+    const edit = editing[p.id];
+    let proposal = p;
+    if (edit) {
+      const payload = { ...p.payload, title: edit.title.trim(), description: edit.description.trim() || undefined };
+      const { error } = await db.from("assistant_proposals").update({ payload }).eq("id", p.id);
+      if (error) throw error;
+      proposal = { ...p, payload };
+    }
+    await applyProposal(db, userId, proposal);
+    setEditing(({ [p.id]: _, ...rest }) => rest);
+  }, t(p.kind === "acteur" && !p.payload.entity_id ? "assistantTab.listedToInvite" : "assistantTab.published"));
+
+  const publishLabel = (p: AssistantProposal) => {
+    if (p.kind === "projet") return t(p.payload.route === "create" ? "assistantTab.projectCreate" : "assistantTab.projectPropose");
+    if (p.kind === "acteur") return t(p.payload.entity_id ? "assistantTab.actorLink" : "assistantTab.actorInvite");
+    return t("assistantTab.publish");
+  };
+
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); toast.success(t("assistantTab.copied")); }
+    catch { toast.error(t("assistantTab.failed")); }
+  };
+
+  const updateWatch = async (w: AssistantWatch, patch: Partial<AssistantWatch>) => {
+    const { error } = await db.from("assistant_watches").update(patch).eq("id", w.id).select("id");
+    if (error) { toast.error(t("assistantTab.failed"), { description: error.message }); return; }
+    qc.invalidateQueries({ queryKey: ["assistant-watches", userId] });
+  };
+  const deleteWatch = async (w: AssistantWatch) => {
+    const { error } = await db.from("assistant_watches").delete().eq("id", w.id);
+    if (error) { toast.error(t("assistantTab.failed"), { description: error.message }); return; }
+    toast.success(t("assistantTab.watches.deleted"));
+    qc.invalidateQueries({ queryKey: ["assistant-watches", userId] });
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2">
+        <h3 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h3>
+        <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
+        {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          : pending.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.none")}</p>
+          : targets.map((key) => (
+            <div key={key} className="rounded-2xl border border-border p-4 space-y-3">
+              <Link to={hrefOf(key)} className="font-medium hover:text-primary">{nameOf(key)}</Link>
+              <ul className="space-y-2">
+                {pending.filter((p) => targetOf(p) === key).map((p) => {
+                  const edit = editing[p.id];
+                  return (
+                    <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="secondary" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
+                        {p.origin === "veille" && <Badge variant="outline" className="text-[10px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
+                        {p.source_visibility === "interne" && <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
+                        {p.payload.category && p.kind === "besoin" && <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
+                        {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[10px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
+                        {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
+                        {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
+                        {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t(p.payload.entity_id ? "assistantTab.onPlatform" : "assistantTab.notOnPlatform")}</span>}
+                      </div>
+                      {edit ? (
+                        <div className="space-y-2">
+                          <Input value={edit.title} maxLength={200} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, title: e.target.value } })} />
+                          <Textarea rows={4} maxLength={5000} value={edit.description} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, description: e.target.value } })} />
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-sm font-medium">{p.payload.title}</p>
+                          {p.payload.description && <p className="text-sm text-muted-foreground whitespace-pre-line mt-0.5">{p.payload.description}</p>}
+                          {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline inline-flex items-center gap-0.5">{p.payload.url.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>}
+                        </div>
+                      )}
+                      {p.source && <p className="text-[11px] text-muted-foreground">{t("assistantTab.source")} {/^https:\/\//.test(p.source)
+                        ? <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline inline-flex items-center gap-0.5">{p.source.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>
+                        : p.source}</p>}
+                      {p.kind === "projet" && <p className="text-[11px] text-muted-foreground">{t(p.payload.route === "create" ? "assistantTab.projectCreateHint" : "assistantTab.projectProposeHint")}</p>}
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" className="h-8 gap-1" disabled={busy === p.id || (edit && !edit.title.trim())} onClick={() => publish(p)}>
+                          {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{publishLabel(p)}
+                        </Button>
+                        {!edit && <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setEditing({ ...editing, [p.id]: { title: p.payload.title, description: p.payload.description ?? "" } })}><Pencil className="h-3.5 w-3.5" />{t("assistantTab.edit")}</Button>}
+                        <Button size="sm" variant="ghost" className="h-8 gap-1" disabled={busy === p.id} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" />{t("assistantTab.dismiss")}</Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+      </section>
+
+      {toInvite.length > 0 && (
+        <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
+          <h3 className="font-display font-semibold flex items-center gap-2"><UserPlus className="h-4 w-4 text-primary" />{t("assistantTab.inviteTitle", { count: toInvite.length })}</h3>
+          <p className="text-sm text-muted-foreground">{t("assistantTab.inviteHint")}</p>
+          <ul className="space-y-2">
+            {toInvite.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-medium">{p.payload.title}</span>
+                {p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
+                <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}</span>
+                {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">{t("assistantTab.website")}</a>}
+                <span className="flex gap-1 ml-auto">
+                  <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => copy(invitationText(p.payload.title, nameOf(targetOf(p)), window.location.origin))}><Copy className="h-3.5 w-3.5" />{t("assistantTab.copyInvitation")}</Button>
+                  <Button size="sm" variant="outline" className="h-7 gap-1" disabled={busy === p.id} onClick={() => run(p.id, () => markInvited(db, p.id))}><Check className="h-3.5 w-3.5" />{t("assistantTab.invited")}</Button>
+                  <Button size="sm" variant="ghost" className="h-7" disabled={busy === p.id} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" /></Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
+        <h3 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h3>
+        <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
+        {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
+          <ul className="space-y-3">
+            {watches.map((w) => (
+              <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{w.label}</span>
+                  {!w.active && <Badge variant="outline" className="text-[10px]">{t("assistantTab.watches.paused")}</Badge>}
+                  <select
+                    className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
+                    value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
+                    onChange={(e) => updateWatch(w, { cadence: e.target.value as AssistantWatch["cadence"] })}
+                  >
+                    {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
+                  </select>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
+                  {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
+                </p>
+                {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
+                <p className="text-xs text-muted-foreground">
+                  {w.last_run_at
+                    ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
+                    : t("assistantTab.watches.neverRun")}
+                  {w.last_run_note && ` · ${w.last_run_note}`}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" className="h-8 gap-1"
+                    onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
+                    <Copy className="h-3.5 w-3.5" />{t("assistantTab.watches.copy")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
+                    {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => deleteWatch(w)}><Trash2 className="h-3.5 w-3.5" />{t("assistantTab.watches.delete")}</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
+        <h3 className="font-display font-semibold">{t("assistantTab.autoTitle")}</h3>
+        <p className="text-sm text-muted-foreground">{t("assistantTab.autoHint")}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {AUTO_KINDS.map((k) => (
+            <label key={k} className="flex items-start gap-2 text-sm cursor-pointer">
+              <Checkbox checked={auto.includes(k)} onCheckedChange={(v) => setAuto(k, v === true)} className="mt-0.5" />
+              <span><span className="font-medium">{t(`assistantTab.kinds.${k}`)}</span><span className="block text-xs text-muted-foreground">{t(`assistantTab.autoKinds.${k}`)}</span></span>
+            </label>
+          ))}
+        </div>
+        <label className="flex items-start gap-2 text-sm cursor-pointer border-t border-border pt-3">
+          <Checkbox checked={settings?.auto_internal === true} disabled={auto.length === 0} onCheckedChange={(v) => saveSettings({ auto_internal: v === true })} className="mt-0.5" />
+          <span><span className="font-medium">{t("assistantTab.autoInternal")}</span><span className="block text-xs text-muted-foreground">{t("assistantTab.autoInternalHint")}</span></span>
+        </label>
+        <p className="text-xs text-muted-foreground">{t("assistantTab.autoNever")}</p>
+      </section>
+
+      {done.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="font-display font-semibold">{t("assistantTab.doneTitle")}</h3>
+          <ul className="space-y-1">
+            {done.map((p) => (
+              <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
+                <Link to={appliedHref(p)} className="hover:text-primary">{p.payload.title}</Link>
+                <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

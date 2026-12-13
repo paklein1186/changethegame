@@ -827,6 +827,90 @@
       "when": 1797028436298,
       "tag": "0117_money_demurrage_transaction_type",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1797030664916,
+      "tag": "0118_use_case_scores",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1797076583812,
+      "tag": "0119_quest_creator_reads_back",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1797119471367,
+      "tag": "0120_profile_signals",
+      "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1797119488509,
+      "tag": "0121_quest_resources",
+      "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1797119501821,
+      "tag": "0122_capability_merge",
+      "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1797119575997,
+      "tag": "0123_assistant_proposals",
+      "breakpoints": true
+    },
+    {
+      "idx": 124,
+      "version": "7",
+      "when": 1797119752699,
+      "tag": "0124_assistant_watch",
+      "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "7",
+      "when": 1797119818736,
+      "tag": "0125_service_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1797119841363,
+      "tag": "0126_opportunities_format_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1797120260736,
+      "tag": "0127_assistant_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1797123291477,
+      "tag": "0128_integration_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1797123309517,
+      "tag": "0129_company_topics_admins",
+      "breakpoints": true
     }
   ]
 }

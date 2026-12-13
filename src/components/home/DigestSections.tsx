@@ -83,7 +83,7 @@ export function DigestSections({ userId }: { userId: string }) {
           <CheckCheck className="h-3.5 w-3.5 mr-1" />{t("uiDigestSections.toutMarquerLu")}
         </Button>
       </div>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {visible.map((s) => (
           <div key={s.id} className="group/section rounded-lg border border-border bg-card p-3">
             <div className="flex items-center justify-between mb-2">

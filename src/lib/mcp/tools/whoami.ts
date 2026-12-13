@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { supabaseForToken } from "../supabase";
+import { PAGES, userUrl } from "../links";
 
 export default defineTool({
   name: "whoami",
@@ -20,7 +21,14 @@ export default defineTool({
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "No profile found for this account." }], isError: true };
-    const payload = { profile: data };
+    const payload = {
+      profile: data,
+      profile_url: userUrl(userId),
+      next_steps: [
+        `what_awaits_me: what is waiting for them (decisions, next steps, tasks, bookings).`,
+        `Their own space (tasks, quests, services, bookings, wallet): ${PAGES.space}; settings: ${PAGES.profileSettings}.`,
+      ],
+    };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
       structuredContent: { ...payload },

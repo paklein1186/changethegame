@@ -15,9 +15,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { notifyServiceCreated } from "@/lib/broadcastNotifications";
 import { useAuth } from "@/hooks/useAuth";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
+import { TerritoryChooser } from "@/components/TerritoryChooser";
 import { PageShell } from "@/components/PageShell";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { WebVisibilityEditor } from "@/components/website/WebVisibilityEditor";
+import { closestOffer, serviceFormat, type Offer } from "@/lib/serviceFormats";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function ServiceCreate() {
   const { t } = useTranslation();
@@ -43,11 +46,28 @@ export default function ServiceCreate() {
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>([]);
   const [selectedTerritoryIds, setSelectedTerritoryIds] = useState<string[]>([]);
+  // Un nouveau service part des territoires du profil ; la personne en retire ou en ajoute (retour de PA, 2026-12-13).
+  const [territoriesTouched, setTerritoriesTouched] = useState(false);
+  const [fromProfile, setFromProfile] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   // Fetch topics, territories, and global availability
   const { data: topics = [] } = useTopics();
   const { data: territories = [] } = useTerritories();
+  const { data: profileTerritoryIds = [] } = useQuery({
+    queryKey: ["service-create-profile-territories", user?.id],
+    enabled: !!user?.id && !isEditMode,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_territories").select("territory_id, is_primary").eq("user_id", user!.id);
+      return ((data ?? []) as { territory_id: string; is_primary: boolean }[])
+        .sort((a, b) => Number(b.is_primary) - Number(a.is_primary)).map((r) => r.territory_id);
+    },
+  });
+  useEffect(() => {
+    if (isEditMode || territoriesTouched || !profileTerritoryIds.length) return;
+    setSelectedTerritoryIds((prev) => (prev.length ? prev : profileTerritoryIds));
+    setFromProfile(true);
+  }, [isEditMode, territoriesTouched, profileTerritoryIds]);
 
   // Check if user has any global availability rules
   const { data: globalRulesCount = 0 } = useQuery({
@@ -65,6 +85,26 @@ export default function ServiceCreate() {
   });
 
   const hasNoGlobalAvailability = !isEditMode && globalRulesCount === 0;
+
+  // Un service de plus seulement s'il est « réellement différenciant » (PA, 2026-12-12) : on compare le titre aux
+  // services et compétences confirmées de la personne, qui se réservent déjà par son échange découverte.
+  const { data: offers = [] } = useQuery({
+    queryKey: ["my-offers", user?.id],
+    enabled: !!user?.id && !isEditMode,
+    queryFn: async () => {
+      const [{ data: svcs }, { data: caps }] = await Promise.all([
+        supabase.from("services").select("title").eq("provider_user_id", user!.id).eq("is_deleted", false),
+        (supabase as any).from("capabilities").select("label").eq("owner_type", "profile").eq("owner_id", user!.id)
+          .eq("status", "confirmed").in("category", ["SKILLS", "MENTORSHIP"]),
+      ]);
+      return [
+        ...(svcs ?? []).map((s) => ({ title: s.title, kind: "service" as const })),
+        ...((caps ?? []) as { label: string }[]).map((c) => ({ title: c.label, kind: "skill" as const })),
+      ] as Offer[];
+    },
+  });
+  const closeOffer = isEditMode ? null : closestOffer(title, offers);
+  const [differentOffer, setDifferentOffer] = useState(false);
 
   // Load existing service for editing
   const { data: existingService, isLoading: loadingService } = useQuery({
@@ -292,7 +332,19 @@ export default function ServiceCreate() {
 
         <div>
           <label className="text-sm font-medium mb-1 block">{t("uiServiceCreate.title")}</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("uiServiceCreate.eGStrategyWorkshop")} maxLength={120} />
+          <Input value={title} onChange={(e) => { setTitle(e.target.value); setDifferentOffer(false); }} placeholder={t("uiServiceCreate.eGStrategyWorkshop")} maxLength={120} />
+          {closeOffer && (
+            <div className="mt-2 rounded-lg border border-dashed border-border p-3 text-xs space-y-2">
+              <p className="text-muted-foreground">{t(closeOffer.kind === "skill" ? "serviceFormats.closeToSkill" : "serviceFormats.closeToService", { title: closeOffer.title })}</p>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <Checkbox checked={differentOffer} onCheckedChange={(v) => setDifferentOffer(v === true)} />
+                <span>{t("serviceFormats.reallyDifferent")}</span>
+              </label>
+            </div>
+          )}
+          {isEditMode && serviceFormat(existingService as any) === "accompagnement" && (
+            <p className="mt-2 text-xs text-muted-foreground">{t("serviceFormats.accompanimentEditHint")}</p>
+          )}
         </div>
         <div>
           <label className="text-sm font-medium mb-1 block">{t("uiServiceCreate.description")}</label>
@@ -400,25 +452,12 @@ export default function ServiceCreate() {
 
         <div>
           <label className="text-sm font-medium mb-2 block">{t("uiServiceCreate.territories")}</label>
-          <div className="flex flex-wrap gap-2">
-            {territories.map(territory => {
-              const isSelected = selectedTerritoryIds.includes(territory.id);
-              return (
-                <button
-                  key={territory.id}
-                  onClick={() => setSelectedTerritoryIds(p => isSelected ? p.filter(id => id !== territory.id) : [...p, territory.id])}
-                  className={`px-3 py-1.5 rounded-full border text-sm transition-all flex items-center gap-2 ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border hover:border-foreground/50"
-                  }`}
-                >
-                  {territory.name}
-                  {isSelected && <Check className="h-3.5 w-3.5" />}
-                </button>
-              );
-            })}
-          </div>
+          <TerritoryChooser
+            territories={territories as { id: string; name: string }[]}
+            selected={selectedTerritoryIds}
+            onChange={(ids) => { setTerritoriesTouched(true); setSelectedTerritoryIds(ids); }}
+            hint={!isEditMode && fromProfile ? t("territoryChooser.fromProfile") : undefined}
+          />
         </div>
 
         {isEditMode && (
@@ -446,7 +485,7 @@ export default function ServiceCreate() {
             initialFeaturedOrder={(existingService as any).featured_order ?? null}
           />
         )}
-        <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending} className="w-full" size="lg">
+        <Button onClick={() => saveMutation.mutate()} disabled={!title.trim() || saveMutation.isPending || (!!closeOffer && !differentOffer)} className="w-full" size="lg">
           {saveMutation.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
           {isEditMode ? t("uiServiceCreate.saveChanges") : t("uiServiceCreate.createService2")}
         </Button>
