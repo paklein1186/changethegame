@@ -14220,6 +14220,7 @@ export type Database = {
       }
       create_actor_company: {
         Args: {
+          p_distinct?: boolean
           p_draft: string
           p_guild?: string
           p_id?: string
@@ -15889,6 +15890,17 @@ export type Database = {
           title: string
           topics: string[]
           url: string
+        }[]
+      }
+      search_integration_entities: {
+        Args: { p_kinds: string[]; p_query: string }
+        Returns: {
+          claimable: boolean
+          detail: string
+          i_am_admin: boolean
+          id: string
+          kind: string
+          name: string
         }[]
       }
       search_join_entities: {

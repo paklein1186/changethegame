@@ -155,3 +155,8 @@
 - [x] Vérifier les fonctions de revendication, leurs droits et la fermeture des traces d’origine ; 41 tests ciblés passent, compilation OK.
 - [ ] Tests SQL des domaines et essai connecté : attendent un environnement de test isolé et un compte de contrôle.
 - La revue des fiches déjà identifiées reste à Pierre-Alexandre ; aucune modification de cette revue dans cette demande.
+
+## Migrations PR 193 et 196 (13/12)
+- [x] #193 fusionnée : appliquer 20270116170000 à l’identique et vérifier les deux fonctions, leurs signatures et leurs droits ; 36 tests ciblés passent.
+- [ ] Appliquer 20270116180000 après fusion de #196 (encore ouverte lors du contrôle du 13/12 à 13:45 UTC ; fichier absent de main).
+- Tests SQL avec comptes fictifs et essai connecté non exécutés ; aucune republication demandée.
