@@ -86,3 +86,21 @@ export function sortJourneys(rows: Journey[]): Journey[] {
     .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
     .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
 }
+
+export type JourneyItem = { kind: "one"; journey: Journey } | { kind: "networks"; journeys: Journey[] };
+
+/**
+ * Les réseaux intégrés tiennent dans une seule carte dès qu'il y en a deux (PA, 2026-12-13) : une personne qui intègre
+ * dix réseaux voyait dix cartes presque identiques, toutes à « Ajouter des besoins ». La carte prend la place du plus
+ * récent ; les autres parcours gardent leur carte et leur ordre.
+ */
+export function groupJourneys(rows: Journey[]): JourneyItem[] {
+  const networks = rows.filter((j) => j.journey === "network");
+  if (networks.length < 2) return rows.map((journey) => ({ kind: "one", journey }));
+  const items: JourneyItem[] = [];
+  for (const journey of rows) {
+    if (journey.journey !== "network") items.push({ kind: "one", journey });
+    else if (journey === networks[0]) items.push({ kind: "networks", journeys: networks });
+  }
+  return items;
+}
