@@ -297,6 +297,8 @@ function DraftReview({ draftId }: { draftId: string }) {
     } catch (e: any) {
       toast.error(t("integrationReview.failed"), { description: e?.message });
       setRunning(null);
+      // Ce qui a été créé avant l'échec est enregistré dans le dossier : la page le relit pour la prochaine tentative.
+      qc.invalidateQueries({ queryKey: ["integration-draft", draftId] });
     }
   };
 
