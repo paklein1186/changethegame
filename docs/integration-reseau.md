@@ -102,7 +102,7 @@ Schéma de référence : `src/lib/integration/format.ts` (zod), partagé par le 
 | `quetes[].dimensions`, `quetes[].vitrine` | la consigne de PA (12 décembre 2026) : retenir d'abord les projets territoriaux ou à impact social et environnemental, avec une communauté, des coopérations ou plusieurs acteurs, contributifs, qui mériteraient une vitrine ou pourraient en inspirer d'autres. Affichés à la revue pour aider la personne à choisir ; pas encore enregistrés sur la quête. |
 | `manquant` | ce que l'assistant a cherché sans le trouver : ces champs restent vides, jamais de texte de remplissage |
 
-Limites : 30 quêtes, 20 besoins par quête, 200 Ko par dossier, 5 dossiers en attente par personne. Aucune donnée personnelle dans le lot 1.
+Limites : 30 quêtes, 20 besoins par quête, 200 Ko par dossier, 12 dossiers en attente par personne (un dossier validé ou supprimé libère sa place, un dossier mis en attente la garde). Aucune donnée personnelle dans le lot 1.
 
 ## La page publique
 
