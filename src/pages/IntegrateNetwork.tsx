@@ -41,14 +41,14 @@ function MyDrafts({ userId }: { userId: string }) {
     queryKey: ["integration-drafts-mine", userId],
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("integration_drafts")
-        .select("id, payload, updated_at").eq("user_id", userId).order("updated_at", { ascending: false });
+        .select("id, payload, updated_at, held_at").eq("user_id", userId).order("updated_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as { id: string; payload: { organisation?: { nom?: string } }; updated_at: string }[];
+      return (data ?? []) as { id: string; payload: { organisation?: { nom?: string } }; updated_at: string; held_at: string | null }[];
     },
   });
   if (!data.length) return null;
   return (
-    <section className="rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
+    <section id="mes-dossiers" className="scroll-mt-20 rounded-2xl border border-primary/30 bg-primary/[0.04] p-5">
       <h2 className="mb-3 font-display text-lg font-semibold">{t("integrateNetwork.drafts.title")}</h2>
       <ul className="space-y-2">
         {data.map((d) => (
@@ -56,6 +56,7 @@ function MyDrafts({ userId }: { userId: string }) {
             <Link to={`/integrer/${d.id}`} className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/40">
               <FileText className="h-4 w-4 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{d.payload?.organisation?.nom || t("integrateNetwork.drafts.untitled")}</span>
+              {d.held_at && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{t("integrateNetwork.drafts.held")}</span>}
               <span className="shrink-0 text-xs text-muted-foreground">{new Date(d.updated_at).toLocaleDateString(i18n.language, { day: "numeric", month: "short" })}</span>
             </Link>
           </li>

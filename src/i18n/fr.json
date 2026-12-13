@@ -5109,7 +5109,11 @@
       "cooperative": "Coopérative",
       "collectif": "Collectif",
       "entreprise": "Entreprise",
-      "autre": "Organisation"
+      "autre": "Organisation",
+      "lieu": "Lieu",
+      "banque_finance": "Banque ou financeur",
+      "fondation": "Fondation",
+      "collectivite": "Collectivité"
     },
     "org": {
       "link": "Ce réseau existe déjà et vous l'administrez : les quêtes s'y ajoutent, rien n'est recréé.",
@@ -5127,13 +5131,19 @@
       "notFound": "Territoire « {{name}} » introuvable : vous pourrez l'ajouter depuis les réglages de la guilde."
     },
     "quests": {
-      "title": "Projets proposés comme quêtes ({{count}})",
+      "title": "Projets proposés ({{count}})",
       "none": "L'assistant n'a proposé aucun projet.",
       "include": "Créer cette quête",
       "noDescription": "Pas de description trouvée",
       "visible": "Visible tout de suite",
       "hidden": "En brouillon, visible plus tard",
-      "image": "Image du projet"
+      "image": "Image du projet",
+      "objective": "Objectif de la mission",
+      "objectivePlaceholder": "Ce qui sera fait ou obtenu, par exemple « Recruter 40 coopérateurs d'ici juin »",
+      "needsObjective": "Une quête est une mission précise : donnez-lui un objectif pour pouvoir la créer.",
+      "deadline": "Échéance : {{when}}",
+      "form": "Ce projet devient",
+      "notQuest": "Un collectif ou un lieu devient une guilde, reliée au réseau du porteur. Les besoins vont dans les quêtes, pas ici."
     },
     "questState": {
       "en_cours": "En cours",
@@ -5201,7 +5211,49 @@
       "ready": "Veille préparée : installez-la dans votre assistant",
       "install": "Installer",
       "failed": "La veille n'a pas pu être préparée"
-    }
+    },
+    "form": {
+      "quete": "Une quête (mission)",
+      "collectif": "Un collectif (guilde)",
+      "lieu": "Un lieu (guilde)"
+    },
+    "holder": {
+      "title": "Sous quelle forme ?",
+      "guilde": "Une guilde",
+      "guildeHint": "Pour un réseau ou un collectif qui rassemble des membres : rencontres, décisions, quêtes partagées.",
+      "organisation": "Une organisation",
+      "organisationHint": "Pour une structure qui veut de la visibilité, des partenariats ou des financements : entreprise, banque éthique, fondation, collectivité.",
+      "les_deux": "Les deux",
+      "les_deuxHint": "L'organisation, et la guilde de la communauté qu'elle anime, reliées l'une à l'autre.",
+      "companyExists": "Cette organisation existe déjà et vous l'administrez : rien n'est recréé.",
+      "companyAskAdmins": "Cette organisation existe déjà sur changethegame et vous ne l'administrez pas : demandez à ses administrateurs de vous ajouter, ou choisissez la forme guilde.",
+      "openCompany": "Voir l'organisation"
+    },
+    "actors": {
+      "title": "Acteurs autour des projets ({{count}})",
+      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Les autres sont à inviter par vous : rien n'est créé à leur nom.",
+      "include": "Prendre en compte cet acteur",
+      "link": "Relier à la fiche « {{name}} »",
+      "invite": "À inviter",
+      "noProject": "Aucune quête du dossier n'est nommée pour cet acteur : vous pourrez le relier depuis la quête.",
+      "projects": "Soutient : {{titles}}",
+      "inviteText": "Texte d'invitation à envoyer vous-même",
+      "copy": "Copier",
+      "copied": "Copié",
+      "pending": "En attente de son accord"
+    },
+    "role": {
+      "financeur": "Financeur",
+      "partenaire": "Partenaire",
+      "sponsor": "Sponsor",
+      "lieu": "Lieu"
+    },
+    "hold": "Mettre en attente",
+    "held": "Mis en attente : ce dossier n'apparaît plus dans « À traiter » et reste dans la liste de vos dossiers.",
+    "resume": "Reprendre",
+    "resumed": "Ce dossier revient dans « À traiter ».",
+    "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
+    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{invite}} à inviter."
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -15287,7 +15339,8 @@
       "skill_to_confirm": "Confirmer",
       "quest_proposal": "Décider",
       "assistant_proposal": "Publier"
-    }
+    },
+    "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
   "integrateNetwork": {
     "kicker": "Réseaux apprenants, collectifs, organisations",
@@ -15298,7 +15351,9 @@
     "copyFailed": "Copie impossible : sélectionnez le texte à la main.",
     "drafts": {
       "title": "Vos dossiers en attente",
-      "untitled": "Dossier sans nom"
+      "untitled": "Dossier sans nom",
+      "held": "En attente",
+      "all": "Tous mes dossiers"
     },
     "steps": {
       "account": {

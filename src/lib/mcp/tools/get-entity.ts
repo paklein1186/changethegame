@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
-import { entityPath, pickColumns, specOf } from "../entityProfiles";
+import { entityColumns, entityPath, pickColumns, specOf } from "../entityProfiles";
 
 export default defineTool({
   name: "get_entity",
@@ -21,10 +21,10 @@ export default defineTool({
     if (!targetId) return { content: [{ type: "text", text: "An id is required for this type." }], isError: true };
     const supabase = supabaseForToken(ctx.getToken() ?? "");
 
-    const { data: row, error } = await supabase.from(String(spec.table)).select("*").eq(String(spec.idColumn), targetId).maybeSingle();
+    const { data: row, error } = await supabase.from(String(spec.table)).select(entityColumns(type)).eq(String(spec.idColumn), targetId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!row) return { content: [{ type: "text", text: `No ${type} ${targetId} visible to this user.` }], isError: true };
-    const record = pickColumns(type, row);
+    const record = pickColumns(type, Object(row));
 
     const [topics, territories] = await Promise.all([
       spec.topics

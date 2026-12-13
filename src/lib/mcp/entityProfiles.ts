@@ -81,6 +81,10 @@ export const ENTITY_SPECS: Record<EntityType, EntitySpec> = {
     table: "profiles", idColumn: "user_id", nameField: "name",
     fields: ["name", "headline", "bio", "location", "avatar_url", ...LINKS],
     required: ["name"],
+    // Les territoires et thèmes d'une personne : sans eux, l'assistant concluait qu'un territoire choisi dans les
+    // réglages manquait au profil (Joigny, 2026-12-13).
+    topics: { table: "user_topics", fk: "user_id" },
+    territories: { table: "user_territories", fk: "user_id" },
     path: "/users/{user_id}",
   },
 };
@@ -97,7 +101,10 @@ export function entityPath(type: EntityType = "organisation", row: Record<string
   return SITE + String(specOf(type).path).replace(/\{(\w+)\}/g, (_match, column) => String(row[column] ?? ""));
 }
 
-/** Colonnes lues pour une fiche. */
+/**
+ * Colonnes lues pour une fiche, jamais `*` : certaines colonnes sont fermées (l'e-mail d'un profil), et un `*`
+ * faisait refuser toute la lecture (« permission denied for table profiles », 2026-12-13).
+ */
 export function entityColumns(type: EntityType = "organisation"): string {
   const spec = specOf(type);
   return [...new Set([spec.idColumn, "id", spec.nameField, ...spec.fields, ...(spec.extraColumns ?? [])])].join(", ");

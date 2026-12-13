@@ -76,7 +76,7 @@ export function watchFromDossier(
   for (const q of dossier.quetes ?? []) if (q.source) urls.push({ url: q.source });
   return {
     label: name.slice(0, 120),
-    guild_id: guildId,
+    guild_id: guildId || null,
     quest_ids: [...new Set(questIds)].slice(0, 30),
     sources: cleanSources(urls),
     cadence: "hebdomadaire" as WatchCadence,

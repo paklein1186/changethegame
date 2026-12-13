@@ -53,7 +53,8 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "booking":
       return a.total === 1 ? `/bookings/${a.first_id}` : "/work?tab=bookings";
     case "integration_draft":
-      return `/integrer/${a.first_id}`;
+      // Plusieurs dossiers : la liste de /integrer, où sont aussi ceux mis en attente.
+      return a.total === 1 ? `/integrer/${a.first_id}` : "/integrer#mes-dossiers";
     case "role_request":
       return `/guilds/${id}/settings?tab=roles`;
     case "guild_application":
