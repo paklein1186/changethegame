@@ -9,6 +9,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { companyTypeFor, guildTypeFor, questNatureFor, questStatusFor, questText, type IntegrationDossier, type IntegrationProgress } from "./format";
+import type { PageValues } from "./pageUpdate";
 import { ACTOR_LINK_TYPE, holderHasCompany, holderHasGuild, type CompanyDecision, type Holder, type OrgDecision } from "./plan";
 
 export interface QuestChoice {
@@ -35,6 +36,8 @@ export interface ActorChoice {
   projects: number[];
   /** Sans fiche : l'id choisi pour la fiche à créer (le texte d'invitation y mène déjà). */
   newId?: string;
+  /** « Ce n'est pas la même » : une fiche de même nom existe, mais c'est une autre structure. */
+  distinct?: boolean;
 }
 
 export interface IntegrationSelection {
@@ -49,6 +52,8 @@ export interface IntegrationSelection {
   quests: QuestChoice[];
   holder?: Holder;
   actors?: ActorChoice[];
+  /** Champs à écrire sur la guilde ou l'organisation porteuse qui existent déjà et que la personne administre. */
+  pageUpdates?: { guild?: PageValues; company?: PageValues };
 }
 
 export interface ApplyInput {
@@ -74,7 +79,16 @@ export function countSteps(selection: IntegrationSelection, withTerritory: boole
   const quests = selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
   // Un acteur coché sans fiche : sa fiche, puis ses liens.
   const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on ? (a.link ? 0 : 1) + actorTargets(selection, a).length : 0), 0);
-  return holders + (withTerritory ? 1 : 0) + quests + actors;
+  return holders + pageUpdateSteps(selection) + (withTerritory ? 1 : 0) + quests + actors;
+}
+
+const hasFields = (values?: PageValues) => !!values && Object.keys(values).length > 0;
+
+/** Une écriture par fiche existante à mettre à jour. */
+function pageUpdateSteps(selection: IntegrationSelection): number {
+  const holder = selection.holder ?? "guilde";
+  return (holderHasGuild(holder) && hasFields(selection.pageUpdates?.guild) ? 1 : 0)
+    + (holderHasCompany(holder) && hasFields(selection.pageUpdates?.company) ? 1 : 0);
 }
 
 /** Les quêtes auxquelles un acteur est relié : créées ici (une quête sans guilde ne reçoit pas de lien), ou existantes que la personne administre. */
@@ -178,6 +192,16 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     progress.guild_id = guildId!;
     await step();
   }
+  // 1 a. La guilde existait déjà : les champs du dossier que la personne a cochés. RLS refuse sans erreur une
+  //      écriture qu'elle n'autorise pas : la ligne relue le prouve.
+  const guildPatch = selection.pageUpdates?.guild;
+  if (hasGuild && decision.kind === "link" && hasFields(guildPatch) && !progress.guild_updated) {
+    const { data, error } = await client.from("guilds").update(guildPatch as any).eq("id", guildId!).select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("La fiche de la guilde n'a pas été mise à jour");
+    progress.guild_updated = Object.keys(guildPatch!);
+    await step();
+  }
 
   // 1 bis. L'organisation porteuse : une banque, une fondation, une collectivité, une entreprise…
   let companyId: string | null = !hasCompany ? null : input.company?.kind === "link" ? input.company.company.id : progress.company_id ?? null;
@@ -202,6 +226,14 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   }
   if (hasCompany) {
     progress.company_id = companyId!;
+    await step();
+  }
+  const companyPatch = selection.pageUpdates?.company;
+  if (hasCompany && input.company?.kind === "link" && hasFields(companyPatch) && !progress.company_updated) {
+    const { data, error } = await client.from("companies").update(companyPatch as any).eq("id", companyId!).select("id");
+    if (error) throw error;
+    if (!data?.length) throw new Error("La fiche de l'organisation n'a pas été mise à jour");
+    progress.company_updated = Object.keys(companyPatch!);
     await step();
   }
 
@@ -355,6 +387,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
         const a = dossier.acteurs[ai];
         const { data, error } = await client.rpc("create_actor_company" as any, {
           p_draft: draftId, p_name: a?.nom ?? "", p_website: a?.site ?? null, p_guild: guildId, p_id: actor.newId ?? null,
+          ...(actor.distinct ? { p_distinct: true } : {}),
         } as any);
         if (error) throw error;
         companyId = String(data);
@@ -377,8 +410,8 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
 
   // 5. La trace : ids créés et leurs sources, jamais le contenu du dossier
   const created = {
-    guild: guildId ? { id: guildId, created: decision.kind === "create" } : null,
-    company: companyId ? { id: companyId, created: input.company?.kind !== "link" } : null,
+    guild: guildId ? { id: guildId, created: decision.kind === "create", updated: progress.guild_updated ?? [] } : null,
+    company: companyId ? { id: companyId, created: input.company?.kind !== "link", updated: progress.company_updated ?? [] } : null,
     holder,
     project_guilds: Object.entries(progress.guilds).map(([qi, id]) => ({ id, form: selection.quests[Number(qi)]?.form ?? null, source: dossier.quetes[Number(qi)]?.source ?? null })),
     actors: (selection.actors ?? []).map((a, ai) => ({

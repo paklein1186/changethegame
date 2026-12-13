@@ -149,6 +149,9 @@ export interface IntegrationProgress {
   actor_links?: Record<string, string>;
   /** Fiches créées (sans gestionnaire) pour les acteurs cochés qui n'en avaient pas, par index de l'acteur. */
   actor_companies?: Record<string, string>;
+  /** Champs de la guilde ou de l'organisation existantes mis à jour à partir du dossier. */
+  guild_updated?: string[];
+  company_updated?: string[];
 }
 
 /** Lit un brouillon : le dossier validé par le schéma, ou la liste des problèmes. */
