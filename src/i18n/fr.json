@@ -5164,7 +5164,9 @@
       "createNew": "Non, créer une nouvelle guilde",
       "presentation": "Reprendre cette présentation",
       "logo": "Logo publié par l'organisation",
-      "socials": "Ses réseaux sociaux"
+      "socials": "Ses réseaux sociaux",
+      "sameTitle": "Une guilde porte ce nom ou ce site. Est-ce la même ?",
+      "notSame": "Ce n'est pas la même : créer une nouvelle guilde"
     },
     "territory": {
       "link": "Relier au territoire",
@@ -5217,11 +5219,12 @@
       "linkGuild": "Rattacher à la guilde « {{name}} »",
       "linkQuest": "Rattacher à la quête « {{name}} »",
       "done": "(terminée)",
-      "createNew": "Créer quand même une nouvelle quête",
+      "createNew": "Ce n'est pas le même projet : créer une nouvelle quête",
       "open": "Voir",
       "direct": "Vous l'administrez : le lien est fait tout de suite.",
       "ask": "Ses responsables recevront la demande et décideront.",
-      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
+      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez.",
+      "recheck": "Corrigez le titre pour chercher une autre fiche : la recherche suit vos modifications."
     },
     "themes": {
       "title": "Thèmes",
@@ -5267,7 +5270,9 @@
       "les_deuxHint": "L'organisation, et la guilde de la communauté qu'elle anime, reliées l'une à l'autre.",
       "companyExists": "Cette organisation existe déjà et vous l'administrez : rien n'est recréé.",
       "companyAskAdmins": "Cette organisation existe déjà sur changethegame et vous ne l'administrez pas : demandez à ses administrateurs de vous ajouter, ou choisissez la forme guilde.",
-      "openCompany": "Voir l'organisation"
+      "openCompany": "Voir l'organisation",
+      "companyChoice": "Une organisation porte ce nom. Est-ce la même ?",
+      "notSameCompany": "Ce n'est pas la même : créer une nouvelle organisation"
     },
     "actors": {
       "title": "Acteurs autour des projets ({{count}})",
@@ -5282,7 +5287,8 @@
       "copied": "Copié",
       "pending": "En attente de son accord",
       "willCreate": "Sa fiche sera créée à la validation, sans gestionnaire, et reliée aux quêtes qu'il soutient. La structure demande à la gérer, un admin de la plateforme valide ; ses liens attendent son accord.",
-      "claimInvitation": "Bonjour {{name}},\n\nNous vous citons comme acteur de « {{project}} » sur changethegame, la plateforme où nous coordonnons nos projets. Votre structure y a une fiche, sans gestionnaire pour l'instant : vous pouvez demander à la gérer, puis accepter le lien avec ce projet.\n\n{{url}}\n\nÀ bientôt !"
+      "claimInvitation": "Bonjour {{name}},\n\nNous vous citons comme acteur de « {{project}} » sur changethegame, la plateforme où nous coordonnons nos projets. Votre structure y a une fiche, sans gestionnaire pour l'instant : vous pouvez demander à la gérer, puis accepter le lien avec ce projet.\n\n{{url}}\n\nÀ bientôt !",
+      "notSame": "Ce n'est pas la même : lui créer sa fiche (sans gestionnaire)"
     },
     "role": {
       "financeur": "Financeur",
@@ -5295,7 +5301,48 @@
     "resume": "Reprendre",
     "resumed": "Ce dossier revient dans « À traiter ».",
     "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
-    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{created}} fiche(s) d'acteur créée(s)."
+    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{created}} fiche(s) d'acteur créée(s).",
+    "pick": {
+      "open": "Choisir une fiche",
+      "other": "Choisir une autre fiche",
+      "existsGuild": "Ce réseau est déjà sur changethegame ? Choisir sa fiche",
+      "existsCompany": "Cette organisation est déjà sur changethegame ? Choisir sa fiche",
+      "existsProject": "Ce projet est déjà sur changethegame ? Choisir sa fiche",
+      "existsActor": "Cet acteur est déjà sur changethegame ? Choisir sa fiche",
+      "placeholder": "Chercher par le nom",
+      "none": "Aucune fiche ne porte ce nom.",
+      "kind": {
+        "guild": "Guilde",
+        "company": "Organisation",
+        "quest": "Quête"
+      },
+      "status": {
+        "OPEN": "ouverte",
+        "IN_PROGRESS": "en cours",
+        "COMPLETED": "terminée",
+        "CANCELLED": "annulée",
+        "DRAFT": "brouillon",
+        "ACTIVE": "active",
+        "IDEA": "idée",
+        "OPEN_FOR_PROPOSALS": "ouverte aux propositions"
+      }
+    },
+    "update": {
+      "title": "Mettre à jour la fiche",
+      "hint": "Ce que le dossier apporte de différent. Les champs vides de la fiche sont cochés ; cochez un champ déjà rempli pour le remplacer.",
+      "upToDate": "La fiche affiche déjà ce que propose le dossier.",
+      "current": "Aujourd'hui : {{value}}",
+      "empty": "Vide aujourd'hui",
+      "summary": "{{count}} champ(s) de la fiche mis à jour.",
+      "field": {
+        "description": "Présentation",
+        "logo_url": "Logo",
+        "website_url": "Site",
+        "linkedin_url": "LinkedIn",
+        "instagram_url": "Instagram",
+        "twitter_url": "X"
+      }
+    }
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",

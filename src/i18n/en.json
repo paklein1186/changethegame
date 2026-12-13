@@ -5164,7 +5164,9 @@
       "createNew": "No, create a new guild",
       "presentation": "Use this presentation",
       "logo": "Logo published by the organisation",
-      "socials": "Its social media"
+      "socials": "Its social media",
+      "sameTitle": "A guild has this name or website. Is it the same?",
+      "notSame": "It is not the same: create a new guild"
     },
     "territory": {
       "link": "Link to the territory",
@@ -5217,11 +5219,12 @@
       "linkGuild": "Link to the guild “{{name}}”",
       "linkQuest": "Link to the quest “{{name}}”",
       "done": "(completed)",
-      "createNew": "Create a new quest anyway",
+      "createNew": "It is not the same project: create a new quest",
       "open": "View",
       "direct": "You administer it: the link is made right away.",
       "ask": "Its leads will receive the request and decide.",
-      "needsElsewhere": "Needs are only added to quests you administer."
+      "needsElsewhere": "Needs are only added to quests you administer.",
+      "recheck": "Edit the title to look for another page: the search follows your changes."
     },
     "themes": {
       "title": "Themes",
@@ -5267,7 +5270,9 @@
       "les_deuxHint": "The organisation, and the guild of the community it runs, linked to each other.",
       "companyExists": "This organisation already exists and you administer it: nothing is created twice.",
       "companyAskAdmins": "This organisation already exists on changethegame and you do not administer it: ask its admins to add you, or choose the guild form.",
-      "openCompany": "Open the organisation"
+      "openCompany": "Open the organisation",
+      "companyChoice": "An organisation has this name. Is it the same?",
+      "notSameCompany": "It is not the same: create a new organisation"
     },
     "actors": {
       "title": "Actors around the projects ({{count}})",
@@ -5282,7 +5287,8 @@
       "copied": "Copied",
       "pending": "Pending their agreement",
       "willCreate": "Its page will be created when you validate, with no manager, and linked to the quests it supports. The organisation asks to manage it and a platform admin approves; its links wait for its agreement.",
-      "claimInvitation": "Hello {{name}},\n\nWe mention you as an actor of « {{project}} » on changethegame, the platform where we coordinate our projects. Your organisation has a page there, with no manager for now: you can ask to manage it, then accept the link with this project.\n\n{{url}}\n\nSee you soon!"
+      "claimInvitation": "Hello {{name}},\n\nWe mention you as an actor of « {{project}} » on changethegame, the platform where we coordinate our projects. Your organisation has a page there, with no manager for now: you can ask to manage it, then accept the link with this project.\n\n{{url}}\n\nSee you soon!",
+      "notSame": "It is not the same: create its own page (no manager)"
     },
     "role": {
       "financeur": "Funder",
@@ -5295,7 +5301,48 @@
     "resume": "Resume",
     "resumed": "This dossier is back in « To do ».",
     "cannotValidateObjective": "Give each ticked quest an objective, or untick it.",
-    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{created}} actor page(s) created."
+    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{created}} actor page(s) created.",
+    "pick": {
+      "open": "Choose a page",
+      "other": "Choose another page",
+      "existsGuild": "Is this network already on changethegame? Choose its page",
+      "existsCompany": "Is this organisation already on changethegame? Choose its page",
+      "existsProject": "Is this project already on changethegame? Choose its page",
+      "existsActor": "Is this actor already on changethegame? Choose its page",
+      "placeholder": "Search by name",
+      "none": "No page has this name.",
+      "kind": {
+        "guild": "Guild",
+        "company": "Organisation",
+        "quest": "Quest"
+      },
+      "status": {
+        "OPEN": "open",
+        "IN_PROGRESS": "in progress",
+        "COMPLETED": "completed",
+        "CANCELLED": "cancelled",
+        "DRAFT": "draft",
+        "ACTIVE": "active",
+        "IDEA": "idea",
+        "OPEN_FOR_PROPOSALS": "open for proposals"
+      }
+    },
+    "update": {
+      "title": "Update the page",
+      "hint": "What the dossier brings that differs. Empty fields on the page are ticked; tick a field that is already filled to replace it.",
+      "upToDate": "The page already shows what the dossier proposes.",
+      "current": "Now: {{value}}",
+      "empty": "Empty now",
+      "summary": "{{count}} field(s) of the page updated.",
+      "field": {
+        "description": "Presentation",
+        "logo_url": "Logo",
+        "website_url": "Website",
+        "linkedin_url": "LinkedIn",
+        "instagram_url": "Instagram",
+        "twitter_url": "X"
+      }
+    }
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
