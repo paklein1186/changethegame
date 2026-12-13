@@ -6684,7 +6684,8 @@
     "today": "Today",
     "source": "Source",
     "backlog": "Backlog",
-    "organisation": "Organisation"
+    "organisation": "Organisation",
+    "contributionLogFailed": "The task is done, but its contribution was not recorded"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territories in this bioregion"
