@@ -58,6 +58,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "network.validated": return j.ref_id ? `/integrer/${j.ref_id}` : null;
     case "network.profile": return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
     case "network.first_needs": return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "network.first_quest": return j.context_type === "GUILD" ? `/guilds/${id}/quests/new` : null;
     case "quest.team": return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed": return `/quests/${id}?tab=explore`;
     case "quest.needs": return `/quests/${id}?tab=work`;

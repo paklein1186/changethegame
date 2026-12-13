@@ -15429,7 +15429,10 @@
       "title": "Mes réseaux intégrés",
       "count_one": "{{count}} à compléter",
       "count_other": "{{count}} à compléter",
-      "showAll": "Voir les {{count}} réseaux"
+      "showAll": "Voir les {{count}} réseaux",
+      "askMissions": "Prépare des missions pour « {{name}} » sur changethegame : des quêtes précises, chacune avec un objectif et une échéance, tirées de ce que tu sais de nos projets (nos conversations, documents et notes), le site web seulement pour confirmer. Dépose-les dans un dossier d'intégration, je le vérifierai.",
+      "askMissionsLabel": "Demander des missions à mon assistant",
+      "askMissionsCopied": "Demande copiée : colle-la à ton assistant."
     },
     "title": "Mes parcours",
     "progress": "{{done}} / {{total}}",
@@ -15474,7 +15477,8 @@
         "deposited": "Dossier déposé par votre assistant",
         "validated": "Dossier relu et validé",
         "profile": "Logo et présentation de la guilde",
-        "first_needs": "Premiers besoins publiés"
+        "first_needs": "Premiers besoins publiés",
+        "first_quest": "Une première quête publiée"
       },
       "quest": {
         "cadre": "Cadre publié",
@@ -15520,7 +15524,8 @@
       "network": {
         "validated": "Relire le dossier",
         "profile": "Compléter la fiche",
-        "first_needs": "Ajouter des besoins"
+        "first_needs": "Ajouter des besoins",
+        "first_quest": "Créer une quête"
       },
       "quest": {
         "team": "Inscrire l'équipe",

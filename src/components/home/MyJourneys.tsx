@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock, Route } from "lucide-react";
+import { ArrowRight, Check, Clock, Copy, Route } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,16 @@ function NetworksCard({ journeys, userId }: { journeys: Journey[]; userId: strin
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{name}</span>
               )}
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
+              {next?.key === "first_quest" && (
+                <button
+                  type="button"
+                  className="inline-flex shrink-0 items-center text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => navigator.clipboard.writeText(t("myJourneys.networks.askMissions", { name }))
+                    .then(() => toast.success(t("myJourneys.networks.askMissionsCopied")))}
+                >
+                  <Copy className="mr-1 h-3 w-3" />{t("myJourneys.networks.askMissionsLabel")}
+                </button>
+              )}
               {next && (href ? (
                 <Link to={href} className="inline-flex shrink-0 items-center text-xs font-medium text-primary hover:underline">
                   {t(`myJourneys.actions.network.${next.key}`)}<ArrowRight className="ml-1 h-3 w-3" />

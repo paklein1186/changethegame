@@ -12,6 +12,7 @@ const network = (id: string, name: string, profile: boolean) => ({
 });
 let rows: any[] = [];
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: async () => ({ data: rows, error: null as unknown }) } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string, o?: any) => (o && "count" in o ? `${k}:${o.count}` : k), i18n: { language: "fr" } }),
 }));
@@ -40,5 +41,19 @@ describe("MyJourneys", () => {
     show();
     expect(await screen.findByText("myJourneys.titles.network")).toBeTruthy();
     expect(screen.queryByText("myJourneys.networks.title")).toBeNull();
+  });
+
+  it("for a network without quest, offers to create one or to ask the assistant for missions", async () => {
+    const noQuest = network("4", "Ashoka", true);
+    noQuest.steps[3] = step("first_quest", false);
+    rows = [noQuest, network("1", "Lica", true)];
+    const writeText = vi.fn(async () => {});
+    Object.assign(navigator, { clipboard: { writeText } });
+    show();
+    const create = await screen.findByText("myJourneys.actions.network.first_quest");
+    expect(create.closest("a")?.getAttribute("href")).toBe("/guilds/4/quests/new");
+    screen.getByText("myJourneys.networks.askMissionsLabel").click();
+    expect(writeText).toHaveBeenCalledWith("myJourneys.networks.askMissions");
+    expect(screen.getAllByText("myJourneys.networks.askMissionsLabel")).toHaveLength(1);
   });
 });

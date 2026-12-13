@@ -15429,7 +15429,10 @@
       "title": "My integrated networks",
       "count_one": "{{count}} to complete",
       "count_other": "{{count}} to complete",
-      "showAll": "See all {{count}} networks"
+      "showAll": "See all {{count}} networks",
+      "askMissions": "Prepare missions for “{{name}}” on changethegame: precise quests, each with an objective and a deadline, drawn from what you know of our projects (our conversations, documents and notes), using the website only to confirm. Put them in an integration dossier and I will review it.",
+      "askMissionsLabel": "Ask my assistant for missions",
+      "askMissionsCopied": "Request copied: paste it to your assistant."
     },
     "title": "My journeys",
     "progress": "{{done}} / {{total}}",
@@ -15474,7 +15477,8 @@
         "deposited": "Dossier submitted by your assistant",
         "validated": "Dossier reviewed and validated",
         "profile": "Guild's logo and presentation",
-        "first_needs": "First needs published"
+        "first_needs": "First needs published",
+        "first_quest": "A first quest published"
       },
       "quest": {
         "cadre": "Framework published",
@@ -15520,7 +15524,8 @@
       "network": {
         "validated": "Review the dossier",
         "profile": "Complete the page",
-        "first_needs": "Add needs"
+        "first_needs": "Add needs",
+        "first_quest": "Create a quest"
       },
       "quest": {
         "team": "Register the team",
