@@ -1452,6 +1452,87 @@
           "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
+      },
+      {
+        "name": "propose_my_skills",
+        "title": "Propose skills to my profile from my CV, LinkedIn or our conversation",
+        "description": "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive « to confirm », visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "type": "string",
+              "enum": [
+                "cv",
+                "linkedin",
+                "conversation",
+                "document"
+              ],
+              "description": "Where you read these skills."
+            },
+            "skills": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "description": "The skill, in the user's language."
+                  },
+                  "label_fr": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "label_en": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "SKILLS",
+                      "TOOLS",
+                      "MENTORSHIP",
+                      "VOLUNTEER"
+                    ],
+                    "default": "SKILLS",
+                    "description": "SKILLS a know-how, TOOLS a tool or method they master, MENTORSHIP something they can teach, VOLUNTEER something they give time for."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "One sentence in your words; no quote from the CV."
+                  },
+                  "really_different": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "The user said it differs from the close skill they already have."
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 30
+            }
+          },
+          "required": [
+            "origin",
+            "skills"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
       }
     ]
   }
