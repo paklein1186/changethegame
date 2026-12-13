@@ -2,7 +2,7 @@
 
 - Digest and home spotted-opportunity selections use a per-display seeded shuffle; reuse personal opportunity feedback for dismissals and invalidate all matching views without changing relevance scores. Other quest/guild panels retain relevance ordering.
 
-- A guild's Work tab lists the open needs of its quests before its services (`GuildQuestNeeds`, `src/lib/guildQuestNeeds.ts`): written needs read from `quest_needs` with the reader's rights, assumed needs and who could help only from `get_opportunities`, so its visibility rules (assumed needs for managers and helpers only) still apply.
+- A guild's Work tab lists the open needs of its quests before its services (`GuildQuestNeeds`, `src/lib/guildQuestNeeds.ts`): written needs read from `quest_needs` with the reader's rights, assumed needs and who could help only from `get_opportunities`, so its visibility rules (assumed needs for managers and helpers only) still apply. The resources of those quests follow (`GuildQuestResources`, `src/lib/guildQuestResources.ts`, PA's decision, 2026-12-13), read from `quest_resources` with the reader's rights, never through a SECURITY DEFINER function.
 
 - Work lists use compact company memberships and one-minute query freshness; load drafts only when opened so inactive drafts do not compete with visible lists.
 

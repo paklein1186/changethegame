@@ -38,6 +38,8 @@ export const PAGE_TABS = {
     aliases: {
       // Les documents vivent dans Activité ; l'entrée « Documents » du menu Plus était un doublon (audit du 11/12).
       documents: { tab: "activity", section: "documents" },
+      // Les ressources sont sous les besoins, dans Activité › Opportunités (lien de l'onglet Travail d'une guilde).
+      resources: { tab: "activity", section: "opportunities" },
       tasks: { tab: "work", section: "tasks" },
       subtasks: { tab: "work", section: "tasks" },
       contributions: { tab: "work", section: "contributions" },

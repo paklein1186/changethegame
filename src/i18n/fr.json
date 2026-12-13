@@ -15318,6 +15318,12 @@
     "showAll": "Voir les {{count}} besoins",
     "showLess": "Réduire"
   },
+  "guildQuestResources": {
+    "title": "Ressources des quêtes ({{count}})",
+    "subtitle": "Ce que les projets de la guilde ont et peuvent partager, et ce que leurs membres ont dit pouvoir apporter.",
+    "ofProject": "Ressource du projet",
+    "showAll": "Voir les {{count}} ressources"
+  },
   "territoryHighlights": {
     "guildsTitle": "Les guildes les plus actives",
     "guildsHint": "Les collectifs qui portent le plus de quêtes en ce moment sur {{name}}.",
