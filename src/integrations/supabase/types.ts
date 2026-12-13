@@ -7053,6 +7053,7 @@ export type Database = {
           created_at: string
           expires_at: string
           format: string
+          held_at: string | null
           id: string
           org_key: string
           payload: NonNullable<Json>
@@ -7065,6 +7066,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           format: string
+          held_at?: string | null
           id?: string
           org_key: string
           payload: NonNullable<Json>
@@ -7076,6 +7078,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           format?: string
+          held_at?: string | null
           id?: string
           org_key?: string
           payload?: NonNullable<Json>
@@ -7087,12 +7090,13 @@ export type Database = {
       integration_records: {
         Row: {
           assistant: string | null
+          company_id: string | null
           confirmed_at: string | null
           confirmed_by: string | null
           created: NonNullable<Json>
           format: string
           guild_created: boolean
-          guild_id: string
+          guild_id: string | null
           id: string
           validated_at: string
           validated_by: string
@@ -7100,29 +7104,38 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assistant?: string | null
+          company_id?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created?: NonNullable<Json>
           format: string
           guild_created?: boolean
-          guild_id: string
+          guild_id?: string | null
           id?: string
           validated_at?: string
           validated_by: string
         }
         Update: {
           assistant?: string | null
+          company_id?: string | null
           confirmed_at?: string | null
           confirmed_by?: string | null
           created?: NonNullable<Json>
           format?: string
           guild_created?: boolean
-          guild_id?: string
+          guild_id?: string | null
           id?: string
           validated_at?: string
           validated_by?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "integration_records_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "integration_records_guild_id_fkey"
             columns: ["guild_id"]
@@ -14399,6 +14412,16 @@ export type Database = {
         Args: { other_user_id: string }
         Returns: string
       }
+      find_integration_actor_matches: {
+        Args: { p_names: string[] }
+        Returns: {
+          entity_type: string
+          i_am_admin: boolean
+          id: string
+          idx: number
+          name: string
+        }[]
+      }
       find_integration_matches: {
         Args: { p_name: string; p_website?: string }
         Returns: {
@@ -14428,6 +14451,10 @@ export type Database = {
       }
       finish_integration: {
         Args: { p_created: Json; p_draft_id: string; p_guild_id: string }
+        Returns: string
+      }
+      finish_integration_org: {
+        Args: { p_company_id: string; p_created: Json; p_draft_id: string }
         Returns: string
       }
       get_co_occurring_natural_systems: {
