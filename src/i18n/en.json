@@ -2537,60 +2537,6 @@
     "suggestDifferent": "Try something different",
     "suggestDifferentPrompt": "Let me try a different approach"
   },
-  "piActions": {
-    "chooseAction": "Choose an action below",
-    "contribute": {
-      "label": "Contribute",
-      "browseQuests": "Browse open quests",
-      "aiMatchmaker": "AI Matchmaker",
-      "aiMatchmakerPrompt": "I want to be useful right now. Use my profile, skills and territory to match me with quests that need contributors immediately.",
-      "myActiveTasks": "My active tasks",
-      "submitProposal": "Submit a proposal",
-      "submitProposalPrompt": "I want to respond to an open quest need or submit a proposal. Which opportunities match my skills?",
-      "browseJobs": "Browse jobs",
-      "postUpdate": "Post an update",
-      "postUpdatePrompt": "I want to post an update on one of my active quests — a milestone, a call for help, or a reflection. Which quest should I update?"
-    },
-    "explore": {
-      "label": "Explore",
-      "discoverGuilds": "Discover guilds",
-      "myTerritory": "My territory",
-      "meetPeople": "Meet people",
-      "eventsRituals": "Events & meetings",
-      "eventsRitualsPrompt": "I want to find upcoming events, meetings, or workshops in my territory or guilds. What's happening soon?",
-      "coursesLearning": "Courses & learning",
-      "globalSearch": "Global search"
-    },
-    "network": {
-      "label": "Network",
-      "myGuilds": "My guilds",
-      "directMessage": "Direct message",
-      "trustGraph": "Trust Graph",
-      "myFollows": "My follows",
-      "proposePartnership": "Propose partnership",
-      "proposePartnershipPrompt": "I want to propose a collaboration or partnership between two guilds or entities on the platform. Which entities should be connected?"
-    },
-    "create": {
-      "label": "Create",
-      "launchQuest": "Launch a quest",
-      "publishService": "Publish a service",
-      "organizeEvent": "Organize event",
-      "organizeEventPrompt": "I want to create an event — public or private, online or in-person. Which guild should host it?",
-      "createGuild": "Create a Guild",
-      "getQuestFunded": "Get my quest funded",
-      "getQuestFundedPrompt": "I want to open my quest to collective funding — credits or fiat. Help me configure the budget and funding settings.",
-      "myWallet": "My Wallet"
-    },
-    "impact": {
-      "label": "Impact",
-      "myContributions": "My contributions",
-      "valuePieRewards": "Value Pie & rewards",
-      "territoryIndicators": "Territory indicators",
-      "territoryIndicatorsPrompt": "I want to view and update the natural system indicators for my territory. Which living system should I open?",
-      "xpLevel": "XP & level",
-      "milestones": "Milestones"
-    }
-  },
   "questFundingPage": {
     "title": "Quest Funding & Distribution",
     "subtitle": "How quest value pools work, from pre-funding to contributor payout.",
@@ -16948,5 +16894,46 @@
     "resume": "Resume",
     "answer": "Answer",
     "analysed": "Analysis started: the skills spotted are on your profile."
+  },
+  "piPaths": {
+    "pending_one": "To do ({{count}})",
+    "pending_other": "To do ({{count}})",
+    "journeys": "My journeys",
+    "here": {
+      "label": "Here",
+      "quest": {
+        "summary": "Where is this quest at?",
+        "summaryPrompt": "Summarise this quest (id {{id}}) for me: where it stands, what moves, what's stuck.",
+        "whoCouldHelp": "Who could help it?",
+        "whoCouldHelpPrompt": "Who could help this quest (id {{id}})? Use its needs and the leads already spotted.",
+        "needs": "Which needs to publish?",
+        "needsPrompt": "Which needs should this quest (id {{id}}) publish to move forward? Suggest three.",
+        "update": "Write an update",
+        "updatePrompt": "Help me write an update for the participants of this quest (id {{id}}): what changed, what's next."
+      },
+      "guild": {
+        "summary": "What's going on here?",
+        "summaryPrompt": "Summarise this guild's recent activity (id {{id}}): quests, needs, decisions.",
+        "questsNeedingHelp": "Which quests need help?",
+        "questsNeedingHelpPrompt": "Which quests of this guild (id {{id}}) have needs I could meet?",
+        "whoToMeet": "Who should I meet here?",
+        "whoToMeetPrompt": "Who should I meet in this guild (id {{id}}), given what I can do and what I'm looking for?"
+      }
+    },
+    "leads": {
+      "label": "Leads",
+      "helpFor": "{{name}} could help “{{quest}}”",
+      "youCanHelp": "“{{quest}}” could use your help",
+      "all": "All my leads"
+    },
+    "explore": {
+      "label": "Explore",
+      "quests": "Quests",
+      "guilds": "Guilds and organisations",
+      "territories": "Territories",
+      "people": "People",
+      "courses": "Courses",
+      "search": "Search"
+    }
   }
 }

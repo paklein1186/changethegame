@@ -2537,60 +2537,6 @@
     "suggestDifferent": "Essayer autrement",
     "suggestDifferentPrompt": "Laisse-moi essayer une approche différente"
   },
-  "piActions": {
-    "chooseAction": "Choisissez une action ci-dessous",
-    "contribute": {
-      "label": "Contribuer",
-      "browseQuests": "Parcourir les quêtes ouvertes",
-      "aiMatchmaker": "Matchmaker IA",
-      "aiMatchmakerPrompt": "Je veux être utile tout de suite. Utilise mon profil, mes compétences et mon territoire pour me proposer des quêtes qui ont besoin de contributeurs immédiatement.",
-      "myActiveTasks": "Mes tâches actives",
-      "submitProposal": "Soumettre une proposition",
-      "submitProposalPrompt": "Je veux répondre à un besoin de quête ouverte ou soumettre une proposition. Quelles opportunités correspondent à mes compétences ?",
-      "browseJobs": "Parcourir les offres",
-      "postUpdate": "Publier une mise à jour",
-      "postUpdatePrompt": "Je veux publier une mise à jour sur une de mes quêtes actives — une étape franchie, un appel à l'aide, ou une réflexion. Quelle quête dois-je mettre à jour ?"
-    },
-    "explore": {
-      "label": "Explorer",
-      "discoverGuilds": "Découvrir des guildes",
-      "myTerritory": "Mon territoire",
-      "meetPeople": "Rencontrer des gens",
-      "eventsRituals": "Événements & réunions",
-      "eventsRitualsPrompt": "Je veux trouver les prochains événements, réunions ou ateliers dans mon territoire ou mes guildes. Qu'est-ce qui se passe bientôt ?",
-      "coursesLearning": "Cours & formations",
-      "globalSearch": "Recherche globale"
-    },
-    "network": {
-      "label": "Réseau",
-      "myGuilds": "Mes guildes",
-      "directMessage": "Message direct",
-      "trustGraph": "Graphe de confiance",
-      "myFollows": "Mes abonnements",
-      "proposePartnership": "Proposer un partenariat",
-      "proposePartnershipPrompt": "Je veux proposer une collaboration ou un partenariat entre deux guildes ou entités sur la plateforme. Quelles entités devraient être connectées ?"
-    },
-    "create": {
-      "label": "Créer",
-      "launchQuest": "Lancer une quête",
-      "publishService": "Publier un service",
-      "organizeEvent": "Organiser un événement",
-      "organizeEventPrompt": "Je veux créer un événement — public ou privé, en ligne ou en présentiel. Quelle guilde devrait l'héberger ?",
-      "createGuild": "Créer une guilde",
-      "getQuestFunded": "Faire financer ma quête",
-      "getQuestFundedPrompt": "Je veux ouvrir ma quête au financement collectif — crédits ou monnaie réelle. Aide-moi à configurer le budget et les paramètres de financement.",
-      "myWallet": "Mon portefeuille"
-    },
-    "impact": {
-      "label": "Impact",
-      "myContributions": "Mes contributions",
-      "valuePieRewards": "Répartition de valeur & récompenses",
-      "territoryIndicators": "Indicateurs du territoire",
-      "territoryIndicatorsPrompt": "Je veux consulter et mettre à jour les indicateurs de système naturel de mon territoire. Quel système vivant dois-je ouvrir ?",
-      "xpLevel": "XP & niveau",
-      "milestones": "Jalons"
-    }
-  },
   "questFundingPage": {
     "title": "Financement & Distribution des Quêtes",
     "subtitle": "Comment fonctionnent les pools de valeur des quêtes, du pré-financement à la rémunération des contributeurs.",
@@ -16948,5 +16894,46 @@
     "resume": "Reprendre",
     "answer": "Répondre",
     "analysed": "Analyse lancée : vos compétences repérées sont sur votre profil."
+  },
+  "piPaths": {
+    "pending_one": "À traiter ({{count}})",
+    "pending_other": "À traiter ({{count}})",
+    "journeys": "Mes parcours",
+    "here": {
+      "label": "Ici",
+      "quest": {
+        "summary": "Où en est cette quête ?",
+        "summaryPrompt": "Résume-moi cette quête (id {{id}}) : où elle en est, ce qui avance, ce qui bloque.",
+        "whoCouldHelp": "Qui pourrait l'aider ?",
+        "whoCouldHelpPrompt": "Qui pourrait aider cette quête (id {{id}}) ? Appuie-toi sur ses besoins et sur les pistes repérées.",
+        "needs": "Quels besoins publier ?",
+        "needsPrompt": "Quels besoins cette quête (id {{id}}) devrait-elle publier pour avancer ? Propose-m'en trois.",
+        "update": "Rédiger une nouvelle",
+        "updatePrompt": "Aide-moi à rédiger une nouvelle pour les participants de cette quête (id {{id}}) : ce qui a changé, ce qui vient."
+      },
+      "guild": {
+        "summary": "Que se passe-t-il ici ?",
+        "summaryPrompt": "Résume-moi l'activité récente de cette guilde (id {{id}}) : quêtes, besoins, décisions.",
+        "questsNeedingHelp": "Quelles quêtes ont besoin d'aide ?",
+        "questsNeedingHelpPrompt": "Quelles quêtes de cette guilde (id {{id}}) ont des besoins que je pourrais combler ?",
+        "whoToMeet": "Qui rencontrer ici ?",
+        "whoToMeetPrompt": "Qui devrais-je rencontrer dans cette guilde (id {{id}}), vu ce que je sais faire et ce que je cherche ?"
+      }
+    },
+    "leads": {
+      "label": "Pistes",
+      "helpFor": "{{name}} pourrait aider « {{quest}} »",
+      "youCanHelp": "« {{quest}} » pourrait avoir besoin de vous",
+      "all": "Toutes mes pistes"
+    },
+    "explore": {
+      "label": "Explorer",
+      "quests": "Quêtes",
+      "guilds": "Guildes et organisations",
+      "territories": "Territoires",
+      "people": "Personnes",
+      "courses": "Formations",
+      "search": "Rechercher"
+    }
   }
 }
