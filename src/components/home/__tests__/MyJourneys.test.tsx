@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -11,8 +11,18 @@ const network = (id: string, name: string, profile: boolean) => ({
   started_at: `2026-12-1${id}`,
 });
 let rows: any[] = [];
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: async () => ({ data: rows, error: null as unknown }) } }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
+const skips: Record<string, string>[] = [];
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: async () => ({ data: rows, error: null as unknown }),
+    from: () => ({
+      insert: (row: Record<string, string>) => ({
+        select: async () => { skips.push(row); return { data: [{ step_key: row.step_key }], error: null as unknown }; },
+      }),
+    }),
+  },
+}));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string, o?: any) => (o && "count" in o ? `${k}:${o.count}` : k), i18n: { language: "fr" } }),
 }));
@@ -65,5 +75,29 @@ describe("MyJourneys", () => {
     (await screen.findByText("myJourneys.networks.askMissionsLabel")).click();
     expect(writeText).toHaveBeenCalledWith("myJourneys.networks.askMissions");
     expect(screen.getAllByText("myJourneys.networks.askMissionsLabel")).toHaveLength(1);
+  });
+
+  // Une initiative sans image à proposer (PA, 2026-12-13) : on passe l'étape, la carte ne reste pas à l'écran.
+  const initiative = (picture: { done: boolean; skipped?: boolean }) => ({
+    journey: "initiative", context_type: "QUEST", context_id: "q1", context_name: "École-hackathon", ref_id: null as string | null, ref_name: null as string | null,
+    steps: [{ key: "presentation", done: true }, { key: "picture", ...picture }, { key: "first_need", done: false }, { key: "team", done: false }],
+    started_at: "2026-12-13",
+  });
+
+  it("lets the person skip a step, written as their own choice only", async () => {
+    rows = [initiative({ done: false })];
+    show();
+    await screen.findByText("myJourneys.titles.initiative");
+    // Un bouton « Passer » par étape à faire ; le premier est celui de l'image.
+    fireEvent.click(screen.getAllByRole("button", { name: "myJourneys.skipLabel" })[0]);
+    await waitFor(() => expect(skips).toHaveLength(1));
+    expect(skips[0]).toEqual({ journey: "initiative", context_key: "q1", step_key: "picture" });
+  });
+
+  it("hides an initiative once its remaining required steps are skipped", async () => {
+    rows = [initiative({ done: false, skipped: true })];
+    const { container } = show();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(container.textContent).toBe("");
   });
 });

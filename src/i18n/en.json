@@ -15659,7 +15659,13 @@
         "first_booking": "Waiting for a first request."
       }
     },
-    "optional": " · optional"
+    "optional": " · optional",
+    "skip": "Skip",
+    "skipLabel": "Skip the step “{{step}}”",
+    "skipped": "· skipped",
+    "resume": "Resume",
+    "resumeLabel": "Resume the step “{{step}}”",
+    "skipFailed": "The step could not be saved: try again"
   },
   "onboardingStart": {
     "stepOf": "Step {{step}} of {{total}}",
