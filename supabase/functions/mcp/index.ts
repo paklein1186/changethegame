@@ -1793,6 +1793,9 @@ var OPTIONAL = /* @__PURE__ */ new Set([
 function isOptional(j = ANY6(), step = ANY6()) {
   return OPTIONAL.has(`${j.journey}.${step.key}`);
 }
+function isRequired(j = ANY6(), step = ANY6()) {
+  return !isOptional(j, step) && !step.skipped;
+}
 function entitySettings(type = "", id = "") {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
 }
@@ -1887,7 +1890,7 @@ function awaitingDecisions(pending = ANY7()) {
 }
 function awaitingJourneySteps(journeys = ANY7(), userId = "") {
   const kinds = Array.from(JOURNEY_KINDS, (k) => String(k));
-  const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).map((x) => ({ ...x, required: x.steps.filter((s) => !isOptional(x.j, s)) })).filter((x) => x.required.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
+  const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).map((x) => ({ ...x, required: x.steps.filter((s) => isRequired(x.j, s)) })).filter((x) => x.required.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];
   for (const { j, steps, required: required2 } of list) {
     const step = required2.find((s) => !s.done);

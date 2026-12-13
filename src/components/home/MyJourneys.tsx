@@ -1,19 +1,51 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Clock, Copy, Route } from "lucide-react";
+import { ArrowRight, Check, Clock, Copy, Route, SkipForward } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { groupJourneys, isOptional, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey } from "@/lib/journeys";
+import { groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, sortJourneys, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
 
 const SHOWN = 3;
 const NETWORKS_SHOWN = 5;
 
+/**
+ * Passer une étape, ou la reprendre (PA, 2026-12-13). Seul le choix de la personne est écrit (journey_step_skips,
+ * lisible par elle seule) ; l'étape n'est jamais cochée, et my_journeys() la marque « skipped ».
+ */
+function useSkipStep(userId: string) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = async (j: Journey, step: JourneyStep, skip: boolean) => {
+    const id = `${j.journey}:${j.context_id ?? ""}:${step.key}`;
+    if (busy) return;
+    setBusy(id);
+    try {
+      const row = { journey: j.journey, context_key: j.context_id ?? "", step_key: step.key };
+      const table = (supabase as any).from("journey_step_skips");
+      const { data, error } = skip
+        ? await table.insert(row).select("step_key")
+        : await table.delete().eq("journey", row.journey).eq("context_key", row.context_key).eq("step_key", row.step_key).select("step_key");
+      if (error || !data?.length) {
+        console.error("journey_step_skips", error ?? "aucune ligne", row);
+        toast.error(t("myJourneys.skipFailed"));
+        return;
+      }
+      await qc.invalidateQueries({ queryKey: ["my-journeys", userId] });
+    } finally {
+      setBusy(null);
+    }
+  };
+  return { run, busy };
+}
+
 function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
   const { t } = useTranslation();
+  const { run, busy } = useSkipStep(userId);
   const next = nextStep(j);
   const { done, total } = progress(j);
   const title = t(`myJourneys.titles.${j.journey}${j.context_type === "PROFILE" || j.context_type === "DRAFT" ? "_own" : ""}`, {
@@ -29,18 +61,34 @@ function JourneyCard({ j, userId }: { j: Journey; userId: string }) {
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t("myJourneys.progress", { done, total })}</span>
       </div>
       <ol className="mt-3 flex gap-1" aria-hidden="true">
-        {j.steps.filter((s) => !isOptional(j, s)).map((s) => (
+        {j.steps.filter((s) => isRequired(j, s)).map((s) => (
           <li key={s.key} className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-primary" : s === next ? "bg-primary/40" : "bg-muted")} />
         ))}
       </ol>
       <ul className="mt-3 space-y-1 text-xs">
-        {j.steps.map((s) => (
-          <li key={s.key} className={cn("flex items-center gap-1.5", s.done ? "text-muted-foreground" : s === next ? "text-foreground font-medium" : "text-muted-foreground/70")}>
-            {s.done ? <Check className="h-3.5 w-3.5 shrink-0 text-primary" /> : isWaiting(j, s) ? <Clock className="h-3.5 w-3.5 shrink-0" /> : <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-current" />}
-            {t(`myJourneys.steps.${j.journey}.${s.key}`)}
-            {isOptional(j, s) && <span className="text-muted-foreground/70">{t("myJourneys.optional")}</span>}
-          </li>
-        ))}
+        {j.steps.map((s) => {
+          const label = t(`myJourneys.steps.${j.journey}.${s.key}`);
+          const working = busy === `${j.journey}:${j.context_id ?? ""}:${s.key}`;
+          return (
+            <li key={s.key} className={cn("group/step flex items-center gap-1.5", s.done || s.skipped ? "text-muted-foreground" : s === next ? "text-foreground font-medium" : "text-muted-foreground/70")}>
+              {s.done ? <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
+                : s.skipped ? <SkipForward className="h-3.5 w-3.5 shrink-0" />
+                : isWaiting(j, s) ? <Clock className="h-3.5 w-3.5 shrink-0" />
+                : <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-current" />}
+              <span className={cn(s.skipped && "line-through decoration-muted-foreground/50")}>{label}</span>
+              {s.skipped ? <span className="text-muted-foreground/70">{t("myJourneys.skipped")}</span>
+                : isOptional(j, s) && <span className="text-muted-foreground/70">{t("myJourneys.optional")}</span>}
+              {!s.done && (
+                <button type="button" disabled={!!busy} onClick={() => run(j, s, !s.skipped)}
+                  aria-label={t(s.skipped ? "myJourneys.resumeLabel" : "myJourneys.skipLabel", { step: label })}
+                  className={cn("ml-auto shrink-0 text-[11px] font-normal text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50",
+                    !s.skipped && "md:opacity-0 md:group-hover/step:opacity-100 focus:opacity-100")}>
+                  {working ? "…" : t(s.skipped ? "myJourneys.resume" : "myJourneys.skip")}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {next && (
         <div className="mt-3">

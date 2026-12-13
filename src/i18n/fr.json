@@ -15670,7 +15670,13 @@
         "first_booking": "En attente d'une première demande."
       }
     },
-    "optional": " · facultatif"
+    "optional": " · facultatif",
+    "skip": "Passer",
+    "skipLabel": "Passer l'étape « {{step}} »",
+    "skipped": "· passée",
+    "resume": "Reprendre",
+    "resumeLabel": "Reprendre l'étape « {{step}} »",
+    "skipFailed": "L'étape n'a pas pu être enregistrée : réessayez"
   },
   "onboardingStart": {
     "stepOf": "Étape {{step}} sur {{total}}",

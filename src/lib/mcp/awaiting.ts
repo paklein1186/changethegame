@@ -6,7 +6,7 @@
  * esbuild efface les annotations au regroupement : chaque paramètre a une valeur par défaut typée (ANY()).
  */
 import { pendingHref, PENDING_ORDER } from "../pendingActions";
-import { isOptional, JOURNEY_KINDS, stepHref } from "../journeys";
+import { isRequired, JOURNEY_KINDS, stepHref } from "../journeys";
 
 export const SITE = "https://changethegame.xyz";
 const ANY = (): any => JSON.parse("null");
@@ -52,8 +52,9 @@ export function awaitingJourneySteps(journeys = ANY(), userId = "") {
   const list = rows(journeys)
     .filter((j) => kinds.includes(j.journey))
     .map((j) => ({ j, steps: rows(j.steps) }))
-    // Une étape facultative (besoins sans quête, invitations sans personne à inviter) ne laisse pas un parcours en cours.
-    .map((x) => ({ ...x, required: x.steps.filter((s) => !isOptional(x.j, s)) }))
+    // Une étape facultative (besoins sans quête, invitations sans personne à inviter) ou passée par la personne ne
+    // laisse pas un parcours en cours.
+    .map((x) => ({ ...x, required: x.steps.filter((s) => isRequired(x.j, s)) }))
     .filter((x) => x.required.some((s) => !s.done))
     .sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];

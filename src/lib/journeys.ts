@@ -5,7 +5,8 @@
  */
 export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills" | "profile" | "initiative";
 
-export interface JourneyStep { key: string; done: boolean }
+/** `skipped` : la personne a passé l'étape (journey_step_skips). Elle n'est pas faite, seulement plus demandée. */
+export interface JourneyStep { key: string; done: boolean; skipped?: boolean }
 
 export interface Journey {
   journey: JourneyKind;
@@ -46,14 +47,22 @@ export function isOptional(j: Journey = ANY(), step: JourneyStep = ANY()): boole
   return OPTIONAL.has(`${j.journey}.${step.key}`);
 }
 
-/** La prochaine étape à faire, jamais une étape facultative. */
-export function nextStep(j: Journey): JourneyStep | undefined {
-  return j.steps.find((s) => !s.done && !isOptional(j, s));
+/**
+ * Une étape compte dans le parcours tant qu'elle n'est ni facultative ni passée (PA, 2026-12-13 : une quête sans
+ * image à proposer ne doit pas rester à l'écran ; on peut passer n'importe quelle étape et la reprendre).
+ */
+export function isRequired(j: Journey = ANY(), step: JourneyStep = ANY()): boolean {
+  return !isOptional(j, step) && !step.skipped;
 }
 
-/** L'avancement sur les étapes obligatoires seulement. */
+/** La prochaine étape à faire, jamais une étape facultative ou passée. */
+export function nextStep(j: Journey): JourneyStep | undefined {
+  return j.steps.find((s) => !s.done && isRequired(j, s));
+}
+
+/** L'avancement sur les étapes obligatoires et non passées seulement. */
 export function progress(j: Journey): { done: number; total: number } {
-  const required = j.steps.filter((s) => !isOptional(j, s));
+  const required = j.steps.filter((s) => isRequired(j, s));
   return { done: required.filter((s) => s.done).length, total: required.length };
 }
 
@@ -102,7 +111,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
 /** Écarte les parcours inconnus ou terminés ; les plus récents d'abord. */
 export function sortJourneys(rows: Journey[]): Journey[] {
   return rows
-    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done && !isOptional(j, s)))
+    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done && isRequired(j, s)))
     .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
 }
 
