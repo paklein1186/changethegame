@@ -84,4 +84,9 @@ SELECT pg_temp.expect('une propriétaire « owner » le retire',
   pg_temp.ask(3, 'WITH x AS (DELETE FROM company_topics WHERE company_id = ''f2000000-0000-4000-8000-0000000000c1'' RETURNING 1) SELECT count(*)::text FROM x'), '1');
 SELECT pg_temp.expect('un tiers n''ajoute rien',
   pg_temp.ask(2, 'INSERT INTO company_topics (company_id, topic_id) VALUES (''f2000000-0000-4000-8000-0000000000c1'', ''f2000000-0000-4000-8000-0000000000d1'') RETURNING 1::text'), '42501');
+-- Territoires d'une organisation (20270116120000) : la propriétaire « owner » les écrit, un tiers non.
+SELECT pg_temp.expect('une propriétaire « owner » relie un territoire',
+  pg_temp.ask(3, 'INSERT INTO company_territories (company_id, territory_id) SELECT ''f2000000-0000-4000-8000-0000000000c1'', id FROM territories ORDER BY id LIMIT 1 RETURNING 1::text'), '1');
+SELECT pg_temp.expect('un tiers ne relie rien',
+  pg_temp.ask(2, 'INSERT INTO company_territories (company_id, territory_id) SELECT ''f2000000-0000-4000-8000-0000000000c1'', id FROM territories ORDER BY id DESC LIMIT 1 RETURNING 1::text'), '42501');
 ROLLBACK;
