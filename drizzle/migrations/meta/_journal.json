@@ -995,6 +995,13 @@
       "when": 1797177929315,
       "tag": "0141_my_inspirations",
       "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1797178236543,
+      "tag": "0142_capability_sectors",
+      "breakpoints": true
     }
   ]
 }

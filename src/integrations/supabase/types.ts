@@ -1780,6 +1780,9 @@ export type Database = {
           owner_id: string
           owner_type: string
           proposed_members: string[] | null
+          sector_checked_at: string | null
+          sector_confirmed: boolean
+          sector_topic_id: string | null
           source: string
           status: string
           updated_at: string
@@ -1804,6 +1807,9 @@ export type Database = {
           owner_id: string
           owner_type: string
           proposed_members?: string[] | null
+          sector_checked_at?: string | null
+          sector_confirmed?: boolean
+          sector_topic_id?: string | null
           source?: string
           status?: string
           updated_at?: string
@@ -1827,6 +1833,9 @@ export type Database = {
           owner_id?: string
           owner_type?: string
           proposed_members?: string[] | null
+          sector_checked_at?: string | null
+          sector_confirmed?: boolean
+          sector_topic_id?: string | null
           source?: string
           status?: string
           updated_at?: string
@@ -1844,6 +1853,13 @@ export type Database = {
             columns: ["merged_into"]
             isOneToOne: false
             referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capabilities_sector_topic_id_fkey"
+            columns: ["sector_topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
             referencedColumns: ["id"]
           },
         ]

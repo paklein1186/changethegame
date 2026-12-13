@@ -164,5 +164,6 @@
 ## Migrations PR 199–202 (13/12)
 - [x] Confirmer 20270116170000 et 20270116180000 déjà appliquées à l’identique, sans les rejouer.
 - [x] Appliquer 20270116190000 puis 20270116200000 à l’identique ; vérifier la table privée des étapes passées et les droits des trois fonctions.
-- [ ] Après fusion de #201 et #202, appliquer 20270116210000 puis redéployer opportunity-engine et ai-storyteller (bloqué : #202 encore ouverte au dernier contrôle ; #201 fusionnée).
+- [x] #201 et #202 fusionnées : appliquer 20270116210000 à l’identique puis redéployer opportunity-engine et ai-storyteller ; colonnes et index vérifiés en base, deux appels sans jeton valide refusés (401), 14 tests ciblés passent et compilation OK.
+- [ ] Vérifier les propositions de secteurs et les textes dans les deux langues avec un compte connecté (aucun appel de génération authentifié effectué lors de ce déploiement).
 - Tests SQL avec comptes fictifs et essai connecté non exécutés : aucun environnement isolé identifié.
