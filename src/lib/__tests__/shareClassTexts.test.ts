@@ -1,9 +1,10 @@
 /**
  * Textes des classes de parts (décisions PA du 2026-12-14 et lot 2 de l'audit « À propos », 2026-12-15).
- * Une seule description (`shareClasses.*`, composant ShareClassCards) sert la page Coopérative et /shares :
+ * Une seule description (`shareClasses.*`, composant ShareClassCards) sert l'onglet Coopérative et /shares :
  * - la part B s'appelle « Sociétaires » (« Members »), une voix en AG, sans XP, sans niveau, sans dividende ;
  * - la part A s'appelle « Fondateur·ices » (« Founders ») : « Gardien·nes » désigne les gardien·nes de méthodologies ;
- * - A et C gardent leurs dividendes ; voix, sièges et prix viennent de SHARE_CLASSES, jamais d'un texte ;
+ * - A et C : un dividende éventuel, proposition soumise à l'assemblée générale, jamais un droit acquis (lot 5) ;
+ *   voix, sièges et prix viennent de SHARE_CLASSES, jamais d'un texte ;
  * - l'XP ne donne aucun droit de gouvernance, et le seul organe d'agrément est le « cercle restreint » ;
  * - les collèges sont les maisons thématiques, plus les collèges utilisateurs / opérateurs / financeurs.
  */
@@ -39,7 +40,7 @@ describe("noms des classes", () => {
       const texts = [
         ...strings(lang.shareClasses),
         ...strings(lang.uiSharesPage),
-        ...strings(lang.cooperativeVenturePage),
+        ...strings(lang.aboutCooperative),
         ...strings(lang.uiShareholderCTA),
       ];
       for (const text of texts) expect(text).not.toMatch(/gardien|guardian/i);
@@ -50,14 +51,14 @@ describe("noms des classes", () => {
 describe("chiffres des parts", () => {
   it("aucun prix écrit en dur dans les textes des parts : il vient de SHARE_CLASSES", () => {
     for (const lang of Object.values(LANGS)) {
-      const texts = [...strings(lang.shareClasses), ...strings(lang.uiSharesPage), ...strings(lang.cooperativeVenturePage)];
+      const texts = [...strings(lang.shareClasses), ...strings(lang.uiSharesPage), ...strings(lang.aboutCooperative), ...strings(lang.shareInterest)];
       for (const text of texts) expect(text).not.toMatch(/\d[\d\s ,.]*\s?€|€\s?\d|\d+\s?k\b/);
     }
   });
 
   it("voix et sièges des phrases de gouvernance sont interpolés", () => {
     for (const lang of Object.values(LANGS)) {
-      for (const path of ["cooperativeVenturePage.governanceDesc", "governancePage.assemblyP"]) {
+      for (const path of ["cooperativeGovernance.assemblyP"]) {
         const text = String(at(lang, path));
         expect(text).toContain("{{a}}");
         expect(text).toContain("{{b}}");
@@ -94,10 +95,10 @@ describe("droits de la part B", () => {
 });
 
 describe("parts A et C", () => {
-  it("gardent leurs dividendes", () => {
+  it("un dividende éventuel, proposition soumise à l'assemblée générale (décision PA du 2026-12-15)", () => {
     for (const c of ["A", "C"]) {
-      expect(cls(LANGS.fr, c).rights).toContain("Éligibilité aux dividendes (surplus annuel)");
-      expect(cls(LANGS.en, c).rights).toContain("Dividend eligibility (annual surplus)");
+      expect(cls(LANGS.fr, c).rights).toContain("Dividende éventuel, sur proposition soumise à l'assemblée générale");
+      expect(cls(LANGS.en, c).rights).toContain("Possible dividend, as a proposal put to the general assembly");
     }
   });
 

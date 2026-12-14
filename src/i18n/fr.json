@@ -1947,68 +1947,77 @@
     "signInToSuggest": "Connectez-vous pour proposer une idée : elle arrive à l'équipe avec votre profil, pour qu'on puisse vous répondre.",
     "signIn": "Se connecter"
   },
-  "cooperativeVenturePage": {
-    "badge": "Venture coopérative",
-    "heroTitle": "Une plateforme détenue par ceux qui l'utilisent.",
-    "heroDesc": "changethegame n'est pas qu'un outil. C'est une infrastructure partagée — construite, gouvernée et détenue collectivement par ses membres. Nous avons choisi une structure coopérative car les outils de coopération doivent appartenir à ceux qui coopèrent.",
-    "whyTitle": "Pourquoi une structure coopérative ?",
-    "whyCards": [
-      {
-        "title": "Propriété des membres",
-        "desc": "Les humains qui contribuent façonnent ce qui est construit. La propriété se gagne par la participation, pas seulement par le capital."
+  "aboutCooperative": {
+    "badge": "Coopérative",
+    "title": "Une plateforme qui appartiendra à celles et ceux qui la font vivre",
+    "lead": "changethegame est porté par Poiethic et s'organise en coopérative : la plateforme est un commun, et celles et ceux qui la font vivre pourront en devenir sociétaires. Ce texte est la seule référence pour qui envisage de prendre une part : ce qu'une part donne, ce qu'elle coûte et ce qu'elle ne promet pas.",
+    "entity": {
+      "title": "L'entité et ses documents",
+      "issuer": "La coopérative changethegame est en constitution. En attendant, l'émetteur est {{issuer}}, la structure qui porte la plateforme.",
+      "issuerLink": "Voir {{issuer}} sur la plateforme",
+      "documents": {
+        "statutes": "Statuts de la coopérative",
+        "rules": "Règlement d'ordre intérieur"
       },
-      {
-        "title": "Gouvernance démocratique",
-        "desc": "Les décisions sont prises collectivement. En assemblée générale, chaque personne a une voix, selon sa part la plus haute — jamais une somme de parts, jamais pondérée par l'XP."
+      "atConstitution": "Publié à la constitution de la coopérative."
+    },
+    "shares": {
+      "title": "Les trois parts",
+      "intro": "Trois classes de parts, de la participation ouverte à toute personne à l'engagement de long terme. Prix, voix et sièges sont les mêmes partout sur la plateforme."
+    },
+    "governance": {
+      "title": "Gouvernance"
+    },
+    "surplus": {
+      "title": "Surplus et dividendes",
+      "intro": "Voici comment le surplus annuel pourrait être réparti. Ces chiffres ne sont pas un engagement : l'assemblée générale en décidera.",
+      "pools": {
+        "REINVESTMENT": "Développement de la plateforme et infrastructure",
+        "SHAREHOLDERS": "Dividende éventuel des parts A et C ; la part B n'en reçoit pas",
+        "ECOSYSTEM": "Réserves collectives et financement des communs",
+        "SOLIDARITY": "Soutien aux membres et aux territoires moins dotés"
       },
-      {
-        "title": "Surplus réinvesti",
-        "desc": "Le surplus annuel est réparti entre réinvestissement, actionnaires, trésorerie et solidarité — jamais extrait pour un gain privé."
-      }
-    ],
-    "shareClassesTitle": "Trois classes de parts",
-    "shareClassesSubtitle": "Chaque classe reflète une forme d'engagement différente, de la participation quotidienne à la responsabilité de long terme.",
-    "governanceTitle": "Comment fonctionne la gouvernance",
-    "governanceDesc": "En assemblée générale, chaque sociétaire a une voix, selon sa part agréée la plus haute (B : {{b}}, C : {{c}}, A : {{a}}), jamais une somme : ni l'XP ni le nombre de parts ne pondèrent ce vote. Le cercle restreint agrée les parts.",
-    "govXPNote": "L'XP mesure la réputation gagnée par l'activité : elle ne donne aucun droit de vote, de proposition ni de siège. Elle ne décroît jamais et ne s'achète pas.",
-    "surplusTitle": "Où va le surplus",
-    "surplusDesc": "Le surplus annuel n'est jamais extrait. Il est redistribué entre quatre pools définis par la gouvernance des membres.",
-    "surplusPools": [
-      {
-        "pct": "40%",
-        "label": "Réinvestissement",
-        "desc": "Développement de la plateforme et infrastructure"
-      },
-      {
-        "pct": "30%",
-        "label": "Actionnaires",
-        "desc": "Distribution de dividendes aux parts qui y ouvrent droit (pas la part B)"
-      },
-      {
-        "pct": "20%",
-        "label": "Trésorerie de l'écosystème",
-        "desc": "Réserves collectives et financement des communs"
-      },
-      {
-        "pct": "10%",
-        "label": "Fonds de solidarité",
-        "desc": "Soutien aux membres sous-dotés"
-      }
-    ],
-    "contributionTitle": "Ce que votre contribution finance",
-    "contributionItems": [
-      "Infrastructure et hébergement de la plateforme globale",
-      "Développement IA renforçant l'intelligence collective",
-      "Outils d'intelligence et de mémoire territoriale",
-      "Soutien communautaire, assemblées et rassemblements",
-      "Nouvelles fonctionnalités façonnées par les besoins des membres",
-      "Soutien solidaire aux Humains sous-dotés"
-    ],
-    "ctaTitle": "Prêt·e à devenir copropriétaire ?",
-    "ctaDesc": "Nous construisons cela avec vous, pour vous, et ultimement détenu par vous. Choisissez votre niveau d'engagement et rejoignez l'aventure.",
-    "ctaClassB": "Devenir sociétaire (Classe B)",
-    "ctaClassA": "Postuler pour la Classe A",
-    "ctaClassC": "Partenariat stratégique (C)"
+      "dividend": "Aucun dividende n'est garanti. Un dividende pour les parts A et C ne serait versé que si l'excédent annuel le permet, et seulement sur proposition soumise à l'assemblée générale et votée par elle. La part B n'ouvre droit à aucun dividende."
+    },
+    "shareholders": {
+      "title": "Sociétaires",
+      "intro": "Combien de sociétaires détiennent chaque classe de parts. Les noms ne sont pas publiés."
+    },
+    "faq": {
+      "title": "Questions de l'investisseur",
+      "items": [
+        {
+          "q": "Puis-je perdre ma mise ?",
+          "a": "Oui. Une part est un apport au capital d'une coopérative, pas une épargne garantie : si la coopérative connaît des difficultés, la valeur de votre part peut baisser, jusqu'à zéro. N'engagez que ce que vous pouvez vous permettre de perdre."
+        },
+        {
+          "q": "Comment sortir ?",
+          "a": "Les parts ne sont ni cotées ni négociables sur la plateforme, et les parts B ne sont pas transférables. Les conditions de sortie (démission, délai, moment du remboursement) seront fixées par les statuts, publiés à la constitution de la coopérative."
+        },
+        {
+          "q": "À quel prix suis-je remboursé·e ?",
+          "a": "À la valeur nominale de la part au plus, c'est-à-dire au prix payé, selon les statuts à venir. Une part ne prend pas de valeur avec le temps."
+        },
+        {
+          "q": "Y aura-t-il des dividendes ?",
+          "a": "Rien n'est promis. Un dividende éventuel pour les parts A et C est une proposition soumise à l'assemblée générale, qui ne pourrait être votée que si l'excédent annuel le permet. La part B n'ouvre droit à aucun dividende."
+        },
+        {
+          "q": "Qui agrée ma part ?",
+          "a": "Le cercle restreint agrée chaque part. Une part ne compte, en voix comme en sièges de collège, qu'une fois agréée. Si l'agrément est refusé, la somme versée est remboursée."
+        },
+        {
+          "q": "Une part, est-ce comme des $CTG, des crédits ou de l'XP ?",
+          "a": "Non. Les $CTG, les crédits et l'XP sont les monnaies et la réputation de la plateforme : ce ne sont pas des parts, ils ne donnent aucune voix en assemblée générale et ne s'échangent pas contre des parts. Seule une part agréée fait de vous un·e sociétaire."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Envie de devenir sociétaire ?",
+      "descClosed": "L'achat de parts ouvrira après la validation juridique. Dites-nous dès maintenant quelle part vous intéresse : rien n'est encaissé.",
+      "descOpen": "Choisissez votre classe de parts et rejoignez la coopérative.",
+      "details": "Voir le détail des parts"
+    }
   },
   "useCasesPage": {
     "title": "10 Cas d'usage",
@@ -2292,13 +2301,7 @@
     "ownershipDesc": "Droits de gouvernance par l'actionnariat formel.",
     "xpLabel": "XP",
     "xpDesc": "Reconnaissance de réputation basée sur les contributions.",
-    "shareholdingP": "L'actionnariat désigne la participation légale à la propriété ou à la gouvernance, régie par des statuts juridiques formels. Il peut conférer des droits de gouvernance selon la structure juridique.",
-    "shareholdingItems": [
-      "N'est pas automatiquement lié à l'XP, aux crédits ou à l'usage.",
-      "Ne garantit pas de rendement financier sauf disposition légale.",
-      "Est séparé de la participation à la plateforme."
-    ],
-    "shareholdingCallout": "Actionnariat ≠ XP\nActionnariat ≠ Crédits\nActionnariat ≠ Revenu garanti",
+    "shareholdingP": "Les parts de la coopérative sont décrites en un seul endroit, avec leur gouvernance et leurs risques. Une part n'est ni de l'XP, ni des crédits, ni des $CTG, et ne garantit aucun revenu.",
     "monetaryP": "Les utilisateurs peuvent générer des revenus via la plateforme par :",
     "monetaryItems": [
       "Services payants",
@@ -2396,7 +2399,8 @@
       "Alignement avec la mission",
       "Conception non-extractive",
       "Résilience à long terme"
-    ]
+    ],
+    "shareholdingLink": "À propos › Coopérative"
   },
   "creditEconomyPage": {
     "title": "Économie Souveraine Hybride",
@@ -2435,10 +2439,6 @@
     "treasuryTitle": "Trésorerie de l'Écosystème",
     "treasuryIntro": "Une partie du surplus de la plateforme soutient les initiatives territoriales et régénératives.",
     "treasuryAllocation": "Modèle d'allocation annuelle :",
-    "treasuryReinvestment": "Réserve de réinvestissement",
-    "treasuryShareholder": "Distribution aux actionnaires",
-    "treasuryEcosystem": "Trésorerie de l'écosystème",
-    "treasurySolidarity": "Solidarité et nouveaux territoires",
     "treasuryMaySupport": "Les fonds de la trésorerie peuvent soutenir : nouveaux hubs territoriaux, résidences, missions régénératives et projets d'innovation collective.",
     "treasuryConnects": "Cela connecte le succès du marché à la croissance de l'écosystème.",
     "dashboardTitle": "Tableau de bord économique",
@@ -2466,14 +2466,9 @@
     "territorialActivationP": "Les territoires sont activés par les quêtes, guildes et personnes. Les agents IA aident à identifier les lacunes et opportunités de collaboration locale.",
     "designPrinciples": "Principes de conception",
     "designPrinciplesP": "L'architecture de gouvernance évite le vote quadratique complexe et le vote par tokens. Elle est conçue pour une activation progressive — simple aujourd'hui, avec l'infrastructure pour une participation plus profonde à mesure que l'écosystème mûrit.",
-    "assembly": "Assemblée générale",
-    "assemblyP": "Chaque sociétaire a une voix, selon sa part agréée la plus haute (B : {{b}}, C : {{c}}, A : {{a}}), jamais une somme. Ni l'XP ni le nombre de parts ne pondèrent ce vote.",
-    "shareClassesLink": "Voir les classes de parts",
-    "colleges": "Collèges",
-    "circle": "Cercle restreint",
-    "circleP": "Le cercle restreint agrée les parts. Une part ne compte, en voix comme en sièges de collège, qu'une fois agréée.",
-    "xp": "L'XP",
-    "xpP": "L'XP mesure la réputation gagnée par l'activité. Elle ne donne aucun droit de vote, de proposition ni de siège, et n'entre pas dans le poids d'une voix."
+    "cooperative": "Gouvernance de la coopérative",
+    "cooperativeP": "Assemblée générale, collèges, cercle restreint et place de l'XP sont décrits en un seul endroit, avec les parts.",
+    "cooperativeLink": "Lire la gouvernance de la coopérative"
   },
   "privacyPage": {
     "intro": "Nous ne collectons que les données nécessaires pour fournir la plateforme et ses fonctionnalités collaboratives. Nous ne vendons jamais vos données. Les agents IA opèrent avec des limites strictes et un contexte spécifique à chaque unité.",
@@ -4858,13 +4853,6 @@
   },
   "teamHub": {
     "footerLabel": "Équipe & écosystème",
-    "title": "Équipe & écosystème",
-    "subtitle": "Qui fait changethegame, la coopérative qui la porte et les réseaux avec qui elle grandit.",
-    "tabs": {
-      "team": "Équipe",
-      "cooperative": "Coopérative",
-      "networks": "Réseaux & partenaires"
-    },
     "team": {
       "pa": {
         "role": "Cofondateur · vision & écosystèmes",
@@ -4882,13 +4870,6 @@
         "role": "Rôle à préciser",
         "bio": "Présentation à venir."
       }
-    },
-    "cooperative": {
-      "lead": "changethegame est porté par Poiethic et s'organise en coopérative : la plateforme est un commun, et celles et ceux qui la font vivre en sont sociétaires. La gouvernance s'ouvre par étapes.",
-      "membersTitle": "Membres fondateurs",
-      "membersPending": "La liste des membres fondateurs sera publiée ici avec leur accord.",
-      "ctaGovernance": "Comprendre la gouvernance",
-      "ctaCoop": "L'aventure coopérative"
     },
     "networks": {
       "lead": "changethegame grandit avec des réseaux qui tissent déjà des coopérations sur leurs territoires.",
@@ -11488,10 +11469,6 @@
     "6Contact": "6. Contact",
     "privacyChangethegameXyz": "privacy@changethegame.xyz"
   },
-  "uiCooperativeVenturePage": {
-    "theShareClassesGovernanceWeightsAnd": "Les catégories de parts, les poids de gouvernance et les conditions économiques décrits ci-dessous sont provisoires. Ils seront définis et ratifiés formellement par les premiers co-créateurs actifs de la plateforme.",
-    "alphaPhaseShareholdingStructure": "Phase alpha — structure du sociétariat"
-  },
   "uiCourseDetail": {
     "loading": "Chargement…",
     "courseNotFound": "Formation introuvable.",
@@ -13095,7 +13072,7 @@
     "nonMonetaryPlatformUtilityPowersQuotas": "Utilité non monétaire de la plateforme. Alimente quotas, mises en avant et actions de jeu. Ne se retire pas, ne s'échange pas contre des Coins et ne sert jamais à rémunérer une quête. Décroît doucement de 1 % par mois pour encourager l'usage. S'obtient par les abonnements, les bonus d'arrivée ou des recharges.",
     "xpReputation": "⭐ XP — réputation",
     "reflectsYourCumulativeImpactAndParticipation": "Reflète votre impact et votre participation cumulés. Ne décroît jamais, ne s'achète pas et ne se transfère pas. Mesure la réputation, sans donner de droit de gouvernance. Les XP ne sont jamais repris, même au départ d'un contributeur.",
-    "longTermCommitmentToThePlatform": "Engagement de long terme dans la mission de la plateforme. Une voix par personne en assemblée générale, selon sa part la plus haute ; dividendes pour les parts A et C. Non échangeables sur la plateforme.",
+    "longTermCommitmentToThePlatform": "Engagement de long terme dans la mission de la plateforme. Une voix par personne en assemblée générale, selon sa part la plus haute ; dividende éventuel des parts A et C, sur proposition soumise à l'assemblée générale. Non échangeables sur la plateforme.",
     "fiatCurrency": "Monnaie (€)",
     "shares": "Parts"
   },
@@ -17531,7 +17508,7 @@
       "seats": "Sièges de collège",
       "who": "Qui peut souscrire"
     },
-    "footnote": "En assemblée générale, chaque personne a une voix, selon sa part agréée la plus haute, jamais une somme : ni l'XP ni le nombre de parts ne la pondèrent. Les dividendes ne sont versés que lorsque l'excédent annuel le permet, après réinvestissement et affectation à l'écosystème.",
+    "footnote": "En assemblée générale, chaque personne a une voix, selon sa part agréée la plus haute, jamais une somme : ni l'XP ni le nombre de parts ne la pondèrent. Aucun dividende n'est garanti : un dividende éventuel est une proposition soumise à l'assemblée générale, si l'excédent annuel le permet.",
     "A": {
       "title": "Parts A — Fondateur·ices",
       "holder": "Fondateur·ice",
@@ -17540,7 +17517,7 @@
       "desc": "Les fondateur·ices de changethegame participent aux décisions stratégiques et assument une responsabilité à long terme pour la mission. Leur engagement va au-delà de l'investissement.",
       "rights": [
         "Participation aux décisions stratégiques",
-        "Éligibilité aux dividendes (surplus annuel)",
+        "Dividende éventuel, sur proposition soumise à l'assemblée générale",
         "Accès à toutes les assemblées et sprints",
         "Priorité sur la feuille de route produit"
       ],
@@ -17571,7 +17548,7 @@
       "who": "Partenaires, acteurs et réseaux, sur agrément du cercle restreint",
       "desc": "Pour les institutions, fondations, organismes publics et organisations alignées à long terme qui veulent participer structurellement à la gouvernance et au développement de l'écosystème. Une organisation désigne parmi ses membres la personne qui siège et vote pour elle, une à la fois.",
       "rights": [
-        "Éligibilité aux dividendes (surplus annuel)",
+        "Dividende éventuel, sur proposition soumise à l'assemblée générale",
         "Visibilité en tant que partenaire de l'écosystème",
         "Accès à la consultation stratégique",
         "Participation à la supervision de la trésorerie"
@@ -17585,6 +17562,42 @@
       "note": "Non cotées et non négociables publiquement. Liées par une clause de protection de la mission ; demandent une revue d'alignement stratégique.",
       "cta": "Demander une participation stratégique"
     }
+  },
+  "cooperativeGovernance": {
+    "assembly": "Assemblée générale",
+    "assemblyP": "Chaque sociétaire a une voix, selon sa part agréée la plus haute (B : {{b}}, C : {{c}}, A : {{a}}), jamais une somme. Ni l'XP ni le nombre de parts ne pondèrent ce vote.",
+    "colleges": "Collèges",
+    "collegesCount_one": "Aujourd'hui, {{count}} maison thématique, donc {{count}} collège.",
+    "collegesCount_other": "Aujourd'hui, {{count}} maisons thématiques, donc {{count}} collèges.",
+    "circle": "Cercle restreint",
+    "circleP": "Le cercle restreint agrée les parts. Une part ne compte, en voix comme en sièges de collège, qu'une fois agréée. Si l'agrément est refusé, la somme versée est remboursée.",
+    "xp": "L'XP",
+    "xpP": "L'XP mesure la réputation gagnée par l'activité. Elle ne donne aucun droit de vote, de proposition ni de siège, et n'entre pas dans le poids d'une voix."
+  },
+  "cooperativeSurplus": {
+    "proposal": "Proposition soumise à l'assemblée générale"
+  },
+  "shareInterest": {
+    "cta": "Manifester mon intérêt",
+    "subject": "Intérêt pour des parts de la coopérative",
+    "subjectClass": "Intérêt pour des parts {{shareClass}}",
+    "bodyIntro": "Bonjour, je souhaite manifester mon intérêt pour des parts de la coopérative changethegame.",
+    "bodyClass": "Classe : {{title}}",
+    "bodyQuantity_one": "Nombre de parts : {{count}}",
+    "bodyQuantity_other": "Nombre de parts : {{count}}",
+    "bodyOutro": "Je sais que l'achat n'est pas encore ouvert et que rien n'est encaissé à ce stade.",
+    "closedTitle": "La coopérative est en constitution",
+    "closedBody": "L'achat de parts ouvrira après la validation juridique. En attendant, vous pouvez manifester votre intérêt : un e-mail se prépare dans votre messagerie, vous l'envoyez vous-même, et rien n'est encaissé.",
+    "signInToBuy": "Se connecter pour acheter des parts",
+    "fewer": "Une part de moins",
+    "more": "Une part de plus",
+    "coopLink": "Tout sur la coopérative : gouvernance, surplus, questions de l'investisseur"
+  },
+  "shareholderCounts": {
+    "holders_one": "{{count}} sociétaire",
+    "holders_other": "{{count}} sociétaires",
+    "note": "Personnes ou organisations distinctes qui détiennent une part payée et non remboursée de cette classe. Les noms ne sont pas publiés.",
+    "unavailable": "Le nombre de sociétaires n'est pas disponible pour le moment."
   },
   "collegesNote": {
     "title": "Les collèges : les maisons thématiques",

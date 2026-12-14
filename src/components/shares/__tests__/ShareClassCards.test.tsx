@@ -10,12 +10,12 @@ import { formatEuros } from "@/lib/shareClassFacts";
 import { ShareClassCards } from "../ShareClassCards";
 
 // Une seule description des parts A, B et C pour la page Coopérative et /shares : prix lus dans SHARE_CLASSES.
-async function show(lng: "fr" | "en", actions?: Parameters<typeof ShareClassCards>[0]["actions"]) {
+async function show(lng: "fr" | "en", actions?: Parameters<typeof ShareClassCards>[0]["actions"], purchaseOpen?: boolean) {
   const i18n = i18next.createInstance();
   await i18n.init({ lng, resources: { fr: { translation: fr }, en: { translation: en } }, interpolation: { escapeValue: false } });
   render(
     <I18nextProvider i18n={i18n}>
-      <MemoryRouter><ShareClassCards actions={actions} /></MemoryRouter>
+      <MemoryRouter><ShareClassCards actions={actions} purchaseOpen={purchaseOpen} /></MemoryRouter>
     </I18nextProvider>,
   );
 }
@@ -35,8 +35,18 @@ describe("ShareClassCards", () => {
     expect(text).not.toMatch(/Gardien|Intendant/);
   });
 
-  it("garde les candidatures A et C et le lien vers /shares pour B par défaut", async () => {
-    await show("en");
+  it("achat fermé (par défaut) : chaque classe propose « Manifester mon intérêt », un e-mail qui porte la classe", async () => {
+    await show("fr");
+    const links = screen.getAllByRole("link", { name: /Manifester mon intérêt/ });
+    expect(links).toHaveLength(3);
+    const subjects = links.map((a) => decodeURIComponent(a.getAttribute("href") ?? ""));
+    for (const c of ["A", "B", "C"]) expect(subjects.some((h) => h.includes(`Intérêt pour des parts ${c}`))).toBe(true);
+    expect(screen.queryByRole("link", { name: /Devenir sociétaire/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Postuler/ })).toBeNull();
+  });
+
+  it("achat ouvert : garde les candidatures A et C et le lien vers /shares pour B", async () => {
+    await show("en", undefined, true);
     expect(screen.getByText("Class A — Founders")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Become a member \(Class B\)/ })).toHaveAttribute("href", "/shares");
     expect(screen.getByRole("link", { name: /Apply for Class A/ }).getAttribute("href")).toMatch(/^mailto:/);

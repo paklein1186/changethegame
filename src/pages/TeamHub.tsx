@@ -1,16 +1,14 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Mail } from "lucide-react";
-import { CollegesNote } from "@/components/shares/CollegesNote";
-import { PageShell } from "@/components/PageShell";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
 /**
- * Team & ecosystem hub — who builds changethegame, the cooperative behind it,
- * and the networks it grows with. Lists live here as data: add a person or an
- * organization by adding an entry (and its texts under `teamHub.*` in fr/en).
+ * Équipe et réseaux, deux sections de l'onglet « Équipe & réseaux » d'À propos (`/about?tab=team`) : qui fait
+ * changethegame et les réseaux avec qui elle grandit. Les listes vivent ici comme données : ajouter une personne ou
+ * une organisation, c'est ajouter une entrée (et ses textes sous `teamHub.*` en fr et en). La coopérative a son
+ * propre onglet (lot 5 de l'audit « À propos », `src/components/about/AboutCooperative.tsx`).
  */
 
 const TEAM = [
@@ -19,19 +17,10 @@ const TEAM = [
   { key: "jeanPhilippe", name: "Jean-Philippe Vaudet", initials: "JV" },
 ] as const;
 
-/** Founding members of the cooperative — add an entry only once the organization has agreed to be listed. */
-const COOP_MEMBERS: { name: string; url?: string }[] = [];
-
 /** Networks and partner entities, linked to their page on the platform when they have one. */
 const NETWORKS = [
   { key: "troisTiers", name: "Trois-Tiers", to: "/guilds/4964c699-4684-43a9-b508-cee21c77e24e" },
   { key: "poiethic", name: "Poiethic", to: "/companies/e786a8cc-6e46-4fed-ae25-0e5fed5f7f90" },
-] as const;
-
-const TABS = [
-  { value: "team", labelKey: "teamHub.tabs.team" },
-  { value: "cooperative", labelKey: "teamHub.tabs.cooperative" },
-  { value: "networks", labelKey: "teamHub.tabs.networks" },
 ] as const;
 
 export function TeamTab() {
@@ -50,43 +39,6 @@ export function TeamTab() {
           </div>
         </article>
       ))}
-    </div>
-  );
-}
-
-export function CooperativeTab() {
-  const { t } = useTranslation();
-  return (
-    <div className="space-y-8">
-      <p className="text-muted-foreground leading-relaxed max-w-2xl">{t("teamHub.cooperative.lead")}</p>
-
-      <CollegesNote />
-
-      <section>
-        <h2 className="font-display text-xl font-semibold mb-3">{t("teamHub.cooperative.membersTitle")}</h2>
-        {COOP_MEMBERS.length > 0 ? (
-          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
-            {COOP_MEMBERS.map((m) => (
-              <div key={m.name} className="rounded-2xl border border-border bg-card p-5 font-display font-semibold text-center">
-                {m.url ? <a href={m.url} target="_blank" rel="noreferrer" className="hover:text-primary">{m.name}</a> : m.name}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-            {t("teamHub.cooperative.membersPending")}
-          </p>
-        )}
-      </section>
-
-      <div className="flex flex-wrap gap-3">
-        <Button variant="outline" asChild>
-          <Link to="/ecosystem?tab=governance">{t("teamHub.cooperative.ctaGovernance")}</Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to="/vision?tab=cooperative">{t("teamHub.cooperative.ctaCoop")}</Link>
-        </Button>
-      </div>
     </div>
   );
 }
@@ -123,32 +75,5 @@ export function NetworksTab() {
         </Button>
       </div>
     </div>
-  );
-}
-
-export default function TeamHub() {
-  const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") || "team";
-  const { t } = useTranslation();
-
-  return (
-    <PageShell>
-      <div className="max-w-4xl mx-auto py-8 px-4">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold mb-1">{t("teamHub.title")}</h1>
-        <p className="text-muted-foreground mb-6">{t("teamHub.subtitle")}</p>
-        <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
-          <TabsList className="flex-wrap h-auto gap-1 mb-6">
-            {TABS.map((item) => (
-              <TabsTrigger key={item.value} value={item.value} className="text-xs sm:text-sm">
-                {t(item.labelKey)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="team"><TeamTab /></TabsContent>
-          <TabsContent value="cooperative"><CooperativeTab /></TabsContent>
-          <TabsContent value="networks"><NetworksTab /></TabsContent>
-        </Tabs>
-      </div>
-    </PageShell>
   );
 }

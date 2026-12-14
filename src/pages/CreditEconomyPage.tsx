@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Banknote, Coins, Star, ShieldCheck, Recycle, Building2, Info, Scale, Compass, Sprout } from "lucide-react";
 import { DEMURRAGE_RATE_PERCENT, ECONOMY_LAYERS, simulateDecay } from "@/lib/demurrageConfig";
 import { EconomyDashboard } from "@/components/EconomyDashboard";
+import { TREASURY_ALLOCATION, TREASURY_POOLS } from "@/lib/xpCreditsConfig";
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
   return (
@@ -153,12 +154,14 @@ export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) 
           <p>{t("creditEconomyPage.treasuryIntro")}</p>
 
           <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-xs font-semibold text-foreground mb-3">{t("creditEconomyPage.treasuryAllocation")}</p>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <p className="text-xs font-semibold text-foreground">{t("creditEconomyPage.treasuryAllocation")}</p>
+              <Badge variant="outline" className="text-[10px]">{t("cooperativeSurplus.proposal")}</Badge>
+            </div>
             <div className="space-y-2">
-              <AllocationBar label={t("creditEconomyPage.treasuryReinvestment")} percent={40} />
-              <AllocationBar label={t("creditEconomyPage.treasuryShareholder")} percent={30} />
-              <AllocationBar label={t("creditEconomyPage.treasuryEcosystem")} percent={20} />
-              <AllocationBar label={t("creditEconomyPage.treasurySolidarity")} percent={10} />
+              {TREASURY_POOLS.map((pool) => (
+                <AllocationBar key={pool} label={t(TREASURY_ALLOCATION[pool].labelKey)} percent={TREASURY_ALLOCATION[pool].percent} />
+              ))}
             </div>
           </div>
 

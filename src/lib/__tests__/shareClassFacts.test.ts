@@ -55,7 +55,7 @@ describe("sharesTotal et votesByClass", () => {
   });
 
   it("remplit la phrase de gouvernance sans chiffre écrit en dur", () => {
-    expect(tFr("governancePage.assemblyP", votesByClass())).toContain(
+    expect(tFr("cooperativeGovernance.assemblyP", votesByClass())).toContain(
       `B : ${SHARE_CLASSES.B.votes}, C : ${SHARE_CLASSES.C.votes}, A : ${SHARE_CLASSES.A.votes}`,
     );
   });
