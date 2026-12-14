@@ -18,7 +18,7 @@ const NODES: EntityNode[] = [
   { key: "individuals", x: 50, y: 8, tone: "actor", to: "/explore/people-info" },
   { key: "organizations", x: 81, y: 19, tone: "actor" },
   { key: "collectives", x: 90, y: 50, tone: "actor", to: "/explore/guilds-info" },
-  { key: "opportunities", x: 81, y: 81, tone: "need", to: "/opportunities" },
+  { key: "opportunities", x: 81, y: 81, tone: "need", to: "/explore?tab=needs" },
   { key: "needs", x: 50, y: 92, tone: "need", to: "/explore/quests-info" },
   { key: "resources", x: 19, y: 81, tone: "means" },
   { key: "places", x: 10, y: 50, tone: "means", to: "/territories-houses" },

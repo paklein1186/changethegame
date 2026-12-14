@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check } from "lucide-react";
+import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check, Briefcase } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Input } from "@/components/ui/input";
@@ -14,10 +14,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { needsScope, paramsForScope, type NeedsScope } from "@/lib/needsForMe";
+import { NeedsForMe } from "@/components/explore/NeedsForMe";
 
 /** Catégories des besoins de quête (mêmes valeurs que QuestNeedsManager). */
 const CATEGORIES = ["SKILLS", "RESOURCES", "FUNDING", "TOOLS", "PLACE", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER", "GENERAL"];
-type Scope = "me" | "me_and_guilds" | "all";
+type Scope = NeedsScope;
 const PAGE = 30;
 
 interface NeedRow {
@@ -52,7 +54,9 @@ const LEVEL_GROUPS: { key: string; levels: string[] }[] = [
 
 /**
  * Onglet « Besoins » d'Explorer : les besoins ouverts des quêtes et de leurs guildes.
- * Par défaut, ceux qui correspondent aux compétences de la personne ; elle peut élargir à ses guildes ou à tout.
+ * Par défaut, « Pour moi » : les quêtes ouvertes et leurs besoins qu'une compétence confirmée de la personne
+ * rejoint (`NeedsForMe`, qui remplace l'ancien onglet « Opportunités », décision de PA du 2026-12-14) ; elle peut
+ * élargir à ses guildes ou à tous les besoins. Une personne sans compte voit tous les besoins.
  * Filtres (territoire, catégorie, recherche, portée) gardés dans l'adresse : une vue se partage telle quelle.
  */
 export function NeedsExplore() {
@@ -63,14 +67,20 @@ export function NeedsExplore() {
   const qc = useQueryClient();
   const [offerFor, setOfferFor] = useState<NeedRow | null>(null);
 
-  const scope = (["me", "me_and_guilds", "all"].includes(params.get("scope") ?? "")
-    ? params.get("scope")
-    : isGuest ? "all" : "me") as Scope;
+  const scope: Scope = needsScope(params, isGuest);
+  const forMe = scope === "me";
   const territory = params.get("territory") ?? "";
   const category = params.get("category") ?? "";
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [query, setQuery] = useState(search);
   const [limit, setLimit] = useState(PAGE);
+
+  const setScope = (value: Scope) => {
+    const next = paramsForScope(params, value);
+    if (isGuest) next.delete("scope");
+    setParams(next, { replace: true });
+    setLimit(PAGE);
+  };
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -120,6 +130,7 @@ export function NeedsExplore() {
 
   const { data: territories = [] } = useQuery({
     queryKey: ["explore-needs-territories"],
+    enabled: !forMe,
     queryFn: async (): Promise<TerritoryRow[]> => {
       const { data, error } = await (supabase as any).rpc("explore_needs_territories");
       if (error) throw error;
@@ -131,7 +142,7 @@ export function NeedsExplore() {
   // Territoire principal de la personne, pour le raccourci « Près de chez moi ».
   const { data: homeTerritory } = useQuery({
     queryKey: ["my-primary-territory", currentUser.id],
-    enabled: !!currentUser.id,
+    enabled: !!currentUser.id && !forMe,
     queryFn: async () => {
       const { data } = await (supabase as any).from("user_territories")
         .select("territory_id, is_primary, territories(name)").eq("user_id", currentUser.id)
@@ -143,6 +154,7 @@ export function NeedsExplore() {
 
   const { data: rows = [], isLoading, isFetching } = useQuery({
     queryKey: ["explore-needs", scope, territory, category, query, limit, currentUser.id],
+    enabled: !forMe,
     queryFn: async (): Promise<NeedRow[]> => {
       const { data, error } = await (supabase as any).rpc("explore_needs", {
         p_scope: scope,
@@ -177,7 +189,7 @@ export function NeedsExplore() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground max-w-2xl">{t("needsExplore.intro")}</p>
+      <p className="text-sm text-muted-foreground max-w-2xl">{t(isGuest ? "needsExplore.introGuest" : "needsExplore.intro")}</p>
 
       {/* Portée : mes compétences → élargie à mes guildes → tout */}
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("needsExplore.scopeLabel")}>
@@ -186,7 +198,7 @@ export function NeedsExplore() {
             key={value}
             role="radio"
             aria-checked={scope === value}
-            onClick={() => setParam("scope", value === (isGuest ? "all" : "me") ? "" : value)}
+            onClick={() => setScope(value)}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all",
               scope === value
@@ -200,6 +212,10 @@ export function NeedsExplore() {
         ))}
       </div>
 
+      {forMe && currentUser.id ? (
+        <NeedsForMe userId={currentUser.id} onWiden={setScope} />
+      ) : (
+      <>
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -255,14 +271,11 @@ export function NeedsExplore() {
             {scope === "all" ? t("needsExplore.emptyAll") : t("needsExplore.emptyMe")}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {scope === "me" && (
-              <Button size="sm" variant="outline" onClick={() => setParam("scope", "me_and_guilds")}>{t("needsExplore.widenGuilds")}</Button>
-            )}
             {scope !== "all" && (
-              <Button size="sm" variant="outline" onClick={() => setParam("scope", "all")}>{t("needsExplore.widenAll")}</Button>
+              <Button size="sm" variant="outline" onClick={() => setScope("all")}>{t("needsExplore.widenAll")}</Button>
             )}
             {scope !== "all" && currentUser.id && (
-              <Button size="sm" variant="ghost" asChild><Link to={`/users/${currentUser.id}`}>{t("needsExplore.completeSkills")}</Link></Button>
+              <Button size="sm" variant="ghost" asChild><Link to={`/users/${currentUser.id}?tab=competences`}>{t("needsExplore.completeSkills")}</Link></Button>
             )}
             {(territory || category || query) && (
               <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setParams(new URLSearchParams({ tab: "needs", ...(params.get("scope") ? { scope: params.get("scope")! } : {}) }), { replace: true }); }}>
@@ -327,11 +340,6 @@ export function NeedsExplore() {
               </li>
             ))}
           </ul>
-          <OfferHelpDialog
-            need={offerFor}
-            onClose={() => setOfferFor(null)}
-            onSent={() => qc.invalidateQueries({ queryKey: ["explore-needs"] })}
-          />
           {rows.length < total && (
             <div className="flex justify-center">
               <Button variant="outline" size="sm" onClick={() => setLimit((l) => Math.min(l + PAGE, 100))} disabled={isFetching || limit >= 100}>
@@ -342,6 +350,21 @@ export function NeedsExplore() {
           )}
         </>
       )}
+      </>
+      )}
+
+      <OfferHelpDialog
+        need={offerFor}
+        onClose={() => setOfferFor(null)}
+        onSent={() => qc.invalidateQueries({ queryKey: ["explore-needs"] })}
+      />
+
+      {/* Les offres d'emploi n'ont plus d'onglet dans Explorer (PA, 2026-12-14) : leur tableau reste ouvert. */}
+      <p className="border-t border-border pt-4 text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
+        <Briefcase className="h-3.5 w-3.5 shrink-0" />
+        <span>{t("needsExplore.jobsHint")}</span>
+        <Link to="/jobs" className="font-medium text-foreground hover:text-primary underline-offset-2 hover:underline">{t("needsExplore.jobsLink")}</Link>
+      </p>
     </div>
   );
 }

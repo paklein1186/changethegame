@@ -100,7 +100,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
   const doors = [
     { icon: Sprout, key: "d1", to: "/initiative", posture: "initiative" as const },
     { icon: Landmark, key: "d2", to: "/initiative?pour=communaute", posture: "territory" as const },
-    { icon: Building2, key: "d3", to: "/opportunities", posture: "organization" as const },
+    { icon: Building2, key: "d3", to: "/explore?tab=needs", posture: "organization" as const },
   ];
 
   return (
@@ -189,7 +189,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
               </Button>
               <Button size="lg" variant="outline" asChild>
                 {mode === "initiative" ? (
-                  <Link to="/opportunities">{h("cta2")}</Link>
+                  <Link to="/explore?tab=needs">{h("cta2")}</Link>
                 ) : (
                   <a href="#co-experimentation">{h("cta2")}</a>
                 )}
