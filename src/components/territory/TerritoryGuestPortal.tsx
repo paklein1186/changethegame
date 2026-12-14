@@ -7,7 +7,8 @@ import { useState } from "react";
  *
  * Sections (« Résumé » tab):
  *  1. The territory in its own words (summary), or what lives here
- *  2. Most active guilds (logo, presentation), most active quests, most mobilised natural systems
+ *  2. Guilds, organisations, quests and natural systems: the active ones first, then those that already
+ *     present themselves (description or picture) without activity yet, unclaimed pages labelled
  *     — one query, territory_highlights, over the territory and everything it contains
  *  3. Map, sub-territories to explore
  *  4. Join CTA
@@ -29,8 +30,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Compass, Users, Shield, Leaf, ArrowRight, MapPin, Sprout, Heart,
+  Compass, Users, Shield, Leaf, ArrowRight, MapPin, Sprout, Heart, Building2,
 } from "lucide-react";
+import {
+  allActive, highlightChip, highlightExcerpt, highlightImage, normalizeHighlights,
+  type HighlightChip, type HighlightGuild, type HighlightQuest, type HighlightSystem,
+} from "@/lib/territoryHighlights";
 
 /* ── Types ── */
 interface TerritoryGuestPortalProps {
@@ -53,15 +58,7 @@ interface TerritoryGuestPortalProps {
 }
 
 /* ── Hooks ── */
-interface HighlightGuild { id: string; name: string; logo_url: string | null; description: string | null; quests: number; updates: number }
-interface HighlightQuest {
-  id: string; title: string; description: string | null; status: string; cover_image_url: string | null;
-  updates: number; participants: number; open_needs: number; guild_name: string | null;
-}
-interface HighlightSystem { id: string; name: string; picture_url: string | null; system_type: string | null; description: string | null; quests: number; allies: number }
-interface Highlights { guilds: HighlightGuild[]; quests: HighlightQuest[]; natural_systems: HighlightSystem[] }
-
-/** What makes the territory live: most active guilds and quests, most mobilised natural systems (one query). */
+/** What the territory holds: active items first, then notable ones (one query). */
 function useTerritoryHighlights(territoryId: string) {
   return useQuery({
     queryKey: ["territory-highlights", territoryId],
@@ -70,8 +67,7 @@ function useTerritoryHighlights(territoryId: string) {
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("territory_highlights", { p_territory_id: territoryId, p_limit: 6 });
       if (error) throw error;
-      const h = (data ?? {}) as Partial<Highlights>;
-      return { guilds: h.guilds ?? [], quests: h.quests ?? [], natural_systems: h.natural_systems ?? [] } as Highlights;
+      return normalizeHighlights(data);
     },
   });
 }
@@ -110,24 +106,43 @@ function SectionTitle({ icon: Icon, title, hint, action }: { icon: React.Element
   );
 }
 
-/* ── Guild card: logo, name, short presentation ── */
-function GuildHighlightCard({ guild }: { guild: HighlightGuild }) {
+/* ── « À revendiquer » / « Pas encore d'activité » ── */
+function HighlightChipLabel({ chip }: { chip: HighlightChip }) {
   const { t } = useTranslation();
+  if (!chip) return null;
   return (
-    <Link to={`/guilds/${guild.id}`} className="group">
+    <span
+      title={chip === "toClaim" ? t("territoryHighlights.chip.toClaimHint") : undefined}
+      className={chip === "toClaim"
+        ? "inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+        : "inline-flex items-center rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"}
+    >
+      {t(`territoryHighlights.chip.${chip}`)}
+    </span>
+  );
+}
+
+/* ── Guild or organisation card: logo, name, one line of presentation ── */
+function EntityHighlightCard({ item, to }: { item: HighlightGuild; to: string }) {
+  const { t } = useTranslation();
+  const excerpt = highlightExcerpt(item.description);
+  const chip = highlightChip(item);
+  return (
+    <Link to={to} className="group">
       <Card className="h-full hover:border-primary/40 transition-all">
         <CardContent className="p-4 flex gap-3">
           <Avatar className="h-12 w-12 rounded-xl shrink-0">
-            <AvatarImage src={guild.logo_url ?? undefined} className="object-cover" />
-            <AvatarFallback className="rounded-xl bg-amber-500/10 text-amber-600 font-semibold">{guild.name?.charAt(0)}</AvatarFallback>
+            <AvatarImage src={highlightImage(item) ?? undefined} className="object-cover" />
+            <AvatarFallback className="rounded-xl bg-amber-500/10 text-amber-600 font-semibold">{item.name?.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">{guild.name}</p>
-            {guild.description && <p className="text-xs text-muted-foreground line-clamp-3 mt-1 leading-relaxed">{guild.description}</p>}
-            {(guild.quests > 0 || guild.updates > 0) && (
-              <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap gap-x-3">
-                {guild.quests > 0 && <span>{t("territoryHighlights.questsRunning", { count: guild.quests })}</span>}
-                {guild.updates > 0 && <span>{t("territoryHighlights.recentNews", { count: guild.updates })}</span>}
+            <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">{item.name}</p>
+            {excerpt && <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{excerpt}</p>}
+            {(item.quests > 0 || item.updates > 0 || chip) && (
+              <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                {chip && <HighlightChipLabel chip={chip} />}
+                {item.quests > 0 && <span>{t("territoryHighlights.questsRunning", { count: item.quests })}</span>}
+                {item.updates > 0 && <span>{t("territoryHighlights.recentNews", { count: item.updates })}</span>}
               </p>
             )}
           </div>
@@ -140,6 +155,7 @@ function GuildHighlightCard({ guild }: { guild: HighlightGuild }) {
 /* ── Quest card ── */
 function QuestHighlightCard({ quest }: { quest: HighlightQuest }) {
   const { t } = useTranslation();
+  const excerpt = highlightExcerpt(quest.description);
   return (
     <Link to={`/quests/${quest.id}`} className="group">
       <Card className="h-full overflow-hidden hover:border-primary/40 transition-all">
@@ -151,8 +167,9 @@ function QuestHighlightCard({ quest }: { quest: HighlightQuest }) {
         <CardContent className="p-4">
           {quest.guild_name && <p className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1 line-clamp-1">{quest.guild_name}</p>}
           <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">{quest.title}</p>
-          {quest.description && <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{quest.description}</p>}
-          <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap gap-x-3">
+          {excerpt && <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{excerpt}</p>}
+          <p className="text-[11px] text-muted-foreground/80 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <HighlightChipLabel chip={highlightChip(quest)} />
             {quest.participants > 0 && <span className="flex items-center gap-1"><Users className="h-3 w-3" />{t("territoryHighlights.people", { count: quest.participants })}</span>}
             {quest.updates > 0 && <span>{t("territoryHighlights.recentNews", { count: quest.updates })}</span>}
             {quest.open_needs > 0 && <span className="text-primary">{t("territoryHighlights.openNeeds", { count: quest.open_needs })}</span>}
@@ -166,6 +183,8 @@ function QuestHighlightCard({ quest }: { quest: HighlightQuest }) {
 /* ── Natural system card ── */
 function SystemHighlightCard({ system }: { system: HighlightSystem }) {
   const { t } = useTranslation();
+  const excerpt = highlightExcerpt(system.description, 90);
+  const chip = highlightChip(system);
   return (
     <Link to={`/natural-systems/${system.id}`} className="group">
       <Card className="h-full overflow-hidden hover:border-green-500/40 transition-all">
@@ -179,6 +198,8 @@ function SystemHighlightCard({ system }: { system: HighlightSystem }) {
           {system.system_type && (
             <p className="text-[11px] text-muted-foreground">{t(`territoryHighlights.systemType.${system.system_type}`, system.system_type)}</p>
           )}
+          {excerpt && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{excerpt}</p>}
+          {chip && <div className="mt-1.5"><HighlightChipLabel chip={chip} /></div>}
           {(system.quests > 0 || system.allies > 0) && (
             <p className="text-[11px] text-green-700 dark:text-green-400 mt-1.5 flex flex-wrap gap-x-3">
               {system.quests > 0 && <span>{t("territoryHighlights.questsCaring", { count: system.quests })}</span>}
@@ -225,6 +246,7 @@ export function TerritoryGuestPortal({
   const { data: highlights } = useTerritoryHighlights(territory.id);
   const { data: subTerritories = [] } = useSubTerritories(territory.id);
   const guilds = highlights?.guilds ?? [];
+  const organisations = highlights?.organisations ?? [];
   const quests = highlights?.quests ?? [];
   const systems = highlights?.natural_systems ?? [];
   const isQuiet = guildCount === 0 && questCount === 0 && naturalSystemCount === 0 && stewardCount === 0;
@@ -242,31 +264,48 @@ export function TerritoryGuestPortal({
         </p>
       </section>
 
-      {/* ── Most active guilds ── */}
+      {/* ── Guilds: active first, then those already presenting themselves (unclaimed pages labelled) ── */}
       {guilds.length > 0 && (
         <section>
             <SectionTitle
               icon={Shield}
-              title={t("territoryHighlights.guildsTitle")}
-              hint={t("territoryHighlights.guildsHint", { name: territory.name })}
+              title={t(allActive(guilds) ? "territoryHighlights.guildsTitle" : "territoryHighlights.guildsNotableTitle")}
+              hint={t(allActive(guilds) ? "territoryHighlights.guildsHint" : "territoryHighlights.notableHint", { name: territory.name })}
               action={<Link to={`/territories/${territory.id}?tab=ecosystem`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
             />
             {/* Visitors see the titles, the cards stay behind the sign-up gate as before. */}
             <GuestContentGate blur>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {guilds.map((g) => <GuildHighlightCard key={g.id} guild={g} />)}
+                {guilds.map((g) => <EntityHighlightCard key={g.id} item={g} to={`/guilds/${g.id}`} />)}
               </div>
             </GuestContentGate>
           </section>
       )}
 
-      {/* ── Most active quests ── */}
+      {/* ── Organisations located here, pages awaiting their organisation included ── */}
+      {organisations.length > 0 && (
+        <section>
+          <SectionTitle
+            icon={Building2}
+            title={t(allActive(organisations) ? "territoryHighlights.organisationsTitle" : "territoryHighlights.organisationsNotableTitle")}
+            hint={t(allActive(organisations) ? "territoryHighlights.organisationsHint" : "territoryHighlights.notableHint", { name: territory.name })}
+            action={<Link to={`/territories/${territory.id}?tab=ecosystem`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
+          />
+          <GuestContentGate blur>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {organisations.map((o) => <EntityHighlightCard key={o.id} item={o} to={`/companies/${o.id}`} />)}
+            </div>
+          </GuestContentGate>
+        </section>
+      )}
+
+      {/* ── Quests: active first, then those already presenting themselves ── */}
       {quests.length > 0 && (
         <section>
             <SectionTitle
               icon={Compass}
-              title={t("territoryHighlights.questsTitle")}
-              hint={t("territoryHighlights.questsHint")}
+              title={t(allActive(quests) ? "territoryHighlights.questsTitle" : "territoryHighlights.questsNotableTitle")}
+              hint={t(allActive(quests) ? "territoryHighlights.questsHint" : "territoryHighlights.questsNotableHint")}
               action={<Link to={`/territories/${territory.id}?tab=quests`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
             />
             <GuestContentGate blur>
@@ -277,13 +316,13 @@ export function TerritoryGuestPortal({
           </section>
       )}
 
-      {/* ── Most mobilised natural systems ── */}
+      {/* ── Natural systems: most mobilised first, then those already described ── */}
       {systems.length > 0 && (
         <section>
           <SectionTitle
             icon={Leaf}
-            title={t("territoryHighlights.systemsTitle")}
-            hint={t("territoryHighlights.systemsHint")}
+            title={t(allActive(systems) ? "territoryHighlights.systemsTitle" : "territoryHighlights.systemsNotableTitle")}
+            hint={t(allActive(systems) ? "territoryHighlights.systemsHint" : "territoryHighlights.systemsNotableHint")}
             action={<Link to={`/territories/${territory.id}?tab=living`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
           />
           <div className="grid gap-3 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
