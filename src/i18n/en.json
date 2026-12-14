@@ -15374,6 +15374,20 @@
     "questsCaring_other": "{{count}} quests",
     "allies_one": "{{count}} ally",
     "allies_other": "{{count}} allies",
+    "guildsNotableTitle": "Guilds in this territory",
+    "organisationsTitle": "Most active organisations",
+    "organisationsHint": "The organisations carrying quests in {{name}} right now.",
+    "organisationsNotableTitle": "Organisations in this territory",
+    "notableHint": "The most active first, then those already presenting themselves in {{name}}.",
+    "questsNotableTitle": "Quests in this territory",
+    "questsNotableHint": "The ones moving forward first, then those already presenting themselves.",
+    "systemsNotableTitle": "Natural systems in this territory",
+    "systemsNotableHint": "The most mobilised first, then those already described.",
+    "chip": {
+      "toClaim": "To claim",
+      "noActivity": "No activity yet",
+      "toClaimHint": "Imported page nobody manages yet: it can be claimed from its page."
+    },
     "systemType": {
       "river_watershed": "River, watershed",
       "wetland_peatland": "Wetland, peatland",

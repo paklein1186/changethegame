@@ -15374,6 +15374,20 @@
     "questsCaring_other": "{{count}} quêtes",
     "allies_one": "{{count}} allié",
     "allies_other": "{{count}} alliés",
+    "guildsNotableTitle": "Les guildes du territoire",
+    "organisationsTitle": "Les organisations les plus actives",
+    "organisationsHint": "Les structures qui portent des quêtes sur {{name}} en ce moment.",
+    "organisationsNotableTitle": "Les organisations du territoire",
+    "notableHint": "Les plus actives d'abord, puis celles qui se présentent déjà sur {{name}}.",
+    "questsNotableTitle": "Les quêtes du territoire",
+    "questsNotableHint": "Celles qui avancent d'abord, puis celles qui se présentent déjà.",
+    "systemsNotableTitle": "Les systèmes naturels du territoire",
+    "systemsNotableHint": "Les plus mobilisés d'abord, puis ceux qui sont déjà décrits.",
+    "chip": {
+      "toClaim": "À revendiquer",
+      "noActivity": "Pas encore d'activité",
+      "toClaimHint": "Page importée que personne ne gère encore : elle peut être revendiquée depuis sa page."
+    },
     "systemType": {
       "river_watershed": "Rivière, bassin versant",
       "wetland_peatland": "Zone humide, tourbière",
