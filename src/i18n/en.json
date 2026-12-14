@@ -15373,7 +15373,13 @@
     "coins": "In Coins",
     "open": "Without dues, the guild stays open and participative. Until you choose, a reminder is sent 7 days after creation.",
     "noDuesSaved": "No dues: noted, no more reminders.",
-    "failed": "The choice was not saved"
+    "failed": "The choice was not saved",
+    "typeSaved": "Type saved.",
+    "types": {
+      "GUILD": "Guild",
+      "NETWORK": "Network",
+      "COLLECTIVE": "Collective"
+    }
   },
   "questClasses": {
     "tab": "Quest classes",

@@ -11,8 +11,13 @@ import { supabase } from "@/integrations/supabase/client";
  * Après une création rapide (nom seul), les admins voient les étapes facultatives : type, territoire, cotisation.
  * Visible tant que la cotisation n'est pas décidée (guilds.dues_reminder_at, 20261220090000_guild_dues_reminder.sql) ;
  * « Pas de cotisation » arrête les relances. Une guilde sans cotisation reste ouverte et participative.
+ * Le type se choisit ici même (PA, 2026-12-14 : « Régler » menait aux réglages sans rien cocher) : un clic l'enregistre,
+ * « Guilde » compris, grâce à guilds.type_chosen_at (20270119090000).
  */
-export function GuildFirstSteps({ guild, hasTerritory }: { guild: { id: string; name: string; type?: string | null; dues_reminder_at?: string | null }; hasTerritory: boolean }) {
+export const GUILD_TYPES = ["GUILD", "NETWORK", "COLLECTIVE"] as const;
+export const guildTypeChosen = (guild: { type?: string | null; type_chosen_at?: string | null }) =>
+  !!guild.type_chosen_at || (!!guild.type && guild.type !== "GUILD");
+export function GuildFirstSteps({ guild, hasTerritory }: { guild: { id: string; name: string; type?: string | null; type_chosen_at?: string | null; dues_reminder_at?: string | null }; hasTerritory: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -25,6 +30,16 @@ export function GuildFirstSteps({ guild, hasTerritory }: { guild: { id: string; 
     setBusy(false);
     if (error) { toast.error(t("guildFirstSteps.failed"), { description: error.message }); return; }
     toast.success(t("guildFirstSteps.noDuesSaved"));
+    qc.invalidateQueries({ queryKey: ["guild", guild.id] });
+  };
+  const chooseType = async (type: (typeof GUILD_TYPES)[number]) => {
+    setBusy(true);
+    let { error } = await supabase.from("guilds").update({ type, type_chosen_at: new Date().toISOString() } as never).eq("id", guild.id);
+    // Base pas encore migrée : le type s'enregistre quand même (l'étape ne se coche alors que pour Réseau ou Collectif).
+    if (error && /type_chosen_at/.test(error.message ?? "")) ({ error } = await supabase.from("guilds").update({ type } as never).eq("id", guild.id));
+    setBusy(false);
+    if (error) { toast.error(t("guildFirstSteps.failed"), { description: error.message }); return; }
+    toast.success(t("guildFirstSteps.typeSaved"));
     qc.invalidateQueries({ queryKey: ["guild", guild.id] });
   };
   const step = (done: boolean, label: string, action: React.ReactNode) => (
@@ -42,8 +57,15 @@ export function GuildFirstSteps({ guild, hasTerritory }: { guild: { id: string; 
       <h2 id="first-steps-title" className="font-display text-base font-semibold">{t("guildFirstSteps.title", { guild: guild.name })}</h2>
       <p className="text-sm text-muted-foreground">{t("guildFirstSteps.hint")}</p>
       <ul className="mt-2 divide-y divide-border">
-        {step(!!guild.type && guild.type !== "GUILD", t("guildFirstSteps.type"),
-          <Button size="sm" variant="outline" asChild><Link to={settings("identity")}>{t("guildFirstSteps.set")}</Link></Button>)}
+        {step(guildTypeChosen(guild), t("guildFirstSteps.type"), (
+          <span className="flex flex-wrap gap-2">
+            {GUILD_TYPES.map((type) => (
+              <Button key={type} size="sm" variant="outline" disabled={busy} onClick={() => void chooseType(type)}>
+                {t(`guildFirstSteps.types.${type}`)}
+              </Button>
+            ))}
+          </span>
+        ))}
         {step(hasTerritory, t("guildFirstSteps.territory"),
           <Button size="sm" variant="outline" asChild><Link to={settings("identity")}>{t("guildFirstSteps.set")}</Link></Button>)}
         {step(false, t("guildFirstSteps.dues"), (
