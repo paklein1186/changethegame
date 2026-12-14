@@ -25,6 +25,8 @@ project_id = "anzeimppqytonfxrnqxp"
     verify_jwt = false
   [functions.customer-portal]
     verify_jwt = false
+  [functions.enrich-actor-company]
+    verify_jwt = false
   [functions.evaluate-eco-impact]
     verify_jwt = false
   [functions.evaluate-proposals]
