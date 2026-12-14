@@ -128,7 +128,7 @@ export function questStatusPlan(quest = ANY(), next = "") {
   }
   if (next === "COMPLETED") {
     return { patch: none, settings_url: settings,
-      refusal: "Closing a quest is done with « Clôturer la quête » in its settings: the lead chooses what happens to unfinished subtasks and the completion rewards are distributed there. Give the user the settings_url." };
+      refusal: "Closing a quest goes through the close_quest tool (the user types CLOSE to confirm) or « Clôturer la quête » in its settings (settings_url)." };
   }
   if (next === "CANCELLED") {
     return { patch: none, settings_url: settings,
@@ -162,4 +162,27 @@ export function draftList(rows = ANY()) {
       review_url: `${SITE}/integrer/${d.id}`,
     };
   });
+}
+
+// ── Clôture d'une quête ──────────────────────────────────────────────────────
+
+/** Le mot que la personne écrit elle-même, en capitales, pour qu'un assistant clôture une quête (décision de PA, 2026-12-14). */
+export const CLOSE_WORD = "CLOSE";
+
+/** Vrai seulement pour « CLOSE » en capitales (espaces autour tolérés) : « close », « Close » ou « oui » ne suffisent pas. */
+export const isCloseConfirmed = (text: string | null = ANY()): boolean => String(text ?? "").trim() === CLOSE_WORD;
+
+/** Ce que la clôture fera, montré à la personne avant qu'elle écrive CLOSE. */
+export function closePreview(quest = ANY(), statuses: (string | null)[] = ANY()) {
+  const q = Object(quest ?? {});
+  let done = 0;
+  for (const s of statuses ?? []) if (s === "DONE") done += 1;
+  return {
+    quest_id: String(q.id ?? ""),
+    title: String(q.title ?? ""),
+    status: String(q.status ?? ""),
+    subtasks_total: (statuses ?? []).length,
+    subtasks_done: done,
+    subtasks_unfinished: (statuses ?? []).length - done,
+  };
 }

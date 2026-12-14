@@ -325,6 +325,14 @@
       "needEmail": "Indiquez d'abord votre adresse e-mail",
       "sent": "Si un compte existe pour {{email}}, un lien de connexion vient de lui être envoyé. Ouvrez-le sur cet appareil.",
       "tooSoon": "Un lien vient déjà de partir. Patientez une minute avant d'en demander un autre."
+    },
+    "loginErrors": {
+      "missing": "Indiquez votre adresse e-mail et votre mot de passe.",
+      "invalid": "Adresse ou mot de passe incorrect. Si votre compte a été ouvert avec Google ou depuis le site d'une guilde, il n'a pas de mot de passe : utilisez « Continuer avec Google » ou le lien par e-mail.",
+      "notConfirmed": "Confirmez d'abord votre adresse avec le lien reçu par e-mail.",
+      "tooMany": "Trop d'essais : patientez une minute avant de réessayer.",
+      "network": "Pas de réseau : vérifiez votre connexion puis réessayez.",
+      "timeout": "La connexion ne répond pas. Réessayez, ou utilisez le lien par e-mail."
     }
   },
   "language": {
@@ -3916,7 +3924,8 @@
       "network": "Réseau ({{count}})",
       "work": "Travail",
       "activity": "Activité",
-      "networkPlain": "Réseau"
+      "networkPlain": "Réseau",
+      "methodologies": "Méthodologies"
     },
     "aiModes": {
       "chat": "Discussion",
@@ -15373,7 +15382,13 @@
     "coins": "En Coins",
     "open": "Sans cotisation, la guilde reste ouverte et participative. Tant que rien n'est choisi, un rappel part 7 jours après la création.",
     "noDuesSaved": "Pas de cotisation : c'est noté, plus de rappel.",
-    "failed": "Le choix n'a pas été enregistré"
+    "failed": "Le choix n'a pas été enregistré",
+    "typeSaved": "Type enregistré.",
+    "types": {
+      "GUILD": "Guilde",
+      "NETWORK": "Réseau",
+      "COLLECTIVE": "Collectif"
+    }
   },
   "questClasses": {
     "tab": "Classes de quêtes",
@@ -17610,7 +17625,19 @@
       "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
     },
     "structureFilter": "Méthodologies liées à",
-    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :"
+    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :",
+    "guildTab": {
+      "title": "Méthodologies de {{name}}",
+      "subtitle": "Celles que la guilde édite, celles qu'elle emploie et celles que ses membres pratiquent.",
+      "relation": "Lien avec la guilde",
+      "relations": {
+        "all": "Toutes",
+        "published": "Éditées par la guilde",
+        "uses": "Employées",
+        "members": "Pratiquées par ses membres"
+      },
+      "empty": "Aucune méthodologie liée à cette guilde pour l'instant."
+    }
   },
   "siteReading": {
     "signInRequired": "Connectez-vous pour faire lire un site.",

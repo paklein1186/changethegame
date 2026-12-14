@@ -36,6 +36,7 @@ import updateMySubtask from "./tools/update-my-subtask";
 import completeMySubtask from "./tools/complete-my-subtask";
 import leaveMySubtask from "./tools/leave-my-subtask";
 import setQuestStatus from "./tools/set-quest-status";
+import closeQuest from "./tools/close-quest";
 import listMyIntegrationDrafts from "./tools/list-my-integration-drafts";
 import suggestEntityEdit from "./tools/suggest-entity-edit";
 import searchMethodologies from "./tools/search-methodologies";
@@ -96,6 +97,7 @@ export default defineMcp({
     completeMySubtask,
     leaveMySubtask,
     setQuestStatus,
+    closeQuest,
     listMyIntegrationDrafts,
     suggestEntityEdit,
     searchMethodologies,

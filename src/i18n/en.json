@@ -325,6 +325,14 @@
       "needEmail": "Enter your email address first",
       "sent": "If an account exists for {{email}}, a sign-in link has just been sent. Open it on this device.",
       "tooSoon": "A link was just sent. Wait a minute before asking for another one."
+    },
+    "loginErrors": {
+      "missing": "Enter your email address and password.",
+      "invalid": "Wrong email or password. If your account was opened with Google or from a guild's website, it has no password: use « Continue with Google » or the email link.",
+      "notConfirmed": "First confirm your address with the link you received by email.",
+      "tooMany": "Too many attempts: wait a minute before trying again.",
+      "network": "No network: check your connection and try again.",
+      "timeout": "Sign-in is not responding. Try again, or use the email link."
     }
   },
   "language": {
@@ -3916,7 +3924,8 @@
       "network": "Network ({{count}})",
       "work": "Work",
       "activity": "Activity",
-      "networkPlain": "Network"
+      "networkPlain": "Network",
+      "methodologies": "Methodologies"
     },
     "aiModes": {
       "chat": "Chat",
@@ -15373,7 +15382,13 @@
     "coins": "In Coins",
     "open": "Without dues, the guild stays open and participative. Until you choose, a reminder is sent 7 days after creation.",
     "noDuesSaved": "No dues: noted, no more reminders.",
-    "failed": "The choice was not saved"
+    "failed": "The choice was not saved",
+    "typeSaved": "Type saved.",
+    "types": {
+      "GUILD": "Guild",
+      "NETWORK": "Network",
+      "COLLECTIVE": "Collective"
+    }
   },
   "questClasses": {
     "tab": "Quest classes",
@@ -17610,7 +17625,19 @@
       "methodology_language_invalid": "Unknown language: French and English only."
     },
     "structureFilter": "Methodologies linked to",
-    "seeAlsoInCourses": "Methods that places and practitioners facilitate have their own tab:"
+    "seeAlsoInCourses": "Methods that places and practitioners facilitate have their own tab:",
+    "guildTab": {
+      "title": "{{name}}'s methodologies",
+      "subtitle": "Those the guild publishes, those it uses and those its members practise.",
+      "relation": "Link with the guild",
+      "relations": {
+        "all": "All",
+        "published": "Published by the guild",
+        "uses": "Used",
+        "members": "Practised by its members"
+      },
+      "empty": "No methodology linked to this guild yet."
+    }
   },
   "siteReading": {
     "signInRequired": "Sign in to have a website read.",

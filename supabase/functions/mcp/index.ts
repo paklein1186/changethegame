@@ -2577,7 +2577,7 @@ function questStatusPlan(quest = ANY10(), next = "") {
     return {
       patch: none,
       settings_url: settings,
-      refusal: "Closing a quest is done with \xAB Cl\xF4turer la qu\xEAte \xBB in its settings: the lead chooses what happens to unfinished subtasks and the completion rewards are distributed there. Give the user the settings_url."
+      refusal: "Closing a quest goes through the close_quest tool (the user types CLOSE to confirm) or \xAB Cl\xF4turer la qu\xEAte \xBB in its settings (settings_url)."
     };
   }
   if (next === "CANCELLED") {
@@ -2611,6 +2611,21 @@ function draftList(rows3 = ANY10()) {
       review_url: `${SITE11}/integrer/${d.id}`
     };
   });
+}
+var CLOSE_WORD = "CLOSE";
+var isCloseConfirmed = (text = ANY10()) => String(text ?? "").trim() === CLOSE_WORD;
+function closePreview(quest = ANY10(), statuses = ANY10()) {
+  const q = Object(quest ?? {});
+  let done = 0;
+  for (const s of statuses ?? []) if (s === "DONE") done += 1;
+  return {
+    quest_id: String(q.id ?? ""),
+    title: String(q.title ?? ""),
+    status: String(q.status ?? ""),
+    subtasks_total: (statuses ?? []).length,
+    subtasks_done: done,
+    subtasks_unfinished: (statuses ?? []).length - done
+  };
 }
 
 // src/lib/mcp/tools/set-my-skill-sector.ts
@@ -2854,7 +2869,7 @@ var SITE15 = "https://changethegame.xyz";
 var set_quest_status_default = defineTool37({
   name: "set_quest_status",
   title: "Change the status of a quest I lead",
-  description: "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (\xAB Cl\xF4turer la qu\xEAte \xBB settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+  description: "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) is refused here: use the `close_quest` tool, which settles unfinished subtasks and completion rewards and needs the user to type CLOSE. Cancelling (CANCELLED) is refused with the settings_url, because it refunds funding; a closed quest is reopened from the settings too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
   inputSchema: {
     quest_id: z32.string().uuid().describe("The quest id, from list_my_quests."),
     // Liste écrite ici : esbuild efface le `as const` de QUEST_STATUSES, et z.enum refuserait un tableau quelconque.
@@ -2885,11 +2900,320 @@ var set_quest_status_default = defineTool37({
   }
 });
 
-// src/lib/mcp/tools/list-my-integration-drafts.ts
+// src/lib/mcp/tools/close-quest.ts
 import { defineTool as defineTool38 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z33 } from "npm:zod@^3.25.76";
+
+// src/lib/xpRewards.ts
+var XP_EVENT_TYPES = {
+  // Quests
+  QUEST_CREATED: "QUEST_CREATED",
+  QUEST_PUBLISHED: "QUEST_PUBLISHED",
+  QUEST_COMPLETED_USER: "QUEST_COMPLETED_USER",
+  QUEST_COMPLETED_CREATOR: "QUEST_COMPLETED_CREATOR",
+  // Pods
+  POD_HOSTED: "POD_HOSTED",
+  POD_PARTICIPATED: "POD_PARTICIPATED",
+  // Services
+  SERVICE_DELIVERED: "SERVICE_DELIVERED",
+  SERVICE_RATED_5: "SERVICE_RATED_5",
+  // Courses
+  COURSE_COMPLETED_LEARNER: "COURSE_COMPLETED_LEARNER",
+  COURSE_TEACHER_COMPLETED: "COURSE_TEACHER_COMPLETED",
+  // Social
+  ENDORSEMENT_RECEIVED: "ENDORSEMENT_RECEIVED",
+  COMMENT_UPVOTED: "COMMENT_UPVOTED",
+  // Stewardship
+  STEWARDSHIP_HOUSE_MONTH: "STEWARDSHIP_HOUSE_MONTH",
+  STEWARDSHIP_TERRITORY_MONTH: "STEWARDSHIP_TERRITORY_MONTH",
+  MODERATION_RESOLVED: "MODERATION_RESOLVED",
+  // Legacy (kept for backward compat)
+  QUEST_UPDATE_CREATED: "QUEST_UPDATE_CREATED",
+  ACHIEVEMENT_RECEIVED: "ACHIEVEMENT_RECEIVED",
+  BOOKING_COMPLETED_PAID: "BOOKING_COMPLETED_PAID",
+  BOOKING_COMPLETED_FREE: "BOOKING_COMPLETED_FREE",
+  BOOKING_ATTENDED: "BOOKING_ATTENDED",
+  REFERRAL_REWARD: "REFERRAL_REWARD",
+  // Proposals
+  PROPOSAL_SUBMITTED: "PROPOSAL_SUBMITTED",
+  PROPOSAL_ACCEPTED: "PROPOSAL_ACCEPTED",
+  // Territory Memory
+  TERRITORY_MEMORY_CONTRIBUTED: "TERRITORY_MEMORY_CONTRIBUTED",
+  TERRITORY_EXCERPT_UPVOTE_AUTHOR: "TERRITORY_EXCERPT_UPVOTE_AUTHOR",
+  TERRITORY_EXCERPT_UPVOTE_CURATOR: "TERRITORY_EXCERPT_UPVOTE_CURATOR",
+  TERRITORY_EXCERPT_CREATED: "TERRITORY_EXCERPT_CREATED",
+  TERRITORY_CHAT_KNOWLEDGE: "TERRITORY_CHAT_KNOWLEDGE",
+  // Rituals
+  RITUAL_ATTENDED: "RITUAL_ATTENDED",
+  RITUAL_FACILITATED: "RITUAL_FACILITATED",
+  // Content creation
+  POST_CREATED: "POST_CREATED",
+  SERVICE_CREATED: "SERVICE_CREATED",
+  COURSE_CREATED: "COURSE_CREATED",
+  EVENT_CREATED: "EVENT_CREATED",
+  // Joining units
+  GUILD_JOINED: "GUILD_JOINED",
+  COMPANY_JOINED: "COMPANY_JOINED",
+  POD_JOINED: "POD_JOINED",
+  // Enrollment / registration
+  EVENT_REGISTERED: "EVENT_REGISTERED",
+  COURSE_ENROLLED: "COURSE_ENROLLED",
+  // Subtask / contribution
+  SUBTASK_COMPLETED: "SUBTASK_COMPLETED",
+  CONTRIBUTION_LOGGED: "CONTRIBUTION_LOGGED",
+  // Governance & review
+  GOVERNANCE_VOTE_CAST: "GOVERNANCE_VOTE_CAST",
+  REVIEW_GIVEN: "REVIEW_GIVEN",
+  DOCUMENTATION_WRITTEN: "DOCUMENTATION_WRITTEN",
+  ECOLOGICAL_ANNOTATION: "ECOLOGICAL_ANNOTATION",
+  // Admin
+  ADJUSTMENT: "ADJUSTMENT"
+};
+var XP_REWARDS = {
+  [XP_EVENT_TYPES.QUEST_CREATED]: 5,
+  [XP_EVENT_TYPES.QUEST_PUBLISHED]: 5,
+  [XP_EVENT_TYPES.QUEST_COMPLETED_USER]: 30,
+  [XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]: 40,
+  [XP_EVENT_TYPES.POD_HOSTED]: 20,
+  [XP_EVENT_TYPES.POD_PARTICIPATED]: 10,
+  [XP_EVENT_TYPES.SERVICE_DELIVERED]: 15,
+  [XP_EVENT_TYPES.SERVICE_RATED_5]: 5,
+  [XP_EVENT_TYPES.COURSE_COMPLETED_LEARNER]: 10,
+  [XP_EVENT_TYPES.COURSE_TEACHER_COMPLETED]: 25,
+  [XP_EVENT_TYPES.ENDORSEMENT_RECEIVED]: 3,
+  [XP_EVENT_TYPES.COMMENT_UPVOTED]: 1,
+  [XP_EVENT_TYPES.STEWARDSHIP_HOUSE_MONTH]: 25,
+  [XP_EVENT_TYPES.STEWARDSHIP_TERRITORY_MONTH]: 15,
+  [XP_EVENT_TYPES.MODERATION_RESOLVED]: 10,
+  [XP_EVENT_TYPES.QUEST_UPDATE_CREATED]: 5,
+  [XP_EVENT_TYPES.ACHIEVEMENT_RECEIVED]: 20,
+  [XP_EVENT_TYPES.BOOKING_COMPLETED_PAID]: 15,
+  [XP_EVENT_TYPES.BOOKING_COMPLETED_FREE]: 10,
+  [XP_EVENT_TYPES.BOOKING_ATTENDED]: 2,
+  [XP_EVENT_TYPES.REFERRAL_REWARD]: 50,
+  [XP_EVENT_TYPES.PROPOSAL_SUBMITTED]: 3,
+  [XP_EVENT_TYPES.PROPOSAL_ACCEPTED]: 20,
+  [XP_EVENT_TYPES.TERRITORY_MEMORY_CONTRIBUTED]: 3,
+  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_AUTHOR]: 5,
+  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_CURATOR]: 1,
+  [XP_EVENT_TYPES.TERRITORY_EXCERPT_CREATED]: 3,
+  [XP_EVENT_TYPES.TERRITORY_CHAT_KNOWLEDGE]: 10,
+  [XP_EVENT_TYPES.RITUAL_ATTENDED]: 5,
+  [XP_EVENT_TYPES.RITUAL_FACILITATED]: 15,
+  // Content creation
+  [XP_EVENT_TYPES.POST_CREATED]: 2,
+  [XP_EVENT_TYPES.SERVICE_CREATED]: 5,
+  [XP_EVENT_TYPES.COURSE_CREATED]: 8,
+  [XP_EVENT_TYPES.EVENT_CREATED]: 5,
+  // Joining units
+  [XP_EVENT_TYPES.GUILD_JOINED]: 2,
+  [XP_EVENT_TYPES.COMPANY_JOINED]: 2,
+  [XP_EVENT_TYPES.POD_JOINED]: 2,
+  // Enrollment / registration
+  [XP_EVENT_TYPES.EVENT_REGISTERED]: 1,
+  [XP_EVENT_TYPES.COURSE_ENROLLED]: 2,
+  // Subtask / contribution
+  [XP_EVENT_TYPES.SUBTASK_COMPLETED]: 5,
+  [XP_EVENT_TYPES.CONTRIBUTION_LOGGED]: 2,
+  // Governance & review
+  [XP_EVENT_TYPES.GOVERNANCE_VOTE_CAST]: 3,
+  [XP_EVENT_TYPES.REVIEW_GIVEN]: 3,
+  [XP_EVENT_TYPES.DOCUMENTATION_WRITTEN]: 5,
+  [XP_EVENT_TYPES.ECOLOGICAL_ANNOTATION]: 3
+};
+var CREDIT_TX_TYPES = {
+  INITIAL_GRANT: "INITIAL_GRANT",
+  EARNED_ACTION: "EARNED_ACTION",
+  PURCHASED: "PURCHASED",
+  SPENT_FEATURE: "SPENT_FEATURE",
+  QUEST_BUDGET_SPENT: "QUEST_BUDGET_SPENT",
+  QUEST_REWARD_EARNED: "QUEST_REWARD_EARNED",
+  TOP_UP_PURCHASE: "TOP_UP_PURCHASE",
+  SUBSCRIPTION_MONTHLY_CREDIT: "SUBSCRIPTION_MONTHLY_CREDIT",
+  ADJUSTMENT: "ADJUSTMENT",
+  GIFT_RECEIVED: "GIFT_RECEIVED",
+  GIFT_SENT: "GIFT_SENT",
+  MONTHLY_INCLUDED: "MONTHLY_INCLUDED",
+  DEMURRAGE_FADE: "DEMURRAGE_FADE",
+  TREASURY_DEMURRAGE_RECEIVED: "TREASURY_DEMURRAGE_RECEIVED",
+  QUEST_FUNDING_REFUND: "QUEST_FUNDING_REFUND",
+  GUILD_MEMBERSHIP: "GUILD_MEMBERSHIP"
+};
+
+// src/lib/questClosingRewards.ts
+var ANY11 = () => JSON.parse("null");
+function validatedTaskRewards(validated = ANY11()) {
+  const ops = [];
+  for (const task of validated ?? []) {
+    for (const person of task.people ?? []) {
+      ops.push({
+        op: "xp",
+        userId: person,
+        type: XP_EVENT_TYPES.SUBTASK_COMPLETED,
+        amount: XP_REWARDS[XP_EVENT_TYPES.SUBTASK_COMPLETED] ?? 0,
+        relatedEntityType: "quest_subtask",
+        relatedEntityId: task.id
+      });
+      if (Number(task.credit_reward) > 0) {
+        ops.push({
+          op: "credits",
+          userId: person,
+          type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
+          amount: Number(task.credit_reward),
+          source: `Subtask: ${task.title}`,
+          relatedEntityType: "quest_subtask",
+          relatedEntityId: task.id
+        });
+      }
+    }
+  }
+  return ops;
+}
+function questCompletionRewards(quest = ANY11(), participants = ANY11(), closerId = ANY11()) {
+  const ops = [];
+  ops.push({
+    op: "xp",
+    userId: quest.created_by_user_id,
+    type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
+    amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR] ?? 0,
+    relatedEntityType: "quest",
+    relatedEntityId: quest.id
+  });
+  const accepted = [];
+  for (const p of participants ?? []) if (p.status === "ACCEPTED") accepted.push(p);
+  for (const p of accepted) {
+    if (p.user_id === quest.created_by_user_id) continue;
+    ops.push({
+      op: "xp",
+      userId: p.user_id,
+      type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
+      amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER] ?? 0,
+      relatedEntityType: "quest",
+      relatedEntityId: quest.id
+    });
+  }
+  const perUser = Number(quest.credit_reward) || 0;
+  if (perUser > 0) {
+    for (const p of accepted) {
+      ops.push({
+        op: "credits",
+        userId: p.user_id,
+        type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
+        amount: perUser,
+        source: `Quest completed: ${quest.title}`,
+        relatedEntityType: "quest",
+        relatedEntityId: quest.id
+      });
+    }
+  }
+  const budget = Number(quest.credit_budget) || 0;
+  if (budget > 0 && closerId) {
+    ops.push({
+      op: "spend",
+      userId: closerId,
+      type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
+      amount: budget,
+      source: `Quest budget: ${quest.title}`,
+      relatedEntityType: "quest",
+      relatedEntityId: quest.id
+    });
+  }
+  return ops;
+}
+
+// src/lib/mcp/tools/close-quest.ts
 var SITE16 = "https://changethegame.xyz";
+var close_quest_default = defineTool38({
+  name: "close_quest",
+  title: "Close a quest I lead (the user types CLOSE)",
+  description: "Close (finish) a quest the signed-in user leads, exactly as \xAB Cl\xF4turer la qu\xEAte \xBB in its settings: the quest becomes COMPLETED and read-only, and the completion rewards are distributed. This cannot be undone from here. Two steps, always: (1) call it WITHOUT `confirmation` to get what will happen (subtasks done and unfinished); show it to the user, and when subtasks are unfinished ask whether to validate them all (`remaining: validate`: marked done, with the usual contribution for their assignees) or block them all (`remaining: block`: left undone, frozen with the quest); then ask the user to type the word CLOSE, in capital letters, in their own message. (2) Call it again with `confirmation` set to exactly what the user typed. Never type CLOSE yourself, never infer it from \xAB oui \xBB, \xAB ok \xBB, \xAB close \xBB in lower case or an earlier instruction: only a user message containing CLOSE in capitals, written after you showed the preview, confirms. The platform refuses when the user does not lead the quest or the quest is already closed. Cancelling a quest (refunds) stays in its settings.",
+  inputSchema: {
+    quest_id: z33.string().uuid().describe("The quest id, from list_my_quests."),
+    remaining: z33.enum(["validate", "block"]).optional().describe("What happens to unfinished subtasks, chosen by the user: validate (done, with contributions) or block (frozen). Required when the quest has unfinished subtasks."),
+    confirmation: z33.string().optional().describe("Exactly what the user typed to confirm: must be CLOSE in capital letters. Omit on the first call to get the preview.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  handler: async ({ quest_id, remaining, confirmation }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: quest, error: readError } = await client.from("quests").select("id, title, status, closed_at, is_deleted, created_by_user_id, credit_reward, credit_budget").eq("id", quest_id).maybeSingle();
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    if (!quest || quest.is_deleted) return { content: [{ type: "text", text: "Quest not found or not visible to this user." }], isError: true };
+    const url = `${SITE16}/quests/${quest_id}`;
+    if (quest.closed_at || quest.status === "COMPLETED" || quest.status === "CANCELLED") {
+      return { content: [{ type: "text", text: `Nothing was changed: this quest is already closed. ${url}` }], isError: true };
+    }
+    const { data: tasks } = await client.from("quest_subtasks").select("status").eq("quest_id", quest_id);
+    const preview = closePreview(quest, (tasks ?? []).map((t) => t.status));
+    const needsChoice = preview.subtasks_unfinished > 0;
+    if (!isCloseConfirmed(confirmation ?? null)) {
+      const ask = {
+        ...preview,
+        url,
+        closed: false,
+        next_step: `${needsChoice ? `Ask the user whether to validate or block the ${preview.subtasks_unfinished} unfinished subtask(s). ` : ""}Then ask the user to type ${CLOSE_WORD} in capital letters, and call close_quest again with confirmation set to exactly what they typed.`,
+        ...confirmation ? { refused_confirmation: "The confirmation must be the word CLOSE in capital letters, typed by the user." } : {}
+      };
+      return { content: [{ type: "text", text: JSON.stringify(ask, null, 2) }], structuredContent: { ...ask } };
+    }
+    if (needsChoice && !remaining) {
+      return { content: [{ type: "text", text: `Nothing was changed: ${preview.subtasks_unfinished} subtask(s) are unfinished; ask the user whether to validate or block them, then call again with remaining.` }], isError: true };
+    }
+    const { data, error } = await client.rpc("close_quest", { p_quest_id: quest_id, p_remaining: needsChoice ? remaining : "block" });
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    const res = Object(data ?? {});
+    const validated = Array.isArray(res.validated) ? res.validated : [];
+    const { data: participants } = await client.from("quest_participants").select("user_id, status").eq("quest_id", quest_id);
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants ?? [], userId)];
+    let rewardErrors = 0;
+    for (const op of ops) {
+      const call = op.op === "xp" ? client.rpc("grant_user_xp", {
+        _target_user_id: op.userId,
+        _type: op.type,
+        _amount: op.amount,
+        _topic_id: null,
+        _territory_id: null,
+        _related_entity_type: op.relatedEntityType,
+        _related_entity_id: op.relatedEntityId
+      }) : op.op === "credits" ? client.rpc("grant_user_credits", {
+        _target_user_id: op.userId,
+        _amount: op.amount,
+        _type: op.type,
+        _source: op.source,
+        _related_entity_type: op.relatedEntityType,
+        _related_entity_id: op.relatedEntityId
+      }) : client.rpc("spend_user_credits", {
+        _amount: op.amount,
+        _type: op.type,
+        _source: op.source,
+        _related_entity_type: op.relatedEntityType,
+        _related_entity_id: op.relatedEntityId
+      });
+      const { error: rewardError } = await call;
+      if (rewardError) rewardErrors += 1;
+    }
+    const payload = {
+      quest_id,
+      title: preview.title,
+      closed: true,
+      status: "COMPLETED",
+      url,
+      subtasks_validated: validated.length,
+      subtasks_blocked: Number(res.blocked ?? 0),
+      contributions: Number(res.contributions ?? 0),
+      rewards: ops.length,
+      rewards_failed: rewardErrors
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/list-my-integration-drafts.ts
+import { defineTool as defineTool39 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var SITE17 = "https://changethegame.xyz";
 var COLUMNS2 = "id, organisation:payload->organisation->>nom, updated_at, held_at, expires_at";
-var list_my_integration_drafts_default = defineTool38({
+var list_my_integration_drafts_default = defineTool39({
   name: "list_my_integration_drafts",
   title: "List my pending integration drafts",
   description: "List the integration drafts the signed-in user still has to review (prepared with `propose_integration`): for each, its id, the organisation's name, when it was last updated, whether the user put it on hold, when it expires (30 days) and its review_url (/integrer/<id>), where the user validates it. Nothing else of a draft is returned: drafts hold extracts of internal documents. Validated drafts are gone from this list.",
@@ -2904,7 +3228,7 @@ var list_my_integration_drafts_default = defineTool38({
     const drafts = draftList(data);
     const payload = {
       drafts,
-      integrate_url: `${SITE16}/integrer`,
+      integrate_url: `${SITE17}/integrer`,
       next_step: drafts.length ? "Give the user the review_url of the draft they want to finish; they validate it there before anything is created." : "The user has no draft waiting."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
@@ -2912,19 +3236,19 @@ var list_my_integration_drafts_default = defineTool38({
 });
 
 // src/lib/mcp/tools/suggest-entity-edit.ts
-import { defineTool as defineTool39 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z33 } from "npm:zod@^3.25.76";
+import { defineTool as defineTool40 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z34 } from "npm:zod@^3.25.76";
 var DB_TYPES = { organisation: "COMPANY", guild: "GUILD", quest: "QUEST" };
-var suggest_entity_edit_default = defineTool39({
+var suggest_entity_edit_default = defineTool40({
   name: "suggest_entity_edit",
   title: "Suggest a change to a page the user does not manage",
   description: "Send a suggested change of the public profile of an organisation, guild or quest the user does not administer to the people who manage it (when update_entity says the user's rights do not allow the edit). Same fields and rules as update_entity: public profile fields only (see `editable_fields` from get_entity), never placeholder text or generated images; topics and territories cannot be suggested. Nothing changes until one of the page's admins accepts it; the change is then written with that admin's rights, and the user is notified of the decision. Ask the user before sending, and include a short reason (what the change brings, where the information comes from).",
   inputSchema: {
-    type: z33.enum(["organisation", "guild", "quest"]).describe("Kind of entity."),
-    id: z33.string().uuid().describe("Entity id (from get_entity, find_existing or search)."),
-    changes: z33.record(z33.string(), z33.string().nullable()).describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
-    reason: z33.string().trim().max(1e3).optional().describe("Why this change, and its source, shown to the page's admins."),
-    assistant: z33.string().trim().max(80).optional().describe("Your name, e.g. Claude, shown to the admins.")
+    type: z34.enum(["organisation", "guild", "quest"]).describe("Kind of entity."),
+    id: z34.string().uuid().describe("Entity id (from get_entity, find_existing or search)."),
+    changes: z34.record(z34.string(), z34.string().nullable()).describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
+    reason: z34.string().trim().max(1e3).optional().describe("Why this change, and its source, shown to the page's admins."),
+    assistant: z34.string().trim().max(80).optional().describe("Your name, e.g. Claude, shown to the admins.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   handler: async ({ type, id, changes, reason, assistant }, ctx) => {
@@ -2955,20 +3279,20 @@ var suggest_entity_edit_default = defineTool39({
 });
 
 // src/lib/mcp/tools/search-methodologies.ts
-import { defineTool as defineTool40 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z34 } from "npm:zod@^3.25.76";
-var search_methodologies_default = defineTool40({
+import { defineTool as defineTool41 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z35 } from "npm:zod@^3.25.76";
+var search_methodologies_default = defineTool41({
   name: "search_methodologies",
   title: "Search methodologies",
   description: METHODOLOGY_DEFINITION + " Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Keywords match both languages of each methodology (French and English); pass `language` to get titles and summaries in the user's language when a translation exists (otherwise the original language), each result saying which language its text is in. Each result has its page url; `declare_my_practice` records that the user practises one.",
   inputSchema: {
-    query: z34.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
-    hazard: z34.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
-    scale: z34.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
-    approach: z34.string().trim().min(1).max(40).optional().describe("Relationship to climate, e.g. adapter or attenuer."),
-    usage: z34.string().trim().min(1).max(40).optional().describe("Conditions of use, e.g. libre for freely usable methods."),
-    language: z34.enum(["fr", "en"]).optional().describe("Language of the returned titles and summaries (the user's language). Omit for each methodology's original language."),
-    limit: z34.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return.")
+    query: z35.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
+    hazard: z35.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
+    scale: z35.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
+    approach: z35.string().trim().min(1).max(40).optional().describe("Relationship to climate, e.g. adapter or attenuer."),
+    usage: z35.string().trim().min(1).max(40).optional().describe("Conditions of use, e.g. libre for freely usable methods."),
+    language: z35.enum(["fr", "en"]).optional().describe("Language of the returned titles and summaries (the user's language). Omit for each methodology's original language."),
+    limit: z35.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ query, hazard, scale, approach, usage, language, limit }, ctx) => {
@@ -3037,15 +3361,15 @@ var search_methodologies_default = defineTool40({
 });
 
 // src/lib/mcp/tools/declare-my-practice.ts
-import { defineTool as defineTool41 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z35 } from "npm:zod@^3.25.76";
-var declare_my_practice_default = defineTool41({
+import { defineTool as defineTool42 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z36 } from "npm:zod@^3.25.76";
+var declare_my_practice_default = defineTool42({
   name: "declare_my_practice",
   title: "Declare that I practise a methodology",
   description: "Record, exactly as \xAB Je pratique cette m\xE9thodologie \xBB on its page, that the signed-in user practises a methodology (take methodology_id from `search_methodologies`). It appears on the methodology's page and the user's profile as \xAB pratique \xBB (declared by the person); only a steward of the methodology can make it \xAB reconnu\xB7e \xBB, and its stewards are told. Calling it again only updates the note. It is never shown on the pages of the user's organisations unless the user turns that on from the methodology's page. Only do it when the user says they practise this methodology.",
   inputSchema: {
-    methodology_id: z35.string().uuid().describe("The methodology id, from search_methodologies."),
-    note: z35.string().trim().max(500).optional().describe("Optional short note in the user's words: how or how often they practise it.")
+    methodology_id: z36.string().uuid().describe("The methodology id, from search_methodologies."),
+    note: z36.string().trim().max(500).optional().describe("Optional short note in the user's words: how or how often they practise it.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ methodology_id, note }, ctx) => {
@@ -3069,36 +3393,36 @@ var declare_my_practice_default = defineTool41({
 });
 
 // src/lib/mcp/tools/propose-methodology.ts
-import { defineTool as defineTool42 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z36 } from "npm:zod@^3.25.76";
-var propose_methodology_default = defineTool42({
+import { defineTool as defineTool43 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z37 } from "npm:zod@^3.25.76";
+var propose_methodology_default = defineTool43({
   name: "propose_methodology",
   title: "Propose a new methodology (the user creates it in one click)",
   description: "Propose a new methodology to changethegame. A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresque, a serious game, a guide, a protocol, a facilitation method. It is not a project, a service offer, an organisation or a one-off training session: for those use propose_quest_items, the user's services or propose_integration. Always call `search_methodologies` first, with a few keywords of the name and of what it does: never propose one that already exists under another wording. When it exists, do not duplicate it: offer `declare_my_practice` if the user practises it, propose a variant (variant_of = its id, published in the user's name or by a structure they administer) when the user's way of doing it differs (other audience, other format, other hazard), or point the user to its page to add documents or ask its stewards for changes. A methodology already on changethegame under the same name comes back in `already_exists` and is not proposed; send it again with really_different only if the user says it is another one. Nothing is created by this tool: each methodology waits in \xAB Mon espace \u203A Mon assistant \xBB, where the user reads, corrects and creates it in one click with their own rights; they become its steward. Only propose with the user's agreement and only what the source or the user says: never filler text, never an invented licence. Its card is public under an open licence (CC BY-SA 4.0 by default): give the source's licence when it states one.",
   inputSchema: {
-    methodologies: z36.array(z36.object({
-      title: z36.string().trim().min(2).max(200).describe("Its usual name, e.g. \xAB Fresque du climat \xBB."),
-      summary: z36.string().trim().max(600).optional().describe("One or two sentences: what it is and what it is for, in the user's language."),
-      description: z36.string().trim().max(2e4).optional().describe("How it unfolds (steps, duration, roles, materials), who it is for, what is needed to facilitate it. From the source or the user only."),
-      license: z36.string().trim().min(2).max(80).optional().describe("The licence the source states (e.g. CC BY-SA 4.0, CC BY-NC-ND 4.0, proprietary). Leave out if unknown: CC BY-SA 4.0 is used."),
-      themes: z36.array(z36.string().trim().min(1).max(80)).max(8).optional().describe("The site's themes (\xAB maisons \xBB) it belongs to, by name; unknown names come back in unknown_themes with the list of themes."),
-      facets: z36.array(z36.object({
-        kind: z36.enum(["approach", "hazard", "scale", "duration", "usage"]),
-        code: z36.string().trim().min(1).max(40)
+    methodologies: z37.array(z37.object({
+      title: z37.string().trim().min(2).max(200).describe("Its usual name, e.g. \xAB Fresque du climat \xBB."),
+      summary: z37.string().trim().max(600).optional().describe("One or two sentences: what it is and what it is for, in the user's language."),
+      description: z37.string().trim().max(2e4).optional().describe("How it unfolds (steps, duration, roles, materials), who it is for, what is needed to facilitate it. From the source or the user only."),
+      license: z37.string().trim().min(2).max(80).optional().describe("The licence the source states (e.g. CC BY-SA 4.0, CC BY-NC-ND 4.0, proprietary). Leave out if unknown: CC BY-SA 4.0 is used."),
+      themes: z37.array(z37.string().trim().min(1).max(80)).max(8).optional().describe("The site's themes (\xAB maisons \xBB) it belongs to, by name; unknown names come back in unknown_themes with the list of themes."),
+      facets: z37.array(z37.object({
+        kind: z37.enum(["approach", "hazard", "scale", "duration", "usage"]),
+        code: z37.string().trim().min(1).max(40)
       })).max(30).optional().describe("approach (relationship to climate): comprendre, attenuer, adapter, emotions, decider. hazard: inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante. scale: individu, collectif, quartier_commune, territoire, region_plus. duration: minutes, heures, journee, jours, semaines, mois. usage (conditions of use): libre, licence (licensed or certified facilitator), commercial, lieu (tied to a place)."),
-      audiences: z36.array(z36.string().trim().min(1).max(60)).max(12).optional().describe("Who it is for, e.g. \xE9lus, habitants, agriculteurs."),
-      language: z36.enum(["fr", "en"]).optional().describe("The language its title, summary and description are written in (fr or en). Write them in the user's language; the card is published in that language and can be translated later."),
-      publisher: z36.object({
-        type: z36.enum(["GUILD", "COMPANY"]),
-        id: z36.string().uuid()
+      audiences: z37.array(z37.string().trim().min(1).max(60)).max(12).optional().describe("Who it is for, e.g. \xE9lus, habitants, agriculteurs."),
+      language: z37.enum(["fr", "en"]).optional().describe("The language its title, summary and description are written in (fr or en). Write them in the user's language; the card is published in that language and can be translated later."),
+      publisher: z37.object({
+        type: z37.enum(["GUILD", "COMPANY"]),
+        id: z37.string().uuid()
       }).optional().describe("A guild or organisation the user administers (from list_my_entities) that publishes it. Leave out to publish in the user's own name. A variant may have one too."),
-      variant_of: z36.string().uuid().optional().describe("The id of an existing methodology (from search_methodologies) when this is the user's variant of it."),
-      really_different: z36.boolean().default(false).describe("The user says it differs from the methodology of the same name already on changethegame."),
-      source: z36.string().trim().max(500).optional().describe("Where it was found: page address, document name, or 'conversation'."),
-      source_visibility: z36.enum(["public", "interne"]).default("public").describe("interne for an e-mail, a drive, a chat or a private document.")
+      variant_of: z37.string().uuid().optional().describe("The id of an existing methodology (from search_methodologies) when this is the user's variant of it."),
+      really_different: z37.boolean().default(false).describe("The user says it differs from the methodology of the same name already on changethegame."),
+      source: z37.string().trim().max(500).optional().describe("Where it was found: page address, document name, or 'conversation'."),
+      source_visibility: z37.enum(["public", "interne"]).default("public").describe("interne for an e-mail, a drive, a chat or a private document.")
     })).min(1).max(10),
-    origin: z36.enum(["conversation", "veille"]).default("conversation").describe("veille when sent by a scheduled watch agent."),
-    assistant: z36.string().max(60).optional().describe("Your name, e.g. Claude.")
+    origin: z37.enum(["conversation", "veille"]).default("conversation").describe("veille when sent by a scheduled watch agent."),
+    assistant: z37.string().max(60).optional().describe("Your name, e.g. Claude.")
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   handler: async ({ methodologies, origin, assistant }, ctx) => {
@@ -3199,6 +3523,7 @@ var mcp_default = defineMcp({
     complete_my_subtask_default,
     leave_my_subtask_default,
     set_quest_status_default,
+    close_quest_default,
     list_my_integration_drafts_default,
     suggest_entity_edit_default,
     search_methodologies_default,
