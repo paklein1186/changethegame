@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { loginErrorKey, loginValues, withLoginTimeout } from "@/lib/loginForm";
 
 export default function Login() {
   const { signIn, user } = useAuth();
@@ -33,21 +34,33 @@ export default function Login() {
   }, [redirectTo]);
 
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!email.trim() || !password) return;
+    const values = loginValues(e.currentTarget, { email, password });
+    if (!values.email || !values.password) {
+      toast({ title: t("auth.loginErrors.missing"), variant: "destructive" });
+      return;
+    }
+    setEmail(values.email);
     setLoading(true);
-    const { error } = await signIn(email.trim(), password);
+    let error: string | null;
+    try {
+      ({ error } = await withLoginTimeout(signIn(values.email, values.password)));
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    }
     setLoading(false);
     if (error) {
-      toast({ title: t("auth.loginFailed"), description: error, variant: "destructive" });
+      const key = loginErrorKey(error);
+      toast({ title: t("auth.loginFailed"), description: key ? t(key) : error, variant: "destructive" });
     }
   };
 
   // Comptes créés depuis le site d'une guilde (/portail) : connectés par lien e-mail, ils n'ont pas de mot de passe.
   // Le lien ne crée jamais de compte ici, et la réponse est la même que l'adresse existe ou non.
   const sendLink = async () => {
-    const address = email.trim();
+    const typed = (document.getElementById("email") as HTMLInputElement | null)?.value ?? "";
+    const address = (typed || email).trim();
     if (!address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       toast({ title: t("auth.magicLink.needEmail"), variant: "destructive" });
       document.getElementById("email")?.focus();
@@ -113,14 +126,14 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email">{t("auth.email")}</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("uiLogin.youExampleCom")} required autoComplete="email" />
+              <Input id="email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("uiLogin.youExampleCom")} required autoComplete="email" />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">{t("auth.password")}</Label>
                 <Link to="/forgot-password" className="text-xs text-primary hover:underline">{t("auth.forgotPassword")}</Link>
               </div>
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required autoComplete="current-password" />
+              <Input id="password" name="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required autoComplete="current-password" />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <LogIn className="h-4 w-4 mr-2" />}

@@ -325,6 +325,14 @@
       "needEmail": "Indiquez d'abord votre adresse e-mail",
       "sent": "Si un compte existe pour {{email}}, un lien de connexion vient de lui être envoyé. Ouvrez-le sur cet appareil.",
       "tooSoon": "Un lien vient déjà de partir. Patientez une minute avant d'en demander un autre."
+    },
+    "loginErrors": {
+      "missing": "Indiquez votre adresse e-mail et votre mot de passe.",
+      "invalid": "Adresse ou mot de passe incorrect. Si votre compte a été ouvert avec Google ou depuis le site d'une guilde, il n'a pas de mot de passe : utilisez « Continuer avec Google » ou le lien par e-mail.",
+      "notConfirmed": "Confirmez d'abord votre adresse avec le lien reçu par e-mail.",
+      "tooMany": "Trop d'essais : patientez une minute avant de réessayer.",
+      "network": "Pas de réseau : vérifiez votre connexion puis réessayez.",
+      "timeout": "La connexion ne répond pas. Réessayez, ou utilisez le lien par e-mail."
     }
   },
   "language": {

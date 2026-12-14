@@ -325,6 +325,14 @@
       "needEmail": "Enter your email address first",
       "sent": "If an account exists for {{email}}, a sign-in link has just been sent. Open it on this device.",
       "tooSoon": "A link was just sent. Wait a minute before asking for another one."
+    },
+    "loginErrors": {
+      "missing": "Enter your email address and password.",
+      "invalid": "Wrong email or password. If your account was opened with Google or from a guild's website, it has no password: use « Continue with Google » or the email link.",
+      "notConfirmed": "First confirm your address with the link you received by email.",
+      "tooMany": "Too many attempts: wait a minute before trying again.",
+      "network": "No network: check your connection and try again.",
+      "timeout": "Sign-in is not responding. Try again, or use the email link."
     }
   },
   "language": {
