@@ -115,7 +115,7 @@ describe("anciennes adresses de l'espace « À propos »", () => {
     for (const path of Object.keys(ABOUT_REDIRECTS)) {
       expect(app, path).toContain(`<Route path="${path}" element={<AboutLegacyRedirect />} />`);
     }
-    expect(app).toContain('<Route path="/about" element={<AboutHub />} />');
+    expect(app).toContain('<Route path="/about" element={<><AboutDocumentTitle /><AboutHub /></>} />');
     expect(app).toContain('<Route path="/bugs" element={<BugReportingPage />} />');
   });
 });

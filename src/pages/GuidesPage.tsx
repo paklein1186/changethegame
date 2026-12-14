@@ -1,5 +1,6 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { PageShell } from "@/components/PageShell";
 import {
   Accordion,
@@ -125,6 +126,7 @@ const troubleshootingItems = [
 
 export default function GuidesPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t("pageTitles.guides"));
   const [activeSection, setActiveSection] = useState("quickstart");
 
   useEffect(() => {

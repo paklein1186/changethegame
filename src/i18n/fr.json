@@ -1464,11 +1464,11 @@
     },
     "terms": {
       "title": "Conditions d'utilisation",
-      "subtitle": "Dernière mise à jour : 10 février 2026"
+      "subtitle": "Mises à jour le 14 décembre 2026"
     },
     "privacy": {
       "title": "Politique de confidentialité",
-      "subtitle": "Vos données, protégées et respectées."
+      "subtitle": "Mise à jour le 14 décembre 2026"
     },
     "cookies": {
       "title": "Politique de cookies",
@@ -1540,10 +1540,6 @@
       "title": "Économie & gouvernance",
       "subtitle": "Comment la valeur circule et la gouvernance fonctionne."
     },
-    "legal": {
-      "title": "Légal & Contact",
-      "subtitle": "Confidentialité, conditions et comment nous contacter."
-    },
     "tabs": {
       "manifesto": "Manifeste",
       "cooperative": "Coopérative",
@@ -1555,10 +1551,7 @@
       "trustGraph": "Graphe de confiance",
       "governance": "Gouvernance",
       "ovn": "Réseau de Valeur Ouvert",
-      "funding": "Financement & OCU",
-      "privacy": "Confidentialité",
-      "terms": "Conditions",
-      "contact": "Contact"
+      "funding": "Financement & OCU"
     }
   },
   "trustGraphPage": {
@@ -2471,52 +2464,208 @@
     "cooperativeLink": "Lire la gouvernance de la coopérative"
   },
   "privacyPage": {
-    "intro": "Nous ne collectons que les données nécessaires pour fournir la plateforme et ses fonctionnalités collaboratives. Nous ne vendons jamais vos données. Les agents IA opèrent avec des limites strictes et un contexte spécifique à chaque unité.",
-    "s1Title": "1. Informations que nous collectons",
-    "s1P": "Nous collectons les informations que vous fournissez directement (nom, e-mail, données de profil) et les données d'utilisation (pages visitées, actions effectuées, informations sur l'appareil) pour améliorer la Plateforme.",
-    "s2Title": "2. Comment nous utilisons vos données",
-    "s2P": "Vos données sont utilisées pour : fournir et améliorer les fonctionnalités de la Plateforme ; personnaliser votre expérience ; envoyer des notifications et résumés ; traiter les paiements ; et assurer la sécurité de la plateforme.",
-    "s3Title": "3. Utilisation des agents IA et limites de contexte",
-    "s3P": "Les agents IA n'accèdent qu'aux données de leur unité assignée (guilde, quête, entreprise, territoire). Ils n'ont pas d'accès global à vos données ou activités sur la plateforme.",
-    "s4Title": "4. Isolation des données de territoire, guilde et quête",
-    "s4P": "Les données au sein des guildes, entreprises et quêtes sont isolées pour les membres autorisés. Le contenu public est visible par tous les utilisateurs ; le contenu privé est restreint par contrôle d'accès basé sur les rôles.",
-    "s5Title": "5. Cookies et analytique",
-    "s5P": "Nous utilisons des cookies essentiels, analytiques et de préférence. Voir notre <a href='/cookies'>Politique de Cookies</a> pour plus de détails.",
-    "s6Title": "6. Services tiers",
-    "s6P": "Nous utilisons des prestataires de services pour le traitement des paiements, l'hébergement et l'analytique. Tous opèrent sous des accords stricts de protection des données.",
-    "s7Title": "7. Conservation des données",
-    "s7P": "Nous conservons vos données tant que votre compte est actif. Le contenu supprimé est définitivement supprimé après 30 jours. Vous pouvez demander une suppression complète à tout moment.",
-    "s8Title": "8. Droits des utilisateurs (RGPD)",
-    "s8P": "Vous avez le droit d'accéder, rectifier, supprimer ou exporter vos données personnelles. Vous pouvez également vous opposer au traitement ou demander une restriction.",
-    "s9Title": "9. Contact",
-    "s9P": "Pour les questions de confidentialité, contactez notre Délégué à la Protection des Données à <a>privacy@changethegame.xyz</a>."
+    "intro": "Cette page dit quelles données changethegame garde, pourquoi, qui les voit, combien de temps, et comment les effacer. Nous ne vendons pas vos données.",
+    "integrateLink": "Connecter votre assistant",
+    "signalsLink": "Voir mes signaux",
+    "notificationsLink": "Régler mes notifications",
+    "processorsLink": "Liste des prestataires",
+    "accountLink": "Compte et données",
+    "sections": {
+      "who": {
+        "title": "1. Qui s'occupe de vos données",
+        "body": [
+          "Le site est édité par Poiethic, en attendant la constitution de la coopérative."
+        ]
+      },
+      "data": {
+        "title": "2. Ce que nous gardons",
+        "body": [
+          "Votre compte : adresse e-mail, nom, langue, et ce que vous mettez dans votre profil (photo, présentation, liens, territoires, centres d'intérêt).",
+          "Ce que vous faites sur la plateforme : guildes, quêtes, tâches, messages, commentaires, réservations, contributions.",
+          "Quelques traces d'usage, pour la plateforme elle-même : par exemple les quêtes que vous avez ouvertes, lues par vous seul, pour trier votre page d'accueil."
+        ]
+      },
+      "visibility": {
+        "title": "3. Qui voit quoi",
+        "body": [
+          "Ce qui est public se voit sans compte. Le reste suit les règles d'accès de chaque guilde et de chaque quête, appliquées par la base de données.",
+          "Réglages › Visibilité règle ce que montre votre profil."
+        ]
+      },
+      "assistant": {
+        "title": "4. Votre assistant IA",
+        "body": [
+          "Un assistant que vous connectez par le connecteur MCP agit avec vos droits : il ne lit et ne modifie que ce que vous pourriez lire et modifier vous-même. Le serveur vérifie chaque modification de fiche.",
+          "Les brouillons d'intégration qu'il prépare peuvent contenir des extraits de vos documents. Vous seul les lisez. Ils sont effacés 30 jours après leur dernier envoi, et dès que vous les validez."
+        ]
+      },
+      "signals": {
+        "title": "5. Signaux partagés",
+        "body": [
+          "Avec votre accord, votre assistant peut transmettre des signaux courts sur votre façon d'utiliser changethegame : un domaine, un titre, un type de page. Jamais le contenu d'un message ou d'un document.",
+          "Pour ces signaux, changethegame ne lit rien chez vous : c'est votre assistant qui lit, de votre côté, ce que vous lui confiez.",
+          "Vous seul voyez vos signaux, dans Réglages › Visibilité, et vous pouvez les effacer un par un ou tous. Les admins de la plateforme ne voient que des totaux.",
+          "Un signal est effacé après 90 jours, sauf s'il appuie un cas d'usage que vous avez confirmé."
+        ]
+      },
+      "skills": {
+        "title": "6. CV, LinkedIn et compétences",
+        "body": [
+          "Un CV ou une présentation que vous collez est gardé pour vous seul. Notre moteur de compétences l'analyse avec un modèle d'IA.",
+          "Ce qu'il en déduit reste une proposition, que vous seul voyez, jusqu'à ce que vous la confirmiez.",
+          "Seules les compétences confirmées sont visibles des autres, deviennent des services publics, et peuvent vous faire suggérer aux responsables d'une quête qui cherchent de l'aide.",
+          "Une adresse LinkedIn n'est enregistrée que si c'en est une."
+        ]
+      },
+      "ai": {
+        "title": "7. L'IA dans la plateforme",
+        "body": [
+          "Pour déduire des compétences, suggérer qui pourrait aider, traduire les contenus et proposer des textes, des extraits de profils, de quêtes et de besoins sont envoyés à des modèles d'IA (Google Gemini, OpenAI) par la passerelle de Lovable.",
+          "Un agent IA créé par un membre peut utiliser un fournisseur choisi par son créateur (OpenAI, Mistral, Groq, Anthropic) ou un service externe : ce que vous écrivez à cet agent leur est transmis."
+        ]
+      },
+      "payments": {
+        "title": "8. Paiements et adhésions",
+        "body": [
+          "Les cartes sont traitées par Stripe, sur ses pages de paiement : changethegame ne voit ni ne garde votre numéro de carte. Nous gardons le montant, la date, l'état et les identifiants Stripe du paiement.",
+          "Le montant et la formule d'une adhésion à une guilde ne sont lus que par vous, la personne qui paie pour vous, et les admins de la guilde. Les autres voient seulement que vous êtes adhérent.",
+          "Une commande de sièges par une structure est lue par la personne qui l'a passée, par le référent et les gestionnaires de la structure, et par les admins de la guilde.",
+          "Les factures relèvent de la comptabilité de la guilde, pas de changethegame ni de Stripe."
+        ]
+      },
+      "notifications": {
+        "title": "9. E-mails et langue",
+        "body": [
+          "Les e-mails partent par Resend, qui reçoit votre adresse et le texte du message. Vous choisissez quoi recevoir, tout de suite ou en résumé, dans Réglages › Notifications.",
+          "À votre première connexion, la langue de l'écran est enregistrée dans votre profil, pour vous écrire dans votre langue. Vous la changez dans vos réglages."
+        ]
+      },
+      "processors": {
+        "title": "10. Prestataires",
+        "body": [
+          "Vos données passent par les prestataires qui font tourner le site : Lovable, Supabase, Stripe, Resend, les modèles d'IA, la visioconférence et les cartes. Chacun ne reçoit que ce qu'il faut pour son rôle."
+        ]
+      },
+      "retention": {
+        "title": "11. Combien de temps",
+        "body": [
+          "Vos données restent tant que votre compte existe.",
+          "Brouillons d'intégration : 30 jours au plus. Signaux : 90 jours, sauf cas d'usage confirmé.",
+          "Une guilde ou une quête supprimée est masquée, pas effacée : les admins de la plateforme peuvent la restaurer."
+        ]
+      },
+      "cookies": {
+        "title": "12. Cookies et stockage du navigateur",
+        "body": [
+          "Votre navigateur garde votre session, votre langue et votre choix sur les cookies. Nous n'utilisons pas de cookie publicitaire."
+        ]
+      },
+      "rights": {
+        "title": "13. Vos droits",
+        "body": [
+          "Vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, en écrivant depuis l'adresse liée à votre compte.",
+          "Vous corrigez vous-même votre profil dans vos réglages, et vous y téléchargez une partie de vos données (quêtes, commentaires, services, réservations).",
+          "Vous pouvez aussi vous adresser à l'autorité de protection des données de votre pays."
+        ]
+      }
+    }
   },
   "termsPage": {
-    "s1Title": "1. Accord",
-    "s1P": "En accédant et en utilisant changethegame (« la Plateforme »), vous acceptez d'être lié par ces Conditions d'Utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser la Plateforme.",
-    "s2Title": "2. Comptes et sécurité",
-    "s2P": "Vous devez fournir des informations exactes lors de la création d'un compte. Vous êtes responsable du maintien de la confidentialité de vos identifiants et de toutes les activités sous votre compte.",
-    "s3Title": "3. Responsabilités de l'utilisateur",
-    "s3P": "Vous acceptez de ne pas : publier de contenu nuisible, trompeur ou illégal ; harceler d'autres utilisateurs ; tenter de manipuler l'XP ou les métriques de contribution ; ou contourner les limites de la plateforme.",
-    "s4Title": "4. Propriété du contenu",
-    "s4P": "Le contenu que vous créez sur la Plateforme vous appartient. En publiant, vous accordez à changethegame une licence non exclusive et libre de droits pour afficher et distribuer votre contenu au sein de la Plateforme.",
-    "s5Title": "5. Utilisation du contenu généré par l'IA",
-    "s5P": "Les agents IA peuvent générer des résumés, suggestions et brouillons. Le contenu généré par l'IA est fourni tel quel. Vous êtes responsable de la révision et de l'approbation de tout résultat IA avant publication.",
-    "s6Title": "6. Paiements, crédits et transactions",
-    "s6P": "Les plans payants, réservations de services et achats de crédits sont traités par notre prestataire de paiement. Les politiques de remboursement s'appliquent telles que décrites au moment de l'achat.",
-    "s7Title": "7. Mise en ligne de services et réservations",
-    "s7P": "Les prestataires de services sont responsables de l'exactitude de leurs offres, de leur disponibilité et de leur exécution. changethegame facilite mais ne garantit pas la prestation de services.",
-    "s8Title": "8. Collaborations et quêtes",
-    "s8P": "La participation aux quêtes est volontaire. changethegame n'est pas responsable des résultats des collaborations entre utilisateurs.",
-    "s9Title": "9. Gouvernance des guildes, entreprises et pods",
-    "s9P": "Les guildes, entreprises et pods sont auto-gouvernés par leurs membres. changethegame fournit les outils mais n'applique pas les décisions de gouvernance interne.",
-    "s10Title": "10. Limitations de responsabilité",
-    "s10P": "changethegame est fourni « tel quel » sans garantie. Nous ne sommes pas responsables des dommages indirects, accessoires ou consécutifs résultant de votre utilisation de la Plateforme.",
-    "s11Title": "11. Suspension et résiliation",
-    "s11P": "Nous nous réservons le droit de suspendre ou résilier les comptes qui violent ces conditions. Les utilisateurs peuvent supprimer leur compte à tout moment via les paramètres.",
-    "s12Title": "12. Résolution des litiges",
-    "s12P": "Les litiges seront résolus par une communication de bonne foi. Pour les problèmes non résolus, contactez-nous à <a>legal@changethegame.xyz</a>.",
-    "intro": "Ces conditions s'ancrent dans notre <a href='/vision?tab=manifesto'>Manifeste</a> — la vision et les valeurs partagées qui unissent la communauté changethegame. En rejoignant la plateforme, vous adhérez à cette vision autant qu'à ces règles."
+    "intro": "Ces conditions s'ancrent dans notre Manifeste : la vision et les valeurs qui unissent la communauté changethegame.",
+    "manifestoLink": "Lire le Manifeste",
+    "integrateLink": "Connecter votre assistant",
+    "cooperativeLink": "La coopérative",
+    "sections": {
+      "about": {
+        "title": "1. changethegame",
+        "body": [
+          "changethegame est une plateforme pour les guildes, les quêtes, les compétences et les territoires.",
+          "Elle est éditée par Poiethic, en attendant la constitution de la coopérative qui la portera.",
+          "En utilisant la plateforme, vous acceptez ces conditions."
+        ]
+      },
+      "account": {
+        "title": "2. Votre compte",
+        "body": [
+          "Vous ouvrez un compte avec votre adresse e-mail ou avec Google. Donnez des informations exactes.",
+          "Gardez vos accès pour vous. Vous répondez de ce qui est fait depuis votre compte, y compris par un assistant IA que vous y connectez."
+        ]
+      },
+      "content": {
+        "title": "3. Ce que vous publiez",
+        "body": [
+          "Ce que vous créez reste à vous. En le publiant, vous permettez à changethegame de l'afficher et de le diffuser sur la plateforme, y compris sur les sites et les flux publics des guildes, selon la visibilité choisie.",
+          "Ne publiez rien d'illégal, de trompeur ou de blessant, et ne cherchez pas à fausser l'XP, les contributions ou les limites de la plateforme.",
+          "Les règles de la communauté s'appliquent."
+        ]
+      },
+      "assistant": {
+        "title": "4. Votre assistant IA",
+        "body": [
+          "Vous pouvez connecter votre propre assistant IA à changethegame par le connecteur MCP.",
+          "Il agit avec vos droits, jamais plus : il ne lit et ne modifie que ce que vous pourriez lire et modifier vous-même. Le serveur vérifie chaque modification de fiche avec les mêmes règles que sur le site.",
+          "Il ne crée jamais directement de guilde, de quête ni de besoin : il prépare un dossier en brouillon, que vous vérifiez et validez.",
+          "Vous répondez de ce que vous lui demandez de faire."
+        ]
+      },
+      "ai": {
+        "title": "5. Ce que propose l'IA",
+        "body": [
+          "Certaines fonctions utilisent l'IA : textes proposés, compétences déduites, pistes de « qui pourrait aider », traductions.",
+          "Ce sont des propositions. Une compétence déduite reste à confirmer par vous. Relisez ce que l'IA propose avant de l'utiliser."
+        ]
+      },
+      "services": {
+        "title": "6. Compétences et services",
+        "body": [
+          "Une compétence que vous confirmez devient un service gratuit, visible sur votre profil. Chaque demande attend votre accord.",
+          "Retirer la compétence met le service en pause. Supprimer le service est définitif.",
+          "Chaque prestataire répond de son offre, de sa disponibilité et de sa prestation. changethegame met en relation, sans garantir la prestation."
+        ]
+      },
+      "payments": {
+        "title": "7. Paiements et adhésions",
+        "body": [
+          "Les paiements par carte passent par Stripe, sur ses pages de paiement.",
+          "Sur un service payant, la plateforme peut prélever une commission.",
+          "L'adhésion à une guilde se paie à la guilde, qui fixe ses formules. Ses factures relèvent de la comptabilité de la guilde, pas de changethegame.",
+          "Une structure peut acheter des sièges pour des personnes. Payer pour quelqu'un ne fait pas de la structure son lieu de rattachement.",
+          "Les parts de la coopérative suivent leurs propres règles, décrites sur la page de la coopérative."
+        ]
+      },
+      "collectives": {
+        "title": "8. Guildes et quêtes",
+        "body": [
+          "Les guildes et les quêtes se gouvernent elles-mêmes : leurs responsables décident de l'accès, des rôles et des adhésions. changethegame fournit les outils, sans arbitrer leurs décisions.",
+          "La participation à une quête est volontaire. changethegame ne répond pas du résultat des collaborations entre membres."
+        ]
+      },
+      "liability": {
+        "title": "9. Responsabilité",
+        "body": [
+          "changethegame est fourni tel quel, sans garantie. Nous ne répondons pas des dommages indirects liés à l'usage de la plateforme."
+        ]
+      },
+      "suspension": {
+        "title": "10. Suspension et fin du compte",
+        "body": [
+          "Nous pouvons suspendre un compte qui enfreint ces conditions.",
+          "Pour effacer votre compte, écrivez-nous depuis l'adresse liée au compte."
+        ]
+      },
+      "changes": {
+        "title": "11. Modifications",
+        "body": [
+          "Ces conditions peuvent évoluer avec la plateforme. La date en haut de la page indique la dernière mise à jour."
+        ]
+      },
+      "contact": {
+        "title": "12. Contact",
+        "body": [
+          "Une question ou un différend : parlons-en de bonne foi."
+        ]
+      }
+    }
   },
   "contactPage": {
     "reachOut": "Nous contacter",
@@ -2783,7 +2932,8 @@
     "login": "Connexion",
     "signup": "Inscription",
     "welcome": "Bienvenue",
-    "landing": "changethegame"
+    "landing": "changethegame",
+    "guides": "Guides"
   },
   "graph": {
     "node": {
@@ -12474,9 +12624,9 @@
     "roleBasedAccessControlForGuilds": "Contrôle d'accès par rôle pour les guildes, entreprises et l'administration",
     "secureAuthenticationWithEmailVerification": "Authentification sécurisée avec vérification de l'e-mail",
     "sessionManagementWithAutomaticExpiry": "Sessions à expiration automatique",
-    "softDeleteWithPermanentRemovalAfter": "Suppression douce, puis définitive au bout de 30 jours",
     "responsibleDisclosure": "Divulgation responsable",
-    "securityChangethegameXyz": "security@changethegame.xyz"
+    "disclosureSubject": "Sécurité : signalement d'une vulnérabilité",
+    "softDeleteRestorable": "Guildes et quêtes supprimées masquées, restaurables par les admins de la plateforme"
   },
   "uiServiceDetail": {
     "loading": "Chargement…",
@@ -13973,14 +14123,8 @@
     "demande": "Demande",
     "territoire": "Territoire"
   },
-  "uiTermsPage": {
-    "legalChangethegameXyz": "legal@changethegame.xyz"
-  },
   "uiContactPage": {
     "email": "E-mail :"
-  },
-  "uiPrivacyPage": {
-    "privacyChangethegameXyz": "privacy@changethegame.xyz"
   },
   "uiUseSupabaseError": {
     "somethingWentWrong": "Quelque chose s'est mal passé"
@@ -17604,5 +17748,50 @@
     "body_one": "Chaque maison thématique d'Explorer est un collège de la coopérative. Les sociétaires qui détiennent une part A ou C agréée y siègent, dans {{count}} maison au plus, quel que soit leur nombre de parts ; une part B n'ouvre pas de siège.",
     "body_other": "Chaque maison thématique d'Explorer est un collège de la coopérative. Les sociétaires qui détiennent une part A ou C agréée y siègent, dans {{count}} maisons au plus, quel que soit leur nombre de parts ; une part B n'ouvre pas de siège.",
     "link": "Voir les maisons"
+  },
+  "legalHub": {
+    "title": "Légal",
+    "subtitle": "Qui édite le site, les conditions, vos données, les cookies et les règles de la communauté.",
+    "tabs": {
+      "mentions": "Mentions légales",
+      "terms": "Conditions",
+      "privacy": "Confidentialité",
+      "cookies": "Cookies",
+      "rules": "Règles & IA"
+    }
+  },
+  "legalTexts": {
+    "writeTo": "Écrire à"
+  },
+  "legalNotice": {
+    "title": "Mentions légales",
+    "subtitle": "Qui édite changethegame et avec quels prestataires.",
+    "editorTitle": "Éditeur du site",
+    "fields": {
+      "name": "Nom",
+      "legalForm": "Forme juridique",
+      "companyNumber": "Numéro d'entreprise",
+      "registeredOffice": "Siège",
+      "publicationDirector": "Direction de la publication"
+    },
+    "cooperativeTitle": "Une coopérative en constitution",
+    "cooperativeP": "changethegame sera portée par une coopérative, en cours de constitution. En attendant, {{name}} édite le site.",
+    "cooperativeLink": "Découvrir la coopérative",
+    "contactTitle": "Nous écrire",
+    "contactGeneral": "Pour toute question :",
+    "contactPrivacy": "Pour vos données personnelles :",
+    "processorsTitle": "Hébergement et prestataires",
+    "processorsLead": "Le site s'appuie sur ces prestataires. Chacun ne reçoit que ce qu'il faut pour son rôle.",
+    "processors": {
+      "lovable": "publication et hébergement du site, passerelle vers les modèles d'IA, connexion avec Google",
+      "supabase": "base de données, comptes, fichiers et fonctions serveur",
+      "stripe": "paiements par carte, et comptes des prestataires qui vendent un service",
+      "resend": "envoi des e-mails",
+      "aiModels": "modèles d'IA, appelés par la passerelle de Lovable",
+      "video": "visioconférence des rencontres et des évènements",
+      "maps": "cartes et recherche d'adresses",
+      "calendars": "synchronisation de votre agenda, seulement si vous la connectez",
+      "fonts": "polices de caractères du site"
+    }
   }
 }

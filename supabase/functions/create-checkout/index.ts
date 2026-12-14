@@ -134,7 +134,7 @@ serve(async (req) => {
     } else if (mode === "shares") {
       // Share purchase — only Class B allowed from frontend
       if (shareClass !== "B") {
-        throw new Error("Class A shares require manual application. Please contact pa@changethegame.xyz");
+        throw new Error("Class A shares require manual application. Please contact hello@changethegame.xyz");
       }
       const qty = Math.max(1, Math.min(100, Math.floor(quantity) || 1));
       // Server-enforced price — ignore client-supplied pricePerShare to prevent manipulation

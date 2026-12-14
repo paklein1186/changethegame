@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName, translateCompanySize } from "@/lib/entityLabels";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import {
@@ -148,6 +149,7 @@ export default function CompanyDetail() {
   useAutoTranslateEntity("COMPANY", id, companyTrFields, companyTr);
   const trName = (companyTr.name?.isTranslated ? companyTr.name.text : null) ?? company?.name;
   const trDesc = (companyTr.description?.isTranslated ? companyTr.description.text : null) ?? company?.description;
+  useDocumentTitle(company && !company.is_deleted ? trName : null);
 
   if (convertedTo) return <Navigate to={`/guilds/${convertedTo}${location.hash}`} replace />;
   if (mergedInto && mergedInto !== id) return <Navigate to={`/companies/${mergedInto}${location.search}${location.hash}`} replace />;

@@ -5,12 +5,12 @@ import { useTranslation } from "react-i18next";
 
 /**
  * Quatre liens (lot 3 de l'audit « À propos », décision de PA du 2026-12-15) : une seule porte « À propos » vaut
- * mieux que cinq. Vision, Équipe et Économie se trouvent depuis /about ; le contact reste dans Légal pour l'instant.
+ * mieux que cinq. Vision, Équipe et Économie se trouvent depuis /about ; le contact a sa propre page (lot 6).
  */
 const FOOTER_LINKS = [
   { labelKey: "footer.about", href: "/about" },
   { labelKey: "footer.integrateNetwork", href: "/integrer" },
-  { labelKey: "footer.contact", href: "/legal?tab=contact" },
+  { labelKey: "footer.contact", href: "/contact" },
   { labelKey: "footer.legal", href: "/legal" },
 ];
 

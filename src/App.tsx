@@ -95,7 +95,6 @@ import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
 import ErrorPage from "./pages/ErrorPage";
 import OnboardingChecklist from "./pages/OnboardingChecklist";
-import CookiesPage from "./pages/CookiesPage";
 import CourseDetail from "./pages/CourseDetail";
 import CourseCreate from "./pages/CourseCreate";
 import LessonView from "./pages/LessonView";
@@ -109,7 +108,6 @@ import MyFollowing from "./pages/MyFollowing";
 import AboutHub from "./pages/AboutHub";
 import AboutLegacyRedirect from "./components/AboutLegacyRedirect";
 
-import SecurityPage from "./pages/SecurityPage";
 import QuestsInfoPage from "./pages/QuestsInfoPage";
 import GuildsInfoPage from "./pages/GuildsInfoPage";
 import CompaniesInfoPage from "./pages/CompaniesInfoPage";
@@ -122,11 +120,12 @@ import CreateCompanyInfoPage from "./pages/CreateCompanyInfoPage";
 import CoursesInfoPage from "./pages/CoursesInfoPage";
 import AIInfoPage from "./pages/AIInfoPage";
 import TerritoryAgentsInfoPage from "./pages/TerritoryAgentsInfoPage";
-import AIEthicsPage from "./pages/AIEthicsPage";
-import CommunityGuidelinesPage from "./pages/CommunityGuidelinesPage";
 import BugReportingPage from "./pages/BugReportingPage";
 import EcosystemHub from "./pages/EcosystemHub";
 import LegalHub from "./pages/LegalHub";
+import ContactPage from "./pages/ContactPage";
+import LegalLegacyRedirect from "./components/LegalLegacyRedirect";
+import AboutDocumentTitle from "./components/AboutDocumentTitle";
 import CreativeLanding from "./pages/CreativeLanding";
 import HybridLanding from "./pages/HybridLanding";
 import ImpactLanding from "./pages/ImpactLanding";
@@ -312,12 +311,12 @@ const App = () => (
                 <Route path="/events/:id/edit" element={<RequireAuth><EventEdit /></RequireAuth>} />
                 <Route path="/events/:id/settings" element={<RequireAuth><EventSettings /></RequireAuth>} />
                 <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonView />} />
-                <Route path="/cookies" element={<CookiesPage />} />
+                <Route path="/cookies" element={<LegalLegacyRedirect />} />
                 {/* « À propos » : un hub à six onglets ; les anciennes adresses suivent ABOUT_REDIRECTS (src/lib/aboutRedirects.ts). */}
-                <Route path="/about" element={<AboutHub />} />
+                <Route path="/about" element={<><AboutDocumentTitle /><AboutHub /></>} />
                 <Route path="/how-it-works" element={<AboutLegacyRedirect />} />
                 <Route path="/support" element={<AboutLegacyRedirect />} />
-                <Route path="/security" element={<SecurityPage />} />
+                <Route path="/security" element={<LegalLegacyRedirect />} />
                 <Route path="/explore/quests-info" element={<QuestsInfoPage />} />
                 <Route path="/explore/guilds-info" element={<GuildsInfoPage />} />
                 <Route path="/explore/companies-info" element={<CompaniesInfoPage />} />
@@ -334,8 +333,8 @@ const App = () => (
                 <Route path="/courses-info" element={<CoursesInfoPage />} />
                 <Route path="/ai-info" element={<AIInfoPage />} />
                 <Route path="/ai/territory-agents-info" element={<TerritoryAgentsInfoPage />} />
-                <Route path="/ai-ethics" element={<AIEthicsPage />} />
-                <Route path="/community-guidelines" element={<CommunityGuidelinesPage />} />
+                <Route path="/ai-ethics" element={<LegalLegacyRedirect />} />
+                <Route path="/community-guidelines" element={<LegalLegacyRedirect />} />
                 <Route path="/governance" element={<AboutLegacyRedirect />} />
                 <Route path="/roadmap" element={<AboutLegacyRedirect />} />
                 <Route path="/bugs" element={<BugReportingPage />} />
@@ -352,10 +351,11 @@ const App = () => (
                 <Route path="/vision" element={<AboutLegacyRedirect />} />
                 <Route path="/ecosystem" element={<EcosystemHub />} />
                 <Route path="/team" element={<AboutLegacyRedirect />} />
+                {/* « Légal » : un hub à cinq onglets ; les anciennes adresses suivent LEGAL_REDIRECTS (src/lib/legalRedirects.ts). */}
                 <Route path="/legal" element={<LegalHub />} />
-                <Route path="/terms" element={<Navigate to="/legal?tab=terms" replace />} />
-                <Route path="/privacy" element={<Navigate to="/legal?tab=privacy" replace />} />
-                <Route path="/contact" element={<Navigate to="/legal?tab=contact" replace />} />
+                <Route path="/terms" element={<LegalLegacyRedirect />} />
+                <Route path="/privacy" element={<LegalLegacyRedirect />} />
+                <Route path="/contact" element={<ContactPage />} />
                 <Route path="/guides" element={<GuidesPage />} />
                 <Route path="/agents" element={<AgentsMarketplace />} />
                 <Route path="/agents/webhook-spec" element={<WebhookSpecPage />} />

@@ -11,10 +11,10 @@ import { contactMailto } from "@/lib/contactMail";
 /** Ordre d'affichage des classes, de la plus engageante à la plus ouverte, comme les pages l'ont toujours montré. */
 export const SHARE_CLASS_ORDER: readonly ShareClass[] = ["A", "B", "C"];
 
-/** Candidatures A et C : l'adresse de contact de la coopérative, déjà publiée sur les pages. */
+/** Candidatures A et C : l'adresse de contact unique (hello@, décision de l'audit « À propos »). */
 export const SHARE_CLASS_MAILTO: Record<"A" | "C", string> = {
-  A: "mailto:pa@changethegame.xyz?subject=Class%20A%20Membership%20Application",
-  C: "mailto:pa@changethegame.xyz?subject=Class%20C%20Strategic%20Participation",
+  A: "mailto:hello@changethegame.xyz?subject=Class%20A%20Membership%20Application",
+  C: "mailto:hello@changethegame.xyz?subject=Class%20C%20Strategic%20Participation",
 };
 
 /** Montant en euros, sans centimes, dans la langue de l'écran (« 25 000 € », « €25,000 »). */

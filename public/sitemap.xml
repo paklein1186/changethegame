@@ -15,6 +15,9 @@
   <url><loc>https://changethegame.xyz/about?tab=manifesto</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://changethegame.xyz/about?tab=roadmap</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://changethegame.xyz/contact</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://changethegame.xyz/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://changethegame.xyz/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://changethegame.xyz/legal</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://changethegame.xyz/legal?tab=terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://changethegame.xyz/legal?tab=privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://changethegame.xyz/legal?tab=cookies</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://changethegame.xyz/legal?tab=rules</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
 </urlset>

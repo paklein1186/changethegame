@@ -38,6 +38,8 @@
 
 - Deleting a guild or a quest marks it `is_deleted`, never erases it, and goes only through `set_entity_deleted` (restoring is for platform admins, from Admin › Guilds via `deleted_entities`, or a deleted quest's banner): the guild read policy hides deleted guilds, so a direct update that reads the row back is refused (« new row violates row-level security policy »). Guild admins delete from Settings → Identity (`GuildDeleteSection`); quest leads and platform admins reach a quest's settings and tools from its page (`canAdministerQuest`), not only its creator. `guard_guild_deletion` refuses to delete a guild while paid memberships or seat orders are running, so no subscription keeps charging a vanished guild.
 
+- `/legal` has five tabs (mentions, terms, privacy, cookies, rules) and old addresses follow `LEGAL_REDIRECTS` (`src/lib/legalRedirects.ts`); contact is its own page (`/contact`). The legal notice reads only `LEGAL_ENTITY` (`src/lib/legalEntity.ts`): Poiethic publishes the site until the cooperative exists (PA's decision), unknown fields stay `null` and are not rendered, never filled with guesses or placeholder text, and providers are listed only when the code calls them. Terms and privacy describe only what the code does: update them with the feature. Public addresses are `hello@` and `privacy@changethegame.xyz` only.
+
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.

@@ -1464,11 +1464,11 @@
     },
     "terms": {
       "title": "Terms of Service",
-      "subtitle": "Last updated: February 10, 2026"
+      "subtitle": "Updated on 14 December 2026"
     },
     "privacy": {
       "title": "Privacy Policy",
-      "subtitle": "Your data, protected and respected."
+      "subtitle": "Updated on 14 December 2026"
     },
     "cookies": {
       "title": "Cookies Policy",
@@ -1540,10 +1540,6 @@
       "title": "Economy & governance",
       "subtitle": "How value circulates and governance works."
     },
-    "legal": {
-      "title": "Legal & Contact",
-      "subtitle": "Privacy, terms and how to reach us."
-    },
     "tabs": {
       "manifesto": "Manifesto",
       "cooperative": "Cooperative",
@@ -1555,10 +1551,7 @@
       "trustGraph": "Trust Graph",
       "governance": "Governance",
       "ovn": "Open Value Network",
-      "funding": "Funding & OCU",
-      "privacy": "Privacy",
-      "terms": "Terms",
-      "contact": "Contact"
+      "funding": "Funding & OCU"
     }
   },
   "trustGraphPage": {
@@ -2471,52 +2464,208 @@
     "cooperativeLink": "Read the cooperative's governance"
   },
   "privacyPage": {
-    "intro": "We collect only the data necessary to provide the platform and its collaborative features. We never sell your data. AI agents operate with strict boundaries and unit-specific context.",
-    "s1Title": "1. Information We Collect",
-    "s1P": "We collect information you provide directly (name, email, profile data) and usage data (pages visited, actions taken, device information) to improve the Platform.",
-    "s2Title": "2. How We Use Your Data",
-    "s2P": "Your data is used to: provide and improve Platform features; personalise your experience; send notifications and digests; process payments; and ensure platform security.",
-    "s3Title": "3. AI Agent Usage and Context Limits",
-    "s3P": "AI agents only access data within their assigned unit (guild, quest, company, territory). They do not have global access to your data or activity across the platform.",
-    "s4Title": "4. Territory, Guild & Quest Data Isolation",
-    "s4P": "Data within guilds, companies, and quests is isolated to authorized members. Public content is visible to all users; private content is restricted by role-based access.",
-    "s5Title": "5. Cookies and Analytics",
-    "s5P": "We use essential, analytics, and preference cookies. See our <a href='/cookies'>Cookie Policy</a> for details.",
-    "s6Title": "6. Third-Party Services",
-    "s6P": "We use service providers for payment processing, hosting, and analytics. All operate under strict data protection agreements.",
-    "s7Title": "7. Data Retention",
-    "s7P": "We retain your data for as long as your account is active. Soft-deleted content is permanently removed after 30 days. You may request full deletion at any time.",
-    "s8Title": "8. User Rights (GDPR)",
-    "s8P": "You have the right to access, rectify, delete, or export your personal data. You may also object to processing or request restriction.",
-    "s9Title": "9. Contact",
-    "s9P": "For privacy inquiries, contact our Data Protection Officer at <a>privacy@changethegame.xyz</a>."
+    "intro": "This page says what data changethegame keeps, why, who sees it, for how long, and how to erase it. We do not sell your data.",
+    "integrateLink": "Connect your assistant",
+    "signalsLink": "See my signals",
+    "notificationsLink": "Set my notifications",
+    "processorsLink": "List of providers",
+    "accountLink": "Account and data",
+    "sections": {
+      "who": {
+        "title": "1. Who looks after your data",
+        "body": [
+          "The site is published by Poiethic, until the cooperative is formed."
+        ]
+      },
+      "data": {
+        "title": "2. What we keep",
+        "body": [
+          "Your account: e-mail address, name, language, and what you put in your profile (photo, introduction, links, territories, interests).",
+          "What you do on the platform: guilds, quests, tasks, messages, comments, bookings, contributions.",
+          "A few usage traces, for the platform itself: for example the quests you opened, read by you alone, to sort your home page."
+        ]
+      },
+      "visibility": {
+        "title": "3. Who sees what",
+        "body": [
+          "What is public can be seen without an account. The rest follows each guild's and each quest's access rules, enforced by the database.",
+          "Settings › Visibility sets what your profile shows."
+        ]
+      },
+      "assistant": {
+        "title": "4. Your AI assistant",
+        "body": [
+          "An assistant you connect through the MCP connector acts with your rights: it only reads and changes what you could read and change yourself. The server checks every change to a profile page.",
+          "The integration drafts it prepares may hold extracts of your documents. Only you read them. They are erased 30 days after they were last sent, and as soon as you validate them."
+        ]
+      },
+      "signals": {
+        "title": "5. Shared signals",
+        "body": [
+          "With your agreement, your assistant can send short signals about how you use changethegame: a domain, a title, a kind of page. Never the content of a message or document.",
+          "For these signals, changethegame reads nothing on your side: your assistant reads, on your side, what you entrust to it.",
+          "Only you see your signals, in Settings › Visibility, and you can erase them one by one or all at once. Platform admins only see totals.",
+          "A signal is erased after 90 days, unless it supports a use case you confirmed."
+        ]
+      },
+      "skills": {
+        "title": "6. CV, LinkedIn and skills",
+        "body": [
+          "A CV or introduction you paste is kept for you alone. Our skills engine analyses it with an AI model.",
+          "What it infers stays a suggestion, seen by you alone, until you confirm it.",
+          "Only confirmed skills are visible to others, become public services, and can get you suggested to quest leads looking for help.",
+          "A LinkedIn address is saved only if it is one."
+        ]
+      },
+      "ai": {
+        "title": "7. AI in the platform",
+        "body": [
+          "To infer skills, suggest who could help, translate content and suggest texts, extracts of profiles, quests and needs are sent to AI models (Google Gemini, OpenAI) through Lovable's gateway.",
+          "An AI agent created by a member may use a provider chosen by its creator (OpenAI, Mistral, Groq, Anthropic) or an external service: what you write to that agent is sent to them."
+        ]
+      },
+      "payments": {
+        "title": "8. Payments and memberships",
+        "body": [
+          "Cards are processed by Stripe, on its payment pages: changethegame neither sees nor keeps your card number. We keep the payment's amount, date, status and Stripe identifiers.",
+          "The amount and plan of a guild membership are read only by you, the person who pays for you, and the guild's admins. Others only see that you are a member.",
+          "An organisation's seat order is read by the person who placed it, by the organisation's referent and managers, and by the guild's admins.",
+          "Invoices belong to the guild's accounting, not to changethegame or Stripe."
+        ]
+      },
+      "notifications": {
+        "title": "9. E-mails and language",
+        "body": [
+          "E-mails are sent through Resend, which receives your address and the message text. You choose what to receive, right away or in a digest, in Settings › Notifications.",
+          "At your first sign-in, the screen language is saved in your profile, so we write to you in your language. You can change it in your settings."
+        ]
+      },
+      "processors": {
+        "title": "10. Providers",
+        "body": [
+          "Your data goes through the providers that run the site: Lovable, Supabase, Stripe, Resend, the AI models, video calls and maps. Each one receives only what its role needs."
+        ]
+      },
+      "retention": {
+        "title": "11. How long",
+        "body": [
+          "Your data stays as long as your account exists.",
+          "Integration drafts: 30 days at most. Signals: 90 days, unless a use case is confirmed.",
+          "A deleted guild or quest is hidden, not erased: platform admins can restore it."
+        ]
+      },
+      "cookies": {
+        "title": "12. Cookies and browser storage",
+        "body": [
+          "Your browser keeps your session, your language and your cookie choice. We do not use advertising cookies."
+        ]
+      },
+      "rights": {
+        "title": "13. Your rights",
+        "body": [
+          "You can ask to access, correct or erase your data, by writing from the address linked to your account.",
+          "You correct your profile yourself in your settings, and you can download part of your data there (quests, comments, services, bookings).",
+          "You can also contact the data protection authority of your country."
+        ]
+      }
+    }
   },
   "termsPage": {
-    "s1Title": "1. Agreement",
-    "s1P": "By accessing and using changethegame (\"the Platform\"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the Platform.",
-    "s2Title": "2. Accounts & Security",
-    "s2P": "You must provide accurate information when creating an account. You are responsible for maintaining the confidentiality of your credentials and for all activities under your account.",
-    "s3Title": "3. User Responsibilities",
-    "s3P": "You agree not to: post harmful, misleading, or illegal content; harass other users; attempt to manipulate XP or contribution metrics; or circumvent rate limits or platform restrictions.",
-    "s4Title": "4. Content Ownership",
-    "s4P": "Content you create on the Platform remains yours. By posting, you grant changethegame a non-exclusive, royalty-free license to display and distribute your content within the Platform.",
-    "s5Title": "5. AI-Generated Content Usage",
-    "s5P": "AI agents may generate summaries, suggestions, and drafts. AI-generated content is provided as-is. You are responsible for reviewing and approving any AI output before publishing or acting on it.",
-    "s6Title": "6. Payments, Credits & Transactions",
-    "s6P": "Paid plans, service bookings, and credit purchases are processed through our payment provider. Refund policies apply as described at the time of purchase.",
-    "s7Title": "7. Listing Services and Bookings",
-    "s7P": "Service providers are responsible for the accuracy of their listings, availability, and fulfillment. changethegame facilitates but does not guarantee service delivery.",
-    "s8Title": "8. Collaborations and Quests",
-    "s8P": "Quest participation is voluntary. changethegame is not liable for the outcome of collaborations between users.",
-    "s9Title": "9. Guild, Company and Pod Governance",
-    "s9P": "Guilds, companies, and pods are self-governed by their members. changethegame provides tools but does not enforce internal governance decisions.",
-    "s10Title": "10. Limitations of Liability",
-    "s10P": "changethegame is provided \"as is\" without warranties. We are not liable for indirect, incidental, or consequential damages arising from your use of the Platform.",
-    "s11Title": "11. Suspension & Termination",
-    "s11P": "We reserve the right to suspend or terminate accounts that violate these terms. Users may delete their accounts at any time through settings.",
-    "s12Title": "12. Dispute Resolution",
-    "s12P": "Disputes will be resolved through good-faith communication. For unresolved issues, contact us at <a>legal@changethegame.xyz</a>.",
-    "intro": "These terms are grounded in our <a href='/vision?tab=manifesto'>Manifesto</a> — the shared vision and values that unite the changethegame community. By joining, you adhere to this vision as much as to these rules."
+    "intro": "These terms are grounded in our Manifesto: the vision and values that unite the changethegame community.",
+    "manifestoLink": "Read the Manifesto",
+    "integrateLink": "Connect your assistant",
+    "cooperativeLink": "The cooperative",
+    "sections": {
+      "about": {
+        "title": "1. changethegame",
+        "body": [
+          "changethegame is a platform for guilds, quests, skills and territories.",
+          "It is published by Poiethic, until the cooperative that will carry it is formed.",
+          "By using the platform, you accept these terms."
+        ]
+      },
+      "account": {
+        "title": "2. Your account",
+        "body": [
+          "You open an account with your e-mail address or with Google. Give accurate information.",
+          "Keep your access to yourself. You answer for what is done from your account, including by an AI assistant you connect to it."
+        ]
+      },
+      "content": {
+        "title": "3. What you publish",
+        "body": [
+          "What you create remains yours. By publishing it, you allow changethegame to display and share it on the platform, including on guilds' public sites and feeds, according to the visibility you chose.",
+          "Publish nothing illegal, misleading or hurtful, and do not try to game XP, contributions or the platform's limits.",
+          "The community rules apply."
+        ]
+      },
+      "assistant": {
+        "title": "4. Your AI assistant",
+        "body": [
+          "You can connect your own AI assistant to changethegame through the MCP connector.",
+          "It acts with your rights, never more: it only reads and changes what you could read and change yourself. The server checks every change to a profile page with the same rules as the site.",
+          "It never creates a guild, quest or need directly: it prepares a draft file, which you check and validate.",
+          "You answer for what you ask it to do."
+        ]
+      },
+      "ai": {
+        "title": "5. What AI suggests",
+        "body": [
+          "Some features use AI: suggested texts, inferred skills, \"who could help\" leads, translations.",
+          "These are suggestions. An inferred skill stays for you to confirm. Review what AI suggests before using it."
+        ]
+      },
+      "services": {
+        "title": "6. Skills and services",
+        "body": [
+          "A skill you confirm becomes a free service, shown on your profile. Every request waits for your agreement.",
+          "Removing the skill pauses the service. Deleting the service is final.",
+          "Each provider answers for their offer, availability and delivery. changethegame connects people, without guaranteeing the service."
+        ]
+      },
+      "payments": {
+        "title": "7. Payments and memberships",
+        "body": [
+          "Card payments go through Stripe, on its payment pages.",
+          "On a paid service, the platform may take a commission.",
+          "A guild membership is paid to the guild, which sets its plans. Its invoices belong to the guild's accounting, not to changethegame.",
+          "An organisation can buy seats for people. Paying for someone does not make the organisation the place they belong to.",
+          "Cooperative shares follow their own rules, described on the cooperative page."
+        ]
+      },
+      "collectives": {
+        "title": "8. Guilds and quests",
+        "body": [
+          "Guilds and quests govern themselves: their leads decide on access, roles and memberships. changethegame provides the tools, without arbitrating their decisions.",
+          "Taking part in a quest is voluntary. changethegame does not answer for the outcome of collaborations between members."
+        ]
+      },
+      "liability": {
+        "title": "9. Liability",
+        "body": [
+          "changethegame is provided as is, without warranty. We do not answer for indirect damage arising from using the platform."
+        ]
+      },
+      "suspension": {
+        "title": "10. Suspension and closing your account",
+        "body": [
+          "We may suspend an account that breaks these terms.",
+          "To erase your account, write to us from the address linked to the account."
+        ]
+      },
+      "changes": {
+        "title": "11. Changes",
+        "body": [
+          "These terms may change with the platform. The date at the top of the page shows the last update."
+        ]
+      },
+      "contact": {
+        "title": "12. Contact",
+        "body": [
+          "A question or a disagreement: let's talk it through in good faith."
+        ]
+      }
+    }
   },
   "contactPage": {
     "reachOut": "Reach Out",
@@ -2783,7 +2932,8 @@
     "login": "Log in",
     "signup": "Sign up",
     "welcome": "Welcome",
-    "landing": "changethegame"
+    "landing": "changethegame",
+    "guides": "Guides"
   },
   "graph": {
     "node": {
@@ -12474,9 +12624,9 @@
     "roleBasedAccessControlForGuilds": "Role-based access control for guilds, companies, and admin",
     "secureAuthenticationWithEmailVerification": "Secure authentication with email verification",
     "sessionManagementWithAutomaticExpiry": "Session management with automatic expiry",
-    "softDeleteWithPermanentRemovalAfter": "Soft-delete with permanent removal after 30 days",
     "responsibleDisclosure": "Responsible Disclosure",
-    "securityChangethegameXyz": "security@changethegame.xyz"
+    "disclosureSubject": "Security: vulnerability report",
+    "softDeleteRestorable": "Deleted guilds and quests are hidden, and platform admins can restore them"
   },
   "uiServiceDetail": {
     "loading": "Loading…",
@@ -13973,14 +14123,8 @@
     "demande": "Request",
     "territoire": "Territory"
   },
-  "uiTermsPage": {
-    "legalChangethegameXyz": "legal@changethegame.xyz"
-  },
   "uiContactPage": {
     "email": "Email:"
-  },
-  "uiPrivacyPage": {
-    "privacyChangethegameXyz": "privacy@changethegame.xyz"
   },
   "uiUseSupabaseError": {
     "somethingWentWrong": "Something went wrong"
@@ -17604,5 +17748,50 @@
     "body_one": "Each thematic house in Explore is a college of the cooperative. Members holding an admitted Class A or C share sit in up to {{count}} house, however many shares they hold; a Class B share opens no seat.",
     "body_other": "Each thematic house in Explore is a college of the cooperative. Members holding an admitted Class A or C share sit in up to {{count}} houses, however many shares they hold; a Class B share opens no seat.",
     "link": "See the houses"
+  },
+  "legalHub": {
+    "title": "Legal",
+    "subtitle": "Who publishes the site, the terms, your data, cookies and the community rules.",
+    "tabs": {
+      "mentions": "Legal notice",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "cookies": "Cookies",
+      "rules": "Rules & AI"
+    }
+  },
+  "legalTexts": {
+    "writeTo": "Write to"
+  },
+  "legalNotice": {
+    "title": "Legal notice",
+    "subtitle": "Who publishes changethegame, and with which providers.",
+    "editorTitle": "Publisher",
+    "fields": {
+      "name": "Name",
+      "legalForm": "Legal form",
+      "companyNumber": "Company number",
+      "registeredOffice": "Registered office",
+      "publicationDirector": "Publication director"
+    },
+    "cooperativeTitle": "A cooperative being formed",
+    "cooperativeP": "changethegame will be carried by a cooperative, which is being formed. Until then, {{name}} publishes the site.",
+    "cooperativeLink": "Discover the cooperative",
+    "contactTitle": "Write to us",
+    "contactGeneral": "For any question:",
+    "contactPrivacy": "For your personal data:",
+    "processorsTitle": "Hosting and providers",
+    "processorsLead": "The site relies on these providers. Each one receives only what its role needs.",
+    "processors": {
+      "lovable": "publishing and hosting the site, gateway to AI models, sign-in with Google",
+      "supabase": "database, accounts, files and server functions",
+      "stripe": "card payments, and accounts of providers who sell a service",
+      "resend": "sending e-mails",
+      "aiModels": "AI models, called through Lovable's gateway",
+      "video": "video calls for meetings and events",
+      "maps": "maps and address search",
+      "calendars": "syncing your calendar, only if you connect it",
+      "fonts": "the site's typefaces"
+    }
   }
 }
