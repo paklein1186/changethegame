@@ -192,7 +192,8 @@
 - [x] quetes-nature.sql : 4 quêtes METHODOLOGY → PROJECT
 - [x] Tests SQL passés : structure_needs, actor_enrichment, methodology_proposals, unconfirmed_quest_links (fichiers de tests corrigés)
 - [ ] company_to_guild_rls : ÉCHEC réel. `admin_company_to_guild` vide les claims puis insère dans guild_members ; `xp_on_guild_join` → `grant_user_xp` lève « Not authenticated ». Toute organisation avec des membres est refusée (rien n'est écrit) ; une fiche sans membre passe. Attend la décision de PA (XP ou non) et un correctif.
-- [ ] Sur main, pas en base, hors liste : 20270118190000_methodology_facets_more (renumérotée depuis 090000, déjà pris par territory_activity_counts_subtree ; à appliquer avant l'import AGORA), 20270118160000_one_vote_per_member (PR 243). Attend PA.
+- [x] 20270118190000_methodology_facets_more (ex-090000) et 20270118160000_one_vote_per_member en base (miroirs 0172, 0173)
+- [ ] PR 247 (aperçu org_type, 20270118200000) : appliquer après fusion, relancer company_to_guild_rls ; le correctif des XP est déjà en base (20270118210000)
 - [ ] Publication (déploie mcp) demandée après ce passage
 - [x] Clôture d'une tâche et d'une quête réparée (20270118180000, miroirs 0169 et 0170) ; essai de close_quest passé puis annulé
 - [x] Transformation organisation → guilde corrigée sans XP d'arrivée (20270118210000, miroir 0171), company_to_guild_rls passe
