@@ -4442,6 +4442,52 @@ export type Database = {
         }
         Relationships: []
       }
+      entity_edit_suggestions: {
+        Row: {
+          assistant: string | null
+          changes: NonNullable<Json>
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string | null
+          status: string
+          suggested_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant?: string | null
+          changes: NonNullable<Json>
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested_by: string
+        }
+        Update: {
+          assistant?: string | null
+          changes?: NonNullable<Json>
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested_by?: string
+        }
+        Relationships: []
+      }
       entity_member_roles: {
         Row: {
           created_at: string
@@ -7292,6 +7338,45 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_origins: {
+        Row: {
+          awaiting_confirmation: boolean
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          record_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awaiting_confirmation?: boolean
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          record_id: string
+        }
+        Update: {
+          awaiting_confirmation?: boolean
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          record_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_origins_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "integration_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_records: {
         Row: {
           assistant: string | null
@@ -7305,8 +7390,13 @@ export type Database = {
           id: string
           validated_at: string
           validated_by: string
+          integration_record_origins: {
+            awaiting: boolean
+            entity_id: string
+            entity_type: string
+          } | null
         }
-        ComputedFields: never
+        ComputedFields: "integration_record_origins"
         Insert: {
           assistant?: string | null
           company_id?: string | null
@@ -14401,6 +14491,10 @@ export type Database = {
         }
         Returns: number
       }
+      confirm_integrated_guild: {
+        Args: { p_guild_id: string }
+        Returns: boolean
+      }
       confirm_sector_note: {
         Args: { p_owner_id: string; p_owner_type: string; p_topic_id: string }
         Returns: undefined
@@ -14461,6 +14555,10 @@ export type Database = {
       decide_company_claim: {
         Args: { p_accept: boolean; p_id: string }
         Returns: undefined
+      }
+      decide_entity_edit: {
+        Args: { p_accept: boolean; p_note?: string; p_suggestion_id: string }
+        Returns: string
       }
       decide_entity_suggestion: {
         Args: { p_accept: boolean; p_id: string }
@@ -14583,6 +14681,28 @@ export type Database = {
         Returns: undefined
       }
       ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
+      entity_edit_can_decide: {
+        Args: { p_id: string; p_type: string; p_uid: string }
+        Returns: boolean
+      }
+      entity_edit_close: {
+        Args: { p_accept: boolean; p_note?: string; p_suggestion_id: string }
+        Returns: string
+      }
+      entity_edit_fields: { Args: { p_type: string }; Returns: string[] }
+      entity_edit_link: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
+      entity_edit_problem: {
+        Args: { p_changes: Json; p_type: string }
+        Returns: string
+      }
+      entity_edit_recipients: {
+        Args: { p_id: string; p_type: string }
+        Returns: string[]
+      }
+      entity_edit_table: { Args: { p_type: string }; Returns: string }
       entity_has_seats: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -15219,6 +15339,13 @@ export type Database = {
           territoire: Json
         }[]
       }
+      guild_member_sectors: {
+        Args: { p_guild_id: string }
+        Returns: {
+          people: number
+          topic_id: string
+        }[]
+      }
       guild_members_only_allows: {
         Args: { _guild_id: string; _kind: string; _user_id: string }
         Returns: boolean
@@ -15259,6 +15386,20 @@ export type Database = {
           strength: number
         }[]
       }
+      integration_record_origins: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["integration_records"]["Row"],
+            Database["public"]["Tables"]["integration_records"]["ComputedFields"]
+          >
+        }
+        Returns: {
+          awaiting: boolean
+          entity_id: string
+          entity_type: string
+        }[]
+      }
+      integration_uuid: { Args: { p: string }; Returns: string }
       is_company_admin: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
@@ -15317,6 +15458,7 @@ export type Database = {
         }
         Returns: Json
       }
+      leave_quest_task: { Args: { p_subtask_id: string }; Returns: Json }
       link_natural_system: {
         Args: {
           p_linked_id: string
@@ -16396,6 +16538,16 @@ export type Database = {
           p_guild_id: string
           p_kind?: string
           p_territory_id?: string
+        }
+        Returns: string
+      }
+      suggest_entity_edit: {
+        Args: {
+          p_assistant?: string
+          p_changes: Json
+          p_entity_id: string
+          p_entity_type: string
+          p_reason?: string
         }
         Returns: string
       }

@@ -174,3 +174,5 @@
 - [ ] Connecteur mcp (3.7.1, à jour avec main) : ne part qu’avec une publication du site ; publication demandée, fin à confirmer.
 - [ ] Essais connectés (pings, Pi, « Dans l’équipe », nouvelles du Fil, connecteur depuis Claude) : attendent un compte de contrôle.
 - À reprendre dans une migration ultérieure (performance, sans changer les droits) : index sur capability_sector_notes.topic_id, et (select auth.uid()) dans les règles de capability_sector_notes et capability_findings.
+
+- 2026-12-14 : migrations 20270117160000 à 190000 (#219-#224) et 20270116220000 (mode démo sans admins) appliquées ; scrape-entity et ai-storyteller redéployées ; connecteur (39 outils) part avec la publication du site. Reste : essais avec un compte connecté (PA).

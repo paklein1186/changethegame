@@ -876,7 +876,7 @@
       {
         "name": "update_entity",
         "title": "Update an entity's public profile",
-        "description": "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+        "description": "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. An image field (a quest's cover_image_url, logo_url, banner_url, avatar_url) takes only an https image address the user gave you. A quest's status changes with `set_quest_status`. The change is applied immediately; tell the user what you changed.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -1736,6 +1736,302 @@
           },
           "required": [
             "sectors"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_my_skill_sector",
+        "title": "Change the sector of one of my skills",
+        "description": "Move one of the signed-in user's skills to another sector (a site theme), exactly as their profile does: the skill and its other-language twin get that sector, marked as chosen by the user, so the engine no longer moves it. Take skill_id and sector_id from `list_my_skills` (sector_id must be an existing theme); send sector_id null to leave the skill without a sector. Only do it when the user asks or agrees; tell them what moved.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The skill id, from list_my_skills."
+            },
+            "sector_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The new sector (a theme id from list_my_skills), or null for no sector."
+            }
+          },
+          "required": [
+            "skill_id",
+            "sector_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "remove_my_skill",
+        "title": "Remove one of my skills",
+        "description": "Remove a skill from the signed-in user's profile, exactly as « Retirer » on their profile: the skill (and its other-language twin) is set aside, not erased, so it is never proposed again, and the platform pauses its free skill service (never deletes it). Take skill_id from `list_my_skills`. Only do it when the user asks for this skill to go; tell them they can confirm it again from their profile.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The skill id, from list_my_skills."
+            }
+          },
+          "required": [
+            "skill_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_my_subtask",
+        "title": "Update a quest subtask assigned to me",
+        "description": "Change a quest subtask assigned to the signed-in user (from `list_my_tasks`, assigned_quest_subtasks): its title, description, due date, or its progress (TODO or IN_PROGRESS). To mark it done use `complete_my_subtask`, to give it up `leave_my_subtask`. The platform refuses when the quest is closed or read-only for the user; tell the user what changed.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300,
+              "description": "New title."
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 5000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "New description; null or an empty string clears it."
+            },
+            "due_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "New due date in YYYY-MM-DD format; null clears it."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "TODO",
+                "IN_PROGRESS"
+              ],
+              "description": "New progress. Done is complete_my_subtask."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_my_subtask",
+        "title": "Mark a quest subtask assigned to me as done",
+        "description": "Mark a quest subtask assigned to the signed-in user as done, exactly as ticking it on their home task board: the subtask becomes DONE and the user's usual contribution is recorded once (half a day weighted by the task), which the platform turns into $CTG by itself. Only do it when the user says the task is done. The platform refuses when the quest is closed or read-only for the user.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "leave_my_subtask",
+        "title": "Give up a quest subtask assigned to me",
+        "description": "Remove the signed-in user from the assignees of a quest subtask they no longer carry (the counterpart of taking an open task). Only the user themselves leaves: other assignees stay, the task stays in the quest for someone else to take, and nothing is recorded as a contribution. Refused when the task is already done or the quest is closed or read-only for the user. Ask the user before giving up a task, and suggest telling the quest's team.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_quest_status",
+        "title": "Change the status of a quest I lead",
+        "description": "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (« Clôturer la quête » settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quest_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The quest id, from list_my_quests."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "OPEN",
+                "OPEN_FOR_PROPOSALS",
+                "ACTIVE",
+                "COMPLETED",
+                "CANCELLED"
+              ],
+              "description": "The new status."
+            }
+          },
+          "required": [
+            "quest_id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_integration_drafts",
+        "title": "List my pending integration drafts",
+        "description": "List the integration drafts the signed-in user still has to review (prepared with `propose_integration`): for each, its id, the organisation's name, when it was last updated, whether the user put it on hold, when it expires (30 days) and its review_url (/integrer/<id>), where the user validates it. Nothing else of a draft is returned: drafts hold extracts of internal documents. Validated drafts are gone from this list.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "suggest_entity_edit",
+        "title": "Suggest a change to a page the user does not manage",
+        "description": "Send a suggested change of the public profile of an organisation, guild or quest the user does not administer to the people who manage it (when update_entity says the user's rights do not allow the edit). Same fields and rules as update_entity: public profile fields only (see `editable_fields` from get_entity), never placeholder text or generated images; topics and territories cannot be suggested. Nothing changes until one of the page's admins accepts it; the change is then written with that admin's rights, and the user is notified of the decision. Ask the user before sending, and include a short reason (what the change brings, where the information comes from).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "organisation",
+                "guild",
+                "quest"
+              ],
+              "description": "Kind of entity."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entity id (from get_entity, find_existing or search)."
+            },
+            "changes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": "Fields to change, e.g. {\"description\": \"…\", \"website_url\": \"https://…\"}. An empty string or null empties the field."
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Why this change, and its source, shown to the page's admins."
+            },
+            "assistant": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "Your name, e.g. Claude, shown to the admins."
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "changes"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
