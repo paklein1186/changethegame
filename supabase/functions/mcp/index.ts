@@ -1775,6 +1775,22 @@ function pendingHref(a = ANY5()) {
   }
 }
 
+// src/lib/entityCompletion.ts
+function completionHref(type = "", id = "", step = "") {
+  if (!id) return null;
+  const q = step ? `completer=${encodeURIComponent(step)}` : "";
+  switch (type) {
+    case "QUEST":
+      return `/quests/${id}?tab=explore${q ? `&${q}` : ""}`;
+    case "GUILD":
+      return `/guilds/${id}?tab=overview${q ? `&${q}` : ""}`;
+    case "COMPANY":
+      return `/companies/${id}${q ? `?${q}` : ""}`;
+    default:
+      return null;
+  }
+}
+
 // src/lib/journeys.ts
 var JOURNEY_KINDS = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
 var WAITING = /* @__PURE__ */ new Set(["claim.accepted", "skills.first_booking"]);
@@ -1846,15 +1862,16 @@ function stepHref(j = ANY6(), step = ANY6(), userId = "") {
     case "profile.interests":
       return "/me?tab=houses";
     // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    // Présentation, image et premier besoin s'ouvrent sur la vue d'ensemble, avec une proposition à valider
+    // (« À compléter », PA 2026-12-14) : les réglages laissaient la personne sans savoir quoi faire.
     case "initiative.presentation":
     case "initiative.picture":
-      return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.first_need":
+      return completionHref(j.context_type, id, step.key);
     case "initiative.members":
       return `/guilds/${id}/settings?tab=members`;
     case "initiative.team":
       return `/quests/${id}/settings?tab=register`;
-    case "initiative.first_need":
-      return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
     default:
       return null;
   }

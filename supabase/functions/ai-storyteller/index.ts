@@ -182,6 +182,22 @@ keep its facts and improve its clarity.
 Return ONLY valid JSON: { "text": "the presentation" }`;
         break;
 
+      case "entity_presentation":
+        // « À compléter » (PA, 2026-12-14) : une présentation tirée du site de l'initiative, relue avant publication.
+        userPrompt = `Write the public presentation of ${context.kind === "QUEST" ? "a project" : context.kind === "COMPANY" ? "an organisation" : "a collective, network or place"} (60-150 words).
+Name: ${context.title || "Unnamed"}
+Website: ${context.website || "none"}
+What the website says about itself: "${String(context.siteDescription || "").slice(0, 600)}"
+Text found on the website: "${String(context.siteExcerpt || "").slice(0, 2500)}"
+Notes from the person: "${String(context.notes || "").slice(0, 600)}"
+Current description: "${context.currentText || "empty"}"
+
+Say what it does, for whom and where, in plain words, using only these facts. Ignore menus, cookie banners and
+navigation text. If the facts are thin, write two or three sentences only.
+
+Return ONLY valid JSON: { "text": "the presentation" }`;
+        break;
+
       case "need_description":
         userPrompt = `Describe a need posted by a project, so that the right person recognises they can help (40-100 words).
 Project: ${context.questTitle || "Unnamed"}

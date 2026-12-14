@@ -16799,6 +16799,10 @@
     }
   },
   "serviceFormats": {
+    "pickTopics": "Pick one or more topics, by sector",
+    "chosen_one": "{{count}} topic chosen.",
+    "chosen_other": "{{count}} topics chosen: the first is the main topic, the others are recalled in your message.",
+    "alsoTopics": "Other topics wanted:",
     "topic": "Topic",
     "topicFree": "Open topic (say more in the message)",
     "topics": "Possible topics:",
@@ -16965,7 +16969,10 @@
     "othersHint": "A skill ticked “separate offer” or a service you created.",
     "othersEmpty": "No other offer yet.",
     "create": "Create an offer",
-    "empty": "{{name}} doesn't offer anything to book yet."
+    "empty": "{{name}} doesn't offer anything to book yet.",
+    "seeAll": "Skills and services",
+    "moreOffers_one": "+ {{count}} more offer",
+    "moreOffers_other": "+ {{count}} more offers"
   },
   "questTeamSkills": {
     "title": "In the team",
@@ -16993,5 +17000,59 @@
     "post": "Post",
     "someone": "Someone",
     "updateOf": "News · {{place}}"
+  },
+  "exploreUserCard": {
+    "skills": "Skills",
+    "moreSkills_one": "+ {{count}} skill",
+    "moreSkills_other": "+ {{count}} skills",
+    "services_one": "{{count}} service to book",
+    "services_other": "{{count}} services to book"
+  },
+  "guildMemberSectors": {
+    "title": "What the network can do",
+    "hint": "Sectors where members have confirmed skills, by number of people.",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
+  },
+  "entityCompletion": {
+    "title": "To complete",
+    "subtitle_one": "{{count}} thing is still missing to make your page inviting: we suggest something, you choose.",
+    "subtitle_other": "{{count}} things are still missing to make your page inviting: we suggest something, you choose.",
+    "hide": "Hide",
+    "saveFailed": "Saving was refused: check that you manage this page.",
+    "saved": "It's live.",
+    "publish": "Publish",
+    "siteLabel": "Website address",
+    "sitePlaceholder": "mysite.org",
+    "steps": {
+      "presentation": {
+        "title": "A presentation",
+        "hint": "Written from your website or a few words of yours, to review before publishing.",
+        "propose": "Suggest a presentation",
+        "notes": "No website? Say in a few words what you do, for whom and where.",
+        "fromNotes": "Write from these words",
+        "draft": "Presentation",
+        "review": "Review it: nothing is published until you click « Publish ».",
+        "failed": "No suggestion yet: write a few words below or write it yourself."
+      },
+      "picture": {
+        "title": "A logo or picture",
+        "titleCover": "A cover picture",
+        "hint": "Pick one of your website's pictures, or upload your own.",
+        "propose": "Look on the website",
+        "pick": "Pictures found on the website: click the one to use.",
+        "use": "Use",
+        "none": "No usable picture on this website: upload your own.",
+        "upload": "Or upload a picture"
+      },
+      "first_need": {
+        "title": "A first need",
+        "hint": "What would help you now: ideas from your title and presentation, added in one click.",
+        "noQuest": "Needs are published in a quest: create the first one, then come back here.",
+        "createQuest": "Create a first quest",
+        "forQuest": "For the quest",
+        "writeOwn": "Or write a need yourself"
+      }
+    }
   }
 }

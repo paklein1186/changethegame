@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestOffer, serviceFormat, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
+import { closestOffer, notesWithTopics, serviceFormat, toggleTopic, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
 
 describe("formats de services", () => {
   it("reconnaît les formats", () => {
@@ -35,5 +35,19 @@ describe("topicsBySector", () => {
     expect(groups.map((g) => [g.sectorId, g.topics.map((x) => x.id)])).toEqual([
       ["terr", ["b", "c"]], ["ia", ["a"]], [null, ["d", "e"]],
     ]);
+  });
+});
+
+describe("plusieurs sujets pour une demande", () => {
+  it("garde l'ordre des choix : le premier reste le sujet principal", () => {
+    expect(toggleTopic(toggleTopic(["a"], "b"), "c")).toEqual(["a", "b", "c"]);
+    expect(toggleTopic(["a", "b", "c"], "a")).toEqual(["b", "c"]);
+  });
+  it("rappelle les autres sujets en tête du message, et ne change rien avec un seul sujet", () => {
+    expect(notesWithTopics(" Bonjour ", [], "Autres sujets souhaités :")).toBe("Bonjour");
+    expect(notesWithTopics("", [], "Autres sujets souhaités :")).toBeNull();
+    expect(notesWithTopics("Bonjour", ["Facilitation", "IA"], "Autres sujets souhaités :"))
+      .toBe("Autres sujets souhaités : Facilitation, IA\n\nBonjour");
+    expect(notesWithTopics("", ["IA"], "Autres sujets souhaités :")).toBe("Autres sujets souhaités : IA");
   });
 });
