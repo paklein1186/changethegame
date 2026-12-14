@@ -116,6 +116,48 @@ export function filterMethodologies(items: MethodologyListItem[], f: Methodology
   });
 }
 
+/**
+ * Nombre de fiches derrière chaque valeur de facette, compte tenu des autres filtres (PA, 2026-12-15 : des puces sans
+ * fiche vidaient la liste et les filtres semblaient cassés). Dans une même facette les valeurs s'ajoutent (« ou ») :
+ * le compte d'une valeur ignore donc la sélection de sa propre facette. Clé : `kind:code`.
+ */
+export function facetCounts(items: MethodologyListItem[], f: MethodologyFilters): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const kind of FACET_KINDS) {
+    const others = filterMethodologies(items, { ...f, facets: f.facets.filter((v) => v.kind !== kind) });
+    for (const m of others) {
+      for (const code of new Set(m.facets.filter((v) => v.kind === kind).map((v) => v.code))) {
+        counts.set(`${kind}:${code}`, (counts.get(`${kind}:${code}`) ?? 0) + 1);
+      }
+    }
+  }
+  return counts;
+}
+
+/** Valeurs de facette présentes sur au moins une fiche du catalogue (les autres ne sont pas proposées). Clé : `kind:code`. */
+export function usedFacetKeys(items: MethodologyListItem[]): Set<string> {
+  return new Set(items.flatMap((m) => m.facets.map((v) => `${v.kind}:${v.code}`)));
+}
+
+/**
+ * Publics réellement visés par les fiches, du plus fréquent au moins fréquent, une fois chacun (sans casse), avec le
+ * nombre de fiches compte tenu des autres filtres : remplace la saisie libre, où « élus » ne trouvait rien.
+ */
+export function audienceOptions(items: MethodologyListItem[], f: MethodologyFilters): { value: string; total: number; count: number }[] {
+  const others = new Set(filterMethodologies(items, { ...f, audience: "" }).map((m) => m.id));
+  const byKey = new Map<string, { value: string; total: number; count: number }>();
+  for (const m of items) {
+    for (const a of new Set(m.audiences.map((x) => x.trim()).filter(Boolean))) {
+      const key = a.toLocaleLowerCase();
+      const row = byKey.get(key) ?? { value: a, total: 0, count: 0 };
+      row.total += 1;
+      if (others.has(m.id)) row.count += 1;
+      byKey.set(key, row);
+    }
+  }
+  return [...byKey.values()].sort((a, b) => b.total - a.total || a.value.localeCompare(b.value));
+}
+
 /** Ajoute ou retire une valeur de facette d'une sélection. */
 export function toggleFacet(selected: FacetValue[], value: FacetValue): FacetValue[] {
   const has = selected.some((v) => v.kind === value.kind && v.code === value.code);

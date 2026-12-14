@@ -17637,7 +17637,8 @@
         "members": "Practised by its members"
       },
       "empty": "No methodology linked to this guild yet."
-    }
+    },
+    "allAudiences": "All audiences"
   },
   "siteReading": {
     "signInRequired": "Sign in to have a website read.",
