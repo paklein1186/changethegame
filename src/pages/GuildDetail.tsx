@@ -685,7 +685,7 @@ export default function GuildDetail() {
 
           <GuildMemberSectors guildId={guild.id} />
           {/* Méthodologies que la guilde publie ou utilise ; rien quand il n'y en a pas. */}
-          <EntityMethodologies entityType="GUILD" entityId={guild.id} />
+          <EntityMethodologies entityType="GUILD" entityId={guild.id} entityName={guild.name} canCreate={isAdmin} />
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
           {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}

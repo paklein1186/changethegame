@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, Users, Loader2, Compass, Lock } from "lucide-react";
+import { GraduationCap, Users, Loader2, Compass, Lock, Plus } from "lucide-react";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { Badge } from "@/components/ui/badge";
 import { PageShell } from "@/components/PageShell";
@@ -17,6 +17,7 @@ import { useMethodologyQuests } from "@/hooks/useMethodologyQuests";
 import { useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
 import { MethodologyCard } from "@/components/methodology/MethodologyCard";
 import { Button } from "@/components/ui/button";
+import { CREATE_METHODOLOGY_HREF } from "@/lib/methodologyProposals";
 
 export default function CoursesExplore({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
@@ -97,7 +98,10 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
             </h2>
             <p className="text-sm text-muted-foreground">{t("methodologies.exploreSubtitle")}</p>
           </div>
-          <Button size="sm" variant="outline" asChild><Link to="/methodologies">{t("methodologies.seeAll")}</Link></Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="ghost" asChild><Link to={CREATE_METHODOLOGY_HREF}><Plus className="h-4 w-4 mr-1" />{t("methodologies.propose")}</Link></Button>
+            <Button size="sm" variant="outline" asChild><Link to="/methodologies">{t("methodologies.seeAll")}</Link></Button>
+          </div>
         </div>
         {showMethodologyItems && (
           <div className={gridClassName}>

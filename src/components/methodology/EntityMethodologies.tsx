@@ -1,26 +1,46 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, Compass } from "lucide-react";
+import { BadgeCheck, Compass, Plus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import { useEntityMethodologies } from "@/hooks/useMethodologies";
 import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
 
 /**
  * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle déclare utiliser
  * (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
- * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché.
+ * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché,
+ * sauf pour ses admins (`canCreate`), qui y créent une méthodologie éditée par la structure (create_methodology vérifie).
  */
-export function EntityMethodologies({ entityType, entityId }: { entityType: "GUILD" | "COMPANY"; entityId: string }) {
+export function EntityMethodologies({ entityType, entityId, entityName, canCreate = false }: {
+  entityType: "GUILD" | "COMPANY"; entityId: string; entityName?: string; canCreate?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const { data } = useEntityMethodologies(entityType, entityId);
-  if (!data || (data.uses.length === 0 && data.members.length === 0)) return null;
+  const [createOpen, setCreateOpen] = useState(false);
+  const empty = !data || (data.uses.length === 0 && data.members.length === 0);
+  if (empty && !canCreate) return null;
   return (
     <section className="space-y-3" aria-labelledby={`methodologies-${entityId}`}>
-      <h3 id={`methodologies-${entityId}`} className="font-display font-semibold flex items-center gap-2">
-        <Compass className="h-4 w-4 text-primary" /> {t("methodologies.entityBlock.title")}
-      </h3>
-      {data.uses.length > 0 && (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={`methodologies-${entityId}`} className="font-display font-semibold flex items-center gap-2">
+          <Compass className="h-4 w-4 text-primary" /> {t("methodologies.entityBlock.title")}
+        </h3>
+        {canCreate && (
+          <Button size="sm" variant="outline" className="h-8" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5 mr-1" /> {t("methodologyCreation.entityCreate")}
+          </Button>
+        )}
+      </div>
+      {canCreate && empty && <p className="text-sm text-muted-foreground">{t("methodologyCreation.entityEmpty")}</p>}
+      {canCreate && (
+        <MethodologyEditDialog open={createOpen} onOpenChange={setCreateOpen}
+          initialPublisher={{ type: entityType, id: entityId, name: entityName ?? "" }} />
+      )}
+      {data && data.uses.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.weUse")}</p>
           <ul className="space-y-1">
@@ -35,7 +55,7 @@ export function EntityMethodologies({ entityType, entityId }: { entityType: "GUI
           </ul>
         </div>
       )}
-      {data.members.length > 0 && (
+      {data && data.members.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.membersPractise")}</p>
           <ul className="space-y-2">

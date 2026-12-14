@@ -16962,7 +16962,7 @@
     "failed": "Impossible d'enregistrer",
     "autoTitle": "Ce que mon assistant peut publier sans moi",
     "autoHint": "Par défaut, tout attend votre accord ici. Cochez un type pour que votre assistant le publie directement, avec vos droits : il vous dira ce qu'il a publié.",
-    "autoNever": "Projets et acteurs attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
+    "autoNever": "Projets, acteurs et méthodologies attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
     "doneTitle": "Publié récemment",
     "auto": "publié par l'assistant",
     "kinds": {
@@ -16971,7 +16971,8 @@
       "nouvelle": "Nouvelle",
       "tache": "Tâche",
       "projet": "Projet",
-      "acteur": "Acteur"
+      "acteur": "Acteur",
+      "methodologie": "Méthodologie"
     },
     "autoKinds": {
       "besoin": "Ce qui manque à une quête que vous menez.",
@@ -17046,6 +17047,22 @@
       "delete": "Supprimer",
       "deleted": "Veille supprimée"
     }
+  },
+  "methodologyProposals": {
+    "title_one": "{{count}} méthodologie proposée",
+    "title_other": "{{count}} méthodologies proposées",
+    "hint": "Votre assistant a repéré ces manières de faire réutilisables. Relisez-les, corrigez-les si besoin : « Créer la méthodologie » publie sa fiche sous licence libre, et vous en devenez gardien·ne. Rien n'est créé sans votre clic.",
+    "variant": "Variante",
+    "variantOf": "Variante de",
+    "publishedBy": "Publiée au nom de {{name}}",
+    "inMyName": "Publiée en mon nom",
+    "create": "Créer la méthodologie",
+    "createVariant": "Créer la variante",
+    "created": "Méthodologie créée"
+  },
+  "methodologyCreation": {
+    "entityCreate": "Créer une méthodologie éditée par cette structure",
+    "entityEmpty": "Aucune méthodologie n'est encore liée à cette page. Publiez une méthode que votre structure a conçue : elle apparaîtra ici et dans la liste des méthodologies."
   },
   "serviceFormats": {
     "pickTopics": "Choisissez un ou plusieurs sujets, par secteur",

@@ -29,6 +29,7 @@
   "lib/mcp/tools/list-my-tasks.ts": 3,
   "lib/mcp/tools/log-watch-run.ts": 4,
   "lib/mcp/tools/propose-integration.ts": 3,
+  "lib/mcp/tools/propose-methodology.ts": 2,
   "lib/mcp/tools/propose-my-skills.ts": 3,
   "lib/mcp/tools/propose-quest-items.ts": 4,
   "lib/mcp/tools/propose-quest-to-guild.ts": 3,

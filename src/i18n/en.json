@@ -16962,7 +16962,7 @@
     "failed": "Could not save",
     "autoTitle": "What my assistant may publish without me",
     "autoHint": "By default, everything waits for your approval here. Tick a kind to let your assistant publish it directly, with your rights: it will tell you what it published.",
-    "autoNever": "Projects and actors always wait for your agreement. Guilds and organisations are never created this way: they go through an integration dossier you validate.",
+    "autoNever": "Projects, actors and methodologies always wait for your agreement. Guilds and organisations are never created this way: they go through an integration dossier you validate.",
     "doneTitle": "Recently published",
     "auto": "published by the assistant",
     "kinds": {
@@ -16971,7 +16971,8 @@
       "nouvelle": "News",
       "tache": "Task",
       "projet": "Project",
-      "acteur": "Actor"
+      "acteur": "Actor",
+      "methodologie": "Methodology"
     },
     "autoKinds": {
       "besoin": "What a quest you lead lacks.",
@@ -17046,6 +17047,22 @@
       "delete": "Delete",
       "deleted": "Watch deleted"
     }
+  },
+  "methodologyProposals": {
+    "title_one": "{{count}} proposed methodology",
+    "title_other": "{{count}} proposed methodologies",
+    "hint": "Your assistant found these reusable ways of doing things. Read them and correct them if needed: “Create the methodology” publishes its card under an open licence, and you become its steward. Nothing is created without your click.",
+    "variant": "Variant",
+    "variantOf": "Variant of",
+    "publishedBy": "Published on behalf of {{name}}",
+    "inMyName": "Published in my name",
+    "create": "Create the methodology",
+    "createVariant": "Create the variant",
+    "created": "Methodology created"
+  },
+  "methodologyCreation": {
+    "entityCreate": "Create a methodology published by this organisation",
+    "entityEmpty": "No methodology is linked to this page yet. Publish a method your organisation designed: it will appear here and in the list of methodologies."
   },
   "serviceFormats": {
     "pickTopics": "Pick one or more topics, by sector",

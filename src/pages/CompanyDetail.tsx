@@ -378,7 +378,7 @@ export default function CompanyDetail() {
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
           <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
           <EntityQuestLinks entityType="COMPANY" entityId={company.id} />
-          <EntityMethodologies entityType="COMPANY" entityId={company.id} />
+          <EntityMethodologies entityType="COMPANY" entityId={company.id} entityName={company.name} canCreate={isAdmin} />
         </TabsContent>
 
         {/* Partnerships */}
