@@ -16997,5 +16997,15 @@
     "post": "Post",
     "someone": "Someone",
     "updateOf": "News · {{place}}"
+  },
+  "assumedNeedsReview": {
+    "title_one": "{{count}} assumed need awaits your opinion",
+    "title_other": "{{count}} assumed needs await your opinion",
+    "intro_one": "Detected by the assistant in a quest you manage: add what is right, dismiss the rest.",
+    "intro_other": "Detected by the assistant in {{count}} quests you manage: add what is right, dismiss the rest.",
+    "more": "See the {{count}} others",
+    "less": "Show less",
+    "dismissAll": "Dismiss all for this quest",
+    "openQuest": "Open the quest"
   }
 }
