@@ -218,10 +218,10 @@ export default function MetaHome() {
             <p className="mt-4 text-muted-foreground leading-relaxed">{m("coopDesc")}</p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
               <Button variant="outline" asChild>
-                <Link to="/vision">{m("coopVision")}</Link>
+                <Link to="/about?tab=cooperative">{t("aboutHub.homeCoopCta")}</Link>
               </Button>
               <Button variant="outline" asChild>
-                <Link to="/team">{m("coopTeam")}</Link>
+                <Link to="/about?tab=team">{t("aboutHub.tabs.team")}</Link>
               </Button>
             </div>
           </div>

@@ -46,7 +46,11 @@ Trois-Tiers, a Belgian network of places and practitioners, runs on changethegam
 - Website: https://changethegame.xyz
 - Home: https://changethegame.xyz/home
 - About: https://changethegame.xyz/about
-- How it works: https://changethegame.xyz/how-it-works
+- How it works: https://changethegame.xyz/about?tab=how-it-works
+- Cooperative: https://changethegame.xyz/about?tab=cooperative
+- Team and networks: https://changethegame.xyz/about?tab=team
+- Manifesto: https://changethegame.xyz/about?tab=manifesto
+- Roadmap: https://changethegame.xyz/about?tab=roadmap
 - Explore: https://changethegame.xyz/explore
 - Integrate a network with an AI assistant: https://changethegame.xyz/integrer
 - Economy: https://changethegame.xyz/ecosystem

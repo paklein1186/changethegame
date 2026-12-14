@@ -1,13 +1,13 @@
 import { ContentPageShell, ContentSection, ContentList, ContentCTA } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
 
-export default function AboutPage() {
+export default function AboutPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const valuesList = t("aboutPage.valuesList", { returnObjects: true }) as string[];
   const whatYouCanDoList = t("aboutPage.whatYouCanDoList", { returnObjects: true }) as string[];
 
   return (
-    <ContentPageShell title={t("pages.about.title")} subtitle={t("pages.about.subtitle")}>
+    <ContentPageShell embedded={embedded} title={t("pages.about.title")} subtitle={t("pages.about.subtitle")}>
       <ContentSection title={t("aboutPage.purpose")}>
         <p>{t("aboutPage.purposeText")}</p>
       </ContentSection>
