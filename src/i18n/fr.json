@@ -1143,7 +1143,9 @@
     "sortMostXP": "Plus d'XP",
     "sortNewest": "Plus récent",
     "mostShared": "Plus partagés",
-    "recent": "Récent"
+    "recent": "Récent",
+    "less": "Réduire",
+    "allTopics": "Toutes les thématiques"
   },
   "tabs": {
     "needs": "Besoins",
