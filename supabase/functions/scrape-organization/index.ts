@@ -1,28 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Listes de blocage partagées avec scrape-entity et enrich-actor-company.
+import { isBlockedHost } from "../_shared/site-reading.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-const BLOCKED_HOSTS = [
-  "localhost", "127.0.0.1", "0.0.0.0", "::1",
-  "169.254.169.254",
-  "metadata.google.internal",
-];
-
-const BLOCKED_IP_RANGES = [
-  /^10\./, /^172\.(1[6-9]|2[0-9]|3[01])\./,
-  /^192\.168\./, /^0\./,
-  /^fd[0-9a-f]{2}:/i, /^fe80:/i,
-];
-
-function isBlockedHost(hostname: string): boolean {
-  const h = hostname.toLowerCase();
-  if (BLOCKED_HOSTS.includes(h)) return true;
-  return BLOCKED_IP_RANGES.some((p) => p.test(h));
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {

@@ -80,6 +80,7 @@ import { GuildWhoCanSettings } from "@/components/guild/GuildWhoCanSettings";
 import { GuildDuesModePicker } from "@/components/guild/GuildDuesModePicker";
 import { territoryChanges } from "@/lib/guildTerritories";
 import { EntityLinksPanel } from "@/components/links/EntityLinksPanel";
+import { EntityQuestLinks } from "@/components/links/QuestLinkBlocks";
 import { EntityMemberships } from "@/components/join/EntityMemberships";
 import { GuildQuestClassesSettings } from "@/components/guild/GuildQuestClassesSettings";
 
@@ -1079,6 +1080,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
               {activeTab === "partnerships" && (
                 <div className="space-y-10">
                   <EntityLinksPanel entityType="GUILD" entityId={guildId} />
+                  <EntityQuestLinks entityType="GUILD" entityId={guildId} manage />
                   <PartnershipsTab entityType="GUILD" entityId={guildId} isAdmin={true} />
                 </div>
               )}

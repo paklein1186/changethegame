@@ -1174,7 +1174,6 @@
     "createQuest": "Create Quest",
     "createService": "Create Service",
     "createCourse": "Create Course",
-    "postJob": "Post a Job",
     "questDrafts": "Quest Drafts",
     "guildDrafts": "Guild Drafts",
     "podDrafts": "Pod Drafts",
@@ -1813,7 +1812,7 @@
       },
       {
         "title": "Democratic governance",
-        "desc": "Decisions are made collectively. Governance weight is a hybrid of XP reputation and shareholding — not money alone."
+        "desc": "Decisions are made collectively. At the general assembly, each person has one vote, by their highest share class — never a sum of shares, never weighted by XP."
       },
       {
         "title": "Surplus reinvested",
@@ -1846,28 +1845,26 @@
     "classAGovWeightVal": "XP + shareholding",
     "classAAccessNote": "Access is by application only. We look for long-term alignment, not just capital.",
     "applyClassA": "Apply for Class A",
-    "classBTitle": "Class B — Stewards",
+    "classBTitle": "Class B — Members",
     "classBSub": "Active participation · Open to all Humans",
-    "classBBadge": "Open access",
-    "classBDesc": "Class B is open to any Human on the platform who wants to go beyond using the tool — and actually own a piece of it. Stewards support the project financially, influence its direction, and participate in governance proportional to their XP level and contribution history.",
+    "classBBadge": "Open to all, subject to approval",
+    "classBDesc": "Class B is open to any Human on the platform who wants to go beyond using the tool — and actually own a piece of it. Members support the project financially and have one vote at the general assembly, the same for everyone: neither XP, nor level, nor the number of shares weighs on it.",
     "classBRights": [
-      "Proportional governance voting (XP-weighted)",
-      "Access to member assemblies & gatherings",
-      "Roadmap influence and feature voting",
-      "Dividend eligibility (annual surplus)",
-      "Visibility as a platform co-owner",
-      "Early access to new features"
+      "1 vote at the general assembly",
+      "Access to assemblies",
+      "No XP weighting, no level required",
+      "No dividend"
     ],
     "classBPrice": "Price per share",
     "classBPriceVal": "€10",
     "classBGovWeight": "Governance weight",
-    "classBGovWeightVal": "XP + shares held",
-    "classBXPReq": "XP required",
-    "classBXPReqVal": "Level 5+ to vote",
+    "classBGovWeightVal": "1 vote per person",
+    "classBLevelReq": "Level required",
+    "classBLevelReqVal": "None",
     "classBTransfer": "Transferable",
     "classBTransferVal": "No (mission-bound)",
-    "classBGovNote": "Governance rights scale with XP: levels 5–8 unlock voting, 9–12 proposals, 13–15 council eligibility.",
-    "joinClassB": "Join as a Class B Steward",
+    "classBGovNote": "One vote per person, however many shares they hold. The subscription is charged right away and refunded if the circle declines the admission.",
+    "joinClassB": "Become a member (Class B)",
     "classCTitle": "Class C — Strategic Partners",
     "classCSub": "Institutional · Foundations · Impact investors",
     "classCBadge": "By invitation",
@@ -1890,7 +1887,7 @@
     "classCNote": "Not publicly tradable. Bound by mission protection clause. Requires strategic alignment review.",
     "requestClassC": "Request Strategic Participation",
     "governanceTitle": "How governance works",
-    "governanceDesc": "Governance weight is a hybrid of XP (non-transferable reputation earned through activity) and shareholding. XP is the primary gating mechanism — money alone does not grant influence.",
+    "governanceDesc": "At the general assembly, each member of the cooperative has one vote, by their highest admitted share class (B: 1, C: 2, A: 3), never a sum: neither XP nor the number of shares weighs on this vote. XP, non-transferable reputation earned through activity, marks participation tiers on the platform.",
     "govLevels": [
       {
         "levels": "Levels 1–4",
@@ -1921,7 +1918,7 @@
       {
         "pct": "30%",
         "label": "Shareholders",
-        "desc": "Dividend distribution to all share classes"
+        "desc": "Dividend distribution to the shares entitled to it (not Class B)"
       },
       {
         "pct": "20%",
@@ -1945,7 +1942,7 @@
     ],
     "ctaTitle": "Ready to become a co-owner?",
     "ctaDesc": "We're building this with you, for you, and ultimately owned by you. Choose your level of commitment and join the venture.",
-    "ctaClassB": "Join as Class B Steward",
+    "ctaClassB": "Become a member (Class B)",
     "ctaClassA": "Apply for Class A",
     "ctaClassC": "Strategic Partnership (C)"
   },
@@ -4234,28 +4231,6 @@
       "markedCompleted": "Meeting marked as completed"
     }
   },
-  "opportunities": {
-    "title": "Opportunities",
-    "subtitle": "Missions, jobs, services and courses in one place — browse by what you're looking for, not by category.",
-    "tabs": {
-      "all": "All",
-      "MISSION": "Missions",
-      "JOB": "Jobs",
-      "SERVICE": "Services",
-      "COURSE": "Courses"
-    },
-    "type": {
-      "MISSION": "Mission",
-      "JOB": "Job",
-      "SERVICE": "Service",
-      "COURSE": "Course"
-    },
-    "free": "Free",
-    "searchPlaceholder": "Search opportunities…",
-    "loading": "Loading opportunities…",
-    "empty": "No opportunities match your filters.",
-    "clearFilters": "Clear filters"
-  },
   "profileAgents": {
     "tab": "Agentic",
     "intro": "The AI agents you can use: the ones you hired yourself, and those attached to the guilds, pods and quests you belong to.",
@@ -4706,7 +4681,7 @@
         "title2": "Amplify its impact.",
         "sub": "Find new resources — places, skills, funding, partners — and make your ways of doing visible so they can spread elsewhere.",
         "cta1": "Showcase my initiative",
-        "cta2": "Explore opportunities"
+        "cta2": "Explore needs"
       }
     },
     "entities": {
@@ -5221,7 +5196,7 @@
     "nature": {
       "projet": "Project",
       "mission": "Mission",
-      "methode": "Shared method"
+      "methode": "Methodology"
     },
     "dimensions": {
       "territorial": "Territorial",
@@ -5456,7 +5431,7 @@
   },
   "needsExplore": {
     "offerNotFound": "This need no longer exists or is no longer open.",
-    "intro": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers… By default, the ones that match what you can do.",
+    "intro": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers… By default, “For me”: open quests and their needs that call for a skill you have confirmed.",
     "scopeLabel": "Which needs to show",
     "scope": {
       "me": "For me",
@@ -5512,7 +5487,24 @@
     "offerUpdated": "Offer updated",
     "offerRelayed": "Offer saved. This place has no member on changethegame yet: the team has been told to pass it on.",
     "offerDone_one": "Offer sent: {{count}} person notified",
-    "offerDone_other": "Offer sent: {{count}} people notified"
+    "offerDone_other": "Offer sent: {{count}} people notified",
+    "introGuest": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers…",
+    "jobsHint": "Looking for a job?",
+    "jobsLink": "See job offers",
+    "forMe": {
+      "noSkills": "Confirm your skills to see the open quests and needs that match you: only confirmed skills are used for matching.",
+      "confirmSkills": "Confirm my skills",
+      "empty": "No open quest asks for one of your confirmed skills yet.",
+      "awaiting_one": "{{count}} need matches a skill you have not confirmed yet.",
+      "awaiting_other": "{{count}} needs match skills you have not confirmed yet.",
+      "count_one": "{{count}} quest needs your skills",
+      "count_other": "{{count}} quests need your skills",
+      "inTeam": "You are part of it",
+      "viaSkill": "Your skill: {{skill}}",
+      "moreQuests_one": "See {{count}} more quest",
+      "moreQuests_other": "See {{count}} more quests",
+      "less": "Show less"
+    }
   },
   "questAccess": {
     "whoSees": "Who sees this quest",
@@ -7061,7 +7053,6 @@
     "territoryPortal": "Territory Portal",
     "createBioregion": "Create Bioregion",
     "quests": "Quests",
-    "opportunities": "Opportunities",
     "missions": "Missions",
     "ideas": "Ideas"
   },
@@ -10835,7 +10826,7 @@
     "ctgToken": "$CTG Token",
     "shares": "Shares",
     "guardian": "Guardian",
-    "steward": "Steward",
+    "member": "Co-op member",
     "ctgToken2": "🌱 $CTG Token",
     "small": "Small",
     "standard": "Standard",
@@ -12531,7 +12522,7 @@
   },
   "uiSharesPage": {
     "purchaseFailed": "Purchase failed",
-    "changethegameIsCoOwnedByIts": "changethegame is co-owned by its members. Three share classes exist — Guardian (A), Steward (B), and Strategic Partner (C). Your voice and vote count through a fair logarithmic system.",
+    "changethegameIsCoOwnedByIts": "changethegame is co-owned by its members. Three share classes exist — Guardian (A), Member (B), and Strategic Partner (C). At the general assembly, each person has one vote, by their highest share class, never a sum.",
     "beforeBecomingAShareholderJoinThe": "Before becoming a shareholder, join the",
     "isFirstAndForemostACollaborative": "is first and foremost a collaborative ecosystem.",
     "youCanJoin": "You can join",
@@ -12578,15 +12569,17 @@
     "sharesPurchased": "Shares purchased!",
     "explore": "Explore",
     "guardian": "Guardian",
-    "steward": "Steward",
+    "member": "Co-op member",
     "governanceDecisions": "Governance decisions",
     "applicationOnly": "Application-Only",
     "guardianShares": "Guardian Shares",
     "strategicGovernanceVoting": "Strategic governance voting",
     "operationalDecisionPower": "Operational decision power",
     "classB": "Class B",
-    "stewardShares": "Steward Shares",
-    "symbolicGovernanceInputLightVote": "Symbolic governance input (light vote)",
+    "memberShares": "Member Shares",
+    "classBNoWeighting": "No XP weighting, no level required",
+    "classBNoDividend": "No dividend",
+    "classBAdmissionNote": "The subscription is charged right away and refunded if the circle declines the admission.",
     "total": "Total:",
     "buyClassBShares": "Buy Class B Shares",
     "classC": "Class C",
@@ -12698,7 +12691,7 @@
     "website": "Website",
     "twitter": "Twitter",
     "guardian": "Guardian",
-    "steward": "Steward",
+    "member": "Co-op member",
     "message": "Message",
     "unfollow": "Unfollow",
     "unblock": "Unblock",
@@ -13229,7 +13222,7 @@
     "readGuides": "Read guides",
     "browseServices": "Browse services",
     "explorePeople": "Explore people",
-    "browseOpportunities": "Browse opportunities",
+    "browseOpportunities": "Browse needs",
     "setAvailability": "Set availability",
     "discover": "Discover",
     "contribute": "Contribute",
@@ -13384,6 +13377,7 @@
     "guardian": "Guardian",
     "coreBuildersStrategicGovernance": "Core builders — strategic governance",
     "steward": "Steward",
+    "memberShareClass": "Member",
     "strategicPartner": "Strategic Partner",
     "strategicPartnersInstitutionalAlignment": "Strategic partners — institutional alignment",
     "reinvestmentReserve": "Reinvestment Reserve",
@@ -14450,7 +14444,34 @@
     "questPeople_other": "{{count}} people involved in its quests",
     "inQuest": "in the quest “{{quest}}”",
     "tile_one": "Network: {{count}} organisation",
-    "tile_other": "Network: {{count}} organisations"
+    "tile_other": "Network: {{count}} organisations",
+    "unconfirmed": "unconfirmed"
+  },
+  "questLinks": {
+    "questTitle": "Linked organisations",
+    "entityTitle": "Named in quests",
+    "unconfirmed": "Unconfirmed",
+    "unconfirmedHint": "Linked by the quest; the organisation has no manager yet to confirm it.",
+    "manageTitle": "Quests that name your organisation",
+    "manageHint": "A quest can name your organisation as place concerned, partner, funder or sponsor. Accept to validate the link, decline to remove it. Links proposed before the page had a manager were shown as \"unconfirmed\": they are waiting for you here.",
+    "empty": "No quest names this organisation yet.",
+    "hiddenQuest": "A quest you cannot see",
+    "states": {
+      "pending": "Awaiting your answer",
+      "validated": "Validated",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "actions": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "withdraw": "Cancel the request",
+      "remove": "Remove"
+    },
+    "accepted": "Link accepted",
+    "removed": "Link removed",
+    "failed": "The link could not be changed",
+    "confirmRemove": "Remove the link with the quest \"{{quest}}\"?"
   },
   "seatPlans": {
     "perSeat": "Price per seat",
@@ -15354,7 +15375,9 @@
     },
     "linkStatus": {
       "pending": "Pending",
-      "suspended": "Suspended"
+      "suspended": "Suspended",
+      "unconfirmed": "Unconfirmed",
+      "ended": "Ended"
     },
     "publicNeed": "Public need",
     "publicNeedHint": "Also visible to people who only see the quest's face (guild members, followers).",
@@ -16405,9 +16428,9 @@
     "buyMoreClassB": "Buy more Class B",
     "applyClassA": "Apply Class A",
     "becomeAMemberOfChangethegame": "Become a member of changethegame",
-    "coOwnThePlatformVoteOn": "Co-own the platform, vote on decisions, and shape the ecosystem's future. Three share classes: Guardian, Steward, and Strategic Partner.",
+    "coOwnThePlatformVoteOn": "Co-own the platform, vote on decisions, and shape the ecosystem's future. Three share classes: Guardian, Member, and Strategic Partner.",
     "guardian": "Guardian",
-    "steward": "Steward",
+    "member": "Co-op member",
     "weight": "Weight:",
     "governance": "Governance",
     "exploreStewardshipOptions": "Explore Stewardship Options"
@@ -16597,9 +16620,17 @@
     "MISSION": "Mission",
     "METHODOLOGY": "Methodology"
   },
+  "questNatureHelp": {
+    "IDEA": "A rough concept: share it, gather feedback, upgrade it when it's ready.",
+    "PROJECT": "A collaboration carried over time with contributors: a project, a programme, an offer, a piece of research.",
+    "MISSION": "A precise deliverable, with a clear budget and outcome.",
+    "METHODOLOGY": "A reusable way of doing things that others can apply: a workshop format, a fresco, a game, a guide, a protocol.",
+    "methodologyHint": "A methodology is not a project, a service offer, the creation of a structure, a training course or one-off discovery, or a research programme: those stay a Project or a Mission, even when they apply a method. A methodology is best shared as a Methodology card, with its practitioners and its licence.",
+    "methodologyLink": "Describe a methodology"
+  },
   "methodologyQuests": {
     "title": "“Methodology” quests",
-    "subtitle": "Quests that share a method, open to everyone or to their guild's members.",
+    "subtitle": "Quests that carry a methodology, a way of doing things others can reuse, open to everyone or to their guild's members.",
     "badge": "Quest · methodology",
     "membersOnly": "Guild members"
   },
@@ -17260,7 +17291,7 @@
   },
   "colleges": {
     "title": "My colleges",
-    "intro": "Each A or C member of the cooperative sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
+    "intro": "Each person or organisation holding an admitted A or C share sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
     "personTitle": "My seats",
     "companyTitle": "Seats of {{name}}",
     "shares_one": "{{count}} admitted A or C share",

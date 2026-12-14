@@ -1174,7 +1174,6 @@
     "createQuest": "Créer une quête",
     "createService": "Créer un service",
     "createCourse": "Créer une formation",
-    "postJob": "Publier une offre",
     "questDrafts": "Brouillons de quêtes",
     "guildDrafts": "Brouillons de guildes",
     "podDrafts": "Brouillons de pods",
@@ -1813,7 +1812,7 @@
       },
       {
         "title": "Gouvernance démocratique",
-        "desc": "Les décisions sont prises collectivement. Le poids de gouvernance est un hybride de réputation XP et d'actionnariat — pas seulement de l'argent."
+        "desc": "Les décisions sont prises collectivement. En assemblée générale, chaque personne a une voix, selon sa part la plus haute — jamais une somme de parts, jamais pondérée par l'XP."
       },
       {
         "title": "Surplus réinvesti",
@@ -1846,28 +1845,26 @@
     "classAGovWeightVal": "XP + actionnariat",
     "classAAccessNote": "Accès sur candidature uniquement. Nous recherchons l'alignement à long terme, pas seulement le capital.",
     "applyClassA": "Postuler pour la Classe A",
-    "classBTitle": "Classe B — Intendants",
-    "classBSub": "Participation active · Ouvert à tous les Humains",
-    "classBBadge": "Accès ouvert",
-    "classBDesc": "La Classe B est ouverte à tout Humain de la plateforme qui souhaite aller au-delà de l'utilisation de l'outil — et en posséder une part. Les intendants soutiennent financièrement le projet, influencent sa direction et participent à la gouvernance proportionnellement à leur niveau XP.",
+    "classBTitle": "Classe B — Sociétaires",
+    "classBSub": "Participation active · Ouverte à tous les Humains",
+    "classBBadge": "Ouverte à tous, sur agrément",
+    "classBDesc": "La Classe B est ouverte à tout Humain de la plateforme qui souhaite aller au-delà de l'utilisation de l'outil — et en posséder une part. Les sociétaires soutiennent financièrement le projet et ont une voix en assemblée générale, la même pour chacun·e : ni l'XP, ni le niveau, ni le nombre de parts ne la pondèrent.",
     "classBRights": [
-      "Vote proportionnel en gouvernance (pondéré par l'XP)",
-      "Accès aux assemblées et rassemblements",
-      "Influence sur la feuille de route et vote sur les fonctionnalités",
-      "Éligibilité aux dividendes (surplus annuel)",
-      "Visibilité en tant que copropriétaire",
-      "Accès anticipé aux nouvelles fonctionnalités"
+      "1 voix en assemblée générale",
+      "Accès aux assemblées",
+      "Sans pondération par l'XP, sans niveau requis",
+      "Sans dividende"
     ],
-    "classBPrice": "Prix par action",
+    "classBPrice": "Prix par part",
     "classBPriceVal": "10 €",
     "classBGovWeight": "Poids de gouvernance",
-    "classBGovWeightVal": "XP + actions détenues",
-    "classBXPReq": "XP requis",
-    "classBXPReqVal": "Niveau 5+ pour voter",
+    "classBGovWeightVal": "1 voix par personne",
+    "classBLevelReq": "Niveau requis",
+    "classBLevelReqVal": "Aucun",
     "classBTransfer": "Transférable",
     "classBTransferVal": "Non (lié à la mission)",
-    "classBGovNote": "Les droits de gouvernance évoluent avec l'XP : niveaux 5–8 débloquent le vote, 9–12 les propositions, 13–15 l'éligibilité au conseil.",
-    "joinClassB": "Rejoindre en tant qu'Intendant Classe B",
+    "classBGovNote": "Une voix par personne, quel que soit le nombre de parts. La souscription est encaissée tout de suite et remboursée si le cercle refuse l'agrément.",
+    "joinClassB": "Devenir sociétaire (Classe B)",
     "classCTitle": "Classe C — Partenaires stratégiques",
     "classCSub": "Institutionnel · Fondations · Investisseurs d'impact",
     "classCBadge": "Sur invitation",
@@ -1890,7 +1887,7 @@
     "classCNote": "Non négociable publiquement. Lié par une clause de protection de la mission. Nécessite une revue d'alignement stratégique.",
     "requestClassC": "Demander une participation stratégique",
     "governanceTitle": "Comment fonctionne la gouvernance",
-    "governanceDesc": "Le poids de gouvernance est un hybride de l'XP (réputation non transférable gagnée par l'activité) et de l'actionnariat. L'XP est le mécanisme principal — l'argent seul ne confère pas d'influence.",
+    "governanceDesc": "En assemblée générale, chaque sociétaire a une voix, selon sa part agréée la plus haute (B : 1, C : 2, A : 3), jamais une somme : ni l'XP ni le nombre de parts ne pondèrent ce vote. L'XP, réputation non transférable gagnée par l'activité, marque les paliers de participation sur la plateforme.",
     "govLevels": [
       {
         "levels": "Niveaux 1–4",
@@ -1921,7 +1918,7 @@
       {
         "pct": "30%",
         "label": "Actionnaires",
-        "desc": "Distribution de dividendes à toutes les classes d'actions"
+        "desc": "Distribution de dividendes aux parts qui y ouvrent droit (pas la part B)"
       },
       {
         "pct": "20%",
@@ -1945,7 +1942,7 @@
     ],
     "ctaTitle": "Prêt·e à devenir copropriétaire ?",
     "ctaDesc": "Nous construisons cela avec vous, pour vous, et ultimement détenu par vous. Choisissez votre niveau d'engagement et rejoignez l'aventure.",
-    "ctaClassB": "Rejoindre en Classe B",
+    "ctaClassB": "Devenir sociétaire (Classe B)",
     "ctaClassA": "Postuler pour la Classe A",
     "ctaClassC": "Partenariat stratégique (C)"
   },
@@ -4234,28 +4231,6 @@
       "markedCompleted": "Réunion marquée comme terminée"
     }
   },
-  "opportunities": {
-    "title": "Opportunités",
-    "subtitle": "Missions, offres d'emploi, services et formations au même endroit — parcourez par ce que vous cherchez, pas par catégorie.",
-    "tabs": {
-      "all": "Toutes",
-      "MISSION": "Missions",
-      "JOB": "Emplois",
-      "SERVICE": "Services",
-      "COURSE": "Formations"
-    },
-    "type": {
-      "MISSION": "Mission",
-      "JOB": "Emploi",
-      "SERVICE": "Service",
-      "COURSE": "Formation"
-    },
-    "free": "Gratuit",
-    "searchPlaceholder": "Rechercher une opportunité…",
-    "loading": "Chargement des opportunités…",
-    "empty": "Aucune opportunité ne correspond à vos filtres.",
-    "clearFilters": "Réinitialiser les filtres"
-  },
   "profileAgents": {
     "tab": "Agentique",
     "intro": "Les agents IA que vous pouvez utiliser : ceux que vous avez loués vous-même, et ceux attachés aux guildes, pods et quêtes dont vous faites partie.",
@@ -4706,7 +4681,7 @@
         "title2": "Amplifiez son impact.",
         "sub": "Trouvez de nouvelles ressources — lieux, compétences, financements, partenaires — et rendez visibles vos manières de faire pour qu'elles essaiment ailleurs.",
         "cta1": "Faire connaître mon initiative",
-        "cta2": "Explorer les opportunités"
+        "cta2": "Explorer les besoins"
       }
     },
     "entities": {
@@ -5221,7 +5196,7 @@
     "nature": {
       "projet": "Projet",
       "mission": "Mission",
-      "methode": "Méthode partagée"
+      "methode": "Méthodologie"
     },
     "dimensions": {
       "territorial": "Territorial",
@@ -5456,7 +5431,7 @@
   },
   "needsExplore": {
     "offerNotFound": "Ce besoin n'existe plus ou n'est plus ouvert.",
-    "intro": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, ceux qui correspondent à ce que vous savez faire.",
+    "intro": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, « Pour moi » : les quêtes ouvertes et leurs besoins qui demandent une compétence que vous avez confirmée.",
     "scopeLabel": "Quels besoins afficher",
     "scope": {
       "me": "Pour moi",
@@ -5512,7 +5487,24 @@
     "offerUpdated": "Proposition mise à jour",
     "offerRelayed": "Proposition enregistrée. Ce lieu n'a pas encore de membre sur changethegame : l'équipe est prévenue pour la relayer.",
     "offerDone_one": "Proposition envoyée : {{count}} personne prévenue",
-    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues"
+    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues",
+    "introGuest": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles…",
+    "jobsHint": "Vous cherchez un emploi ?",
+    "jobsLink": "Voir les offres d'emploi",
+    "forMe": {
+      "noSkills": "Confirmez vos compétences pour voir les quêtes ouvertes et les besoins qui vous correspondent : seules les compétences confirmées servent aux rapprochements.",
+      "confirmSkills": "Confirmer mes compétences",
+      "empty": "Aucune quête ouverte ne demande encore une de vos compétences confirmées.",
+      "awaiting_one": "{{count}} besoin correspond à une compétence que vous n'avez pas encore confirmée.",
+      "awaiting_other": "{{count}} besoins correspondent à des compétences que vous n'avez pas encore confirmées.",
+      "count_one": "{{count}} quête a besoin de vos compétences",
+      "count_other": "{{count}} quêtes ont besoin de vos compétences",
+      "inTeam": "Vous en faites partie",
+      "viaSkill": "Votre compétence : {{skill}}",
+      "moreQuests_one": "Voir {{count}} autre quête",
+      "moreQuests_other": "Voir les {{count}} autres quêtes",
+      "less": "Réduire"
+    }
   },
   "questAccess": {
     "whoSees": "Qui voit cette quête",
@@ -7061,7 +7053,6 @@
     "territoryPortal": "Portail du territoire",
     "createBioregion": "Créer une biorégion",
     "quests": "Quêtes",
-    "opportunities": "Opportunités",
     "missions": "Missions",
     "ideas": "Idées"
   },
@@ -10835,7 +10826,7 @@
     "ctgToken": "Jeton $CTG",
     "shares": "Parts",
     "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "ctgToken2": "🌱 Jeton $CTG",
     "small": "Petit",
     "standard": "Standard",
@@ -12531,7 +12522,7 @@
   },
   "uiSharesPage": {
     "purchaseFailed": "L'achat a échoué",
-    "changethegameIsCoOwnedByIts": "changethegame appartient à ses membres. Il existe trois catégories de parts — Gardien (A), Steward (B) et Partenaire stratégique (C). Votre voix et votre vote comptent selon un système logarithmique équitable.",
+    "changethegameIsCoOwnedByIts": "changethegame appartient à ses membres. Il existe trois catégories de parts — Gardien (A), Sociétaire (B) et Partenaire stratégique (C). En assemblée générale, chaque personne a une voix, selon sa part la plus haute, jamais une somme.",
     "beforeBecomingAShareholderJoinThe": "Avant de devenir sociétaire, rejoignez la",
     "isFirstAndForemostACollaborative": "est avant tout un écosystème collaboratif.",
     "youCanJoin": "Vous pouvez rejoindre",
@@ -12578,15 +12569,17 @@
     "sharesPurchased": "Parts achetées !",
     "explore": "Explorer",
     "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "governanceDecisions": "Décisions de gouvernance",
     "applicationOnly": "Sur candidature uniquement",
     "guardianShares": "Parts Gardien",
     "strategicGovernanceVoting": "Vote de gouvernance stratégique",
     "operationalDecisionPower": "Pouvoir de décision opérationnelle",
     "classB": "Parts B",
-    "stewardShares": "Parts Steward",
-    "symbolicGovernanceInputLightVote": "Avis de gouvernance symbolique (vote léger)",
+    "memberShares": "Parts de sociétaire",
+    "classBNoWeighting": "Sans pondération par l'XP, sans niveau requis",
+    "classBNoDividend": "Sans dividende",
+    "classBAdmissionNote": "La souscription est encaissée tout de suite et remboursée si le cercle refuse l'agrément.",
     "total": "Total :",
     "buyClassBShares": "Acheter des parts B",
     "classC": "Parts C",
@@ -12698,7 +12691,7 @@
     "website": "Site web",
     "twitter": "Twitter",
     "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "message": "Message",
     "unfollow": "Ne plus suivre",
     "unblock": "Débloquer",
@@ -13229,7 +13222,7 @@
     "readGuides": "Lire les guides",
     "browseServices": "Parcourir les services",
     "explorePeople": "Explorer les personnes",
-    "browseOpportunities": "Parcourir les opportunités",
+    "browseOpportunities": "Parcourir les besoins",
     "setAvailability": "Définir les disponibilités",
     "discover": "Découvrir",
     "contribute": "Contribuer",
@@ -13384,6 +13377,7 @@
     "guardian": "Gardien",
     "coreBuildersStrategicGovernance": "Bâtisseurs du noyau — gouvernance stratégique",
     "steward": "Steward",
+    "memberShareClass": "Sociétaire",
     "strategicPartner": "Partenaire stratégique",
     "strategicPartnersInstitutionalAlignment": "Partenaires stratégiques — alignement institutionnel",
     "reinvestmentReserve": "Réserve de réinvestissement",
@@ -14450,7 +14444,34 @@
     "questPeople_other": "{{count}} personnes engagées dans ses quêtes",
     "inQuest": "dans la quête « {{quest}} »",
     "tile_one": "Réseau : {{count}} structure",
-    "tile_other": "Réseau : {{count}} structures"
+    "tile_other": "Réseau : {{count}} structures",
+    "unconfirmed": "non confirmé"
+  },
+  "questLinks": {
+    "questTitle": "Structures liées",
+    "entityTitle": "Nommée dans des quêtes",
+    "unconfirmed": "Non confirmé",
+    "unconfirmedHint": "Relié par la quête ; la structure n'a pas encore de gestionnaire pour le confirmer.",
+    "manageTitle": "Quêtes qui nomment votre structure",
+    "manageHint": "Une quête peut nommer votre structure comme lieu concerné, partenaire, financeur ou mécène. Acceptez pour que le lien soit validé, refusez pour le retirer. Ceux proposés avant que la fiche ait un gestionnaire s'affichaient « non confirmé » : ils vous attendent ici.",
+    "empty": "Aucune quête ne nomme cette structure pour l'instant.",
+    "hiddenQuest": "Une quête que vous ne voyez pas",
+    "states": {
+      "pending": "En attente de votre réponse",
+      "validated": "Validé",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "withdraw": "Annuler la demande",
+      "remove": "Retirer"
+    },
+    "accepted": "Lien accepté",
+    "removed": "Lien retiré",
+    "failed": "Le lien n'a pas pu être modifié",
+    "confirmRemove": "Retirer le lien avec la quête « {{quest}} » ?"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",
@@ -15354,7 +15375,9 @@
     },
     "linkStatus": {
       "pending": "En attente",
-      "suspended": "Suspendu"
+      "suspended": "Suspendu",
+      "unconfirmed": "Non confirmé",
+      "ended": "Terminé"
     },
     "publicNeed": "Besoin public",
     "publicNeedHint": "Visible aussi par qui ne voit que la face de la quête (membres de la guilde, suivi).",
@@ -16405,9 +16428,9 @@
     "buyMoreClassB": "Acheter plus de parts B",
     "applyClassA": "Demander des parts A",
     "becomeAMemberOfChangethegame": "Devenir sociétaire de changethegame",
-    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez les décisions et façonnez l'avenir de l'écosystème. Trois catégories de parts : Gardien, Steward et Partenaire stratégique.",
+    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez les décisions et façonnez l'avenir de l'écosystème. Trois catégories de parts : Gardien, Sociétaire et Partenaire stratégique.",
     "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "weight": "Poids :",
     "governance": "Gouvernance",
     "exploreStewardshipOptions": "Explorer les options d'intendance"
@@ -16597,9 +16620,17 @@
     "MISSION": "Mission",
     "METHODOLOGY": "Méthodologie"
   },
+  "questNatureHelp": {
+    "IDEA": "Une première intuition : partagez-la, recueillez des retours, faites-la évoluer quand elle est prête.",
+    "PROJECT": "Une collaboration menée dans la durée avec des contributeur·rices : un projet, un programme, une offre, une recherche.",
+    "MISSION": "Un livrable précis, avec un budget et un résultat clairs.",
+    "METHODOLOGY": "Une manière de faire réutilisable que d'autres peuvent appliquer : format d'atelier, fresque, jeu, guide, protocole.",
+    "methodologyHint": "Une méthodologie n'est ni un projet, ni une offre de service, ni la création d'une structure, ni une formation ou une découverte ponctuelle, ni un programme de recherche : ceux-là restent un Projet ou une Mission, même s'ils appliquent une méthode. Une méthodologie se partage de préférence comme fiche Méthodologie, avec ses praticien·nes et sa licence.",
+    "methodologyLink": "Décrire une méthodologie"
+  },
   "methodologyQuests": {
     "title": "Quêtes « Méthodologie »",
-    "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
+    "subtitle": "Quêtes qui portent une méthodologie, une manière de faire que d'autres peuvent reprendre, ouvertes à tous ou aux membres de leur guilde.",
     "badge": "Quête · méthodologie",
     "membersOnly": "Membres de la guilde"
   },
@@ -17260,7 +17291,7 @@
   },
   "colleges": {
     "title": "Mes collèges",
-    "intro": "Chaque sociétaire A ou C siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "intro": "Chaque personne ou organisation qui détient une part A ou C agréée siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
     "personTitle": "Mes sièges",
     "companyTitle": "Sièges de {{name}}",
     "shares_one": "{{count}} part A ou C agréée",

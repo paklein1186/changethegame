@@ -284,7 +284,7 @@ export const PLAN_MIGRATION_MAP: Record<string, string> = {
 // ─── Share Classes ──────────────────────────────────────────
 export const SHARE_CLASSES = {
   A: { get label() { return i18n.t("uiXpCreditsConfig.guardian"); }, get description() { return i18n.t("uiXpCreditsConfig.coreBuildersStrategicGovernance"); } },
-  B: { get label() { return i18n.t("uiXpCreditsConfig.steward"); }, get description() { return i18n.t("uiXpCreditsConfig.activeContributorsCommunityGovernance"); } },
+  B: { get label() { return i18n.t("uiXpCreditsConfig.memberShareClass"); }, get description() { return i18n.t("uiXpCreditsConfig.activeContributorsCommunityGovernance"); } },
   C: { get label() { return i18n.t("uiXpCreditsConfig.strategicPartner"); }, get description() { return i18n.t("uiXpCreditsConfig.strategicPartnersInstitutionalAlignment"); } },
 } as const;
 

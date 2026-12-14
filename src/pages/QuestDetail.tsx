@@ -76,6 +76,7 @@ import { PostAsSelector, type PostAsEntity } from "@/components/feed/PostAsSelec
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
 import { useResolvedQuestHosts } from "@/hooks/useQuestHosts";
 import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/QuestCoHosts";
+import { QuestLinkedEntities } from "@/components/links/QuestLinkBlocks";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -1185,6 +1186,7 @@ export default function QuestDetail() {
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />
+          <QuestLinkedEntities questId={quest.id} />
           {(isParticipant || isOwner || isCollaborator) && <OpportunitiesPanel id={QUEST_OPPORTUNITIES_ANCHOR} questId={quest.id} className="mt-4" />}
         </TabsContent>
 

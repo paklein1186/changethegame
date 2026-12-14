@@ -19,7 +19,7 @@ export const MILESTONE_ROUTES: Record<string, { label: string; to: string }> = {
   send_first_message:     { get label() { return i18n.t("uiMilestoneRoutes.openInbox"); },               to: "/inbox" },
 
   // ── Phase 2: Contribute ────────────────────────────────────
-  respond_opportunity:    { get label() { return i18n.t("uiMilestoneRoutes.browseOpportunities"); },     to: "/explore?tab=jobs&sub=opportunities" },
+  respond_opportunity:    { get label() { return i18n.t("uiMilestoneRoutes.browseOpportunities"); },     to: "/explore?tab=needs" },
   join_quest:             { get label() { return i18n.t("uiMilestoneRoutes.browseQuests"); },            to: "/explore?tab=quests" },
   complete_subtask:       { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },
   log_contribution:       { get label() { return i18n.t("uiMilestoneRoutes.goToWorkHub"); },           to: "/work" },

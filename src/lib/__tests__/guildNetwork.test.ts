@@ -46,9 +46,18 @@ describe("groupGuildNetwork", () => {
 
   it("marque une fiche sans gestionnaire « à confirmer »", () => {
     const { sections } = groupGuildNetwork([
-      row({ entity_type: "COMPANY", entity_id: "c9", name: "Ferme Vivante 89.10", awaiting_claim: true, link_status: "pending" }),
+      row({ entity_type: "COMPANY", entity_id: "c9", name: "Ferme Vivante 89.10", awaiting_claim: true, link_status: "unconfirmed" }),
     ]);
     expect(sections[0].items[0].toConfirm).toBe(true);
+    expect(sections[0].items[0].roles[0].unconfirmed).toBe(false);
+  });
+
+  it("marque « non confirmé » le lien d'une quête vers une fiche sans gestionnaire, pas les autres", () => {
+    const { sections } = groupGuildNetwork([
+      row({ section: "partner", relation: "place_concerned", entity_id: "g7", name: "Lieu importé", quest_id: "q1", quest_title: "École", via: "own_quest", link_status: "unconfirmed" }),
+      row({ section: "partner", relation: "funder", entity_id: "g7", name: "Lieu importé", quest_id: "q2", quest_title: "Forêt", via: "their_quest" }),
+    ]);
+    expect(sections[0].items[0].roles.map((r) => `${r.relation}:${r.unconfirmed}`)).toEqual(["place_concerned:true", "funder:false"]);
   });
 
   it("regroupe les personnes des quêtes et écarte les membres déjà listés", () => {
