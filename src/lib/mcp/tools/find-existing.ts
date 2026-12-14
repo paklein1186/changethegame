@@ -61,7 +61,7 @@ export default defineTool({
       })),
       next_steps: ["propose_integration saves the dossier as a draft; the user reviews it at the address it returns before anything is created."],
       projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier. A quest is a precise mission with an `objectif`; a place or an ongoing activity is `forme: lieu` or `collectif`, not a quest.",
-      actors_advice: "Put funders, partners and sponsors in `acteurs` with the exact name found here: existing ones are linked to the quests they support once they agree, the others are listed for the user to invite. A bank, a foundation or a company carrying the dossier is `porteur: organisation`, never a guild.",
+      actors_advice: "Put funders, partners and sponsors in `acteurs` with the exact name found here: existing ones are linked to the quests they support once they agree; for the others, the user creates their page (awaiting the organisation's claim) when validating the dossier. A bank, a foundation or a company carrying the dossier is `porteur: organisation`, never a guild.",
       advice: (guilds ?? []).some((g: any) => g.same)
         ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one."
         : "No guild with this name or website: the review page will create one. Close names are listed in case one of them is the same network.",

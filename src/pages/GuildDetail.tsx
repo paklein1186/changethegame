@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/ui/switch";
 import { motion } from "framer-motion";
 import {
-  Shield, Users, Compass, ArrowLeft, Heart, Briefcase, Star, Handshake,
+  Shield, Users, Compass, ArrowLeft, Heart, Briefcase, Star,
   CircleDot, MapPin, Hash, CheckCircle, AlertCircle, Plus, Clock, Euro, Video,
   UserMinus, Settings, LayoutGrid, FileText, CalendarDays, Bot, Sparkles, Brain,
   MoreHorizontal, Pencil, Trash2, Vote, MessageCircle, ListChecks, Wallet, Calendar, CreditCard, Building2,
@@ -66,9 +66,9 @@ import { ServicesList } from "@/components/ServicesList";
 import { GuildDecisions } from "@/components/guild/GuildDecisions";
 import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
-import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
-import { PartnersBlock } from "@/components/partnership/PartnersBlock";
-import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
+import { GuildNetworkStructures, GuildQuestPeople } from "@/components/guild/GuildNetworkSections";
+import { useGuildNetwork } from "@/hooks/useGuildNetwork";
+import { groupGuildNetwork } from "@/lib/guildNetwork";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate, useIsGuest } from "@/components/GuestContentGate";
@@ -397,6 +397,9 @@ export default function GuildDetail() {
   // Capacités de la guilde à confirmer (admins) : avant les retours anticipés, règle des hooks.
   const adminOfGuild = !!currentUser.id && (guild?.guild_members || []).some((gm: any) => gm.user_id === currentUser.id && gm.role === "ADMIN");
   const { data: capabilitiesToConfirm } = useGuildCapabilitiesToConfirm(guild?.id ?? "", adminOfGuild && !!guild?.id);
+  // Le réseau (structures reliées, personnes des quêtes) : une seule requête, guild_network.
+  const { data: networkRows } = useGuildNetwork(id);
+  const network = useMemo(() => groupGuildNetwork(networkRows ?? [], memberUserIds), [networkRows, memberUserIds]);
 
   if (isLoading) return <PageShell><p>{t("guildHeader.loading")}</p></PageShell>;
   if (!guild) return <PageShell><p>{t("guildHeader.notFound")}</p></PageShell>;
@@ -600,7 +603,7 @@ export default function GuildDetail() {
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.overview")}</TabsTrigger>
-            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: isLoggedIn ? members.length : publicMemberCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
+            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
             {(isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public")) && (
               <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.activity")}</TabsTrigger>
@@ -782,21 +785,16 @@ export default function GuildDetail() {
               ? <GuildEuroMembershipCard guild={guild} />
               : <GuildMembershipCard guild={guild} />}
           </div>
-          <PartnersBlock entityType="GUILD" entityId={guild.id} />
-          <LinkedEntitiesBlock entityType="GUILD" entityId={guild.id} />
+          {network.structureCount > 0 && (
+            <button onClick={() => setActiveTab("network")} className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm hover:border-primary/30 transition-all">
+              <Network className="h-4 w-4 text-primary" />
+              {t("guildNetwork.tile", { count: network.structureCount })}
+            </button>
+          )}
         </TabsContent>
 
-        {/* ═══════════ NETWORK TAB (Members + Trust) ═══════════ */}
-        <TabsContent value="network" className="mt-6 space-y-6">
-          {/* Trust overview integrated */}
-          <TrustTab nodeType={TrustNodeType.GUILD} nodeId={guild.id} />
-
-          {/* Top trusted members */}
-          <TopTrustedMembers
-            memberIds={memberUserIds}
-            relevantTags={(guild.guild_topics || []).map((gt: any) => gt.topics?.name).filter(Boolean)}
-          />
-
+        {/* ═══════════ NETWORK TAB (structures, people, trust) ═══════════ */}
+        <TabsContent value="network" className="mt-6 space-y-8">
           {/* Admin tools */}
           {isAdmin && (
             <>
@@ -812,54 +810,76 @@ export default function GuildDetail() {
             </>
           )}
 
-          {!isLoggedIn && (
-            <p className="text-sm text-muted-foreground">
-              {t("uiGuildDetail.membersGuest")}{" "}
-              <Link to={`/login?redirect=${encodeURIComponent(`/guilds/${guild.id}`)}`} className="text-primary hover:underline">{t("uiGuildDetail.membersGuestLogin")}</Link>
-            </p>
-          )}
+          {/* Structures: carrying organisation, network members, partners, territorial support */}
+          <GuildNetworkStructures guildId={guild.id} isAdmin={isAdmin} sections={network.sections} />
 
-          {/* Members grid */}
-          <div className="grid gap-3 md:grid-cols-2">
-            {members.map((m: any) => {
-              const userRoles = getRolesForUser(m.user_id);
-              return (
-                <div key={m.id} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
-                  <Link to={`/users/${m.user_id}`} className="flex items-center gap-3 flex-1 min-w-0">
-                    <Avatar className="h-10 w-10"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback>{m.user?.name?.[0]}</AvatarFallback></Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{m.user?.name}</p>
-                      <div className="flex items-center gap-1 flex-wrap mt-0.5">
-                        <span className="text-xs text-muted-foreground capitalize">{(m.role || "member").toLowerCase()}</span>
-                        <GuildAdherentBadge guild={guild} userId={m.user_id} />
-                        {userRoles.map((r) => (
-                          <Badge key={r.id} variant="secondary" className="text-[10px] px-1.5 py-0" style={{ backgroundColor: r.color + "22", color: r.color, borderColor: r.color + "44" }}>
-                            {r.name}
-                          </Badge>
-                        ))}
+          {/* People: members, then people of the guild's quests */}
+          <section className="space-y-3">
+            <h3 className="font-display font-semibold flex items-center gap-1.5">
+              <Users className="h-4 w-4 text-primary" /> {t("guildNetwork.people")}
+              {isLoggedIn && <span className="text-sm font-normal text-muted-foreground">({members.length + network.people.length})</span>}
+            </h3>
+
+            {!isLoggedIn && (
+              <p className="text-sm text-muted-foreground">
+                {t("uiGuildDetail.membersGuest")}{" "}
+                <Link to={`/login?redirect=${encodeURIComponent(`/guilds/${guild.id}`)}`} className="text-primary hover:underline">{t("uiGuildDetail.membersGuestLogin")}</Link>
+              </p>
+            )}
+
+            {/* Members grid */}
+            <div className="grid gap-3 md:grid-cols-2">
+              {members.map((m: any) => {
+                const userRoles = getRolesForUser(m.user_id);
+                return (
+                  <div key={m.id} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
+                    <Link to={`/users/${m.user_id}`} className="flex items-center gap-3 flex-1 min-w-0">
+                      <Avatar className="h-10 w-10"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback>{m.user?.name?.[0]}</AvatarFallback></Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">{m.user?.name}</p>
+                        <div className="flex items-center gap-1 flex-wrap mt-0.5">
+                          <span className="text-xs text-muted-foreground capitalize">{(m.role || "member").toLowerCase()}</span>
+                          <GuildAdherentBadge guild={guild} userId={m.user_id} />
+                          {userRoles.map((r) => (
+                            <Badge key={r.id} variant="secondary" className="text-[10px] px-1.5 py-0" style={{ backgroundColor: r.color + "22", color: r.color, borderColor: r.color + "44" }}>
+                              {r.name}
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    {(m.user?.xp ?? 0) > 0 && (
-                      <XpLevelBadge level={computeLevelFromXp(m.user?.xp ?? 0)} xp={m.user?.xp} compact />
+                      {(m.user?.xp ?? 0) > 0 && (
+                        <XpLevelBadge level={computeLevelFromXp(m.user?.xp ?? 0)} xp={m.user?.xp} compact />
+                      )}
+                      <span className="text-xs text-muted-foreground shrink-0">{t("uiGuildDetail.joined")} {m.joined_at && !isNaN(new Date(m.joined_at).getTime()) ? formatDistanceToNow(new Date(m.joined_at), { addSuffix: true }) : "recently"}</span>
+                    </Link>
+                    {isAdmin && m.user_id !== currentUser.id && (
+                      <SendOfficialMessageDialog
+                        recipientUserId={m.user_id}
+                        recipientName={m.user?.name || "User"}
+                        senderType="guild"
+                        guildId={guild.id}
+                        guildName={guild.name}
+                      />
                     )}
-                    <span className="text-xs text-muted-foreground shrink-0">{t("uiGuildDetail.joined")} {m.joined_at && !isNaN(new Date(m.joined_at).getTime()) ? formatDistanceToNow(new Date(m.joined_at), { addSuffix: true }) : "recently"}</span>
-                  </Link>
-                  {isAdmin && m.user_id !== currentUser.id && (
-                    <SendOfficialMessageDialog
-                      recipientUserId={m.user_id}
-                      recipientName={m.user?.name || "User"}
-                      senderType="guild"
-                      guildId={guild.id}
-                      guildName={guild.name}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <GuildQuestPeople people={network.people} />
+          </section>
+
+          {/* Trust overview integrated */}
+          <TrustTab nodeType={TrustNodeType.GUILD} nodeId={guild.id} />
+
+          {/* Top trusted members */}
+          <TopTrustedMembers
+            memberIds={memberUserIds}
+            relevantTags={(guild.guild_topics || []).map((gt: any) => gt.topics?.name).filter(Boolean)}
+          />
         </TabsContent>
 
-        {/* ═══════════ WORK TAB (Quests + Services + Events + Partnerships) ═══════════ */}
+        {/* ═══════════ WORK TAB (Quests + Services + Events; partners live in the Network tab) ═══════════ */}
         <TabsContent value="work" className="mt-6 space-y-6">
           {/* Quests section */}
           <section>
@@ -976,12 +996,6 @@ export default function GuildDetail() {
                 canCreate={guildDuesGate(guild as any, "events", { isAdmin, duesInOrder }) === "allowed"} />
             </section>
           )}
-
-          {/* Partnerships section */}
-          <section>
-            <h3 className="font-display font-semibold flex items-center gap-2 mb-3"><Handshake className="h-4 w-4 text-primary" /> {t("uiGuildDetail.partnerships")}</h3>
-            <PartnershipsTab entityType="GUILD" entityId={guild.id} isAdmin={isAdmin} />
-          </section>
         </TabsContent>
 
         {/* ═══════════ ACTIVITY TAB (Discussions, Docs, Decisions, Rituals) ═══════════ */}

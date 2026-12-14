@@ -28,7 +28,7 @@ export interface QuestChoice {
   objective?: string;
 }
 
-/** Un acteur extérieur : relié aux quêtes qu'il soutient s'il a une fiche, sinon listé « à inviter ». */
+/** Un acteur extérieur : relié aux quêtes qu'il soutient s'il a une fiche, sinon sa fiche est créée sans gestionnaire. */
 export interface ActorChoice {
   on: boolean;
   link: { entity_type: "GUILD" | "COMPANY"; id: string } | null;
