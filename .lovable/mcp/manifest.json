@@ -1246,7 +1246,7 @@
                   "description": {
                     "type": "string",
                     "maxLength": 5000,
-                    "description": "Details, in the quest's language. For a nouvelle, the text people will read. Never filler."
+                    "description": "Details, in the quest's language. For a nouvelle, the text people will read. For an acteur, start with one sentence saying what the structure is and does (it is shown on its card and becomes its page's description), from the source only. Never filler."
                   },
                   "category": {
                     "type": "string",
@@ -2041,7 +2041,7 @@
       {
         "name": "search_methodologies",
         "title": "Search methodologies",
-        "description": "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) or scale (individu, collectif, quartier_commune, territoire, region_plus). Each result has its page url; `declare_my_practice` records that the user practises one.",
+        "description": "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -2066,6 +2066,18 @@
               "minLength": 1,
               "maxLength": 40,
               "description": "Scale code, e.g. collectif or territoire."
+            },
+            "approach": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Relationship to climate, e.g. adapter or attenuer."
+            },
+            "usage": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Conditions of use, e.g. libre for freely usable methods."
             },
             "limit": {
               "type": "integer",
