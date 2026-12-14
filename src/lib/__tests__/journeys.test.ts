@@ -20,19 +20,19 @@ describe("journeys", () => {
     expect(stepHref(j({ journey: "skills", context_type: "PROFILE", context_id: "me" }), { key: "confirm", done: false }, "me")).toBe("/users/me");
   });
 
-  it("links the profile and initiative steps to the settings that fill them", () => {
+  it("links profile steps to settings and initiative steps to the overview's « À compléter »", () => {
     const me = j({ journey: "profile", context_type: "PROFILE", context_id: "me" });
     expect(stepHref(me, { key: "linkedin", done: false }, "me")).toBe("/me?tab=profile");
     expect(stepHref(me, { key: "interests", done: false }, "me")).toBe("/me?tab=houses");
     const guild = j({ journey: "initiative", context_type: "GUILD", context_id: "g1" });
-    expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1/settings?tab=identity");
+    expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1?tab=overview&completer=picture");
     expect(stepHref(guild, { key: "members", done: false }, "me")).toBe("/guilds/g1/settings?tab=members");
-    expect(stepHref(guild, { key: "first_need", done: false }, "me")).toBe("/guilds/g1?tab=work");
+    expect(stepHref(guild, { key: "first_need", done: false }, "me")).toBe("/guilds/g1?tab=overview&completer=first_need");
     const quest = j({ journey: "initiative", context_type: "QUEST", context_id: "q1" });
-    expect(stepHref(quest, { key: "presentation", done: false }, "me")).toBe("/quests/q1/settings");
-    expect(stepHref(quest, { key: "first_need", done: false }, "me")).toBe("/quests/q1?tab=work");
+    expect(stepHref(quest, { key: "presentation", done: false }, "me")).toBe("/quests/q1?tab=explore&completer=presentation");
+    expect(stepHref(quest, { key: "first_need", done: false }, "me")).toBe("/quests/q1?tab=explore&completer=first_need");
     const company = j({ journey: "initiative", context_type: "COMPANY", context_id: "c1" });
-    expect(stepHref(company, { key: "picture", done: false }, "me")).toBe("/companies/c1/settings");
+    expect(stepHref(company, { key: "picture", done: false }, "me")).toBe("/companies/c1?completer=picture");
   });
 
   it("gives no link to a step that waits for someone else", () => {

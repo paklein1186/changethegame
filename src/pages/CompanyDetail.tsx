@@ -1,3 +1,4 @@
+import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CompanyClaimBanner } from "@/components/company/CompanyClaimBanner";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
@@ -267,6 +268,9 @@ export default function CompanyDetail() {
 
         {/* Overview */}
         <TabsContent value="overview" className="mt-6 space-y-6">
+          {/* Ce qui manque encore, avec une proposition (PA, 2026-12-14). */}
+          <EntityCompletionPanel type="COMPANY" id={company.id} name={company.name} description={company.description}
+            imageUrl={company.logo_url} websiteUrl={company.website_url} canEdit={isAdmin} />
           {company.description && (
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiCompanyDetail.about")}</h3>

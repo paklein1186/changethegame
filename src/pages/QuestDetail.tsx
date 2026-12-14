@@ -1,3 +1,4 @@
+import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { QUEST_OPPORTUNITIES_ANCHOR } from "@/components/opportunities/QuestOpportunitiesPreview";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
@@ -1160,6 +1161,11 @@ export default function QuestDetail() {
 
         {/* ═══════════ EXPLORE TAB ═══════════ */}
         <TabsContent value="explore">
+          {/* Ce qui manque encore, avec une proposition (PA, 2026-12-14). */}
+          <div className="mb-6">
+            <EntityCompletionPanel type="QUEST" id={quest.id} name={quest.title} description={quest.description}
+              imageUrl={quest.cover_image_url} websiteUrl={(quest as any).website_url} canEdit={canAdministerQuest} />
+          </div>
           <QuestExploreTab
             quest={quest}
             participants={participants || []}
