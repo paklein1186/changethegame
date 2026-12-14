@@ -1824,10 +1824,11 @@
     "classATitle": "Class A — Guardians",
     "classASub": "Strategic stewardship · High-conviction commitment",
     "classABadge": "30–40 holders max",
-    "classADesc": "Class A members are the foundational stewards of changethegame. They hold deep governance rights, participate in strategic decisions, and take long-term responsibility for the mission. Their involvement goes beyond investment — they co-define the direction of the venture.",
+    "classADesc": "Class A members are the foundational stewards of changethegame. Each has three votes at the general assembly and three college seats, however many shares they hold, takes part in strategic decisions and carries long-term responsibility for the mission. Their involvement goes beyond investment — they co-define the direction of the venture.",
     "rights": "Rights",
     "classARights": [
-      "Full governance voting rights",
+      "3 votes at the general assembly",
+      "3 college seats (houses)",
       "Steward Council eligibility",
       "Strategic decision participation",
       "Dividend eligibility (annual surplus)",
@@ -1842,7 +1843,7 @@
     "classAMaxHolders": "Maximum holders",
     "classAMaxHoldersVal": "30–40",
     "classAGovWeight": "Governance weight",
-    "classAGovWeightVal": "XP + shareholding",
+    "classAGovWeightVal": "3 votes per person",
     "classAAccessNote": "Access is by application only. We look for long-term alignment, not just capital.",
     "applyClassA": "Apply for Class A",
     "classBTitle": "Class B — Members",
@@ -1852,6 +1853,10 @@
     "classBRights": [
       "1 vote at the general assembly",
       "Access to assemblies",
+      "Roadmap influence and feature voting",
+      "Visibility as a platform co-owner",
+      "Early access to new features",
+      "No college seat",
       "No XP weighting, no level required",
       "No dividend"
     ],
@@ -1868,9 +1873,10 @@
     "classCTitle": "Class C — Strategic Partners",
     "classCSub": "Institutional · Foundations · Impact investors",
     "classCBadge": "By invitation",
-    "classCDesc": "Class C shares are designed for institutions, foundations, public bodies, and long-term aligned organizations that want to participate structurally in the platform's governance and ecosystem development. Not investors — infrastructure partners committed to mission resilience.",
+    "classCDesc": "Class C shares (€3,000 per share) are designed for partners, actors and networks — institutions, foundations, public bodies, long-term aligned organizations — that want to participate structurally in the platform's governance and ecosystem development. They give two votes at the general assembly and three college seats, however many shares are held; an organization designates the person who sits and votes for it. Not investors — infrastructure partners committed to mission resilience.",
     "classCRights": [
-      "Governance participation & ecosystem oversight",
+      "2 votes at the general assembly",
+      "3 college seats (houses)",
       "Dividend eligibility (annual surplus)",
       "Visibility as ecosystem partner",
       "Strategic consultation access",
@@ -2408,7 +2414,7 @@
     "votingWeight": "Voting Weight",
     "votingWeightP": "Votes are weighted by:",
     "votingXP": "<strong>XP</strong> — your contribution history",
-    "votingShares": "<strong>Shares</strong> — moderate governance weight",
+    "votingShares": "<strong>Shares</strong> — at the cooperative's general assembly, one vote per person by their highest admitted share class (B: 1, C: 2, A: 3), never a sum",
     "votingTerritory": "<strong>Territory contribution</strong> — cross-territory activity",
     "guildGov": "Guild Governance",
     "guildGovP": "Guilds operate with configurable membership policies (open, application-based, invite-only), role-based permissions, and AI-assisted decision-making through polls and proposals.",
@@ -12554,8 +12560,6 @@
     "thisIsStewardshipNotSpeculation": "This is stewardship, not speculation.",
     "dividendsAreDistributedOnlyWhenAnnual": "Dividends are distributed only when annual surplus allows, after reinvestment and ecosystem allocation.",
     "participationInEcosystemInitiatives": "Participation in ecosystem initiatives",
-    "xpThresholdForRepresentatives": "XP threshold for representatives",
-    "organisationRepresentativesMustHoldSufficientXp": "Organisation representatives must hold sufficient XP level to activate governance rights.",
     "doNotGrantOperationalControl": "• Do not grant operational control",
     "areNotPubliclyTradable": "• Are not publicly tradable",
     "cannotBeExchangedWithinThePlatform": "• Cannot be exchanged within the platform",
@@ -12610,7 +12614,11 @@
     "noCollegeSeat": "No college seat",
     "votesPerPerson": "One vote per member, by their highest class, however many shares they hold.",
     "myVotes": "Votes at the general assembly:",
-    "awaitingAdmission": "Share awaiting admission"
+    "awaitingAdmission": "Share awaiting admission",
+    "classBRoadmap": "Roadmap influence and feature voting",
+    "classBVisibility": "Visibility as a platform co-owner",
+    "classBEarlyAccess": "Early access to new features",
+    "classCOrganisationDesignates": "A member organization designates, among its members, the person who sits and votes for it, one at a time."
   },
   "uiSupportPage": {
     "inDepthGuides": "In-depth Guides",
@@ -13108,7 +13116,7 @@
     "nonMonetaryPlatformUtilityPowersQuotas": "Non-monetary platform utility. Powers quotas, boosts, and gamification actions. Cannot be withdrawn, exchanged for Coins, or used for quest compensation in any form. Gently fades at 1%/month to encourage use. Obtained via subscription plans, onboarding bonuses, or top-up purchases.",
     "xpReputation": "⭐ XP — Reputation",
     "reflectsYourCumulativeImpactAndParticipation": "Reflects your cumulative impact and participation. Never decays, cannot be purchased or transferred. Unlocks governance rights and stewardship eligibility. XP is never clawed back — even on contributor exit.",
-    "longTermCommitmentToThePlatform": "Long-term commitment to the platform mission. Provide governance weight and dividend eligibility. Not tradeable within the platform.",
+    "longTermCommitmentToThePlatform": "Long-term commitment to the platform mission. One vote per person at the general assembly, by their highest share class; dividends for Class A and C shares. Not tradeable within the platform.",
     "fiatCurrency": "Fiat Currency (€)",
     "shares": "Shares"
   },
@@ -13728,9 +13736,6 @@
     "save": "Save",
     "changingThisRateAffectsAllPending": "⚠️ Changing this rate affects all pending withdrawal calculations. Only change at quarter boundaries.",
     "classA": "Class A:",
-    "log1Shares": "log(1 + shares)",
-    "log1Shares02": "log(1 + shares) × 0.2",
-    "formulasAreAppliedAutomaticallyViaDatabase": "Formulas are applied automatically via database trigger.",
     "name": "Name",
     "classA2": "Class A",
     "noShareholdersYet": "No shareholders yet.",
@@ -13740,7 +13745,7 @@
     "enabled": "Enabled",
     "disabled": "Disabled",
     "classBShares": "Class B Shares",
-    "votingWeightFormulas": "Voting Weight Formulas",
+    "votingWeightFormulas": "Votes at the general assembly",
     "classB": "Class B:",
     "shareholderS": "shareholder(s)",
     "exportCsv": "Export CSV",
@@ -13749,7 +13754,11 @@
     "weight": "Weight",
     "governanceFeaturedContent": "Governance & Featured Content",
     "featuredContent": "Featured Content",
-    "shareholders": "Shareholders"
+    "shareholders": "Shareholders",
+    "classC": "Class C:",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "oneVotePerPersonNote": "One vote per person, by their highest admitted share class, never a sum; no admitted share, no vote. The database recalculates it on every purchase, admission, refund or designation."
   },
   "uiAdminSystemHouses": {
     "topicsTerritories": "Topics & Territories"

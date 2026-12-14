@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
+import { SHARE_CLASSES } from "@/lib/colleges";
 
 type Dict = Record<string, unknown>;
 
@@ -50,5 +51,81 @@ describe("textes de la part B", () => {
     }
     expect(String((fr.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("une voix");
     expect(String((en.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("one vote");
+  });
+});
+
+/**
+ * Décisions PA du 2026-12-14 (suite) : la part B retrouve la feuille de route, la visibilité et l'accès anticipé,
+ * toujours sans XP ni dividende ; les parts A et C gardent leurs dividendes ; voix et sièges suivent SHARE_CLASSES,
+ * une voix par personne selon la classe agréée la plus haute, sans pondération XP ni logarithme.
+ */
+const rights = (lang: Dict, key: string) => ((lang.cooperativeVenturePage as Dict)[key] as string[]).map(String);
+
+describe("droits de la part B rendus", () => {
+  it("feuille de route, visibilité et accès anticipé sur la page coopérative et la page des parts", () => {
+    expect(rights(fr, "classBRights")).toEqual(
+      expect.arrayContaining([
+        "Influence sur la feuille de route et vote sur les fonctionnalités",
+        "Visibilité en tant que copropriétaire",
+        "Accès anticipé aux nouvelles fonctionnalités",
+      ]),
+    );
+    expect(rights(en, "classBRights")).toEqual(
+      expect.arrayContaining(["Roadmap influence and feature voting", "Visibility as a platform co-owner", "Early access to new features"]),
+    );
+    for (const lang of [fr, en]) {
+      const shares = lang.uiSharesPage as Dict;
+      for (const k of ["classBRoadmap", "classBVisibility", "classBEarlyAccess"]) expect(String(shares[k] ?? "")).not.toBe("");
+    }
+  });
+
+  it("reste sans dividende ni siège de collège", () => {
+    expect(rights(fr, "classBRights")).toEqual(expect.arrayContaining(["Sans dividende", "Sans siège de collège"]));
+    expect(rights(en, "classBRights")).toEqual(expect.arrayContaining(["No dividend", "No college seat"]));
+  });
+});
+
+describe("textes des parts A et C", () => {
+  it("annoncent les voix et sièges de SHARE_CLASSES", () => {
+    for (const c of ["A", "C"] as const) {
+      const { votes, seats } = SHARE_CLASSES[c];
+      expect(rights(fr, `class${c}Rights`)).toEqual(
+        expect.arrayContaining([`${votes} voix en assemblée générale`, `${seats} sièges de collège (maisons)`]),
+      );
+      expect(rights(en, `class${c}Rights`)).toEqual(
+        expect.arrayContaining([`${votes} votes at the general assembly`, `${seats} college seats (houses)`]),
+      );
+    }
+    expect((fr.cooperativeVenturePage as Dict).classAGovWeightVal).toBe(`${SHARE_CLASSES.A.votes} voix par personne`);
+    expect((en.cooperativeVenturePage as Dict).classAGovWeightVal).toBe(`${SHARE_CLASSES.A.votes} votes per person`);
+  });
+
+  it("gardent leurs dividendes", () => {
+    for (const c of ["A", "C"]) {
+      expect(rights(fr, `class${c}Rights`)).toContain("Éligibilité aux dividendes (surplus annuel)");
+      expect(rights(en, `class${c}Rights`)).toContain("Dividend eligibility (annual surplus)");
+    }
+  });
+
+  it("donnent le prix de la part C", () => {
+    expect(String((fr.cooperativeVenturePage as Dict).classCDesc)).toContain("3 000 €");
+    expect(String((en.cooperativeVenturePage as Dict).classCDesc)).toContain("€3,000");
+  });
+
+  it("ne pondèrent la gouvernance ni par l'XP ni par un logarithme", () => {
+    for (const lang of [fr, en]) {
+      const coop = lang.cooperativeVenturePage as Dict;
+      const texts = Object.entries(coop)
+        .filter(([k]) => /^class[AC]/.test(k))
+        .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
+        .map(String);
+      for (const text of texts) expect(text).not.toMatch(/\bXP\b|logarithm/i);
+      const shares = lang.uiSharesPage as Dict;
+      expect(shares.xpThresholdForRepresentatives).toBeUndefined();
+      expect(shares.organisationRepresentativesMustHoldSufficientXp).toBeUndefined();
+      const admin = lang.uiAdminSystemGovernance as Dict;
+      for (const v of Object.values(admin)) expect(String(v)).not.toMatch(/log\(|logarithm/i);
+      expect(String((lang.governancePage as Dict).votingShares)).not.toMatch(/moderate|modéré/i);
+    }
   });
 });
