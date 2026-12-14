@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { skillsWithDomains, splitProposed } from "../skills";
+import { skillsBySector, splitProposed } from "../skills";
 
 const existing = [
   { label: "Facilitation de gouvernance partagée", label_i18n: { en: "Shared governance facilitation" }, status: "confirmed" },
@@ -31,15 +31,18 @@ describe("MCP compétences depuis un CV", () => {
     expect(send[0]).toMatchObject({ description_fr: "Concevoir des jardins.", description_en: "Designing gardens." });
   });
 
-  it("lists domains with their skills, then the skills on their own, for the assistant", () => {
-    const out = skillsWithDomains([
-      { id: "d", label: "Stratégie territoriale", label_i18n: { en: "Territorial strategy" }, is_domain: true, status: "confirmed" },
-      { id: "a", label: "Regenerative strategy", domain_id: "d", status: "confirmed" },
+  it("lists skills by sector with the sector's sentence, for the assistant", () => {
+    const out = skillsBySector([
+      { id: "d", label: "Ancien domaine", is_domain: true, status: "confirmed", sector_topic_id: "t1" },
+      { id: "a", label: "Regenerative strategy", status: "confirmed", sector_topic_id: "t1", sector_confirmed: true },
+      { id: "c", label: "Territorial diagnosis", status: "confirmed", sector_topic_id: "t1", sector_confirmed: false },
       { id: "b", label: "Comptabilité", status: "inferred" },
-    ]);
-    expect(out.domains).toHaveLength(1);
-    expect(out.domains[0]).toMatchObject({ label_fr: "Stratégie territoriale", label_en: "Territorial strategy" });
-    expect(out.domains[0].skills.map((s: { id: string }) => s.id)).toEqual(["a"]);
-    expect(out.skills).toEqual([expect.objectContaining({ id: "b", status: "to_confirm" })]);
+    ], [{ id: "t1", name: "Territorial Innovation" }],
+    [{ topic_id: "t1", description: "Je diagnostique un territoire.", description_i18n: { fr: "Je diagnostique un territoire." }, status: "proposed" }]);
+    expect(out.sectors).toHaveLength(1);
+    expect(out.sectors[0]).toMatchObject({ sector: "Territorial Innovation", sector_status: "to_confirm",
+      sentence: { fr: "Je diagnostique un territoire.", status: "to_confirm" } });
+    expect(out.sectors[0].skills.map((s: { id: string }) => s.id)).toEqual(["a", "c"]);
+    expect(out.skills_without_sector).toEqual([expect.objectContaining({ id: "b", status: "to_confirm" })]);
   });
 });

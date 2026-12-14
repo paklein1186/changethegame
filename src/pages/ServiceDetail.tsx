@@ -23,7 +23,8 @@ import { DraftBanner } from "@/components/DraftBanner";
 import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvailabilityRules, useAvailabilityExceptions, useBookingsForProvider } from "@/hooks/useEntityQueries";
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { isSkillService, proposedSlot, minProposalValue } from "@/lib/skillService";
-import { serviceFormat, topicFromSearch } from "@/lib/serviceFormats";
+import { serviceFormat, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
+import { useTopics } from "@/hooks/useSupabaseData";
 import { capabilityLabel } from "@/lib/capabilityText";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,20 +75,23 @@ export default function ServiceDetail() {
     queryKey: ["service-format-topics", svc?.provider_user_id],
     enabled: !!format && !!svc?.provider_user_id,
     queryFn: async () => {
-      // Une compétence rangée dans un domaine se réserve par lui : seuls les domaines et les compétences seules sont des sujets.
-      const read = (withDomains: boolean) => {
-        let q = (supabase as any).from("capabilities").select("id, label, label_i18n")
-          .eq("owner_type", "profile").eq("owner_id", svc!.provider_user_id).eq("status", "confirmed")
-          .in("category", ["SKILLS", "MENTORSHIP"]);
-        if (withDomains) q = q.is("domain_id", null);
-        return q.order("label");
-      };
-      const first = await read(true);
-      const { data } = first.error?.code === "42703" ? await read(false) : first;
-      return (data ?? []) as { id: string; label: string; label_i18n: Record<string, string> | null }[];
+      // Les compétences confirmées, rangées par secteur (PA, 2026-12-13 : un seul classement, les secteurs).
+      const read = (columns: string) => (supabase as any).from("capabilities").select(columns)
+        .eq("owner_type", "profile").eq("owner_id", svc!.provider_user_id).eq("status", "confirmed")
+        .in("category", ["SKILLS", "MENTORSHIP"]).order("label");
+      const first = await read("id, label, label_i18n, sector_topic_id, sector_confirmed, is_domain");
+      const { data } = first.error?.code === "42703" ? await read("id, label, label_i18n") : first;
+      return ((data ?? []) as { id: string; label: string; label_i18n: Record<string, string> | null;
+        sector_topic_id?: string | null; sector_confirmed?: boolean; is_domain?: boolean }[]).filter((c) => !c.is_domain);
     },
   });
   const [topicId, setTopicId] = useState<string | null>(null);
+  const { data: siteTopics } = useTopics();
+  const sectorLabel = (id: string | null) => {
+    const topic = id ? (siteTopics ?? []).find((x: any) => x.id === id) : null;
+    return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
+  };
+  const topicGroups = topicsBySector(topics);
   const chosenTopic = topicId ?? topicFromSearch(location.search, topics.map((c) => c.id));
   const { data: unitAvailability } = useUnitAvailability(
     ownerType === "GUILD" ? "GUILD" : ownerType === "COMPANY" ? "COMPANY" : "",
@@ -385,7 +389,13 @@ export default function ServiceDetail() {
                     <select id="booking-topic" className="w-full h-9 rounded-md border border-input bg-background px-2 text-sm"
                       value={chosenTopic ?? ""} onChange={(e) => setTopicId(e.target.value || null)}>
                       <option value="">{t("serviceFormats.topicFree")}</option>
-                      {topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)}
+                      {topicGroups.length === 1 && topicGroups[0].sectorId === null
+                        ? topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)
+                        : topicGroups.map((g) => (
+                          <optgroup key={g.sectorId ?? "none"} label={sectorLabel(g.sectorId)}>
+                            {g.topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)}
+                          </optgroup>
+                        ))}
                     </select>
                   </div>
                 )}

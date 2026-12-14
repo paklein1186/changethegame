@@ -5026,27 +5026,6 @@
       "conversation": "Conversation with the assistant",
       "document": "Document"
     },
-    "domains": {
-      "hint": "Ticked skills stay, filed under the domain",
-      "mode": "What to do with this group",
-      "modes": {
-        "domain": "File under a domain (keep the nuances)",
-        "merge": "Merge (one label)"
-      },
-      "target": "Domain",
-      "newDomain": "New domain",
-      "name": "Domain name",
-      "namePlaceholder": "Domain name, e.g. Territorial strategy",
-      "count_one": "{{count}} skill",
-      "count_other": "{{count}} skills",
-      "ungroup": "Take out of the domain",
-      "dissolve": "Undo the domain (the skills stay)",
-      "dissolved": "Domain undone: its skills stay on your profile",
-      "proposed": "Proposed domain",
-      "proposedHint": "Would group: {{labels}}",
-      "confirmed": "Domain created",
-      "bookHint": "People book the domain; its skills give the nuances."
-    },
     "bulk": {
       "all": "Select all",
       "selected": "{{count}} of {{total}} selected",
@@ -5074,7 +5053,17 @@
     },
     "actions": "Actions for “{{name}}”",
     "ownServiceToggle": "Separate offer (its own service)",
-    "ownServiceBadge": "separate offer"
+    "ownServiceBadge": "separate offer",
+    "sectorNotes": {
+      "label": "What I offer in this sector",
+      "placeholder": "One sentence: what you concretely do in this sector, and for whom.",
+      "write": "Say what I offer here",
+      "edit": "Edit",
+      "save": "Save",
+      "remove": "Remove the sentence",
+      "proposed": "Proposed by your assistant, to confirm",
+      "saved": "Sentence saved"
+    }
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",

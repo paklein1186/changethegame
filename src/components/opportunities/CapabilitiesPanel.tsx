@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, FolderTree, Undo2, Tag, MoreHorizontal } from "lucide-react";
+import { Check, X, Plus, Loader2, Wand2, FileText, ChevronDown, CalendarPlus, CalendarCheck, Combine, Tag, MoreHorizontal, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,8 +14,8 @@ import { toast } from "sonner";
 import { capabilityDescription, capabilityLabel, groupCapabilities } from "@/lib/capabilityText";
 import { capabilitySimilarity, MERGE_THRESHOLD, suggestMergeGroups } from "@/lib/capabilityMerge";
 import { CapabilityMergeDialog } from "@/components/opportunities/CapabilityMergeDialog";
-import { arrangeByDomain } from "@/lib/capabilityDomains";
 import { arrangeBySector, sectorGroupIds } from "@/lib/capabilitySectors";
+import { sectorNoteText, type SectorNote } from "@/lib/sectorNotes";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useTopics } from "@/hooks/useSupabaseData";
 import {
@@ -28,7 +28,7 @@ const BASE_COLUMNS = "id, owner_type, owner_id, label, category, description, ev
 const COLUMNS = `${BASE_COLUMNS}, label_i18n, description_i18n`;
 // « Offre à part » (services par format, 20270115170000) : lue seulement si la base la connaît déjà.
 const COLUMNS_WITH_FORMATS = `${COLUMNS}, own_service`;
-// Domaines (20270116150000) : lus seulement si la base les connaît déjà.
+// Domaines (20270116150000, retirés par 20270117110000) : lus pour écarter d'anciennes lignes.
 const COLUMNS_WITH_DOMAINS = `${COLUMNS_WITH_FORMATS}, is_domain, domain_id, proposed_members`;
 // Secteurs (20270116210000) : lus seulement si la base les connaît déjà.
 const COLUMNS_WITH_SECTORS = `${COLUMNS_WITH_DOMAINS}, sector_topic_id, sector_confirmed`;
@@ -54,8 +54,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   /** Par capacité à confirmer : opportunités que sa confirmation montrerait aux visiteurs (guildes). */
   hiddenOpportunities?: Record<string, number>;
   /**
-   * Profil (PA, 2026-12-13) : où un visiteur réserve sur ce sujet (l'échange découverte, `?sujet=`). Une compétence
-   * rangée dans un domaine se réserve par son domaine, comme sur la page du service.
+   * Profil (PA, 2026-12-13) : où un visiteur réserve sur ce sujet (l'échange découverte, `?sujet=`).
    */
   bookTopicHref?: (capabilityId: string) => string | null;
 }) {
@@ -100,8 +99,25 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   });
   useEffect(() => { if (savedCv !== undefined) setCv(savedCv ?? ""); }, [savedCv]);
 
+  // Une phrase par secteur (PA, 2026-12-13) : ce que la personne propose dans ce secteur ; proposée par son assistant
+  // (à valider) ou écrite par elle. Base pas encore migrée : aucune phrase.
+  const notesKey = ["capability-sector-notes", ownerType, ownerId];
+  const { data: notes = [] } = useQuery({
+    queryKey: notesKey,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("capability_sector_notes")
+        .select("topic_id, description, description_i18n, status, source").eq("owner_type", ownerType).eq("owner_id", ownerId);
+      if (error) return [] as SectorNote[];
+      return (data ?? []) as SectorNote[];
+    },
+    enabled: !!ownerId,
+  });
+  const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
+
   const refresh = () => {
     qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: notesKey });
     qc.invalidateQueries({ queryKey: ["guild-capabilities-to-confirm"] });
     qc.invalidateQueries({ queryKey: ["opportunities"] });
   };
@@ -138,7 +154,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     }
   };
 
-  // Valider ou changer le secteur d'une compétence, d'un domaine ou d'un groupe entier : le moteur n'y touche plus.
+  // Valider ou changer le secteur d'une compétence ou d'un groupe entier : le moteur n'y touche plus.
   const setSector = async (ids: string[], sectorId: string | null) => {
     if (saving || !ids.length) return;
     setSaving("sector");
@@ -196,24 +212,40 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       setSaving(null);
     }
   };
-  // Sortir une compétence de son domaine, ou défaire un domaine entier (ses compétences restent confirmées).
-  const ungroup = async (id: string, domain: boolean) => {
-    if (saving) return;
-    setSaving(id);
+  // Écrire ou valider la phrase d'un secteur : elle devient celle de la personne (confirmée).
+  const saveNote = async (topicId: string, text: string) => {
+    const description = text.trim();
+    if (saving || description.length < 2) return;
+    setSaving("note");
     try {
-      const { error } = await (supabase as any).rpc("ungroup_capability", { p_id: id });
-      if (error) { toast.error(t("capabilities.saveFailed"), { description: error.message }); return; }
-      if (domain) toast.success(t("capabilities.domains.dissolved"));
+      const { data, error } = await (supabase as any).from("capability_sector_notes").upsert({
+        owner_type: ownerType, owner_id: ownerId, topic_id: topicId, description,
+        description_i18n: { [lang.slice(0, 2)]: description }, status: "confirmed", source: "manual", updated_at: new Date().toISOString(),
+      }).select("topic_id");
+      if (error || !data?.length) { toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed")); return; }
+      setEditingNote(null);
+      toast.success(t("capabilities.sectorNotes.saved"));
       refresh();
     } finally { setSaving(null); }
   };
-  const confirmDomain = async (c: Capability) => {
+  const confirmNote = async (topicId: string) => {
     if (saving) return;
-    setSaving(c.id);
+    setSaving("note");
     try {
-      const { error } = await (supabase as any).rpc("group_capabilities", { p_ids: c.proposed_members ?? [], p_domain: c.id, p_lang: lang });
-      if (error) { toast.error(t("capabilities.saveFailed"), { description: error.message }); return; }
-      toast.success(t("capabilities.domains.confirmed"));
+      const { error } = await (supabase as any).rpc("confirm_sector_note", { p_owner_type: ownerType, p_owner_id: ownerId, p_topic_id: topicId });
+      if (error) { toast.error(t("capabilities.saveFailed")); return; }
+      toast.success(t("capabilities.sectorNotes.saved"));
+      refresh();
+    } finally { setSaving(null); }
+  };
+  const removeNote = async (topicId: string) => {
+    if (saving) return;
+    setSaving("note");
+    try {
+      const { error } = await (supabase as any).from("capability_sector_notes").delete()
+        .eq("owner_type", ownerType).eq("owner_id", ownerId).eq("topic_id", topicId);
+      if (error) { toast.error(t("capabilities.saveFailed")); return; }
+      setEditingNote(null);
       refresh();
     } finally { setSaving(null); }
   };
@@ -254,32 +286,24 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   };
 
   // Dans la langue de l'interface ; la même compétence trouvée en français et en anglais n'apparaît qu'une fois.
-  // Les domaines à part : un domaine ne se confond jamais avec une compétence de même libellé.
+  // Les anciens domaines (retirés le 2026-12-13) ne s'affichent plus.
   const translate = <C extends Capability & { ids: string[] }>(c: C) => ({ ...c, label: capabilityLabel(c, lang), description: capabilityDescription(c, lang) });
-  const shown = [
-    ...caps.filter((c) => c.is_domain && c.status !== "dismissed").map((c) => translate({ ...c, ids: [c.id] })),
-    ...groupCapabilities(caps.filter((c) => !c.is_domain && c.status !== "dismissed"), lang).map(translate),
-  ];
+  const shown = groupCapabilities(caps.filter((c) => !c.is_domain && c.status !== "dismissed"), lang).map(translate);
   // Ce que l'assistant a lu (CV, conversation…) : le titre est enregistré en français, on le traduit par son origine.
   const evidenceTitle = (e: Capability["evidence"][number]) =>
     e.kind === "cv" && e.origin ? t(`capabilities.evidenceOrigin.${e.origin}`, e.title) : e.title;
   const hiddenCount = (ids: string[]) => ids.reduce((n, id) => n + (hiddenOpportunities?.[id] ?? 0), 0);
   const confirmed = shown.filter((c) => c.status === "confirmed");
-  const { domains, loose } = arrangeByDomain(confirmed);
-  // Compétences seules (hors domaines) : ce que la fenêtre « Regrouper » peut fusionner ou ranger.
-  const skills = confirmed.filter((c) => !c.is_domain);
-  const toReview = shown.filter((c) => c.status === "inferred" && !c.is_domain);
+  const skills = confirmed;
+  const toReview = shown.filter((c) => c.status === "inferred");
   const picked = toReview.filter((c) => !unpicked.has(c.id));
-  // Domaines proposés par l'assistant : à confirmer, avec les compétences qu'ils regrouperaient.
-  const proposedDomains = shown.filter((c) => c.status === "inferred" && c.is_domain);
-  const labelOf = (id: string) => shown.find((c) => c.ids.includes(id))?.label;
   // Visiteurs : les compétences confirmées, puis celles que la plateforme suggère à partir de l'activité publique.
   const suggested = canManage ? [] : toReview.filter((c) => c.evidence?.some((e) => e.kind !== "cv"));
   const duplicateGroups = canManage ? suggestMergeGroups(skills).length : 0;
   if (!canManage && !confirmed.length && !suggested.length) return null;
 
   // Secteurs (PA, 2026-12-13) : secteur → compétences précises. La titulaire voit aussi les secteurs proposés.
-  const sectorGroups = arrangeBySector([...domains.map((d) => d.domain), ...loose], canManage);
+  const sectorGroups = arrangeBySector(confirmed, canManage);
   const sectorName = (id: string) => {
     const topic = (topics ?? []).find((x: any) => x.id === id);
     return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
@@ -301,11 +325,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   );
-  const actionsMenu = (c: Shown, kind: "skill" | "domain" | "member") => {
+  const actionsMenu = (c: Shown) => {
     if (!canManage) return null;
     const serviceUrl = serviceUrlOf(c);
     // Une compétence se réserve par l'échange découverte (sujet) ou, cochée « offre à part », par son propre service.
-    const canSplit = kind === "skill" && ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
+    const canSplit = ownerType === "profile" && c.own_service !== undefined && (c.category === "SKILLS" || c.category === "MENTORSHIP");
     const makeService = `/services/new?${new URLSearchParams({ title: c.label, description: c.description ?? "" })}`;
     return (
       <DropdownMenu>
@@ -320,7 +344,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           <DropdownMenuSeparator />
           {serviceUrl ? (
             <DropdownMenuItem asChild className="text-xs"><Link to={serviceUrl}><CalendarCheck className="h-3.5 w-3.5 mr-2" />{t("capabilities.seeService")}</Link></DropdownMenuItem>
-          ) : kind === "skill" && ownerType === "profile" && (
+          ) : ownerType === "profile" && (
             <DropdownMenuItem asChild className="text-xs"><Link to={makeService}><CalendarPlus className="h-3.5 w-3.5 mr-2" />{t("capabilities.makeService")}</Link></DropdownMenuItem>
           )}
           {canSplit && (
@@ -328,19 +352,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
               {t("capabilities.ownServiceToggle")}
             </DropdownMenuCheckboxItem>
           )}
-          {kind !== "member" && sectorSub(c)}
+          {sectorSub(c)}
           <DropdownMenuSeparator />
-          {kind === "domain" && (
-            <DropdownMenuItem className="text-xs" onSelect={() => ungroup(c.id, true)}><Undo2 className="h-3.5 w-3.5 mr-2" />{t("capabilities.domains.dissolve")}</DropdownMenuItem>
-          )}
-          {kind === "member" && (
-            <DropdownMenuItem className="text-xs" onSelect={() => ungroup(c.ids[0], false)}><Undo2 className="h-3.5 w-3.5 mr-2" />{t("capabilities.domains.ungroup")}</DropdownMenuItem>
-          )}
-          {kind !== "domain" && (
-            <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onSelect={() => setStatus(c.ids, "dismissed")}>
-              <X className="h-3.5 w-3.5 mr-2" />{t("capabilities.remove")}
-            </DropdownMenuItem>
-          )}
+          <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onSelect={() => setStatus(c.ids, "dismissed")}>
+            <X className="h-3.5 w-3.5 mr-2" />{t("capabilities.remove")}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -348,43 +364,69 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   // Un visiteur réserve en cliquant le libellé ; la titulaire voit seulement ce qui change quelque chose (offre à part).
   const label = (c: Shown, className: string) => {
     const bookable = c.category === "SKILLS" || c.category === "MENTORSHIP";
-    const topicId = c.is_domain || !c.domain_id ? c.id : c.domain_id;
-    const serviceUrl = serviceUrlOf(c) ?? (bookable && bookTopicHref ? bookTopicHref(topicId) : null);
+    const serviceUrl = serviceUrlOf(c) ?? (bookable && bookTopicHref ? bookTopicHref(c.ids[0]) : null);
     return !canManage && serviceUrl ? (
       <Link to={serviceUrl} title={t("capabilities.seeService")} className={`${className} hover:text-primary hover:underline underline-offset-2`}>
         {c.label}<CalendarCheck className="inline h-3 w-3 ml-1 align-[-1px] text-primary opacity-70" />
       </Link>
     ) : <span className={className}>{c.label}</span>;
   };
-  const skillRow = (c: Shown, kind: "skill" | "member") => (
+  const skillRow = (c: Shown) => (
     <li key={c.id} className="group flex break-inside-avoid items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" />
       {label(c, "min-w-0 flex-1 text-sm leading-snug")}
       {canManage && c.own_service && (
         <span className="mt-0.5 shrink-0 rounded-full border border-primary/30 px-1.5 text-[10px] leading-4 text-primary">{t("capabilities.ownServiceBadge")}</span>
       )}
-      {actionsMenu(c, kind)}
+      {actionsMenu(c)}
     </li>
   );
-  const domainBlock = ({ domain, members }: { domain: Shown; members: Shown[] }) => (
-    <li key={domain.id} className="break-inside-avoid py-1">
-      <div className="group flex items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
-        <FolderTree className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary" />
-        <div className="min-w-0 flex-1">
-          {label(domain, "text-sm font-medium leading-snug")}
-          <span className="ml-1.5 text-[11px] text-muted-foreground">{t("capabilities.domains.count", { count: members.length })}</span>
+  const renderSkills = (items: Shown[], columns = false) => (
+    <ul className={columns ? "gap-x-6 sm:columns-2" : ""}>{items.map(skillRow)}</ul>
+  );
+  // La phrase du secteur : lue par tous une fois confirmée ; la personne l'écrit, la modifie, ou valide celle de son assistant.
+  const sectorNote = (topicId: string) => {
+    const note = notes.find((n) => n.topic_id === topicId);
+    const text = note ? sectorNoteText(note, lang) : "";
+    if (!canManage) return note?.status === "confirmed" && text ? <p className="mb-1.5 px-1.5 text-xs leading-relaxed text-muted-foreground">{text}</p> : null;
+    if (editingNote === topicId) {
+      return (
+        <div className="mb-2 space-y-1.5 px-1.5">
+          <Textarea value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} rows={2} maxLength={400} autoFocus className="text-xs"
+            aria-label={t("capabilities.sectorNotes.label")} placeholder={t("capabilities.sectorNotes.placeholder")} />
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {note && <Button size="sm" variant="ghost" className="mr-auto h-7 text-xs text-destructive" disabled={!!saving} onClick={() => removeNote(topicId)}>{t("capabilities.sectorNotes.remove")}</Button>}
+            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditingNote(null)}>{t("questJoin.cancel")}</Button>
+            <Button size="sm" className="h-7 text-xs" disabled={!!saving || noteDraft.trim().length < 2} onClick={() => saveNote(topicId, noteDraft)}>{t("capabilities.sectorNotes.save")}</Button>
+          </div>
         </div>
-        {actionsMenu(domain, "domain")}
-      </div>
-      {members.length > 0 && <ul className="ml-3 border-l border-border pl-1">{members.map((m) => skillRow(m, "member"))}</ul>}
-    </li>
-  );
-  const renderSkills = (domains: { domain: Shown; members: Shown[] }[], loose: Shown[], columns = false) => (
-    <ul className={columns ? "gap-x-6 sm:columns-2" : ""}>
-      {domains.map(domainBlock)}
-      {loose.map((c) => skillRow(c, "skill"))}
-    </ul>
-  );
+      );
+    }
+    const edit = () => { setNoteDraft(text); setEditingNote(topicId); };
+    if (note?.status === "proposed") {
+      return (
+        <div className="mb-2 rounded-lg border border-dashed border-primary/40 px-2 py-1.5">
+          <p className="text-xs leading-relaxed">{text}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <span className="mr-auto text-[11px] text-primary">{t("capabilities.sectorNotes.proposed")}</span>
+            <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={edit}>{t("capabilities.sectorNotes.edit")}</Button>
+            <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={() => removeNote(topicId)} aria-label={t("capabilities.dismiss")}><X className="h-3 w-3" /></Button>
+            <Button size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={() => confirmNote(topicId)}><Check className="h-3 w-3 mr-1" />{t("capabilities.confirm")}</Button>
+          </div>
+        </div>
+      );
+    }
+    return text ? (
+      <button type="button" onClick={edit} title={t("capabilities.sectorNotes.edit")}
+        className="group/note mb-1.5 flex w-full items-start gap-1.5 rounded-md px-1.5 text-left text-xs leading-relaxed text-muted-foreground hover:bg-muted/50">
+        <span className="flex-1">{text}</span><Pencil className="mt-0.5 h-3 w-3 shrink-0 opacity-0 group-hover/note:opacity-60" />
+      </button>
+    ) : (
+      <button type="button" onClick={edit} className="mb-1.5 inline-flex items-center gap-1 px-1.5 text-[11px] text-primary hover:underline">
+        <Pencil className="h-3 w-3" />{t("capabilities.sectorNotes.write")}
+      </button>
+    );
+  };
   const proposedGroups = canManage ? sectorGroups.filter((g) => g.proposed) : [];
 
   return (
@@ -409,7 +451,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           </div>
         )}
         {canManage && (
-          <CapabilityMergeDialog caps={skills} domains={domains.map((d) => ({ id: d.domain.id, label: d.domain.label }))}
+          <CapabilityMergeDialog caps={skills}
             open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
         )}
       </div>
@@ -426,11 +468,10 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
               </Button>
             </div>
           )}
-          {sectorGroups.length === 1 && sectorGroups[0].sectorId === null ? renderSkills(domains, loose, true) : (
+          {sectorGroups.length === 1 && sectorGroups[0].sectorId === null ? renderSkills(confirmed, true) : (
             // Une carte par secteur, en colonnes : on lit un secteur d'un coup d'œil, sans pastilles qui se chevauchent.
             <div className="gap-3 md:columns-2">
               {sectorGroups.map((g) => {
-                const inGroup = new Set<unknown>(g.items);
                 const name = g.sectorId ? sectorName(g.sectorId) : t("capabilities.sectors.none");
                 return (
                   <section key={g.sectorId ?? "none"} aria-label={name}
@@ -448,7 +489,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                         </>
                       )}
                     </div>
-                    {renderSkills(domains.filter((d) => inGroup.has(d.domain)), loose.filter((c) => inGroup.has(c)))}
+                    {g.sectorId && (!g.proposed || canManage) && sectorNote(g.sectorId)}
+                    {renderSkills(g.items)}
                   </section>
                 );
               })}
@@ -479,31 +521,6 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
               <CalendarPlus className="h-3 w-3" /> {t("capabilities.makeServiceHint")}
             </p>
-          )}
-
-          {canManage && proposedDomains.length > 0 && (
-            <ul className="space-y-2">
-              {proposedDomains.map((c) => (
-                <li key={c.id} className="rounded-xl border border-dashed border-primary/40 p-3 flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium flex items-center gap-1.5">
-                      <FolderTree className="h-3.5 w-3.5 text-primary" /> {c.label}
-                      <span className="text-[10px] font-normal text-muted-foreground">· {t("capabilities.domains.proposed")}</span>
-                    </p>
-                    {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
-                    <p className="text-[11px] text-muted-foreground mt-1">
-                      {t("capabilities.domains.proposedHint", { labels: (c.proposed_members ?? []).map(labelOf).filter(Boolean).join(" · ") })}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => confirmDomain(c)}>
-                      {saving === c.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.confirm")}
-                    </Button>
-                    <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => setStatus(c.ids, "dismissed")} aria-label={t("capabilities.dismiss")}><X className="h-3.5 w-3.5" /></Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
           )}
 
           {canManage && toReview.length > 0 && (

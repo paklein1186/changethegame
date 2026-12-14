@@ -5026,27 +5026,6 @@
       "conversation": "Conversation avec l'assistant",
       "document": "Document"
     },
-    "domains": {
-      "hint": "Les compétences cochées restent, rangées sous le domaine",
-      "mode": "Que faire de ce groupe",
-      "modes": {
-        "domain": "Ranger dans un domaine (garder les nuances)",
-        "merge": "Fusionner (un seul libellé)"
-      },
-      "target": "Domaine",
-      "newDomain": "Nouveau domaine",
-      "name": "Nom du domaine",
-      "namePlaceholder": "Nom du domaine, par ex. Stratégie territoriale",
-      "count_one": "{{count}} compétence",
-      "count_other": "{{count}} compétences",
-      "ungroup": "Sortir du domaine",
-      "dissolve": "Défaire le domaine (les compétences restent)",
-      "dissolved": "Domaine défait : ses compétences restent sur votre profil",
-      "proposed": "Domaine proposé",
-      "proposedHint": "Regrouperait : {{labels}}",
-      "confirmed": "Domaine créé",
-      "bookHint": "On réserve le domaine ; ses compétences en précisent les nuances."
-    },
     "bulk": {
       "all": "Tout sélectionner",
       "selected": "{{count}} sur {{total}} sélectionnées",
@@ -5074,7 +5053,17 @@
     },
     "actions": "Actions pour « {{name}} »",
     "ownServiceToggle": "Offre à part (son propre service)",
-    "ownServiceBadge": "offre à part"
+    "ownServiceBadge": "offre à part",
+    "sectorNotes": {
+      "label": "Ce que je propose dans ce secteur",
+      "placeholder": "Une phrase : ce que vous faites concrètement dans ce secteur, pour qui.",
+      "write": "Dire ce que je propose ici",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "remove": "Retirer la phrase",
+      "proposed": "Proposée par votre assistant, à valider",
+      "saved": "Phrase enregistrée"
+    }
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
