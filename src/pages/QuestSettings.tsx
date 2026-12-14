@@ -21,6 +21,7 @@ import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestStatus, QuestNature as QuestNatureEnum } from "@/types/enums";
 import {
   QUEST_NATURE_LABELS,
+  QUEST_NATURE_DESCRIPTIONS,
   QUEST_NATURE_ICONS,
 } from "@/lib/questTypes";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
@@ -567,6 +568,17 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                         ))}
                       </SelectContent>
                     </Select>
+                    {editQuestNature in QUEST_NATURE_DESCRIPTIONS && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {t(`questNatureHelp.${editQuestNature}`, { defaultValue: QUEST_NATURE_DESCRIPTIONS[editQuestNature as QuestNatureEnum] })}
+                      </p>
+                    )}
+                    {editQuestNature === QuestNatureEnum.METHODOLOGY && (
+                      <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                        {t("questNatureHelp.methodologyHint")}{" "}
+                        <Link to="/methodologies" className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
+                      </p>
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div><label className="text-sm font-medium mb-1 block">{t("uiQuestSettings.fiatPriceCents")}</label><Input type="number" value={editPriceFiat} onChange={e => setEditPriceFiat(e.target.value)} min={0} /></div>

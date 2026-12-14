@@ -465,7 +465,7 @@ export const HINTS = {
       content: "🟩 Coins are fiat-backed mission units. Earned from funded quests, withdrawable to your bank via Stripe Connect.",
     },
     shares: {
-      content: "Shares represent long-term commitment to the platform's mission. They give governance weight and dividend eligibility, but cannot be traded.",
+      content: "Shares represent long-term commitment to the platform's mission. Each member has one vote at the general assembly, by their highest share class, never a sum. Shares cannot be traded.",
     },
 
     taskBoard: {

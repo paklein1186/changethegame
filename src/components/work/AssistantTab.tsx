@@ -20,6 +20,7 @@ import {
 } from "@/lib/assistantProposals";
 import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
+import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
 
 const db = supabase as any;
 
@@ -153,20 +154,34 @@ export function AssistantTab({ userId }: { userId: string }) {
     return t("assistantTab.publish");
   };
 
+  // La fiche ajoutée est complétée depuis son site (description, logo, thèmes) en arrière-plan, sans retenir le clic ;
+  // la base n'accepte que la personne qui vient de l'ajouter, et seulement une fiche sans gestionnaire.
+  const refreshNetwork = () => {
+    qc.invalidateQueries({ queryKey: ["guild-network"] });
+    qc.invalidateQueries({ queryKey: ["entity-links"] });
+  };
   const addActor = (p: AssistantProposal) => run(p.id, async () => {
     const added = await addActorToNetwork(db, p.id, actorAction(matches.get(p.id)));
     toast.success(t(added.created ? "assistantTab.actorCreated" : added.link_status === "validated" ? "assistantTab.actorAdded" : "assistantTab.actorRequested", { name: added.name }));
-    qc.invalidateQueries({ queryKey: ["guild-network"] });
-    qc.invalidateQueries({ queryKey: ["entity-links"] });
+    refreshNetwork();
+    if (added.entity_type === "COMPANY") {
+      void enrichActorCompany(added.entity_id).then((o) => { if (o?.filled?.length) refreshNetwork(); });
+    }
   });
   const addAll = async (list: AssistantProposal[]) => {
     setBusy("all");
     let added = 0;
     const failures: string[] = [];
+    const companies: string[] = [];
     for (const p of list) {
-      try { await addActorToNetwork(db, p.id, actorAction(matches.get(p.id))); added += 1; }
+      try {
+        const a = await addActorToNetwork(db, p.id, actorAction(matches.get(p.id)));
+        added += 1;
+        if (a.entity_type === "COMPANY") companies.push(a.entity_id);
+      }
       catch (e: any) { failures.push(`${p.payload.title} : ${e?.message ?? ""}`); }
     }
+    if (companies.length) void enrichActorCompaniesInTurn(companies, (o) => { if (o?.filled?.length) refreshNetwork(); });
     setBusy(null);
     if (added) toast.success(t("assistantTab.actorsAdded", { count: added }));
     if (failures.length) toast.error(t("assistantTab.failed"), { description: failures.join("\n") });

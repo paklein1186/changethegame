@@ -1,8 +1,8 @@
 import { useState, useMemo, createContext, useContext } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { Search, Sparkles, Brain, Plus, Users, BookOpen, Compass, Swords, Wrench, Tag, Map, Bot, Lightbulb, Target, HandHeart, HandHelping } from "lucide-react";
+import { Search, Sparkles, Brain, Plus, Users, BookOpen, Compass, Swords, Wrench, Tag, Map, Bot, Lightbulb, Target, HandHelping } from "lucide-react";
 import { useGridDensity, type GridDensity } from "@/hooks/useGridDensity";
 import { GridDensityToggle } from "@/components/explore/GridDensityToggle";
 import { SectionBanner, HintTooltip, HINTS } from "@/components/onboarding/ContextualHint";
@@ -28,14 +28,14 @@ import CompaniesList from "./CompaniesList";
 import CoursesExplore from "./CoursesExplore";
 import ExploreUsers from "./ExploreUsers";
 import ExploreHouses from "./ExploreHouses";
-import { AddJobDialog } from "@/components/AddJobDialog";
 import AgentsMarketplace from "./AgentsMarketplace";
-import OpportunitiesExplore from "./OpportunitiesExplore";
 import { NeedsExplore } from "@/components/explore/NeedsExplore";
+import { exploreLegacyRedirect } from "@/lib/exploreTabs";
 
-const VALID_TABS_AUTH = ["entities", "quests", "needs", "jobs", "services", "agents", "courses", "users", "houses", "territories", "matchmaker"];
+// « Opportunités » (`jobs`) was removed on 2026-12-14 (PA): its old addresses lead to Besoins › Pour moi (`exploreLegacyRedirect`).
+const VALID_TABS_AUTH = ["entities", "quests", "needs", "services", "agents", "courses", "users", "houses", "territories", "matchmaker"];
 const VALID_TABS_AUTH_CREATIVE = ["entities", "quests", "needs", "services", "agents", "courses", "users", "houses", "territories", "matchmaker"];
-const VALID_TABS_GUEST = ["entities", "quests", "needs", "houses", "courses", "agents", "jobs", "territories"];
+const VALID_TABS_GUEST = ["entities", "quests", "needs", "houses", "courses", "agents", "territories"];
 const VALID_TABS_GUEST_CREATIVE = ["entities", "quests", "needs", "houses", "courses", "agents", "territories"];
 const ENTITY_SUB = ["all", "guilds", "pods", "companies"] as const;
 type EntitySub = typeof ENTITY_SUB[number];
@@ -73,13 +73,15 @@ export default function ExploreHub() {
   const [entityFilters, setEntityFilters] = useState<ExploreFilterValues>(defaultFilters);
   const [wizardOpen, setWizardOpen] = useState(!!createParam);
   const [wizardKind] = useState<"guild" | "pod" | "company" | undefined>(createParam || undefined);
-  const [jobDialogOpen, setJobDialogOpen] = useState(false);
   const entityHf = useHouseFilter();
   const gridDensity = useGridDensity();
 
   const handleTabChange = (value: string) => {
     setSearchParams({ tab: value });
   };
+
+  const legacyTarget = exploreLegacyRedirect(searchParams.toString());
+  if (legacyTarget) return <Navigate to={legacyTarget} replace />;
 
   return (
     <GridDensityContext.Provider value={gridDensity}>
@@ -188,17 +190,6 @@ export default function ExploreHub() {
         <TabsContent value="needs">
           <NeedsExplore />
         </TabsContent>
-        <TabsContent value="jobs">
-          {!isGuest && (
-            <div className="flex justify-end mb-4">
-              <Button size="sm" onClick={() => setJobDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-1" /> {t("tabs.postJob")}
-              </Button>
-            </div>
-          )}
-          <OpportunitiesExplore bare />
-          {!isGuest && <AddJobDialog open={jobDialogOpen} onOpenChange={setJobDialogOpen} />}
-        </TabsContent>
         <TabsContent value="courses">
           <div className="flex justify-end mb-4">
             <Button size="sm" asChild><Link to="/courses/new"><Plus className="h-4 w-4 mr-1" /> {t("tabs.createCourse")}</Link></Button>
@@ -242,7 +233,6 @@ function ExploreTabsInner({ tab, onTabChange, isGuest, isCreative, currentUserId
     { value: "entities", label: <><Compass className="h-3.5 w-3.5 mr-1" /> {t("tabs.entities")} <HintTooltip {...HINTS.tooltips.exploreEntities} /></> },
     { value: "quests", label: <><Swords className="h-3.5 w-3.5 mr-1" /> {t("explore.quests")} <HintTooltip {...HINTS.tooltips.exploreQuests} /></> },
     { value: "needs", label: <><HandHelping className="h-3.5 w-3.5 mr-1" /> {t("tabs.needs")}</> },
-    { value: "jobs", label: <><HandHeart className="h-3.5 w-3.5 mr-1" /> {t("uiExploreHub.opportunities")}</>, visible: !isCreative },
     { value: "services", label: <><Wrench className="h-3.5 w-3.5 mr-1" /> {t("explore.services")}</>, visible: !isGuest },
     { value: "agents", label: <><Bot className="h-3.5 w-3.5 mr-1" /> {t("tabs.agents")} <HintTooltip {...HINTS.tooltips.exploreAgents} /></> },
     { value: "houses", label: <><Tag className="h-3.5 w-3.5 mr-1" /> {t("tabs.topics")} <HintTooltip {...HINTS.tooltips.exploreHouses} /></> },
@@ -250,7 +240,7 @@ function ExploreTabsInner({ tab, onTabChange, isGuest, isCreative, currentUserId
     { value: "users", label: <><Users className="h-3.5 w-3.5 mr-1" /> {t("tabs.humans")}</>, visible: !isGuest },
     { value: "territories", label: <><Map className="h-3.5 w-3.5 mr-1" /> {t("tabs.territories")} <HintTooltip {...HINTS.tooltips.exploreTerritories} /></>, visible: !isGuest },
     { value: "matchmaker", label: <><Sparkles className="h-3.5 w-3.5 mr-1" /> {t("tabs.matchmaker")} <HintTooltip {...HINTS.tooltips.exploreMatchmaker} /></>, visible: !!currentUserId },
-  ], [isGuest, isCreative, currentUserId, label, t]);
+  ], [isGuest, currentUserId, t]);
 
   const defaultOrder = useMemo(() => exploreTabs.filter(t => t.visible !== false).map(t => t.value), [exploreTabs]);
   const { orderedTabs, saveOrder, resetOrder, isCustomized } = useTabOrder("explore_hub", defaultOrder);

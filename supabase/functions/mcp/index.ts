@@ -580,6 +580,9 @@ function pickPatch(type = "organisation", changes = Object({})) {
   return { patch, rejected };
 }
 
+// src/lib/methodologyDefinition.ts
+var METHODOLOGY_DEFINITION = "A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology.";
+
 // src/lib/integration/format.ts
 var INTEGRATION_FORMAT = "ctg-integration/0.1";
 var NEED_CATEGORY_VALUES = ["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
@@ -625,7 +628,7 @@ var questSchema = z9.object({
   echeance: z9.string().trim().max(60).optional().describe("Deadline or period when the documents give one (e.g. \xAB juin 2027 \xBB)."),
   description: z9.string().trim().max(4e3).optional().describe("Taken from the network's documents, never invented."),
   statut: z9.enum(QUEST_STATES).default("en_cours"),
-  nature: natureEnum.default("projet").describe("projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."),
+  nature: natureEnum.default("projet").describe("projet (the default): an ongoing project, programme, learning series, research, service offer or community; mission: a bounded task with a deliverable; methode: only for a methodology as defined in rule 2e of describe_integration_format, never for a project, an offer, a training or a research programme."),
   thematiques: themes,
   dimensions: z9.array(dimensionEnum).max(7).default([]).describe("What the documents show about this project: territorial, social or environmental impact, a community, cooperation, several actors, a contributive way of working."),
   vitrine: z9.object({
@@ -714,7 +717,8 @@ var INTEGRATION_GUIDE = [
   "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
   "2b. Images: look for the organisation's logo (site header, or the home page's og:image) and, for each project, the picture its own page publishes (main photo or og:image). Give `organisation.logo` and each quest's `image` as a direct https address of that image file, with the page as `source`. Never a generated, stock or AI image, never a picture of an identifiable person without the network's say; if you find none, leave it out and add it to `manquant`. The person ticks each image before it is used.",
   "2c. Social media: give the organisation's own LinkedIn, Instagram and X pages in `organisation.reseaux`, as its website links them. Never a person's profile.",
-  "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode).",
+  "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode, see 2e).",
+  `2e. Methodologies: ${METHODOLOGY_DEFINITION} Use nature methode only for such a method, never by default: a programme, an offer or a training that applies a method stays projet or mission. A methodology belongs on changethegame as a Methodology card (/methodologies), not as a project: call search_methodologies first, and if it is already there, leave it out of the dossier and tell the person they can declare that they practise it (declare_my_practice). This format cannot create a Methodology card yet: a methodology that is not there yet goes in \`quetes\` with nature methode (listed under Formations, and the platform can turn it into a card), and tell the person they can also describe it directly on /methodologies.`,
   "3. Who carries it (`organisation.porteur`): guilde for a network or collective that gathers members (meetings, events); organisation for a legal structure that gives visibility, partnerships or funding (company, ethical bank, foundation, local authority: never a guild); les_deux for a structure that also hosts a community. Set `type` accordingly (banque_finance for a bank or a funder).",
   "3b. Quests are precise missions: something to do or obtain, with an actionable `objectif` (\xAB Recruter 40 coop\xE9rateurs d'ici juin \xBB, \xAB Ouvrir un jardin-\xE9cole dans 5 communes \xBB) and an `echeance` when the documents give one. A place (garden, third place, farm) or an ongoing activity without a goal is not a quest: give it `forme: lieu` (or `collectif` for a group of its own), and turn into quests only the concrete missions the documents describe there. Focus on territorial projects or projects with a social or environmental impact, that involve a community, cooperation or several actors, that work in a contributive way, and that deserve a showcase; say which apply in `dimensions`, add `vitrine` with the reason when one deserves to be shown. Leave out internal or purely administrative projects. Needs are what those missions say they are looking for.",
   "3c. Outside actors (funders, partners, sponsors, places) go in `acteurs`, with the titles of the quests they support. Never as a quest or as the organisation.",
@@ -1397,7 +1401,7 @@ var proposalItemSchema = z18.object({
   resource_kind: z18.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
   source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),
   source_visibility: z18.enum(["public", "interne"]).optional().describe("public when the source is a public web page; interne for an e-mail, a shared drive, a chat, a private document. Internal items are never published without the user unless they allowed it."),
-  nature: z18.enum(["idee", "projet", "mission"]).optional().describe("For a projet: an idea, a project, or a mission (a precise, bounded task)."),
+  nature: z18.enum(["idee", "projet", "mission"]).optional().describe(`For a projet: an idea, a project, or a mission (a precise, bounded task). A methodology is never a projet: ${METHODOLOGY_DEFINITION} Look for it with search_methodologies instead; if it does not exist, propose it with propose_methodology.`),
   role: z18.enum(["partner", "funder", "sponsor", "place_concerned", "member", "network_place"]).optional().describe("For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."),
   entity_type: z18.enum(["GUILD", "COMPANY"]).optional().describe("For an acteur already on changethegame (found with find_existing)."),
   entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."),
@@ -2935,7 +2939,7 @@ import { z as z34 } from "npm:zod@^3.25.76";
 var search_methodologies_default = defineTool40({
   name: "search_methodologies",
   title: "Search methodologies",
-  description: "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
+  description: METHODOLOGY_DEFINITION + " Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
   inputSchema: {
     query: z34.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
     hazard: z34.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
