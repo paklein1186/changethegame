@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/PageShell";
+import { useTranslation } from "react-i18next";
 
 interface ContentPageShellProps {
   title: string;
@@ -12,7 +13,8 @@ interface ContentPageShellProps {
   embedded?: boolean;
 }
 
-export function ContentPageShell({ title, subtitle, children, backTo = "/", backLabel = "Back", embedded }: ContentPageShellProps) {
+export function ContentPageShell({ title, subtitle, children, backTo = "/", backLabel, embedded }: ContentPageShellProps) {
+  const { t } = useTranslation();
   if (embedded) {
     return (
       <article className="max-w-3xl mx-auto">
@@ -25,7 +27,7 @@ export function ContentPageShell({ title, subtitle, children, backTo = "/", back
   return (
     <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
-        <Link to={backTo}><ArrowLeft className="h-4 w-4 mr-1" /> {backLabel}</Link>
+        <Link to={backTo}><ArrowLeft className="h-4 w-4 mr-1" /> {backLabel ?? t("common.back")}</Link>
       </Button>
       <article className="max-w-3xl mx-auto">
         <h1 className="font-display text-3xl font-bold mb-2">{title}</h1>

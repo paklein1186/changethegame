@@ -1806,7 +1806,9 @@
     "sending": "Sending…",
     "sendButton": "Send to the builders",
     "successToast": "Thank you — your idea has been planted.",
-    "errorToast": "Something went wrong. Please try again."
+    "errorToast": "Something went wrong. Please try again.",
+    "signInToSuggest": "Sign in to suggest an idea: it reaches the team with your profile, so we can answer you.",
+    "signIn": "Sign in"
   },
   "cooperativeVenturePage": {
     "badge": "Coop-like Venture",
@@ -2291,7 +2293,7 @@
       "Gamification actions"
     ],
     "demurrageTitle": "Demurrage (Monthly Redistribution):",
-    "demurrageP": "Credits are subject to a 1.5% monthly redistribution rate. Inactive balances gradually return to the Platform Treasury, which reinvests them into collective quests, territorial initiatives, and ecosystem-wide development. This mechanism encourages circulation and prevents concentration of coordination power.",
+    "demurrageP": "Credits are subject to a 1% monthly redistribution rate. Inactive balances gradually return to the Platform Treasury, which reinvests them into collective quests, territorial initiatives, and ecosystem-wide development. This mechanism encourages circulation and prevents concentration of coordination power.",
     "creditsCallout": "Credits ≠ Money · Credits ≠ Investment · Credits ≠ Equity",
     "creditsCalloutSub": "Credits are a coordination & reciprocity tool, not a financial asset.",
     "learnMoreCredits": "Learn more about the Credit Economy →",
@@ -2442,7 +2444,7 @@
     "s4Title": "4. Territory, Guild & Quest Data Isolation",
     "s4P": "Data within guilds, companies, and quests is isolated to authorized members. Public content is visible to all users; private content is restricted by role-based access.",
     "s5Title": "5. Cookies and Analytics",
-    "s5P": "We use essential, analytics, and preference cookies. See our <a href='/legal?tab=terms#cookies'>Cookie Policy</a> for details.",
+    "s5P": "We use essential, analytics, and preference cookies. See our <a href='/cookies'>Cookie Policy</a> for details.",
     "s6Title": "6. Third-Party Services",
     "s6P": "We use service providers for payment processing, hosting, and analytics. All operate under strict data protection agreements.",
     "s7Title": "7. Data Retention",
@@ -2481,18 +2483,20 @@
   },
   "contactPage": {
     "reachOut": "Reach Out",
-    "reachOutP": "Have a question, request or issue? We respond to all messages.",
-    "namePlaceholder": "Name",
-    "emailPlaceholder": "Email",
-    "typePlaceholder": "Type of request (optional)",
-    "typeBug": "Bug report",
-    "typeFeedback": "Feedback",
-    "typeSupport": "Support",
-    "typePartnership": "Partnership",
+    "reachOutP": "A question, a request, a partnership idea? Write to us: we answer every message.",
+    "typePlaceholder": "Type of request",
     "messagePlaceholder": "Your message…",
-    "sendMessage": "Send message",
-    "successToast": "Thank you! We'll get back to you shortly.",
-    "otherChannels": "Other Channels"
+    "otherChannels": "Other Channels",
+    "types": {
+      "support": "Question or help",
+      "feedback": "Feedback",
+      "partnership": "Partnership",
+      "bug": "Report a bug"
+    },
+    "openMail": "Prepare the e-mail",
+    "mailNote": "Your mail app opens with the message ready, addressed to {{email}}: it leaves when you send it.",
+    "bugHint": "Bugs are reported from the bubble at the bottom of the screen: it attaches the page concerned and, if you wish, a screenshot.",
+    "openBugReport": "Open the bug report"
   },
   "territoryAgentsPage": {
     "whatAnalyze": "What Territory Agents Analyze",
@@ -11272,14 +11276,9 @@
     "session": "Session"
   },
   "uiBugReportingPage": {
-    "bugReportSubmittedThankYou": "Bug report submitted. Thank you!",
     "reportABug": "Report a Bug",
-    "ifSomethingIsBrokenConfusingOr": "If something is broken, confusing or incomplete, we want to know. This platform evolves with your feedback.",
-    "bugTitle": "Bug title",
-    "stepsToReproduce": "Steps to reproduce…",
-    "linkToImpactedPageOptional": "Link to impacted page (optional)",
-    "submitBugReport": "Submit bug report",
-    "deviceBrowser": "Device / Browser"
+    "useTheBubble": "Reports are made from the bubble at the bottom left of the screen: describe what is wrong, attach a screenshot if you wish, and the report reaches us with the page address.",
+    "openTheBubble": "Open the report"
   },
   "uiBuyXpPage": {
     "exchangeFailed": "Exchange failed",
@@ -12636,7 +12635,9 @@
     "classBVisibility": "Visibility as a platform co-owner",
     "classBEarlyAccess": "Early access to new features",
     "classCOrganisationDesignates": "A member organization designates, among its members, the person who sits and votes for it, one at a time.",
-    "classCAdmission": "Subject to approval by the inner circle"
+    "classCAdmission": "Subject to approval by the inner circle",
+    "sharesAdded_one": "{{count}} Class B share added.",
+    "sharesAdded_other": "{{count}} Class B shares added."
   },
   "uiSupportPage": {
     "inDepthGuides": "In-depth Guides",
@@ -14130,8 +14131,7 @@
     "legalChangethegameXyz": "legal@changethegame.xyz"
   },
   "uiContactPage": {
-    "email": "Email:",
-    "helloChangethegameXyz": "hello@changethegame.xyz"
+    "email": "Email:"
   },
   "uiPrivacyPage": {
     "privacyChangethegameXyz": "privacy@changethegame.xyz"
