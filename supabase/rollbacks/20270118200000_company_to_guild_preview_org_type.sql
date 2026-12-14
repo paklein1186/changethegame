@@ -1,25 +1,4 @@
--- Transformer une organisation qui a des membres en guilde échouait (compte rendu de Lovable, 2026-12-14) :
--- admin_company_to_guild vide les claims de l'appelant (comme la fusion d'organisations) pour passer les gardes
--- réservées au code serveur, puis ajoute les membres à guild_members ; le déclencheur xp_on_guild_join appelait alors
--- grant_user_xp, qui refuse sans personne connectée (« Not authenticated »), et toute la transformation était annulée.
--- Ces personnes n'ont pas rejoint la guilde (la transformation n'écrit déjà pas d'entrée « a rejoint » dans les fils) :
--- pas d'XP d'arrivée quand les claims ont été vidés exprès (chaîne vide, posée par set_config). Les autres cas ne
--- changent pas : une personne connectée reçoit ses XP, le code serveur (claims service_role) et l'éditeur SQL
--- (claims absents, NULL) se comportent comme avant.
--- L'aperçu n'annonce plus org_type = 'other', valeur par défaut, comme un champ perdu.
--- Annulation : supabase/rollbacks/20270118200000_company_to_guild_member_xp.sql.
-
-CREATE OR REPLACE FUNCTION public.xp_on_guild_join()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
-BEGIN
-  IF current_setting('request.jwt.claims', true) = '' AND coalesce(current_setting('request.jwt.claim.sub', true), '') = '' THEN
-    RETURN NEW;
-  END IF;
-  PERFORM public.grant_user_xp(NEW.user_id, 'GUILD_JOINED', 2, NULL, NULL, 'guild', NEW.guild_id::text);
-  RETURN NEW;
-END;
-$$;
-
+-- Annule 20270118200000_company_to_guild_preview_org_type.sql : l'aperçu annonce de nouveau org_type 'other'.
 CREATE OR REPLACE FUNCTION public.company_to_guild_inventory(_id uuid)
 RETURNS jsonb LANGUAGE plpgsql STABLE SET search_path = public AS $$
 DECLARE
@@ -85,8 +64,7 @@ BEGIN
   IF nullif(btrim(c.sector), '') IS NOT NULL THEN v_fields := v_fields || 'sector'::text; END IF;
   IF nullif(btrim(c.size), '') IS NOT NULL THEN v_fields := v_fields || 'size'::text; END IF;
   IF nullif(btrim(c.registration_number), '') IS NOT NULL THEN v_fields := v_fields || 'registration_number'::text; END IF;
-  -- 'other' est la valeur par défaut de la colonne : ce n'est pas une information perdue.
-  IF nullif(btrim(c.org_type), '') IS NOT NULL AND c.org_type <> 'other' THEN v_fields := v_fields || 'org_type'::text; END IF;
+  IF nullif(btrim(c.org_type), '') IS NOT NULL THEN v_fields := v_fields || 'org_type'::text; END IF;
   IF nullif(btrim(c.scale_category), '') IS NOT NULL THEN v_fields := v_fields || 'scale_category'::text; END IF;
   IF coalesce(cardinality(c.collaboration_interests), 0) > 0 THEN v_fields := v_fields || 'collaboration_interests'::text; END IF;
   IF c.contact_user_id IS NOT NULL THEN v_fields := v_fields || 'contact_user_id'::text; END IF;

@@ -1,12 +1,7 @@
--- Annule 20270118200000_company_to_guild_member_xp.sql : la transformation d'une organisation qui a des membres
--- échoue de nouveau (« Not authenticated »), et l'aperçu annonce org_type 'other'.
-CREATE OR REPLACE FUNCTION public.xp_on_guild_join()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
-BEGIN
-  PERFORM public.grant_user_xp(NEW.user_id, 'GUILD_JOINED', 2, NULL, NULL, 'guild', NEW.guild_id::text);
-  RETURN NEW;
-END;
-$$;
+-- L'aperçu de la transformation d'une organisation en guilde annonçait toujours org_type comme champ sans équivalent,
+-- parce que la colonne vaut 'other' par défaut (relevé par Lovable, 2026-12-14). Il ne l'annonce plus que quand un
+-- vrai type a été choisi. Rien d'autre ne change.
+-- Annulation : supabase/rollbacks/20270118200000_company_to_guild_preview_org_type.sql.
 
 CREATE OR REPLACE FUNCTION public.company_to_guild_inventory(_id uuid)
 RETURNS jsonb LANGUAGE plpgsql STABLE SET search_path = public AS $$
@@ -73,7 +68,8 @@ BEGIN
   IF nullif(btrim(c.sector), '') IS NOT NULL THEN v_fields := v_fields || 'sector'::text; END IF;
   IF nullif(btrim(c.size), '') IS NOT NULL THEN v_fields := v_fields || 'size'::text; END IF;
   IF nullif(btrim(c.registration_number), '') IS NOT NULL THEN v_fields := v_fields || 'registration_number'::text; END IF;
-  IF nullif(btrim(c.org_type), '') IS NOT NULL THEN v_fields := v_fields || 'org_type'::text; END IF;
+  -- 'other' est la valeur par défaut de la colonne : ce n'est pas une information perdue.
+  IF nullif(btrim(c.org_type), '') IS NOT NULL AND c.org_type <> 'other' THEN v_fields := v_fields || 'org_type'::text; END IF;
   IF nullif(btrim(c.scale_category), '') IS NOT NULL THEN v_fields := v_fields || 'scale_category'::text; END IF;
   IF coalesce(cardinality(c.collaboration_interests), 0) > 0 THEN v_fields := v_fields || 'collaboration_interests'::text; END IF;
   IF c.contact_user_id IS NOT NULL THEN v_fields := v_fields || 'contact_user_id'::text; END IF;

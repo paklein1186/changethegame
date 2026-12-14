@@ -169,8 +169,10 @@ SELECT pg_temp.expect('membres : la propriétaire admin, le membre membre',
   'fb000000-0000-4000-8000-000000000003:ADMIN,fb000000-0000-4000-8000-000000000004:MEMBER');
 SELECT pg_temp.expect('pas d''entrée « a rejoint » dans les fils d''activité',
   (SELECT count(*)::text FROM public.activity_log WHERE action_type = 'guild_joined' AND target_id::text = pg_temp.new_guild()::text), '0');
-SELECT pg_temp.expect('pas d''XP d''arrivée pour les membres repris (20270118200000)',
+SELECT pg_temp.expect('les membres repris ne reçoivent pas les XP « a rejoint »',
   (SELECT count(*)::text FROM public.xp_events WHERE type = 'GUILD_JOINED' AND related_entity_id = pg_temp.new_guild()::text), '0');
+SELECT pg_temp.expect('le repère de transformation est retombé',
+  coalesce(current_setting('ctg.company_to_guild', true), ''), 'off');
 SELECT pg_temp.expect('thèmes et territoire principal',
   (SELECT string_agg(topic_id::text, ',') FROM public.guild_topics WHERE guild_id = pg_temp.new_guild())
     || '|' || (SELECT string_agg(territory_id::text || ':' || is_primary::text, ',') FROM public.guild_territories WHERE guild_id = pg_temp.new_guild()),

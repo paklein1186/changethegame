@@ -1198,6 +1198,27 @@
       "when": 1797272295280,
       "tag": "0170_quest_completion_without_label",
       "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1797272445739,
+      "tag": "0171_company_to_guild_no_join_xp",
+      "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1797272457092,
+      "tag": "0172_methodology_facets_more",
+      "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1797272482382,
+      "tag": "0173_one_vote_per_member",
+      "breakpoints": true
     }
   ]
 }

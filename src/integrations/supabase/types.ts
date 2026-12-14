@@ -16206,6 +16206,7 @@ export type Database = {
           id: string
         }[]
       }
+      governance_weight_of: { Args: { p_user: string }; Returns: number }
       grant_quest_access: {
         Args: {
           p_expires_at?: string
@@ -17351,6 +17352,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      refresh_governance_weight: {
+        Args: { p_user: string }
+        Returns: undefined
       }
       refresh_guild_membership_from_plans: {
         Args: { _guild_id: string; _user_id: string }
