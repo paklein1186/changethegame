@@ -14,10 +14,8 @@ import { ABOUT_TABS, ABOUT_TAB_LABELS, resolveAboutTab, type AboutTab } from "@/
 
 type Embeddable = LazyExoticComponent<ComponentType<{ embedded?: boolean }>>;
 
-const PurposePage = lazy(() => import("@/pages/PurposePage"));
-const AboutPage = lazy(() => import("@/pages/AboutPage"));
-const ProductVisionPage = lazy(() => import("@/pages/ProductVisionPage"));
-const UseCasesPage = lazy(() => import("@/pages/UseCasesPage"));
+const AboutBrief = lazy(() => import("@/components/about/AboutBrief"));
+const AboutValues = lazy(() => import("@/components/about/AboutValues"));
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorksPage"));
 const AboutCooperative = lazy(() => import("@/components/about/AboutCooperative"));
 const ManifestoPage = lazy(() => import("@/pages/ManifestoPage"));
@@ -28,14 +26,15 @@ const NetworksSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ defa
 
 /** Ce que chaque onglet empile, dans l'ordre de lecture. */
 const TAB_SECTIONS: Record<AboutTab, Embeddable[]> = {
-  // Fusion à venir (lot 4) : Raison d'être, À propos, La Plateforme, Cas d'usage.
-  brief: [PurposePage, AboutPage, ProductVisionPage, UseCasesPage],
+  // Lot 4 : un seul texte remplace Raison d'être, À propos, La Plateforme et Cas d'usage.
+  brief: [AboutBrief],
   "how-it-works": [HowItWorksPage],
   // Lot 5 : un seul texte pour le futur sociétaire (coopérative, onglet coopérative de l'équipe, assemblée générale,
   // partie publique de /shares, actionnariat de la page Revenus).
   cooperative: [AboutCooperative],
   team: [TeamSection, NetworksSection],
-  manifesto: [ManifestoPage],
+  // Le Manifeste, suivi des six valeurs de l'ancien « À propos ».
+  manifesto: [ManifestoPage, AboutValues],
   // Fusion à venir (lot 7) : feuille de route et « Et après ? ».
   roadmap: [RoadmapPage, WhatComesNextPage],
 };
