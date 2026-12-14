@@ -1,5 +1,6 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
 import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
+import { MethodologyProposals, type MethodologyEdit } from "@/components/work/MethodologyProposals";
 import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -85,7 +86,9 @@ export function AssistantTab({ userId }: { userId: string }) {
   // Les acteurs sans fiche reliée ont leur propre carte (à ajouter au réseau, d'un clic) ; déjà invités compris.
   const { toAdd, invited } = actorsToAdd(rows);
   const unresolved = new Set([...toAdd, ...invited].map((p) => p.id));
-  const pending = rows.filter((r) => r.status === "pending" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
+  // Les méthodologies proposées n'ont ni quête ni guilde : elles ont leur propre carte.
+  const methodologies = rows.filter((r) => r.status === "pending" && r.kind === "methodologie");
+  const pending = rows.filter((r) => r.status === "pending" && r.kind !== "methodologie" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
   const done = rows.filter((r) => (r.status === "applied" || r.status === "auto_applied") && !unresolved.has(r.id)).slice(0, 10);
   const { data: matchRows = [] } = useQuery({
     queryKey: ["assistant-actor-matches", userId, [...unresolved].sort()],
@@ -130,6 +133,18 @@ export function AssistantTab({ userId }: { userId: string }) {
     await applyProposal(db, userId, proposal);
     setEditing(({ [p.id]: _, ...rest }) => rest);
   }, t("assistantTab.published"));
+
+  const createMethodology = (p: AssistantProposal, edit?: MethodologyEdit) => run(p.id, async () => {
+    let proposal = p;
+    if (edit) {
+      const payload = { ...p.payload, title: edit.title.trim(), summary: edit.summary.trim() || undefined, description: edit.description.trim() || undefined };
+      const { error } = await db.from("assistant_proposals").update({ payload }).eq("id", p.id);
+      if (error) throw error;
+      proposal = { ...p, payload };
+    }
+    await applyProposal(db, userId, proposal);
+    qc.invalidateQueries({ queryKey: ["methodologies"] });
+  }, t("methodologyProposals.created"));
 
   const publishLabel = (p: AssistantProposal) => {
     if (p.kind === "projet") return t(p.payload.route === "create" ? "assistantTab.projectCreate" : "assistantTab.projectPropose");
@@ -186,6 +201,9 @@ export function AssistantTab({ userId }: { userId: string }) {
 
       <AssumedNeedsReview userId={userId} />
       <LieuNeedProposals userId={userId} />
+
+      <MethodologyProposals proposals={methodologies} busy={busy} onCreate={createMethodology}
+        onDismiss={(p) => run(p.id, () => dismissProposal(db, p.id))} />
 
       <section className="space-y-3">
         <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
@@ -368,7 +386,7 @@ export function AssistantTab({ userId }: { userId: string }) {
               <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
                 <Link to={appliedHref(p)} className="hover:text-primary">{p.payload.title}</Link>
-                <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>
+                {p.kind !== "methodologie" && <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>}
                 {p.kind === "acteur" && p.payload.entity_type === "COMPANY" && p.payload.entity_id && (
                   <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-xs"
                     onClick={() => copy(invitationText(p.payload.title, nameOf(targetOf(p)), window.location.origin, `${window.location.origin}${appliedHref(p)}`))}>

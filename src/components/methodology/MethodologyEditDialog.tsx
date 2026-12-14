@@ -17,22 +17,28 @@ import { useMethodologyFacets, useMethodologyRpc, usePublishableEntities, type M
 import {
   DEFAULT_LICENSE, FACET_KINDS, facetLabel, methodologyErrorKey, parseAudiences, toggleFacet, type FacetValue,
 } from "@/lib/methodologies";
+import { withInitialPublisher } from "@/lib/methodologyProposals";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Absent : création. */
   methodology?: MethodologyDetail;
+  /** Création depuis la page d'une guilde ou d'une organisation que la personne administre : éditrice préremplie. */
+  initialPublisher?: { type: "GUILD" | "COMPANY"; id: string; name: string };
 }
 
-export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props) {
+export function MethodologyEditDialog({ open, onOpenChange, methodology, initialPublisher }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const isCreate = !methodology;
   const { data: topics = [] } = useTopics();
   const { data: facets = [] } = useMethodologyFacets();
-  const { data: publishable = [] } = usePublishableEntities(currentUser.id, open && isCreate);
+  const { data: publishableRows = [] } = usePublishableEntities(currentUser.id, open && isCreate);
+  // L'éditrice préremplie reste choisie même si la liste ne la connaît pas (admin de la plateforme) : la base décide.
+  const publishable = withInitialPublisher(publishableRows, initialPublisher);
+  const initialValue = initialPublisher ? `${initialPublisher.type}:${initialPublisher.id}` : "none";
   const create = useMethodologyRpc<Record<string, unknown>, { id: string; slug: string }>("create_methodology");
   const update = useMethodologyRpc<Record<string, unknown>, number>("update_methodology");
 
@@ -57,9 +63,9 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
     setAudiences((methodology?.audiences ?? []).join(", "));
     setTopicIds(methodology?.topic_ids ?? []);
     setSelectedFacets(methodology?.facets ?? []);
-    setPublisher("none");
+    setPublisher(initialValue);
     setNote("");
-  }, [open, methodology]);
+  }, [open, methodology, initialValue]);
 
   // Une variante garde sa licence (partage dans les mêmes conditions) : la base refuse de la changer.
   const licenseLocked = !!methodology && (methodology.parent_id !== null || methodology.detached_from_id !== null);

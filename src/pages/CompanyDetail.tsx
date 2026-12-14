@@ -363,7 +363,7 @@ export default function CompanyDetail() {
           </div>
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
           <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
-          <EntityMethodologies entityType="COMPANY" entityId={company.id} />
+          <EntityMethodologies entityType="COMPANY" entityId={company.id} entityName={company.name} canCreate={isAdmin} />
         </TabsContent>
 
         {/* Partnerships */}

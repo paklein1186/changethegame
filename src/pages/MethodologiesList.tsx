@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Compass, Loader2, Plus, Search, X } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
@@ -27,6 +28,20 @@ export default function MethodologiesList() {
   const { data: topics = [] } = useTopics();
   const [filters, setFilters] = useState<MethodologyFilters>(EMPTY_FILTERS);
   const [createOpen, setCreateOpen] = useState(false);
+  // « Proposer une méthodologie » depuis un autre écran (Explorer, profil, Mon espace) : /methodologies?nouvelle=1.
+  const [params, setParams] = useSearchParams();
+  const askedCreate = params.get("nouvelle") === "1";
+  useEffect(() => {
+    if (askedCreate && currentUser.id) setCreateOpen(true);
+  }, [askedCreate, currentUser.id]);
+  const onCreateOpenChange = (open: boolean) => {
+    setCreateOpen(open);
+    if (!open && askedCreate) {
+      const next = new URLSearchParams(params);
+      next.delete("nouvelle");
+      setParams(next, { replace: true });
+    }
+  };
 
   const shown = useMemo(() => filterMethodologies(items, filters), [items, filters]);
   // Seules les maisons qui ont au moins une méthodologie sont proposées.
@@ -45,8 +60,12 @@ export default function MethodologiesList() {
           </h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">{t("methodologies.subtitle")}</p>
         </div>
-        {currentUser.id && (
+        {currentUser.id ? (
           <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Button>
+        ) : (
+          <Button size="sm" variant="outline" asChild>
+            <Link to={`/login?redirect=${encodeURIComponent("/methodologies?nouvelle=1")}`}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Link>
+          </Button>
         )}
       </div>
 
@@ -100,7 +119,7 @@ export default function MethodologiesList() {
         {shown.map((m) => <MethodologyCard key={m.id} item={m} facets={facets} />)}
       </div>
 
-      <MethodologyEditDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <MethodologyEditDialog open={createOpen} onOpenChange={onCreateOpenChange} />
     </PageShell>
   );
 }

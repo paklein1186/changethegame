@@ -26,6 +26,7 @@ import MyBookings from "./MyBookings";
 import MyRequests from "./MyRequests";
 import MyAvailability from "./MyAvailability";
 import MyCourses from "./MyCourses";
+import { ProfileMethodologies } from "@/components/profile/ProfileMethodologies";
 import { WorkTasksTab } from "@/components/work/WorkTasksTab";
 import { WorkCalendarTab } from "@/components/work/WorkCalendarTab";
 import { ContributionsDashboard } from "@/components/ocu/ContributionsDashboard";
@@ -391,7 +392,11 @@ export default function WorkHub() {
           </div>
         </TabsContent>
 
-        <TabsContent value="courses"><MyCourses bare /></TabsContent>
+        <TabsContent value="courses">
+          <MyCourses bare />
+          {/* Les méthodologies que la personne pratique ou garde, et « Proposer une méthodologie ». */}
+          {currentUser.id && <ProfileMethodologies userId={currentUser.id} isOwner />}
+        </TabsContent>
         <TabsContent value="bookings">
           <div className="space-y-8">
             <MyBookings bare />
