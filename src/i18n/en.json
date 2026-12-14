@@ -17322,6 +17322,8 @@
     "fromQuest": "Taken over from a “Methodology” quest:",
     "fromQuestLink": "see the original quest",
     "facets": {
+      "approach": "Relationship to climate",
+      "usage": "Conditions of use",
       "hazard": "Hazard",
       "scale": "Scale",
       "duration": "Duration",

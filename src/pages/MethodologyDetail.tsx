@@ -34,7 +34,7 @@ import {
 } from "@/hooks/useMethodologies";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
-  DOCUMENTS_BUCKET, canEditMethodology, documentPath, facetLabel, methodologyErrorKey, sortPractitioners,
+  DOCUMENTS_BUCKET, FACET_KINDS, canEditMethodology, documentPath, facetLabel, methodologyErrorKey, sortPractitioners,
 } from "@/lib/methodologies";
 
 function PersonChip({ person, suffix }: { person: PersonLite; suffix?: React.ReactNode }) {
@@ -324,7 +324,7 @@ export default function MethodologyDetail() {
                 ))}</div>
               </div>
             )}
-            {(["hazard", "scale", "duration"] as const).map((kind) => {
+            {FACET_KINDS.map((kind) => {
               const values = m.facets.filter((v) => v.kind === kind);
               if (values.length === 0) return null;
               return (

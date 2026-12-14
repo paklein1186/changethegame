@@ -7,8 +7,9 @@ import { matchesSearch } from "@/lib/searchText";
  * Migration : supabase/migrations/20270117230000_methodologies.sql.
  */
 
-export type FacetKind = "hazard" | "scale" | "duration";
-export const FACET_KINDS: FacetKind[] = ["hazard", "scale", "duration"];
+// Rapport au climat et conditions d'usage ajoutés le 2026-12-14 (migration 20270118090000).
+export type FacetKind = "approach" | "hazard" | "scale" | "duration" | "usage";
+export const FACET_KINDS: FacetKind[] = ["approach", "hazard", "scale", "duration", "usage"];
 
 export interface MethodologyFacet {
   kind: FacetKind;

@@ -8,19 +8,21 @@ export default defineTool({
   name: "search_methodologies",
   title: "Search methodologies",
   description:
-    "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) or scale (individu, collectif, quartier_commune, territoire, region_plus). Each result has its page url; `declare_my_practice` records that the user practises one.",
+    "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
   inputSchema: {
     query: z.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
     hazard: z.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
     scale: z.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
+    approach: z.string().trim().min(1).max(40).optional().describe("Relationship to climate, e.g. adapter or attenuer."),
+    usage: z.string().trim().min(1).max(40).optional().describe("Conditions of use, e.g. libre for freely usable methods."),
     limit: z.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ query, hazard, scale, limit }, ctx) => {
+  handler: async ({ query, hazard, scale, approach, usage, limit }, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
     let ids: string[] | null = null;
-    for (const [kind, code] of [["hazard", hazard], ["scale", scale]]) {
+    for (const [kind, code] of [["hazard", hazard], ["scale", scale], ["approach", approach], ["usage", usage]]) {
       if (!code) continue;
       const { data: rows, error: facetError } = await client.from("methodology_facet_values")
         .select("methodology_id").eq("kind", String(kind)).eq("code", String(code)).limit(1000);
