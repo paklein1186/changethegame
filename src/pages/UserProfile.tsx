@@ -563,7 +563,7 @@ function UserProfileInner() {
                     <Link to="/shares">
                       <Badge variant="outline" className="text-xs bg-accent/10 text-accent border-accent/30">
                         <Shield className="h-3 w-3 mr-1" />
-                        {t("uiUserProfile.steward")}
+                        {t("uiUserProfile.member")}
                       </Badge>
                     </Link>
                   )}
