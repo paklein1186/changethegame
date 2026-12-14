@@ -34,7 +34,7 @@ const TABS = [
   { value: "networks", labelKey: "teamHub.tabs.networks" },
 ] as const;
 
-function TeamTab() {
+export function TeamTab() {
   const { t } = useTranslation();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -54,7 +54,7 @@ function TeamTab() {
   );
 }
 
-function CooperativeTab() {
+export function CooperativeTab() {
   const { t } = useTranslation();
   return (
     <div className="space-y-8">
@@ -91,7 +91,7 @@ function CooperativeTab() {
   );
 }
 
-function NetworksTab() {
+export function NetworksTab() {
   const { t } = useTranslation();
   return (
     <div className="space-y-8">

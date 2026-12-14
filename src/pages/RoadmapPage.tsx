@@ -1,10 +1,10 @@
 import { ContentPageShell, ContentSection, ContentList } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
 
-export default function RoadmapPage() {
+export default function RoadmapPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   return (
-    <ContentPageShell title={t("pages.roadmap.title")} subtitle={t("pages.roadmap.subtitle")}>
+    <ContentPageShell embedded={embedded} title={t("pages.roadmap.title")} subtitle={t("pages.roadmap.subtitle")}>
       <ContentSection title={t("uiRoadmapPage.upcomingFeatures")}>
         <ContentList items={[
           t("uiRoadmapPage.enhancedTerritoryIntelligenceDashboards"),
