@@ -105,7 +105,7 @@ describe("propositions de l'assistant", () => {
     expect(calls[1]).toMatchObject({ table: "assistant_proposals", values: { status: "applied" } });
   });
 
-  it("liste un acteur absent « à inviter » sans rien créer", async () => {
+  it("range un acteur sans fiche parmi ceux à ajouter au réseau, sans rien créer", async () => {
     const { client, calls } = fakeClient();
     await applyProposal(client, "u1", proposal({ kind: "acteur", payload: { title: "Collectif Exemple", role: "partner" } }));
     expect(calls).toEqual([{ table: "assistant_proposals", op: "update", values: { status: "a_inviter" } }]);
