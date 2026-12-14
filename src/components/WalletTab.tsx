@@ -313,7 +313,7 @@ export function WalletTab() {
             {(profileShares as any)?.is_cooperative_member ? (
               <div className="flex gap-1 mt-1 flex-wrap">
                 {((profileShares as any)?.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-[9px] px-1 py-0">{t("uiWalletTab.guardian")}</Badge>}
-                {((profileShares as any)?.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t("uiWalletTab.steward")}</Badge>}
+                {((profileShares as any)?.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t("uiWalletTab.member")}</Badge>}
               </div>
             ) : (
               <Button variant="ghost" size="sm" className="w-full mt-1 text-xs p-0 h-auto" asChild>
