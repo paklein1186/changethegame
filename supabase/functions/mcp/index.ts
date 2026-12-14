@@ -9,7 +9,7 @@ import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
 
 // src/lib/mcp/supabase.ts
-import { createClient } from "npm:@supabase/supabase-js@2.119.2";
+import { createClient } from "npm:@supabase/supabase-js@2.95.3";
 function supabaseForToken(token = "") {
   const url = process.env.SUPABASE_URL ?? "";
   const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? "";

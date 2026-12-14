@@ -1297,7 +1297,7 @@
                       "projet",
                       "mission"
                     ],
-                    "description": "For a projet: an idea, a project, or a mission (a precise, bounded task). A methodology is never a projet: A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Look for it with search_methodologies instead, and tell the user they can describe it on the Methodologies page."
+                    "description": "For a projet: an idea, a project, or a mission (a precise, bounded task). A methodology is never a projet: A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Look for it with search_methodologies instead; if it does not exist, propose it with propose_methodology."
                   },
                   "role": {
                     "type": "string",
@@ -2041,7 +2041,7 @@
       {
         "name": "search_methodologies",
         "title": "Search methodologies",
-        "description": "A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
+        "description": "A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Keywords match both languages of each methodology (French and English); pass `language` to get titles and summaries in the user's language when a translation exists (otherwise the original language), each result saying which language its text is in. Each result has its page url; `declare_my_practice` records that the user practises one.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -2078,6 +2078,14 @@
               "minLength": 1,
               "maxLength": 40,
               "description": "Conditions of use, e.g. libre for freely usable methods."
+            },
+            "language": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "en"
+              ],
+              "description": "Language of the returned titles and summaries (the user's language). Omit for each methodology's original language."
             },
             "limit": {
               "type": "integer",
@@ -2118,6 +2126,182 @@
           },
           "required": [
             "methodology_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_methodology",
+        "title": "Propose a new methodology (the user creates it in one click)",
+        "description": "Propose a new methodology to changethegame. A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresque, a serious game, a guide, a protocol, a facilitation method. It is not a project, a service offer, an organisation or a one-off training session: for those use propose_quest_items, the user's services or propose_integration. Always call `search_methodologies` first, with a few keywords of the name and of what it does: never propose one that already exists under another wording. When it exists, do not duplicate it: offer `declare_my_practice` if the user practises it, propose a variant (variant_of = its id, published in the user's name or by a structure they administer) when the user's way of doing it differs (other audience, other format, other hazard), or point the user to its page to add documents or ask its stewards for changes. A methodology already on changethegame under the same name comes back in `already_exists` and is not proposed; send it again with really_different only if the user says it is another one. Nothing is created by this tool: each methodology waits in « Mon espace › Mon assistant », where the user reads, corrects and creates it in one click with their own rights; they become its steward. Only propose with the user's agreement and only what the source or the user says: never filler text, never an invented licence. Its card is public under an open licence (CC BY-SA 4.0 by default): give the source's licence when it states one.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "methodologies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200,
+                    "description": "Its usual name, e.g. « Fresque du climat »."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 600,
+                    "description": "One or two sentences: what it is and what it is for, in the user's language."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 20000,
+                    "description": "How it unfolds (steps, duration, roles, materials), who it is for, what is needed to facilitate it. From the source or the user only."
+                  },
+                  "license": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "description": "The licence the source states (e.g. CC BY-SA 4.0, CC BY-NC-ND 4.0, proprietary). Leave out if unknown: CC BY-SA 4.0 is used."
+                  },
+                  "themes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "maxItems": 8,
+                    "description": "The site's themes (« maisons ») it belongs to, by name; unknown names come back in unknown_themes with the list of themes."
+                  },
+                  "facets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "approach",
+                            "hazard",
+                            "scale",
+                            "duration",
+                            "usage"
+                          ]
+                        },
+                        "code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 30,
+                    "description": "approach (relationship to climate): comprendre, attenuer, adapter, emotions, decider. hazard: inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante. scale: individu, collectif, quartier_commune, territoire, region_plus. duration: minutes, heures, journee, jours, semaines, mois. usage (conditions of use): libre, licence (licensed or certified facilitator), commercial, lieu (tied to a place)."
+                  },
+                  "audiences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "maxItems": 12,
+                    "description": "Who it is for, e.g. élus, habitants, agriculteurs."
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ],
+                    "description": "The language its title, summary and description are written in (fr or en). Write them in the user's language; the card is published in that language and can be translated later."
+                  },
+                  "publisher": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "GUILD",
+                          "COMPANY"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A guild or organisation the user administers (from list_my_entities) that publishes it. Leave out to publish in the user's own name. A variant may have one too."
+                  },
+                  "variant_of": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The id of an existing methodology (from search_methodologies) when this is the user's variant of it."
+                  },
+                  "really_different": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "The user says it differs from the methodology of the same name already on changethegame."
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Where it was found: page address, document name, or 'conversation'."
+                  },
+                  "source_visibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "interne"
+                    ],
+                    "default": "public",
+                    "description": "interne for an e-mail, a drive, a chat or a private document."
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "conversation",
+                "veille"
+              ],
+              "default": "conversation",
+              "description": "veille when sent by a scheduled watch agent."
+            },
+            "assistant": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Your name, e.g. Claude."
+            }
+          },
+          "required": [
+            "methodologies"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
