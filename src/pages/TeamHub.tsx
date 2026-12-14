@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Mail } from "lucide-react";
 import { CollegesNote } from "@/components/shares/CollegesNote";
 import { PageShell } from "@/components/PageShell";
-import { contactMailto } from "@/lib/contactMail";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { contactMailto } from "@/lib/contactMail";
 
 /**
  * Team & ecosystem hub — who builds changethegame, the cooperative behind it,
