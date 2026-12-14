@@ -65,10 +65,11 @@ describe("Économie › Monnaies & valeur", () => {
     const { container } = show(<CurrenciesTab />);
     const fadeTitles = screen.queryAllByText(/décroissance/i, { selector: "h2" });
     expect(fadeTitles).toHaveLength(1);
-    expect(screen.queryByText(fr.revenuePage.demurrageP)).toBeNull();
-    // Le tableau a remplacé les cinq couches et leur résumé.
-    expect(screen.queryByText(fr.creditEconomyPage.fourLayers)).toBeNull();
-    expect(screen.queryByText(fr.revenuePage.overviewP)).toBeNull();
+    // La seconde explication de la décroissance, les cinq couches et leur résumé ont quitté les textes :
+    // le tableau des monnaies les remplace.
+    expect((fr.revenuePage as Record<string, unknown>).demurrageP).toBeUndefined();
+    expect((fr.creditEconomyPage as Record<string, unknown>).fourLayers).toBeUndefined();
+    expect((fr.revenuePage as Record<string, unknown>).overviewP).toBeUndefined();
     for (const id of ["revenue", "credits", "ovn"]) expect(container.querySelector(`#${id}`), id).toBeTruthy();
     // L'OCU est expliqué dans « Financer une quête », plus ici.
     expect(screen.queryByText(/Unités Contributives Ouvertes/)).toBeNull();

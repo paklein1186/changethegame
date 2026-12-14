@@ -1389,54 +1389,21 @@
     "tryAgain": "Réessayer"
   },
   "pages": {
-    "about": {
-      "title": "À propos de changethegame",
-      "subtitle": "Porté par l'humain. Augmenté par l'IA. Qui change la donne."
-    },
     "manifesto": {
       "title": "Le Manifeste changethegame",
       "subtitle": "Un espace pour imaginer ensemble."
     },
-    "howItWorks": {
-      "title": "Comment fonctionne changethegame",
-      "subtitle": "Un écosystème collaboratif de quêtes, guildes, territoires et créativité augmentée par l'IA."
-    },
-    "cooperative": {
-      "title": "L'Aventure Coop-like",
-      "subtitle": "Devenez copropriétaire de la plateforme que vous utilisez."
-    },
     "shares": {
       "title": "Adhésion & Parts",
-      "heading": "Co-construisez",
-      "shareholders": "Actionnaires"
-    },
-    "plans": {
-      "title": "Plans & Tarifs",
-      "subtitle": "Choisissez un plan adapté à votre niveau d'activité. Les crédits alimentent les fonctionnalités — les budgets de mission restent en euros.",
-      "dualEconomy": "Comprendre la double économie"
+      "heading": "Co-construisez"
     },
     "revenue": {
       "title": "Modèles de revenus & Cadre économique",
       "subtitle": "Déclaration de transparence sur la structure économique, la circulation de la valeur et la durabilité"
     },
-    "governance": {
-      "title": "Modèle de gouvernance",
-      "subtitle": "Distribué, transparent, évolutif."
-    },
-    "guides": {
-      "title": "Guides & Tutoriels",
-      "quickstart": "Démarrage rapide",
-      "indepth": "Guides approfondis",
-      "troubleshooting": "Dépannage",
-      "askForHelp": "Demander de l'aide"
-    },
     "contact": {
       "title": "Contact",
       "subtitle": "Nous sommes là pour accompagner vos quêtes."
-    },
-    "support": {
-      "title": "Guides & Support",
-      "subtitle": "Tout ce dont vous avez besoin pour démarrer, apprendre et grandir."
     },
     "bugReport": {
       "title": "Signaler un bug",
@@ -1514,36 +1481,9 @@
       "title": "Créer une Organisation",
       "subtitle": "Intégrez votre organisation dans l'écosystème."
     },
-    "networkHub": {
-      "title": "Mon Réseau",
-      "subtitle": "Votre écosystème en un coup d'œil."
-    },
     "trustGraph": {
       "title": "Graphe de Confiance Ouvert",
       "subtitle": "Une couche de réputation transparente et portée par l'humain."
-    }
-  },
-  "hubs": {
-    "vision": {
-      "title": "Vision",
-      "subtitle": "Notre philosophie, structure et feuille de route."
-    },
-    "ecosystem": {
-      "title": "Économie & gouvernance",
-      "subtitle": "Comment la valeur circule et la gouvernance fonctionne."
-    },
-    "tabs": {
-      "manifesto": "Manifeste",
-      "cooperative": "Coopérative",
-      "whatComesNext": "Et après ?",
-      "useCases": "Cas d'usage",
-      "features": "La Plateforme",
-      "revenue": "Modèles de revenus",
-      "credits": "Économie des crédits",
-      "trustGraph": "Graphe de confiance",
-      "governance": "Gouvernance",
-      "ovn": "Réseau de Valeur Ouvert",
-      "funding": "Financement & OCU"
     }
   },
   "trustGraphPage": {
@@ -1598,8 +1538,6 @@
     "ctaGovernance": "Gouvernance"
   },
   "aboutPage": {
-    "purpose": "Notre raison d'être",
-    "purposeText": "changethegame existe pour aider les humains à collaborer, créer et régénérer le monde. Nous mêlons intelligence collective, créativité, territoires et agents IA dans un écosystème unique où chacun peut lancer des quêtes, rejoindre des guildes, offrir des services et activer sa région ou communauté.",
     "values": "Ce que nous défendons",
     "valuesList": [
       "La régénération plutôt que l'extraction",
@@ -1608,25 +1546,7 @@
       "Les territoires comme écosystèmes vivants",
       "La créativité comme force de transformation",
       "L'IA comme amplificateur de l'agentivité humaine"
-    ],
-    "whatYouCanDo": "Ce que vous pouvez faire ici",
-    "whatYouCanDoList": [
-      "Lancer ou rejoindre des quêtes",
-      "Créer ou rejoindre des guildes et collectifs",
-      "Proposer des services ou sessions",
-      "Créer ou rejoindre des entreprises",
-      "Explorer les territoires, les personnes et les idées",
-      "Apprendre avec des formations, sessions et événements",
-      "Collaborer avec des agents IA dédiés à chaque unité"
-    ],
-    "trustTitle": "Confiance & Réputation",
-    "trustText": "La réputation sur changethegame ne repose pas sur les likes ou les CV auto-déclarés. Elle est construite sur le Graphe de Confiance Ouvert — un système où de vraies personnes attestent de vraies contributions. Les liens de confiance portent des scores, des preuves et des tags, et ils décroissent avec le temps pour rester pertinents. Cela garantit que les personnes, guildes et organisations que vous voyez ont été véritablement recommandées.",
-    "visionTitle": "Notre vision",
-    "visionText": "Un monde où les personnes, organisations et territoires collaborent fluidement pour construire un avenir régénératif, créatif et inclusif — une quête à la fois.",
-    "ctaHowItWorks": "Comment ça marche",
-    "ctaTrustGraph": "Graphe de Confiance Ouvert",
-    "ctaGovernance": "Modèle de gouvernance",
-    "ctaRoadmap": "Feuille de route & Journal"
+    ]
   },
   "howItWorksPage": {
     "step1Title": "1. Créez votre profil",
@@ -2103,307 +2023,13 @@
       "details": "Voir le détail des parts"
     }
   },
-  "useCasesPage": {
-    "title": "10 Cas d'usage",
-    "subtitle": "Comment changethegame accompagne freelances, organisations, collectifs, territoires, bâtisseurs d'écosystèmes, citoyens et communautés.",
-    "cases": [
-      {
-        "title": "Le Freelance qui veut contribuer",
-        "audience": "Freelances",
-        "description": "Un designer ou stratège freelance construit un profil vivant enrichi par l'IA, présente ses services, quêtes passées, causes et territoires, reçoit la reconnaissance de ses pairs et des XP, apparaît dans les recherches de talents, et est rémunéré en euros ou gagne des crédits par ses contributions.",
-        "features": [
-          "Profil enrichi par l'IA",
-          "Services & portfolio",
-          "Réputation XP",
-          "Recherche par compétences",
-          "Paiements fiat + crédits"
-        ]
-      },
-      {
-        "title": "L'Acteur public cherchant le bon talent",
-        "audience": "Organisations",
-        "description": "Une ville, région, ONG ou entreprise publie des quêtes ouvertes, recherche des talents par domaine, cause et territoire, crée des groupes de travail temporaires et suit les progrès et financements de manière centralisée.",
-        "features": [
-          "Quêtes ouvertes",
-          "Recherche de talents",
-          "Groupes de travail",
-          "Suivi central"
-        ]
-      },
-      {
-        "title": "Un Collectif organisant ses actions",
-        "audience": "Collectifs",
-        "description": "Une communauté, chorale, DAO ou groupe citoyen crée une guilde pour accéder aux réunions et rassemblements en ligne, quêtes internes et publiques, gestion partagée des tâches, pool de co-financement et partenariats.",
-        "features": [
-          "Réunions & rassemblements",
-          "Quêtes internes",
-          "Tâches partagées",
-          "Co-financement",
-          "Partenariats"
-        ]
-      },
-      {
-        "title": "Quêtes financées collectivement",
-        "audience": "Communautés",
-        "description": "Une guilde lance un projet de régénération — cartographier des bâtiments abandonnés, former des bénévoles, concevoir des systèmes de compostage. Les contributions arrivent en fiat ou crédits, les bénévoles gagnent des XP, et l'IA assiste la rédaction.",
-        "features": [
-          "Financement fiat + crédits",
-          "XP bénévole",
-          "Jalons",
-          "Aide à la rédaction IA"
-        ]
-      },
-      {
-        "title": "Gestion de tâches personnelles dans chaque quête",
-        "audience": "Tous",
-        "description": "Chaque utilisateur crée sa propre liste de tâches, les relie à des quêtes, guildes, services ou territoires, reçoit des suggestions IA et les intègre dans les chronologies de quêtes. Un système de productivité intégré dans un écosystème coopératif.",
-        "features": [
-          "Tâches personnelles",
-          "Liées aux quêtes",
-          "Suggestions IA",
-          "Intégration chronologique"
-        ]
-      },
-      {
-        "title": "Diagnostic territorial pour les décideurs",
-        "audience": "Territoires",
-        "description": "Une collectivité locale ou un acteur du changement utilise l'IA Analyste Territorial pour révéler les vulnérabilités, opportunités émergentes, acteurs et guildes actifs, quêtes à lancer et partenaires recommandés.",
-        "features": [
-          "Analyse IA territoriale",
-          "Cartographie des vulnérabilités",
-          "Découverte d'acteurs",
-          "Conception stratégique"
-        ]
-      },
-      {
-        "title": "Activation communautaire dans le monde réel",
-        "audience": "Citoyens",
-        "description": "Des utilisateurs aux motivations partagées se rencontrent physiquement, organisent des parcours, ateliers, hackathons et réunions, synchronisent les événements avec les calendriers de guildes et créent des micro-communautés locales.",
-        "features": [
-          "Rencontres physiques",
-          "Événements & réunions",
-          "Synchronisation calendrier",
-          "Micro-communautés locales"
-        ]
-      },
-      {
-        "title": "Échange de valeur multi-devises",
-        "audience": "Bâtisseurs d'écosystèmes",
-        "description": "Les participants interagissent avec le fiat pour les services formels, les crédits pour les contributions et échanges symboliques, l'XP pour la réputation, et les parts A, B et C pour la copropriété coopérative.",
-        "features": [
-          "Fiat",
-          "Crédits",
-          "Réputation XP",
-          "Parts coopératives"
-        ]
-      },
-      {
-        "title": "Co-pilotes IA pour chaque persona",
-        "audience": "Tous",
-        "description": "Des assistants spécialisés servent chaque besoin : Analyste Territorial, Stratège Communautaire, Rédacteur de Subventions, Créateur de Contenu, Coach. Chacun génère des XP et utilise des crédits, renforçant les boucles d'engagement.",
-        "features": [
-          "Analyste Territorial",
-          "Stratège Communautaire",
-          "Rédacteur de Subventions",
-          "Créateur de Contenu",
-          "Coach"
-        ]
-      },
-      {
-        "title": "Gouvernance collective d'un bien commun numérique",
-        "audience": "Copropriétaires",
-        "description": "Les membres participent à la micro-gouvernance de leur guilde, rejoignent des cercles pilotant des territoires ou des programmes, proposent de nouvelles règles ou ressources partagées, et peuvent devenir sociétaires de la coopérative. L'XP reconnaît leur engagement sans donner de droit de vote.",
-        "features": [
-          "Vote démocratique",
-          "Gouvernance de guilde",
-          "Cercles territoriaux",
-          "Parts coopératives"
-        ]
-      }
-    ],
-    "whoForTitle": "Pour qui est changethegame ?",
-    "whoForList": [
-      "Freelances",
-      "Organisations",
-      "Collectifs",
-      "Territoires",
-      "Bâtisseurs d'écosystèmes",
-      "Citoyens",
-      "Communautés"
-    ],
-    "whoForDesc": "À travers les compétences, missions, gouvernance, financement, analyse territoriale et activation dans le monde réel — changethegame est là où la collaboration humaine rencontre l'impact augmenté par l'IA.",
-    "audiences": {
-      "Freelancers": "Freelances",
-      "Organizations": "Organisations",
-      "Collectives": "Collectifs",
-      "Communities": "Communautés",
-      "Everyone": "Tous",
-      "Territories": "Territoires",
-      "Citizens": "Citoyens",
-      "Ecosystem builders": "Bâtisseurs d'écosystèmes",
-      "Co-owners": "Copropriétaires"
-    }
-  },
-  "productVisionPage": {
-    "title": "La Plateforme",
-    "subtitle": "changethegame.xyz est la plateforme coopérative qui transforme les personnes, communautés et territoires en moteurs de transformation.",
-    "ambitionTitle": "Notre Ambition",
-    "ambitionP1": "changethegame est une coopérative numérique mondiale conçue pour les personnes, organisations et territoires qui veulent agir, collaborer et régénérer leurs écosystèmes.",
-    "ambitionP2": "Au-delà d'un réseau social. Au-delà d'une marketplace. Au-delà d'un outil de gestion de projet.",
-    "ambitionP3": "changethegame est une <1>infrastructure d'action</1> — où les compétences, missions, communautés, territoires, ressources et intelligence collective se transforment en impact concret.",
-    "visionTitle": "Notre Vision",
-    "visionItems": [
-      "Les individus présentent talents, histoires et contributions",
-      "Les collectifs s'organisent, se financent et grandissent",
-      "Les organisations trouvent les bonnes personnes et lancent des missions",
-      "Les territoires deviennent lisibles, compréhensibles et actionnables",
-      "La valeur circule à travers de multiples couches (fiat, Coins, tokens de contribution $CTG, crédits, XP)",
-      "Chacun contribue à un bien commun numérique partagé",
-      "L'IA agit comme co-pilote de transformation"
-    ],
-    "pillarsTitle": "Les Six Piliers du Produit",
-    "pillars": [
-      {
-        "title": "Profils Vivants — Amplifiés par l'IA",
-        "description": "Chaque utilisateur possède un profil vivant : compétences, territoires, causes, services, quêtes accomplies, niveau XP et implication communautaire.",
-        "aiFeatures": [
-          "Générer un profil depuis un CV / LinkedIn / texte",
-          "Identifier les quêtes, rôles ou guildes idéaux",
-          "Réécrire bios, pitchs et descriptions de projets",
-          "Suggérer des connexions humaines significatives",
-          "Packager services et expertise"
-        ],
-        "goal": "Réduire les frictions, augmenter la visibilité, amplifier l'impact."
-      },
-      {
-        "title": "Guildes — Communautés Conçues pour l'Action",
-        "description": "Communautés autonomes avec réunions et rassemblements, membres et rôles, quêtes internes, partenariats, financement collectif, savoir partagé et gouvernance distribuée.",
-        "aiFeatures": [
-          "Publier des quêtes publiques",
-          "Intégrer des organisations",
-          "Co-financer des missions",
-          "Co-créer des environnements d'apprentissage",
-          "Définir règles, traditions et réunions"
-        ],
-        "goal": "Structurer les communautés pour qu'elles agissent avec clarté, agentivité et intelligence collective."
-      },
-      {
-        "title": "Quêtes — Le Moteur de Valeur et d'Impact",
-        "description": "Missions professionnelles, défis communautaires, actions territoriales, réunions, parcours d'apprentissage, explorations créatives et projets de transition.",
-        "aiFeatures": [
-          "Financées via fiat, crédits, sponsoring XP, fonds de guilde ou territoriaux",
-          "Modèles de quêtes pour des missions structurées",
-          "L'IA co-écrit, analyse et recommande des quêtes"
-        ],
-        "goal": "Aider les individus, organisations et territoires à transformer les besoins en action."
-      },
-      {
-        "title": "Territoires Vivants — Intelligence pour la Régénération",
-        "description": "Chaque territoire a un portrait dynamique, une analyse d'écosystème alimentée par l'IA, des cartes de compétences et d'acteurs, un fil territorial de besoins et signaux, et des quêtes territoriales.",
-        "aiFeatures": [
-          "Module collaboratif de construction de territoire",
-          "Les territoires deviennent lisibles, compréhensibles et mobilisables"
-        ],
-        "goal": "Donner aux acteurs locaux une couche d'intelligence en temps réel pour guider la transformation."
-      },
-      {
-        "title": "Le Graphe Social — Intentionnel et Ancré dans le Réel",
-        "description": "Connecter les gens à travers des causes partagées, des compétences, une implication locale, l'appartenance à une guilde et la participation à des projets.",
-        "aiFeatures": [
-          "Messagerie augmentée (résumés IA, actions, recommandations)",
-          "Rencontres et explorations en personne",
-          "Événements hybrides (réunions, masterclasses, rassemblements)",
-          "Boucles d'apprentissage inter-territoires"
-        ],
-        "goal": "Tisser des réseaux significatifs de pratique, de sens et de soutien mutuel."
-      },
-      {
-        "title": "Une Multi-Économie Coopérative",
-        "description": "La valeur circule à travers quatre systèmes complémentaires : monnaie fiat, crédits (monnaie interne avec décroissance lente), XP (réputation à 15 niveaux bio-inspirés), et parts coopératives A/B/C.",
-        "aiFeatures": [
-          "Fiat pour les paiements classiques",
-          "Crédits gagnés par les contributions, débloquent outils et quêtes",
-          "L'XP mesure la réputation, avec multiplicateurs territoriaux",
-          "Les parts représentent la propriété coopérative à long terme"
-        ],
-        "goal": "Aligner argent, reconnaissance, coopération et gouvernance."
-      }
-    ],
-    "aiRoleTitle": "Le Rôle de l'IA — Un Co-pilote Constant",
-    "aiRoleItems": [
-      "Structurer des idées en quêtes",
-      "Générer des bios et propositions",
-      "Résumer des réunions",
-      "Suggérer des connexions et opportunités",
-      "Diagnostiquer des territoires",
-      "Aligner les tâches aux missions",
-      "Analyser les signaux collectifs"
-    ],
-    "aiRoleGoal": "Augmenter les capacités humaines, pas les remplacer.",
-    "governanceTitle": "Architecture de Gouvernance",
-    "governanceItems": [
-      {
-        "label": "Les utilisateurs peuvent devenir sociétaires"
-      },
-      {
-        "label": "Une voix par personne en assemblée générale"
-      },
-      {
-        "label": "Les parts donnent un engagement à long terme"
-      },
-      {
-        "label": "Gouvernance transparente"
-      },
-      {
-        "label": "Les guildes détiennent une micro-gouvernance"
-      },
-      {
-        "label": "Les territoires influencent la stratégie"
-      }
-    ],
-    "promiseTitle": "Notre Promesse",
-    "promiseDesc": "Réinventer la façon dont les humains collaborent pour transformer leurs écosystèmes. Un espace où :",
-    "promiseItems": [
-      "Les talents trouvent du sens",
-      "Les organisations trouvent les bonnes personnes",
-      "Les communautés trouvent une structure",
-      "Les territoires trouvent de la clarté",
-      "Les communs trouvent un foyer",
-      "Les transitions trouvent un élan"
-    ]
-  },
   "revenuePage": {
-    "overview": "Vue d'ensemble",
     "shareholding": "Actionnariat",
-    "coinsCTG": "Coins & $CTG",
     "credits": "Crédits",
     "xpReputation": "XP (Réputation)",
     "sustainability": "Durabilité de la plateforme",
     "governanceSafeguards": "Gouvernance et garde-fous",
-    "overviewP": "La plateforme fonctionne sur cinq couches économiques distinctes, chacune servant un objectif spécifique. Ces couches sont intentionnellement séparées pour éviter la confusion et assurer l'alignement entre propriété, échange de valeur, utilité et reconnaissance.",
-    "ownership": "Propriété",
-    "ownershipDesc": "Droits de gouvernance par l'actionnariat formel.",
-    "xpLabel": "XP",
-    "xpDesc": "Reconnaissance de réputation basée sur les contributions.",
     "shareholdingP": "Les parts de la coopérative sont décrites en un seul endroit, avec leur gouvernance et leurs risques. Une part n'est ni de l'XP, ni des crédits, ni des $CTG, et ne garantit aucun revenu.",
-    "monetaryP": "Les utilisateurs peuvent générer des revenus via la plateforme par :",
-    "monetaryItems": [
-      "Services payants",
-      "Missions de conseil",
-      "Formations",
-      "Événements",
-      "Contrats basés sur des projets",
-      "Quêtes financées"
-    ],
-    "monetaryPrinciples": "Principes",
-    "monetaryPrincipleItems": [
-      "Paiement direct entre les parties.",
-      "Frais de transaction transparents (le cas échéant).",
-      "Pas de frais cachés.",
-      "Pas de revendication de propriété sur les contrats des utilisateurs.",
-      "Conformité aux réglementations financières et fiscales."
-    ],
-    "monetaryNote": "Les transactions monétaires sont des flux de devises externes et sont indépendantes de l'XP ou des Crédits.",
     "creditsP": "Les crédits sont des unités de coordination internes, non convertibles, qui circulent au sein de l'écosystème.",
     "creditsCoreProps": "Propriétés essentielles :",
     "creditsCoreItems": [
@@ -2427,11 +2053,8 @@
       "Expansion de quotas",
       "Actions de gamification"
     ],
-    "demurrageTitle": "Décroissance (Redistribution mensuelle) :",
-    "demurrageP": "Les crédits sont soumis à un taux de redistribution mensuel de 1 %. Les soldes inactifs retournent progressivement à la Trésorerie de la Plateforme, qui les réinvestit dans des quêtes collectives, initiatives territoriales et développement de l'écosystème.",
     "creditsCallout": "Crédits ≠ Argent · Crédits ≠ Investissement · Crédits ≠ Capital",
     "creditsCalloutSub": "Les crédits sont un outil de coordination et de réciprocité, pas un actif financier.",
-    "learnMoreCredits": "En savoir plus sur l'économie des Crédits →",
     "xpP": "L'XP représente la reconnaissance basée sur les contributions.",
     "xpProps": "L'XP :",
     "xpPropItems": [
@@ -2489,30 +2112,6 @@
   "creditEconomyPage": {
     "title": "Économie Souveraine Hybride",
     "subtitle": "Cinq monnaies. Un système cohérent. Les Coins financent les missions. $CTG mesure la contribution. XP suit la réputation. Les Crédits alimentent la plateforme. Les Parts ancrent la gouvernance.",
-    "fourLayers": "Les Cinq Couches de Valeur",
-    "convertible": "Convertible",
-    "nonConvertible": "Non convertible",
-    "calloutLayers": "💶 Fiat = Économie réelle · 🟩 Coins = Valeur mission · 🌱 $CTG = Contribution · 🔷 Crédits = Carburant plateforme · ⭐ XP = Réputation",
-    "calloutLayersSub": "Ces cinq couches sont intentionnellement séparées. Elles ne se chevauchent pas et ne se convertissent pas entre elles.",
-    "creditsDeepDive": "Crédits : Carburant de Collaboration",
-    "creditsIntro": "Les crédits récompensent la contribution au-delà de l'échange financier. Ce sont des <strong>unités de coordination internes non convertibles</strong> conçues pour faciliter la participation et l'activation collaborative.",
-    "creditsEarnedBy": "Les crédits sont gagnés par :",
-    "creditsEarnedItems": [
-      "Plans d'abonnement",
-      "Bonus d'intégration",
-      "Achats de recharge optionnels",
-      "Petit mint mensuel universel (tous les utilisateurs actifs)"
-    ],
-    "creditsSpentOn": "Les crédits sont dépensés pour :",
-    "creditsSpentItems": [
-      "Booster la visibilité des quêtes",
-      "Jeton de commission réduite (mission unique)",
-      "Insights IA avancés sur les territoires",
-      "Mettre en avant son profil",
-      "Soumettre des propositions de gouvernance",
-      "Réductions événements et outils territoriaux premium"
-    ],
-    "creditsMustFeel": "Les crédits doivent être utiles mais pas financiers.",
     "fadeTitle": "Redistribution Mensuelle (Décroissance)",
     "fadeIntro": "Pour empêcher l'accumulation et encourager la circulation active, les Crédits décroissent doucement de <strong>{{rate}}</strong> par mois.",
     "fadeExplain": "Ce mécanisme garantit que la valeur inactive retourne à l'usage communautaire actif via la Trésorerie de l'Écosystème.",
@@ -2540,19 +2139,6 @@
     "legalSeparationP": "Toutes les transactions financières impliquant des services, missions ou collectes de fonds sont effectuées en monnaie fiat via des prestataires de paiement réglementés. Les crédits ne sont pas liés à des rendements financiers et ne garantissent pas de bénéfice économique.",
     "legalNotSpeculative": "Pas une plateforme spéculative",
     "legalNotSpeculativeP": "changethegame n'est pas une plateforme de tokens. C'est une infrastructure de coordination conçue pour fonctionner dans les systèmes économiques actuels tout en préparant des alternatives régénératives à long terme. Pas de logique crypto, pas de spéculation sur les tokens."
-  },
-  "governancePage": {
-    "title": "Gouvernance Coopérative",
-    "subtitle": "Changethegame combine l'activité du marché avec l'intendance coopérative.",
-    "guildGov": "Gouvernance de guilde",
-    "guildGovP": "Les guildes fonctionnent avec des politiques d'adhésion configurables (ouverte, sur candidature, sur invitation), des permissions basées sur les rôles, et une prise de décision assistée par l'IA via des sondages et propositions.",
-    "territorialActivation": "Activation territoriale",
-    "territorialActivationP": "Les territoires sont activés par les quêtes, guildes et personnes. Les agents IA aident à identifier les lacunes et opportunités de collaboration locale.",
-    "designPrinciples": "Principes de conception",
-    "designPrinciplesP": "L'architecture de gouvernance évite le vote quadratique complexe et le vote par tokens. Elle est conçue pour une activation progressive — simple aujourd'hui, avec l'infrastructure pour une participation plus profonde à mesure que l'écosystème mûrit.",
-    "cooperative": "Gouvernance de la coopérative",
-    "cooperativeP": "Assemblée générale, collèges, cercle restreint et place de l'XP sont décrits en un seul endroit, avec les parts.",
-    "cooperativeLink": "Lire la gouvernance de la coopérative"
   },
   "privacyPage": {
     "intro": "Cette page dit quelles données changethegame garde, pourquoi, qui les voit, combien de temps, et comment les effacer. Nous ne vendons pas vos données.",
@@ -5077,15 +4663,8 @@
     }
   },
   "purposePage": {
-    "tab": "Raison d'être",
-    "title": "Vision & raison d'être",
-    "subtitle": "Ce vers quoi nous tendons, ce que nous faisons pour y arriver, et comment nous nous organisons.",
-    "visionLabel": "Vision",
     "vision": "Un monde où, dans les territoires et au plus près du terrain, émergent et se déploient des lieux et des projets porteurs de respect et d'harmonie entre humains et avec le vivant : des projets à forte valeur ajoutée territoriale, porteurs de cohésion sociale et territoriale, développés pour, avec et par les citoyens et toutes les organisations, privées comme publiques, présentes sur le territoire.",
-    "purposeLabel": "Raison d'être",
-    "purpose": "changethegame est un écosystème pourvoyeur de ressources au service de l'émergence et du déploiement de ces lieux et de ces projets dans les territoires.",
-    "governanceLabel": "Gouvernance",
-    "governance": "Une coopérative : la plateforme appartient à celles et ceux qui la font vivre. Ses collèges sont les maisons thématiques, et en assemblée générale chaque personne a une voix, selon sa part la plus haute."
+    "purpose": "changethegame est un écosystème pourvoyeur de ressources au service de l'émergence et du déploiement de ces lieux et de ces projets dans les territoires."
   },
   "teamHub": {
     "footerLabel": "Équipe & écosystème",
@@ -11756,8 +11335,6 @@
     "whoYouAre": "qui vous êtes",
     "whatYouProduceForTheCommons": "ce que vous produisez pour les communs",
     "theseTwoSystemsAreComplementaryNot": "Ces deux systèmes sont complémentaires, pas concurrents.",
-    "platformCreditsAreFeatureFuelThey": "ℹ️ Les crédits de la plateforme sont le carburant des fonctionnalités : ils n'entrent jamais dans la rémunération des quêtes.",
-    "questPoolsAreFundedInCoins": "Les cagnottes des quêtes sont financées en 🟩 Coins (adossés à l'euro) et/ou en 🌱 $CTG. Les Coins sont retirables en vrais euros via Stripe Connect.",
     "now": "Maintenant",
     "hybridSovereignEconomyChangethegame": "Économie souveraine hybride — changethegame",
     "permanentIndividualNonTransferable": "— permanents, individuels, non transférables.",
@@ -11926,7 +11503,6 @@
     "sendResetLink": "Envoyer le lien",
     "emailAddress": "Adresse e-mail"
   },
-  "uiGovernancePage": {},
   "uiGuildsInfoPage": {
     "whatAreGuilds": "Qu'est-ce qu'une guilde ?",
     "guildsAreLivingCommunitiesThatGather": "Les guildes sont des communautés vivantes réunies autour de thèmes, de territoires, de pratiques ou de métiers communs. Dans une guilde, vous pouvez :",
@@ -12600,25 +12176,14 @@
     "repeatPassword": "Répéter le mot de passe"
   },
   "uiRevenueModelsPage": {
-    "coins": "🟩 Coins",
-    "fiatBackedFundQuestsEarnFrom": "Adossés à l'euro. Financez des quêtes, gagnez sur vos contributions, retirez en euros.",
-    "contributionTokenFrozenInQuestEscrow": "Jeton de contribution. Gelé en séquestre dans les quêtes, il circule avec une décroissance.",
-    "platformCredits": "🔷 Crédits de la plateforme",
-    "featureFuelOnlyNeverUsedFor": "Carburant des fonctionnalités uniquement. Jamais utilisé pour rémunérer une quête.",
     "coinsCtgQuestValueLayer": "🟩 Coins et 🌱 $CTG — la couche de valeur des quêtes",
     "twoDistinctCurrenciesPowerQuestValue": "Deux monnaies distinctes font circuler la valeur des quêtes sur changethegame. Elles peuvent coexister sur la même quête comme cagnottes d'incitation indépendantes.",
     "coinsAreFiatBackedMissionUnits": "🟩 Les Coins sont des unités de mission adossées à l'euro.",
     "questCreatorsPreFundACoins": "Les créateurs de quêtes pré-financent une cagnotte en Coins à la création ou la rechargent à tout moment. D'autres peuvent contribuer via des campagnes de financement. Les Coins en séquestre sont distribués aux contributeurs selon le partage OCU, à parts égales ou à la main. Pas de décroissance : les Coins gardent leur valeur.",
     "ctgIsTheContributionCommonsToken": "🌱 Les $CTG sont le jeton des communs de contribution.",
     "itCanAlsoBePreFunded": "Ils peuvent aussi être placés dans une quête comme incitation. Les $CTG en séquestre sont protégés de la décroissance. Une fois distribués dans les portefeuilles des contributeurs, la décroissance normale de 1 % par mois reprend. Les $CTG ne sont pas adossés à une monnaie et ne se retirent pas en euros.",
-    "questFundingModes": "Modes de financement des quêtes :",
-    "noPreFundingFundraisingCampaignThreshold": "🅐 Sans pré-financement + campagne de financement : seuil → distribution automatique ou manuelle",
-    "preFundedByCreatorCoinsAnd": "🅑 Pré-financée par le créateur : Coins et/ou $CTG affectés à la création",
-    "ocuModuleContributionTrackingGovernsPie": "🅒 Module OCU : le suivi des contributions gouverne la répartition selon le partage",
-    "allThreeModesAreCombinableOn": "Les trois modes se combinent sur une même quête.",
     "platformCreditsAreNeverUsedFor": "⛔ Les crédits de la plateforme ne servent jamais à rémunérer ni à financer une quête.",
-    "questPoolsUseCoinsAndOr": "Les cagnottes des quêtes utilisent uniquement des Coins et/ou des $CTG.",
-    "pageSections": "Sections de la page"
+    "questPoolsUseCoinsAndOr": "Les cagnottes des quêtes utilisent uniquement des Coins et/ou des $CTG."
   },
   "uiRitualCallRoom": {
     "couldnTLoadTheCall": "Impossible de charger l'appel",
@@ -13281,20 +12846,6 @@
     "notEnoughCredits": "Crédits insuffisants",
     "youDonTHaveEnoughCredits": "Vous n'avez pas assez de crédits pour cette action.",
     "creditsSpent": "Crédits dépensés"
-  },
-  "uiDemurrageConfig": {
-    "yourRealWorldEarningsFromPaid": "Vos revenus réels issus des missions et services payants. Traités via Stripe Connect. Les Coins se retirent en euros au taux actuel de la plateforme.",
-    "coinsFiatBackedMissionValue": "🟩 Coins — valeur des missions adossée à l'euro",
-    "internalUnitsBacked11By": "Unités internes adossées à 1:1 à de vrais euros. Elles servent à financer des quêtes, payer des contributeurs et faire les répartitions OCU. Pré-financées par les créateurs de quêtes ou levées par des campagnes. Pas de décroissance : les Coins gardent leur valeur. Retirables en euros via Stripe Connect.",
-    "ctgContributionToken": "🌱 $CTG — jeton de contribution",
-    "emittedWhenYouProduceVerifiedWork": "Émis quand vous produisez du travail vérifié pour les communs. Non adossé à une monnaie, non achetable. Décroît de 1 % par mois pour encourager la circulation, sauf en séquestre dans une quête, où la décroissance est gelée jusqu'à la distribution. Une fois distribué dans votre portefeuille, la décroissance normale reprend. Transférable de personne à personne. Peut aussi être placé dans des quêtes comme incitation supplémentaire, en plus des Coins.",
-    "platformCredits": "🔷 Crédits de la plateforme",
-    "nonMonetaryPlatformUtilityPowersQuotas": "Utilité non monétaire de la plateforme. Alimente quotas, mises en avant et actions de jeu. Ne se retire pas, ne s'échange pas contre des Coins et ne sert jamais à rémunérer une quête. Décroît doucement de 1 % par mois pour encourager l'usage. S'obtient par les abonnements, les bonus d'arrivée ou des recharges.",
-    "xpReputation": "⭐ XP — réputation",
-    "reflectsYourCumulativeImpactAndParticipation": "Reflète votre impact et votre participation cumulés. Ne décroît jamais, ne s'achète pas et ne se transfère pas. Mesure la réputation, sans donner de droit de gouvernance. Les XP ne sont jamais repris, même au départ d'un contributeur.",
-    "longTermCommitmentToThePlatform": "Engagement de long terme dans la mission de la plateforme. Une voix par personne en assemblée générale, selon sa part la plus haute ; dividende éventuel des parts A et C, sur proposition soumise à l'assemblée générale. Non échangeables sur la plateforme.",
-    "fiatCurrency": "Monnaie (€)",
-    "shares": "Parts"
   },
   "uiGovernanceWeights": {
     "equalEveryMemberHasOneVote": "Égal — chaque membre a une voix, quelle que soit sa contribution.",

@@ -1389,54 +1389,21 @@
     "tryAgain": "Try again"
   },
   "pages": {
-    "about": {
-      "title": "About changethegame",
-      "subtitle": "Human-powered. AI-augmented. Game-changing."
-    },
     "manifesto": {
       "title": "The changethegame Manifesto",
       "subtitle": "A space to imagine together."
     },
-    "howItWorks": {
-      "title": "How changethegame Works",
-      "subtitle": "A collaborative ecosystem for quests, guilds, territories and AI-powered creativity."
-    },
-    "cooperative": {
-      "title": "The Coop-like Venture",
-      "subtitle": "Become a co-owner of the platform you use."
-    },
     "shares": {
       "title": "Membership & Shares",
-      "heading": "Co-own",
-      "shareholders": "Shareholders"
-    },
-    "plans": {
-      "title": "Plans & Pricing",
-      "subtitle": "Choose a plan that fits your level of activity. Credits power platform features — mission budgets stay in euros.",
-      "dualEconomy": "Understanding the Dual Economy"
+      "heading": "Co-own"
     },
     "revenue": {
       "title": "Revenue Models & Economic Framework",
       "subtitle": "Transparency Statement on Economic Structure, Value Circulation, and Sustainability"
     },
-    "governance": {
-      "title": "Governance Model",
-      "subtitle": "Distributed, transparent, evolving."
-    },
-    "guides": {
-      "title": "Guides & Tutorials",
-      "quickstart": "Quickstart",
-      "indepth": "In‑depth Guides",
-      "troubleshooting": "Troubleshooting",
-      "askForHelp": "Ask for Help"
-    },
     "contact": {
       "title": "Contact",
       "subtitle": "We're here to support your quests."
-    },
-    "support": {
-      "title": "Guides & Support",
-      "subtitle": "Everything you need to get started, learn, and grow."
     },
     "bugReport": {
       "title": "Bug Reporting",
@@ -1514,36 +1481,9 @@
       "title": "Create a Traditional Organization",
       "subtitle": "Bring your organization into the ecosystem."
     },
-    "networkHub": {
-      "title": "My Network",
-      "subtitle": "Your ecosystem at a glance."
-    },
     "trustGraph": {
       "title": "Open Trust Graph",
       "subtitle": "A transparent, human-powered reputation layer for the ecosystem."
-    }
-  },
-  "hubs": {
-    "vision": {
-      "title": "Vision",
-      "subtitle": "Our philosophy, structure and roadmap."
-    },
-    "ecosystem": {
-      "title": "Economy & governance",
-      "subtitle": "How value circulates and governance works."
-    },
-    "tabs": {
-      "manifesto": "Manifesto",
-      "cooperative": "Cooperative",
-      "whatComesNext": "What's Next",
-      "useCases": "Use Cases",
-      "features": "The Platform",
-      "revenue": "Revenue Models",
-      "credits": "Credit Economy",
-      "trustGraph": "Trust Graph",
-      "governance": "Governance",
-      "ovn": "Open Value Network",
-      "funding": "Funding & OCU"
     }
   },
   "trustGraphPage": {
@@ -1598,8 +1538,6 @@
     "ctaGovernance": "Governance"
   },
   "aboutPage": {
-    "purpose": "Our Purpose",
-    "purposeText": "changethegame exists to help humans collaborate, create, and regenerate the world. We blend collective intelligence, creativity, territories, and AI-powered agents into a single ecosystem where anyone can launch quests, join guilds, offer services, and activate their region or community.",
     "values": "What We Stand For",
     "valuesList": [
       "Regeneration over extraction",
@@ -1608,25 +1546,7 @@
       "Territories as living ecosystems",
       "Creativity as a force for transformation",
       "AI as an amplifier of human agency"
-    ],
-    "whatYouCanDo": "What You Can Do Here",
-    "whatYouCanDoList": [
-      "Launch or join quests",
-      "Create or join guilds and collectives",
-      "Offer services or skill sessions",
-      "Start or join companies",
-      "Explore territories, people, and ideas",
-      "Learn with courses, sessions, and events",
-      "Collaborate with AI agents dedicated to each unit"
-    ],
-    "trustTitle": "Trust & Reputation",
-    "trustText": "Reputation on changethegame isn't based on likes or self-reported CVs. It's built on the Open Trust Graph — a system where real people attest to real contributions. Trust edges carry scores, evidence, and tags, and they decay over time to stay relevant. This ensures that the people, guilds, and organisations you see have been genuinely vouched for.",
-    "visionTitle": "Our Vision",
-    "visionText": "A world where people, organizations, and territories collaborate fluidly to build a regenerative, creative and inclusive future — one quest at a time.",
-    "ctaHowItWorks": "How it works",
-    "ctaTrustGraph": "Open Trust Graph",
-    "ctaGovernance": "Governance model",
-    "ctaRoadmap": "Roadmap & Changelog"
+    ]
   },
   "howItWorksPage": {
     "step1Title": "1. Create Your Profile",
@@ -2103,307 +2023,13 @@
       "details": "See share details"
     }
   },
-  "useCasesPage": {
-    "title": "10 Use Cases",
-    "subtitle": "How changethegame supports freelancers, organizations, collectives, territories, ecosystem builders, citizens & communities.",
-    "cases": [
-      {
-        "title": "The Freelancer Who Wants to Contribute",
-        "audience": "Freelancers",
-        "description": "A freelance designer or strategist builds a living profile enhanced by AI, presents services, past quests, causes & territories, receives peer recognition & XP, appears in talent searches, and gets compensated in fiat or earns credits through contributions.",
-        "features": [
-          "AI-enhanced profile",
-          "Services & portfolio",
-          "XP reputation",
-          "Skill-based search",
-          "Fiat + credit payments"
-        ]
-      },
-      {
-        "title": "The Public Actor Looking for the Right Talent",
-        "audience": "Organizations",
-        "description": "A city, region, NGO, or company publishes open quests, searches talent by domain, cause and territory, creates temporary task forces mixing freelancers and guild members, and tracks progress & funding centrally.",
-        "features": [
-          "Open quests",
-          "Talent search",
-          "Task forces",
-          "Central tracking"
-        ]
-      },
-      {
-        "title": "A Collective Organizing Its Actions",
-        "audience": "Collectives",
-        "description": "A community, choir, DAO, or citizen group creates a guild to access meetings & online gatherings, internal and public quests, shared task management, a co-financing pool (fiat + credits), and partnerships with other guilds.",
-        "features": [
-          "Meetings & gatherings",
-          "Internal quests",
-          "Shared tasks",
-          "Co-financing",
-          "Partnerships"
-        ]
-      },
-      {
-        "title": "Crowdfunded Quests for Collective Action",
-        "audience": "Communities",
-        "description": "A guild launches a regeneration project — mapping abandoned buildings, training volunteers, designing composting systems. Contributions flow in fiat or credits, volunteers earn XP, admins define milestones & roles, and AI assists in writing the project.",
-        "features": [
-          "Fiat + credit funding",
-          "Volunteer XP",
-          "Milestones",
-          "AI writing assist"
-        ]
-      },
-      {
-        "title": "Personal Task Management Inside Every Quest",
-        "audience": "Everyone",
-        "description": "Every user creates their own task list, links tasks to quests, guilds, services or territories, gets AI suggestions to refine tasks, and drags tasks into quest timelines. A personal productivity system embedded inside a cooperative action ecosystem.",
-        "features": [
-          "Personal tasks",
-          "Quest-linked",
-          "AI task suggestions",
-          "Timeline integration"
-        ]
-      },
-      {
-        "title": "Territorial Diagnosis for Decision Makers",
-        "audience": "Territories",
-        "description": "A local authority or changemaker uses the Territory Analyst AI to surface vulnerabilities, emerging opportunities, active actors & guilds, possible quests to launch, and recommended partners. This helps territories design evidence-based strategies.",
-        "features": [
-          "AI territory analysis",
-          "Vulnerability mapping",
-          "Actor discovery",
-          "Strategy design"
-        ]
-      },
-      {
-        "title": "Real-World Community Activation",
-        "audience": "Citizens",
-        "description": "Users with shared motivations meet physically, organize walk-throughs, workshops, hackathons and meetings, sync events with guild calendars, and create local micro-communities inside larger guilds. A bridge between digital commons and real territory life.",
-        "features": [
-          "Physical meetups",
-          "Events & meetings",
-          "Calendar sync",
-          "Local micro-communities"
-        ]
-      },
-      {
-        "title": "Multi-Currency Value Exchange",
-        "audience": "Ecosystem builders",
-        "description": "Participants interact using fiat for formal services, credits for contributions and symbolic exchanges, XP to grow reputation, and A, B and C shares to join long-term cooperative ownership. A regenerative economy powering a cooperative platform.",
-        "features": [
-          "Fiat",
-          "Credits",
-          "XP reputation",
-          "Cooperative shares"
-        ]
-      },
-      {
-        "title": "AI Co-Pilots Supporting Each Persona",
-        "audience": "Everyone",
-        "description": "Specialized assistants serve every need: Territory Analyst for deep-dives, Community Strategist for engagement, Grant Writer for funding proposals, Content Creator for bios and pages, Coach for goal setting. Each generates XP and uses credits, reinforcing engagement loops.",
-        "features": [
-          "Territory Analyst",
-          "Community Strategist",
-          "Grant Writer",
-          "Content Creator",
-          "Coach"
-        ]
-      },
-      {
-        "title": "Collective Governance of a Digital Commons",
-        "audience": "Co-owners",
-        "description": "Members take part in micro-governance inside their guild, join circles steering territories or program tracks, propose new rules or shared resources, and can become members of the cooperative. XP recognises their involvement without granting voting rights.",
-        "features": [
-          "Democratic voting",
-          "Guild governance",
-          "Territory circles",
-          "Cooperative shares"
-        ]
-      }
-    ],
-    "whoForTitle": "Who is changethegame for?",
-    "whoForList": [
-      "Freelancers",
-      "Organizations",
-      "Collectives",
-      "Territories",
-      "Ecosystem Builders",
-      "Citizens",
-      "Communities"
-    ],
-    "whoForDesc": "Across skills, missions, governance, funding, territorial analysis and real-world activation — changethegame is where human collaboration meets AI-augmented impact.",
-    "audiences": {
-      "Freelancers": "Freelancers",
-      "Organizations": "Organizations",
-      "Collectives": "Collectives",
-      "Communities": "Communities",
-      "Everyone": "Everyone",
-      "Territories": "Territories",
-      "Citizens": "Citizens",
-      "Ecosystem builders": "Ecosystem builders",
-      "Co-owners": "Co-owners"
-    }
-  },
-  "productVisionPage": {
-    "title": "The Platform",
-    "subtitle": "changethegame.xyz is the cooperative platform that turns people, communities and territories into engines of transformation.",
-    "ambitionTitle": "Our Ambition",
-    "ambitionP1": "changethegame is a global digital cooperative designed for people, organizations and territories who want to act, collaborate and regenerate their ecosystems.",
-    "ambitionP2": "Beyond a social network. Beyond a marketplace. Beyond a project management tool.",
-    "ambitionP3": "changethegame is an <1>action infrastructure</1> — where skills, missions, communities, territories, resources and collective intelligence turn into real-world impact.",
-    "visionTitle": "Our Vision",
-    "visionItems": [
-      "Individuals showcase talents, stories and contributions",
-      "Collectives organize, fund and grow",
-      "Organizations find the right people and launch missions",
-      "Territories become readable, understandable and actionable",
-      "Value circulates through multiple layers (fiat, Coins, $CTG contribution tokens, credits, XP)",
-      "Everyone contributes to a shared digital commons",
-      "AI acts as a co-pilot for transformation"
-    ],
-    "pillarsTitle": "The Six Product Pillars",
-    "pillars": [
-      {
-        "title": "Living Profiles — Amplified by AI",
-        "description": "Each user owns a living profile: skills, territories, causes, services, quests completed, XP level and community involvement.",
-        "aiFeatures": [
-          "Generate profile from CV / LinkedIn / text",
-          "Identify ideal quests, roles or guilds",
-          "Rewrite bios, pitches and project descriptions",
-          "Suggest meaningful human connections",
-          "Package services and expertise"
-        ],
-        "goal": "Reduce friction, increase visibility, enhance impact."
-      },
-      {
-        "title": "Guilds — Communities Designed for Action",
-        "description": "Autonomous communities with meetings & gatherings, members & roles, internal quests, partnerships, collective funding, shared knowledge and distributed governance.",
-        "aiFeatures": [
-          "Publish public quests",
-          "Onboard organizations",
-          "Co-finance missions",
-          "Co-create learning environments",
-          "Define rules, traditions & meetings"
-        ],
-        "goal": "Structure communities so they can act with clarity, agency and collective intelligence."
-      },
-      {
-        "title": "Quests — The Engine of Value and Impact",
-        "description": "Professional missions, community challenges, territorial actions, meetings, learning pathways, creative explorations and transition projects.",
-        "aiFeatures": [
-          "Funded via fiat, credits, XP sponsorship, guild or territorial funds",
-          "Quest templates for structured missions",
-          "AI co-writes, analyzes and recommends quests"
-        ],
-        "goal": "Help individuals, organizations and territories turn needs into action."
-      },
-      {
-        "title": "Living Territories — Intelligence for Regeneration",
-        "description": "Every territory has a dynamic portrait, AI-powered ecosystem analysis, maps of skills and actors, a territory feed of needs and signals, and territorial quests.",
-        "aiFeatures": [
-          "Collaborative territory builder module",
-          "Territories become readable, understandable & mobilizable"
-        ],
-        "goal": "Give local actors a live intelligence layer to guide transformation."
-      },
-      {
-        "title": "The Social Graph — Purposeful & Real-World Anchored",
-        "description": "Connect people through shared causes, skills, place-based involvement, guild membership and project participation.",
-        "aiFeatures": [
-          "Augmented messaging (AI summaries, actions, recommendations)",
-          "In-person meetings and explorations",
-          "Hybrid events (meetings, masterclasses, gatherings)",
-          "Cross-territory learning loops"
-        ],
-        "goal": "Weave meaningful networks of practice, purpose and mutual support."
-      },
-      {
-        "title": "A Cooperative Multi-Economy",
-        "description": "Value circulates through four complementary systems: fiat currency, credits (internal currency with slow demurrage), XP (reputation with 15 bio-inspired levels), and cooperative shares A/B/C.",
-        "aiFeatures": [
-          "Fiat for classic payments",
-          "Credits earned through contributions, unlock tools & quests",
-          "XP measures reputation, with territory multipliers",
-          "Shares represent long-term cooperative ownership"
-        ],
-        "goal": "Align money, recognition, cooperation and governance."
-      }
-    ],
-    "aiRoleTitle": "The Role of AI — A Constant Co-pilot",
-    "aiRoleItems": [
-      "Structure ideas into quests",
-      "Generate bios & proposals",
-      "Summarize meetings",
-      "Suggest connections & opportunities",
-      "Diagnose territories",
-      "Align tasks with missions",
-      "Analyze collective signals"
-    ],
-    "aiRoleGoal": "Augment human capacities, not replace them.",
-    "governanceTitle": "Governance Architecture",
-    "governanceItems": [
-      {
-        "label": "Users can become members of the cooperative"
-      },
-      {
-        "label": "One vote per person at the general assembly"
-      },
-      {
-        "label": "Shares give long-term engagement"
-      },
-      {
-        "label": "Transparent governance"
-      },
-      {
-        "label": "Guilds hold micro-governance"
-      },
-      {
-        "label": "Territories influence strategy"
-      }
-    ],
-    "promiseTitle": "Our Promise",
-    "promiseDesc": "To reinvent how humans collaborate to transform their ecosystems. A space where:",
-    "promiseItems": [
-      "Talents find meaning",
-      "Organizations find the right people",
-      "Communities find structure",
-      "Territories find clarity",
-      "The commons find a home",
-      "Transitions find momentum"
-    ]
-  },
   "revenuePage": {
-    "overview": "Overview",
     "shareholding": "Shareholding",
-    "coinsCTG": "Coins & $CTG",
     "credits": "Credits",
     "xpReputation": "XP (Reputation)",
     "sustainability": "Platform Sustainability",
     "governanceSafeguards": "Governance & Safeguards",
-    "overviewP": "The platform operates on five distinct economic layers, each serving a specific purpose. These layers are intentionally separated to avoid confusion and ensure alignment between ownership, value exchange, utility, and recognition.",
-    "ownership": "Ownership",
-    "ownershipDesc": "Governance rights through formal shareholding.",
-    "xpLabel": "XP",
-    "xpDesc": "Contribution-based reputation recognition.",
     "shareholdingP": "The cooperative's shares are described in one place, with their governance and their risks. A share is not XP, credits or $CTG, and guarantees no income.",
-    "monetaryP": "Users may generate revenue through the platform via:",
-    "monetaryItems": [
-      "Paid services",
-      "Consulting engagements",
-      "Courses",
-      "Events",
-      "Project-based contracts",
-      "Funded quests"
-    ],
-    "monetaryPrinciples": "Principles",
-    "monetaryPrincipleItems": [
-      "Direct payment between parties.",
-      "Transparent transaction fee (if applicable).",
-      "No hidden charges.",
-      "No claim of ownership over user contracts.",
-      "Compliance with financial and tax regulations."
-    ],
-    "monetaryNote": "Money transactions are external currency flows and are independent from XP or Credits.",
     "creditsP": "Credits are internal, non-convertible coordination units that circulate within the ecosystem.",
     "creditsCoreProps": "Core Properties:",
     "creditsCoreItems": [
@@ -2427,11 +2053,8 @@
       "Quota expansions",
       "Gamification actions"
     ],
-    "demurrageTitle": "Demurrage (Monthly Redistribution):",
-    "demurrageP": "Credits are subject to a 1% monthly redistribution rate. Inactive balances gradually return to the Platform Treasury, which reinvests them into collective quests, territorial initiatives, and ecosystem-wide development. This mechanism encourages circulation and prevents concentration of coordination power.",
     "creditsCallout": "Credits ≠ Money · Credits ≠ Investment · Credits ≠ Equity",
     "creditsCalloutSub": "Credits are a coordination & reciprocity tool, not a financial asset.",
-    "learnMoreCredits": "Learn more about the Credit Economy →",
     "xpP": "XP represents contribution-based recognition.",
     "xpProps": "XP:",
     "xpPropItems": [
@@ -2489,30 +2112,6 @@
   "creditEconomyPage": {
     "title": "Hybrid Sovereign Economy",
     "subtitle": "Five currencies. One coherent system. Coins fund missions. $CTG tracks contribution. XP measures reputation. Credits fuel the platform. Shares anchor stewardship.",
-    "fourLayers": "The Five Value Layers",
-    "convertible": "Convertible",
-    "nonConvertible": "Non-convertible",
-    "calloutLayers": "💶 Fiat = Real economy · 🟩 Coins = Mission value · 🌱 $CTG = Contribution · 🔷 Credits = Platform fuel · ⭐ XP = Reputation",
-    "calloutLayersSub": "These five layers are intentionally separated. They do not overlap or convert into each other.",
-    "creditsDeepDive": "Credits: Collaboration Fuel",
-    "creditsIntro": "Credits reward contribution beyond financial exchange. They are a <strong>non-convertible internal coordination unit</strong> designed to facilitate participation and collaborative activation.",
-    "creditsEarnedBy": "Credits are earned by:",
-    "creditsEarnedItems": [
-      "Subscription plans",
-      "Onboarding bonuses",
-      "Optional top-up purchases",
-      "Small universal monthly mint (all active users)"
-    ],
-    "creditsSpentOn": "Credits are spent on:",
-    "creditsSpentItems": [
-      "Boosting quest visibility",
-      "Reduced commission token (single mission)",
-      "Advanced AI territory insights",
-      "Highlighting profile",
-      "Submitting governance proposals",
-      "Event discounts & territory premium tools"
-    ],
-    "creditsMustFeel": "Credits must feel useful but not financial.",
     "fadeTitle": "Monthly Redistribution (Fade)",
     "fadeIntro": "To prevent hoarding and encourage active circulation, Credits gently fade by <strong>{{rate}}</strong> per month.",
     "fadeExplain": "This mechanism ensures that inactive value returns to active community use through the Ecosystem Treasury.",
@@ -2540,19 +2139,6 @@
     "legalSeparationP": "All financial transactions involving services, missions, or fundraising are conducted in fiat currency through regulated payment providers. Credits are not linked to financial returns and do not guarantee economic benefit.",
     "legalNotSpeculative": "Not a Speculative Platform",
     "legalNotSpeculativeP": "changethegame is not a token platform. It is a coordination infrastructure designed to operate within current economic systems while preparing long-term regenerative alternatives. No crypto logic, no token speculation."
-  },
-  "governancePage": {
-    "title": "Cooperative Governance",
-    "subtitle": "Changethegame combines marketplace activity with cooperative stewardship.",
-    "guildGov": "Guild Governance",
-    "guildGovP": "Guilds operate with configurable membership policies (open, application-based, invite-only), role-based permissions, and AI-assisted decision-making through polls and proposals.",
-    "territorialActivation": "Territorial Activation",
-    "territorialActivationP": "Territories are activated through quests, guilds, and people. AI agents help identify gaps and opportunities for local collaboration.",
-    "designPrinciples": "Design Principles",
-    "designPrinciplesP": "The governance architecture avoids complex quadratic voting and token-based voting. It is designed for progressive activation — simple today, with infrastructure for deeper participation as the ecosystem matures.",
-    "cooperative": "Cooperative governance",
-    "cooperativeP": "General assembly, colleges, inner circle and the place of XP are described in one place, together with the shares.",
-    "cooperativeLink": "Read the cooperative's governance"
   },
   "privacyPage": {
     "intro": "This page says what data changethegame keeps, why, who sees it, for how long, and how to erase it. We do not sell your data.",
@@ -5077,15 +4663,8 @@
     }
   },
   "purposePage": {
-    "tab": "Purpose",
-    "title": "Vision & purpose",
-    "subtitle": "What we are working towards, what we do to get there, and how we organise ourselves.",
-    "visionLabel": "Vision",
     "vision": "A world where, in every territory and close to the ground, places and projects emerge and grow that embody respect and harmony among people and with the living world: projects with high territorial value, fostering social and territorial cohesion, developed for, with and by citizens and all the private and public organizations present in the territory.",
-    "purposeLabel": "Purpose",
-    "purpose": "changethegame is an ecosystem that provides resources for the emergence and growth of these places and projects in territories.",
-    "governanceLabel": "Governance",
-    "governance": "A cooperative: the platform belongs to those who bring it to life. Its colleges are the thematic houses, and at the general assembly each person has one vote, by their highest share class."
+    "purpose": "changethegame is an ecosystem that provides resources for the emergence and growth of these places and projects in territories."
   },
   "teamHub": {
     "footerLabel": "Team & ecosystem",
@@ -11756,8 +11335,6 @@
     "whoYouAre": "who you are",
     "whatYouProduceForTheCommons": "what you produce for the commons",
     "theseTwoSystemsAreComplementaryNot": "These two systems are complementary, not competing.",
-    "platformCreditsAreFeatureFuelThey": "ℹ️ Platform Credits are feature fuel — they never enter quest compensation.",
-    "questPoolsAreFundedInCoins": "Quest pools are funded in 🟩 Coins (fiat-backed) and/or 🌱 $CTG. Coins are withdrawable to real € via Stripe Connect.",
     "now": "Now",
     "hybridSovereignEconomyChangethegame": "Hybrid Sovereign Economy — changethegame",
     "permanentIndividualNonTransferable": "— permanent, individual, non-transferable.",
@@ -11926,7 +11503,6 @@
     "sendResetLink": "Send reset link",
     "emailAddress": "Email address"
   },
-  "uiGovernancePage": {},
   "uiGuildsInfoPage": {
     "whatAreGuilds": "What are Guilds?",
     "guildsAreLivingCommunitiesThatGather": "Guilds are living communities that gather around shared themes, territories, practices or professions. Inside a guild you can:",
@@ -12600,25 +12176,14 @@
     "repeatPassword": "Repeat password"
   },
   "uiRevenueModelsPage": {
-    "coins": "🟩 Coins",
-    "fiatBackedFundQuestsEarnFrom": "Fiat-backed. Fund quests, earn from contributions, withdraw to €.",
-    "contributionTokenFrozenInQuestEscrow": "Contribution token. Frozen in quest escrow, circulates with demurrage.",
-    "platformCredits": "🔷 Platform Credits",
-    "featureFuelOnlyNeverUsedFor": "Feature fuel only. Never used for quest compensation.",
     "coinsCtgQuestValueLayer": "🟩 Coins & 🌱 $CTG — Quest Value Layer",
     "twoDistinctCurrenciesPowerQuestValue": "Two distinct currencies power quest value flows on changethegame. They can coexist on the same quest as independent incentive pools.",
     "coinsAreFiatBackedMissionUnits": "🟩 Coins are fiat-backed mission units.",
     "questCreatorsPreFundACoins": "Quest creators pre-fund a Coins pool at creation or top it up anytime. Others can contribute via fundraising campaigns. Coins in escrow are distributed to contributors via OCU pie %, equal split, or manual dispatch. No demurrage — Coins hold their value.",
     "ctgIsTheContributionCommonsToken": "🌱 $CTG is the contribution commons token.",
     "itCanAlsoBePreFunded": "It can also be pre-funded into a quest as an incentive. $CTG held in quest escrow is frozen from demurrage. Once distributed to contributor wallets, normal 1%/month demurrage resumes. $CTG is not fiat-backed and cannot be withdrawn as fiat.",
-    "questFundingModes": "Quest funding modes:",
-    "noPreFundingFundraisingCampaignThreshold": "🅐 No pre-funding + fundraising campaign: threshold → auto or manual dispatch",
-    "preFundedByCreatorCoinsAnd": "🅑 Pre-funded by creator: Coins and/or $CTG allocated at creation",
-    "ocuModuleContributionTrackingGovernsPie": "🅒 OCU module: contribution tracking governs pie-based distribution",
-    "allThreeModesAreCombinableOn": "All three modes are combinable on the same quest.",
     "platformCreditsAreNeverUsedFor": "⛔ Platform Credits are never used for quest compensation or quest funding.",
-    "questPoolsUseCoinsAndOr": "Quest pools use Coins and/or $CTG exclusively.",
-    "pageSections": "Page sections"
+    "questPoolsUseCoinsAndOr": "Quest pools use Coins and/or $CTG exclusively."
   },
   "uiRitualCallRoom": {
     "couldnTLoadTheCall": "Couldn't load the call",
@@ -13281,20 +12846,6 @@
     "notEnoughCredits": "Not enough Credits",
     "youDonTHaveEnoughCredits": "You don't have enough credits for this action.",
     "creditsSpent": "Credits spent"
-  },
-  "uiDemurrageConfig": {
-    "yourRealWorldEarningsFromPaid": "Your real-world earnings from paid missions and services. Processed via Stripe Connect. Coins are withdrawable to fiat at the current platform rate.",
-    "coinsFiatBackedMissionValue": "🟩 Coins — Fiat-Backed Mission Value",
-    "internalUnitsBacked11By": "Internal units backed 1:1 by real fiat (€). Used to fund quests, pay contributors, and run OCU pie distributions. Pre-funded by quest creators or raised through campaigns. No demurrage — Coins hold their value. Withdrawable to fiat via Stripe Connect.",
-    "ctgContributionToken": "🌱 $CTG — Contribution Token",
-    "emittedWhenYouProduceVerifiedWork": "Emitted when you produce verified work for the commons. Not fiat-backed, not purchasable. Fades at 1%/month to encourage active circulation — except when held in quest escrow, where demurrage is frozen until distribution. Once distributed to your wallet, normal demurrage resumes. Transferable P2P. Can also be pre-funded into quests as an additional incentive layer alongside Coins.",
-    "platformCredits": "🔷 Platform Credits",
-    "nonMonetaryPlatformUtilityPowersQuotas": "Non-monetary platform utility. Powers quotas, boosts, and gamification actions. Cannot be withdrawn, exchanged for Coins, or used for quest compensation in any form. Gently fades at 1%/month to encourage use. Obtained via subscription plans, onboarding bonuses, or top-up purchases.",
-    "xpReputation": "⭐ XP — Reputation",
-    "reflectsYourCumulativeImpactAndParticipation": "Reflects your cumulative impact and participation. Never decays, cannot be purchased or transferred. Measures reputation without granting governance rights. XP is never clawed back — even on contributor exit.",
-    "longTermCommitmentToThePlatform": "Long-term commitment to the platform mission. One vote per person at the general assembly, by their highest share class; a possible dividend for Class A and C shares, as a proposal put to the general assembly. Not tradeable within the platform.",
-    "fiatCurrency": "Fiat Currency (€)",
-    "shares": "Shares"
   },
   "uiGovernanceWeights": {
     "equalEveryMemberHasOneVote": "Equal — every member has one vote regardless of contribution.",

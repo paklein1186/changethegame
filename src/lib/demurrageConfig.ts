@@ -1,4 +1,3 @@
-import i18n from "@/i18n/config";
 // ─── Demurrage (Credit Fade) Configuration ──────────────────
 // Monthly demurrage rate applied to wallet balances
 
@@ -34,57 +33,3 @@ export const DEMURRAGE_TX_TYPES = {
   DEMURRAGE_FADE: "DEMURRAGE_FADE",
   TREASURY_DEMURRAGE_RECEIVED: "TREASURY_DEMURRAGE_RECEIVED",
 } as const;
-
-// ─── Economy Layer Labels ───────────────────────────────────
-export const ECONOMY_LAYERS = [
-  {
-    key: "fiat",
-    get label() { return i18n.t("uiDemurrageConfig.fiatCurrency"); },
-    purpose: "Real economic exchange",
-    icon: "Banknote",
-    convertible: true,
-    get description() { return i18n.t("uiDemurrageConfig.yourRealWorldEarningsFromPaid"); },
-  },
-  {
-    key: "coins",
-    get label() { return i18n.t("uiDemurrageConfig.coinsFiatBackedMissionValue"); },
-    purpose: "Quest funding, compensation, OCU distribution",
-    icon: "Leaf",
-    convertible: true,
-    get description() { return i18n.t("uiDemurrageConfig.internalUnitsBacked11By"); },
-  },
-  {
-    key: "ctg",
-    get label() { return i18n.t("uiDemurrageConfig.ctgContributionToken"); },
-    purpose: "Commons value, quest incentive",
-    icon: "Sprout",
-    convertible: false,
-    get description() { return i18n.t("uiDemurrageConfig.emittedWhenYouProduceVerifiedWork"); },
-  },
-  {
-    key: "credits",
-    get label() { return i18n.t("uiDemurrageConfig.platformCredits"); },
-    purpose: "Feature fuel & gamification only",
-    icon: "Coins",
-    convertible: false,
-    get description() { return i18n.t("uiDemurrageConfig.nonMonetaryPlatformUtilityPowersQuotas"); },
-  },
-  {
-    key: "xp",
-    get label() { return i18n.t("uiDemurrageConfig.xpReputation"); },
-    purpose: "Permanent contribution level",
-    icon: "Star",
-    convertible: false,
-    get description() { return i18n.t("uiDemurrageConfig.reflectsYourCumulativeImpactAndParticipation"); },
-  },
-  {
-    key: "shares",
-    get label() { return i18n.t("uiDemurrageConfig.shares"); },
-    purpose: "Stewardship participation",
-    icon: "Compass",
-    convertible: false,
-    get description() { return i18n.t("uiDemurrageConfig.longTermCommitmentToThePlatform"); },
-  },
-] as const;
-
-export type EconomyLayerKey = (typeof ECONOMY_LAYERS)[number]["key"];

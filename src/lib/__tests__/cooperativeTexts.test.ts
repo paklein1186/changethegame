@@ -38,7 +38,7 @@ describe("clés de l'onglet Coopérative", () => {
       expect(lang.cooperativeVenturePage).toBeUndefined();
       expect(lang.uiCooperativeVenturePage).toBeUndefined();
       expect((lang.teamHub as Dict).cooperative).toBeUndefined();
-      expect((lang.governancePage as Dict).assemblyP).toBeUndefined();
+      expect(lang.governancePage).toBeUndefined();
     }
   });
 });
