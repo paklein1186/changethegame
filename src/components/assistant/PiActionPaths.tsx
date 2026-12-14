@@ -1,95 +1,16 @@
-import { useState, useRef, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useQuery } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import type { UserEntities } from "@/hooks/useUserEntities";
-
-type ActionType = "navigate" | "prompt";
-
-interface ActionItem {
-  label: string;
-  type: ActionType;
-  route?: string;
-  prompt?: string;
-}
-
-interface ActionPath {
-  id: string;
-  icon: string;
-  label: string;
-  actions: ActionItem[];
-}
-
-function getActionPaths(t: TFunction): ActionPath[] {
-  return [
-    {
-      id: "contribute",
-      icon: "🎯",
-      label: t("piActions.contribute.label"),
-      actions: [
-        { label: t("piActions.contribute.browseQuests"), type: "navigate", route: "/explore?tab=quests" },
-        { label: t("piActions.contribute.aiMatchmaker"), type: "prompt", prompt: t("piActions.contribute.aiMatchmakerPrompt") },
-        { label: t("piActions.contribute.myActiveTasks"), type: "navigate", route: "/work" },
-        { label: t("piActions.contribute.submitProposal"), type: "prompt", prompt: t("piActions.contribute.submitProposalPrompt") },
-        { label: t("piActions.contribute.browseJobs"), type: "navigate", route: "/jobs" },
-        { label: t("piActions.contribute.postUpdate"), type: "prompt", prompt: t("piActions.contribute.postUpdatePrompt") },
-      ],
-    },
-    {
-      id: "explore",
-      icon: "🌍",
-      label: t("piActions.explore.label"),
-      actions: [
-        { label: t("piActions.explore.discoverGuilds"), type: "navigate", route: "/explore?tab=entities" },
-        { label: t("piActions.explore.myTerritory"), type: "navigate", route: "/territories" },
-        { label: t("piActions.explore.meetPeople"), type: "navigate", route: "/explore/users" },
-        { label: t("piActions.explore.eventsRituals"), type: "prompt", prompt: t("piActions.explore.eventsRitualsPrompt") },
-        { label: t("piActions.explore.coursesLearning"), type: "navigate", route: "/explore?tab=courses" },
-        { label: t("piActions.explore.globalSearch"), type: "navigate", route: "/search" },
-      ],
-    },
-    {
-      id: "network",
-      icon: "🤝",
-      label: t("piActions.network.label"),
-      actions: [
-        { label: t("piActions.network.myGuilds"), type: "navigate", route: "/work?tab=teams" },
-        { label: t("piActions.network.directMessage"), type: "navigate", route: "/inbox" },
-        { label: t("piActions.network.trustGraph"), type: "navigate", route: "/network" },
-        { label: t("piActions.network.myFollows"), type: "navigate", route: "/me/following" },
-        { label: t("piActions.network.proposePartnership"), type: "prompt", prompt: t("piActions.network.proposePartnershipPrompt") },
-      ],
-    },
-    {
-      id: "create",
-      icon: "🛠",
-      label: t("piActions.create.label"),
-      actions: [
-        { label: t("piActions.create.launchQuest"), type: "navigate", route: "/quests/new" },
-        { label: t("piActions.create.publishService"), type: "navigate", route: "/services/new" },
-        { label: t("piActions.create.organizeEvent"), type: "prompt", prompt: t("piActions.create.organizeEventPrompt") },
-        { label: t("piActions.create.createGuild"), type: "navigate", route: "/explore?tab=entities&create=guild" },
-        { label: t("piActions.create.getQuestFunded"), type: "prompt", prompt: t("piActions.create.getQuestFundedPrompt") },
-        { label: t("piActions.create.myWallet"), type: "navigate", route: "/work?tab=wallet" },
-      ],
-    },
-    {
-      id: "impact",
-      icon: "📊",
-      label: t("piActions.impact.label"),
-      actions: [
-        { label: t("piActions.impact.myContributions"), type: "navigate", route: "/work?tab=contributions" },
-        { label: t("piActions.impact.valuePieRewards"), type: "navigate", route: "/work?tab=quests" },
-        { label: t("piActions.impact.territoryIndicators"), type: "prompt", prompt: t("piActions.impact.territoryIndicatorsPrompt") },
-        { label: t("piActions.impact.xpLevel"), type: "navigate", route: "/me/xp" },
-        { label: t("piActions.impact.milestones"), type: "navigate", route: "/me/milestones" },
-      ],
-    },
-  ];
-}
+import { useAuth } from "@/hooks/useAuth";
+import { usePiPanel } from "@/hooks/usePiPanel";
+import { usePendingActions } from "@/hooks/usePendingActions";
+import { useMyJourneys } from "@/hooks/useMyJourneys";
+import { fetchOpportunities, opportunitiesQueryKey } from "@/components/opportunities/OpportunitiesPanel";
+import { buildPiPaths, type PathAction, type PiPath } from "@/lib/piPaths";
 
 interface PiActionPathsProps {
   onPromptSelect: (prompt: string, displayPrompt?: string) => void;
@@ -97,94 +18,112 @@ interface PiActionPathsProps {
   userEntities?: UserEntities | null;
 }
 
+/**
+ * Les pistes en bas de Pi, calculées pour la personne (src/lib/piPaths.ts) : « Ici » sur une page de quête ou de
+ * guilde, « À traiter », « Mes parcours », « Pistes » et « Explorer ». Les données viennent des requêtes que la home
+ * a déjà en cache ; les pistes d'opportunités ne se chargent qu'à l'ouverture de leur puce.
+ */
 export function PiActionPaths({ onPromptSelect, onClose, userEntities }: PiActionPathsProps) {
   const { t } = useTranslation();
-  const ACTION_PATHS = getActionPaths(t);
-  const [openId, setOpenId] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { session } = useAuth();
+  const userId = session?.user?.id;
+  const { contextType, contextId } = usePiPanel();
+  const [openId, setOpenId] = useState<PiPath["id"] | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
+  const { data: pending = [] } = usePendingActions(userId);
+  const { data: journeys = [] } = useMyJourneys(userId);
+  const { data: leads } = useQuery({
+    queryKey: opportunitiesQueryKey(userId ?? null, null, "me"),
+    queryFn: () => fetchOpportunities("me", null),
+    enabled: !!userId && openId === "leads",
+    staleTime: 60_000,
+  });
+
+  const paths = useMemo(() => buildPiPaths({
+    t: t as unknown as (key: string, opts?: Record<string, unknown>) => string,
+    userId: userId ?? "",
+    context: contextType === "quest" || contextType === "guild" ? { type: contextType, id: contextId } : null,
+    pending,
+    journeys,
+    leads: leads ?? null,
+  }), [t, userId, contextType, contextId, pending, journeys, leads]);
+
   useEffect(() => {
     if (!openId) return;
     const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setOpenId(null);
-      }
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setOpenId(null);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [openId]);
 
-  const handleAction = (action: ActionItem) => {
+  const handleAction = (action: PathAction) => {
     setOpenId(null);
-    if (action.type === "navigate" && action.route) {
+    if (action.kind === "navigate") {
       navigate(action.route);
       onClose?.();
-    } else if (action.type === "prompt" && action.prompt) {
-      const displayPrompt = action.prompt;
-      let enrichedPrompt = action.prompt;
-      if (userEntities) {
-        const parts: string[] = [];
-        if (userEntities.quests?.length) {
-          parts.push(`My active quests: ${userEntities.quests.map((q) => `"${q.title}" (id: ${q.id})`).join(", ")}`);
-        }
-        if (userEntities.guilds?.length) {
-          parts.push(`My guilds: ${userEntities.guilds.map((g) => `"${g.name}" (id: ${g.id})`).join(", ")}`);
-        }
-        if (parts.length) enrichedPrompt += "\n\n" + parts.join("\n");
-      }
-      onPromptSelect(enrichedPrompt, displayPrompt);
+      return;
     }
+    let enriched = action.prompt;
+    if (userEntities) {
+      const parts: string[] = [];
+      if (userEntities.quests?.length) parts.push(`My active quests: ${userEntities.quests.map((q) => `"${q.title}" (id: ${q.id})`).join(", ")}`);
+      if (userEntities.guilds?.length) parts.push(`My guilds: ${userEntities.guilds.map((g) => `"${g.name}" (id: ${g.id})`).join(", ")}`);
+      if (parts.length) enriched += "\n\n" + parts.join("\n");
+    }
+    onPromptSelect(enriched, action.prompt);
   };
+
+  const open = paths.find((p) => p.id === openId);
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Horizontal chip row */}
       <div className="flex flex-wrap gap-1.5 px-1">
-        {ACTION_PATHS.map((path) => {
-          const isActive = openId === path.id;
-          return (
-            <button
-              key={path.id}
-              onClick={() => setOpenId(isActive ? null : path.id)}
-              className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all cursor-pointer",
-                "hover:border-primary/40 hover:bg-primary/5",
-                isActive
-                  ? "border-primary/50 bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground"
-              )}
-            >
-              <span className="text-sm leading-none">{path.icon}</span>
-              <span>{path.label}</span>
-            </button>
-          );
-        })}
+        {paths.map((path) => (
+          <button
+            key={path.id}
+            type="button"
+            aria-expanded={openId === path.id}
+            onClick={() => setOpenId(openId === path.id ? null : path.id)}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+              "hover:border-primary/40 hover:bg-primary/5",
+              openId === path.id ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground",
+              path.id === "pending" && openId !== path.id && "border-primary/40 text-primary",
+            )}
+          >
+            {path.label}
+          </button>
+        ))}
       </div>
 
-      {/* Dropdown menu */}
-      {openId && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 z-50">
-          <div className="bg-card border border-border rounded-xl shadow-lg overflow-hidden max-h-[300px]">
+      {open && (
+        <div className="absolute bottom-full left-0 right-0 z-50 mb-2">
+          <div className="max-h-[300px] overflow-hidden rounded-xl border border-border bg-card shadow-lg">
             <ScrollArea className="max-h-[300px]">
-              <div className="py-1.5">
-                {ACTION_PATHS.find((p) => p.id === openId)?.actions.map((action, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleAction(action)}
-                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-accent/50 transition-colors cursor-pointer text-left"
-                  >
-                    <span className="text-muted-foreground text-[10px] font-mono w-5 shrink-0">
-                      {ACTION_PATHS.findIndex((p) => p.id === openId) + 1}.{idx + 1}
-                    </span>
-                    <span className="flex-1">{action.label}</span>
-                    {action.type === "prompt" && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">Pi</span>
-                    )}
-                  </button>
+              <ul className="py-1.5">
+                {open.actions.map((action, idx) => (
+                  <li key={idx}>
+                    <button
+                      type="button"
+                      onClick={() => handleAction(action)}
+                      className="flex w-full items-start gap-2 px-4 py-2 text-left text-sm text-foreground transition-colors hover:bg-accent/50"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block">{action.label}</span>
+                        {action.kind === "navigate" && action.hint && (
+                          <span className="block truncate text-xs text-muted-foreground">{action.hint}</span>
+                        )}
+                      </span>
+                      {action.kind === "prompt" && (
+                        <span className="mt-0.5 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-medium text-primary">Pi</span>
+                      )}
+                    </button>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </ScrollArea>
           </div>
         </div>
@@ -192,5 +131,3 @@ export function PiActionPaths({ onPromptSelect, onClose, userEntities }: PiActio
     </div>
   );
 }
-
-export { getActionPaths };
