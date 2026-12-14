@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
+import { CollegesNote } from "@/components/shares/CollegesNote";
 import { PageShell } from "@/components/PageShell";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -55,19 +56,11 @@ function TeamTab() {
 
 function CooperativeTab() {
   const { t } = useTranslation();
-  const colleges = ["users", "operators", "funders"] as const;
   return (
     <div className="space-y-8">
       <p className="text-muted-foreground leading-relaxed max-w-2xl">{t("teamHub.cooperative.lead")}</p>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {colleges.map((c) => (
-          <div key={c} className="rounded-2xl border border-border bg-card p-6 text-center">
-            <ShieldCheck className="h-5 w-5 text-primary mx-auto mb-3" />
-            <h3 className="font-display font-semibold">{t(`teamHub.cooperative.colleges.${c}`)}</h3>
-          </div>
-        ))}
-      </div>
+      <CollegesNote />
 
       <section>
         <h2 className="font-display text-xl font-semibold mb-3">{t("teamHub.cooperative.membersTitle")}</h2>

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Star, Loader2, TrendingUp, Users, BarChart3, Settings2 } from "lucide-react";
+import { Star, Loader2, TrendingUp, BarChart3, Settings2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,7 +10,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { XP_LEVEL_THRESHOLDS, LEVEL_LABELS, computeLevelFromXp } from "@/lib/xpCreditsConfig";
-import { GOVERNANCE_RIGHTS } from "@/lib/governanceConfig";
 import { useTableSort } from "@/hooks/useTableSort";
 
 export default function AdminEconomyXp() {
@@ -68,8 +67,6 @@ export default function AdminEconomyXp() {
     },
   });
 
-  const govSort = useTableSort(GOVERNANCE_RIGHTS);
-
   return (
     <div className="space-y-6">
       <h2 className="font-display text-2xl font-bold flex items-center gap-2">
@@ -81,7 +78,6 @@ export default function AdminEconomyXp() {
           <TabsTrigger value="distribution" className="gap-1.5"><BarChart3 className="h-3.5 w-3.5" /> {t("uiAdminEconomyXp.distribution")}</TabsTrigger>
           <TabsTrigger value="transactions" className="gap-1.5"><TrendingUp className="h-3.5 w-3.5" /> {t("uiAdminEconomyXp.transactions")}</TabsTrigger>
           <TabsTrigger value="levels" className="gap-1.5"><Settings2 className="h-3.5 w-3.5" /> {t("uiAdminEconomyXp.levelConfig")}</TabsTrigger>
-          <TabsTrigger value="governance" className="gap-1.5"><Users className="h-3.5 w-3.5" /> {t("uiAdminEconomyXp.governance")}</TabsTrigger>
         </TabsList>
 
         {/* ─── Distribution ─── */}
@@ -215,42 +211,6 @@ export default function AdminEconomyXp() {
           </Card>
         </TabsContent>
 
-        {/* ─── Governance Rights Reference ─── */}
-        <TabsContent value="governance" className="space-y-4 mt-4">
-          <Card>
-            <CardHeader><CardTitle className="text-sm">{t("uiAdminEconomyXp.governanceRightsByLevel")}</CardTitle></CardHeader>
-            <CardContent>
-              <div className="rounded-xl border border-border overflow-hidden max-h-[50vh] overflow-y-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <SortableTableHead sortKey="minLevel" currentKey={govSort.sort.key} direction={govSort.sort.direction} onSort={govSort.toggle}>{t("uiAdminEconomyXp.level")}</SortableTableHead>
-                      <SortableTableHead sortKey="label" currentKey={govSort.sort.key} direction={govSort.sort.direction} onSort={govSort.toggle}>{t("uiAdminEconomyXp.right")}</SortableTableHead>
-                      <SortableTableHead sortKey="sphere" currentKey={govSort.sort.key} direction={govSort.sort.direction} onSort={govSort.toggle}>{t("uiAdminEconomyXp.sphere")}</SortableTableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {govSort.sorted.map((r, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="font-medium">Lv{r.minLevel}</TableCell>
-                        <TableCell>
-                          <span className="text-sm">{r.label}</span>
-                          <p className="text-[10px] text-muted-foreground">{r.description}</p>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-[10px] capitalize">{r.sphere}</Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <p className="text-xs text-muted-foreground mt-3">
-                {t("uiAdminEconomyXp.governanceRightsAreDefinedIn")} <code className="text-[10px] bg-muted px-1 py-0.5 rounded">{t("uiAdminEconomyXp.srcLibGovernanceconfigTs")}</code>{t("uiAdminEconomyXp.superadminCanCustomizeThesePerDeployment")}
-              </p>
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
     </div>
   );

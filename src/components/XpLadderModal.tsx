@@ -3,10 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { XP_LEVEL_THRESHOLDS, LEVEL_LABELS, LEVEL_DESCRIPTIONS } from "@/lib/xpCreditsConfig";
-import { GOVERNANCE_RIGHTS, GOVERNANCE_BODIES, VOTING_THRESHOLDS, getTranslocalBadge, TERRITORY_MULTIPLIERS } from "@/lib/governanceConfig";
-import { type LucideIcon, Circle, Droplet, Sprout, Anchor, Leaf, GitBranch, Flower2, TreePine, Wheat, Sparkles, Waypoints, TreeDeciduous, Shield, ShieldCheck, Trees, Lock, Unlock, CheckCircle2 } from "lucide-react";
+import { type LucideIcon, Circle, Droplet, Sprout, Anchor, Leaf, GitBranch, Flower2, TreePine, Wheat, Sparkles, Waypoints, TreeDeciduous, Shield, ShieldCheck, Trees } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 
 interface XpLadderModalProps {
   open: boolean;
@@ -29,13 +27,6 @@ const LEVEL_COLORS: Record<number, string> = {
   13: "text-[hsl(155,55%,30%)]", 14: "text-[hsl(155,55%,28%)]", 15: "text-[hsl(45,70%,45%)]",
 };
 
-const SPHERE_COLORS: Record<string, string> = {
-  personal: "bg-blue-500/10 text-blue-700 border-blue-500/30",
-  guild: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30",
-  territory: "bg-amber-500/10 text-amber-700 border-amber-500/30",
-  platform: "bg-violet-500/10 text-violet-700 border-violet-500/30",
-};
-
 export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: XpLadderModalProps) {
   const { t } = useTranslation();
   return (
@@ -49,10 +40,9 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
         </DialogHeader>
 
         <Tabs defaultValue="overview" className="mt-2">
-          <TabsList className="w-full grid grid-cols-4">
+          <TabsList className="w-full grid grid-cols-3">
             <TabsTrigger value="overview" className="text-xs">{t("uiXpLadderModal.overview")}</TabsTrigger>
             <TabsTrigger value="levels" className="text-xs">{t("uiXpLadderModal.levels")}</TabsTrigger>
-            <TabsTrigger value="governance" className="text-xs">{t("uiXpLadderModal.governance")}</TabsTrigger>
             <TabsTrigger value="how" className="text-xs">{t("uiXpLadderModal.howXpWorks")}</TabsTrigger>
           </TabsList>
 
@@ -62,7 +52,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
               {t("uiXpLadderModal.xpIsYour")} <strong className="text-foreground">{t("uiXpLadderModal.reputationOnThePlatform")}</strong> {t("uiXpLadderModal.aPermanentCumulativeRecordOfYour")}
             </p>
             <div className="rounded-lg border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/30 p-3 text-xs text-muted-foreground space-y-1">
-              <p><strong className="text-foreground">{t("uiXpLadderModal.xp")}</strong> {t("uiXpLadderModal.permanentIndividualNonTransferableUnlocksGovernance")}</p>
+              <p><strong className="text-foreground">{t("uiXpLadderModal.xp")}</strong> {t("uiXpLadderModal.permanentIndividualNonTransferable")}</p>
               <p><strong className="text-foreground">🌱 $CTG</strong> {t("uiXpLadderModal.circulatoryCollectiveTransferableFades1Month")}</p>
               <p className="text-[10px] pt-1 border-t border-border">{t("uiXpLadderModal.xpTracks")} <em>{t("uiXpLadderModal.whoYouAre")}</em>{t("uiXpLadderModal.ctgTracks")} <em>{t("uiXpLadderModal.whatYouProduceForTheCommons")}</em>.</p>
             </div>
@@ -134,96 +124,6 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                     </div>
                   );
                 })}
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          {/* ─── Governance & Responsibility ─── */}
-          <TabsContent value="governance" className="mt-4">
-            <ScrollArea className="h-[50vh] pr-2">
-              <div className="space-y-4">
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t("uiXpLadderModal.higherLevelsUnlockGovernanceResponsibilityGovernance")}
-                </p>
-
-                {/* Current governance status */}
-                {currentLevel != null && (
-                  <div className="rounded-xl border border-border bg-card p-3 space-y-2">
-                    <p className="text-xs font-semibold">{t("uiXpLadderModal.yourGovernanceStatus")}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {GOVERNANCE_BODIES.map(b => (
-                        <Badge key={b.name} variant="outline" className="text-[10px] bg-primary/5">
-                          <CheckCircle2 className="h-2.5 w-2.5 mr-1 text-primary" />
-                          {b.name} {t("uiXpLadderModal.eligible")}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Rights by level phase */}
-                {[
-                  { title: t("uiXpLadderModal.emergenceLv13"), levels: [1, 2, 3] },
-                  { title: t("uiXpLadderModal.rootingLv46"), levels: [4, 5, 6] },
-                  { title: t("uiXpLadderModal.collaborationLv79"), levels: [7, 8, 9] },
-                  { title: t("uiXpLadderModal.structuringLv1012"), levels: [10, 11, 12] },
-                  { title: t("uiXpLadderModal.stewardshipLv1315"), levels: [13, 14, 15] },
-                ].map(phase => {
-                  const rights = GOVERNANCE_RIGHTS.filter(r => phase.levels.includes(r.minLevel));
-                  if (!rights.length) return null;
-                  return (
-                    <div key={phase.title}>
-                      <p className="text-xs font-semibold mb-1.5">{phase.title}</p>
-                      <div className="space-y-1">
-                        {rights.map((r, i) => {
-                          return (
-                            <div key={i} className="flex items-start gap-2 px-2 py-1.5 rounded-md">
-                              <Unlock className="h-3 w-3 text-primary shrink-0 mt-0.5" />
-                              <div className="flex-1">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-medium">{r.label}</span>
-                                  <Badge variant="outline" className={`text-[8px] px-1 py-0 h-3.5 ${SPHERE_COLORS[r.sphere] || ""}`}>
-                                    {r.sphere}
-                                  </Badge>
-                                </div>
-                                <p className="text-[10px] text-muted-foreground">{r.description}</p>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Voting thresholds */}
-                <div>
-                  <p className="text-xs font-semibold mb-1.5">{t("uiXpLadderModal.votingThresholds")}</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {Object.entries(VOTING_THRESHOLDS).map(([sphere, minLvl]) => (
-                      <div key={sphere} className="flex items-center gap-2 text-[10px]">
-                        <Badge variant="outline" className={`text-[8px] px-1.5 py-0 h-4 ${SPHERE_COLORS[sphere] || ""}`}>
-                          {sphere}
-                        </Badge>
-                        <span className="text-muted-foreground">{t("uiXpLadderModal.level")} {minLvl}+</span>
-                        {currentLevel != null && currentLevel >= minLvl && (
-                          <CheckCircle2 className="h-3 w-3 text-primary" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Anti-centralization */}
-                <div className="rounded-xl border border-border bg-muted/30 p-3">
-                  <p className="text-xs font-semibold mb-1">{t("uiXpLadderModal.antiCentralizationSafeguards")}</p>
-                  <ul className="text-[10px] text-muted-foreground space-y-0.5 list-disc list-inside">
-                    <li>{t("uiXpLadderModal.noUserCanHoldMoreThan")}</li>
-                    <li>{t("uiXpLadderModal.level15ActionsRequireCoSignature")}</li>
-                    <li>{t("uiXpLadderModal.votingWeightIsCapped1Person")}</li>
-                    <li>{t("uiXpLadderModal.12MonthsInactivityGovernanceRightsSuspended")}</li>
-                  </ul>
-                </div>
               </div>
             </ScrollArea>
           </TabsContent>
@@ -333,7 +233,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                   <div className="grid grid-cols-3 gap-3 text-xs text-muted-foreground">
                     <div className="space-y-0.5">
                       <p className="font-medium text-foreground">{t("uiXpLadderModal.xp")}</p>
-                      <p>{t("uiXpLadderModal.nonMonetaryReputationPermanentUnlocksGovernance")}</p>
+                      <p>{t("uiXpLadderModal.nonMonetaryReputationPermanent")}</p>
                     </div>
                     <div className="space-y-0.5">
                       <p className="font-medium text-foreground">🌱 $CTG</p>

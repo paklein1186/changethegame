@@ -1,144 +1,143 @@
 /**
- * Textes de la part B (décisions PA, 2026-12-14) : elle s'appelle « Sociétaires » (« Members »), donne une voix en
- * assemblée générale et l'accès aux assemblées, sans pondération par l'XP, sans niveau requis, sans dividende.
- * Ces gardes empêchent l'ancienne promesse (vote pondéré par l'XP, niveau 5+, dividendes) de revenir.
+ * Textes des classes de parts (décisions PA du 2026-12-14 et lot 2 de l'audit « À propos », 2026-12-15).
+ * Une seule description (`shareClasses.*`, composant ShareClassCards) sert la page Coopérative et /shares :
+ * - la part B s'appelle « Sociétaires » (« Members »), une voix en AG, sans XP, sans niveau, sans dividende ;
+ * - la part A s'appelle « Fondateur·ices » (« Founders ») : « Gardien·nes » désigne les gardien·nes de méthodologies ;
+ * - A et C gardent leurs dividendes ; voix, sièges et prix viennent de SHARE_CLASSES, jamais d'un texte ;
+ * - l'XP ne donne aucun droit de gouvernance, et le seul organe d'agrément est le « cercle restreint » ;
+ * - les collèges sont les maisons thématiques, plus les collèges utilisateurs / opérateurs / financeurs.
  */
 import { describe, expect, it } from "vitest";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
-import { SHARE_CLASSES } from "@/lib/colleges";
 
 type Dict = Record<string, unknown>;
+const LANGS = { fr: fr as Dict, en: en as Dict };
 
-/** Tous les textes de la part B d'une langue : page coopérative, page des parts et badges. */
-function classBTexts(lang: Dict): string[] {
-  const coop = lang.cooperativeVenturePage as Dict;
-  const shares = lang.uiSharesPage as Dict;
-  const fromCoop = Object.entries(coop)
-    .filter(([k]) => k.startsWith("classB") || k === "joinClassB" || k === "ctaClassB")
-    .flatMap(([, v]) => (Array.isArray(v) ? v : [v]));
-  const fromShares = ["member", "memberShares", "classBNoWeighting", "classBNoDividend", "classBAdmissionNote"].map((k) => shares[k]);
-  const badges = [(lang.uiUserProfile as Dict).member, (lang.uiWalletTab as Dict).member, (lang.uiXpCreditsConfig as Dict).memberShareClass];
-  return [...fromCoop, ...fromShares, ...badges].map(String);
+/** Toutes les chaînes d'un objet de traduction, à plat. */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(strings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
 }
+const at = (lang: Dict, path: string): unknown => path.split(".").reduce<unknown>((o, k) => (o as Dict | undefined)?.[k], lang);
+const cls = (lang: Dict, c: string) => at(lang, `shareClasses.${c}`) as Dict;
 
-describe("textes de la part B", () => {
-  it("s'appelle Sociétaires en français et Members en anglais", () => {
-    expect((fr.cooperativeVenturePage as Dict).classBTitle).toBe("Classe B — Sociétaires");
-    expect((en.cooperativeVenturePage as Dict).classBTitle).toBe("Class B — Members");
-    expect((fr.uiSharesPage as Dict).member).toBe("Sociétaire");
+describe("noms des classes", () => {
+  it("A — Fondateur·ices / Founders, B — Sociétaires / Members, C — Partenaires stratégiques", () => {
+    expect(cls(LANGS.fr, "A").title).toBe("Parts A — Fondateur·ices");
+    expect(cls(LANGS.en, "A").title).toBe("Class A — Founders");
+    expect(cls(LANGS.fr, "B").title).toBe("Parts B — Sociétaires");
+    expect(cls(LANGS.en, "B").title).toBe("Class B — Members");
+    expect(cls(LANGS.fr, "C").title).toBe("Parts C — Partenaires stratégiques");
+    expect((LANGS.fr.uiSharesPage as Dict).member).toBe("Sociétaire");
   });
 
-  it("ne garde ni Intendant ni Steward", () => {
-    for (const text of [...classBTexts(fr), ...classBTexts(en)]) {
-      expect(text).not.toMatch(/intendant|steward/i);
+  it("n'appellent plus la part A Gardien ni Guardian, nulle part où l'on parle des parts", () => {
+    for (const lang of Object.values(LANGS)) {
+      const texts = [
+        ...strings(lang.shareClasses),
+        ...strings(lang.uiSharesPage),
+        ...strings(lang.cooperativeVenturePage),
+        ...strings(lang.uiShareholderCTA),
+      ];
+      for (const text of texts) expect(text).not.toMatch(/gardien|guardian/i);
     }
-  });
-
-  it("ne promet ni vote pondéré par l'XP, ni niveau pour voter, ni dividende", () => {
-    for (const text of classBTexts(fr)) {
-      expect(text).not.toMatch(/pondéré par l'XP|XP \+|Niveau 5|niveaux 5|Éligibilité aux dividendes/);
-    }
-    for (const text of classBTexts(en)) {
-      expect(text).not.toMatch(/XP-weighted|XP \+|Level 5|levels 5|Dividend eligibility/);
-    }
-  });
-
-  it("décrit une voix par personne, pas un système logarithmique", () => {
-    for (const lang of [fr, en]) {
-      const intro = String((lang.uiSharesPage as Dict).changethegameIsCoOwnedByIts);
-      expect(intro).not.toMatch(/logarithm/i);
-    }
-    expect(String((fr.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("une voix");
-    expect(String((en.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("one vote");
   });
 });
 
-/**
- * Décisions PA du 2026-12-14 (suite) : la part B retrouve la feuille de route, la visibilité et l'accès anticipé,
- * toujours sans XP ni dividende ; les parts A et C gardent leurs dividendes ; voix et sièges suivent SHARE_CLASSES,
- * une voix par personne selon la classe agréée la plus haute, sans pondération XP ni logarithme.
- */
-const rights = (lang: Dict, key: string) => ((lang.cooperativeVenturePage as Dict)[key] as string[]).map(String);
+describe("chiffres des parts", () => {
+  it("aucun prix écrit en dur dans les textes des parts : il vient de SHARE_CLASSES", () => {
+    for (const lang of Object.values(LANGS)) {
+      const texts = [...strings(lang.shareClasses), ...strings(lang.uiSharesPage), ...strings(lang.cooperativeVenturePage)];
+      for (const text of texts) expect(text).not.toMatch(/\d[\d\s ,.]*\s?€|€\s?\d|\d+\s?k\b/);
+    }
+  });
 
-describe("droits de la part B rendus", () => {
-  it("feuille de route, visibilité et accès anticipé sur la page coopérative et la page des parts", () => {
-    expect(rights(fr, "classBRights")).toEqual(
+  it("voix et sièges des phrases de gouvernance sont interpolés", () => {
+    for (const lang of Object.values(LANGS)) {
+      for (const path of ["cooperativeVenturePage.governanceDesc", "governancePage.assemblyP"]) {
+        const text = String(at(lang, path));
+        expect(text).toContain("{{a}}");
+        expect(text).toContain("{{b}}");
+        expect(text).toContain("{{c}}");
+        expect(text).not.toMatch(/[ABC]\s?: \d/);
+      }
+    }
+  });
+});
+
+describe("droits de la part B", () => {
+  it("feuille de route, visibilité et accès anticipé, sans XP, sans dividende", () => {
+    expect(cls(LANGS.fr, "B").rights).toEqual(
       expect.arrayContaining([
         "Influence sur la feuille de route et vote sur les fonctionnalités",
         "Visibilité en tant que copropriétaire",
         "Accès anticipé aux nouvelles fonctionnalités",
+        "Sans dividende",
       ]),
     );
-    expect(rights(en, "classBRights")).toEqual(
-      expect.arrayContaining(["Roadmap influence and feature voting", "Visibility as a platform co-owner", "Early access to new features"]),
+    expect(cls(LANGS.en, "B").rights).toEqual(
+      expect.arrayContaining(["Roadmap influence and feature voting", "Visibility as a platform co-owner", "Early access to new features", "No dividend"]),
     );
-    for (const lang of [fr, en]) {
-      const shares = lang.uiSharesPage as Dict;
-      for (const k of ["classBRoadmap", "classBVisibility", "classBEarlyAccess"]) expect(String(shares[k] ?? "")).not.toBe("");
-    }
   });
 
-  it("reste sans dividende ni siège de collège", () => {
-    expect(rights(fr, "classBRights")).toEqual(expect.arrayContaining(["Sans dividende", "Sans siège de collège"]));
-    expect(rights(en, "classBRights")).toEqual(expect.arrayContaining(["No dividend", "No college seat"]));
+  it("ne promet ni vote pondéré par l'XP, ni niveau pour voter, ni dividende", () => {
+    for (const text of strings(cls(LANGS.fr, "B"))) {
+      expect(text).not.toMatch(/pondéré par l'XP|XP \+|Niveau 5|niveaux 5|Éligibilité aux dividendes|intendant/i);
+    }
+    for (const text of strings(cls(LANGS.en, "B"))) {
+      expect(text).not.toMatch(/XP-weighted|XP \+|Level 5|levels 5|Dividend eligibility|steward/i);
+    }
   });
 });
 
-describe("textes des parts A et C", () => {
-  it("annoncent les voix et sièges de SHARE_CLASSES", () => {
-    for (const c of ["A", "C"] as const) {
-      const { votes, seats } = SHARE_CLASSES[c];
-      expect(rights(fr, `class${c}Rights`)).toEqual(
-        expect.arrayContaining([`${votes} voix en assemblée générale`, `${seats} sièges de collège (maisons)`]),
-      );
-      expect(rights(en, `class${c}Rights`)).toEqual(
-        expect.arrayContaining([`${votes} votes at the general assembly`, `${seats} college seats (houses)`]),
-      );
-    }
-    expect((fr.cooperativeVenturePage as Dict).classAGovWeightVal).toBe(`${SHARE_CLASSES.A.votes} voix par personne`);
-    expect((en.cooperativeVenturePage as Dict).classAGovWeightVal).toBe(`${SHARE_CLASSES.A.votes} votes per person`);
-  });
-
+describe("parts A et C", () => {
   it("gardent leurs dividendes", () => {
     for (const c of ["A", "C"]) {
-      expect(rights(fr, `class${c}Rights`)).toContain("Éligibilité aux dividendes (surplus annuel)");
-      expect(rights(en, `class${c}Rights`)).toContain("Dividend eligibility (annual surplus)");
+      expect(cls(LANGS.fr, c).rights).toContain("Éligibilité aux dividendes (surplus annuel)");
+      expect(cls(LANGS.en, c).rights).toContain("Dividend eligibility (annual surplus)");
     }
   });
 
-  it("donnent le prix de la part C", () => {
-    expect(String((fr.cooperativeVenturePage as Dict).classCDesc)).toContain("3 000 €");
-    expect(String((en.cooperativeVenturePage as Dict).classCDesc)).toContain("€3,000");
+  it("s'adressent, pour C, aux partenaires, acteurs et réseaux, sur agrément du cercle restreint", () => {
+    expect(cls(LANGS.fr, "C").audience).toBe("Partenaires · Acteurs · Réseaux");
+    expect(cls(LANGS.en, "C").audience).toBe("Partners · Actors · Networks");
+    expect(String(cls(LANGS.fr, "C").who)).toContain("cercle restreint");
+    expect(String(cls(LANGS.en, "C").who)).toContain("inner circle");
+    for (const lang of Object.values(LANGS)) expect(String(cls(lang, "C").who)).not.toMatch(/invitation/i);
+  });
+});
+
+describe("l'XP ne donne aucun droit de gouvernance", () => {
+  it("aucun texte ne promet vote, proposition ou conseil par niveau XP", () => {
+    for (const lang of Object.values(LANGS)) {
+      const all = strings(lang);
+      for (const text of all) {
+        expect(text).not.toMatch(/conseil des intendants|steward council|conseil d'intendance|stewardship council/i);
+        expect(text).not.toMatch(/(XP|niveaux?|levels?)[^.]{0,40}(débloquent|ouvrent|unlock|grants?|confère)[^.]{0,30}(gouvernance|governance)/i);
+      }
+    }
   });
 
-  it("ne pondèrent la gouvernance ni par l'XP ni par un logarithme", () => {
-    for (const lang of [fr, en]) {
-      const coop = lang.cooperativeVenturePage as Dict;
-      const texts = Object.entries(coop)
-        .filter(([k]) => /^class[AC]/.test(k))
-        .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
-        .map(String);
-      for (const text of texts) expect(text).not.toMatch(/\bXP\b|logarithm/i);
-      const shares = lang.uiSharesPage as Dict;
-      expect(shares.xpThresholdForRepresentatives).toBeUndefined();
-      expect(shares.organisationRepresentativesMustHoldSufficientXp).toBeUndefined();
-      const admin = lang.uiAdminSystemGovernance as Dict;
-      for (const v of Object.values(admin)) expect(String(v)).not.toMatch(/log\(|logarithm/i);
-      expect(String((lang.governancePage as Dict).votingShares)).not.toMatch(/moderate|modéré/i);
+  it("l'intro de /shares décrit une voix par personne, pas un logarithme", () => {
+    expect(String((LANGS.fr.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("une voix");
+    expect(String((LANGS.en.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).toContain("one vote");
+    for (const lang of Object.values(LANGS)) {
+      expect(String((lang.uiSharesPage as Dict).changethegameIsCoOwnedByIts)).not.toMatch(/logarithm/i);
+      for (const v of strings(lang.uiAdminSystemGovernance)) expect(v).not.toMatch(/log\(|logarithm/i);
     }
   });
 });
 
-describe("accès à la part C", () => {
-  it("s'adresse aux partenaires, acteurs et réseaux, sur agrément du cercle restreint", () => {
-    expect((fr.cooperativeVenturePage as Dict).classCSub).toBe("Partenaires · Acteurs · Réseaux");
-    expect((en.cooperativeVenturePage as Dict).classCSub).toBe("Partners · Actors · Networks");
-    for (const lang of [fr, en]) {
-      const coop = lang.cooperativeVenturePage as Dict;
-      expect(coop.classCBadge).toBe((lang.uiSharesPage as Dict).classCAdmission);
-      expect(String(coop.classCBadge)).not.toMatch(/invitation/i);
-      expect((lang.uiSharesPage as Dict).institutional).toBeUndefined();
+describe("collèges", () => {
+  it("plus de collèges utilisateurs, opérateurs ou financeurs", () => {
+    for (const lang of Object.values(LANGS)) {
+      for (const text of strings(lang)) {
+        expect(text).not.toMatch(/coll[eè]ge (utilisateurs|opérateurs|financeurs|pilotes)|(users|operators|funders|pilots) college/i);
+        expect(text).not.toMatch(/utilisateurs, opérateurs, financeurs|users, operators, funders/i);
+      }
     }
   });
 });

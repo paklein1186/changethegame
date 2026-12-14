@@ -555,7 +555,7 @@ function UserProfileInner() {
                     <Link to="/shares">
                       <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30">
                         <Shield className="h-3 w-3 mr-1" />
-                        {t("uiUserProfile.guardian")}
+                        {t("shareClasses.A.holder")}
                       </Badge>
                     </Link>
                   )}
