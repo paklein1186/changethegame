@@ -632,7 +632,7 @@
                           "methode"
                         ],
                         "default": "projet",
-                        "description": "projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."
+                        "description": "projet (the default): an ongoing project, programme, learning series, research, service offer or community; mission: a bounded task with a deliverable; methode: only for a methodology as defined in rule 2e of describe_integration_format, never for a project, an offer, a training or a research programme."
                       },
                       "thematiques": {
                         "$ref": "#/properties/dossier/properties/organisation/properties/thematiques"
@@ -1297,7 +1297,7 @@
                       "projet",
                       "mission"
                     ],
-                    "description": "For a projet: an idea, a project, or a mission (a precise, bounded task)."
+                    "description": "For a projet: an idea, a project, or a mission (a precise, bounded task). A methodology is never a projet: A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Look for it with search_methodologies instead, and tell the user they can describe it on the Methodologies page."
                   },
                   "role": {
                     "type": "string",
@@ -2041,7 +2041,7 @@
       {
         "name": "search_methodologies",
         "title": "Search methodologies",
-        "description": "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
+        "description": "A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresco, a game, a guide, a protocol. A project, a service offer, the creation of a structure, a training course or a one-off discovery programme, and a research programme are not methodologies, even when they use or develop one. When in doubt, it is not a methodology. Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
