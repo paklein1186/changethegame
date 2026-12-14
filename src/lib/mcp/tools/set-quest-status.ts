@@ -9,7 +9,7 @@ export default defineTool({
   name: "set_quest_status",
   title: "Change the status of a quest I lead",
   description:
-    "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (« Clôturer la quête » settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+    "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) is refused here: use the `close_quest` tool, which settles unfinished subtasks and completion rewards and needs the user to type CLOSE. Cancelling (CANCELLED) is refused with the settings_url, because it refunds funding; a closed quest is reopened from the settings too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
   inputSchema: {
     quest_id: z.string().uuid().describe("The quest id, from list_my_quests."),
     // Liste écrite ici : esbuild efface le `as const` de QUEST_STATUSES, et z.enum refuserait un tableau quelconque.
