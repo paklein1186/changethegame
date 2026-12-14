@@ -7,9 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { useXpCredits } from "@/hooks/useXpCredits";
 import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
-import { XP_EVENT_TYPES, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { closingSummary, type RemainingChoice } from "@/lib/questClosing";
 
@@ -29,13 +27,12 @@ interface CloseResult {
 /**
  * « Clôturer la quête » : un choix pour toutes les sous-tâches pas faites (validées ou bloquées), puis la base
  * clôt la quête d'un coup (close_quest). Les récompenses suivent les règles habituelles : celles d'une tâche cochée
- * pour chaque tâche validée, puis celles de fin de quête.
+ * pour chaque tâche validée, puis celles de fin de quête (src/lib/questClosingRewards.ts, partagé avec le connecteur MCP).
  */
 export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const currentUser = useCurrentUser();
-  const { grantXp, grantCredits } = useXpCredits();
   const distributeCompletionRewards = useQuestCompletionRewards();
   const [choice, setChoice] = useState<RemainingChoice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,20 +61,8 @@ export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props)
       return;
     }
     const res = data as CloseResult;
-    // Tâches validées : mêmes récompenses que lorsqu'on coche une tâche (la contribution, elle, est déjà en base).
-    for (const task of res.validated ?? []) {
-      for (const person of task.people) {
-        await grantXp(person, { type: XP_EVENT_TYPES.SUBTASK_COMPLETED, relatedEntityType: "quest_subtask", relatedEntityId: task.id }, true);
-        if (task.credit_reward > 0) {
-          await grantCredits(person, {
-            type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED, amount: task.credit_reward, source: `Subtask: ${task.title}`,
-            relatedEntityType: "quest_subtask", relatedEntityId: task.id,
-          }, true);
-        }
-      }
-    }
     const { data: participants } = await supabase.from("quest_participants").select("user_id, status").eq("quest_id", quest.id);
-    await distributeCompletionRewards(quest, (participants ?? []) as { user_id: string; status: string | null }[], currentUser.id);
+    await distributeCompletionRewards(quest, (participants ?? []) as { user_id: string; status: string | null }[], currentUser.id, res.validated ?? []);
     setBusy(false);
     toast.success(t("questClosing.done"), {
       description: t("questClosing.doneDetail", { validated: res.validated?.length ?? 0, blocked: res.blocked, contributions: res.contributions }),

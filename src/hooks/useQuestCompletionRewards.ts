@@ -2,65 +2,47 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
+import { XP_EVENT_TYPES, type CreditTxType, type XpEventType } from "@/lib/xpCreditsConfig";
+import {
+  questCompletionRewards, validatedTaskRewards,
+  type ClosingParticipant, type ClosingQuest, type RewardOp, type ValidatedTask,
+} from "@/lib/questClosingRewards";
 
-interface CompletedQuest {
-  id: string;
-  title: string;
-  created_by_user_id: string;
-  credit_reward?: number | null;
-  credit_budget?: number | null;
+/** Exécute une liste de récompenses (src/lib/questClosingRewards.ts) avec les appels de la personne connectée. */
+export function useRewardOps() {
+  const { grantXp, grantCredits, spendCredits } = useXpCredits();
+  return useCallback(async (ops: RewardOp[]) => {
+    for (const op of ops) {
+      if (op.op === "xp") {
+        await grantXp(op.userId, { type: op.type as XpEventType, amount: op.amount, relatedEntityType: op.relatedEntityType, relatedEntityId: op.relatedEntityId },
+          op.type !== XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR);
+      } else if (op.op === "credits") {
+        await grantCredits(op.userId, { type: op.type as CreditTxType, amount: op.amount, source: op.source, relatedEntityType: op.relatedEntityType, relatedEntityId: op.relatedEntityId }, true);
+      } else {
+        await spendCredits(op.userId, { type: op.type as CreditTxType, amount: op.amount, source: op.source, relatedEntityType: op.relatedEntityType, relatedEntityId: op.relatedEntityId });
+      }
+    }
+  }, [grantXp, grantCredits, spendCredits]);
 }
 
-interface Participant { user_id: string; status?: string | null }
-
 /**
- * Récompenses de fin de quête (XP de la personne qui l'a créée et des participants, crédits par participant,
- * budget de la quête dépensé par la personne qui clôt). Partagé par Paramètres → Général et « Clôturer la quête »,
- * pour qu'une quête close par l'un ou l'autre récompense de la même façon.
+ * Récompenses de fin de quête, partagées par Paramètres → Général, « Clôturer la quête » et le connecteur MCP
+ * (même liste d'opérations, src/lib/questClosingRewards.ts), pour qu'une quête close par l'un ou l'autre soit
+ * récompensée de la même façon.
  */
 export function useQuestCompletionRewards() {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { grantXp, grantCredits, spendCredits } = useXpCredits();
+  const run = useRewardOps();
 
-  return useCallback(async (quest: CompletedQuest, participants: Participant[], closerId: string | null | undefined) => {
-    await grantXp(quest.created_by_user_id, {
-      type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-      relatedEntityType: "quest",
-      relatedEntityId: quest.id,
-    });
-    const accepted = participants.filter((p) => p.status === "ACCEPTED");
-    for (const p of accepted.filter((p) => p.user_id !== quest.created_by_user_id)) {
-      await grantXp(p.user_id, {
-        type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-        relatedEntityType: "quest",
-        relatedEntityId: quest.id,
-      }, true);
-    }
-    const creditRewardPerUser = Number(quest.credit_reward) || 0;
-    if (creditRewardPerUser > 0) {
-      for (const p of accepted) {
-        await grantCredits(p.user_id, {
-          type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-          amount: creditRewardPerUser,
-          source: `Quest completed: ${quest.title}`,
-          relatedEntityType: "quest",
-          relatedEntityId: quest.id,
-        }, true);
-      }
-      toast({ title: `${creditRewardPerUser} credits awarded to ${accepted.length} participant(s)` });
-    }
-    const creditBudgetVal = Number(quest.credit_budget) || 0;
-    if (creditBudgetVal > 0 && closerId) {
-      await spendCredits(closerId, {
-        type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
-        amount: creditBudgetVal,
-        source: `Quest budget: ${quest.title}`,
-        relatedEntityType: "quest",
-        relatedEntityId: quest.id,
-      });
+  return useCallback(async (quest: ClosingQuest, participants: ClosingParticipant[], closerId: string | null | undefined, validated: ValidatedTask[] = []) => {
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants, closerId ?? null)];
+    await run(ops);
+    const perUser = Number(quest.credit_reward) || 0;
+    if (perUser > 0) {
+      const accepted = participants.filter((p) => p.status === "ACCEPTED").length;
+      toast({ title: `${perUser} credits awarded to ${accepted} participant(s)` });
     }
     toast({ title: t("uiQuestSettings.questCompleted"), description: t("uiQuestSettings.xpAndRewardsHaveBeenDistributed") });
-  }, [grantXp, grantCredits, spendCredits, toast, t]);
+  }, [run, toast, t]);
 }
