@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/callFunction";
+import { siteReadingErrorKey } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTopics } from "@/hooks/useSupabaseData";
@@ -90,6 +91,8 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
     try {
       // Copie minimale : titre et court extrait du document, avec son adresse (jamais le document entier).
       const scraped = await callFunction<{ name?: string | null; description?: string | null; excerpt?: string | null }>("scrape-entity", { url: target });
+      const refused = siteReadingErrorKey(scraped.error);
+      if (refused) { toast.error(t(refused)); return; }
       const title = (scraped.data?.name ?? "").trim() || new URL(target).hostname;
       const excerpt = ((scraped.data?.description ?? "") || (scraped.data?.excerpt ?? "")).trim().slice(0, 300) || null;
       await add.mutateAsync({ p_methodology_id: m.id, p_kind: "link", p_title: title.slice(0, 200), p_url: target, p_excerpt: excerpt });

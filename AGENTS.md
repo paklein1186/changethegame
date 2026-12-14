@@ -45,6 +45,8 @@
 
 ## Edge functions
 
+- The platform reads a website only for a signed-in person (PA's decision, 2026-12-14): `scrape-entity` and `scrape-organization` check the session token with `auth.getUser` and allow 30 readings per hour per person, counted in `rate_limit_entries` (action `site_reading`) through `authorizeSiteReading` (`_shared/site-reading-auth.ts`); refusals answer 401 `sign_in_required` or 429 `rate_limited`. Screens call them through `readSiteWith` / `callFunction` and show `siteReadingErrorText` (`src/lib/siteReading.ts`). Visitors' onboarding assistant no longer reads sites: it derives a name from the address (`nameFromSiteAddress`). Every fetch of an outside address goes through `safeFetch` (`_shared/site-reading.ts`), which checks each redirect against the blocked hosts.
+
 - Keep `nodeModulesDir: "none"` in root `deno.json`: published functions resolve
   `npm:` imports from Deno's cache, not gitignored local dependency folders.
 - Run `deno install` inside `supabase/functions` after a clean checkout or whenever

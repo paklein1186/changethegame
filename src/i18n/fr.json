@@ -17479,5 +17479,9 @@
       "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
       "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires."
     }
+  },
+  "siteReading": {
+    "signInRequired": "Connectez-vous pour faire lire un site.",
+    "rateLimited": "Trop de sites lus en une heure : réessayez un peu plus tard."
   }
 }
