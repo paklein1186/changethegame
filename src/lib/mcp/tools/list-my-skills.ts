@@ -9,7 +9,7 @@ export default defineTool({
   name: "list_my_skills",
   title: "List the skills on my profile, by sector",
   description:
-    "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI…), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels and its status. Use it to avoid proposing a skill they already have, and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
+    "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI…), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels, its status, how many proofs it already has and whether a nuance waits for the user. Use it before `propose_my_skills` to recognise a skill they already have under another wording (send it as a proof or a nuance, never as a new skill), and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
   inputSchema: {
     include_removed: z.boolean().default(false).describe("Also list skills the user removed, so you never propose them again."),
   },
@@ -35,7 +35,9 @@ export default defineTool({
     // Phrases par secteur : absentes tant que la migration n'est pas appliquée.
     const notes = (await client.from("capability_sector_notes").select("topic_id, description, description_i18n, status")
       .eq("owner_type", "profile").eq("owner_id", userId)).data ?? [];
-    const payload = { ...skillsBySector(rows, topics, notes), profile_url: `${SITE}/users/${userId}?tab=services` };
+    // Preuves et nuances (20270117120000) : absentes tant que la migration n'est pas appliquée.
+    const findings = (await client.from("capability_findings").select("capability_id, kind").eq("owner_id", userId)).data ?? [];
+    const payload = { ...skillsBySector(rows, topics, notes, findings), profile_url: `${SITE}/users/${userId}?tab=services` };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },
 });

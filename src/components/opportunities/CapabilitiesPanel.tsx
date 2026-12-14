@@ -33,6 +33,11 @@ const COLUMNS_WITH_DOMAINS = `${COLUMNS_WITH_FORMATS}, is_domain, domain_id, pro
 // Secteurs (20270116210000) : lus seulement si la base les connaît déjà.
 const COLUMNS_WITH_SECTORS = `${COLUMNS_WITH_DOMAINS}, sector_topic_id, sector_confirmed`;
 
+interface Finding {
+  id: string; capability_id: string; kind: "proof" | "nuance"; line: string; line_i18n?: Record<string, string> | null;
+  origin: string; url: string | null; created_at: string;
+}
+
 interface Capability {
   id: string; label: string; category: string; description: string | null; confidence: number;
   status: "inferred" | "confirmed" | "dismissed"; source: "inferred" | "manual" | "assistant";
@@ -112,12 +117,25 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     },
     enabled: !!ownerId,
   });
+  // Preuves gardées et nuances proposées par l'assistant (PA, 2026-12-14) : la personne seule les lit.
+  const findingsKey = ["capability-findings", ownerId];
+  const { data: findings = [] } = useQuery({
+    queryKey: findingsKey,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("capability_findings")
+        .select("id, capability_id, kind, line, line_i18n, origin, url, created_at").eq("owner_id", ownerId).order("created_at", { ascending: false });
+      if (error) return [] as Finding[];
+      return (data ?? []) as Finding[];
+    },
+    enabled: canManage && ownerType === "profile" && !!ownerId,
+  });
   const [editingNote, setEditingNote] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: key });
     qc.invalidateQueries({ queryKey: notesKey });
+    qc.invalidateQueries({ queryKey: findingsKey });
     qc.invalidateQueries({ queryKey: ["guild-capabilities-to-confirm"] });
     qc.invalidateQueries({ queryKey: ["opportunities"] });
   };
@@ -249,6 +267,25 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       refresh();
     } finally { setSaving(null); }
   };
+  const acceptNuance = async (id: string) => {
+    if (saving) return;
+    setSaving(id);
+    try {
+      const { error } = await (supabase as any).rpc("accept_skill_nuance", { p_id: id });
+      if (error) { toast.error(t("capabilities.saveFailed")); return; }
+      toast.success(t("capabilities.findings.nuanceAccepted"));
+      refresh();
+    } finally { setSaving(null); }
+  };
+  const dropFinding = async (id: string) => {
+    if (saving) return;
+    setSaving(id);
+    try {
+      const { error } = await (supabase as any).from("capability_findings").delete().eq("id", id);
+      if (error) { toast.error(t("capabilities.saveFailed")); return; }
+      refresh();
+    } finally { setSaving(null); }
+  };
   const add = async (force = false) => {
     const label = newLabel.trim();
     if (!label) return;
@@ -309,6 +346,10 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
   };
   type Shown = (typeof confirmed)[number];
+  const proofsOf = (c: Shown) => findings.filter((f) => f.kind === "proof" && c.ids.includes(f.capability_id));
+  const nuances = findings.filter((f) => f.kind === "nuance")
+    .map((f) => ({ f, skill: shown.find((c) => c.ids.includes(f.capability_id)) }))
+    .filter((x) => x.skill);
   const serviceUrlOf = (c: Shown) => c.evidence?.find((e) => e.kind === "service" && e.url?.startsWith("/services/"))?.url;
   // Un seul menu « ⋯ » par ligne (PA, 2026-12-13) : quatre icônes par pastille rendaient la liste illisible.
   const sectorSub = (c: Shown) => !(topics ?? []).length || c.sector_topic_id === undefined ? null : (
@@ -353,6 +394,17 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             </DropdownMenuCheckboxItem>
           )}
           {sectorSub(c)}
+          {proofsOf(c).length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground">{t("capabilities.findings.proofs", { count: proofsOf(c).length })}</DropdownMenuLabel>
+              {proofsOf(c).slice(0, 6).map((f) => (
+                <DropdownMenuItem key={f.id} asChild={!!f.url} className="text-xs">
+                  {f.url ? <a href={f.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2">{f.line}</a> : <span className="line-clamp-2">{f.line}</span>}
+                </DropdownMenuItem>
+              ))}
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-xs text-destructive focus:text-destructive" onSelect={() => setStatus(c.ids, "dismissed")}>
             <X className="h-3.5 w-3.5 mr-2" />{t("capabilities.remove")}
@@ -375,6 +427,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     <li key={c.id} className="group flex break-inside-avoid items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" />
       {label(c, "min-w-0 flex-1 text-sm leading-snug")}
+      {canManage && proofsOf(c).length > 0 && (
+        <span className="mt-0.5 shrink-0 text-[10px] tabular-nums text-muted-foreground" title={proofsOf(c).slice(0, 3).map((f) => f.line).join(" · ")}>
+          {t("capabilities.findings.proofs", { count: proofsOf(c).length })}
+        </span>
+      )}
       {canManage && c.own_service && (
         <span className="mt-0.5 shrink-0 rounded-full border border-primary/30 px-1.5 text-[10px] leading-4 text-primary">{t("capabilities.ownServiceBadge")}</span>
       )}
@@ -521,6 +578,27 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
               <CalendarPlus className="h-3 w-3" /> {t("capabilities.makeServiceHint")}
             </p>
+          )}
+
+          {canManage && nuances.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-muted-foreground mb-2">{t("capabilities.findings.nuancesTitle", { count: nuances.length })}</p>
+              <ul className="space-y-2">
+                {nuances.map(({ f, skill }) => (
+                  <li key={f.id} className="rounded-xl border border-dashed border-primary/40 p-3">
+                    <p className="text-sm font-medium">{skill!.label}</p>
+                    {skill!.description && <p className="mt-0.5 text-xs text-muted-foreground line-through decoration-muted-foreground/40">{skill!.description}</p>}
+                    <p className="mt-1 text-xs">{f.line_i18n?.[lang.slice(0, 2)] || f.line}</p>
+                    <div className="mt-2 flex flex-wrap justify-end gap-1.5">
+                      <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={!!saving} onClick={() => dropFinding(f.id)}>{t("capabilities.findings.keepMine")}</Button>
+                      <Button size="sm" className="h-7 text-xs gap-1" disabled={!!saving} onClick={() => acceptNuance(f.id)}>
+                        {saving === f.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {t("capabilities.findings.useNuance")}
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {canManage && toReview.length > 0 && (

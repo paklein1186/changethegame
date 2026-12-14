@@ -1530,8 +1530,9 @@ function watchPrompt(watch = ANY3()) {
     "2. Parcours tout ce que tu peux lire : les sources list\xE9es, le web public (site et actualit\xE9s du r\xE9seau, des projets, des partenaires, appels \xE0 projets), et les connecteurs que j'ai branch\xE9s (messagerie, Drive, Slack, Notion, agenda\u2026) dans la limite de ce que la veille indique. Ne garde que ce qui est nouveau depuis le dernier passage. Si ton client te permet de chercher dans nos conversations pass\xE9es, regarde aussi celles depuis le dernier passage qui parlent de ces qu\xEAtes ou de ce r\xE9seau, et ignore tout le reste.",
     "3. Ne retiens que les \xE9l\xE9ments probants : un besoin ou une ressource r\xE9els, un \xE9v\xE9nement dat\xE9, un r\xE9sultat, un financement obtenu, un nouveau partenaire, une t\xE2che concr\xE8te, un nouveau projet du r\xE9seau, un nouvel acteur. Rien de sp\xE9culatif, rien d'invent\xE9, toujours avec la source. Pour un acteur, cherche-le d'abord avec find_existing.",
     "4. Envoie-les avec propose_quest_items, origin \xAB veille \xBB : sur la qu\xEAte concern\xE9e (quest_id) ou, pour un nouveau projet ou un acteur du r\xE9seau, sur la guilde (guild_id). Marque source_visibility \xAB interne \xBB tout ce qui vient d'un e-mail, d'un drive, d'une messagerie, de nos conversations ou d'un document priv\xE9, et ne recopie de ces sources que le strict n\xE9cessaire.",
-    `5. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regard\xE9, ce que tu as propos\xE9).`,
-    "6. R\xE9sume-moi en quelques lignes ce que tu as propos\xE9, avec le lien vers Mon espace \u203A Mon assistant. Si rien de nouveau, dis-le simplement."
+    "5. Si un \xE9l\xE9ment montre ce que je sais faire (une mission men\xE9e, une intervention, une publication), lis list_my_skills puis envoie-le avec propose_my_skills, origin \xAB veille \xBB : comme preuve d'une de mes comp\xE9tences (match \xAB same \xBB, avec une ligne de preuve), sinon comme nuance (\xAB refines \xBB) s'il la pr\xE9cise, et comme nouvelle comp\xE9tence seulement si aucune ne la couvre. Ne cr\xE9e jamais un doublon d'une comp\xE9tence que j'ai d\xE9j\xE0.",
+    `6. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regard\xE9, ce que tu as propos\xE9).`,
+    "7. R\xE9sume-moi en quelques lignes ce que tu as propos\xE9, avec le lien vers Mon espace \u203A Mon assistant. Si rien de nouveau, dis-le simplement."
   ].join("\n");
 }
 
@@ -2126,7 +2127,7 @@ function closestExisting(skill = ANY8(), existing = ANY8()) {
   for (const c of rows2(existing)) {
     for (const a of names(skill)) {
       for (const b of names(c)) {
-        if (a.trim().toLowerCase() === b.trim().toLowerCase()) return { label: String(c.label), status: String(c.status), exact: true };
+        if (a.trim().toLowerCase() === b.trim().toLowerCase()) return { id: c.id ?? null, label: String(c.label), status: String(c.status), exact: true };
         const score = capabilitySimilarity(a, b);
         if (score > bestScore) {
           bestScore = score;
@@ -2135,25 +2136,49 @@ function closestExisting(skill = ANY8(), existing = ANY8()) {
       }
     }
   }
-  return bestScore >= MERGE_THRESHOLD && best ? { label: String(best.label), status: String(best.status), exact: false } : null;
+  return bestScore >= MERGE_THRESHOLD && best ? { id: best.id ?? null, label: String(best.label), status: String(best.status), exact: false } : null;
 }
 function splitProposed(skills = ANY8(), existing = ANY8()) {
   const send = [];
   const close = [];
   const seen = rows2(existing);
+  const pick = (s = ANY8()) => ({
+    label: s.label,
+    label_fr: s.label_fr,
+    label_en: s.label_en,
+    category: s.category,
+    description: s.description,
+    description_fr: s.description_fr,
+    description_en: s.description_en,
+    match: s.match ?? "new",
+    skill_id: s.skill_id,
+    evidence: s.evidence,
+    url: s.url,
+    sector_id: s.sector_id
+  });
   for (const s of rows2(skills)) {
-    const near = s.really_different ? null : closestExisting(s, seen);
-    if (near && !near.exact) {
-      close.push({ label: String(s.label), close_to: near.label, its_status: near.status });
+    if (s.match === "same" || s.match === "refines") {
+      send.push(pick(s));
       continue;
     }
-    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description, description_fr: s.description_fr, description_en: s.description_en });
+    const near = s.really_different ? null : closestExisting(s, seen);
+    if (near && !near.exact) {
+      close.push({ label: String(s.label), close_to: near.label, close_to_id: near.id, its_status: near.status });
+      continue;
+    }
+    send.push(pick(s));
     seen.push({ label: s.label, label_i18n: { fr: s.label_fr, en: s.label_en }, status: "sent" });
   }
   return { send, close };
 }
-function skillsBySector(list = ANY8(), topics = ANY8(), notes = ANY8()) {
+function skillsBySector(list = ANY8(), topics = ANY8(), notes = ANY8(), findings = ANY8()) {
   const all = rows2(list).filter((c) => !c.is_domain);
+  const proofs = /* @__PURE__ */ new Map();
+  const nuances = /* @__PURE__ */ new Set();
+  for (const f of rows2(findings)) {
+    if (f.kind === "proof") proofs.set(String(f.capability_id), (proofs.get(String(f.capability_id)) ?? 0) + 1);
+    else if (f.kind === "nuance") nuances.add(String(f.capability_id));
+  }
   const names2 = new Map(rows2(topics).map((t) => [String(t.id), String(t.name)]));
   const noteOf = new Map(rows2(notes).map((n) => [String(n.topic_id), n]));
   const view = (c = ANY8()) => ({
@@ -2161,7 +2186,9 @@ function skillsBySector(list = ANY8(), topics = ANY8(), notes = ANY8()) {
     label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
     label_en: Object(c.label_i18n ?? {}).en ?? c.label,
     category: c.category ?? null,
-    status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status)
+    status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status),
+    proofs: proofs.get(String(c.id)) ?? 0,
+    nuance_waiting: nuances.has(String(c.id))
   });
   const bySector = /* @__PURE__ */ new Map();
   for (const c of all) {
@@ -2191,12 +2218,17 @@ function skillsBySector(list = ANY8(), topics = ANY8(), notes = ANY8()) {
 var SITE8 = "https://changethegame.xyz";
 var propose_my_skills_default = defineTool29({
   name: "propose_my_skills",
-  title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
-  description: "Read `list_my_skills` first. When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. Skills are grouped on the profile by sector (a theme shared across the site); to say what the user offers in a sector, use `propose_sector_descriptions` rather than adding near-duplicates. For a LinkedIn address, use `update_entity` on their profile instead.",
+  title: "Add to my skills: a proof, a nuance or a new skill",
+  description: 'Read `list_my_skills` first, every time: the user\'s skills grow with each proof, not with near-duplicates (PA\'s rule). For everything you found about what the user does (CV, LinkedIn, a document, the conversation, or a watch run), and with their agreement, decide for each finding: `match: "same"` when it is one of their skills under another wording, with its `skill_id` and an `evidence` line in your words (what was done, where, when; no quote, no name of another person) and a public https `url` if there is one: it is kept as a proof, visible to the user alone, nothing to confirm; `match: "refines"` when it adds a nuance to one of their skills, with its `skill_id` and a better description in both languages (description_fr, description_en): the user accepts or dismisses it on their profile; `match: "new"` only when none of their skills covers it, with label_fr and label_en (2 to 80 characters, concrete), an optional short description and a `sector_id` from `list_my_skills` (or the site\'s themes): it arrives \xAB to confirm \xBB. Never send the CV or personal details. A new skill close to an existing one comes back in `close_to_existing` with that skill\'s id: resend it as same or refines, or with `really_different: true` only if the user says it differs. To say what the user offers in a whole sector, use `propose_sector_descriptions`. For a LinkedIn address, use `update_entity` on their profile instead.',
   inputSchema: {
-    origin: z24.enum(["cv", "linkedin", "conversation", "document"]).describe("Where you read these skills."),
+    origin: z24.enum(["cv", "linkedin", "conversation", "document", "veille"]).describe("Where you read these skills; veille for a scheduled watch run."),
     skills: z24.array(z24.object({
-      label: z24.string().min(2).max(80).describe("The skill, in the user's language."),
+      match: z24.enum(["same", "refines", "new"]).default("new").describe("same: a proof of an existing skill; refines: a nuance of an existing skill; new: none of their skills covers it."),
+      skill_id: z24.string().uuid().optional().describe("For same and refines: the id of the existing skill, from list_my_skills."),
+      evidence: z24.string().max(300).optional().describe("What was found, in one line and your words (what, where, when). Required for same."),
+      url: z24.string().url().optional().describe("A public https page showing it, if any."),
+      sector_id: z24.string().uuid().optional().describe("For new: the sector (a site theme) it belongs to."),
+      label: z24.string().min(2).max(80).describe("The skill, in the user's language (for same and refines, the wording you found)."),
       label_fr: z24.string().max(80).optional().describe("The skill in French. Always send it, with label_en: the site shows the interface language."),
       label_en: z24.string().max(80).optional().describe("The skill in English."),
       category: z24.enum(["SKILLS", "TOOLS", "MENTORSHIP", "VOLUNTEER"]).default("SKILLS").describe("SKILLS a know-how, TOOLS a tool or method they master, MENTORSHIP something they can teach, VOLUNTEER something they give time for."),
@@ -2211,10 +2243,10 @@ var propose_my_skills_default = defineTool29({
     const userId = ctx.getUserId();
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
-    const { data: existing, error: readError } = await client.from("capabilities").select("label, label_i18n, status").eq("owner_type", "profile").eq("owner_id", userId);
+    const { data: existing, error: readError } = await client.from("capabilities").select("id, label, label_i18n, status").eq("owner_type", "profile").eq("owner_id", userId);
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     const { send, close } = splitProposed(skills, existing);
-    let result = Object({ added: [], skipped: [], waiting_for_confirmation: null });
+    let result = Object({ added: [], proofs: [], nuances: [], skipped: [], waiting_for_confirmation: null });
     if (send.length) {
       const { data, error } = await client.rpc("propose_my_skills", { p_skills: send, p_origin: origin });
       if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -2222,11 +2254,13 @@ var propose_my_skills_default = defineTool29({
     }
     const payload = {
       added: result.added,
+      proofs_kept: result.proofs ?? [],
+      nuances_to_accept: result.nuances ?? [],
       already_there: result.skipped,
       close_to_existing: close,
       waiting_for_confirmation: result.waiting_for_confirmation,
-      confirm_url: `${SITE8}/users/${userId}`,
-      next_step: "Tell the user which skills were added and where to confirm them (confirm_url, or \xAB \xC0 traiter \xBB on their home); ask about each close one before resending it."
+      confirm_url: `${SITE8}/users/${userId}?tab=services`,
+      next_step: "Tell the user what was kept as proof, which nuances and new skills wait for them (confirm_url), and ask about each close one before resending it as same, refines or really different."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
@@ -2239,7 +2273,7 @@ var SITE9 = "https://changethegame.xyz";
 var list_my_skills_default = defineTool30({
   name: "list_my_skills",
   title: "List the skills on my profile, by sector",
-  description: "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI\u2026), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels and its status. Use it to avoid proposing a skill they already have, and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
+  description: "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI\u2026), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels, its status, how many proofs it already has and whether a nuance waits for the user. Use it before `propose_my_skills` to recognise a skill they already have under another wording (send it as a proof or a nuance, never as a new skill), and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
   inputSchema: {
     include_removed: z25.boolean().default(false).describe("Also list skills the user removed, so you never propose them again.")
   },
@@ -2261,7 +2295,8 @@ var list_my_skills_default = defineTool30({
     const sectorIds = [...new Set(rows3.map((r) => r.sector_topic_id).filter(Boolean))];
     const topics = sectorIds.length ? (await client.from("topics").select("id, name").in("id", sectorIds)).data ?? [] : [];
     const notes = (await client.from("capability_sector_notes").select("topic_id, description, description_i18n, status").eq("owner_type", "profile").eq("owner_id", userId)).data ?? [];
-    const payload = { ...skillsBySector(rows3, topics, notes), profile_url: `${SITE9}/users/${userId}?tab=services` };
+    const findings = (await client.from("capability_findings").select("capability_id, kind").eq("owner_id", userId)).data ?? [];
+    const payload = { ...skillsBySector(rows3, topics, notes, findings), profile_url: `${SITE9}/users/${userId}?tab=services` };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
 });

@@ -5024,7 +5024,8 @@
       "cv": "CV / LinkedIn",
       "linkedin": "CV / LinkedIn",
       "conversation": "Conversation with the assistant",
-      "document": "Document"
+      "document": "Document",
+      "veille": "Assistant's watch"
     },
     "bulk": {
       "all": "Select all",
@@ -5063,6 +5064,15 @@
       "remove": "Remove the sentence",
       "proposed": "Proposed by your assistant, to confirm",
       "saved": "Sentence saved"
+    },
+    "findings": {
+      "proofs_one": "{{count}} proof",
+      "proofs_other": "{{count}} proofs",
+      "nuancesTitle_one": "One refinement proposed by your assistant",
+      "nuancesTitle_other": "{{count}} refinements proposed by your assistant",
+      "useNuance": "Use this description",
+      "keepMine": "Keep mine",
+      "nuanceAccepted": "Description updated"
     }
   },
   "needSuggestions": {
