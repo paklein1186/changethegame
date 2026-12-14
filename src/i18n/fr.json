@@ -16967,5 +16967,12 @@
     "alsoBrings": "L'équipe apporte aussi",
     "otherSkills": "Autres compétences",
     "someone": "Un membre"
+  },
+  "profileTopSectors": {
+    "title": "Secteurs phares",
+    "seeAll_one": "Voir la compétence",
+    "seeAll_other": "Voir les {{count}} compétences",
+    "more_one": "+ {{count}} autre",
+    "more_other": "+ {{count}} autres"
   }
 }
