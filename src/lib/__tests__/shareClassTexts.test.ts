@@ -129,3 +129,16 @@ describe("textes des parts A et C", () => {
     }
   });
 });
+
+describe("accès à la part C", () => {
+  it("s'adresse aux partenaires, acteurs et réseaux, sur agrément du cercle restreint", () => {
+    expect((fr.cooperativeVenturePage as Dict).classCSub).toBe("Partenaires · Acteurs · Réseaux");
+    expect((en.cooperativeVenturePage as Dict).classCSub).toBe("Partners · Actors · Networks");
+    for (const lang of [fr, en]) {
+      const coop = lang.cooperativeVenturePage as Dict;
+      expect(coop.classCBadge).toBe((lang.uiSharesPage as Dict).classCAdmission);
+      expect(String(coop.classCBadge)).not.toMatch(/invitation/i);
+      expect((lang.uiSharesPage as Dict).institutional).toBeUndefined();
+    }
+  });
+});

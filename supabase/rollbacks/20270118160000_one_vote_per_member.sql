@@ -1,7 +1,8 @@
 -- Annule 20270118160000_one_vote_per_member.sql : profiles.governance_weight redevient la somme logarithmique de
 -- 20260211113624 (ln(1 + parts A) + 0,2 × ln(1 + parts B), toutes les parts, recalculée seulement à l'achat),
 -- cooperative_vote_weight et protect_profile_sensitive_fields reprennent leur corps d'avant, les formules
--- reviennent dans cooperative_settings. Les poids sont recalculés selon l'ancienne formule.
+-- reviennent dans cooperative_settings. Poids, totaux de parts et qualité de sociétaire sont recalculés selon
+-- l'ancienne formule.
 DROP TRIGGER IF EXISTS recalculate_governance_weight_designation ON public.cooperative_designations;
 DROP FUNCTION IF EXISTS public.recalculate_governance_weight_designation();
 
@@ -102,16 +103,20 @@ ON CONFLICT (key) DO NOTHING;
 
 COMMENT ON COLUMN public.profiles.governance_weight IS NULL;
 
--- Poids selon l'ancienne formule, pour toute personne qui détient une part ou a un poids.
+-- Poids, totaux et qualité de sociétaire selon l'ancienne formule (toutes les parts A et B, remboursées comprises ;
+-- une part C seule ne faisait pas un·e sociétaire), pour toute personne qui détient une part ou était comptée.
 UPDATE public.profiles p
-SET governance_weight = ln(1.0 + s.a) + ln(1.0 + s.b) * 0.2
+SET governance_weight = ln(1.0 + s.a) + ln(1.0 + s.b) * 0.2,
+    total_shares_a = s.a,
+    total_shares_b = s.b,
+    is_cooperative_member = (s.a + s.b) > 0
 FROM (
   SELECT pr.user_id,
          coalesce(sum(sh.number_of_shares) FILTER (WHERE sh.share_class = 'A'), 0) AS a,
          coalesce(sum(sh.number_of_shares) FILTER (WHERE sh.share_class = 'B'), 0) AS b
   FROM public.profiles pr
   LEFT JOIN public.shareholdings sh ON sh.user_id = pr.user_id
-  WHERE pr.governance_weight <> 0 OR sh.user_id IS NOT NULL
+  WHERE pr.governance_weight <> 0 OR pr.is_cooperative_member OR sh.user_id IS NOT NULL
   GROUP BY pr.user_id
 ) s
 WHERE p.user_id = s.user_id;

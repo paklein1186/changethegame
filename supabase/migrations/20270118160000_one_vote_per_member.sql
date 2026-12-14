@@ -9,8 +9,12 @@
 --   - ni l'XP, ni le niveau, ni le nombre de parts n'y entrent.
 --
 -- Le poids suit désormais l'agrément, le remboursement, la suppression d'une part et la désignation par une
--- organisation, plus seulement l'achat. Les totaux de parts (total_shares_a, total_shares_b) et
--- is_cooperative_member gardent leur formule d'origine.
+-- organisation, plus seulement l'achat.
+--
+-- Sociétaires (liste publique de /shares, is_cooperative_member) : toute personne qui détient une part A, B ou C non
+-- remboursée, agréée ou non. Avant, seules A et B comptaient (une personne qui n'avait qu'une part C n'était pas
+-- sociétaire) et une part remboursée comptait encore. total_shares_a et total_shares_b ne comptent plus les parts
+-- remboursées.
 --
 -- protect_profile_sensitive_fields empêche une personne de modifier ses propres colonnes de parts. Quand elle
 -- déclenche elle-même le recalcul (un admin d'organisation qui se désigne pour siéger), le recalcul est refusé de
@@ -47,21 +51,26 @@ REVOKE ALL ON FUNCTION public.cooperative_vote_weight(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.cooperative_vote_weight(uuid) TO authenticated, service_role;
 
 -- ─── 2. Recalcul d'un profil ──────────────────────────────────────────────────────────────────────────────────
--- Totaux de parts comme à l'origine (toutes les lignes A et B de la personne) ; voix selon governance_weight_of.
+-- Totaux et qualité de sociétaire : parts non remboursées (agréées ou non) de la personne, A, B et C ; voix selon
+-- governance_weight_of (agréées seulement).
 CREATE OR REPLACE FUNCTION public.refresh_governance_weight(p_user uuid)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_a integer;
   v_b integer;
+  v_c integer;
+  v_member boolean;
   v_weight integer;
 BEGIN
   IF p_user IS NULL THEN RETURN; END IF;
 
   SELECT coalesce(sum(number_of_shares) FILTER (WHERE share_class = 'A'), 0),
-         coalesce(sum(number_of_shares) FILTER (WHERE share_class = 'B'), 0)
-  INTO v_a, v_b
+         coalesce(sum(number_of_shares) FILTER (WHERE share_class = 'B'), 0),
+         coalesce(sum(number_of_shares) FILTER (WHERE share_class = 'C'), 0)
+  INTO v_a, v_b, v_c
   FROM public.shareholdings
-  WHERE user_id = p_user;
+  WHERE user_id = p_user AND refunded_at IS NULL;
+  v_member := (v_a + v_b + v_c) > 0;
 
   v_weight := public.governance_weight_of(p_user);
 
@@ -70,11 +79,11 @@ BEGIN
   SET total_shares_a = v_a,
       total_shares_b = v_b,
       governance_weight = v_weight,
-      is_cooperative_member = (v_a + v_b) > 0
+      is_cooperative_member = v_member
   WHERE user_id = p_user
     AND (total_shares_a IS DISTINCT FROM v_a OR total_shares_b IS DISTINCT FROM v_b
          OR governance_weight IS DISTINCT FROM v_weight::numeric
-         OR is_cooperative_member IS DISTINCT FROM ((v_a + v_b) > 0));
+         OR is_cooperative_member IS DISTINCT FROM v_member);
   PERFORM set_config('ctg.governance_weight_sync', 'off', true);
 END $$;
 REVOKE ALL ON FUNCTION public.refresh_governance_weight(uuid) FROM PUBLIC, anon, authenticated;
@@ -194,14 +203,21 @@ $$;
 -- Lisibles par tous et lues par aucun écran ; le retour arrière les remet.
 DELETE FROM public.cooperative_settings WHERE key IN ('weight_formula_a', 'weight_formula_b');
 
--- ─── 6. Poids existants ───────────────────────────────────────────────────────────────────────────────────────
--- Toute personne qui a un poids, une part ou une désignation reçoit sa voix ; les autres restent à 0.
-UPDATE public.profiles p
-SET governance_weight = public.governance_weight_of(p.user_id)
-WHERE (p.governance_weight <> 0
-       OR EXISTS (SELECT 1 FROM public.shareholdings sh WHERE sh.user_id = p.user_id)
-       OR EXISTS (SELECT 1 FROM public.cooperative_designations d WHERE d.designated_user_id = p.user_id))
-  AND p.governance_weight IS DISTINCT FROM public.governance_weight_of(p.user_id)::numeric;
+-- ─── 6. Profils existants ─────────────────────────────────────────────────────────────────────────────────────
+-- Voix, totaux et qualité de sociétaire de toute personne qui a une part, une désignation, un poids ou était
+-- comptée sociétaire.
+DO $$
+DECLARE v_user uuid;
+BEGIN
+  FOR v_user IN
+    SELECT sh.user_id FROM public.shareholdings sh
+    UNION SELECT d.designated_user_id FROM public.cooperative_designations d
+    UNION SELECT p.user_id FROM public.profiles p
+          WHERE p.governance_weight <> 0 OR p.is_cooperative_member OR p.total_shares_a <> 0 OR p.total_shares_b <> 0
+  LOOP
+    PERFORM public.refresh_governance_weight(v_user);
+  END LOOP;
+END $$;
 
 COMMENT ON COLUMN public.profiles.governance_weight IS
   'Voix en assemblée générale (A 3, C 2, B 1, 0 sans part agréée), la classe la plus haute, jamais une somme ; écrite par refresh_governance_weight.';

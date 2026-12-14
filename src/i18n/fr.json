@@ -1871,8 +1871,8 @@
     "classBGovNote": "Une voix par personne, quel que soit le nombre de parts. La souscription est encaissée tout de suite et remboursée si le cercle refuse l'agrément.",
     "joinClassB": "Devenir sociétaire (Classe B)",
     "classCTitle": "Classe C — Partenaires stratégiques",
-    "classCSub": "Institutionnel · Fondations · Investisseurs d'impact",
-    "classCBadge": "Sur invitation",
+    "classCSub": "Partenaires · Acteurs · Réseaux",
+    "classCBadge": "Sur agrément du cercle restreint",
     "classCDesc": "Les parts de Classe C (3 000 € la part) sont conçues pour les partenaires, acteurs et réseaux — institutions, fondations, organismes publics, organisations alignées à long terme — qui souhaitent participer structurellement à la gouvernance et au développement de l'écosystème. Elles donnent deux voix en assemblée générale et trois sièges de collège, quel que soit le nombre de parts ; une organisation désigne la personne qui siège et vote pour elle.",
     "classCRights": [
       "2 voix en assemblée générale",
@@ -12553,7 +12553,6 @@
     "accessToAssembliesCommunityEvents": "Accès aux assemblées et aux événements de la communauté",
     "confirmPurchase": "Confirmer l'achat",
     "cancel": "Annuler",
-    "byApplication": "Sur candidature",
     "designedForInstitutionalPartnersAlignedWith": "Pour les partenaires institutionnels alignés sur la mission de long terme de Changethegame.",
     "whatThisRepresents": "Ce que cela représente",
     "classCSharesReflectStructuralParticipation": "Les parts C traduisent une participation structurelle à la gouvernance et au développement de long terme de l'écosystème. Elles s'adressent aux partenaires institutionnels, aux ancrages territoriaux et aux alliés de long terme.",
@@ -12587,7 +12586,6 @@
     "total": "Total :",
     "buyClassBShares": "Acheter des parts B",
     "classC": "Parts C",
-    "institutional": "Institutionnel",
     "strategicStewardship": "Intendance stratégique",
     "rightsAccess": "Droits et accès",
     "governanceParticipation": "Participation à la gouvernance",
@@ -12618,7 +12616,8 @@
     "classBRoadmap": "Influence sur la feuille de route et vote sur les fonctionnalités",
     "classBVisibility": "Visibilité en tant que copropriétaire",
     "classBEarlyAccess": "Accès anticipé aux nouvelles fonctionnalités",
-    "classCOrganisationDesignates": "Une organisation sociétaire désigne parmi ses membres la personne qui siège et vote pour elle, une à la fois."
+    "classCOrganisationDesignates": "Une organisation sociétaire désigne parmi ses membres la personne qui siège et vote pour elle, une à la fois.",
+    "classCAdmission": "Sur agrément du cercle restreint"
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",

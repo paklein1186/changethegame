@@ -3,9 +3,10 @@
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
 -- 1 sans part · 2 part B puis C puis A · 3 part B, désigné par l'organisation · 4 admin de l'organisation · 5 cinq parts B
+-- 6 part C seule · 7 part B remboursée
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('fd100000-0000-4000-8000-00000000000' || n)::uuid, 'v' || n || '@one-vote.test', 'authenticated', 'authenticated'
-FROM generate_series(1, 5) n;
+FROM generate_series(1, 7) n;
 INSERT INTO public.profiles (user_id, name)
 SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@one-vote.test' ON CONFLICT DO NOTHING;
 
@@ -40,6 +41,11 @@ $$;
 CREATE FUNCTION pg_temp.weight(n int) RETURNS text LANGUAGE sql AS $$
   SELECT governance_weight::int::text FROM public.profiles WHERE user_id = ('fd100000-0000-4000-8000-00000000000' || n)::uuid
 $$;
+-- Qualité de sociétaire et totaux A/B : « membre:a:b ».
+CREATE FUNCTION pg_temp.member(n int) RETURNS text LANGUAGE sql AS $$
+  SELECT is_cooperative_member::text || ':' || total_shares_a || ':' || total_shares_b
+  FROM public.profiles WHERE user_id = ('fd100000-0000-4000-8000-00000000000' || n)::uuid
+$$;
 
 -- Droits d'exécution : le calcul et le recalcul restent internes
 SELECT pg_temp.expect(f || ' : compte connecté', pg_temp.can('authenticated', f), 'non'),
@@ -54,11 +60,11 @@ SELECT pg_temp.expect('formules logarithmiques retirées',
 -- Sans part : pas de voix
 SELECT pg_temp.expect('sans part, 0', pg_temp.weight(1), '0');
 
--- Une part B achetée mais pas encore agréée : pas de voix ; le total de parts, lui, compte déjà (formule d'origine)
+-- Une part B achetée mais pas encore agréée : pas de voix ; elle compte déjà parmi les parts du ou de la sociétaire
 INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid)
 VALUES ('fd100000-0000-4000-8000-0000000000b1', 'fd100000-0000-4000-8000-000000000002', 'B', 1, 10, 10);
 SELECT pg_temp.expect('part B non agréée, 0', pg_temp.weight(2), '0');
-SELECT pg_temp.expect('total B compté', (SELECT total_shares_b::text FROM public.profiles WHERE user_id = 'fd100000-0000-4000-8000-000000000002'), '1');
+SELECT pg_temp.expect('part non agréée : déjà sociétaire, total B compté', pg_temp.member(2), 'true:0:1');
 
 -- Agréée : 1 voix
 UPDATE public.shareholdings SET admitted_at = now() WHERE id = 'fd100000-0000-4000-8000-0000000000b1';
@@ -117,6 +123,25 @@ SELECT pg_temp.expect('personne 3 plus désignée, reste B : 1', pg_temp.weight(
 -- La part de l'organisation est remboursée : la personne désignée perd la voix qu'elle portait
 UPDATE public.shareholdings SET refunded_at = now() WHERE id = 'fd100000-0000-4000-8000-0000000000b7';
 SELECT pg_temp.expect('part de l''organisation remboursée : 0', pg_temp.weight(4), '0');
+
+-- Sociétaires : une part C seule suffit (agréée ou non) ; une part remboursée ne compte plus
+SELECT pg_temp.expect('sans part, pas sociétaire', pg_temp.member(1), 'false:0:0');
+INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid)
+VALUES ('fd100000-0000-4000-8000-0000000000b8', 'fd100000-0000-4000-8000-000000000006', 'C', 1, 3000, 3000);
+SELECT pg_temp.expect('part C seule non agréée : sociétaire, sans voix', pg_temp.member(6) || '/' || pg_temp.weight(6), 'true:0:0/0');
+UPDATE public.shareholdings SET admitted_at = now() WHERE id = 'fd100000-0000-4000-8000-0000000000b8';
+SELECT pg_temp.expect('part C seule agréée : sociétaire, 2 voix', pg_temp.member(6) || '/' || pg_temp.weight(6), 'true:0:0/2');
+SELECT pg_temp.expect('part C seule dans la liste publique',
+  pg_temp.ask(1, $q$SELECT count(*)::text FROM public.profiles WHERE is_cooperative_member AND user_id = 'fd100000-0000-4000-8000-000000000006'$q$), '1');
+
+INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid, admitted_at)
+VALUES ('fd100000-0000-4000-8000-0000000000b9', 'fd100000-0000-4000-8000-000000000007', 'B', 2, 10, 20, now());
+SELECT pg_temp.expect('part B agréée : sociétaire', pg_temp.member(7) || '/' || pg_temp.weight(7), 'true:0:2/1');
+UPDATE public.shareholdings SET refunded_at = now() WHERE id = 'fd100000-0000-4000-8000-0000000000b9';
+SELECT pg_temp.expect('toutes ses parts remboursées : plus sociétaire', pg_temp.member(7) || '/' || pg_temp.weight(7), 'false:0:0/0');
+
+-- Personne 2 : la part A remboursée n'est plus comptée, la part C non agréée l'est encore
+SELECT pg_temp.expect('remboursée hors total, non agréée comptée', pg_temp.member(2), 'true:0:0');
 
 -- La garde du profil tient toujours : personne ne se donne de voix
 SELECT pg_temp.expect('se donner 99 voix',

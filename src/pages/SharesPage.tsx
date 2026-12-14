@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { Crown, Shield, Users, Vote, ArrowRight, Loader2, Plus, Minus, Mail, Lock, Compass, Handshake, Check, Building2, Coins, Eye, Sparkles } from "lucide-react";
+import { Crown, Shield, Users, Vote, ArrowRight, Loader2, Plus, Minus, Mail, Lock, Compass, Handshake, Check, Coins, Eye, Sparkles } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -366,11 +366,8 @@ export default function SharesPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-muted text-muted-foreground border-0">{t("uiSharesPage.classC")}</Badge>
                 <Badge variant="outline">{t("uiSharesPage.classCPrice")}</Badge>
-                <Badge variant="outline" className="text-[10px]">
-                  <Building2 className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.institutional")}
-                </Badge>
                 <Badge variant="secondary" className="text-[10px]">
-                  <Lock className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.byApplication")}
+                  <Lock className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.classCAdmission")}
                 </Badge>
               </div>
               <CardTitle className="font-display text-xl">{t("uiSharesPage.strategicStewardship")}</CardTitle>

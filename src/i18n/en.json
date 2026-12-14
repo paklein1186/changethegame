@@ -1871,8 +1871,8 @@
     "classBGovNote": "One vote per person, however many shares they hold. The subscription is charged right away and refunded if the circle declines the admission.",
     "joinClassB": "Become a member (Class B)",
     "classCTitle": "Class C — Strategic Partners",
-    "classCSub": "Institutional · Foundations · Impact investors",
-    "classCBadge": "By invitation",
+    "classCSub": "Partners · Actors · Networks",
+    "classCBadge": "Subject to approval by the inner circle",
     "classCDesc": "Class C shares (€3,000 per share) are designed for partners, actors and networks — institutions, foundations, public bodies, long-term aligned organizations — that want to participate structurally in the platform's governance and ecosystem development. They give two votes at the general assembly and three college seats, however many shares are held; an organization designates the person who sits and votes for it. Not investors — infrastructure partners committed to mission resilience.",
     "classCRights": [
       "2 votes at the general assembly",
@@ -12553,7 +12553,6 @@
     "accessToAssembliesCommunityEvents": "Access to assemblies & community events",
     "confirmPurchase": "Confirm purchase",
     "cancel": "Cancel",
-    "byApplication": "By Application",
     "designedForInstitutionalPartnersAlignedWith": "Designed for institutional partners aligned with the long-term mission of Changethegame.",
     "whatThisRepresents": "What this represents",
     "classCSharesReflectStructuralParticipation": "Class C shares reflect structural participation in governance and long-term ecosystem development. Intended for institutional partners, territorial anchors, and long-term ecosystem allies.",
@@ -12587,7 +12586,6 @@
     "total": "Total:",
     "buyClassBShares": "Buy Class B Shares",
     "classC": "Class C",
-    "institutional": "Institutional",
     "strategicStewardship": "Strategic Stewardship",
     "rightsAccess": "Rights & access",
     "governanceParticipation": "Governance participation",
@@ -12618,7 +12616,8 @@
     "classBRoadmap": "Roadmap influence and feature voting",
     "classBVisibility": "Visibility as a platform co-owner",
     "classBEarlyAccess": "Early access to new features",
-    "classCOrganisationDesignates": "A member organization designates, among its members, the person who sits and votes for it, one at a time."
+    "classCOrganisationDesignates": "A member organization designates, among its members, the person who sits and votes for it, one at a time.",
+    "classCAdmission": "Subject to approval by the inner circle"
   },
   "uiSupportPage": {
     "inDepthGuides": "In-depth Guides",
