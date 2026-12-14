@@ -1,4 +1,4 @@
--- Annule 20270118190000 : le déclencheur redonne les XP sans condition ; rejouer 20270118120000 pour retirer le repère.
+-- Annule 20270118210000 : le déclencheur redonne les XP sans condition ; rejouer 20270118120000 pour retirer le repère.
 CREATE OR REPLACE FUNCTION public.xp_on_guild_join() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
