@@ -3934,7 +3934,8 @@
       "discussions": "Discussions",
       "docs": "Docs",
       "decisions": "Décisions",
-      "rituals": "Réunions"
+      "rituals": "Réunions",
+      "news": "Nouvelles"
     },
     "disabled": {
       "discussions": "Les discussions sont désactivées pour cette guilde.",
@@ -3942,7 +3943,8 @@
       "rituals": "Les réunions sont désactivées pour cette guilde.",
       "membersOnlyGovernance": "Seuls les adhérents à jour de cotisation participent aux décisions. Adhérez depuis la carte Adhésion.",
       "joinToParticipate": "Rejoignez la guilde pour participer aux décisions."
-    }
+    },
+    "newsHint": "Les publications de la guilde et les nouvelles de toutes ses quêtes."
   },
   "audienceTypes": {
     "public": "Public",
@@ -4682,7 +4684,8 @@
   },
   "guildOverview": {
     "recentQuests": "Quêtes récentes",
-    "seeAll": "Tout voir"
+    "seeAll": "Tout voir",
+    "latestNews": "Dernières nouvelles"
   },
   "landingV2": {
     "hero": {
@@ -16974,5 +16977,17 @@
     "seeAll_other": "Voir les {{count}} compétences",
     "more_one": "+ {{count}} autre",
     "more_other": "+ {{count}} autres"
+  },
+  "networkNews": {
+    "homeTitle": "Nouvelles de mon réseau",
+    "homeSubtitle": "Nouvelles des quêtes et publications des guildes, quêtes et personnes que vous suivez.",
+    "questTitle": "Dernières nouvelles",
+    "seeAll": "Tout voir",
+    "more": "Voir plus",
+    "empty": "Pas encore de nouvelles.",
+    "questUpdate": "Nouvelle de quête",
+    "post": "Publication",
+    "someone": "Quelqu'un",
+    "updateOf": "Nouvelle · {{place}}"
   }
 }

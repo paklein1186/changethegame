@@ -1,3 +1,5 @@
+import { NewsSection } from "@/components/feed/NewsSection";
+import { NewsFeed } from "@/components/feed/NewsFeed";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useGuildMemberCounts } from "@/hooks/useGuildMemberCounts";
 import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
@@ -92,7 +94,7 @@ import { PendingAffiliationRequests } from "@/components/entity/PendingAffiliati
 import { PendingSiteQuests } from "@/components/guild/PendingSiteQuests";
 import { GuildQuestNeeds } from "@/components/guild/GuildQuestNeeds";
 import { GuildQuestResources } from "@/components/guild/GuildQuestResources";
-import { Leaf, Network } from "lucide-react";
+import { Leaf, Megaphone, Network } from "lucide-react";
 import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
 import { usePersona } from "@/hooks/usePersona";
 import { GuildMembershipCard } from "@/components/guild/GuildMembershipCard";
@@ -169,8 +171,8 @@ function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig 
   );
 }
 
-/** Clustered subtabs: Discussions, Docs, Decisions, Rituals */
-const ACTIVITY_SUBS = ["discussions", "docs", "decisions", "rituals"];
+/** Clustered subtabs: News (guild and its quests), Discussions, Docs, Decisions, Rituals */
+const ACTIVITY_SUBS = ["news", "discussions", "docs", "decisions", "rituals"];
 /** Ancre de la carte de cotisation, où mène « Adhérer ». */
 const DUES_ANCHOR = "guild-dues";
 
@@ -179,15 +181,20 @@ function HumanInteractionsCluster({ guild, fc, isAdmin, isMember, currentUser, c
   guildMembership?: any; duesInOrder?: boolean; initialSub?: string;
 }) {
   const { t } = useTranslation();
-  const [sub, setSub] = useState(initialSub && ACTIVITY_SUBS.includes(initialSub) ? initialSub : "discussions");
+  const [sub, setSub] = useState(initialSub && ACTIVITY_SUBS.includes(initialSub) ? initialSub : "news");
   return (
     <Tabs value={sub} onValueChange={setSub}>
       <TabsList>
+        <TabsTrigger value="news"><Megaphone className="h-3.5 w-3.5 mr-1" />{t("guildActivity.tabs.news")}</TabsTrigger>
         <TabsTrigger value="discussions"><MessageCircle className="h-3.5 w-3.5 mr-1" />{t("guildActivity.tabs.discussions")}</TabsTrigger>
         <TabsTrigger value="docs"><FileText className="h-3.5 w-3.5 mr-1" />{t("guildActivity.tabs.docs")}</TabsTrigger>
         <TabsTrigger value="decisions"><Vote className="h-3.5 w-3.5 mr-1" />{t("guildActivity.tabs.decisions")}</TabsTrigger>
         <TabsTrigger value="rituals"><Calendar className="h-3.5 w-3.5 mr-1" />{t("guildActivity.tabs.rituals")}</TabsTrigger>
       </TabsList>
+      <TabsContent value="news" className="mt-4">
+        <p className="mb-3 text-xs text-muted-foreground">{t("guildActivity.newsHint")}</p>
+        <NewsFeed scope="guild" id={guild.id} />
+      </TabsContent>
       <TabsContent value="discussions" className="mt-4">
         {(fc as any).discussionTab ? (
           <GuildDiscussionTab
@@ -662,6 +669,9 @@ export default function GuildDetail() {
               </div>
             </div>
           )}
+
+          <NewsSection scope="guild" id={guild.id} limit={3} title={t("guildOverview.latestNews")}
+            seeAllTo={isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public") ? `/guilds/${guild.id}?tab=news` : undefined} />
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
           {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}

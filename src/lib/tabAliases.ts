@@ -15,6 +15,7 @@ export const PAGE_TABS = {
     tabs: ["overview", "network", "work", "activity", "ovn", "contribution-map", "living", "ai", "graph", "matchmaker"],
     fallback: "overview",
     aliases: {
+      news: { tab: "activity", section: "news" },
       discussion: { tab: "activity", section: "discussions" },
       discussions: { tab: "activity", section: "discussions" },
       wall: { tab: "activity", section: "discussions" },

@@ -13,6 +13,9 @@ import { FeedDisplayToggle, type FeedDisplayMode } from "@/components/feed/FeedD
 import { FeedSortControl, type FeedSortMode } from "@/components/feed/FeedSortControl";
 import { usePostUpvotes } from "@/hooks/usePostUpvote";
 import { sortPosts } from "@/lib/feedSort";
+import { useQuery } from "@tanstack/react-query";
+import { fetchNetworkNews, type NewsItem } from "@/lib/networkNews";
+import { QuestNewsCard } from "@/components/feed/QuestNewsCard";
 
 // ─── Following Feed Tab ──────────────────────────────────────
 const FEED_FILTERS = [
@@ -57,11 +60,33 @@ export function FollowingFeedTab() {
   }, [storageKey]);
 
   const { data: posts = [], isLoading } = useFollowingFeed(filter);
+  // Nouvelles des quêtes suivies, de celles dont la personne fait partie et de toutes les quêtes de ses guildes
+  // (PA, 2026-12-14) : pour « Tout », « Quêtes » et « Guildes ».
+  const showUpdates = filter === "ALL" || filter === "QUEST" || filter === "GUILD";
+  const { data: questNews = [] } = useQuery({
+    queryKey: ["network-news", "me", null, 30, "quest_update"],
+    queryFn: () => fetchNetworkNews("me", { kinds: ["quest_update"], limit: 30 }),
+    enabled: !!currentUser?.id && showUpdates,
+    staleTime: 60_000,
+  });
+  const updates = useMemo(
+    () => (!showUpdates ? [] : filter === "GUILD" ? questNews.filter((n) => n.guild_id) : questNews),
+    [questNews, filter, showUpdates],
+  );
 
   const postIds = useMemo(() => posts.map((p) => p.id), [posts]);
   const { data: myUpvotes = [] } = usePostUpvotes(postIds);
   const upvotedSet = useMemo(() => new Set(myUpvotes.map((u) => u.post_id)), [myUpvotes]);
   const sortedPosts = useMemo(() => sortPosts(posts, sortMode), [posts, sortMode]);
+  // Les nouvelles se glissent par date parmi les publications ; avec un autre tri, elles suivent les publications.
+  const timeline = useMemo(() => {
+    const entries: ({ at: string; post: (typeof sortedPosts)[number] } | { at: string; news: NewsItem })[] = [
+      ...sortedPosts.map((post) => ({ at: post.created_at, post })),
+      ...updates.map((news) => ({ at: news.created_at, news })),
+    ];
+    if (sortMode === "recent") return entries.sort((a, b) => b.at.localeCompare(a.at));
+    return entries;
+  }, [sortedPosts, updates, sortMode]);
 
   const gridClass =
     displayMode === "list" ? "space-y-3" :
@@ -99,7 +124,7 @@ export function FollowingFeedTab() {
       </div>
 
       {/* Sort control */}
-      {posts.length > 0 && (
+      {timeline.length > 0 && (
         <div className="flex justify-end">
           <FeedSortControl value={sortMode} onChange={setSortMode} />
         </div>
@@ -110,15 +135,17 @@ export function FollowingFeedTab() {
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
-      ) : sortedPosts.length === 0 ? (
+      ) : timeline.length === 0 ? (
         <EmptyHint {...HINTS.empty.networkFeed} persona={persona} />
       ) : (
         <div className={gridClass}>
-          {sortedPosts.map((post) =>
-            displayMode === "list" ? (
-              <PostCard key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} />
+          {timeline.map((entry) =>
+            "news" in entry ? (
+              <QuestNewsCard key={`news:${entry.news.item_id}`} item={entry.news} compact={displayMode !== "list"} />
+            ) : displayMode === "list" ? (
+              <PostCard key={entry.post.id} post={entry.post} hasUpvoted={upvotedSet.has(entry.post.id)} />
             ) : (
-              <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode} />
+              <PostTile key={entry.post.id} post={entry.post} hasUpvoted={upvotedSet.has(entry.post.id)} size={displayMode} />
             )
           )}
         </div>

@@ -1,3 +1,4 @@
+import { NewsSection } from "@/components/feed/NewsSection";
 import { DigestSections } from "@/components/home/DigestSections";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -89,6 +90,7 @@ export default function HomeFeed() {
             <MyActiveQuests userId={currentUser.id} />
             <OpportunitiesPanel asDigest showMapLink initialCount={3} />
             <MyGuildsActivity userId={currentUser.id} />
+            <NewsSection scope="me" limit={5} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />
             <DigestSections userId={currentUser.id} />
             <div>
               <div className="flex items-center gap-2 mb-3">

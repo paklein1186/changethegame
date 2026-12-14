@@ -1,3 +1,4 @@
+import { NewsSection } from "@/components/feed/NewsSection";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Users, Heart, Building2, UserPlus, Lightbulb, Loader2, Mail, Sparkles, RefreshCw, Trophy, Link2 } from "lucide-react";
@@ -202,6 +203,10 @@ export function QuestExploreTab({
           </div>
         </section>
       )}
+
+      {/* ═══ Dernières nouvelles de la quête (PA, 2026-12-14) ═══ */}
+      <NewsSection scope="quest" id={quest.id} kinds={["quest_update"]} limit={3} showPlace={false}
+        title={t("networkNews.questTitle")} seeAllTo={isLoggedIn ? `/quests/${quest.id}?tab=updates` : undefined} />
 
       {/* ═══ Accordion Sections ═══ */}
       <Accordion type="multiple" defaultValue={["opportunities", "participants"]} className="space-y-2">
