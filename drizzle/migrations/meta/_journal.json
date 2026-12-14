@@ -1184,6 +1184,20 @@
       "when": 1797270871166,
       "tag": "0168_structure_needs",
       "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1797272256662,
+      "tag": "0169_subtask_done_without_label",
+      "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1797272295280,
+      "tag": "0170_quest_completion_without_label",
+      "breakpoints": true
     }
   ]
 }
