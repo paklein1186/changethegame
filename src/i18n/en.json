@@ -5092,7 +5092,11 @@
     "implied": "Projects like this one usually also need",
     "urgent": "Now",
     "add": "Add",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "addAll": "Add all ({{count}})",
+    "addedAll_one": "{{count}} need added to the quest.",
+    "addedAll_other": "{{count}} needs added to the quest.",
+    "addedPartly": "{{added}} added, {{failed}} not added: try again for the rest."
   },
   "integrationReview": {
     "nav": {

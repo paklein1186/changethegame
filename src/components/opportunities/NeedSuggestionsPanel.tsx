@@ -7,6 +7,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { acceptNeedSuggestions } from "@/lib/assumedNeeds";
 
 interface Suggestion {
   id: string; label: string; category: string; kind: "explicit" | "implied"; reason: string | null; priority: number;
@@ -18,6 +19,7 @@ export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId:
   const qc = useQueryClient();
   const currentUser = useCurrentUser();
   const [detecting, setDetecting] = useState(false);
+  const [addingAll, setAddingAll] = useState(false);
   const key = ["need-suggestions", questId];
 
   const { data: canManage = false } = useQuery({
@@ -57,6 +59,15 @@ export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId:
   const accept = async (id: string) => {
     const { error } = await (supabase as any).rpc("accept_need_suggestion", { _suggestion_id: id });
     if (error) toast.error(t("needSuggestions.failed")); else { toast.success(t("needSuggestions.added")); refresh(); }
+  };
+  const acceptAll = async () => {
+    setAddingAll(true);
+    const { added, failed } = await acceptNeedSuggestions((id) => (supabase as any).rpc("accept_need_suggestion", { _suggestion_id: id }), rows.map((r) => r.id));
+    setAddingAll(false);
+    if (!failed) toast.success(t("needSuggestions.addedAll", { count: added }));
+    else if (added) toast.warning(t("needSuggestions.addedPartly", { added, failed }));
+    else toast.error(t("needSuggestions.failed"));
+    refresh();
   };
   const dismiss = async (id: string) => {
     const { error } = await (supabase as any).from("need_suggestions").update({ status: "dismissed" }).eq("id", id);
@@ -116,6 +127,12 @@ export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId:
               </ul>
             </div>
           ))}
+          {rows.length > 1 && (
+            <Button size="sm" className="h-7 text-xs gap-1" onClick={acceptAll} disabled={addingAll}>
+              {addingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              {t("needSuggestions.addAll", { count: rows.length })}
+            </Button>
+          )}
         </div>
       )}
     </section>
