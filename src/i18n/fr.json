@@ -16096,6 +16096,18 @@
     "collegeSeatsEnded": {
       "title": "Vos sièges de collège prennent fin",
       "body": "La part qui les portait a été remboursée ou n'est plus agréée : {{houses}}"
+    },
+    "methodologyPracticeDeclared": {
+      "title": "Nouvelle pratique de « {{methodology}} »",
+      "body": "{{actor}} dit pratiquer cette méthodologie : à reconnaître si vous l'avez vu·e à l'œuvre"
+    },
+    "methodologyPracticeRecognised": {
+      "title": "Pratique reconnue",
+      "body": "{{actor}} reconnaît votre pratique de « {{methodology}} »"
+    },
+    "methodologyStewardAdded": {
+      "title": "Vous êtes gardien·ne d'une méthodologie",
+      "body": "{{actor}} vous nomme gardien·ne de « {{methodology}} »"
     }
   },
   "guildDelete": {
@@ -16582,7 +16594,7 @@
     "METHODOLOGY": "Méthodologie"
   },
   "methodologyQuests": {
-    "title": "Méthodologies",
+    "title": "Quêtes « Méthodologie »",
     "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
     "badge": "Quête · méthodologie",
     "membersOnly": "Membres de la guilde"
@@ -17277,6 +17289,157 @@
       "college_no_designated_person": "Désignez d'abord la personne qui siège pour l'organisation.",
       "college_not_admin": "Seuls les admins de l'organisation choisissent ses collèges.",
       "college_not_member": "La personne désignée doit être membre de l'organisation."
+    }
+  },
+  "methodologies": {
+    "title": "Méthodologies",
+    "subtitle": "Des méthodes éprouvées pour faire face aux crises climatiques : leur fiche, leurs documents libres, leurs variantes et les personnes qui les pratiquent.",
+    "exploreSubtitle": "Des méthodes partagées sous licence libre, avec les personnes qui les pratiquent.",
+    "seeAll": "Toutes les méthodologies",
+    "badge": "Méthodologie",
+    "variantBadge": "Variante",
+    "propose": "Proposer une méthodologie",
+    "searchPlaceholder": "Rechercher une méthodologie",
+    "house": "Maisons",
+    "allHouses": "Toutes les maisons",
+    "clearFilters": "Effacer les filtres",
+    "empty": "Aucune méthodologie pour l'instant.",
+    "noMatch": "Aucune méthodologie ne correspond à ces filtres.",
+    "notFound": "Cette méthodologie n'existe pas ou a été retirée.",
+    "backToList": "Retour aux méthodologies",
+    "practitionersCount_one": "{{count}} praticien·ne",
+    "practitionersCount_other": "{{count}} praticien·nes",
+    "recognisedCount_one": "{{count}} reconnu·e",
+    "recognisedCount_other": "{{count}} reconnu·es",
+    "about": "La méthode",
+    "variantOf": "Variante de « {{title}} »",
+    "detachedFrom": "Issue de « {{title}} »",
+    "publishedBy": "Publiée par {{name}}",
+    "fromQuest": "Reprise d'une quête « Méthodologie » :",
+    "fromQuestLink": "voir la quête d'origine",
+    "facets": {
+      "hazard": "Aléa",
+      "scale": "Échelle",
+      "duration": "Durée",
+      "audience": "Public visé"
+    },
+    "edit": {
+      "button": "Modifier la fiche",
+      "createTitle": "Proposer une méthodologie",
+      "createHint": "Vous en devenez gardien·ne. La fiche et ses documents sont publics, sous licence libre.",
+      "editTitle": "Modifier la fiche",
+      "editHint": "Chaque modification crée une nouvelle version ; les précédentes restent dans l'historique.",
+      "title": "Nom",
+      "summary": "En une ou deux phrases",
+      "description": "Description",
+      "cover": "Image (adresse)",
+      "license": "Licence",
+      "licenseLocked": "Une variante garde la licence de l'original (partage dans les mêmes conditions).",
+      "houses": "Maisons",
+      "audiencesPlaceholder": "Élus, habitants, agriculteurs… (séparés par des virgules)",
+      "publisher": "Publier au nom de",
+      "publisherNone": "En mon nom",
+      "note": "Ce qui change",
+      "notePlaceholder": "Facultatif : une ligne pour l'historique",
+      "create": "Publier",
+      "save": "Enregistrer une nouvelle version",
+      "created": "Méthodologie publiée",
+      "saved": "Nouvelle version enregistrée"
+    },
+    "practice": {
+      "declare": "Je pratique cette méthodologie",
+      "declared": "C'est noté : vous apparaissez parmi les praticien·nes. Ses gardien·nes peuvent reconnaître votre pratique.",
+      "youDeclared": "Vous pratiquez cette méthodologie. Ses gardien·nes peuvent reconnaître votre pratique.",
+      "youAreRecognised": "Votre pratique est reconnue par un·e gardien·ne.",
+      "showOnEntities": "Afficher sur les pages de mes structures",
+      "withdraw": "Je ne la pratique plus",
+      "signInToDeclare": "Connectez-vous pour dire que vous la pratiquez."
+    },
+    "practitioners": {
+      "title": "Praticien·nes",
+      "explain": "« Pratique » : la personne le dit. « Reconnu·e » : un·e gardien·ne l'atteste.",
+      "empty": "Personne ne l'a encore déclarée.",
+      "declared": "Pratique",
+      "recognised": "Reconnu·e",
+      "recognise": "Reconnaître",
+      "unrecognise": "Retirer la reconnaissance"
+    },
+    "stewards": {
+      "title": "Gardien·nes",
+      "explain": "Ils et elles tiennent la fiche à jour et reconnaissent les praticien·nes.",
+      "add": "Nommer gardien·ne",
+      "remove": "Retirer des gardien·nes"
+    },
+    "documents": {
+      "title": "Documents",
+      "licenseNote": "Documents publics, sous licence {{license}} sauf mention contraire.",
+      "empty": "Aucun document pour l'instant.",
+      "upload": "Déposer un fichier",
+      "linkPlaceholder": "Adresse d'un document en ligne",
+      "addLink": "Ajouter le lien",
+      "added": "Document ajouté",
+      "remove": "Retirer le document",
+      "hosted": "Hébergé sur changethegame",
+      "externalSource": "Source : {{url}}"
+    },
+    "entities": {
+      "title": "Structures qui l'utilisent",
+      "empty": "Aucune structure ne l'a encore déclarée.",
+      "choose": "Une de mes structures",
+      "declare": "Nous l'utilisons",
+      "declared": "C'est noté sur la page de la structure",
+      "undeclare": "{{name}} ne l'utilise plus"
+    },
+    "variants": {
+      "title": "Variantes",
+      "create": "Créer une variante",
+      "titleLabel": "Nom de la variante",
+      "hint": "La variante reprend la fiche actuelle et a sa propre histoire. Vous en devenez gardien·ne.",
+      "confirm": "Créer",
+      "created": "Variante créée",
+      "detach": "Détacher",
+      "detachTitle": "Détacher cette variante ?",
+      "detachExplain": "Elle devient une méthodologie à part entière ; la page rappellera qu'elle est issue de « {{title}} ».",
+      "detached": "Variante détachée"
+    },
+    "history": {
+      "title": "Historique",
+      "version": "Version {{n}}"
+    },
+    "entityBlock": {
+      "title": "Méthodologies",
+      "weUse": "Nous utilisons",
+      "membersPractise": "Pratiquées par nos membres"
+    },
+    "profile": {
+      "title": "Méthodologies",
+      "steward": "Gardien·ne",
+      "emptyOwner": "Vous n'avez encore déclaré aucune méthodologie.",
+      "browse": "Parcourir les méthodologies"
+    },
+    "errors": {
+      "generic": "L'action n'a pas abouti.",
+      "not_authenticated": "Connectez-vous d'abord.",
+      "methodology_forbidden": "Vos droits ne le permettent pas.",
+      "methodology_not_found": "Cette méthodologie n'existe pas ou a été retirée.",
+      "methodology_title_invalid": "Le nom doit compter entre 2 et 200 caractères.",
+      "methodology_text_too_long": "Le texte est trop long.",
+      "methodology_cover_invalid": "L'image doit être une adresse web (pas d'image générée).",
+      "methodology_license_invalid": "Licence trop longue.",
+      "methodology_license_locked": "Une variante garde la licence de l'original.",
+      "methodology_audiences_invalid": "Douze publics au plus, de 60 caractères chacun.",
+      "methodology_unknown_topic": "Une des maisons n'existe pas (huit au plus).",
+      "methodology_unknown_facet": "Une des catégories n'existe pas.",
+      "methodology_publisher_forbidden": "Seuls les admins de cette structure publient en son nom.",
+      "methodology_one_publisher": "Une seule structure éditrice.",
+      "methodology_steward_not_member": "Les gardien·nes doivent être membres de la structure éditrice.",
+      "methodology_rate_limited": "Dix méthodologies par jour au plus.",
+      "methodology_version_conflict": "Quelqu'un a modifié la fiche entre-temps : rechargez la page.",
+      "methodology_last_steward": "Il faut au moins un·e gardien·ne.",
+      "methodology_unknown_user": "Cette personne n'a pas de compte.",
+      "methodology_self_recognition": "Un·e autre gardien·ne doit reconnaître votre pratique.",
+      "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
+      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires."
     }
   }
 }

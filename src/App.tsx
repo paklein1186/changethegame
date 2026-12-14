@@ -163,6 +163,8 @@ import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
 import OpportunitiesPage from "./pages/OpportunitiesPage";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
+const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
+const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
 const DemoFeveMatchmaker = lazy(() => import("./pages/DemoFeveMatchmaker"));
 
@@ -288,6 +290,8 @@ const App = () => (
                 <Route path="/companies/:id/settings" element={<RequireAuth><CompanySettings /></RequireAuth>} />
                 <Route path="/topics/:slug" element={<TopicHouse />} />
                 <Route path="/courses/:id" element={<CourseDetail />} />
+                <Route path="/methodologies" element={<Suspense fallback={null}><MethodologiesList /></Suspense>} />
+                <Route path="/methodologies/:slug" element={<Suspense fallback={null}><MethodologyDetail /></Suspense>} />
                 <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/edit" element={<RequireAuth><EventEdit /></RequireAuth>} />
                 <Route path="/events/:id/settings" element={<RequireAuth><EventSettings /></RequireAuth>} />
