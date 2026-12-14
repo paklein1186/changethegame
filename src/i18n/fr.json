@@ -17429,6 +17429,7 @@
     "subtitle": "Des méthodes éprouvées pour faire face aux crises climatiques : leur fiche, leurs documents libres, leurs variantes et les personnes qui les pratiquent.",
     "exploreSubtitle": "Des méthodes partagées sous licence libre, avec les personnes qui les pratiquent.",
     "seeAll": "Toutes les méthodologies",
+    "licenseToConfirm": "Licence à confirmer",
     "badge": "Méthodologie",
     "variantBadge": "Variante",
     "propose": "Proposer une méthodologie",
@@ -17507,6 +17508,8 @@
     },
     "documents": {
       "title": "Documents",
+      "licenseToConfirmNote": "Documents publics. Leur licence reste à confirmer avec la source.",
+      "externalLink": "Lien externe",
       "licenseNote": "Documents publics, sous licence {{license}} sauf mention contraire.",
       "empty": "Aucun document pour l'instant.",
       "upload": "Déposer un fichier",

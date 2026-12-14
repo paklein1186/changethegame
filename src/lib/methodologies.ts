@@ -44,6 +44,38 @@ export type PracticeStatus = "declared" | "recognised";
 export const DEFAULT_LICENSE = "CC BY-SA 4.0";
 export const DOCUMENTS_BUCKET = "methodology-documents";
 
+/**
+ * Une licence qui n'en est pas encore une : les fiches importées (AGORA) portent « à confirmer avec la source… ».
+ * L'écran le dit dans la langue de l'interface au lieu d'écrire « sous licence à confirmer… ».
+ */
+export const licenseToConfirm = (license: string | null | undefined): boolean =>
+  /^\s*(à|a) confirmer\b/i.test(license ?? "");
+
+/** Publics de la grille d'import (écrits en français dans la fiche) : libellé par langue ; tout autre public reste tel quel. */
+const AUDIENCE_EN: Record<string, string> = {
+  "grand public": "general public",
+  enfants: "children",
+  jeunes: "young people",
+  associations: "non-profits",
+  "collectivités": "local authorities",
+  entreprises: "businesses",
+  "étudiants": "students",
+  enseignants: "teachers",
+  "tiers-lieux": "third places",
+  "experts / techniciens": "experts / technicians",
+};
+
+export function audienceLabel(audience: string, lng: string | null | undefined): string {
+  if (uiLanguage(lng) === "fr") return audience;
+  return AUDIENCE_EN[audience.trim().toLocaleLowerCase()] ?? audience;
+}
+
+/** Un lien importé sans titre porte son adresse pour titre : ne pas la répéter en dessous. */
+export function documentTitleIsUrl(title: string, url: string | null | undefined): boolean {
+  const bare = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase();
+  return !!url && bare(title) === bare(url);
+}
+
 /** Libellé d'une facette dans la langue de l'interface (repli : français, puis le code). */
 export function facetLabel(facet: Pick<MethodologyFacet, "code" | "label_i18n"> | null | undefined, lng: string | null | undefined): string {
   if (!facet) return "";
@@ -73,12 +105,13 @@ export function filterMethodologies(items: MethodologyListItem[], f: Methodology
   }
   return items.filter((m) => {
     // Le texte se cherche dans ses deux langues : « flood » trouve une fiche écrite en français et traduite.
-    if (f.search.trim() && !matchesSearch(`${methodologySearchText(m)} ${m.audiences.join(" ")}`, f.search)) return false;
+    const audiences = m.audiences.flatMap((a) => [a, audienceLabel(a, "en")]);
+    if (f.search.trim() && !matchesSearch(`${methodologySearchText(m)} ${audiences.join(" ")}`, f.search)) return false;
     if (f.topicIds.length > 0 && !m.topic_ids.some((id) => f.topicIds.includes(id))) return false;
     for (const [kind, codes] of byKind) {
       if (!m.facets.some((v) => v.kind === kind && codes.has(v.code))) return false;
     }
-    if (f.audience.trim() && !m.audiences.some((a) => matchesSearch(a, f.audience))) return false;
+    if (f.audience.trim() && !audiences.some((a) => matchesSearch(a, f.audience))) return false;
     return true;
   });
 }

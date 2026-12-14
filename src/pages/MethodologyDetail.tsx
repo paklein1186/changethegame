@@ -36,7 +36,8 @@ import {
 } from "@/hooks/useMethodologies";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
-  DOCUMENTS_BUCKET, FACET_KINDS, canEditMethodology, documentPath, facetLabel, methodologyErrorKey, sortPractitioners,
+  DOCUMENTS_BUCKET, FACET_KINDS, audienceLabel, canEditMethodology, documentPath, documentTitleIsUrl, facetLabel,
+  licenseToConfirm, methodologyErrorKey, sortPractitioners,
 } from "@/lib/methodologies";
 import {
   methodologyLanguage, methodologyReading, methodologySummary, methodologyText, methodologyTitle,
@@ -122,7 +123,9 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
 
   return (
     <Section id="documents" title={t("methodologies.documents.title")} icon={FileText}>
-      <p className="text-xs text-muted-foreground">{t("methodologies.documents.licenseNote", { license: m.license })}</p>
+      <p className="text-xs text-muted-foreground">
+        {licenseToConfirm(m.license) ? t("methodologies.documents.licenseToConfirmNote") : t("methodologies.documents.licenseNote", { license: m.license })}
+      </p>
       {m.documents.length === 0 && <p className="text-sm text-muted-foreground">{t("methodologies.documents.empty")}</p>}
       <ul className="space-y-2">
         {m.documents.map((d) => {
@@ -135,12 +138,14 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
                   <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary inline-flex items-center gap-1.5"
                     onClick={filePath ? (e) => { e.preventDefault(); void openFile(filePath); } : undefined}>
                     {d.kind === "file" ? <FileText className="h-4 w-4 shrink-0" /> : <Link2 className="h-4 w-4 shrink-0" />}
-                    <span className="truncate">{d.title}</span>
+                    <span className="break-all">{d.title}</span>
                   </a>
                   {d.excerpt && <p className="text-xs text-muted-foreground mt-1 line-clamp-3">{d.excerpt}</p>}
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    {d.kind === "link" ? t("methodologies.documents.externalSource", { url: d.url }) : t("methodologies.documents.hosted")}
-                    {" · "}{d.license}
+                    {d.kind !== "link" ? t("methodologies.documents.hosted")
+                      : documentTitleIsUrl(d.title, d.url) ? t("methodologies.documents.externalLink")
+                      : t("methodologies.documents.externalSource", { url: d.url })}
+                    {" · "}{licenseToConfirm(d.license) ? t("methodologies.licenseToConfirm") : d.license}
                   </p>
                 </div>
                 {canEdit && (
@@ -270,7 +275,7 @@ export default function MethodologyDetail() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-cyan-500/10 text-cyan-700 border-0">{t("methodologies.badge")}</Badge>
-            <Badge variant="outline">{m.license}</Badge>
+            <Badge variant="outline">{licenseToConfirm(m.license) ? t("methodologies.licenseToConfirm") : m.license}</Badge>
             {m.parent && (
               <Badge variant="outline" className="gap-1"><GitBranch className="h-3 w-3" />
                 <Link to={`/methodologies/${m.parent.slug}`} className="hover:underline">{t("methodologies.variantOf", { title: methodologyTitle(m.parent, lng) })}</Link>
@@ -394,7 +399,7 @@ export default function MethodologyDetail() {
             {m.audiences.length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">{t("methodologies.facets.audience")}</p>
-                <div className="flex flex-wrap gap-1">{m.audiences.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}</div>
+                <div className="flex flex-wrap gap-1">{m.audiences.map((a) => <Badge key={a} variant="outline">{audienceLabel(a, lng)}</Badge>)}</div>
               </div>
             )}
           </div>

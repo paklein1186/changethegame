@@ -17429,6 +17429,7 @@
     "subtitle": "Proven methods for facing climate crises: their card, open documents, variants and the people who practise them.",
     "exploreSubtitle": "Methods shared under an open licence, with the people who practise them.",
     "seeAll": "All methodologies",
+    "licenseToConfirm": "Licence to be confirmed",
     "badge": "Methodology",
     "variantBadge": "Variant",
     "propose": "Propose a methodology",
@@ -17507,6 +17508,8 @@
     },
     "documents": {
       "title": "Documents",
+      "licenseToConfirmNote": "Public documents. Their licence is still to be confirmed with the source.",
+      "externalLink": "External link",
       "licenseNote": "Public documents, under {{license}} unless stated otherwise.",
       "empty": "No document yet.",
       "upload": "Upload a file",
