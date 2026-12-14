@@ -3934,7 +3934,8 @@
       "discussions": "Discussions",
       "docs": "Docs",
       "decisions": "Decisions",
-      "rituals": "Meetings"
+      "rituals": "Meetings",
+      "news": "News"
     },
     "disabled": {
       "discussions": "Discussions are disabled for this guild.",
@@ -3942,7 +3943,8 @@
       "rituals": "Meetings are disabled for this guild.",
       "membersOnlyGovernance": "Only members whose dues are paid take part in decisions. Join from the Membership card.",
       "joinToParticipate": "Join the guild to participate in decisions."
-    }
+    },
+    "newsHint": "Posts from the guild and news from all its quests."
   },
   "audienceTypes": {
     "public": "Public",
@@ -4682,7 +4684,8 @@
   },
   "guildOverview": {
     "recentQuests": "Recent quests",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "latestNews": "Latest news"
   },
   "landingV2": {
     "hero": {
@@ -16974,5 +16977,17 @@
     "seeAll_other": "See all {{count}} skills",
     "more_one": "+ {{count}} more",
     "more_other": "+ {{count}} more"
+  },
+  "networkNews": {
+    "homeTitle": "News from my network",
+    "homeSubtitle": "Quest news and posts from the guilds, quests and people you follow.",
+    "questTitle": "Latest news",
+    "seeAll": "See all",
+    "more": "Show more",
+    "empty": "No news yet.",
+    "questUpdate": "Quest news",
+    "post": "Post",
+    "someone": "Someone",
+    "updateOf": "News · {{place}}"
   }
 }
