@@ -1,64 +1,34 @@
+import { Link } from "react-router-dom";
 import { ContentPageShell, ContentSection } from "@/components/ContentPageShell";
-import { Badge } from "@/components/ui/badge";
+import { CollegesNote } from "@/components/shares/CollegesNote";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/hooks/useAuth";
-import { usePlanLimits } from "@/hooks/usePlanLimits";
-import { canVote, canPropose, isStewardEligible } from "@/lib/governanceConfig";
-import { GOVERNANCE_XP_TIERS } from "@/lib/xpCreditsConfig";
+import { votesByClass } from "@/lib/shareClassFacts";
 
+/**
+ * Gouvernance de la coopérative (lot 2 de l'audit « À propos », décisions PA du 2026-12-15) : une voix par personne
+ * en assemblée générale selon sa part agréée la plus haute, les maisons thématiques pour collèges, le cercle
+ * restreint qui agrée les parts. L'XP mesure la réputation et ne donne aucun droit de gouvernance.
+ */
 export default function GovernancePage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const { userLevel } = usePlanLimits();
 
   return (
     <ContentPageShell embedded={embedded} title={t("governancePage.title")} subtitle={t("governancePage.subtitle")}>
-      <ContentSection title={t("governancePage.howUnlocked")}>
-        <p className="text-muted-foreground mb-4">{t("governancePage.howUnlockedP1")}</p>
-        <p className="text-muted-foreground mb-6">{t("governancePage.howUnlockedP2")}</p>
-
-        {user && (
-          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 mb-6">
-            <p className="text-sm font-medium" dangerouslySetInnerHTML={{ __html: t("governancePage.currentLevel", { level: userLevel }) }} />
-            <div className="flex flex-wrap gap-2 mt-2">
-              <Badge variant="default" className="text-xs">✓ {t("governancePage.participate")}</Badge>
-              <Badge variant={canVote(userLevel) ? "default" : "outline"} className="text-xs">
-                {canVote(userLevel) ? "✓" : "🔒"} {t("governancePage.vote")}
-              </Badge>
-              <Badge variant={canPropose(userLevel) ? "default" : "outline"} className="text-xs">
-                {canPropose(userLevel) ? "✓" : "🔒"} {t("governancePage.propose")}
-              </Badge>
-              <Badge variant={isStewardEligible(userLevel) ? "default" : "outline"} className="text-xs">
-                {isStewardEligible(userLevel) ? "✓" : "🔒"} {t("governancePage.stewardCouncil")}
-              </Badge>
-            </div>
-          </div>
-        )}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {GOVERNANCE_XP_TIERS.map((tier) => {
-            const unlocked = userLevel >= tier.minLevel;
-            return (
-              <div key={tier.levels} className={`rounded-lg border bg-card p-4 ${unlocked ? "border-primary/30" : "border-border"}`}>
-                <div className="flex items-center gap-2 mb-2">
-                  <Badge variant={unlocked ? "default" : "outline"} className="text-xs">{t("uiGovernancePage.level")} {tier.levels}</Badge>
-                  <span className="font-display font-semibold text-sm">{tier.label}</span>
-                  {unlocked && <Badge variant="secondary" className="text-[10px]">✓ {t("governancePage.unlocked")}</Badge>}
-                </div>
-                <p className="text-xs text-muted-foreground">{tier.description}</p>
-              </div>
-            );
-          })}
-        </div>
+      <ContentSection title={t("governancePage.assembly")}>
+        <p className="text-muted-foreground mb-3">{t("governancePage.assemblyP", votesByClass())}</p>
+        <Link to="/vision?tab=cooperative" className="text-sm text-primary hover:underline">{t("governancePage.shareClassesLink")}</Link>
       </ContentSection>
 
-      <ContentSection title={t("governancePage.votingWeight")}>
-        <p className="text-muted-foreground mb-2">{t("governancePage.votingWeightP")}</p>
-        <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-          <li dangerouslySetInnerHTML={{ __html: t("governancePage.votingXP") }} />
-          <li dangerouslySetInnerHTML={{ __html: t("governancePage.votingShares") }} />
-          <li dangerouslySetInnerHTML={{ __html: t("governancePage.votingTerritory") }} />
-        </ul>
+      <ContentSection title={t("governancePage.colleges")}>
+        <CollegesNote />
+      </ContentSection>
+
+      <ContentSection title={t("governancePage.circle")}>
+        <p className="text-muted-foreground">{t("governancePage.circleP")}</p>
+      </ContentSection>
+
+      <ContentSection title={t("governancePage.xp")}>
+        <p className="text-muted-foreground">{t("governancePage.xpP")}</p>
       </ContentSection>
 
       <ContentSection title={t("governancePage.guildGov")}>

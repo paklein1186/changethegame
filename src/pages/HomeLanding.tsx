@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, Sparkles, Map, Database, FileText, Eye, Network, HandHeart,
-  Quote, ShieldCheck, GitBranch, Mail, Users, MapPin, Coins, Compass,
+  Quote, GitBranch, Mail, Users, MapPin, Coins, Compass,
   Sprout, Landmark, Building2, TrendingUp, Search, Share2,
 } from "lucide-react";
 import logoImg from "@/assets/logo.png";
@@ -16,6 +16,7 @@ import { LandingLanguageSwitcher } from "@/components/LandingLanguageSwitcher";
 import { LandingStatBar } from "@/components/landing/LandingStatBar";
 import { LandingLivingMapSection } from "@/components/landing/LandingLivingMapSection";
 import { IntegrateNetworkTeaser } from "@/components/landing/IntegrateNetworkTeaser";
+import { CollegesNote } from "@/components/shares/CollegesNote";
 import { LandingEntityConstellation } from "@/components/landing/LandingEntityConstellation";
 
 import { useTranslation } from "react-i18next";
@@ -492,15 +493,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
               <p className="mt-5 text-muted-foreground leading-relaxed">{k("governance.lead")}</p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3 mt-10">
-              {[k("governance.col1"), k("governance.col2"), k("governance.col3")].map((c) => (
-                <div key={c} className="rounded-2xl border border-border bg-card p-6 text-center">
-                  <ShieldCheck className="h-5 w-5 text-primary mx-auto mb-3" />
-                  <h3 className="font-display font-semibold">{c}</h3>
-                  <p className="text-xs text-muted-foreground mt-1">{k("governance.colSub")}</p>
-                </div>
-              ))}
-            </div>
+            <CollegesNote className="mt-10" />
 
             <div className="grid gap-4 sm:grid-cols-3 mt-4">
               {[1, 2, 3].map((i) => (

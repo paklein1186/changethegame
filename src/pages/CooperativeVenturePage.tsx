@@ -4,33 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
-import {
-  Shield, Users, Landmark, ArrowRight, CheckCircle2,
-  TrendingUp, Vote, Layers, Star, Building2, Lock,
-} from "lucide-react";
-
-const CLASS_A_MAILTO =
-  "mailto:pa@changethegame.xyz?subject=Class%20A%20Membership%20Application";
-const CLASS_C_MAILTO =
-  "mailto:pa@changethegame.xyz?subject=Class%20C%20Strategic%20Participation";
+import { Users, Landmark, ArrowRight, CheckCircle2, TrendingUp, Vote, Layers } from "lucide-react";
+import { ShareClassCards } from "@/components/shares/ShareClassCards";
+import { CollegesNote } from "@/components/shares/CollegesNote";
+import { SHARE_CLASS_MAILTO, votesByClass } from "@/lib/shareClassFacts";
 
 const WHY_ICONS = [Users, Vote, TrendingUp];
 const SURPLUS_ICONS = [Layers, TrendingUp, Landmark, Users];
-const GOV_COLORS = [
-  "bg-muted text-muted-foreground",
-  "bg-primary/10 text-primary",
-  "bg-amber-500/10 text-amber-600",
-  "bg-blue-500/10 text-blue-600",
-];
 
 export default function CooperativeVenturePage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const whyCards = t("cooperativeVenturePage.whyCards", { returnObjects: true }) as { title: string; desc: string }[];
-  const classARights = t("cooperativeVenturePage.classARights", { returnObjects: true }) as string[];
-  const classBRights = t("cooperativeVenturePage.classBRights", { returnObjects: true }) as string[];
-  const classCRights = t("cooperativeVenturePage.classCRights", { returnObjects: true }) as string[];
-  const classCCommitments = t("cooperativeVenturePage.classCCommitments", { returnObjects: true }) as string[];
-  const govLevels = t("cooperativeVenturePage.govLevels", { returnObjects: true }) as { levels: string; right: string }[];
   const surplusPools = t("cooperativeVenturePage.surplusPools", { returnObjects: true }) as { pct: string; label: string; desc: string }[];
   const contributionItems = t("cooperativeVenturePage.contributionItems", { returnObjects: true }) as string[];
 
@@ -88,136 +72,7 @@ export default function CooperativeVenturePage({ embedded }: { embedded?: boolea
             <p className="text-muted-foreground mt-2">{t("cooperativeVenturePage.shareClassesSubtitle")}</p>
           </div>
 
-          {/* Class A */}
-          <div className="rounded-2xl border border-border bg-card overflow-hidden">
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-muted/30">
-              <div className="h-9 w-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                <Shield className="h-4.5 w-4.5 text-amber-500" />
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-foreground">{t("cooperativeVenturePage.classATitle")}</h3>
-                <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classASub")}</p>
-              </div>
-              <Badge className="ml-auto bg-amber-500/10 text-amber-600 border-amber-500/20">{t("cooperativeVenturePage.classABadge")}</Badge>
-            </div>
-            <div className="p-6 space-y-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t("cooperativeVenturePage.classADesc")}</p>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.rights")}</p>
-                  {Array.isArray(classARights) && classARights.map((r) => (
-                    <div key={r} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                      <span>{r}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.economicTerms")}</p>
-                  <div className="rounded-lg bg-muted/50 border border-border p-4 space-y-2 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classAMinTicket")}</span><span className="font-semibold">{t("cooperativeVenturePage.classAMinTicketVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classATargetRange")}</span><span className="font-semibold">{t("cooperativeVenturePage.classATargetRangeVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classAMaxHolders")}</span><span className="font-semibold">{t("cooperativeVenturePage.classAMaxHoldersVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classAGovWeight")}</span><span className="font-semibold">{t("cooperativeVenturePage.classAGovWeightVal")}</span></div>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classAAccessNote")}</p>
-                </div>
-              </div>
-              <a href={CLASS_A_MAILTO}>
-                <Button variant="outline" className="gap-2">
-                  {t("cooperativeVenturePage.applyClassA")} <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </div>
-          </div>
-
-          {/* Class B */}
-          <div className="rounded-2xl border border-primary/30 bg-card overflow-hidden">
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-primary/20 bg-primary/5">
-              <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Star className="h-4.5 w-4.5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-foreground">{t("cooperativeVenturePage.classBTitle")}</h3>
-                <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classBSub")}</p>
-              </div>
-              <Badge className="ml-auto bg-primary/10 text-primary border-primary/20">{t("cooperativeVenturePage.classBBadge")}</Badge>
-            </div>
-            <div className="p-6 space-y-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t("cooperativeVenturePage.classBDesc")}</p>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.rights")}</p>
-                  {Array.isArray(classBRights) && classBRights.map((r) => (
-                    <div key={r} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span>{r}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.economicTerms")}</p>
-                  <div className="rounded-lg bg-muted/50 border border-border p-4 space-y-2 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBPrice")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBPriceVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBGovWeight")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBGovWeightVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBLevelReq")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBLevelReqVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBTransfer")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBTransferVal")}</span></div>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classBGovNote")}</p>
-                </div>
-              </div>
-              <Button asChild className="gap-2">
-                <Link to="/shares">
-                  {t("cooperativeVenturePage.joinClassB")} <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          {/* Class C */}
-          <div className="rounded-2xl border border-border bg-card overflow-hidden">
-            <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-muted/30">
-              <div className="h-9 w-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                <Building2 className="h-4.5 w-4.5 text-blue-500" />
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-foreground">{t("cooperativeVenturePage.classCTitle")}</h3>
-                <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classCSub")}</p>
-              </div>
-              <Badge className="ml-auto bg-blue-500/10 text-blue-600 border-blue-500/20">{t("cooperativeVenturePage.classCBadge")}</Badge>
-            </div>
-            <div className="p-6 space-y-5">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t("cooperativeVenturePage.classCDesc")}</p>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.rights")}</p>
-                  {Array.isArray(classCRights) && classCRights.map((r) => (
-                    <div key={r} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />
-                      <span>{r}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("cooperativeVenturePage.commitments")}</p>
-                  <div className="rounded-lg bg-muted/50 border border-border p-4 space-y-2 text-sm">
-                    {Array.isArray(classCCommitments) && classCCommitments.map((c) => (
-                      <div key={c} className="flex items-start gap-2">
-                        <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{c}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classCNote")}</p>
-                </div>
-              </div>
-              <a href={CLASS_C_MAILTO}>
-                <Button variant="outline" className="gap-2">
-                  {t("cooperativeVenturePage.requestClassC")} <ArrowRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </div>
-          </div>
+          <ShareClassCards />
         </section>
 
         <Separator />
@@ -226,16 +81,9 @@ export default function CooperativeVenturePage({ embedded }: { embedded?: boolea
         <section className="space-y-6">
           <div>
             <h2 className="text-2xl font-display font-semibold text-foreground">{t("cooperativeVenturePage.governanceTitle")}</h2>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{t("cooperativeVenturePage.governanceDesc")}</p>
+            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">{t("cooperativeVenturePage.governanceDesc", votesByClass())}</p>
           </div>
-          <div className="grid sm:grid-cols-4 gap-3">
-            {Array.isArray(govLevels) && govLevels.map((g, i) => (
-              <div key={i} className={`rounded-xl border border-border p-4 text-center space-y-1 ${GOV_COLORS[i]}`}>
-                <p className="text-xs font-mono font-semibold">{g.levels}</p>
-                <p className="text-sm font-medium">{g.right}</p>
-              </div>
-            ))}
-          </div>
+          <CollegesNote />
           <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.govXPNote")}</p>
         </section>
 
@@ -288,10 +136,10 @@ export default function CooperativeVenturePage({ embedded }: { embedded?: boolea
               <Link to="/shares">{t("cooperativeVenturePage.ctaClassB")} <ArrowRight className="h-4 w-4" /></Link>
             </Button>
             <Button variant="outline" asChild>
-              <a href={CLASS_A_MAILTO}>{t("cooperativeVenturePage.ctaClassA")}</a>
+              <a href={SHARE_CLASS_MAILTO.A}>{t("cooperativeVenturePage.ctaClassA")}</a>
             </Button>
             <Button variant="ghost" asChild>
-              <a href={CLASS_C_MAILTO}>{t("cooperativeVenturePage.ctaClassC")}</a>
+              <a href={SHARE_CLASS_MAILTO.C}>{t("cooperativeVenturePage.ctaClassC")}</a>
             </Button>
           </div>
         </section>

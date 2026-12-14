@@ -53,7 +53,7 @@ export const LEVEL_DESCRIPTIONS: Record<number, string> = {
   11: "Connects territories or ecosystems.",
   12: "Structures long-term initiatives.",
   13: "Stabilizes collaborative networks.",
-  14: "Protects governance and commons.",
+  14: "Protects the commons.",
   15: "Embodies long-term systemic impact.",
 };
 
@@ -136,15 +136,6 @@ export const PLAN_MIGRATION_MAP: Record<string, string> = {
   VISIONARY: "TERRITORY_BUILDER",
 };
 
-// ─── Share Classes ──────────────────────────────────────────
-export const SHARE_CLASSES = {
-  A: { get label() { return i18n.t("uiXpCreditsConfig.guardian"); }, get description() { return i18n.t("uiXpCreditsConfig.coreBuildersStrategicGovernance"); } },
-  B: { get label() { return i18n.t("uiXpCreditsConfig.memberShareClass"); }, get description() { return i18n.t("uiXpCreditsConfig.activeContributorsCommunityGovernance"); } },
-  C: { get label() { return i18n.t("uiXpCreditsConfig.strategicPartner"); }, get description() { return i18n.t("uiXpCreditsConfig.strategicPartnersInstitutionalAlignment"); } },
-} as const;
-
-export type ShareClass = keyof typeof SHARE_CLASSES;
-
 // ─── Ecosystem Treasury Allocation Model ────────────────────
 export const TREASURY_ALLOCATION = {
   REINVESTMENT: { percent: 40, get label() { return i18n.t("uiXpCreditsConfig.reinvestmentReserve"); } },
@@ -157,12 +148,16 @@ export const TREASURY_ALLOCATION = {
 /** Flat bonus when contributing outside primary territory */
 export const CROSS_TERRITORY_XP_BONUS = 0.10; // +10%
 
-// ─── Governance XP Tiers ────────────────────────────────────
-export const GOVERNANCE_XP_TIERS = [
-  { levels: "1–4", get label() { return i18n.t("uiXpCreditsConfig.participate"); }, minLevel: 1, get description() { return i18n.t("uiXpCreditsConfig.exploreTheEcosystemJoinGuildsAttend"); } },
-  { levels: "5–8", get label() { return i18n.t("uiXpCreditsConfig.commentVote"); }, minLevel: 5, get description() { return i18n.t("uiXpCreditsConfig.engageInGovernanceDiscussionsAndCast"); } },
-  { levels: "9–12", get label() { return i18n.t("uiXpCreditsConfig.propose"); }, minLevel: 9, get description() { return i18n.t("uiXpCreditsConfig.submitGovernanceProposalsAndLeadInitiatives"); } },
-  { levels: "13–15", get label() { return i18n.t("uiXpCreditsConfig.stewardCouncil"); }, minLevel: 13, get description() { return i18n.t("uiXpCreditsConfig.eligibleForStewardCouncilRolesAnd"); } },
+// ─── XP Reputation Tiers ────────────────────────────────────
+/**
+ * Paliers de réputation par niveau XP, pour les pages d'accueil. L'XP mesure la réputation et ne donne aucun droit de
+ * gouvernance (décision PA D3 du 2026-12-15) : ces paliers décrivent ce que la personne fait, jamais ce qu'elle peut voter.
+ */
+export const XP_REPUTATION_TIERS = [
+  { levels: "1–4", get label() { return i18n.t("uiXpCreditsConfig.tierDiscover"); }, get description() { return i18n.t("uiXpCreditsConfig.tierDiscoverDesc"); } },
+  { levels: "5–8", get label() { return i18n.t("uiXpCreditsConfig.tierContribute"); }, get description() { return i18n.t("uiXpCreditsConfig.tierContributeDesc"); } },
+  { levels: "9–12", get label() { return i18n.t("uiXpCreditsConfig.tierStructure"); }, get description() { return i18n.t("uiXpCreditsConfig.tierStructureDesc"); } },
+  { levels: "13–15", get label() { return i18n.t("uiXpCreditsConfig.tierAnchor"); }, get description() { return i18n.t("uiXpCreditsConfig.tierAnchorDesc"); } },
 ] as const;
 
 // ─── Grace Period ───────────────────────────────────────────

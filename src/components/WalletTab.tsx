@@ -312,7 +312,7 @@ export function WalletTab() {
             value={totalShares} tooltip={ECONOMY_LABELS.sharesNature}>
             {(profileShares as any)?.is_cooperative_member ? (
               <div className="flex gap-1 mt-1 flex-wrap">
-                {((profileShares as any)?.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-[9px] px-1 py-0">{t("uiWalletTab.guardian")}</Badge>}
+                {((profileShares as any)?.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-[9px] px-1 py-0">{t("shareClasses.A.holder")}</Badge>}
                 {((profileShares as any)?.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t("uiWalletTab.member")}</Badge>}
               </div>
             ) : (
