@@ -83,6 +83,18 @@ export default function CompanyDetail() {
     enabled: !!id,
     staleTime: 5 * 60_000,
   });
+  // Organisation devenue guilde (admin_company_to_guild) : l'ancienne adresse mène à la guilde.
+  const { data: convertedTo } = useQuery({
+    queryKey: ["company-converted-to-guild", id],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).rpc("company_converted_to_guild", { _id: id });
+      if (error) return null;
+      return (data as string | null) ?? null;
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
   const { data: companyQuests } = useQuestsForCompany(id);
   const { data: companyBookings } = useBookingsForCompany(id);
   const { data: companyServices } = useServicesForCompany(id);
@@ -136,6 +148,7 @@ export default function CompanyDetail() {
   const trName = (companyTr.name?.isTranslated ? companyTr.name.text : null) ?? company?.name;
   const trDesc = (companyTr.description?.isTranslated ? companyTr.description.text : null) ?? company?.description;
 
+  if (convertedTo) return <Navigate to={`/guilds/${convertedTo}${location.hash}`} replace />;
   if (mergedInto && mergedInto !== id) return <Navigate to={`/companies/${mergedInto}${location.search}${location.hash}`} replace />;
   if (isLoading) return <PageShell><p>{t("uiCompanyDetail.loading")}</p></PageShell>;
   if (!company) return <PageShell><p>{t("uiCompanyDetail.traditionalOrganizationNotFound")}</p></PageShell>;
