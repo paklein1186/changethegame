@@ -11,9 +11,12 @@ INSERT INTO public.profiles (user_id, name)
 SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@one-vote.test' ON CONFLICT DO NOTHING;
 
 INSERT INTO public.companies (id, name) VALUES ('fd100000-0000-4000-8000-0000000000c1', 'Organisation de test une voix');
+-- L'arrivée d'un membre donne des XP, ce qui demande une personne connectée.
+SELECT set_config('request.jwt.claims', '{"sub":"fd100000-0000-4000-8000-000000000004","role":"service_role"}', true);
 INSERT INTO public.company_members (company_id, user_id, role) VALUES
   ('fd100000-0000-4000-8000-0000000000c1', 'fd100000-0000-4000-8000-000000000004', 'ADMIN'),
   ('fd100000-0000-4000-8000-0000000000c1', 'fd100000-0000-4000-8000-000000000003', 'MEMBER');
+SELECT set_config('request.jwt.claims', '', true);
 
 CREATE FUNCTION pg_temp.ask(n int, q text) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE v_out text;
