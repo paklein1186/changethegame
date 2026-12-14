@@ -25,6 +25,7 @@ export const NEED_CATEGORIES = [
   { value: "SKILLS", get label() { return i18n.t("uiQuestNeedsManager.skillsExpertise"); } },
   { value: "FUNDING", get label() { return i18n.t("uiQuestNeedsManager.funding"); } },
   { value: "TOOLS", get label() { return i18n.t("uiQuestNeedsManager.toolsEquipment"); } },
+  { value: "PLACE", get label() { return i18n.t("uiQuestNeedsManager.place"); } },
   { value: "MENTORSHIP", get label() { return i18n.t("uiQuestNeedsManager.mentorship"); } },
   { value: "VISIBILITY", get label() { return i18n.t("uiQuestNeedsManager.visibilityPromotion"); } },
   { value: "PARTNERSHIPS", get label() { return i18n.t("uiQuestNeedsManager.partnerships"); } },

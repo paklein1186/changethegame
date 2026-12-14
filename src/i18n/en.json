@@ -5886,7 +5886,8 @@
     "partnerships": "Partnerships",
     "volunteers": "Volunteers",
     "met": "Met",
-    "category": "Category"
+    "category": "Category",
+    "place": "Place"
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "New proposal on your quest",
@@ -16958,5 +16959,13 @@
     "othersEmpty": "No other offer yet.",
     "create": "Create an offer",
     "empty": "{{name}} doesn't offer anything to book yet."
+  },
+  "questTeamSkills": {
+    "title": "In the team",
+    "hint": "What members said they bring when joining the quest, among their confirmed skills.",
+    "forNeed": "For “{{need}}”",
+    "alsoBrings": "The team also brings",
+    "otherSkills": "Other skills",
+    "someone": "A member"
   }
 }

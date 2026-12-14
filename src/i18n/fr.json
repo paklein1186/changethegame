@@ -5886,7 +5886,8 @@
     "partnerships": "Partenariats",
     "volunteers": "Bénévoles",
     "met": "Satisfait",
-    "category": "Catégorie"
+    "category": "Catégorie",
+    "place": "Lieu"
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "Nouvelle proposition sur votre quête",
@@ -16958,5 +16959,13 @@
     "othersEmpty": "Aucune offre à part pour l'instant.",
     "create": "Créer une offre",
     "empty": "{{name}} ne propose encore rien à réserver."
+  },
+  "questTeamSkills": {
+    "title": "Dans l'équipe",
+    "hint": "Ce que les membres ont dit apporter en rejoignant la quête, parmi leurs compétences confirmées.",
+    "forNeed": "Pour « {{need}} »",
+    "alsoBrings": "L'équipe apporte aussi",
+    "otherSkills": "Autres compétences",
+    "someone": "Un membre"
   }
 }
