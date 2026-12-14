@@ -1864,6 +1864,51 @@ export type Database = {
           },
         ]
       }
+      capability_findings: {
+        Row: {
+          capability_id: string
+          created_at: string
+          id: string
+          kind: string
+          line: string
+          line_i18n: NonNullable<Json>
+          origin: string
+          owner_id: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          capability_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          line: string
+          line_i18n?: NonNullable<Json>
+          origin: string
+          owner_id: string
+          url?: string | null
+        }
+        Update: {
+          capability_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          line?: string
+          line_i18n?: NonNullable<Json>
+          origin?: string
+          owner_id?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capability_findings_capability_id_fkey"
+            columns: ["capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       capability_inputs: {
         Row: {
           cv_text: string | null
@@ -1904,6 +1949,48 @@ export type Database = {
           owner_type?: string
         }
         Relationships: []
+      }
+      capability_sector_notes: {
+        Row: {
+          description: string
+          description_i18n: NonNullable<Json>
+          owner_id: string
+          owner_type: string
+          source: string
+          status: string
+          topic_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          description: string
+          description_i18n?: NonNullable<Json>
+          owner_id: string
+          owner_type: string
+          source?: string
+          status?: string
+          topic_id: string
+          updated_at?: string
+        }
+        Update: {
+          description?: string
+          description_i18n?: NonNullable<Json>
+          owner_id?: string
+          owner_type?: string
+          source?: string
+          status?: string
+          topic_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capability_sector_notes_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       coin_transactions: {
         Row: {
@@ -8050,6 +8137,7 @@ export type Database = {
           channel_in_app_enabled: boolean
           created_at: string
           digest_frequency: string
+          email_opportunity_matches: boolean
           id: string
           instant_email_for_bookings: boolean
           instant_email_for_invites: boolean
@@ -8081,6 +8169,7 @@ export type Database = {
           notify_new_quests_from_followed: boolean
           notify_new_services_from_followed: boolean
           notify_new_user_registrations: boolean
+          notify_opportunity_matches: boolean
           notify_payments_and_shares: boolean
           notify_quest_updates_and_comments: boolean
           notify_quest_updates_from_followed: boolean
@@ -8096,6 +8185,7 @@ export type Database = {
           channel_in_app_enabled?: boolean
           created_at?: string
           digest_frequency?: string
+          email_opportunity_matches?: boolean
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
@@ -8127,6 +8217,7 @@ export type Database = {
           notify_new_quests_from_followed?: boolean
           notify_new_services_from_followed?: boolean
           notify_new_user_registrations?: boolean
+          notify_opportunity_matches?: boolean
           notify_payments_and_shares?: boolean
           notify_quest_updates_and_comments?: boolean
           notify_quest_updates_from_followed?: boolean
@@ -8141,6 +8232,7 @@ export type Database = {
           channel_in_app_enabled?: boolean
           created_at?: string
           digest_frequency?: string
+          email_opportunity_matches?: boolean
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
@@ -8172,6 +8264,7 @@ export type Database = {
           notify_new_quests_from_followed?: boolean
           notify_new_services_from_followed?: boolean
           notify_new_user_registrations?: boolean
+          notify_opportunity_matches?: boolean
           notify_payments_and_shares?: boolean
           notify_quest_updates_and_comments?: boolean
           notify_quest_updates_from_followed?: boolean
@@ -8252,6 +8345,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "opportunity_feedback_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_match_pings: {
+        Row: {
+          created_at: string
+          match_id: string
+          side: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          side: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          side?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_match_pings_match_id_fkey"
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "opportunity_matches"
@@ -8442,6 +8565,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      opportunity_ping_state: {
+        Row: {
+          id: boolean
+          since: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          since?: string
+        }
+        Update: {
+          id?: boolean
+          since?: string
+        }
+        Relationships: []
       }
       opportunity_requests: {
         Row: {
@@ -8717,6 +8856,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pi_news_seen: {
+        Row: {
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       pi_tool_logs: {
         Row: {
@@ -14098,6 +14253,7 @@ export type Database = {
         Args: { p_quest_id: string; p_version: number }
         Returns: undefined
       }
+      accept_skill_nuance: { Args: { p_id: string }; Returns: undefined }
       admin_deduct_ctg: {
         Args: {
           p_admin_id: string
@@ -14244,6 +14400,10 @@ export type Database = {
           p_type: Database["public"]["Enums"]["contribution_type_enum"]
         }
         Returns: number
+      }
+      confirm_sector_note: {
+        Args: { p_owner_id: string; p_owner_type: string; p_topic_id: string }
+        Returns: undefined
       }
       confirm_use_cases: { Args: { p_codes: string[] }; Returns: string[] }
       contract_amendment_quest_id: {
@@ -15409,6 +15569,30 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
         Returns: string
       }
+      network_news: {
+        Args: {
+          p_before?: string
+          p_id?: string
+          p_kinds?: string[]
+          p_limit?: number
+          p_scope?: string
+        }
+        Returns: {
+          author_avatar: string
+          author_id: string
+          author_name: string
+          content: string
+          created_at: string
+          guild_id: string
+          guild_name: string
+          image_url: string
+          item_id: string
+          kind: string
+          quest_id: string
+          quest_title: string
+          title: string
+        }[]
+      }
       new_membership_code: { Args: Record<PropertyKey, never>; Returns: string }
       norm_entity_name: { Args: { _s: string }; Returns: string }
       norm_registration_number: { Args: { _s: string }; Returns: string }
@@ -15577,6 +15761,10 @@ export type Database = {
         Returns: Json
       }
       notify_new_follower: { Args: { p_target_user_id: string }; Returns: Json }
+      notify_opportunity_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       notify_partnership_accepted: {
         Args: { p_partnership_id: string }
         Returns: Json
@@ -15630,10 +15818,29 @@ export type Database = {
         Args: { p_items: Json; p_quest_id: string }
         Returns: Json
       }
+      opportunity_ping_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          helper: string
+          match_id: string
+          need: string
+          offer: string
+          quest_id: string
+          quest_title: string
+          score: number
+          side: string
+          user_id: string
+        }[]
+      }
       org_type_of_kind: { Args: { _kind: string }; Returns: string }
       oversees_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
+      }
+      pi_news: { Args: Record<PropertyKey, never>; Returns: Json }
+      pi_news_mark_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       platform_pending_actions: {
         Args: Record<PropertyKey, never>
@@ -15703,6 +15910,14 @@ export type Database = {
           p_requested_credits?: number
           p_requested_fiat?: number
           p_title: string
+        }
+        Returns: Json
+      }
+      propose_sector_note: {
+        Args: {
+          p_description_en?: string
+          p_description_fr: string
+          p_topic_id: string
         }
         Returns: Json
       }
@@ -15799,6 +16014,21 @@ export type Database = {
       quest_register_level: {
         Args: { _quest_id: string; _user_id: string }
         Returns: number
+      }
+      quest_team_skills: {
+        Args: { p_quest_id: string }
+        Returns: {
+          avatar_url: string
+          capability_id: string
+          label: string
+          label_i18n: Json
+          name: string
+          need_id: string
+          need_label: string
+          sector_topic_id: string
+          similarity: number
+          user_id: string
+        }[]
       }
       rebuild_territory_closure: {
         Args: Record<PropertyKey, never>

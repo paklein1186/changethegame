@@ -1002,6 +1002,55 @@
       "when": 1797178236543,
       "tag": "0142_capability_sectors",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1797253285770,
+      "tag": "0143_opportunity_match_pings",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1797253302174,
+      "tag": "0144_pi_news",
+      "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1797253319931,
+      "tag": "0145_capability_sectors_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 146,
+      "version": "7",
+      "when": 1797253335684,
+      "tag": "0146_skill_findings",
+      "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1797253351586,
+      "tag": "0147_matching_confirmed_team",
+      "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1797253365715,
+      "tag": "0148_guild_quest_proposals_25",
+      "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1797253374851,
+      "tag": "0149_network_news",
+      "breakpoints": true
     }
   ]
 }

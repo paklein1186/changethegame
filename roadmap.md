@@ -168,6 +168,9 @@
 - [ ] Vérifier les propositions de secteurs et les textes dans les deux langues avec un compte connecté (aucun appel de génération authentifié effectué lors de ce déploiement).
 - Tests SQL avec comptes fictifs et essai connecté non exécutés : aucun environnement isolé identifié.
 
-## Mise en production PR 208–209 (13/12)
-- [ ] Après fusion de #208 puis #209, appliquer 20270117090000 puis 20270117100000 dans cet ordre (bloqué : les deux PR sont encore ouvertes et les fichiers absents de main).
-- [ ] Redéployer opportunity-engine et send-notification-email après les deux migrations (attend leurs fusions et applications).
+## Mise en production PR 208–217 (14/12)
+- [x] Les dix PR fusionnées : appliquer à l’identique 20270117090000 à 20270117150000 dans l’ordre (miroirs 0143 à 0149) ; fonctions, droits et RLS des cinq nouvelles tables vérifiés, 8 domaines écartés, 444 tests passent, compilation OK.
+- [x] Redéployer opportunity-engine et send-notification-email.
+- [ ] Connecteur mcp (3.7.1, à jour avec main) : ne part qu’avec une publication du site ; publication demandée, fin à confirmer.
+- [ ] Essais connectés (pings, Pi, « Dans l’équipe », nouvelles du Fil, connecteur depuis Claude) : attendent un compte de contrôle.
+- À reprendre dans une migration ultérieure (performance, sans changer les droits) : index sur capability_sector_notes.topic_id, et (select auth.uid()) dans les règles de capability_sector_notes et capability_findings.
