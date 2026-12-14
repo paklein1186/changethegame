@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { CONTACT_EMAIL, CONTACT_TYPES, contactMailto, OPEN_BUG_REPORT_EVENT, type ContactType } from "@/lib/contactMail";
 
 /**
@@ -13,6 +14,7 @@ import { CONTACT_EMAIL, CONTACT_TYPES, contactMailto, OPEN_BUG_REPORT_EVENT, typ
  */
 export default function ContactPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
+  useDocumentTitle(embedded ? null : t("pages.contact.title"));
   const [type, setType] = useState<ContactType>("support");
   const [message, setMessage] = useState("");
   const subject = `changethegame — ${t(`contactPage.types.${type}`)}`;

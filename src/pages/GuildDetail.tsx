@@ -12,6 +12,7 @@ import { guildFollowState } from "@/lib/guildFollowState";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Switch } from "@/components/ui/switch";
 import { motion } from "framer-motion";
 import {
@@ -404,6 +405,7 @@ export default function GuildDetail() {
   const { data: capabilitiesToConfirm } = useGuildCapabilitiesToConfirm(guild?.id ?? "", adminOfGuild && !!guild?.id);
   // Le réseau (structures reliées, personnes des quêtes) : une seule requête, guild_network.
   const { data: networkRows } = useGuildNetwork(id);
+  useDocumentTitle(guild?.name);
   const network = useMemo(() => groupGuildNetwork(networkRows ?? [], memberUserIds), [networkRows, memberUserIds]);
 
   if (isLoading) return <PageShell><p>{t("guildHeader.loading")}</p></PageShell>;

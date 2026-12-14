@@ -8,6 +8,7 @@ import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -238,6 +239,7 @@ export default function QuestDetail() {
   const { data: questPods } = usePodsForQuest(id);
   const currentUser = useCurrentUser();
   useRecordQuestVisit(id, currentUser.id, !!quest);
+  useDocumentTitle(quest?.title);
   const { toast } = useToast();
   const qc = useQueryClient();
   const { grantXp, grantCredits, spendCredits } = useXpCredits();

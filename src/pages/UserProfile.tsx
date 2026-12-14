@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
   ArrowLeft, Zap, MapPin, Hash, UserPlus, UserMinus,
   Briefcase, Shield, Compass, CircleDot, Pencil, Users, Ban,
@@ -350,6 +351,7 @@ function UserProfileInner() {
     questsCreated, questsJoined, proposals, fundedQuests, services, pausedServiceCount,
     isLoading, isError,
   } = useProfileData(id);
+  useDocumentTitle(profile?.name);
 
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.USER, id!);
   const { isBlocked, toggle: toggleBlock } = useBlock(id!);

@@ -1,10 +1,10 @@
 import { ContentPageShell, ContentSection, ContentList } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
 
-export default function AIEthicsPage() {
+export default function AIEthicsPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   return (
-    <ContentPageShell title={t("pages.aiEthics.title")} subtitle={t("pages.aiEthics.subtitle")}>
+    <ContentPageShell embedded={embedded} title={t("pages.aiEthics.title")} subtitle={t("pages.aiEthics.subtitle")}>
       <ContentSection title={t("uiAIEthicsPage.whyWeUseAi")}>
         <p>{t("uiAIEthicsPage.aiAmplifiesHumanCollaborationCreativityAnd")}</p>
       </ContentSection>

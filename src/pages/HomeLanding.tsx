@@ -22,6 +22,7 @@ import { LandingEntityConstellation } from "@/components/landing/LandingEntityCo
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { setPosture } from "@/lib/posture";
+import { CONTACT_EMAIL } from "@/lib/contactMail";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 22 },
@@ -528,7 +529,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
                 {k("final.cta1")} <ArrowRight className="h-4 w-4" />
               </Button>
               <Button size="lg" variant="outline" className="gap-2" asChild>
-                <a href="mailto:pa@changethegame.xyz">
+                <a href={`mailto:${CONTACT_EMAIL}`}>
                   <Mail className="h-4 w-4" /> {k("final.cta2")}
                 </a>
               </Button>
