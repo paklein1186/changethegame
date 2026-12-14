@@ -17318,6 +17318,8 @@
     "fromQuest": "Reprise d'une quête « Méthodologie » :",
     "fromQuestLink": "voir la quête d'origine",
     "facets": {
+      "approach": "Rapport au climat",
+      "usage": "Conditions d'usage",
       "hazard": "Aléa",
       "scale": "Échelle",
       "duration": "Durée",

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
 import {
-  EMPTY_FILTERS, canEditMethodology, documentPath, facetLabel, filterMethodologies, methodologyErrorKey, parseAudiences,
+  EMPTY_FILTERS, FACET_KINDS, canEditMethodology, documentPath, facetLabel, filterMethodologies, methodologyErrorKey, parseAudiences,
   sortPractitioners, toggleFacet, type MethodologyListItem, type PractitionerRow,
 } from "../methodologies";
 
@@ -132,6 +132,17 @@ describe("méthodologies : la base", () => {
     for (const key of ["collegeDesignated", "collegeSeatsEnded", "opportunityLead", "comment"]) {
       const line = previous.match(new RegExp(`\\('${key}', '(?:[^']|'')*', '(?:[^']|'')*'\\)`))![0];
       expect(SQL).toContain(line);
+    }
+  });
+});
+
+describe("facettes ajoutées le 2026-12-14", () => {
+  const MORE = readFileSync("supabase/migrations/20270118090000_methodology_facets_more.sql", "utf8");
+  it("rapport au climat et conditions d'usage existent côté base et côté écran", () => {
+    expect(FACET_KINDS).toEqual(["approach", "hazard", "scale", "duration", "usage"]);
+    expect(MORE).toMatch(/CHECK \(kind IN \('hazard', 'scale', 'duration', 'approach', 'usage'\)\)/);
+    for (const code of ["comprendre", "attenuer", "adapter", "emotions", "decider", "libre", "licence", "commercial", "lieu"]) {
+      expect(MORE).toContain(`'${code}'`);
     }
   });
 });
