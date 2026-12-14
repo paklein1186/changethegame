@@ -17380,6 +17380,7 @@
       "added": "Document added",
       "remove": "Remove the document",
       "hosted": "Hosted on changethegame",
+      "openFailed": "The file could not be opened. Please try again in a moment.",
       "externalSource": "Source: {{url}}"
     },
     "entities": {

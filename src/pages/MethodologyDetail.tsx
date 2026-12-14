@@ -98,20 +98,35 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
 
+  // L'espace de stockage est privé (les espaces publics sont refusés) : un fichier s'ouvre par un lien temporaire,
+  // que la règle de lecture accorde à tout le monde, visiteurs compris. L'onglet est ouvert avant l'attente,
+  // sinon le navigateur le bloque.
+  const openFile = async (path: string) => {
+    const tab = window.open("", "_blank");
+    const { data, error } = await supabase.storage.from(DOCUMENTS_BUCKET).createSignedUrl(path, 3600);
+    if (error || !data?.signedUrl) {
+      tab?.close();
+      toast.error(t("methodologies.documents.openFailed"));
+      return;
+    }
+    if (tab) tab.location.href = data.signedUrl;
+    else window.location.assign(data.signedUrl);
+  };
+
   return (
     <Section id="documents" title={t("methodologies.documents.title")} icon={FileText}>
       <p className="text-xs text-muted-foreground">{t("methodologies.documents.licenseNote", { license: m.license })}</p>
       {m.documents.length === 0 && <p className="text-sm text-muted-foreground">{t("methodologies.documents.empty")}</p>}
       <ul className="space-y-2">
         {m.documents.map((d) => {
-          const href = d.kind === "file" && d.storage_path
-            ? supabase.storage.from(DOCUMENTS_BUCKET).getPublicUrl(d.storage_path).data.publicUrl
-            : d.url ?? "#";
+          const filePath = d.kind === "file" ? d.storage_path : null;
+          const href = filePath ? "#" : d.url ?? "#";
           return (
             <li key={d.id} className="rounded-lg border border-border bg-card/50 p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary inline-flex items-center gap-1.5">
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary inline-flex items-center gap-1.5"
+                    onClick={filePath ? (e) => { e.preventDefault(); void openFile(filePath); } : undefined}>
                     {d.kind === "file" ? <FileText className="h-4 w-4 shrink-0" /> : <Link2 className="h-4 w-4 shrink-0" />}
                     <span className="truncate">{d.title}</span>
                   </a>

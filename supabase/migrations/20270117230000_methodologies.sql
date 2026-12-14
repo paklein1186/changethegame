@@ -717,7 +717,7 @@ GRANT EXECUTE ON FUNCTION public.entity_member_methodologies(text, uuid) TO anon
 
 -- ─── 10. Documents ─────────────────────────────────────────────────────────────────────────────────────────────────
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
-VALUES ('methodology-documents', 'methodology-documents', true, 26214400)
+VALUES ('methodology-documents', 'methodology-documents', false, 26214400) -- privé : liens temporaires (PA, 14/12)
 ON CONFLICT (id) DO NOTHING;
 
 DROP POLICY IF EXISTS "Methodology documents are public" ON storage.objects;

@@ -180,7 +180,7 @@
 ## Mise en production #225–#231 (14/12)
 - [x] Appliquer dans l’ordre 20270117200000, 210000, 214500, 220000, 230000, 235000 (miroirs 0155 à 0160). 230000 : la ligne de création de l’espace de stockage est sortie de la copie appliquée (refusée dans une migration) et les deux règles de dépôt/retrait de documents sont limitées aux comptes connectés (fichier de main corrigé de même).
 - [x] supabase/tests/methodologies_rls.sql : passe après trois corrections du fichier de tests (retour vide lu « ok », deux relectures par ask, nom des profils fictifs) ; transaction annulée, rien en base.
-- [ ] Espace de stockage methodology-documents : absent. L’espace de travail refuse les nouveaux espaces publics ; attend le choix de PA.
+- [x] Espace de stockage methodology-documents : privé + liens temporaires (choix de PA, 14/12) ; page adaptée. Reste : essai avec un vrai fichier déposé (aucune méthodologie en base).
 - [ ] Connecteur mcp (3.7.1, 41 outils) : part avec la publication du site ; fin à confirmer.
 - [ ] Conversion des 4 quêtes « Méthodologie » : attend la décision de PA ; rien lancé.
 - À reprendre (performance, sans changer les droits) : index sur les clés étrangères de company_merges et des tables methodolog*, (select auth.uid()) dans la règle de company_merges.
