@@ -21,7 +21,6 @@ import { HarvestWindowBanner } from "@/components/ctg/HarvestWindowBanner";
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
-import TeamHub from "./pages/TeamHub";
 import Onboarding from "./pages/Onboarding";
 import OnboardingStart from "./pages/OnboardingStart";
 import InitiativeStart from "./pages/InitiativeStart";
@@ -107,9 +106,8 @@ import ServiceCreate from "./pages/ServiceCreate";
 import StructureNeedDetail from "./pages/StructureNeedDetail";
 import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
-import AboutPage from "./pages/AboutPage";
-import HowItWorksPage from "./pages/HowItWorksPage";
-import SupportPage from "./pages/SupportPage";
+import AboutHub from "./pages/AboutHub";
+import AboutLegacyRedirect from "./components/AboutLegacyRedirect";
 
 import SecurityPage from "./pages/SecurityPage";
 import QuestsInfoPage from "./pages/QuestsInfoPage";
@@ -126,9 +124,7 @@ import AIInfoPage from "./pages/AIInfoPage";
 import TerritoryAgentsInfoPage from "./pages/TerritoryAgentsInfoPage";
 import AIEthicsPage from "./pages/AIEthicsPage";
 import CommunityGuidelinesPage from "./pages/CommunityGuidelinesPage";
-import RoadmapPage from "./pages/RoadmapPage";
 import BugReportingPage from "./pages/BugReportingPage";
-import VisionHub from "./pages/VisionHub";
 import EcosystemHub from "./pages/EcosystemHub";
 import LegalHub from "./pages/LegalHub";
 import CreativeLanding from "./pages/CreativeLanding";
@@ -317,9 +313,10 @@ const App = () => (
                 <Route path="/events/:id/settings" element={<RequireAuth><EventSettings /></RequireAuth>} />
                 <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonView />} />
                 <Route path="/cookies" element={<CookiesPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/how-it-works" element={<HowItWorksPage />} />
-                <Route path="/support" element={<SupportPage />} />
+                {/* « À propos » : un hub à six onglets ; les anciennes adresses suivent ABOUT_REDIRECTS (src/lib/aboutRedirects.ts). */}
+                <Route path="/about" element={<AboutHub />} />
+                <Route path="/how-it-works" element={<AboutLegacyRedirect />} />
+                <Route path="/support" element={<AboutLegacyRedirect />} />
                 <Route path="/security" element={<SecurityPage />} />
                 <Route path="/explore/quests-info" element={<QuestsInfoPage />} />
                 <Route path="/explore/guilds-info" element={<GuildsInfoPage />} />
@@ -339,19 +336,22 @@ const App = () => (
                 <Route path="/ai/territory-agents-info" element={<TerritoryAgentsInfoPage />} />
                 <Route path="/ai-ethics" element={<AIEthicsPage />} />
                 <Route path="/community-guidelines" element={<CommunityGuidelinesPage />} />
-                <Route path="/governance" element={<Navigate to="/ecosystem?tab=governance" replace />} />
-                <Route path="/roadmap" element={<RoadmapPage />} />
+                <Route path="/governance" element={<AboutLegacyRedirect />} />
+                <Route path="/roadmap" element={<AboutLegacyRedirect />} />
                 <Route path="/bugs" element={<BugReportingPage />} />
-                <Route path="/manifesto" element={<Navigate to="/vision?tab=manifesto" replace />} />
-                <Route path="/cooperative" element={<Navigate to="/vision?tab=cooperative" replace />} />
-                <Route path="/what-comes-next" element={<Navigate to="/vision?tab=what-comes-next" replace />} />
+                <Route path="/manifesto" element={<AboutLegacyRedirect />} />
+                <Route path="/cooperative" element={<AboutLegacyRedirect />} />
+                <Route path="/cooperative-venture" element={<AboutLegacyRedirect />} />
+                <Route path="/what-comes-next" element={<AboutLegacyRedirect />} />
+                <Route path="/purpose" element={<AboutLegacyRedirect />} />
+                <Route path="/platform" element={<AboutLegacyRedirect />} />
                 <Route path="/revenue-models" element={<Navigate to="/ecosystem?tab=revenue" replace />} />
                 <Route path="/credit-economy" element={<Navigate to="/ecosystem?tab=credits" replace />} />
-                <Route path="/use-cases" element={<Navigate to="/vision?tab=use-cases" replace />} />
-                <Route path="/features" element={<Navigate to="/vision?tab=features" replace />} />
-                <Route path="/vision" element={<VisionHub />} />
+                <Route path="/use-cases" element={<AboutLegacyRedirect />} />
+                <Route path="/features" element={<AboutLegacyRedirect />} />
+                <Route path="/vision" element={<AboutLegacyRedirect />} />
                 <Route path="/ecosystem" element={<EcosystemHub />} />
-                <Route path="/team" element={<TeamHub />} />
+                <Route path="/team" element={<AboutLegacyRedirect />} />
                 <Route path="/legal" element={<LegalHub />} />
                 <Route path="/terms" element={<Navigate to="/legal?tab=terms" replace />} />
                 <Route path="/privacy" element={<Navigate to="/legal?tab=privacy" replace />} />

@@ -373,7 +373,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
             </div>
 
             <div className="text-center mt-8">
-              <Link to="/how-it-works" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <Link to="/about?tab=how-it-works" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                 {v("how.more")} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
