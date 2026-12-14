@@ -141,6 +141,11 @@ coordination, comme sur le site ; la quête fait foi ensuite. Elle n'est reliée
 dans la file « à classer » (`guild_quests`), où la coordination la relie à un projet ou l'accueille comme projet. Le
 Pilote et l'activation depuis troistiers.space restent possibles, sans changement.
 
+Seule exception (décision de PA du 15/12) : une personne qui administre déjà la guilde visée ne valide pas une seconde
+fois sa propre proposition. `propose_guild_quest` active alors la quête tout de suite (proposition marquée activée,
+avec elle comme décideuse, sans prévenir les autres admins). Un membre de Trois-Tiers qui n'en est pas admin attend
+toujours la décision de la coordination.
+
 ## Création automatique : retirée (process des chantiers du 8/12)
 
 `create_auto` répond **410 `action_retiree`**. Une quête ne naît plus automatiquement : elle naît d'une activation

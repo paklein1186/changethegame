@@ -44,7 +44,7 @@ export default defineTool({
       count: rows.length,
       guilds: withUrls(rows, guildUrl),
       next_steps: [
-        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild proposes a new quest to a guild the user does not administer.",
+        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild starts a new quest in one of them (created at once in a guild the user administers, otherwise sent to its coordination).",
       ],
     };
     return {

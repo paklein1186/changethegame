@@ -16294,7 +16294,8 @@
     "status": {
       "accepted": "Activée",
       "declined": "Non retenue",
-      "withdrawn": "Retirée"
+      "withdrawn": "Retirée",
+      "selfActivated": "Activée directement"
     }
   },
   "homeQuests": {
