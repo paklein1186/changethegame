@@ -8,6 +8,7 @@ import {
   ShieldCheck, Upload, UserPlus, Users, X,
 } from "lucide-react";
 import { toast } from "sonner";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { PageShell } from "@/components/PageShell";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { Badge } from "@/components/ui/badge";
@@ -169,6 +170,19 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
     </Section>
   );
 }
+
+/** Mise en forme des descriptions (fiches importées en Markdown) : le plugin typography n'est pas actif. */
+const DESCRIPTION_MARKDOWN: Components = {
+  h1: ({ children }) => <h3 className="text-base font-semibold text-foreground pt-1">{children}</h3>,
+  h2: ({ children }) => <h3 className="text-base font-semibold text-foreground pt-1">{children}</h3>,
+  h3: ({ children }) => <h4 className="text-sm font-semibold text-foreground">{children}</h4>,
+  p: ({ children }) => <p className="whitespace-pre-line">{children}</p>,
+  ul: ({ children }) => <ul className="list-disc pl-5 space-y-1">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1">{children}</ol>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 break-words">{children}</a>
+  ),
+};
 
 export default function MethodologyDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -348,7 +362,10 @@ export default function MethodologyDetail() {
 
         {description.text && (
           <Section title={t("methodologies.about")} icon={BookOpen}>
-            <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">{description.text}</p>
+            {/* Markdown sans HTML brut : react-markdown échappe le HTML et neutralise les liens javascript:. */}
+            <div className="space-y-3 text-sm leading-relaxed text-foreground/85">
+              <ReactMarkdown components={DESCRIPTION_MARKDOWN}>{description.text}</ReactMarkdown>
+            </div>
           </Section>
         )}
 
