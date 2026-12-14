@@ -14450,7 +14450,34 @@
     "questPeople_other": "{{count}} personnes engagées dans ses quêtes",
     "inQuest": "dans la quête « {{quest}} »",
     "tile_one": "Réseau : {{count}} structure",
-    "tile_other": "Réseau : {{count}} structures"
+    "tile_other": "Réseau : {{count}} structures",
+    "unconfirmed": "non confirmé"
+  },
+  "questLinks": {
+    "questTitle": "Structures liées",
+    "entityTitle": "Nommée dans des quêtes",
+    "unconfirmed": "Non confirmé",
+    "unconfirmedHint": "Relié par la quête ; la structure n'a pas encore de gestionnaire pour le confirmer.",
+    "manageTitle": "Quêtes qui nomment votre structure",
+    "manageHint": "Une quête peut nommer votre structure comme lieu concerné, partenaire, financeur ou mécène. Acceptez pour que le lien soit validé, refusez pour le retirer. Ceux proposés avant que la fiche ait un gestionnaire s'affichaient « non confirmé » : ils vous attendent ici.",
+    "empty": "Aucune quête ne nomme cette structure pour l'instant.",
+    "hiddenQuest": "Une quête que vous ne voyez pas",
+    "states": {
+      "pending": "En attente de votre réponse",
+      "validated": "Validé",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "withdraw": "Annuler la demande",
+      "remove": "Retirer"
+    },
+    "accepted": "Lien accepté",
+    "removed": "Lien retiré",
+    "failed": "Le lien n'a pas pu être modifié",
+    "confirmRemove": "Retirer le lien avec la quête « {{quest}} » ?"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",
@@ -15354,7 +15381,9 @@
     },
     "linkStatus": {
       "pending": "En attente",
-      "suspended": "Suspendu"
+      "suspended": "Suspendu",
+      "unconfirmed": "Non confirmé",
+      "ended": "Terminé"
     },
     "publicNeed": "Besoin public",
     "publicNeedHint": "Visible aussi par qui ne voit que la face de la quête (membres de la guilde, suivi).",

@@ -23,7 +23,9 @@ function RoleChip({ role }: { role: NetworkRole }) {
     : t("guildNetwork.forQuest", { role: label, quest: role.questTitle ?? "" });
   return (
     <Link to={`/quests/${role.questId}`} onClick={(e) => e.stopPropagation()}>
-      <Badge variant="outline" className="text-[10px] font-normal hover:border-primary/40">{text}</Badge>
+      <Badge variant="outline" className="text-[10px] font-normal hover:border-primary/40" title={role.unconfirmed ? t("questLinks.unconfirmedHint") : undefined}>
+        {text}{role.unconfirmed && ` · ${t("guildNetwork.unconfirmed")}`}
+      </Badge>
     </Link>
   );
 }

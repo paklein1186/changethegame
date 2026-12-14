@@ -27,6 +27,8 @@ export interface NetworkRole {
   questId: string | null;
   questTitle: string | null;
   via: "own_quest" | "their_quest" | null;
+  /** Lien de quête vers une fiche sans gestionnaire : personne n'a encore pu le confirmer (link_status « unconfirmed »). */
+  unconfirmed: boolean;
 }
 
 export interface NetworkStructure {
@@ -80,7 +82,10 @@ export function groupGuildNetwork(rows: GuildNetworkRow[], memberIds: Iterable<s
     };
     card.sections.add(row.section);
     card.toConfirm = card.toConfirm || row.awaiting_claim === true;
-    const role: NetworkRole = { relation: row.relation ?? row.section, questId: row.quest_id, questTitle: row.quest_title, via: row.via };
+    const role: NetworkRole = {
+      relation: row.relation ?? row.section, questId: row.quest_id, questTitle: row.quest_title, via: row.via,
+      unconfirmed: !!row.quest_id && row.link_status === "unconfirmed",
+    };
     if (!card.roles.some((r) => sameRole(r, role))) card.roles.push(role);
     structures.set(key, card);
   }
