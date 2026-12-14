@@ -68,11 +68,12 @@ export const QUEST_NATURE_LABELS: Record<QuestNature, string> = {
   METHODOLOGY: "Methodology",
 };
 
+/** Repli anglais des aides `questNatureHelp.*` (src/i18n) : la méthodologie suit METHODOLOGY_DEFINITION. */
 export const QUEST_NATURE_DESCRIPTIONS: Record<QuestNature, string> = {
-  IDEA:        "A rough concept — share it, gather feedback, upgrade when ready.",
-  PROJECT:     "An open-ended collaboration with contributors over time.",
-  MISSION:     "A scoped, funded deliverable with a clear budget and outcome.",
-  METHODOLOGY: "A shared method — also listed under Courses when public or members-only.",
+  IDEA:        "A rough concept: share it, gather feedback, upgrade it when it's ready.",
+  PROJECT:     "A collaboration carried over time with contributors: a project, a programme, an offer, a piece of research.",
+  MISSION:     "A precise deliverable, with a clear budget and outcome.",
+  METHODOLOGY: "A reusable way of doing things that others can apply: a workshop format, a fresco, a game, a guide, a protocol.",
 };
 
 export const QUEST_NATURE_COLORS: Record<QuestNature, string> = {
