@@ -90,9 +90,6 @@ describe("textes légaux en français et en anglais", () => {
 });
 
 describe("adresses e-mail publiées", () => {
-  // TeamHub.tsx appartient au lot 5 de l'audit (Coopérative), qui le réécrit : son pa@ part avec lui.
-  const LEFT_TO_OTHER_LOTS = new Set([path.join("src", "pages", "TeamHub.tsx")]);
-
   function files(dir: string): string[] {
     return readdirSync(dir).flatMap((name) => {
       const full = path.join(dir, name);
@@ -103,7 +100,7 @@ describe("adresses e-mail publiées", () => {
 
   it("n'utilise ni legal@, ni security@, ni pa@ dans src/ et public/", () => {
     const offenders = [...files("src"), ...files("public")]
-      .filter((f) => !LEFT_TO_OTHER_LOTS.has(f) && !f.endsWith("legalTexts.test.ts"))
+      .filter((f) => !f.endsWith("legalTexts.test.ts"))
       .filter((f) => /\b(legal|security|pa)@changethegame\.xyz/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });

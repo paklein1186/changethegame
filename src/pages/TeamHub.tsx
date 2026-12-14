@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Mail } from "lucide-react";
 import { CollegesNote } from "@/components/shares/CollegesNote";
 import { PageShell } from "@/components/PageShell";
+import { contactMailto } from "@/lib/contactMail";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -117,7 +118,7 @@ export function NetworksTab() {
         <h3 className="font-display font-semibold">{t("teamHub.networks.joinTitle")}</h3>
         <p className="text-sm text-muted-foreground leading-relaxed mt-1.5 max-w-2xl">{t("teamHub.networks.joinDesc")}</p>
         <Button className="mt-4 gap-2" asChild>
-          <a href="mailto:pa@changethegame.xyz">
+          <a href={contactMailto(t("teamHub.networks.joinTitle"), "")}>
             <Mail className="h-4 w-4" /> {t("teamHub.networks.joinCta")}
           </a>
         </Button>
