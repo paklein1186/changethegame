@@ -102,7 +102,7 @@ import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/Ex
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
-import { isQuestClosed } from "@/lib/questClosing";
+import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
 
@@ -442,6 +442,22 @@ export default function QuestDetail() {
       return data as any;
     },
   });
+
+  // « ?cloturer=1 » (Mon espace, quand on coche une quête) ouvre la clôture pour ses responsables, comme le bouton
+  // « Clôturer la quête » ; sinon la page dit pourquoi. Le paramètre part ensuite, pour ne pas rouvrir le dialogue.
+  const closeRequested = searchParams.get(CLOSE_QUEST_PARAM) === "1";
+  useEffect(() => {
+    if (!closeRequested || isLoading || accessLoading || !quest) return;
+    const canClose = (!!currentUser.id && currentUser.id === quest.created_by_user_id) || !!myAccess?.is_admin;
+    const outcome = closeRequestOutcome(canClose, quest as { status?: string | null; closed_at?: string | null });
+    if (outcome === "open") setCloseOpen(true);
+    else toast({ title: t(outcome === "already_closed" ? "questClosing.alreadyClosed" : "questClosing.onlyLeads") });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete(CLOSE_QUEST_PARAM);
+      return next;
+    }, { replace: true });
+  }, [closeRequested, isLoading, accessLoading, quest, myAccess, currentUser.id, setSearchParams, toast, t]);
 
   if (isLoading || accessLoading) return <PageShell><p>{t("uiQuestDetail.loading")}</p></PageShell>;
   if (!quest) return (
