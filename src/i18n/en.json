@@ -12538,15 +12538,12 @@
     "classA": "Class A",
     "forGovernanceParticipationAndOperationalDecision": "For governance participation and operational decision-making.",
     "participationInInnerGovernanceGroup": "Participation in inner governance group",
-    "votingWeightLog1Shares": "Voting weight: log(1 + shares)",
     "apply": "Apply",
     "classAMembershipIsSelectiveAnd": "Class A membership is selective and handled manually.",
     "share2": "€ / share",
     "openForPurchase": "Open for Purchase",
     "supportTheEcosystemJoinAssemblies": "Support the ecosystem & join assemblies.",
     "accessToAssembliesCommunityEvents": "Access to assemblies & community events",
-    "votingWeightLog1Shares0": "Voting weight: log(1 + shares) × 0.2",
-    "reducedWeightForCommunityInput": "Reduced weight for community input.",
     "confirmPurchase": "Confirm purchase",
     "cancel": "Cancel",
     "byApplication": "By Application",
@@ -12554,9 +12551,7 @@
     "whatThisRepresents": "What this represents",
     "classCSharesReflectStructuralParticipation": "Class C shares reflect structural participation in governance and long-term ecosystem development. Intended for institutional partners, territorial anchors, and long-term ecosystem allies.",
     "thisIsStewardshipNotSpeculation": "This is stewardship, not speculation.",
-    "governanceRightsAreBalancedWithXp": "Governance rights are balanced with XP-based participation to preserve contribution-led legitimacy.",
     "dividendsAreDistributedOnlyWhenAnnual": "Dividends are distributed only when annual surplus allows, after reinvestment and ecosystem allocation.",
-    "votingWeightRemainsBalancedByXp": "Voting weight remains balanced by XP and contribution metrics to preserve merit-based governance.",
     "participationInEcosystemInitiatives": "Participation in ecosystem initiatives",
     "xpThresholdForRepresentatives": "XP threshold for representatives",
     "organisationRepresentativesMustHoldSufficientXp": "Organisation representatives must hold sufficient XP level to activate governance rights.",
@@ -12574,14 +12569,11 @@
     "explore": "Explore",
     "guardian": "Guardian",
     "steward": "Steward",
-    "governanceWeight": "Governance weight:",
     "governanceDecisions": "Governance decisions",
-    "25000Minimum": "25 000 € minimum",
     "applicationOnly": "Application-Only",
     "guardianShares": "Guardian Shares",
     "strategicGovernanceVoting": "Strategic governance voting",
     "operationalDecisionPower": "Operational decision power",
-    "fullLogarithmicGovernanceWeight": "Full logarithmic governance weight.",
     "classB": "Class B",
     "stewardShares": "Steward Shares",
     "symbolicGovernanceInputLightVote": "Symbolic governance input (light vote)",
@@ -12604,7 +12596,18 @@
     "stewardshipCommitment": "Stewardship commitment",
     "class": "Class",
     "shares": "Shares",
-    "shareholders": "Shareholders"
+    "shareholders": "Shareholders",
+    "classAPrice": "€25,000",
+    "classCPrice": "€3,000",
+    "classCAudience": "Partners, actors, networks",
+    "votesInAssembly_one": "{{count}} vote at the general assembly",
+    "votesInAssembly_other": "{{count}} votes at the general assembly",
+    "collegeSeatsCount_one": "{{count}} college seat (houses)",
+    "collegeSeatsCount_other": "{{count}} college seats (houses)",
+    "noCollegeSeat": "No college seat",
+    "votesPerPerson": "One vote per member, by their highest class, however many shares they hold.",
+    "myVotes": "Votes at the general assembly:",
+    "awaitingAdmission": "Share awaiting admission"
   },
   "uiSupportPage": {
     "inDepthGuides": "In-depth Guides",
@@ -16006,6 +16009,14 @@
     "integratedGuildConfirmed": {
       "title": "Guild confirmed",
       "body": "{{actor}} confirms “{{guild}}”, which you brought in"
+    },
+    "collegeDesignated": {
+      "title": "College seat",
+      "body": "{{company}} designates you to sit in its colleges"
+    },
+    "collegeSeatsEnded": {
+      "title": "Your college seats end",
+      "body": "The share that carried them was refunded or is no longer admitted: {{houses}}"
     }
   },
   "guildDelete": {
@@ -17127,11 +17138,11 @@
   },
   "colleges": {
     "title": "My colleges",
-    "intro": "Each member of the cooperative sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
+    "intro": "Each A or C member of the cooperative sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
     "personTitle": "My seats",
     "companyTitle": "Seats of {{name}}",
-    "shares_one": "{{count}} admitted share",
-    "shares_other": "{{count}} admitted shares",
+    "shares_one": "{{count}} admitted A or C share",
+    "shares_other": "{{count}} admitted A or C shares",
     "seatsLeft_one": "{{count}} seat left",
     "seatsLeft_other": "{{count}} seats left",
     "noSeat": "No seat yet.",
@@ -17153,7 +17164,7 @@
       "too_soon": "One college change per year: you can add a house to an empty seat, not leave one before the date shown."
     },
     "errors": {
-      "college_no_share": "Seats open once the share is admitted.",
+      "college_no_share": "College seats open with an admitted A or C share.",
       "college_too_many": "Three houses at most.",
       "college_unknown_house": "This house no longer exists.",
       "college_too_soon": "One college change per year.",

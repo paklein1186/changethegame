@@ -1,13 +1,37 @@
 /**
- * Collèges de la coopérative (décisions PA, 2026-12-14) : un·e sociétaire (personne ou organisation, part agréée)
- * siège dans trois maisons au plus, change de collège une fois par an (le premier choix est libre, remplir une place
+ * Collèges de la coopérative (décisions PA, 2026-12-14) : un·e sociétaire (personne ou organisation, part A ou C
+ * agréée) siège dans trois maisons au plus, change de collège une fois par an (le premier choix est libre, remplir une place
  * libre n'est pas un changement). La base décide de tout (`choose_colleges`, `my_college_seats`,
  * migration 20270117200000_college_seats.sql) ; ces fonctions ne servent qu'à l'affichage.
  */
 import { supabase } from "@/integrations/supabase/client";
 
-/** Trois sièges par sociétaire, quel que soit le nombre de parts. */
+/** Trois sièges par sociétaire A ou C, quel que soit le nombre de parts. */
 export const MAX_COLLEGE_SEATS = 3;
+
+export type ShareClass = "A" | "B" | "C";
+
+/**
+ * Les trois classes de parts (décisions PA, 2026-12-14) : prix, voix en AG (par personne, pas par part) et sièges
+ * de collège. Mêmes règles que `college_holder_shares` / `college_holder_votes` en base.
+ */
+export const SHARE_CLASSES: Record<ShareClass, { price: number; votes: number; seats: number }> = {
+  B: { price: 10, votes: 1, seats: 0 },
+  C: { price: 3000, votes: 2, seats: MAX_COLLEGE_SEATS },
+  A: { price: 25000, votes: 3, seats: MAX_COLLEGE_SEATS },
+};
+
+const isShareClass = (c: string): c is ShareClass => c === "A" || c === "B" || c === "C";
+
+/** Une part B ne porte aucun siège ; A et C en ouvrent trois. */
+export function classCarriesSeats(shareClass: string): boolean {
+  return isShareClass(shareClass) && SHARE_CLASSES[shareClass].seats > 0;
+}
+
+/** Voix d'un·e sociétaire : celle de sa classe agréée la plus haute, jamais une somme ; 0 sans part agréée. */
+export function voteWeight(admittedClasses: string[]): number {
+  return admittedClasses.reduce((max, c) => (isShareClass(c) ? Math.max(max, SHARE_CLASSES[c].votes) : max), 0);
+}
 
 export type CollegeSeat = {
   id: string;
@@ -22,7 +46,7 @@ export type CollegeHolder = {
   kind: "person" | "company";
   company_id: string | null;
   company_name: string | null;
-  /** Parts agréées et non remboursées. */
+  /** Parts A ou C agréées et non remboursées (celles qui ouvrent des sièges). */
   shares: number;
   /** Peut choisir les maisons : soi, ou admin de l'organisation. */
   can_manage: boolean;
@@ -138,4 +162,11 @@ export async function chooseColleges(topicIds: string[], companyId: string | nul
 export async function designateCollegeMember(companyId: string, userId: string): Promise<void> {
   const { error } = await rpc("designate_college_member", { p_company_id: companyId, p_user_id: userId });
   if (error) throw new Error(error.message);
+}
+
+/** Voix en AG de la personne connectée (`cooperative_vote_weight`), 0 si la base ne répond pas. */
+export async function fetchMyVoteWeight(userId: string): Promise<number> {
+  const { data, error } = await rpc("cooperative_vote_weight", { p_user: userId });
+  if (error) return 0;
+  return typeof data === "number" ? data : 0;
 }

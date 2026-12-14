@@ -12538,15 +12538,12 @@
     "classA": "Parts A",
     "forGovernanceParticipationAndOperationalDecision": "Pour participer à la gouvernance et aux décisions opérationnelles.",
     "participationInInnerGovernanceGroup": "Participation au groupe de gouvernance interne",
-    "votingWeightLog1Shares": "Poids du vote : log(1 + parts)",
     "apply": "Candidater",
     "classAMembershipIsSelectiveAnd": "L'accès aux parts A est sélectif et traité à la main.",
     "share2": "€ / part",
     "openForPurchase": "Ouvertes à l'achat",
     "supportTheEcosystemJoinAssemblies": "Soutenir l'écosystème et participer aux assemblées.",
     "accessToAssembliesCommunityEvents": "Accès aux assemblées et aux événements de la communauté",
-    "votingWeightLog1Shares0": "Poids du vote : log(1 + parts) × 0,2",
-    "reducedWeightForCommunityInput": "Poids réduit pour l'avis de la communauté.",
     "confirmPurchase": "Confirmer l'achat",
     "cancel": "Annuler",
     "byApplication": "Sur candidature",
@@ -12554,9 +12551,7 @@
     "whatThisRepresents": "Ce que cela représente",
     "classCSharesReflectStructuralParticipation": "Les parts C traduisent une participation structurelle à la gouvernance et au développement de long terme de l'écosystème. Elles s'adressent aux partenaires institutionnels, aux ancrages territoriaux et aux alliés de long terme.",
     "thisIsStewardshipNotSpeculation": "C'est de l'intendance, pas de la spéculation.",
-    "governanceRightsAreBalancedWithXp": "Les droits de gouvernance sont équilibrés par la participation fondée sur les XP, pour préserver une légitimité tirée de la contribution.",
     "dividendsAreDistributedOnlyWhenAnnual": "Les dividendes ne sont versés que lorsque l'excédent annuel le permet, après réinvestissement et affectation à l'écosystème.",
-    "votingWeightRemainsBalancedByXp": "Le poids du vote reste équilibré par les XP et les indicateurs de contribution, pour préserver une gouvernance fondée sur le mérite.",
     "participationInEcosystemInitiatives": "Participation aux initiatives de l'écosystème",
     "xpThresholdForRepresentatives": "Seuil d'XP pour les représentants",
     "organisationRepresentativesMustHoldSufficientXp": "Les représentants des organisations doivent avoir un niveau d'XP suffisant pour activer leurs droits de gouvernance.",
@@ -12574,14 +12569,11 @@
     "explore": "Explorer",
     "guardian": "Gardien",
     "steward": "Steward",
-    "governanceWeight": "Poids de gouvernance :",
     "governanceDecisions": "Décisions de gouvernance",
-    "25000Minimum": "25 000 € minimum",
     "applicationOnly": "Sur candidature uniquement",
     "guardianShares": "Parts Gardien",
     "strategicGovernanceVoting": "Vote de gouvernance stratégique",
     "operationalDecisionPower": "Pouvoir de décision opérationnelle",
-    "fullLogarithmicGovernanceWeight": "Poids de gouvernance logarithmique complet.",
     "classB": "Parts B",
     "stewardShares": "Parts Steward",
     "symbolicGovernanceInputLightVote": "Avis de gouvernance symbolique (vote léger)",
@@ -12604,7 +12596,18 @@
     "stewardshipCommitment": "Engagement d'intendance",
     "class": "Catégorie",
     "shares": "Parts",
-    "shareholders": "Sociétaires"
+    "shareholders": "Sociétaires",
+    "classAPrice": "25 000 €",
+    "classCPrice": "3 000 €",
+    "classCAudience": "Partenaires, acteurs, réseaux",
+    "votesInAssembly_one": "{{count}} voix en assemblée générale",
+    "votesInAssembly_other": "{{count}} voix en assemblée générale",
+    "collegeSeatsCount_one": "{{count}} siège de collège (maisons)",
+    "collegeSeatsCount_other": "{{count}} sièges de collège (maisons)",
+    "noCollegeSeat": "Pas de siège de collège",
+    "votesPerPerson": "Une voix par sociétaire, selon sa classe la plus haute, quel que soit le nombre de parts.",
+    "myVotes": "Voix en assemblée générale :",
+    "awaitingAdmission": "Part en attente d'agrément"
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",
@@ -16006,6 +16009,14 @@
     "integratedGuildConfirmed": {
       "title": "Guilde confirmée",
       "body": "{{actor}} confirme « {{guild}} », que vous avez intégrée"
+    },
+    "collegeDesignated": {
+      "title": "Siège de collège",
+      "body": "{{company}} vous désigne pour siéger dans ses collèges"
+    },
+    "collegeSeatsEnded": {
+      "title": "Vos sièges de collège prennent fin",
+      "body": "La part qui les portait a été remboursée ou n'est plus agréée : {{houses}}"
     }
   },
   "guildDelete": {
@@ -17127,11 +17138,11 @@
   },
   "colleges": {
     "title": "Mes collèges",
-    "intro": "Chaque sociétaire siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "intro": "Chaque sociétaire A ou C siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
     "personTitle": "Mes sièges",
     "companyTitle": "Sièges de {{name}}",
-    "shares_one": "{{count}} part agréée",
-    "shares_other": "{{count}} parts agréées",
+    "shares_one": "{{count}} part A ou C agréée",
+    "shares_other": "{{count}} parts A ou C agréées",
     "seatsLeft_one": "{{count}} place libre",
     "seatsLeft_other": "{{count}} places libres",
     "noSeat": "Aucun siège pour l'instant.",
@@ -17153,7 +17164,7 @@
       "too_soon": "Un seul changement de collège par an : vous pouvez ajouter une maison sur une place libre, pas en quitter une avant la date indiquée."
     },
     "errors": {
-      "college_no_share": "Les sièges s'ouvrent une fois la part agréée.",
+      "college_no_share": "Les sièges de collège s'ouvrent avec une part A ou C agréée.",
       "college_too_many": "Trois maisons au plus.",
       "college_unknown_house": "Cette maison n'existe plus.",
       "college_too_soon": "Un seul changement de collège par an.",

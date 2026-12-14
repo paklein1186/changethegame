@@ -19,8 +19,21 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Progress } from "@/components/ui/progress";
 import { TREASURY_ALLOCATION } from "@/lib/xpCreditsConfig";
 import { MyColleges } from "@/components/shares/MyColleges";
+import { SHARE_CLASSES, type ShareClass, fetchMyVoteWeight } from "@/lib/colleges";
 
 const CLASS_A_MAILTO = "mailto:pa@changethegame.xyz?subject=Class%20A%20Membership%20Application";
+
+/** Voix et sièges d'une classe (décisions PA, 2026-12-14) : une voix par personne, selon sa classe la plus haute. */
+function ClassVotesBox({ shareClass }: { shareClass: ShareClass }) {
+  const { t } = useTranslation();
+  const c = SHARE_CLASSES[shareClass];
+  return (
+    <div className="rounded-lg bg-muted/50 border border-border p-3 text-xs text-muted-foreground space-y-1">
+      <p className="font-medium text-foreground text-sm">{t("uiSharesPage.votesInAssembly", { count: c.votes })}</p>
+      <p>{c.seats > 0 ? t("uiSharesPage.collegeSeatsCount", { count: c.seats }) : t("uiSharesPage.noCollegeSeat")}</p>
+    </div>
+  );
+}
 
 function useShareholdings(userId?: string) {
   return useQuery({
@@ -97,6 +110,12 @@ export default function SharesPage() {
   const { data: settings = {} } = useCoopSettings();
   const { data: profile } = useProfileShares(user?.id);
   const { data: shareholders = [] } = useAllShareholders();
+  const { data: myVotes = 0 } = useQuery({
+    queryKey: ["cooperative-vote-weight", user?.id],
+    enabled: !!user,
+    staleTime: 60_000,
+    queryFn: () => fetchMyVoteWeight(user!.id),
+  });
   const [quantity, setQuantity] = useState(1);
   const [purchasing, setPurchasing] = useState(false);
   const [showBuyB, setShowBuyB] = useState(false);
@@ -212,7 +231,9 @@ export default function SharesPage() {
                 <div className="flex gap-4 mt-2 text-sm">
                   {(profile.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-xs">{t("uiSharesPage.guardian")}</Badge>}
                   {(profile.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-xs">{t("uiSharesPage.steward")}</Badge>}
-                  <span>{t("uiSharesPage.governanceWeight")} <strong>{Number(profile.governance_weight).toFixed(2)}</strong></span>
+                  {myVotes > 0
+                    ? <span>{t("uiSharesPage.myVotes")} <strong>{myVotes}</strong></span>
+                    : <span className="text-muted-foreground">{t("uiSharesPage.awaitingAdmission")}</span>}
                 </div>
               </div>
               <div className="flex gap-2">
@@ -241,7 +262,7 @@ export default function SharesPage() {
             <CardHeader>
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-primary/10 text-primary border-0">{t("uiSharesPage.classA")}</Badge>
-                <Badge variant="outline">{t("uiSharesPage.25000Minimum")}</Badge>
+                <Badge variant="outline">{t("uiSharesPage.classAPrice")}</Badge>
                 <Badge variant="secondary" className="text-[10px]">
                   <Lock className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.applicationOnly")}
                 </Badge>
@@ -257,10 +278,7 @@ export default function SharesPage() {
                 <li className="flex items-start gap-2"><Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.operationalDecisionPower")}</li>
                 <li className="flex items-start gap-2"><Users className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.participationInInnerGovernanceGroup")}</li>
               </ul>
-              <div className="rounded-lg bg-muted/50 border border-border p-3 text-xs text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground text-sm">{t("uiSharesPage.votingWeightLog1Shares")}</p>
-                <p>{t("uiSharesPage.fullLogarithmicGovernanceWeight")}</p>
-              </div>
+              <ClassVotesBox shareClass="A" />
 
               <Button className="w-full" variant="outline" asChild>
                 <a href={CLASS_A_MAILTO}>
@@ -294,10 +312,7 @@ export default function SharesPage() {
                 <li className="flex items-start gap-2"><Users className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.accessToAssembliesCommunityEvents")}</li>
                 <li className="flex items-start gap-2"><Vote className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.symbolicGovernanceInputLightVote")}</li>
               </ul>
-              <div className="rounded-lg bg-muted/50 border border-border p-3 text-xs text-muted-foreground space-y-1">
-                <p className="font-medium text-foreground text-sm">{t("uiSharesPage.votingWeightLog1Shares0")}</p>
-                <p>{t("uiSharesPage.reducedWeightForCommunityInput")}</p>
-              </div>
+              <ClassVotesBox shareClass="B" />
 
               {showBuyB ? (
                 <div className="space-y-3 pt-2">
@@ -334,6 +349,7 @@ export default function SharesPage() {
             <CardHeader>
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-muted text-muted-foreground border-0">{t("uiSharesPage.classC")}</Badge>
+                <Badge variant="outline">{t("uiSharesPage.classCPrice")}</Badge>
                 <Badge variant="outline" className="text-[10px]">
                   <Building2 className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.institutional")}
                 </Badge>
@@ -343,10 +359,11 @@ export default function SharesPage() {
               </div>
               <CardTitle className="font-display text-xl">{t("uiSharesPage.strategicStewardship")}</CardTitle>
               <CardDescription>
-                {t("uiSharesPage.designedForInstitutionalPartnersAlignedWith")}
+                {t("uiSharesPage.classCAudience")}. {t("uiSharesPage.designedForInstitutionalPartnersAlignedWith")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+              <ClassVotesBox shareClass="C" />
               {/* Purpose */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("uiSharesPage.whatThisRepresents")}</p>
@@ -363,15 +380,7 @@ export default function SharesPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("uiSharesPage.rightsAccess")}</p>
                 <TooltipProvider>
                   <ul className="space-y-1.5 text-sm">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="cursor-help border-b border-dotted border-muted-foreground/40">{t("uiSharesPage.governanceParticipation")}</span>
-                        </TooltipTrigger>
-                        <TooltipContent><p className="max-w-xs text-xs">{t("uiSharesPage.governanceRightsAreBalancedWithXp")}</p></TooltipContent>
-                      </Tooltip>
-                    </li>
+                    <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.governanceParticipation")}</li>
                     <li className="flex items-start gap-2">
                       <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                       <Tooltip>
@@ -387,7 +396,7 @@ export default function SharesPage() {
                   </ul>
                 </TooltipProvider>
                 <p className="text-xs text-muted-foreground italic mt-1">
-                  {t("uiSharesPage.votingWeightRemainsBalancedByXp")}
+                  {t("uiSharesPage.votesPerPerson")}
                 </p>
               </div>
 

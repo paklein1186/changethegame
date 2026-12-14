@@ -1,14 +1,21 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import fr from "../../i18n/fr.json";
 import {
   MAX_COLLEGE_SEATS,
+  SHARE_CLASSES,
   canChangeNow,
+  classCarriesSeats,
   collegeSelectionProblem,
   collegeServerError,
   diffColleges,
   filterHouses,
   parseCollegeHolders,
   seatsLeft,
+  voteWeight,
 } from "@/lib/colleges";
+
+const SQL = readFileSync("supabase/migrations/20270117200000_college_seats.sql", "utf8");
 
 const NOW = new Date("2027-03-01T12:00:00Z");
 
@@ -71,5 +78,38 @@ describe("colleges", () => {
     expect(h.can_manage).toBe(true);
     expect(h.members).toBeNull();
     expect(h.designated_user_id).toBeNull();
+  });
+
+  it("trois classes : B 1 voix sans siège, C 2 voix, A 3 voix, trois sièges pour A et C", () => {
+    expect(SHARE_CLASSES.B).toEqual({ price: 10, votes: 1, seats: 0 });
+    expect(SHARE_CLASSES.C).toEqual({ price: 3000, votes: 2, seats: 3 });
+    expect(SHARE_CLASSES.A).toEqual({ price: 25000, votes: 3, seats: 3 });
+    expect(classCarriesSeats("B")).toBe(false);
+    expect(classCarriesSeats("C")).toBe(true);
+    expect(classCarriesSeats("A")).toBe(true);
+    expect(classCarriesSeats("Z")).toBe(false);
+  });
+
+  it("une voix par personne selon la classe la plus haute, jamais une somme", () => {
+    expect(voteWeight([])).toBe(0);
+    expect(voteWeight(["B", "B", "B"])).toBe(1);
+    expect(voteWeight(["B", "C"])).toBe(2);
+    expect(voteWeight(["C", "A", "B"])).toBe(3);
+  });
+
+  it("la base compte les mêmes voix, les mêmes classes et les mêmes sièges", () => {
+    expect(SQL).toContain("max(CASE sh.share_class WHEN 'A' THEN 3 WHEN 'C' THEN 2 WHEN 'B' THEN 1 ELSE 0 END)");
+    expect(SQL).toContain("CHECK (share_class IN ('A', 'B', 'C'))");
+    expect(SQL).toContain("AND sh.share_class IN ('A', 'C')");
+  });
+
+  it("le repli français des notifications suit fr.json", () => {
+    const notif = fr.notif as unknown as Record<string, { title: string; body: string }>;
+    for (const key of ["collegeDesignated", "collegeSeatsEnded"]) {
+      const line = SQL.match(new RegExp(`\\('${key}', '((?:[^']|'')*)', '((?:[^']|'')*)'\\)`));
+      expect(line, key).not.toBeNull();
+      expect(line![1].replace(/''/g, "'")).toBe(notif[key].title);
+      expect(line![2].replace(/''/g, "'")).toBe(notif[key].body);
+    }
   });
 });

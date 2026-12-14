@@ -2,7 +2,7 @@
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/college_seats_rls.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
--- 1 admin plateforme · 2 sociétaire (part B) · 3 sans part · 4 admin de l'organisation · 5 et 6 membres de l'organisation
+-- 1 admin plateforme · 2 sociétaire (part C) · 3 sociétaire B (sans siège) · 4 admin de l'organisation · 5 et 6 membres de l'organisation
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('fc100000-0000-4000-8000-00000000000' || n)::uuid, 'c' || n || '@colleges.test', 'authenticated', 'authenticated'
 FROM generate_series(1, 6) n;
@@ -24,9 +24,12 @@ INSERT INTO public.company_members (company_id, user_id, role) VALUES
   ('fc100000-0000-4000-8000-0000000000c1', 'fc100000-0000-4000-8000-000000000005', 'MEMBER'),
   ('fc100000-0000-4000-8000-0000000000c1', 'fc100000-0000-4000-8000-000000000006', 'MEMBER');
 
--- Part B du sociétaire 2, pas encore agréée. Steward déjà nommé sur la maison 1.
+-- Part C du sociétaire 2, pas encore agréée (la classe C est acceptée). Part B agréée du sociétaire 3.
+-- Steward déjà nommé sur la maison 1.
 INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid)
-VALUES ('fc100000-0000-4000-8000-0000000000b1', 'fc100000-0000-4000-8000-000000000002', 'B', 1, 2500, 2500);
+VALUES ('fc100000-0000-4000-8000-0000000000b1', 'fc100000-0000-4000-8000-000000000002', 'C', 1, 3000, 3000);
+INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid, admitted_at)
+VALUES ('fc100000-0000-4000-8000-0000000000b5', 'fc100000-0000-4000-8000-000000000003', 'B', 1, 10, 10, now());
 INSERT INTO public.topic_stewards (topic_id, user_id) VALUES
   ('fc100000-0000-4000-8000-0000000000a1', 'fc100000-0000-4000-8000-000000000002');
 
@@ -64,10 +67,12 @@ FROM unnest(ARRAY['choose_colleges', 'designate_college_member', 'my_college_sea
 SELECT pg_temp.expect(f || ' : interne', pg_temp.can('authenticated', f), 'non')
 FROM unnest(ARRAY['college_holder_shares', 'college_holder_votes', 'college_next_change_at', 'college_sync_steward']) f;
 
--- Sans part agréée, pas de siège
-SELECT pg_temp.expect('sans part',
+-- Sans part A ou C agréée, pas de siège : une part B n'en porte pas
+SELECT pg_temp.expect('part B sans siège',
   pg_temp.ask(3, $q$SELECT public.choose_colleges(ARRAY['fc100000-0000-4000-8000-0000000000a1']::uuid[])::text$q$),
   'college_no_share');
+SELECT pg_temp.expect('sociétaire B absent de Mes collèges',
+  pg_temp.ask(3, $q$SELECT public.my_college_seats()::text$q$), '[]');
 SELECT pg_temp.expect('part non agréée',
   pg_temp.ask(2, $q$SELECT public.choose_colleges(ARRAY['fc100000-0000-4000-8000-0000000000a1']::uuid[])::text$q$),
   'college_no_share');
@@ -150,8 +155,8 @@ SELECT pg_temp.expect('organisation sans part agréée',
   pg_temp.ask(4, $q$SELECT public.choose_colleges(ARRAY['fc100000-0000-4000-8000-0000000000a2']::uuid[], 'fc100000-0000-4000-8000-0000000000c1')::text$q$),
   'college_no_share');
 INSERT INTO public.shareholdings (id, user_id, company_id, share_class, number_of_shares, purchase_price_per_share, total_paid, admitted_at)
-VALUES ('fc100000-0000-4000-8000-0000000000b2', 'fc100000-0000-4000-8000-000000000004', 'fc100000-0000-4000-8000-0000000000c1', 'A', 1, 2500, 2500, now()),
-       ('fc100000-0000-4000-8000-0000000000b3', 'fc100000-0000-4000-8000-000000000004', 'fc100000-0000-4000-8000-0000000000c1', 'B', 1, 2500, 2500, now() + interval '1 second');
+VALUES ('fc100000-0000-4000-8000-0000000000b2', 'fc100000-0000-4000-8000-000000000004', 'fc100000-0000-4000-8000-0000000000c1', 'A', 1, 25000, 25000, now()),
+       ('fc100000-0000-4000-8000-0000000000b3', 'fc100000-0000-4000-8000-000000000004', 'fc100000-0000-4000-8000-0000000000c1', 'C', 1, 3000, 3000, now() + interval '1 second');
 SELECT pg_temp.expect('un membre ne choisit pas pour l''organisation',
   pg_temp.ask(6, $q$SELECT public.choose_colleges(ARRAY['fc100000-0000-4000-8000-0000000000a2']::uuid[], 'fc100000-0000-4000-8000-0000000000c1')::text$q$),
   '42501');
@@ -165,33 +170,55 @@ SELECT pg_temp.expect('une personne à la fois',
   '');
 SELECT pg_temp.expect('l''ancienne personne ne siège plus', pg_temp.stewards('fc100000-0000-4000-8000-0000000000a2', 5), 'aucun');
 SELECT pg_temp.expect('la nouvelle personne siège', pg_temp.stewards('fc100000-0000-4000-8000-0000000000a2', 6), 'part');
+SELECT pg_temp.expect('désignations notifiées par l''admin (5 puis 6)',
+  (SELECT count(*)::text FROM public.notifications WHERE type = 'COLLEGE_DESIGNATED'
+     AND sender_user_id = 'fc100000-0000-4000-8000-000000000004'
+     AND user_id IN ('fc100000-0000-4000-8000-000000000005', 'fc100000-0000-4000-8000-000000000006')
+     AND data->'i18n'->>'key' = 'collegeDesignated'), '2');
 SELECT pg_temp.expect('la personne désignée voit le siège sans le gérer',
   pg_temp.ask(6, $q$SELECT (public.my_college_seats()->0->>'can_manage')$q$), 'false');
 SELECT pg_temp.expect('l''admin gère le siège',
   pg_temp.ask(4, $q$SELECT (public.my_college_seats()->0->>'can_manage')$q$), 'true');
 
--- Voix : part A = 2, part B = 1 ; seulement pour soi
-SELECT pg_temp.expect('voix du sociétaire (part B)',
-  pg_temp.ask(2, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000002')::text$q$), '1');
-SELECT pg_temp.expect('voix de la personne désignée (A + B)',
+-- Voix par personne, classe la plus haute (A 3, C 2, B 1), jamais une somme ; seulement pour soi
+INSERT INTO public.shareholdings (id, user_id, share_class, number_of_shares, purchase_price_per_share, total_paid, admitted_at)
+VALUES ('fc100000-0000-4000-8000-0000000000b4', 'fc100000-0000-4000-8000-000000000002', 'B', 3, 10, 30, now());
+SELECT pg_temp.expect('voix du sociétaire C (+ trois parts B) : pas une somme',
+  pg_temp.ask(2, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000002')::text$q$), '2');
+SELECT pg_temp.expect('voix du sociétaire B',
+  pg_temp.ask(3, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000003')::text$q$), '1');
+SELECT pg_temp.expect('voix de la personne désignée (A et C : la plus haute)',
   pg_temp.ask(6, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000006')::text$q$), '3');
+SELECT pg_temp.expect('voix de l''ancienne personne désignée',
+  pg_temp.ask(5, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000005')::text$q$), '0');
 SELECT pg_temp.expect('voix d''un autre',
   pg_temp.ask(3, $q$SELECT public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000002')::text$q$), '42501');
 
--- Le siège suit la part : une autre part agréée le reprend, sinon il tombe
+-- Le siège suit la part : une autre part A ou C agréée le reprend, sinon il tombe (une part B ne le garde pas)
 UPDATE public.shareholdings SET refunded_at = now() WHERE id = 'fc100000-0000-4000-8000-0000000000b2';
-SELECT pg_temp.expect('siège repris par l''autre part',
+SELECT pg_temp.expect('siège repris par la part C',
   (SELECT holding_id::text FROM public.college_seats WHERE holder_company_id = 'fc100000-0000-4000-8000-0000000000c1' AND ended_at IS NULL),
   'fc100000-0000-4000-8000-0000000000b3');
+SELECT pg_temp.expect('voix de la personne désignée après remboursement de la part A',
+  public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000006')::text, '2');
+SELECT pg_temp.expect('siège repris, aucune fin notifiée',
+  (SELECT count(*)::text FROM public.notifications WHERE type = 'COLLEGE_SEATS_ENDED'), '0');
+-- Remboursement par l'admin plateforme : la personne qui siégeait est avertie.
+SELECT set_config('request.jwt.claims', '{"sub":"fc100000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 UPDATE public.shareholdings SET refunded_at = now() WHERE id = 'fc100000-0000-4000-8000-0000000000b1';
-SELECT pg_temp.expect('sièges tombés avec la part',
+SELECT set_config('request.jwt.claims', '', true);
+SELECT pg_temp.expect('fin des sièges notifiée une fois',
+  (SELECT count(*)::text FROM public.notifications WHERE type = 'COLLEGE_SEATS_ENDED'
+     AND user_id = 'fc100000-0000-4000-8000-000000000002' AND sender_user_id = 'fc100000-0000-4000-8000-000000000001'
+     AND data->'i18n'->>'key' = 'collegeSeatsEnded'), '1');
+SELECT pg_temp.expect('sièges tombés avec la part C malgré les parts B',
   (SELECT count(*)::text FROM public.college_seats WHERE holder_user_id = 'fc100000-0000-4000-8000-000000000002' AND ended_at IS NULL), '0');
 SELECT pg_temp.expect('fin pour cause de part (maisons 1, 2 et 4)',
   (SELECT count(*)::text FROM public.college_seats
    WHERE holder_user_id = 'fc100000-0000-4000-8000-000000000002' AND end_reason = 'part'), '3');
 SELECT pg_temp.expect('la nomination reste après la part', pg_temp.stewards('fc100000-0000-4000-8000-0000000000a1', 2), 'nomination');
 SELECT pg_temp.expect('ligne part retirée', pg_temp.stewards('fc100000-0000-4000-8000-0000000000a2', 2), 'aucun');
-SELECT pg_temp.expect('plus de voix', public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000002')::text, '0');
+SELECT pg_temp.expect('reste la voix de la part B', public.cooperative_vote_weight('fc100000-0000-4000-8000-000000000002')::text, '1');
 
 SELECT 'Tous les contrôles des collèges sont passés' AS resultat;
 ROLLBACK;
