@@ -194,3 +194,4 @@
 - [ ] company_to_guild_rls : ÉCHEC réel. `admin_company_to_guild` vide les claims puis insère dans guild_members ; `xp_on_guild_join` → `grant_user_xp` lève « Not authenticated ». Toute organisation avec des membres est refusée (rien n'est écrit) ; une fiche sans membre passe. Attend la décision de PA (XP ou non) et un correctif.
 - [ ] Sur main, pas en base, hors liste : 20270118090000_methodology_facets_more, 20270118160000_one_vote_per_member (PR 243). Attend PA.
 - [ ] Publication (déploie mcp) demandée après ce passage
+- [x] Clôture d'une tâche et d'une quête réparée (20270118180000, miroirs 0169 et 0170) ; essai de close_quest passé puis annulé
