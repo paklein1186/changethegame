@@ -26,6 +26,7 @@ import PodsList from "./PodsList";
 import ServicesMarketplace from "./ServicesMarketplace";
 import CompaniesList from "./CompaniesList";
 import CoursesExplore from "./CoursesExplore";
+import MethodologiesExplore from "./MethodologiesExplore";
 import ExploreUsers from "./ExploreUsers";
 import ExploreHouses from "./ExploreHouses";
 import AgentsMarketplace from "./AgentsMarketplace";
@@ -33,10 +34,10 @@ import { NeedsExplore } from "@/components/explore/NeedsExplore";
 import { exploreLegacyRedirect } from "@/lib/exploreTabs";
 
 // « Opportunités » (`jobs`) was removed on 2026-12-14 (PA): its old addresses lead to Besoins › Pour moi (`exploreLegacyRedirect`).
-const VALID_TABS_AUTH = ["entities", "quests", "needs", "services", "agents", "courses", "users", "houses", "territories", "matchmaker"];
-const VALID_TABS_AUTH_CREATIVE = ["entities", "quests", "needs", "services", "agents", "courses", "users", "houses", "territories", "matchmaker"];
-const VALID_TABS_GUEST = ["entities", "quests", "needs", "houses", "courses", "agents", "territories"];
-const VALID_TABS_GUEST_CREATIVE = ["entities", "quests", "needs", "houses", "courses", "agents", "territories"];
+const VALID_TABS_AUTH = ["entities", "quests", "needs", "services", "agents", "courses", "methodologies", "users", "houses", "territories", "matchmaker"];
+const VALID_TABS_AUTH_CREATIVE = ["entities", "quests", "needs", "services", "agents", "courses", "methodologies", "users", "houses", "territories", "matchmaker"];
+const VALID_TABS_GUEST = ["entities", "quests", "needs", "houses", "courses", "methodologies", "agents", "territories"];
+const VALID_TABS_GUEST_CREATIVE = ["entities", "quests", "needs", "houses", "courses", "methodologies", "agents", "territories"];
 const ENTITY_SUB = ["all", "guilds", "pods", "companies"] as const;
 type EntitySub = typeof ENTITY_SUB[number];
 
@@ -196,6 +197,9 @@ export default function ExploreHub() {
           </div>
           <CoursesExplore bare />
         </TabsContent>
+        <TabsContent value="methodologies">
+          <MethodologiesExplore bare />
+        </TabsContent>
         <TabsContent value="users"><ExploreUsers bare /></TabsContent>
         <TabsContent value="houses"><ExploreHouses bare /></TabsContent>
         <TabsContent value="territories" className="space-y-8">
@@ -237,6 +241,7 @@ function ExploreTabsInner({ tab, onTabChange, isGuest, isCreative, currentUserId
     { value: "agents", label: <><Bot className="h-3.5 w-3.5 mr-1" /> {t("tabs.agents")} <HintTooltip {...HINTS.tooltips.exploreAgents} /></> },
     { value: "houses", label: <><Tag className="h-3.5 w-3.5 mr-1" /> {t("tabs.topics")} <HintTooltip {...HINTS.tooltips.exploreHouses} /></> },
     { value: "courses", label: <><BookOpen className="h-3.5 w-3.5 mr-1" /> {t("explore.courses")}</> },
+    { value: "methodologies", label: <><Compass className="h-3.5 w-3.5 mr-1" /> {t("methodologies.title")}</> },
     { value: "users", label: <><Users className="h-3.5 w-3.5 mr-1" /> {t("tabs.humans")}</>, visible: !isGuest },
     { value: "territories", label: <><Map className="h-3.5 w-3.5 mr-1" /> {t("tabs.territories")} <HintTooltip {...HINTS.tooltips.exploreTerritories} /></>, visible: !isGuest },
     { value: "matchmaker", label: <><Sparkles className="h-3.5 w-3.5 mr-1" /> {t("tabs.matchmaker")} <HintTooltip {...HINTS.tooltips.exploreMatchmaker} /></>, visible: !!currentUserId },

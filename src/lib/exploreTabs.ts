@@ -7,6 +7,18 @@
  */
 export const NEEDS_TAB_PATH = "/explore?tab=needs";
 
+/**
+ * Explorer › Méthodologies (PA, 2026-12-14 : leur propre onglet, plus une section de Formations). L'ancienne page
+ * `/methodologies` y mène avec ses paramètres (`?nouvelle=1`, `?structure=…`) ; les fiches restent à `/methodologies/<slug>`.
+ */
+export const METHODOLOGIES_TAB_PATH = "/explore?tab=methodologies";
+
+export function methodologiesPageRedirect(search: string): string {
+  const next = new URLSearchParams({ tab: "methodologies" });
+  for (const [key, value] of new URLSearchParams(search)) if (key !== "tab") next.append(key, value);
+  return `/explore?${next.toString()}`;
+}
+
 const FORMER_OPPORTUNITY_TABS = new Set(["jobs", "opportunities", "opportunites", "opportunités", "opportunity"]);
 
 /** Where an Explorer address with a removed tab now leads, keeping its other parameters; null if the tab still exists. */

@@ -229,11 +229,13 @@ export function useUserMethodologies(userId: string | undefined) {
 }
 
 export interface EntityMethodologies {
+  /** Celles que la structure édite (`publisher_guild_id` / `publisher_company_id`). */
+  published: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null })[];
   uses: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; note: string | null })[];
   members: (TranslatableMethodology & { methodology_id: string; slug: string; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] })[];
 }
 
-/** Ce qu'une guilde ou une organisation déclare utiliser, et ce que ses membres pratiquent avec leur accord. */
+/** Ce qu'une guilde ou une organisation édite, déclare utiliser, et ce que ses membres pratiquent avec leur accord. */
 export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId: string | undefined) {
   return useQuery({
     queryKey: METHODOLOGY_KEYS.ofEntity(entityType, entityId ?? ""),
@@ -241,11 +243,15 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
     staleTime: 60_000,
     retry: false,
     queryFn: async (): Promise<EntityMethodologies> => {
-      const [uses, members] = await Promise.all([
+      const [published, uses, members] = await Promise.all([
+        db.from("methodologies").select(`id, slug, title, summary, ${TEXT_I18N}`)
+          .eq(entityType === "GUILD" ? "publisher_guild_id" : "publisher_company_id", entityId).eq("is_deleted", false)
+          .order("title").limit(1000),
         db.from("methodology_entity_uses").select(`note, methodologies!inner(id, slug, title, summary, ${TEXT_I18N}, is_deleted)`)
           .eq("entity_type", entityType).eq("entity_id", entityId).eq("methodologies.is_deleted", false),
         db.rpc("entity_member_methodologies", { p_entity_type: entityType, p_entity_id: entityId }),
       ]);
+      if (published.error) throw published.error;
       if (uses.error) throw uses.error;
       const memberRows = (members.data ?? []) as any[];
       // entity_member_methodologies rend le titre de repli : les traductions se lisent sur les fiches (lecture publique).
@@ -262,6 +268,7 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
         grouped.get(r.methodology_id)!.people.push({ user_id: r.user_id, name: r.name, avatar_url: r.avatar_url, status: r.status });
       }
       return {
+        published: (published.data ?? []).map((m: any) => ({ ...texts(m), methodology_id: m.id, slug: m.slug, summary: m.summary })),
         uses: (uses.data ?? []).map((u: any) => ({
           ...texts(u.methodologies), methodology_id: u.methodologies.id, slug: u.methodologies.slug,
           summary: u.methodologies.summary, note: u.note,

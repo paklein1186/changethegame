@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, Compass, Plus, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,7 @@ export function ProfileMethodologies({ userId, isOwner }: { userId: string; isOw
       {data.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("methodologies.profile.emptyOwner")}{" "}
-          <Link to="/methodologies" className="text-primary hover:underline">{t("methodologies.profile.browse")}</Link>
+          <Link to={METHODOLOGIES_TAB_PATH} className="text-primary hover:underline">{t("methodologies.profile.browse")}</Link>
         </p>
       ) : (
         <ul className="flex flex-wrap gap-2">

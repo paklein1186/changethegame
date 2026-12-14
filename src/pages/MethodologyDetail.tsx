@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
@@ -228,7 +229,7 @@ export default function MethodologyDetail() {
     return (
       <PageShell>
         <p className="text-muted-foreground">{t("methodologies.notFound")}</p>
-        <Button asChild variant="link" className="px-0"><Link to="/methodologies">{t("methodologies.backToList")}</Link></Button>
+        <Button asChild variant="link" className="px-0"><Link to={METHODOLOGIES_TAB_PATH}>{t("methodologies.backToList")}</Link></Button>
       </PageShell>
     );
   }
