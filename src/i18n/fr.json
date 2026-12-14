@@ -7366,8 +7366,8 @@
     "step": "Étape",
     "optional": "Facultatif.",
     "creativeHouses": "Maisons créatives",
-    "analyze": "Analyser",
-    "analyzingWebsite": "Analyse du site…",
+    "analyze": "Chercher",
+    "analyzingWebsite": "Recherche de communautés proches…",
     "organization": "Organisation",
     "email": "E-mail",
     "password": "Mot de passe",
@@ -17586,5 +17586,9 @@
       "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires.",
       "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
     }
+  },
+  "siteReading": {
+    "signInRequired": "Connectez-vous pour faire lire un site.",
+    "rateLimited": "Trop de sites lus en une heure : réessayez un peu plus tard."
   }
 }

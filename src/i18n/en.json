@@ -7366,8 +7366,8 @@
     "step": "Step",
     "optional": "Optional.",
     "creativeHouses": "Creative Houses",
-    "analyze": "Analyze",
-    "analyzingWebsite": "Analyzing website…",
+    "analyze": "Search",
+    "analyzingWebsite": "Looking for nearby communities…",
     "organization": "Organization",
     "email": "Email",
     "password": "Password",
@@ -17586,5 +17586,9 @@
       "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed.",
       "methodology_language_invalid": "Unknown language: French and English only."
     }
+  },
+  "siteReading": {
+    "signInRequired": "Sign in to have a website read.",
+    "rateLimited": "Too many websites read within an hour: try again a little later."
   }
 }

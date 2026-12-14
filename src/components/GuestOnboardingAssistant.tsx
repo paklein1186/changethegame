@@ -1,7 +1,6 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useState, useCallback, useEffect } from "react";
-import { decodeHtmlEntities } from "@/lib/htmlEntities";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   UserPlus, Loader2, ArrowRight, ArrowLeft,
@@ -27,6 +26,7 @@ import {
   getHouseIcon,
 } from "@/lib/universeMapping";
 import { searchPattern } from "@/lib/searchText";
+import { nameFromSiteAddress } from "@/lib/siteReading";
 
 interface Props {
   open: boolean;
@@ -235,13 +235,12 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
     setSuggestedUsers([]);
 
     try {
-      const { data: scraped, error: scrapeErr } = await supabase.functions.invoke("scrape-entity", {
-        body: { url },
-      });
-      if (scrapeErr) throw scrapeErr;
-      const clean = scraped
-        ? { ...scraped, name: decodeHtmlEntities(scraped.name), description: decodeHtmlEntities(scraped.description), sector: decodeHtmlEntities(scraped.sector) }
-        : scraped;
+      // Un visiteur n'a pas de compte : la plateforme ne lit pas son site (PA, 2026-12-14, scrape-entity exige un
+      // compte). Le nom se tire de l'adresse, pour chercher des communautés proches ; l'adresse reste dans le
+      // contexte du parcours (org_url), comme avant.
+      const derived = nameFromSiteAddress(url);
+      if (!derived) throw new Error("invalid_url");
+      const clean: ScrapedOrg = { name: derived, description: null, logo: null, sector: null, url };
       setScrapedOrg(clean);
 
       const [guildsRes, usersRes] = await Promise.all([

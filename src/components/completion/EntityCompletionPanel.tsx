@@ -6,6 +6,7 @@ import { Check, ChevronDown, ChevronUp, Globe, ImageIcon, Loader2, PenLine, Spar
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/callFunction";
+import { siteReadingErrorKey } from "@/lib/siteReading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -129,6 +130,7 @@ export function EntityCompletionPanel({ type, id, name, description, imageUrl, w
 
 /** Lit le site (images, description, extrait) ; l'adresse saisie est gardée sur la fiche si elle n'en avait pas. */
 function useSiteScan(website: string, onSave: (p: Record<string, string>) => Promise<boolean>) {
+  const { t } = useTranslation();
   const [address, setAddress] = useState(website);
   const [scan, setScan] = useState<SiteScan | null>(null);
   const [loading, setLoading] = useState(false);
@@ -138,6 +140,9 @@ function useSiteScan(website: string, onSave: (p: Record<string, string>) => Pro
     setLoading(true);
     try {
       const res = await callFunction<any>("scrape-entity", { url });
+      // Compte requis ou quota atteint : la personne le lit, au lieu d'un site qui semble vide.
+      const refused = siteReadingErrorKey(res.error);
+      if (refused) toast.error(t(refused));
       const s: SiteScan = res.data
         ? { description: res.data.description ?? null, excerpt: String(res.data.excerpt ?? ""), images: res.data.images ?? (res.data.logo ? [res.data.logo] : []) }
         : { description: null, excerpt: "", images: [] };

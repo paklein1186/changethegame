@@ -1,9 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { extractFavicon, extractImages, isBlockedHost, readSite } from "../_shared/site-reading.ts";
+import { authorizeSiteReading } from "../_shared/site-reading-auth.ts";
+import { siteReadingDeps } from "../_shared/site-reading-clients.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 function inferSector(text: string): string | null {
@@ -82,6 +85,15 @@ serve(async (req) => {
   }
 
   try {
+    // Une personne connectée seulement (jeton vérifié), 30 lectures par heure (PA, 2026-12-14) : la plateforme ne lit
+    // pas d'adresse pour un visiteur anonyme.
+    const auth = await authorizeSiteReading(req.headers.get("Authorization"), siteReadingDeps());
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: auth.error, code: auth.code }), {
+        status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { url } = await req.json();
     if (!url || typeof url !== "string") {
       return new Response(JSON.stringify({ error: "url is required" }), {
