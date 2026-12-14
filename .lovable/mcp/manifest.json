@@ -1926,7 +1926,7 @@
       {
         "name": "set_quest_status",
         "title": "Change the status of a quest I lead",
-        "description": "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (« Clôturer la quête » settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+        "description": "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) is refused here: use the `close_quest` tool, which settles unfinished subtasks and completion rewards and needs the user to type CLOSE. Cancelling (CANCELLED) is refused with the settings_url, because it refunds funding; a closed quest is reopened from the settings too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -1957,6 +1957,45 @@
           "required": [
             "quest_id",
             "status"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "close_quest",
+        "title": "Close a quest I lead (the user types CLOSE)",
+        "description": "Close (finish) a quest the signed-in user leads, exactly as « Clôturer la quête » in its settings: the quest becomes COMPLETED and read-only, and the completion rewards are distributed. This cannot be undone from here. Two steps, always: (1) call it WITHOUT `confirmation` to get what will happen (subtasks done and unfinished); show it to the user, and when subtasks are unfinished ask whether to validate them all (`remaining: validate`: marked done, with the usual contribution for their assignees) or block them all (`remaining: block`: left undone, frozen with the quest); then ask the user to type the word CLOSE, in capital letters, in their own message. (2) Call it again with `confirmation` set to exactly what the user typed. Never type CLOSE yourself, never infer it from « oui », « ok », « close » in lower case or an earlier instruction: only a user message containing CLOSE in capitals, written after you showed the preview, confirms. The platform refuses when the user does not lead the quest or the quest is already closed. Cancelling a quest (refunds) stays in its settings.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quest_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The quest id, from list_my_quests."
+            },
+            "remaining": {
+              "type": "string",
+              "enum": [
+                "validate",
+                "block"
+              ],
+              "description": "What happens to unfinished subtasks, chosen by the user: validate (done, with contributions) or block (frozen). Required when the quest has unfinished subtasks."
+            },
+            "confirmation": {
+              "type": "string",
+              "description": "Exactly what the user typed to confirm: must be CLOSE in capital letters. Omit on the first call to get the preview."
+            }
+          },
+          "required": [
+            "quest_id"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
