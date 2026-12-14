@@ -7923,6 +7923,7 @@ export type Database = {
           created_by: string | null
           current_version: number
           description: string | null
+          description_i18n: NonNullable<Json>
           detached_from_id: string | null
           id: string
           is_deleted: boolean
@@ -7931,9 +7932,13 @@ export type Database = {
           publisher_company_id: string | null
           publisher_guild_id: string | null
           slug: string
+          source_language: string
           source_quest_id: string | null
           summary: string | null
+          summary_i18n: NonNullable<Json>
           title: string
+          title_i18n: NonNullable<Json>
+          translation_review: string[]
           updated_at: string
         }
         ComputedFields: never
@@ -7944,6 +7949,7 @@ export type Database = {
           created_by?: string | null
           current_version?: number
           description?: string | null
+          description_i18n?: NonNullable<Json>
           detached_from_id?: string | null
           id?: string
           is_deleted?: boolean
@@ -7952,9 +7958,13 @@ export type Database = {
           publisher_company_id?: string | null
           publisher_guild_id?: string | null
           slug: string
+          source_language?: string
           source_quest_id?: string | null
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title: string
+          title_i18n?: NonNullable<Json>
+          translation_review?: string[]
           updated_at?: string
         }
         Update: {
@@ -7964,6 +7974,7 @@ export type Database = {
           created_by?: string | null
           current_version?: number
           description?: string | null
+          description_i18n?: NonNullable<Json>
           detached_from_id?: string | null
           id?: string
           is_deleted?: boolean
@@ -7972,9 +7983,13 @@ export type Database = {
           publisher_company_id?: string | null
           publisher_guild_id?: string | null
           slug?: string
+          source_language?: string
           source_quest_id?: string | null
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title?: string
+          title_i18n?: NonNullable<Json>
+          translation_review?: string[]
           updated_at?: string
         }
         Relationships: [
@@ -8286,15 +8301,21 @@ export type Database = {
           cover_image_url: string | null
           created_at: string
           description: string | null
+          description_i18n: NonNullable<Json>
           edited_by: string | null
           facets: NonNullable<Json>
           id: string
+          language: string | null
           license: string
           methodology_id: string
           note: string | null
+          source_language: string
           summary: string | null
+          summary_i18n: NonNullable<Json>
           title: string
+          title_i18n: NonNullable<Json>
           topic_ids: string[]
+          translation_review: string[]
           version: number
         }
         ComputedFields: never
@@ -8303,15 +8324,21 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           edited_by?: string | null
           facets?: NonNullable<Json>
           id?: string
+          language?: string | null
           license: string
           methodology_id: string
           note?: string | null
+          source_language?: string
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title: string
+          title_i18n?: NonNullable<Json>
           topic_ids?: string[]
+          translation_review?: string[]
           version: number
         }
         Update: {
@@ -8319,15 +8346,21 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           edited_by?: string | null
           facets?: NonNullable<Json>
           id?: string
+          language?: string | null
           license?: string
           methodology_id?: string
           note?: string | null
+          source_language?: string
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title?: string
+          title_i18n?: NonNullable<Json>
           topic_ids?: string[]
+          translation_review?: string[]
           version?: number
         }
         Relationships: [
@@ -15237,6 +15270,7 @@ export type Database = {
           p_cover_image_url?: string
           p_description?: string
           p_facets?: Json
+          p_language?: string
           p_license?: string
           p_note?: string
           p_publisher_company_id?: string
@@ -15249,7 +15283,12 @@ export type Database = {
         Returns: Json
       }
       create_variant: {
-        Args: { p_parent_id: string; p_summary?: string; p_title: string }
+        Args: {
+          p_language?: string
+          p_parent_id: string
+          p_summary?: string
+          p_title: string
+        }
         Returns: Json
       }
       decide_affiliation: {
@@ -15404,6 +15443,10 @@ export type Database = {
         Returns: undefined
       }
       ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
+      entity_awaiting_claim: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: boolean
+      }
       entity_edit_can_decide: {
         Args: { p_id: string; p_type: string; p_uid: string }
         Returns: boolean
@@ -16129,6 +16172,25 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
+      import_methodology_card: {
+        Args: {
+          p_audiences?: string[]
+          p_cover_image_url?: string
+          p_description_i18n?: Json
+          p_facets?: Json
+          p_license?: string
+          p_methodology_id?: string
+          p_note?: string
+          p_publisher_company_id?: string
+          p_publisher_guild_id?: string
+          p_source_language: string
+          p_summary_i18n?: Json
+          p_title_i18n: Json
+          p_topic_ids?: string[]
+          p_user: string
+        }
+        Returns: Json
+      }
       inspiration_engine_signals: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -16381,6 +16443,23 @@ export type Database = {
           p_note: string
           p_summary: string
           p_title: string
+          p_topic_ids: string[]
+          p_user: string
+        }
+        Returns: number
+      }
+      methodology_apply_card_i18n: {
+        Args: {
+          p_audiences: string[]
+          p_cover_image_url: string
+          p_description_i18n: Json
+          p_facets: Json
+          p_id: string
+          p_languages: string[]
+          p_license: string
+          p_note: string
+          p_summary_i18n: Json
+          p_title_i18n: Json
           p_topic_ids: string[]
           p_user: string
         }
@@ -16957,6 +17036,22 @@ export type Database = {
         Returns: number
       }
       quest_effective_access: { Args: { _quest_id: string }; Returns: Json }
+      quest_entity_links: {
+        Args: { _entity_id?: string; _entity_type?: string; _quest_id?: string }
+        Returns: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          link_id: string
+          link_type: string
+          logo_url: string
+          name: string
+          quest_id: string
+          quest_title: string
+          requested_by: string
+          state: string
+        }[]
+      }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
@@ -17449,6 +17544,7 @@ export type Database = {
           p_description?: string
           p_expected_version: number
           p_facets?: Json
+          p_language?: string
           p_license?: string
           p_methodology_id: string
           p_note?: string
