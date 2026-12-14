@@ -146,10 +146,7 @@ BEGIN
     v_pub_type := nullif(upper(btrim(coalesce(v_item->>'publisher_type', ''))), '');
     v_pub_id := NULL; v_pub_name := NULL;
     IF v_pub_type IS NOT NULL OR nullif(v_item->>'publisher_id', '') IS NOT NULL THEN
-      IF v_variant_id IS NOT NULL THEN
-        -- create_variant publie au nom de la personne : une variante n'a pas de structure éditrice.
-        v_skipped := v_skipped || jsonb_build_object('title', left(v_title, 80), 'reason', 'variant_has_no_publisher'); CONTINUE;
-      END IF;
+      -- Une variante peut aussi avoir une structure éditrice (PA, 2026-12-14 ; create_variant, 20270118150000).
       BEGIN v_pub_id := (v_item->>'publisher_id')::uuid;
       EXCEPTION WHEN invalid_text_representation THEN v_pub_id := NULL;
       END;

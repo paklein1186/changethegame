@@ -9,7 +9,7 @@ export default defineTool({
   title: "Propose a new methodology (the user creates it in one click)",
   description:
     "Propose a new methodology to changethegame. A methodology is a reusable way of doing things that other people can apply on their own: a workshop format, a fresque, a serious game, a guide, a protocol, a facilitation method. It is not a project, a service offer, an organisation or a one-off training session: for those use propose_quest_items, the user's services or propose_integration. " +
-    "Always call `search_methodologies` first, with a few keywords of the name and of what it does: never propose one that already exists under another wording. When it exists, do not duplicate it: offer `declare_my_practice` if the user practises it, propose a variant (variant_of = its id) when the user's way of doing it differs (other audience, other format, other hazard), or point the user to its page to add documents or ask its stewards for changes. A methodology already on changethegame under the same name comes back in `already_exists` and is not proposed; send it again with really_different only if the user says it is another one. " +
+    "Always call `search_methodologies` first, with a few keywords of the name and of what it does: never propose one that already exists under another wording. When it exists, do not duplicate it: offer `declare_my_practice` if the user practises it, propose a variant (variant_of = its id, published in the user's name or by a structure they administer) when the user's way of doing it differs (other audience, other format, other hazard), or point the user to its page to add documents or ask its stewards for changes. A methodology already on changethegame under the same name comes back in `already_exists` and is not proposed; send it again with really_different only if the user says it is another one. " +
     "Nothing is created by this tool: each methodology waits in « Mon espace › Mon assistant », where the user reads, corrects and creates it in one click with their own rights; they become its steward. Only propose with the user's agreement and only what the source or the user says: never filler text, never an invented licence. Its card is public under an open licence (CC BY-SA 4.0 by default): give the source's licence when it states one.",
   inputSchema: {
     methodologies: z.array(z.object({
@@ -26,7 +26,7 @@ export default defineTool({
       publisher: z.object({
         type: z.enum(["GUILD", "COMPANY"]),
         id: z.string().uuid(),
-      }).optional().describe("A guild or organisation the user administers (from list_my_entities) that publishes it. Leave out to publish in the user's own name. Not for a variant."),
+      }).optional().describe("A guild or organisation the user administers (from list_my_entities) that publishes it. Leave out to publish in the user's own name. A variant may have one too."),
       variant_of: z.string().uuid().optional().describe("The id of an existing methodology (from search_methodologies) when this is the user's variant of it."),
       really_different: z.boolean().default(false).describe("The user says it differs from the methodology of the same name already on changethegame."),
       source: z.string().trim().max(500).optional().describe("Where it was found: page address, document name, or 'conversation'."),
@@ -70,7 +70,7 @@ export default defineTool({
       unknown_themes: [...new Set(unknownThemes)],
       themes: unknownThemes.length ? topics.map((t) => t.name) : undefined,
       review_url: `${SITE}/work?tab=assistant`,
-      next_step: "Tell the user that each proposed methodology waits in « Mon assistant » (review_url), where they correct it and create it in one click. For each one already on changethegame, offer declare_my_practice, a variant (variant_of) or adding to it from its page, never a duplicate. Skipped reasons: publisher_forbidden (the user does not administer that structure), already_proposed, unknown_facet, unknown_topic, variant_parent_not_found, variant_has_no_publisher, too_many_today (20 per day).",
+      next_step: "Tell the user that each proposed methodology waits in « Mon assistant » (review_url), where they correct it and create it in one click. For each one already on changethegame, offer declare_my_practice, a variant (variant_of) or adding to it from its page, never a duplicate. Skipped reasons: publisher_forbidden (the user does not administer that structure), already_proposed, unknown_facet, unknown_topic, variant_parent_not_found, too_many_today (20 per day).",
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },

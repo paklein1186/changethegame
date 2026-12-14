@@ -1,5 +1,6 @@
 -- Méthodologies proposées par l'assistant (20270118140000_methodology_proposals.sql) : déposées dans « Mon assistant »,
 -- jamais créées ni publiées sans la personne, sans doublon d'une méthodologie existante.
+-- Et les variantes publiées au nom d'une structure (20270118150000_methodology_variant_publisher.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/methodology_proposals.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -93,9 +94,33 @@ SELECT pg_temp.expect('… et au nom de son organisation, avec son nom gardé po
   pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
     '[{"title":"Guide des haies","publisher_type":"COMPANY","publisher_id":"fa140000-0000-4000-8000-0000000000c1"}]')#>>'{saved,0,id}')::uuid)$q$),
   'Coopérative de test méthodes');
-SELECT pg_temp.expect('une variante n''a pas de structure éditrice',
-  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.propose_methodologies('[{"title":"Variante éditée","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')#>>'{skipped,0,reason}'$q$),
-  'variant_has_no_publisher');
+SELECT pg_temp.expect('une variante se propose aussi au nom d''une structure administrée (20270118150000)',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
+    '[{"title":"Variante éditée","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')#>>'{saved,0,id}')::uuid)$q$),
+  'Réseau de test méthodes');
+SELECT pg_temp.expect('… mais pas au nom d''une structure qu''on n''administre pas',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.propose_methodologies('[{"title":"Variante d''un membre","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')#>>'{skipped,0,reason}'$q$),
+  'publisher_forbidden');
+
+-- ─── create_variant avec une structure éditrice (20270118150000) ──────────────────────────────────────────────────
+SELECT pg_temp.expect('un simple membre ne crée pas de variante au nom de la guilde',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Variante du membre',
+    p_publisher_guild_id => 'fa140000-0000-4000-8000-0000000000a1')::text$q$),
+  '42501');
+SELECT pg_temp.expect('une seule structure éditrice',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Variante double',
+    p_publisher_guild_id => 'fa140000-0000-4000-8000-0000000000a1', p_publisher_company_id => 'fa140000-0000-4000-8000-0000000000c1')::text$q$),
+  'P0001');
+SELECT pg_temp.expect('l''admin de l''organisation crée une variante en son nom',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Fresque test coopérative',
+    p_publisher_company_id => 'fa140000-0000-4000-8000-0000000000c1')->>'slug'$q$),
+  'fresque-test-cooperative');
+SELECT pg_temp.expect('la variante garde l''original et sa structure éditrice',
+  (SELECT concat_ws(',', parent_id, publisher_company_id, publisher_guild_id IS NULL) FROM public.methodologies WHERE slug = 'fresque-test-cooperative'),
+  'fa140000-0000-4000-8000-0000000000f1,fa140000-0000-4000-8000-0000000000c1,true');
+SELECT pg_temp.expect('sans structure, une variante reste possible',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Fresque test du membre')->>'slug'$q$),
+  'fresque-test-du-membre');
 
 -- ─── Jamais publiée sans la personne, ni lue ou décidée par une autre ──────────────────────────────────────────────
 INSERT INTO public.assistant_settings (user_id, auto_kinds, auto_internal)

@@ -115,7 +115,11 @@ export async function createProposedMethodology(client: any = ANY(), p: Methodol
     if (error) throw error;
     return { id: String(data.id), slug: String(data.slug) };
   }
-  const { data, error } = await client.rpc("create_variant", { p_parent_id: p.variant_of, p_title: p.title.trim(), p_summary: p.summary?.trim() || null });
+  const publisher = methodologyCreateArgs(p);
+  const { data, error } = await client.rpc("create_variant", {
+    p_parent_id: p.variant_of, p_title: p.title.trim(), p_summary: p.summary?.trim() || null,
+    p_publisher_guild_id: publisher.p_publisher_guild_id, p_publisher_company_id: publisher.p_publisher_company_id,
+  });
   if (error) throw error;
   const created = { id: String(data.id), slug: String(data.slug) };
   if (!variantNeedsUpdate(p)) return created;

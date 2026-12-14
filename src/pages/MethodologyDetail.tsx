@@ -188,6 +188,7 @@ export default function MethodologyDetail() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [variantTitle, setVariantTitle] = useState("");
+  const [variantPublisher, setVariantPublisher] = useState("none");
   const [variantOpen, setVariantOpen] = useState(false);
   const [detachOpen, setDetachOpen] = useState(false);
   const [entityChoice, setEntityChoice] = useState("");
@@ -220,7 +221,12 @@ export default function MethodologyDetail() {
 
   const createVariant = async () => {
     try {
-      const res = await variant.mutateAsync({ p_parent_id: m.id, p_title: variantTitle.trim() });
+      // Une variante peut être publiée au nom d'une structure que la personne administre (create_variant vérifie).
+      const [pubType, pubId] = variantPublisher === "none" ? [null, null] : variantPublisher.split(":");
+      const res = await variant.mutateAsync({
+        p_parent_id: m.id, p_title: variantTitle.trim(),
+        p_publisher_guild_id: pubType === "GUILD" ? pubId : null, p_publisher_company_id: pubType === "COMPANY" ? pubId : null,
+      });
       setVariantOpen(false);
       setVariantTitle("");
       toast.success(t("methodologies.variants.created"));
@@ -286,6 +292,15 @@ export default function MethodologyDetail() {
                 <Input id="variant-title" value={variantTitle} maxLength={200} onChange={(e) => setVariantTitle(e.target.value)} />
                 <Button size="sm" disabled={variant.isPending || variantTitle.trim().length < 2} onClick={createVariant}>{t("methodologies.variants.confirm")}</Button>
               </div>
+              {myEntities.length > 0 && (
+                <Select value={variantPublisher} onValueChange={setVariantPublisher}>
+                  <SelectTrigger aria-label={t("methodologies.edit.publisher")}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("methodologies.edit.publisherNone")}</SelectItem>
+                    {myEntities.map((e) => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           )}
 

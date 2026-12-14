@@ -103,8 +103,10 @@ describe("validation d'une méthodologie proposée", () => {
       create_variant: { data: { id: "v1", slug: "variante" }, error: null },
       update_methodology: { data: 2, error: null },
     });
-    await createProposedMethodology(client, { title: "Variante", variant_of: "m0", description: "pour les enfants" });
+    await createProposedMethodology(client, { title: "Variante", variant_of: "m0", description: "pour les enfants", publisher_type: "GUILD", publisher_id: "g1" });
     expect(calls.map((c) => c.name)).toEqual(["create_variant", "update_methodology"]);
+    // L'éditrice choisie est transmise : create_variant vérifie que la personne administre la structure.
+    expect(calls[0].args).toMatchObject({ p_parent_id: "m0", p_publisher_guild_id: "g1", p_publisher_company_id: null });
     expect(calls[1].args).toMatchObject({ p_methodology_id: "v1", p_description: "pour les enfants", p_topic_ids: ["t-eau"], p_license: null });
   });
 
