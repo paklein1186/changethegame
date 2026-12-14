@@ -724,11 +724,11 @@ DROP POLICY IF EXISTS "Methodology documents are public" ON storage.objects;
 CREATE POLICY "Methodology documents are public" ON storage.objects FOR SELECT
   USING (bucket_id = 'methodology-documents');
 DROP POLICY IF EXISTS "Methodology editors upload documents" ON storage.objects;
-CREATE POLICY "Methodology editors upload documents" ON storage.objects FOR INSERT
+CREATE POLICY "Methodology editors upload documents" ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'methodology-documents'
     AND public.can_edit_methodology(public.notification_uuid((storage.foldername(name))[1]), auth.uid()));
 DROP POLICY IF EXISTS "Methodology editors remove documents" ON storage.objects;
-CREATE POLICY "Methodology editors remove documents" ON storage.objects FOR DELETE
+CREATE POLICY "Methodology editors remove documents" ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'methodology-documents'
     AND public.can_edit_methodology(public.notification_uuid((storage.foldername(name))[1]), auth.uid()));
 

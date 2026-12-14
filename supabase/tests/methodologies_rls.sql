@@ -13,7 +13,8 @@ INSERT INTO public.profiles (user_id, name) VALUES
   ('f9a00000-0000-4000-8000-000000000001', 'Sami'), ('f9a00000-0000-4000-8000-000000000002', 'Paula'),
   ('f9a00000-0000-4000-8000-000000000003', 'Vera'), ('f9a00000-0000-4000-8000-000000000004', 'Alix'),
   ('f9a00000-0000-4000-8000-000000000005', 'Xavier')
-ON CONFLICT DO NOTHING;
+-- La création d'un compte crée déjà son profil (sans nom) : on y écrit le nom.
+ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO public.guilds (id, name, type, created_by_user_id)
 VALUES ('f9a00000-0000-4000-8000-0000000000a1', 'Agora test', 'NETWORK', 'f9a00000-0000-4000-8000-000000000004');
 INSERT INTO public.guild_members (guild_id, user_id, role) VALUES
@@ -38,7 +39,8 @@ BEGIN
   END;
   RESET ROLE;
   PERFORM set_config('request.jwt.claims', '', true);
-  RETURN v_out;
+  -- Une fonction sans valeur de retour (void) rend '' : on le lit « ok ».
+  RETURN CASE WHEN v_out = '' THEN 'ok' ELSE v_out END;
 END $$;
 CREATE FUNCTION pg_temp.expect(p_label text, p_got text, p_want text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -140,9 +142,12 @@ SELECT pg_temp.expect('pas de reconnaissance sans déclaration',
 SELECT pg_temp.expect('la gardienne reconnaît p2, qui est prévenu',
   pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
     $q$SELECT coalesce(public.recognise_practitioner((SELECT m FROM ids), 'f9a00000-0000-4000-8000-000000000002')::text, 'ok')$q$)
-  || ':' || (SELECT status FROM public.methodology_practitioners WHERE user_id = 'f9a00000-0000-4000-8000-000000000002')
-  || ':' || (SELECT count(*) FROM public.notifications WHERE user_id = 'f9a00000-0000-4000-8000-000000000002'
-     AND type = 'METHODOLOGY_PRACTICE_RECOGNISED'), 'ok:recognised:1');
+  -- Relu par ask : une sous-requête de la même instruction ne verrait pas ce que l'appel vient d'écrire.
+  || ':' || pg_temp.ask('f9a00000-0000-4000-8000-000000000002',
+    $q$SELECT status FROM public.methodology_practitioners WHERE user_id = 'f9a00000-0000-4000-8000-000000000002'$q$)
+  || ':' || pg_temp.ask('f9a00000-0000-4000-8000-000000000002',
+    $q$SELECT count(*)::text FROM public.notifications WHERE user_id = 'f9a00000-0000-4000-8000-000000000002'
+     AND type = 'METHODOLOGY_PRACTICE_RECOGNISED'$q$), 'ok:recognised:1');
 SELECT pg_temp.expect('on ne se reconnaît pas soi-même',
   pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
     $q$SELECT coalesce(public.declare_practice((SELECT m FROM ids))::text, '')
@@ -213,8 +218,8 @@ SELECT pg_temp.expect('seul·e sa créatrice ou son créateur détache la varian
 SELECT pg_temp.expect('v3 détache : la filiation reste',
   pg_temp.ask('f9a00000-0000-4000-8000-000000000003',
     $q$SELECT coalesce(public.detach_variant((SELECT id FROM public.methodologies WHERE slug = 'fresque-des-inondations-version-rurale'))::text, 'ok')$q$)
-  || ':' || (SELECT (parent_id IS NULL AND detached_from_id IS NOT NULL)::text FROM public.methodologies
-             WHERE slug = 'fresque-des-inondations-version-rurale'), 'ok:true');
+  || ':' || pg_temp.ask(NULL, $q$SELECT (parent_id IS NULL AND detached_from_id IS NOT NULL)::text FROM public.methodologies
+             WHERE slug = 'fresque-des-inondations-version-rurale'$q$), 'ok:true');
 
 -- ─── Documents ────────────────────────────────────────────────────────────────────────────────────────────────────
 SELECT pg_temp.expect('une personne sans lien n''ajoute pas de document',
