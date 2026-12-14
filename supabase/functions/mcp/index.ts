@@ -120,14 +120,14 @@ var VARIANTS = {
   y: "y\xFD\xFF\u0177",
   z: "z\u017A\u017C\u017E"
 };
-var LIGATURES = { oe: "\u0153\u0152", ae: "\xE6\xC6", ss: "\xDF" };
+var LIGATURES = { oe: "\u0153", ae: "\xE6", ss: "\xDF" };
 var SEPARATOR = "[ '\u2019_-]+";
 var letterClass = (c) => {
   const v = VARIANTS[c];
-  return v ? `[${v}${v.toUpperCase()}]` : c;
+  return v ? `[${v}]` : c;
 };
 function searchPattern(term) {
-  const t = foldSearch(term).replace(/[\\"[\]^%*]/g, " ").replace(/[\s'’_-]+/g, " ").trim().slice(0, 100);
+  const t = foldSearch(term).replace(/[\\"[\]^%*]/g, " ").replace(/[\s'’_-]+/g, " ").trim().slice(0, 60);
   let out = "";
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
@@ -144,6 +144,16 @@ function searchPattern(term) {
 function searchOr(columns, term) {
   const p = searchPattern(term);
   return columns.map((c) => `${c}.imatch."${p}"`).join(",");
+}
+var SEARCH_OR_MAX_LENGTH = 5e3;
+function searchOrWithin(columns = [""], term = "", maxLength = SEARCH_OR_MAX_LENGTH) {
+  let kept = columns.slice();
+  let filter = searchOr(kept, term);
+  while (kept.length > 1 && encodeURIComponent(filter).length > maxLength) {
+    kept = kept.slice(0, -1);
+    filter = searchOr(kept, term);
+  }
+  return filter;
 }
 
 // src/lib/mcp/tools/search-quests.ts
@@ -2967,29 +2977,32 @@ var search_methodologies_default = defineTool40({
     let ids = null;
     for (const [kind, code] of [["hazard", hazard], ["scale", scale], ["approach", approach], ["usage", usage]]) {
       if (!code) continue;
-      const { data: rows3, error: facetError } = await client.from("methodology_facet_values").select("methodology_id").eq("kind", String(kind)).eq("code", String(code)).limit(1e3);
+      const { data: rows4, error: facetError } = await client.from("methodology_facet_values").select("methodology_id").eq("kind", String(kind)).eq("code", String(code)).limit(1e3);
       if (facetError) return { content: [{ type: "text", text: facetError.message }], isError: true };
-      const found = (rows3 ?? []).map((r) => String(r.methodology_id));
+      const found = (rows4 ?? []).map((r) => String(r.methodology_id));
       ids = ids === null ? found : ids.filter((id) => found.includes(id));
     }
-    let q = client.from("methodologies").select("id, slug, title, summary, source_language, title_i18n, summary_i18n, translation_review, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(limit ?? 10);
+    const manyIds = ids !== null && ids.length > 100;
+    const keep = new Set(ids ?? []);
+    let q = client.from("methodologies").select("id, slug, title, summary, source_language, title_i18n, summary_i18n, translation_review, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(manyIds ? 500 : limit ?? 10);
     if (query) {
-      q = q.or(searchOr([
+      q = q.or(searchOrWithin([
         "title",
-        "summary",
-        "description",
         "title_i18n->>fr",
         "title_i18n->>en",
+        "summary",
         "summary_i18n->>fr",
         "summary_i18n->>en",
+        "description",
         "description_i18n->>fr",
         "description_i18n->>en"
       ], query));
     }
-    if (ids !== null) q = q.in("id", ids.length > 0 ? ids.slice(0, 500) : ["00000000-0000-0000-0000-000000000000"]);
-    const { data, error } = await q;
+    if (ids !== null && !manyIds) q = q.in("id", ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const { data: rows3, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const methodologies = Array.from(data ?? [], (m) => {
+    const data = manyIds ? (rows3 ?? []).filter((m) => keep.has(String(Object(m).id))).slice(0, limit ?? 10) : rows3 ?? [];
+    const methodologies = Array.from(data, (m) => {
       const practitioners = Array.from(Object(m).methodology_practitioners ?? [], (p) => String(Object(p).status ?? ""));
       const source2 = m.source_language === "en" ? "en" : "fr";
       const wanted = language ?? source2;

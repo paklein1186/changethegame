@@ -2,7 +2,7 @@ import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
 import { SITE } from "../links";
-import { searchOr } from "../../searchText";
+import { searchOrWithin } from "../../searchText";
 import { METHODOLOGY_DEFINITION } from "../../methodologyDefinition";
 
 export default defineTool({
@@ -32,19 +32,24 @@ export default defineTool({
       const found = (rows ?? []).map((r) => String(r.methodology_id));
       ids = ids === null ? found : ids.filter((id) => found.includes(id));
     }
+    // Plus de 100 identifiants ne tiennent pas dans l'adresse : la sélection se fait alors après la lecture.
+    const manyIds = ids !== null && ids.length > 100;
+    const keep = new Set(ids ?? []);
     let q = client.from("methodologies")
       .select("id, slug, title, summary, source_language, title_i18n, summary_i18n, translation_review, license, parent_id, updated_at, methodology_practitioners(status)")
       .eq("is_deleted", false)
       .order("updated_at", { ascending: false })
-      .limit(limit ?? 10);
+      .limit(manyIds ? 500 : (limit ?? 10));
     if (query) {
-      q = q.or(searchOr(["title", "summary", "description", "title_i18n->>fr", "title_i18n->>en", "summary_i18n->>fr",
-        "summary_i18n->>en", "description_i18n->>fr", "description_i18n->>en"], query));
+      // Par ordre d'importance : une longue recherche laisse de côté les descriptions traduites plutôt que d'échouer.
+      q = q.or(searchOrWithin(["title", "title_i18n->>fr", "title_i18n->>en", "summary", "summary_i18n->>fr",
+        "summary_i18n->>en", "description", "description_i18n->>fr", "description_i18n->>en"], query));
     }
-    if (ids !== null) q = q.in("id", ids.length > 0 ? ids.slice(0, 500) : ["00000000-0000-0000-0000-000000000000"]);
-    const { data, error } = await q;
+    if (ids !== null && !manyIds) q = q.in("id", ids.length > 0 ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const { data: rows, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    const methodologies = Array.from(data ?? [], (m) => {
+    const data = manyIds ? (rows ?? []).filter((m) => keep.has(String(Object(m).id))).slice(0, limit ?? 10) : (rows ?? []);
+    const methodologies = Array.from(data, (m) => {
       const practitioners = Array.from(Object(m).methodology_practitioners ?? [], (p) => String(Object(p).status ?? ""));
       // Même repli que src/lib/methodologyText.ts (écrit ici : le connecteur généré perd les annotations des
       // fonctions partagées) : la langue demandée, puis la langue d'origine, puis l'autre.
