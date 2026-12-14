@@ -28,7 +28,7 @@ const ACTIONS = [
     icon: Briefcase,
     get title() { return i18n.t("uiOrganizationNextSteps.postAJobPosition"); },
     get desc() { return i18n.t("uiOrganizationNextSteps.addContractPositionsWithLocationSkills"); },
-    link: (_id: string) => "/jobs",
+    link: (id: string) => `/companies/${id}?tab=jobs`,
     color: "text-blue-500",
     bgColor: "bg-blue-500/10",
   },

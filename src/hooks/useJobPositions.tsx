@@ -18,37 +18,30 @@ export function useJobPositionsForCompany(companyId: string | undefined) {
   });
 }
 
-export function useAllJobPositions() {
+/**
+ * One need without a quest (`job_positions` row), for its page `/needs/<id>`. The read policy shows active rows to
+ * everyone and closed ones to their author only; the page says when a need is no longer open.
+ */
+export function useJobPosition(id: string | undefined) {
   return useQuery({
-    queryKey: ["job-positions", "all"],
+    queryKey: ["job-positions", "one", id],
+    enabled: !!id,
     queryFn: async () => {
-      // Fetch jobs with company + topic/territory joins (no FK to profiles for creator)
-      const { data: jobs, error } = await supabase
+      const { data: job, error } = await supabase
         .from("job_positions" as any)
-        .select("*, companies:company_id(id, name, logo_url), job_position_topics(topic_id, topics:topic_id(id, name, slug)), job_position_territories(territory_id, territories:territory_id(id, name))")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
+        .select("*, companies:company_id(id, name, logo_url), job_position_territories(territory_id, territories:territory_id(id, name))")
+        .eq("id", id!)
+        .maybeSingle();
       if (error) throw error;
-
-      // Fetch creator profiles separately
-      const creatorIds = [...new Set((jobs as any[]).map((j: any) => j.created_by_user_id).filter(Boolean))];
-      const creatorsMap: Record<string, any> = {};
-      if (creatorIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("user_id, name, avatar_url")
-          .in("user_id", creatorIds);
-        if (profiles) {
-          for (const p of profiles) {
-            creatorsMap[p.user_id] = { id: p.user_id, name: p.name, avatar_url: p.avatar_url };
-          }
-        }
-      }
-
-      return (jobs as any[]).map((j: any) => ({
-        ...j,
-        creator: creatorsMap[j.created_by_user_id] || null,
-      }));
+      if (!job) return null;
+      const row = job as any;
+      // No foreign key to profiles: the author's name is read apart (null when the reader may not see it).
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("user_id, name, avatar_url")
+        .eq("user_id", row.created_by_user_id)
+        .maybeSingle();
+      return { ...row, creator_name: profile?.name ?? null, creator_avatar: profile?.avatar_url ?? null };
     },
   });
 }
@@ -100,8 +93,9 @@ export function useCreateJobPosition() {
       return data;
     },
     onSuccess: (_, vars) => {
-      qc.invalidateQueries({ queryKey: ["job-positions", "company", vars.company_id] });
-      qc.invalidateQueries({ queryKey: ["job-positions", "all"] });
+      qc.invalidateQueries({ queryKey: ["job-positions"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs-territories"] });
     },
   });
 }
@@ -151,8 +145,9 @@ export function useUpdateJobPosition() {
       return params;
     },
     onSuccess: (_, vars) => {
-      qc.invalidateQueries({ queryKey: ["job-positions", "company", vars.company_id] });
-      qc.invalidateQueries({ queryKey: ["job-positions", "all"] });
+      qc.invalidateQueries({ queryKey: ["job-positions"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs-territories"] });
     },
   });
 }
@@ -169,8 +164,9 @@ export function useDeleteJobPosition() {
       return companyId;
     },
     onSuccess: (companyId) => {
-      qc.invalidateQueries({ queryKey: ["job-positions", "company", companyId] });
-      qc.invalidateQueries({ queryKey: ["job-positions", "all"] });
+      qc.invalidateQueries({ queryKey: ["job-positions"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs"] });
+      qc.invalidateQueries({ queryKey: ["explore-needs-territories"] });
     },
   });
 }

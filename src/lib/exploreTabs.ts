@@ -1,6 +1,7 @@
 /**
  * Explorer's former « Opportunités » tab (`?tab=jobs`, PA's decision, 2026-12-14) mixed services, job offers, missions
- * and courses; services and courses have their own tabs, job offers their board (`/jobs`), missions are quests.
+ * and courses; services and courses have their own tabs, job offers are needs without a quest in this tab
+ * (`src/lib/structureNeeds.ts`), missions are quests.
  * What it was meant for, the quests and needs that match the person's skills, is Explorer › Besoins › « Pour moi ».
  * Old addresses (`?tab=jobs`, `?tab=jobs&sub=opportunities`, `?tab=opportunities`, `/opportunities`) land there.
  */
