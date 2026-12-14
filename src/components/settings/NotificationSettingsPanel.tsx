@@ -125,7 +125,7 @@ export function NotificationSettingsPanel() {
                       {theme.emailKey ? (
                         <>
                           <Switch checked={on(theme.emailKey)} disabled={!email} onCheckedChange={(v) => set(theme.emailKey!, v)} aria-label={`${t(`notifSettings.theme.${theme.id}`)} — ${t("notifSettings.colEmail")}`} />
-                          <span className="text-[11px] text-muted-foreground">{t("notifSettings.instant")}</span>
+                          <span className="text-[11px] text-muted-foreground">{t(`notifSettings.${theme.emailHintKey ?? "instant"}`)}</span>
                         </>
                       ) : (
                         <span className={cn("text-[11px] text-muted-foreground", !email && "opacity-50")}>{t("notifSettings.inDigest")}</span>

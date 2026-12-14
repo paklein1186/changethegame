@@ -16015,6 +16015,22 @@
     "companyClaimRefused": {
       "title": "Request declined",
       "body": "Your request to manage « {{entity}} » was not accepted"
+    },
+    "opportunityLead": {
+      "title": "Someone could help “{{quest}}”",
+      "body": "{{names}} — for: {{need}}"
+    },
+    "opportunityLeadMany": {
+      "title": "New leads for your quests",
+      "body": "{{quests}}"
+    },
+    "opportunityHelper": {
+      "title": "“{{quest}}” could use your help",
+      "body": "Need: {{need}} — you offer: {{offer}}"
+    },
+    "opportunityHelperMany": {
+      "title": "Some quests could use your help",
+      "body": "{{quests}}"
     }
   },
   "guildDelete": {
@@ -16160,7 +16176,8 @@
       "quests": "My quests",
       "messages": "Messages and mentions",
       "guilds": "My guilds and organizations",
-      "follows": "Follows and recognition"
+      "follows": "Follows and recognition",
+      "opportunities": "Opportunities"
     },
     "row": {
       "bookingStatus": "My bookings: confirmed, declined, cancelled",
@@ -16185,7 +16202,8 @@
       "followedEvents": "New events from organizations I follow",
       "followedServices": "New services from people I follow",
       "followedCourses": "New courses from organizations I follow",
-      "xp": "XP and achievements"
+      "xp": "XP and achievements",
+      "opportunityMatches": "When someone could help my quests, or a quest could use my help"
     },
     "alert": {
       "newUsers": "New sign-ups",
@@ -16213,7 +16231,8 @@
     "pushDenied": "Blocked by the browser: allow them in its settings.",
     "pushBlocked": "Notifications blocked",
     "pushBlockedHint": "Allow notifications for this site in your browser settings.",
-    "savedAutomatically": "Every change is saved right away."
+    "savedAutomatically": "Every change is saved right away.",
+    "dailyAtMost": "grouped, once a day at most"
   },
   "referrals": {
     "title": "Referrals",

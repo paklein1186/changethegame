@@ -16015,6 +16015,22 @@
     "companyClaimRefused": {
       "title": "Demande non retenue",
       "body": "Votre demande pour gérer « {{entity}} » n'a pas été retenue"
+    },
+    "opportunityLead": {
+      "title": "Quelqu'un pourrait aider « {{quest}} »",
+      "body": "{{names}} — pour : {{need}}"
+    },
+    "opportunityLeadMany": {
+      "title": "De nouvelles pistes pour vos quêtes",
+      "body": "{{quests}}"
+    },
+    "opportunityHelper": {
+      "title": "« {{quest}} » pourrait avoir besoin de vous",
+      "body": "Besoin : {{need}} — vous proposez : {{offer}}"
+    },
+    "opportunityHelperMany": {
+      "title": "Des quêtes pourraient avoir besoin de vous",
+      "body": "{{quests}}"
     }
   },
   "guildDelete": {
@@ -16160,7 +16176,8 @@
       "quests": "Mes quêtes",
       "messages": "Messages et mentions",
       "guilds": "Mes guildes et organisations",
-      "follows": "Suivis et reconnaissance"
+      "follows": "Suivis et reconnaissance",
+      "opportunities": "Opportunités"
     },
     "row": {
       "bookingStatus": "Mes réservations : confirmation, refus, annulation",
@@ -16185,7 +16202,8 @@
       "followedEvents": "Nouveaux événements des structures suivies",
       "followedServices": "Nouveaux services des personnes suivies",
       "followedCourses": "Nouvelles formations des structures suivies",
-      "xp": "XP et réussites"
+      "xp": "XP et réussites",
+      "opportunityMatches": "Quand quelqu'un pourrait aider mes quêtes, ou quand une quête pourrait avoir besoin de moi"
     },
     "alert": {
       "newUsers": "Nouvelles inscriptions",
@@ -16213,7 +16231,8 @@
     "pushDenied": "Bloquées par le navigateur : autorisez-les dans ses réglages.",
     "pushBlocked": "Notifications bloquées",
     "pushBlockedHint": "Autorisez les notifications pour ce site dans les réglages du navigateur.",
-    "savedAutomatically": "Chaque changement est enregistré aussitôt."
+    "savedAutomatically": "Chaque changement est enregistré aussitôt.",
+    "dailyAtMost": "regroupé, une fois par jour au plus"
   },
   "referrals": {
     "title": "Parrainages",
