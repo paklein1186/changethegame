@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useState, useMemo, lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Users, Search, ArrowUpDown, Sparkles, LayoutGrid, Map, Shield } from "lucide-react";
+import { Users, Search, ArrowUpDown, Sparkles, LayoutGrid, Map, Shield, Briefcase } from "lucide-react";
 import { useExploreGridDensity } from "@/pages/ExploreHub";
 import { supabase } from "@/integrations/supabase/client";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -28,6 +28,9 @@ import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
 import { useTrustSummaryBatch } from "@/hooks/useTrustSummary";
 import { searchOr } from "@/lib/searchText";
+import { featuredSkills } from "@/lib/capabilitySectors";
+import { capabilityLabel } from "@/lib/capabilityText";
+import { postExcerpt } from "@/lib/homeActivity";
 
 // ─── Types ───────────────────────────────────────────────────
 interface ExploreUser {
@@ -43,6 +46,11 @@ interface ExploreUser {
   created_at: string;
   topics: { id: string; name: string }[];
   territories: { id: string; name: string; latitude?: number; longitude?: number }[];
+  /** Trois compétences confirmées, du secteur le plus fourni d'abord (lues avec un compte seulement). */
+  skills: { id: string; label: string; label_i18n?: Record<string, string> | null }[];
+  skillCount: number;
+  /** Services qui se réservent. */
+  serviceCount: number;
 }
 
 const PAGE_SIZE = 24;
@@ -135,10 +143,25 @@ function useExploreUsers(filters: {
 
       const userIds = profiles.map((p) => p.user_id).filter(Boolean) as string[];
 
-      const [topicsRes, terrRes] = await Promise.all([
+      const [topicsRes, terrRes, skillsRes, servicesRes] = await Promise.all([
         supabase.from("user_topics").select("user_id, topic_id, topics(id, name)").in("user_id", userIds),
         supabase.from("user_territories").select("user_id, territory_id, territories(id, name, latitude, longitude)").in("user_id", userIds),
+        // Compétences confirmées et services : ce que la personne apporte (PA, 2026-12-14). Sans compte, la base
+        // refuse les compétences : la carte n'en montre pas.
+        (supabase as any).from("capabilities").select("id, owner_id, label, label_i18n, status, is_domain, sector_topic_id, sector_confirmed")
+          .eq("owner_type", "profile").eq("status", "confirmed").in("owner_id", userIds),
+        supabase.from("services").select("id, provider_user_id").in("provider_user_id", userIds)
+          .eq("is_active", true).eq("is_draft", false).eq("is_deleted", false),
       ]);
+
+      // `Map` est ici l'icône de la carte (lucide).
+      const skillRows = new globalThis.Map<string, any[]>();
+      for (const c of ((skillsRes as any).data ?? []) as any[]) {
+        if (c.is_domain) continue;
+        skillRows.set(c.owner_id, [...(skillRows.get(c.owner_id) ?? []), c]);
+      }
+      const serviceCount = new globalThis.Map<string, number>();
+      for (const s of (servicesRes.data ?? []) as any[]) serviceCount.set(s.provider_user_id, (serviceCount.get(s.provider_user_id) ?? 0) + 1);
 
       const topicMap: Record<string, { id: string; name: string }[]> = {};
       (topicsRes.data ?? []).forEach((row: any) => {
@@ -172,6 +195,9 @@ function useExploreUsers(filters: {
         created_at: p.created_at ?? "",
         topics: topicMap[p.user_id ?? ""] ?? [],
         territories: terrMap[p.user_id ?? ""] ?? [],
+        skills: featuredSkills(skillRows.get(p.user_id ?? "") ?? [], 3),
+        skillCount: (skillRows.get(p.user_id ?? "") ?? []).length,
+        serviceCount: serviceCount.get(p.user_id ?? "") ?? 0,
       }));
 
       return { users, total: count ?? 0 };
@@ -439,7 +465,7 @@ function UserCardGrid({ users, isLoggedIn }: { users: ExploreUser[]; isLoggedIn:
 // ─── User Card ───────────────────────────────────────────────
 
 function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user: ExploreUser; isLoggedIn: boolean; isFollowed?: boolean; trustSummary?: import("@/hooks/useTrustSummary").TrustSummary }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const displayName = isLoggedIn ? user.name : redactName(user.name);
   const personaLabel = PERSONA_LABELS[user.persona_type];
 
@@ -490,6 +516,26 @@ function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user
             <span className="text-[9px] text-muted-foreground">· {trustSummary.publicAttestationCount} attestation{trustSummary.publicAttestationCount !== 1 ? "s" : ""}</span>
           )}
         </div>
+      )}
+      {/* À propos, compétences confirmées et services (PA, 2026-12-14) */}
+      {isLoggedIn && user.bio && <p className="mt-2 line-clamp-2 text-xs text-foreground/80">{postExcerpt(user.bio, 180)}</p>}
+      {user.skills.length > 0 && (
+        <ul className="mt-2 space-y-0.5" aria-label={t("exploreUserCard.skills")}>
+          {user.skills.map((s) => (
+            <li key={s.id} className="flex gap-1.5 text-xs leading-snug">
+              <span aria-hidden className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
+              <span className="line-clamp-1">{capabilityLabel(s, i18n.language)}</span>
+            </li>
+          ))}
+          {user.skillCount > user.skills.length && (
+            <li className="text-[11px] text-muted-foreground">{t("exploreUserCard.moreSkills", { count: user.skillCount - user.skills.length })}</li>
+          )}
+        </ul>
+      )}
+      {user.serviceCount > 0 && (
+        <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-primary">
+          <Briefcase className="h-3 w-3" />{t("exploreUserCard.services", { count: user.serviceCount })}
+        </p>
       )}
       {user.topics.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">

@@ -64,6 +64,7 @@ import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { ProfileSkillsServices } from "@/components/profile/ProfileSkillsServices";
 import { ProfileTopSectors } from "@/components/profile/ProfileTopSectors";
+import { ProfileOffersPreview } from "@/components/profile/ProfileOffersPreview";
 import { formatPrice } from "@/lib/profileOffers";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
@@ -715,7 +716,14 @@ function UserProfileInner() {
               <HomeOnboardingModules userId={currentUser.id} guildsOnly />
             )}
 
-            {/* Other profiles: entities preview — shown first */}
+            {/* Qui est la personne d'abord (PA, 2026-12-14) : À propos, secteurs phares (la liste complète est dans
+                l'onglet Compétences et services) et ce qu'on peut réserver avec elle. */}
+            {profile.bio && <GuestContentGate blur><AboutSection bio={trBio || profile.bio} /></GuestContentGate>}
+            <ProfileTopSectors userId={profile.userId} onSeeAll={() => setTab("services")} />
+            <ProfileOffersPreview services={filteredServices} name={profile.name?.split(" ")[0] || profile.name || ""}
+              isOwner={isOwnProfile} onSeeAll={() => setTab("services")} />
+
+            {/* Other profiles: entities preview */}
             {!isOwnProfile && totalEntities > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-3">
@@ -768,11 +776,6 @@ function UserProfileInner() {
               </section>
             )}
 
-            {/* Bio */}
-            {profile.bio && <GuestContentGate blur><AboutSection bio={trBio || profile.bio} /></GuestContentGate>}
-
-            {/* Secteurs phares : les plus fournis ; la liste complète est dans l'onglet Compétences et services. */}
-            <ProfileTopSectors userId={profile.userId} onSeeAll={() => setTab("services")} />
 
             {/* Activity summary */}
             <ActivitySummary
