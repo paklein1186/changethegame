@@ -3916,7 +3916,8 @@
       "network": "Réseau ({{count}})",
       "work": "Travail",
       "activity": "Activité",
-      "networkPlain": "Réseau"
+      "networkPlain": "Réseau",
+      "methodologies": "Méthodologies"
     },
     "aiModes": {
       "chat": "Discussion",
@@ -17610,7 +17611,19 @@
       "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
     },
     "structureFilter": "Méthodologies liées à",
-    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :"
+    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :",
+    "guildTab": {
+      "title": "Méthodologies de {{name}}",
+      "subtitle": "Celles que la guilde édite, celles qu'elle emploie et celles que ses membres pratiquent.",
+      "relation": "Lien avec la guilde",
+      "relations": {
+        "all": "Toutes",
+        "published": "Éditées par la guilde",
+        "uses": "Employées",
+        "members": "Pratiquées par ses membres"
+      },
+      "empty": "Aucune méthodologie liée à cette guilde pour l'instant."
+    }
   },
   "siteReading": {
     "signInRequired": "Connectez-vous pour faire lire un site.",

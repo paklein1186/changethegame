@@ -12,7 +12,7 @@ const AI: TabTarget = { tab: "ai" };
 
 export const PAGE_TABS = {
   guild: {
-    tabs: ["overview", "network", "work", "activity", "ovn", "contribution-map", "living", "ai", "graph"],
+    tabs: ["overview", "network", "work", "methodologies", "activity", "ovn", "contribution-map", "living", "ai", "graph"],
     fallback: "overview",
     aliases: {
       news: { tab: "activity", section: "news" },

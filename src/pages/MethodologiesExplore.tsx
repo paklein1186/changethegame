@@ -14,7 +14,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useEntityMethodologies, useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
-import { entityMethodologyIds, parseStructureParam } from "@/lib/entityMethodologies";
+import { entityMethodologyIds, methodologyRelations, parseStructureParam, type MethodologyRelation, type StructureRef } from "@/lib/entityMethodologies";
 import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { MethodologyCard } from "@/components/methodology/MethodologyCard";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
@@ -28,9 +28,16 @@ import { methodologyTitle } from "@/lib/methodologyText";
  * maisons et taxonomie climat. `?structure=GUILD:<id>` (ou COMPANY) ne garde que celles qu'une structure édite,
  * utilise ou dont ses membres sont praticiens : c'est le « Voir les N » du bloc de sa page.
  */
-export default function MethodologiesExplore({ bare = false }: { bare?: boolean }) {
+export default function MethodologiesExplore({ bare = false, guild }: {
+  bare?: boolean;
+  /**
+   * Onglet « Méthodologies » d'une guilde (PA, 2026-12-15) : la même liste, réduite à ses méthodologies (éditées,
+   * employées, pratiquées par ses membres) avec un choix de lien ; ses admins y créent au nom de la guilde.
+   */
+  guild?: { id: string; name: string; canCreate: boolean };
+}) {
   const { t, i18n } = useTranslation();
-  useDocumentTitle(t("methodologies.title"));
+  useDocumentTitle(guild ? null : t("methodologies.title"));
   const currentUser = useCurrentUser();
   const { data: items = [], isLoading } = useMethodologyList();
   const { data: facets = [] } = useMethodologyFacets();
@@ -40,11 +47,12 @@ export default function MethodologiesExplore({ bare = false }: { bare?: boolean 
   // « Proposer une méthodologie » depuis un autre écran (Explorer, profil, Mon espace) : ?nouvelle=1 (CREATE_METHODOLOGY_HREF).
   const [params, setParams] = useSearchParams();
   const askedCreate = params.get("nouvelle") === "1";
-  const structure = parseStructureParam(params.get("structure"));
+  const structure: StructureRef | null = guild ? { type: "GUILD", id: guild.id } : parseStructureParam(params.get("structure"));
+  const [relation, setRelation] = useState<MethodologyRelation | "all">("all");
   const { data: structureData } = useEntityMethodologies(structure?.type ?? "GUILD", structure?.id);
   const { data: structureName } = useQuery({
     queryKey: ["methodology-structure-name", structure?.type, structure?.id],
-    enabled: !!structure,
+    enabled: !!structure && !guild,
     staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data } = await (supabase as any).from(structure!.type === "GUILD" ? "guilds" : "companies")
@@ -70,12 +78,23 @@ export default function MethodologiesExplore({ bare = false }: { bare?: boolean 
   };
 
   // Classées par le titre affiché, dans la langue de l'interface.
-  const structureIds = useMemo(() => (structure ? entityMethodologyIds(structureData) : null), [structure, structureData]);
+  const relations = useMemo(() => methodologyRelations(structureData), [structureData]);
+  const structureIds = useMemo(() => {
+    if (!structure) return null;
+    if (relation === "all") return entityMethodologyIds(structureData);
+    return new Set([...relations].filter(([, r]) => r === relation).map(([id]) => id));
+  }, [structure, structureData, relation, relations]);
+  const relationCounts = useMemo(() => {
+    const counts: Record<MethodologyRelation, number> = { published: 0, uses: 0, members: 0 };
+    for (const r of relations.values()) counts[r] += 1;
+    return counts;
+  }, [relations]);
   const shown = useMemo(() => filterMethodologies(items, filters)
     .filter((m) => !structureIds || structureIds.has(m.id))
     .map((m) => ({ m, title: methodologyTitle(m, i18n.language) }))
     .sort((a, b) => a.title.localeCompare(b.title, i18n.language))
     .map(({ m }) => m), [items, filters, i18n.language, structureIds]);
+  const canPropose = guild ? guild.canCreate : true;
   // Seules les maisons qui ont au moins une méthodologie sont proposées.
   const usedTopics = useMemo(() => {
     const used = new Set(items.flatMap((m) => m.topic_ids));
@@ -89,16 +108,16 @@ export default function MethodologiesExplore({ bare = false }: { bare?: boolean 
         <div>
           {bare ? (
             <h2 className="font-display text-lg font-semibold flex items-center gap-2">
-              <Compass className="h-5 w-5 text-primary" /> {t("methodologies.title")}
+              <Compass className="h-5 w-5 text-primary" /> {guild ? t("methodologies.guildTab.title", { name: guild.name }) : t("methodologies.title")}
             </h2>
           ) : (
             <h1 className="font-display text-3xl font-bold flex items-center gap-2">
               <Compass className="h-7 w-7 text-primary" /> {t("methodologies.title")}
             </h1>
           )}
-          <p className="text-muted-foreground mt-1 max-w-2xl">{t("methodologies.subtitle")}</p>
+          <p className="text-muted-foreground mt-1 max-w-2xl">{guild ? t("methodologies.guildTab.subtitle") : t("methodologies.subtitle")}</p>
         </div>
-        {currentUser.id ? (
+        {!canPropose ? null : currentUser.id ? (
           <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Button>
         ) : (
           <Button size="sm" variant="outline" asChild>
@@ -107,7 +126,22 @@ export default function MethodologiesExplore({ bare = false }: { bare?: boolean 
         )}
       </div>
 
-      {structure && (
+      {guild && (
+        <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("methodologies.guildTab.relation")}>
+          {(["all", "published", "uses", "members"] as const).map((r) => {
+            const count = r === "all" ? relations.size : relationCounts[r];
+            if (r !== "all" && count === 0) return null;
+            return (
+              <button key={r} type="button" aria-pressed={relation === r} onClick={() => setRelation(r)}>
+                <Badge variant={relation === r ? "default" : "outline"} className="cursor-pointer">
+                  {t(`methodologies.guildTab.relations.${r}`)} · {count}
+                </Badge>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {structure && !guild && (
         <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted-foreground">{t("methodologies.structureFilter")}</span>
           <Badge variant="secondary" className="gap-1">
@@ -160,13 +194,14 @@ export default function MethodologiesExplore({ bare = false }: { bare?: boolean 
 
       {isLoading && <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>}
       {!isLoading && shown.length === 0 && (
-        <p className="text-muted-foreground">{items.length === 0 ? t("methodologies.empty") : t("methodologies.noMatch")}</p>
+        <p className="text-muted-foreground">{guild && relations.size === 0 ? t("methodologies.guildTab.empty") : items.length === 0 ? t("methodologies.empty") : t("methodologies.noMatch")}</p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((m) => <MethodologyCard key={m.id} item={m} facets={facets} />)}
       </div>
 
-      <MethodologyEditDialog open={createOpen} onOpenChange={onCreateOpenChange} />
+      <MethodologyEditDialog open={createOpen} onOpenChange={onCreateOpenChange}
+        initialPublisher={guild ? { type: "GUILD", id: guild.id, name: guild.name } : undefined} />
     </PageShell>
   );
 }

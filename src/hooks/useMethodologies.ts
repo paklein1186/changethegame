@@ -228,11 +228,13 @@ export function useUserMethodologies(userId: string | undefined) {
   });
 }
 
+export interface MethodologyActivity { practitioners: number; structures: number }
+
 export interface EntityMethodologies {
   /** Celles que la structure édite (`publisher_guild_id` / `publisher_company_id`). */
-  published: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null })[];
-  uses: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; note: string | null })[];
-  members: (TranslatableMethodology & { methodology_id: string; slug: string; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] })[];
+  published: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; updated_at?: string | null })[];
+  uses: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; note: string | null; updated_at?: string | null })[];
+  members: (TranslatableMethodology & { methodology_id: string; slug: string; updated_at?: string | null; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] })[];
 }
 
 /** Ce qu'une guilde ou une organisation édite, déclare utiliser, et ce que ses membres pratiquent avec leur accord. */
@@ -244,10 +246,10 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
     retry: false,
     queryFn: async (): Promise<EntityMethodologies> => {
       const [published, uses, members] = await Promise.all([
-        db.from("methodologies").select(`id, slug, title, summary, ${TEXT_I18N}`)
+        db.from("methodologies").select(`id, slug, title, summary, updated_at, ${TEXT_I18N}`)
           .eq(entityType === "GUILD" ? "publisher_guild_id" : "publisher_company_id", entityId).eq("is_deleted", false)
           .order("title").limit(1000),
-        db.from("methodology_entity_uses").select(`note, methodologies!inner(id, slug, title, summary, ${TEXT_I18N}, is_deleted)`)
+        db.from("methodology_entity_uses").select(`note, methodologies!inner(id, slug, title, summary, updated_at, ${TEXT_I18N}, is_deleted)`)
           .eq("entity_type", entityType).eq("entity_id", entityId).eq("methodologies.is_deleted", false),
         db.rpc("entity_member_methodologies", { p_entity_type: entityType, p_entity_id: entityId }),
       ]);
@@ -257,24 +259,58 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
       // entity_member_methodologies rend le titre de repli : les traductions se lisent sur les fiches (lecture publique).
       const ids = [...new Set(memberRows.map((r) => r.methodology_id))];
       const { data: translated } = ids.length
-        ? await db.from("methodologies").select(`id, title, summary, ${TEXT_I18N}`).in("id", ids)
+        ? await db.from("methodologies").select(`id, title, summary, updated_at, ${TEXT_I18N}`).in("id", ids)
         : { data: [] };
       const textById = new Map<string, TranslatableMethodology>((translated ?? []).map((m: any) => [m.id, texts(m)]));
+      const updatedById = new Map<string, string | null>((translated ?? []).map((m: any) => [m.id, m.updated_at ?? null]));
       const grouped = new Map<string, EntityMethodologies["members"][number]>();
       for (const r of memberRows) {
         if (!grouped.has(r.methodology_id)) {
-          grouped.set(r.methodology_id, { ...(textById.get(r.methodology_id) ?? { title: r.title }), methodology_id: r.methodology_id, slug: r.slug, people: [] });
+          grouped.set(r.methodology_id, { ...(textById.get(r.methodology_id) ?? { title: r.title }), methodology_id: r.methodology_id, slug: r.slug, updated_at: updatedById.get(r.methodology_id) ?? null, people: [] });
         }
         grouped.get(r.methodology_id)!.people.push({ user_id: r.user_id, name: r.name, avatar_url: r.avatar_url, status: r.status });
       }
       return {
-        published: (published.data ?? []).map((m: any) => ({ ...texts(m), methodology_id: m.id, slug: m.slug, summary: m.summary })),
+        published: (published.data ?? []).map((m: any) => ({ ...texts(m), methodology_id: m.id, slug: m.slug, summary: m.summary, updated_at: m.updated_at })),
         uses: (uses.data ?? []).map((u: any) => ({
           ...texts(u.methodologies), methodology_id: u.methodologies.id, slug: u.methodologies.slug,
-          summary: u.methodologies.summary, note: u.note,
+          summary: u.methodologies.summary, note: u.note, updated_at: u.methodologies.updated_at,
         })),
         members: [...grouped.values()],
       };
+    },
+  });
+}
+
+/**
+ * Activité de quelques méthodologies (praticien·nes déclaré·es ou reconnu·es, structures qui les emploient), lue sur des
+ * tables publiques, par paquets pour garder des adresses courtes : sert à montrer les plus actives d'une guilde.
+ */
+export function useMethodologyActivity(ids: string[]) {
+  const key = [...ids].sort().join(",");
+  return useQuery({
+    queryKey: [...METHODOLOGY_KEYS.all, "activity", key],
+    enabled: ids.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<Map<string, MethodologyActivity>> => {
+      const out = new Map<string, MethodologyActivity>();
+      const sorted = key.split(",").filter(Boolean);
+      for (let i = 0; i < sorted.length; i += 80) {
+        const chunk = sorted.slice(i, i + 80);
+        const [practitioners, uses] = await Promise.all([
+          db.from("methodology_practitioners").select("methodology_id").in("methodology_id", chunk).limit(5000),
+          db.from("methodology_entity_uses").select("methodology_id").in("methodology_id", chunk).limit(5000),
+        ]);
+        for (const r of (practitioners.data ?? []) as { methodology_id: string }[]) {
+          const a = out.get(r.methodology_id) ?? { practitioners: 0, structures: 0 };
+          a.practitioners += 1; out.set(r.methodology_id, a);
+        }
+        for (const r of (uses.data ?? []) as { methodology_id: string }[]) {
+          const a = out.get(r.methodology_id) ?? { practitioners: 0, structures: 0 };
+          a.structures += 1; out.set(r.methodology_id, a);
+        }
+      }
+      return out;
     },
   });
 }

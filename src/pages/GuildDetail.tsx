@@ -6,7 +6,7 @@ import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useGuildMemberCounts } from "@/hooks/useGuildMemberCounts";
 import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
-import { useState, useMemo } from "react";
+import { lazy, Suspense, useState, useMemo } from "react";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { guildFollowState } from "@/lib/guildFollowState";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
@@ -97,7 +97,7 @@ import { PendingAffiliationRequests } from "@/components/entity/PendingAffiliati
 import { PendingSiteQuests } from "@/components/guild/PendingSiteQuests";
 import { GuildQuestNeeds } from "@/components/guild/GuildQuestNeeds";
 import { GuildQuestResources } from "@/components/guild/GuildQuestResources";
-import { Leaf, Megaphone, Network } from "lucide-react";
+import { BookOpen, Leaf, Loader2, Megaphone, Network } from "lucide-react";
 import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
 import { usePersona } from "@/hooks/usePersona";
 import { GuildMembershipCard } from "@/components/guild/GuildMembershipCard";
@@ -116,6 +116,9 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { GUILD_CAPABILITIES_ANCHOR, HiddenOpportunitiesHint, useGuildCapabilitiesToConfirm } from "@/components/opportunities/GuildCapabilitiesToConfirm";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
 import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
+import { useEntityMethodologies } from "@/hooks/useMethodologies";
+import { GUILD_METHODOLOGIES_OVERVIEW, entityMethodologyIds } from "@/lib/entityMethodologies";
+const MethodologiesExplore = lazy(() => import("@/pages/MethodologiesExplore"));
 /** Extracted tabs bar with admin-reorderable tabs — order stored in guild features_config */
 function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig }: {
   allTabs: TabDefinition[]; defaultOrder: string[];
@@ -317,6 +320,7 @@ export default function GuildDetail() {
   const { id } = useParams<{ id: string }>();
   const { data: guild, isLoading } = useGuildById(id);
   const { data: membersData } = useGuildMembersWithProfiles(id);
+  const { data: guildMethodologies } = useEntityMethodologies("GUILD", id);
   const memberUserIds = useMemo(() => (membersData || []).map((m: any) => m.user_id), [membersData]);
   const { data: membersCTGSum = 0 } = useQuery({
     queryKey: ["guild-members-ctg", id, memberUserIds],
@@ -419,7 +423,10 @@ export default function GuildDetail() {
   const currentMembership = isLoggedIn ? (guild.guild_members || []).find((gm: any) => gm.user_id === currentUser.id) : undefined;
   const isAdmin = currentMembership?.role === "ADMIN";
   const isMember = !!currentMembership;
-  const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : true));
+  // Onglet Méthodologies (PA, 2026-12-15) : dès que la guilde en édite, en emploie ou que ses membres en pratiquent ;
+  // ses admins le voient aussi vide, pour y créer la première.
+  const hasMethodologies = entityMethodologyIds(guildMethodologies).size > 0;
+  const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : tab === "methodologies" ? hasMethodologies || isAdmin : true));
   const followState = guildFollowState(isFollowing, isMember, isAdmin);
   const descriptionPublic = guildDescriptionIsPublic(guild.join_policy);
   const duesMode = guildDuesMode(guild);
@@ -600,12 +607,15 @@ export default function GuildDetail() {
       </motion.div>
 
       <SectionBanner {...HINTS.banners.guildFirst} />
-      <Tabs value={activeTab} onValueChange={(v) => { if (!isLoggedIn && v !== "overview" && v !== "work") { setAuthPromptAction("explore this guild"); setAuthPromptOpen(true); return; } setActiveTab(v); }}>
+      <Tabs value={activeTab} onValueChange={(v) => { if (!isLoggedIn && v !== "overview" && v !== "work" && v !== "methodologies") { setAuthPromptAction("explore this guild"); setAuthPromptOpen(true); return; } setActiveTab(v); }}>
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.overview")}</TabsTrigger>
             <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
+            {(hasMethodologies || isAdmin) && (
+              <TabsTrigger value="methodologies"><BookOpen className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.methodologies")}</TabsTrigger>
+            )}
             {(isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public")) && (
               <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.activity")}</TabsTrigger>
             )}
@@ -685,7 +695,8 @@ export default function GuildDetail() {
 
           <GuildMemberSectors guildId={guild.id} />
           {/* Méthodologies que la guilde publie ou utilise ; rien quand il n'y en a pas. */}
-          <EntityMethodologies entityType="GUILD" entityId={guild.id} entityName={guild.name} canCreate={isAdmin} />
+          <EntityMethodologies entityType="GUILD" entityId={guild.id} entityName={guild.name} canCreate={isAdmin}
+            limit={GUILD_METHODOLOGIES_OVERVIEW} onSeeAll={() => setActiveTab("methodologies")} />
 
           {/* Seulement les besoins des quêtes de la guilde (get_opportunities) ; quand il n'y en a aucun, les admins
               voient d'où elles viennent, les autres rien. */}
@@ -1013,6 +1024,14 @@ export default function GuildDetail() {
         </TabsContent>
 
         {/* ═══════════ ACTIVITY TAB (Discussions, Docs, Decisions, Rituals) ═══════════ */}
+        <TabsContent value="methodologies" className="mt-6">
+          {activeTab === "methodologies" && (
+            <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}>
+              <MethodologiesExplore bare guild={{ id: guild.id, name: guild.name, canCreate: isAdmin }} />
+            </Suspense>
+          )}
+        </TabsContent>
+
         <TabsContent value="activity" className="mt-6">
           <HumanInteractionsCluster
             guild={guild}

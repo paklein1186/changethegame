@@ -6,8 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
-import { useEntityMethodologies } from "@/hooks/useMethodologies";
-import { ENTITY_METHODOLOGIES_SHOWN, entityMethodologyBlock, structureParam } from "@/lib/entityMethodologies";
+import { useEntityMethodologies, useMethodologyActivity } from "@/hooks/useMethodologies";
+import { ENTITY_METHODOLOGIES_SHOWN, entityMethodologyBlock, entityMethodologyIds, rankEntityMethodologies, structureParam } from "@/lib/entityMethodologies";
 import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
 
@@ -16,15 +16,19 @@ import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
  * déclare utiliser (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
  * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché,
  * sauf pour ses admins (`canCreate`), qui y créent une méthodologie éditée par la structure (create_methodology vérifie).
- * Six au plus (PA, 2026-12-14 : pas d'onglet) ; au-delà, « Voir les N » ouvre Explorer › Méthodologies filtré.
+ * Organisation : six au plus, « Voir les N » ouvre Explorer › Méthodologies filtré. Guilde (PA, 2026-12-15) : les
+ * `limit` plus actives (`rankEntityMethodologies`), et « Voir les N » ouvre son onglet Méthodologies (`onSeeAll`).
  */
-export function EntityMethodologies({ entityType, entityId, entityName, canCreate = false }: {
+export function EntityMethodologies({ entityType, entityId, entityName, canCreate = false, limit = ENTITY_METHODOLOGIES_SHOWN, onSeeAll }: {
   entityType: "GUILD" | "COMPANY"; entityId: string; entityName?: string; canCreate?: boolean;
+  limit?: number; onSeeAll?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { data: all } = useEntityMethodologies(entityType, entityId);
+  const ranked = !!onSeeAll;
+  const { data: activity } = useMethodologyActivity(ranked ? [...entityMethodologyIds(all)] : []);
   const [createOpen, setCreateOpen] = useState(false);
-  const data = entityMethodologyBlock(all);
+  const data = entityMethodologyBlock(all, limit, ranked ? rankEntityMethodologies(all, activity) : undefined);
   const empty = data.total === 0;
   const seeAllHref = `${METHODOLOGIES_TAB_PATH}&structure=${encodeURIComponent(structureParam({ type: entityType, id: entityId }))}`;
   if (empty && !canCreate) return null;
@@ -97,11 +101,15 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
           </ul>
         </div>
       )}
-      {data.total > ENTITY_METHODOLOGIES_SHOWN && (
+      {data.total > limit && (onSeeAll ? (
+        <Button variant="link" size="sm" className="h-auto p-0" onClick={onSeeAll}>
+          {t("methodologies.entityBlock.seeAll", { count: data.total })}
+        </Button>
+      ) : (
         <Button variant="link" size="sm" className="h-auto p-0" asChild>
           <Link to={seeAllHref}>{t("methodologies.entityBlock.seeAll", { count: data.total })}</Link>
         </Button>
-      )}
+      ))}
     </section>
   );
 }
