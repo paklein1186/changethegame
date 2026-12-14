@@ -1226,6 +1226,27 @@
       "when": 1797273512277,
       "tag": "0174_agora_import",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1797279540243,
+      "tag": "0175_company_to_guild_preview_org_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1797279562200,
+      "tag": "0176_guild_opportunities_own_quests",
+      "breakpoints": true
+    },
+    {
+      "idx": 177,
+      "version": "7",
+      "when": 1797279578525,
+      "tag": "0177_guild_type_chosen",
+      "breakpoints": true
     }
   ]
 }

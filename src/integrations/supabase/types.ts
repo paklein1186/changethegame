@@ -7268,6 +7268,7 @@ export type Database = {
           stripe_account_ref: string | null
           twitter_url: string | null
           type: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at: string | null
           universe_visibility: string
           updated_at: string
           value_factor: number
@@ -7350,6 +7351,7 @@ export type Database = {
           stripe_account_ref?: string | null
           twitter_url?: string | null
           type?: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at?: string | null
           universe_visibility?: string
           updated_at?: string
           value_factor?: number
@@ -7431,6 +7433,7 @@ export type Database = {
           stripe_account_ref?: string | null
           twitter_url?: string | null
           type?: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at?: string | null
           universe_visibility?: string
           updated_at?: string
           value_factor?: number
