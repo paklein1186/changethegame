@@ -74,7 +74,7 @@ SELECT pg_temp.expect('RaYonne apparaît parmi les partenaires d''ETRE, par sa q
   'partner:partner:their_quest:Quête de RaYonne test');
 SELECT pg_temp.expect('la fiche sans gestionnaire se voit, marquée à confirmer',
   pg_temp.ask(3, $q$SELECT section || ':' || link_status || ':' || awaiting_claim FROM guild_network('f5000000-0000-4000-8000-0000000000a1') WHERE entity_id = 'f5000000-0000-4000-8000-0000000000c1'$q$),
-  'member:pending:true');
+  'member:unconfirmed:true');
 SELECT pg_temp.expect('le lien en attente vers une organisation gérée reste privé, le partenariat se voit',
   pg_temp.ask(3, $q$SELECT string_agg(section || ':' || relation, ',') FROM guild_network('f5000000-0000-4000-8000-0000000000a1') WHERE entity_id = 'f5000000-0000-4000-8000-0000000000c2'$q$),
   'partner:partnership');

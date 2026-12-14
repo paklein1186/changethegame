@@ -14444,7 +14444,34 @@
     "questPeople_other": "{{count}} people involved in its quests",
     "inQuest": "in the quest “{{quest}}”",
     "tile_one": "Network: {{count}} organisation",
-    "tile_other": "Network: {{count}} organisations"
+    "tile_other": "Network: {{count}} organisations",
+    "unconfirmed": "unconfirmed"
+  },
+  "questLinks": {
+    "questTitle": "Linked organisations",
+    "entityTitle": "Named in quests",
+    "unconfirmed": "Unconfirmed",
+    "unconfirmedHint": "Linked by the quest; the organisation has no manager yet to confirm it.",
+    "manageTitle": "Quests that name your organisation",
+    "manageHint": "A quest can name your organisation as place concerned, partner, funder or sponsor. Accept to validate the link, decline to remove it. Links proposed before the page had a manager were shown as \"unconfirmed\": they are waiting for you here.",
+    "empty": "No quest names this organisation yet.",
+    "hiddenQuest": "A quest you cannot see",
+    "states": {
+      "pending": "Awaiting your answer",
+      "validated": "Validated",
+      "suspended": "Suspended",
+      "ended": "Ended"
+    },
+    "actions": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "withdraw": "Cancel the request",
+      "remove": "Remove"
+    },
+    "accepted": "Link accepted",
+    "removed": "Link removed",
+    "failed": "The link could not be changed",
+    "confirmRemove": "Remove the link with the quest \"{{quest}}\"?"
   },
   "seatPlans": {
     "perSeat": "Price per seat",
@@ -15348,7 +15375,9 @@
     },
     "linkStatus": {
       "pending": "Pending",
-      "suspended": "Suspended"
+      "suspended": "Suspended",
+      "unconfirmed": "Unconfirmed",
+      "ended": "Ended"
     },
     "publicNeed": "Public need",
     "publicNeedHint": "Also visible to people who only see the quest's face (guild members, followers).",
