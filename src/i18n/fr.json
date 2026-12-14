@@ -16728,6 +16728,21 @@
       "sortie": "Sortie"
     }
   },
+  "lieuNeeds": {
+    "title": "Besoins remontés par l'entretien Space2 ({{count}})",
+    "hint": "Un besoin vit dans une quête, jamais seul : choisissez la quête du lieu où le ranger (la plus proche est présélectionnée), ou créez-en une, puis publiez. Rien n'est publié sans vous.",
+    "quest": "Quête :",
+    "chooseQuest": "Choisir une quête…",
+    "suggested": "suggérée",
+    "noQuest": "Aucune quête de ce lieu où vous pouvez ajouter un besoin : créez-en une ou proposez-la à sa coordination.",
+    "createQuest": "Créer une quête",
+    "proposeQuest": "Proposer une quête",
+    "questTitle": "Titre de la quête proposée",
+    "sendProposal": "Envoyer à la coordination",
+    "proposeHint": "La coordination du lieu active ou refuse la quête ; une fois activée, vous en êtes responsable et vous y publiez ce besoin.",
+    "questProposed": "Quête proposée à la coordination du lieu",
+    "dismissed": "Besoin écarté"
+  },
   "assistantTab": {
     "tab": "Mon assistant",
     "title": "Ce que mon assistant propose",

@@ -44,7 +44,7 @@ export interface AssistantProposal {
   source_visibility?: "public" | "interne";
   source: string | null;
   assistant: string | null;
-  origin: "conversation" | "veille";
+  origin: "conversation" | "veille" | "space2";
   status: "pending" | "applied" | "auto_applied" | "dismissed" | "a_inviter";
   applied_id: string | null;
   created_at: string;
