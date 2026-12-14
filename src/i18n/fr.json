@@ -1705,6 +1705,134 @@
     "ctaTrustGraph": "Graphe de Confiance Ouvert",
     "ctaExplorePeople": "Explorer les personnes"
   },
+  "aboutBrief": {
+    "title": "En bref",
+    "subtitle": "Ce qu'est changethegame, pour qui, et ce qu'on y trouve aujourd'hui.",
+    "whatTitle": "Ce que c'est",
+    "forWhomTitle": "Pour qui",
+    "forWhomLead": "Choisissez ce qui vous amène : chaque porte mène au bon parcours.",
+    "useCasesLabel": "Les cas que nous reconnaissons aujourd'hui",
+    "useCasesNote": "Un cas sans lien n'a pas encore de parcours à lui.",
+    "offeringsTitle": "Ce qu'on y trouve aujourd'hui",
+    "offerings": {
+      "guilds": {
+        "title": "Des guildes",
+        "desc": "Les collectifs, les réseaux et les lieux. On les suit pour voir ce qui s'y passe, on y adhère pour en être membre."
+      },
+      "quests": {
+        "title": "Des quêtes et leurs besoins",
+        "desc": "Une quête est un projet ou une mission avec un objectif. Ses besoins sont écrits, et la plateforme suggère qui pourrait aider."
+      },
+      "services": {
+        "title": "Des compétences devenues services",
+        "desc": "Une compétence que vous confirmez devient un service gratuit. Chaque demande attend votre accord."
+      },
+      "methodologies": {
+        "title": "Des méthodologies",
+        "desc": "Des façons de faire partagées, avec leurs praticiens et des sessions à réserver."
+      },
+      "territories": {
+        "title": "Des territoires",
+        "desc": "Guildes, quêtes et lieux sont situés. La page d'un territoire montre ce qui y bouge."
+      },
+      "assistant": {
+        "title": "Une intégration par votre assistant IA",
+        "desc": "Votre assistant lit vos documents et prépare le dossier de votre réseau. Rien n'est créé avant que vous validiez."
+      }
+    },
+    "proofTitle": "La preuve",
+    "proofCta": "Voir la guilde Trois-Tiers",
+    "liveTitle": "En direct sur la plateforme",
+    "carrierTitle": "Qui la porte",
+    "carrierText": "changethegame est portée par une coopérative : une voix par personne, et 37 collèges.",
+    "carrierLinks": {
+      "cooperative": "La coopérative",
+      "team": "L'équipe et les réseaux"
+    }
+  },
+  "howItWorksV2": {
+    "title": "Comment ça marche",
+    "subtitle": "Six étapes, sur ce qui existe aujourd'hui.",
+    "steps": {
+      "start": {
+        "title": "Dites ce qui vous amène",
+        "text": "Pas de long profil à remplir. Vous choisissez une porte : une initiative, un territoire ou un réseau, vos compétences, une organisation, ou simplement regarder. Votre langue, votre territoire et vos centres d'intérêt suffisent pour commencer."
+      },
+      "guilds": {
+        "title": "Suivez ou rejoignez des guildes",
+        "text": "Une guilde rassemble un collectif, un réseau ou un lieu, sur un territoire. Suivre une guilde ne coûte rien. En devenir membre peut demander une adhésion en euros, et une organisation peut payer des sièges pour ses membres."
+      },
+      "quests": {
+        "title": "Lancez une quête et écrivez ses besoins",
+        "text": "Une quête est un projet ou une mission avec un objectif. Elle a un cadre, que chaque membre accepte en entrant, une équipe et des tâches. Écrivez ce qui vous manque : pour chaque besoin, la plateforme suggère des personnes et des services qui pourraient aider."
+      },
+      "services": {
+        "title": "Proposez vos compétences",
+        "text": "Une compétence que vous confirmez devient un service gratuit. Quand on vous le demande, vous acceptez ou vous refusez. Vous pouvez aussi proposer un service payant : il se réserve et se paie en euros sur la plateforme."
+      },
+      "methodologies": {
+        "title": "Partagez vos méthodes",
+        "text": "Une méthodologie décrit une façon de faire. Ses praticiens se déclarent, puis sont reconnus. Ses sessions se réservent comme un service."
+      },
+      "contribute": {
+        "title": "Contribuez, puis clôturez la quête",
+        "text": "Chaque contribution est enregistrée dans la quête. À la clôture, les responsables valident les tâches restantes. La valeur prévue pour la quête est répartie entre celles et ceux qui ont contribué, et chacun est prévenu de ce qui lui a été versé."
+      }
+    },
+    "assistant": {
+      "title": "Votre assistant IA",
+      "connector": "Branchez le connecteur changethegame à Claude ou à un autre assistant compatible.",
+      "dossier": "Il lit vos documents, retrouve ce qui existe déjà et prépare un dossier : guilde, quêtes, besoins. Rien n'est créé avant que vous ayez relu et validé.",
+      "update": "Il peut aussi mettre à jour les fiches que vous gérez déjà, avec vos propres droits.",
+      "cta": "Voir comment faire"
+    },
+    "pay": {
+      "title": "Qui paie quoi",
+      "free": "Gratuit : s'inscrire, suivre une guilde, lancer une quête, proposer ou demander un service gratuit.",
+      "commission": "Services payants : la plateforme prend une commission sur le paiement, dégressive selon le montant.",
+      "memberships": "Adhésions : une guilde peut demander une cotisation en euros, et une organisation peut payer des sièges pour ses membres. Les factures relèvent de la comptabilité de la guilde.",
+      "tableTitle": "Les monnaies",
+      "columns": {
+        "currency": "Monnaie",
+        "use": "À quoi elle sert",
+        "note": "À retenir"
+      },
+      "currencies": {
+        "euro": {
+          "name": "Euro",
+          "use": "Services payants, adhésions, sièges, parts de la coopérative.",
+          "note": "La seule monnaie réelle : tout ce qui se paie se paie en euros."
+        },
+        "coins": {
+          "name": "Coins",
+          "use": "Financer une quête et rémunérer ses contributions.",
+          "note": "Adossés à l'euro."
+        },
+        "credits": {
+          "name": "Crédits",
+          "use": "Débloquer des options de la plateforme, comme plus de visibilité ou de quotas.",
+          "note": "Ni argent ni placement : ils ne se convertissent pas en euros."
+        },
+        "ctg": {
+          "name": "$CTG",
+          "use": "Reconnaître la contribution aux communs : on en gagne en contribuant aux quêtes.",
+          "note": "Diminue chaque mois quand il ne circule pas, sauf en séquestre d'une quête."
+        },
+        "xp": {
+          "name": "XP",
+          "use": "La réputation, gagnée en contribuant.",
+          "note": "Ne s'achète pas, ne se convertit pas et ne donne aucun droit de vote."
+        }
+      },
+      "votes": "Dans la coopérative, c'est une voix par personne.",
+      "economyCta": "Le détail dans Économie"
+    },
+    "cta": {
+      "guilds": "Explorer les guildes",
+      "quest": "Lancer une quête",
+      "integrate": "Intégrer votre réseau"
+    }
+  },
   "search": {
     "placeholder": "Rechercher…",
     "inputPlaceholder": "Rechercher des personnes, guildes, quêtes, pods, services, organisations…",

@@ -1,46 +1,52 @@
 # changethegame
 
-> Human-powered. AI-augmented. Game-changing.
+> A cooperative platform where projects that care for people and the living world find the people, places, skills and means they need, close to the ground. Interface in French and English.
 
-changethegame is a regenerative collaboration platform connecting changemakers, ecosystem builders, and impact-driven organisations.
+changethegame is an ecosystem that provides resources for the emergence and growth of these places and projects in territories. It is carried by a cooperative: one vote per person, 37 colleges.
 
-## What is changethegame?
+## Who it is for
 
-changethegame is a web-based ecosystem where individuals and organisations collaborate on meaningful missions ("quests"), form learning groups ("pods"), and join thematic communities ("guilds"). It uses AI to enhance human collaboration — not replace it.
+The public home (/home) has five doors:
 
-## Core Concepts
+- I run an initiative: /home/initiative, then /initiative (describe the project before creating an account).
+- I lead a territory or a network: /home/territoire, then /initiative?pour=communaute.
+- I want to contribute: /competences (skills first, account after).
+- I engage an organisation or funding: /landing/organization.
+- I look first: /explore, no account needed.
 
-- **Quests**: Open missions posted by individuals, guilds, or companies. Participants earn XP (experience points) for contributions.
-- **Guilds**: Thematic communities or professional networks that coordinate action and host events.
-- **Pods**: Small learning and action groups for peer accountability and deep collaboration.
-- **Services**: Expertise offerings from practitioners (consulting, facilitation, coaching, etc.).
-- **Territories**: Geographic or thematic zones that anchor the ecosystem locally.
-- **Houses (Topics)**: Thematic categories (e.g. Circular Economy, Social Innovation) that organise content and people.
-- **Companies / Organisations**: Entities that post quests, hire experts, and support territories.
-- **XP & Contribution Index**: A reputation system based on verified contributions, not self-reported CVs.
-- **Open Trust Graph**: A polymorphic attestation system where users vouch for each other with scored, tagged, evidence-backed TrustEdges. Anti-gaming safeguards and periodic renewal keep trust fresh and honest.
-- **Courses**: Educational content created by guilds, companies, or individuals.
+## What you find there today
 
-## Who is it for?
+- Guilds: collectives, networks and places. People follow them, or join them as members; some guilds ask for dues in euros, and an organisation can pay for seats for its members.
+- Quests and needs: a quest is a project or a mission with a goal, a framework each member accepts when joining, a team and tasks. Its needs are written down, and the platform suggests people and services who could help.
+- Skills that become services: a skill a person confirms becomes a free service; every request waits for their agreement. Paid services are booked and paid in euros on the platform.
+- Methodologies: shared ways of doing things, with declared then recognised practitioners and bookable sessions.
+- Territories: guilds, quests and places are located; a territory page shows what is moving there.
+- AI integration: a person's AI assistant, through the changethegame connector (MCP), reads their documents, finds what already exists and prepares a draft dossier (guild, quests, needs). Nothing is created until the person reviews and approves it. The assistant can also update pages the person already manages, with their own rights. How-to: /integrer.
 
-- **Gamechangers**: Consultants, facilitators, designers, and practitioners seeking meaningful missions.
-- **Ecosystem Builders**: Networks, guilds, and third spaces structuring collective action.
-- **Companies & Institutions**: Organisations with social or environmental impact ambitions.
+## Who pays for what
 
-## Key Features
+- Free: signing up, following a guild, starting a quest, offering or requesting a free service.
+- Paid services: the platform takes a commission on the payment, decreasing with the amount.
+- Memberships: guild dues in euros, and seats paid by organisations; invoices belong to the guild's own accounting.
 
-- Quest marketplace for impact missions
-- Guild and pod management for community coordination
-- Service booking with availability and payments
-- AI-powered matchmaking, facilitation, and territory intelligence
-- XP-based reputation and achievement system
-- Multi-language support (English, French)
-- Territory-based ecosystem mapping
+Currencies, never interchangeable:
+
+- Euro: the only real currency (paid services, memberships, seats, cooperative shares).
+- Coins: backed by the euro, used to fund quests and pay for their contributions.
+- Credits: platform options (visibility, quotas); not money, not convertible into euros.
+- $CTG: contribution tokens earned by contributing to quests; they decrease monthly when they do not circulate, except in a quest's escrow.
+- XP: reputation only; it cannot be bought or converted and gives no voting right.
+
+## Proof
+
+Trois-Tiers, a Belgian network of places and practitioners, runs on changethegame: /guilds/4964c699-4684-43a9-b508-cee21c77e24e
 
 ## Links
 
 - Website: https://changethegame.xyz
-- Explore: https://changethegame.xyz/explore
+- Home: https://changethegame.xyz/home
 - About: https://changethegame.xyz/about
-- How it Works: https://changethegame.xyz/how-it-works
-- Manifesto: https://changethegame.xyz/manifesto
+- How it works: https://changethegame.xyz/how-it-works
+- Explore: https://changethegame.xyz/explore
+- Integrate a network with an AI assistant: https://changethegame.xyz/integrer
+- Economy: https://changethegame.xyz/ecosystem

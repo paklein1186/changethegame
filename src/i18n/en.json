@@ -1705,6 +1705,134 @@
     "ctaTrustGraph": "Open Trust Graph",
     "ctaExplorePeople": "Explore people"
   },
+  "aboutBrief": {
+    "title": "In brief",
+    "subtitle": "What changethegame is, who it is for, and what you find there today.",
+    "whatTitle": "What it is",
+    "forWhomTitle": "Who it is for",
+    "forWhomLead": "Choose what brings you here: each door leads to the right path.",
+    "useCasesLabel": "The cases we recognise today",
+    "useCasesNote": "A case without a link does not have its own path yet.",
+    "offeringsTitle": "What you find there today",
+    "offerings": {
+      "guilds": {
+        "title": "Guilds",
+        "desc": "Collectives, networks and places. You follow them to see what happens there, and join them to become a member."
+      },
+      "quests": {
+        "title": "Quests and their needs",
+        "desc": "A quest is a project or a mission with a goal. Its needs are written down, and the platform suggests who could help."
+      },
+      "services": {
+        "title": "Skills that become services",
+        "desc": "A skill you confirm becomes a free service. Every request waits for your agreement."
+      },
+      "methodologies": {
+        "title": "Methodologies",
+        "desc": "Shared ways of doing things, with their practitioners and sessions to book."
+      },
+      "territories": {
+        "title": "Territories",
+        "desc": "Guilds, quests and places are located. A territory's page shows what is moving there."
+      },
+      "assistant": {
+        "title": "Integration through your AI assistant",
+        "desc": "Your assistant reads your documents and prepares your network's dossier. Nothing is created before you approve it."
+      }
+    },
+    "proofTitle": "The proof",
+    "proofCta": "See the Trois-Tiers guild",
+    "liveTitle": "Live on the platform",
+    "carrierTitle": "Who carries it",
+    "carrierText": "changethegame is carried by a cooperative: one vote per person, and 37 colleges.",
+    "carrierLinks": {
+      "cooperative": "The cooperative",
+      "team": "The team and the networks"
+    }
+  },
+  "howItWorksV2": {
+    "title": "How it works",
+    "subtitle": "Six steps, on what exists today.",
+    "steps": {
+      "start": {
+        "title": "Say what brings you here",
+        "text": "No long profile to fill in. You choose a door: an initiative, a territory or a network, your skills, an organisation, or just looking around. Your language, your territory and your interests are enough to start."
+      },
+      "guilds": {
+        "title": "Follow or join guilds",
+        "text": "A guild brings together a collective, a network or a place, in a territory. Following a guild costs nothing. Becoming a member may require a membership in euros, and an organisation can pay for seats for its members."
+      },
+      "quests": {
+        "title": "Start a quest and write down its needs",
+        "text": "A quest is a project or a mission with a goal. It has a framework, which every member accepts when joining, a team and tasks. Write down what you are missing: for each need, the platform suggests people and services who could help."
+      },
+      "services": {
+        "title": "Offer your skills",
+        "text": "A skill you confirm becomes a free service. When someone requests it, you accept or decline. You can also offer a paid service: it is booked and paid in euros on the platform."
+      },
+      "methodologies": {
+        "title": "Share your methods",
+        "text": "A methodology describes a way of doing things. Its practitioners declare themselves, then are recognised. Its sessions are booked like a service."
+      },
+      "contribute": {
+        "title": "Contribute, then close the quest",
+        "text": "Every contribution is recorded in the quest. At closing, the leads validate the remaining tasks. The value planned for the quest is shared among those who contributed, and each person is told what they received."
+      }
+    },
+    "assistant": {
+      "title": "Your AI assistant",
+      "connector": "Plug the changethegame connector into Claude or another compatible assistant.",
+      "dossier": "It reads your documents, finds what already exists and prepares a dossier: guild, quests, needs. Nothing is created before you have reviewed and approved it.",
+      "update": "It can also update the pages you already manage, with your own rights.",
+      "cta": "See how"
+    },
+    "pay": {
+      "title": "Who pays for what",
+      "free": "Free: signing up, following a guild, starting a quest, offering or requesting a free service.",
+      "commission": "Paid services: the platform takes a commission on the payment, decreasing with the amount.",
+      "memberships": "Memberships: a guild may ask for dues in euros, and an organisation can pay for seats for its members. Invoices belong to the guild's own accounting.",
+      "tableTitle": "The currencies",
+      "columns": {
+        "currency": "Currency",
+        "use": "What it is for",
+        "note": "Keep in mind"
+      },
+      "currencies": {
+        "euro": {
+          "name": "Euro",
+          "use": "Paid services, memberships, seats, cooperative shares.",
+          "note": "The only real currency: everything that is paid for is paid in euros."
+        },
+        "coins": {
+          "name": "Coins",
+          "use": "Funding a quest and paying for its contributions.",
+          "note": "Backed by the euro."
+        },
+        "credits": {
+          "name": "Credits",
+          "use": "Unlocking platform options, such as more visibility or quotas.",
+          "note": "Neither money nor investment: they cannot be converted into euros."
+        },
+        "ctg": {
+          "name": "$CTG",
+          "use": "Recognising contribution to the commons: you earn it by contributing to quests.",
+          "note": "Decreases every month when it does not circulate, except in a quest's escrow."
+        },
+        "xp": {
+          "name": "XP",
+          "use": "Reputation, earned by contributing.",
+          "note": "Cannot be bought or converted, and gives no voting right."
+        }
+      },
+      "votes": "In the cooperative, it is one vote per person.",
+      "economyCta": "Details in Economy"
+    },
+    "cta": {
+      "guilds": "Explore guilds",
+      "quest": "Start a quest",
+      "integrate": "Integrate your network"
+    }
+  },
   "search": {
     "placeholder": "Search…",
     "inputPlaceholder": "Search users, guilds, quests, pods, services, companies…",

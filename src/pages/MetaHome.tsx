@@ -15,7 +15,8 @@ import { LandingEntityConstellation } from "@/components/landing/LandingEntityCo
 
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { setPosture, type Posture } from "@/lib/posture";
+import { setPosture } from "@/lib/posture";
+import { HOME_DOORS, type HomeDoorKey } from "@/lib/homeDoors";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 22 },
@@ -24,6 +25,14 @@ const fadeUp = {
     y: 0,
     transition: { delay: i * 0.07, duration: 0.5, ease: "easeOut" as const },
   }),
+};
+
+const DOOR_ICONS: Record<HomeDoorKey, typeof Sprout> = {
+  initiative: Sprout,
+  territory: Landmark,
+  contributor: HandHelping,
+  organization: Building2,
+  explorer: Compass,
 };
 
 const TROIS_TIERS_URL = "/guilds/4964c699-4684-43a9-b508-cee21c77e24e";
@@ -43,13 +52,7 @@ export default function MetaHome() {
   const m = (s: string) => t(`metaHome.${s}`);
   const k = (s: string) => t(`landing.home.${s}`);
 
-  const doors: { key: string; posture: Posture; to: string; icon: typeof Sprout; primary?: boolean }[] = [
-    { key: "initiative", posture: "initiative", to: "/home/initiative", icon: Sprout, primary: true },
-    { key: "territory", posture: "territory", to: "/home/territoire", icon: Landmark, primary: true },
-    { key: "contributor", posture: "contributor", to: "/competences", icon: HandHelping },
-    { key: "organization", posture: "organization", to: "/landing/organization", icon: Building2 },
-    { key: "explorer", posture: "explorer", to: "/explore", icon: Compass },
-  ];
+  const doors = HOME_DOORS.map((d) => ({ ...d, icon: DOOR_ICONS[d.key] }));
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
