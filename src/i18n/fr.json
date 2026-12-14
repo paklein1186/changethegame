@@ -17056,5 +17056,15 @@
         "writeOwn": "Ou écrire un besoin vous-même"
       }
     }
+  },
+  "assumedNeedsReview": {
+    "title_one": "{{count}} besoin supposé attend votre avis",
+    "title_other": "{{count}} besoins supposés attendent votre avis",
+    "intro_one": "Détecté par l'assistant dans une quête que vous gérez : ajoutez ce qui est juste, écartez le reste.",
+    "intro_other": "Détectés par l'assistant dans {{count}} quêtes que vous gérez : ajoutez ce qui est juste, écartez le reste.",
+    "more": "Voir les {{count}} autres",
+    "less": "Réduire",
+    "dismissAll": "Tout écarter pour cette quête",
+    "openQuest": "Ouvrir la quête"
   }
 }

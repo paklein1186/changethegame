@@ -9,7 +9,6 @@ import { PiModelSelector } from "./PiModelSelector";
 import { PiRecentQuests } from "./PiRecentQuests";
 import { PiRecentConversations } from "./PiRecentConversations";
 import { PiChat } from "./PiChat";
-import { PiMilestoneBanner } from "./PiMilestoneBanner";
 import { cn } from "@/lib/utils";
 
 const BREAKPOINT_OVERLAY = 1280;
@@ -29,7 +28,8 @@ export function PiPanel() {
   const isResizing = useRef(false);
 
   const [questsOpen, setQuestsOpen] = useState(true);
-  const [convsOpen, setConvsOpen] = useState(true);
+  // Repliées par défaut, sur ordinateur comme sur téléphone (PA, 2026-12-14).
+  const [convsOpen, setConvsOpen] = useState(false);
   const [windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1400);
 
   // Track window width for responsive
@@ -188,9 +188,6 @@ export function PiPanel() {
               </button>
               {convsOpen && <PiRecentConversations />}
             </div>
-
-            {/* Milestone banner */}
-            <PiMilestoneBanner />
 
             {/* Chat area */}
             <PiChat className="flex-1 min-h-0" />

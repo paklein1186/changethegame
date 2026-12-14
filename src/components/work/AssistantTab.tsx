@@ -1,3 +1,4 @@
+import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -144,6 +145,8 @@ export function AssistantTab({ userId }: { userId: string }) {
         <h3 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h3>
         <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
       </section>
+
+      <AssumedNeedsReview userId={userId} />
 
       <section className="space-y-3">
         <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
