@@ -4552,6 +4552,10 @@
     "withoutPresentation_other": "{{count}} places without a description"
   },
   "territoryMap": {
+    "quests_one": "{{count}} quest",
+    "quests_other": "{{count}} quests",
+    "entities_one": "{{count}} entity",
+    "entities_other": "{{count}} entities",
     "view": "View territory →",
     "zoomHint": "Zoom in to see towns apart",
     "levels": {

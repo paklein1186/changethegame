@@ -371,8 +371,8 @@ export function TerritoryMapView({ territories, scrollWheelZoom = true }: Props)
                 <h4 style={{ fontWeight: 600, fontSize: 13, margin: "0 0 4px" }}>{picked.item.t.name}</h4>
                 {picked.item.t.parent_name && <p style={{ fontSize: 11, color: "#888", margin: "0 0 4px" }}>{picked.item.t.parent_name}</p>}
                 <div style={{ fontSize: 11, display: "flex", gap: 8 }}>
-                  <span>{picked.item.t.quests} quests</span>
-                  <span>{picked.item.t.entities} entities</span>
+                  <span>{tr("territoryMap.quests", { count: picked.item.t.quests })}</span>
+                  <span>{tr("territoryMap.entities", { count: picked.item.t.entities })}</span>
                 </div>
                 <a href={`/territories/${picked.item.t.id}`} style={{ fontSize: 11, color: "#3b82f6", textDecoration: "none", marginTop: 4, display: "block" }}>
                   {tr("territoryMap.view")}

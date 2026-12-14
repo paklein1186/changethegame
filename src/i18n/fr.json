@@ -4552,6 +4552,10 @@
     "withoutPresentation_other": "{{count}} lieux sans présentation"
   },
   "territoryMap": {
+    "quests_one": "{{count}} quête",
+    "quests_other": "{{count}} quêtes",
+    "entities_one": "{{count}} structure",
+    "entities_other": "{{count}} structures",
     "view": "Voir le territoire →",
     "zoomHint": "Zoomez pour distinguer les communes",
     "levels": {

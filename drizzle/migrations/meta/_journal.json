@@ -1128,6 +1128,13 @@
       "when": 1797260996452,
       "tag": "0160_guild_network",
       "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1797262008543,
+      "tag": "0161_territory_activity_counts_subtree",
+      "breakpoints": true
     }
   ]
 }
