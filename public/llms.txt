@@ -42,5 +42,8 @@ changethegame is a web-based ecosystem where individuals and organisations colla
 - Website: https://changethegame.xyz
 - Explore: https://changethegame.xyz/explore
 - About: https://changethegame.xyz/about
-- How it Works: https://changethegame.xyz/how-it-works
-- Manifesto: https://changethegame.xyz/manifesto
+- How it Works: https://changethegame.xyz/about?tab=how-it-works
+- Cooperative: https://changethegame.xyz/about?tab=cooperative
+- Team & networks: https://changethegame.xyz/about?tab=team
+- Manifesto: https://changethegame.xyz/about?tab=manifesto
+- Roadmap: https://changethegame.xyz/about?tab=roadmap

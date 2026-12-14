@@ -1763,6 +1763,19 @@
     "tagline": "L’écosystème coopératif des territoires vivants",
     "integrateNetwork": "Intégrer votre réseau"
   },
+  "aboutHub": {
+    "title": "À propos",
+    "subtitle": "Ce qu'est changethegame, comment ça marche, la coopérative qui la porte et où elle va.",
+    "tabs": {
+      "brief": "En bref",
+      "howItWorks": "Comment ça marche",
+      "cooperative": "Coopérative",
+      "team": "Équipe & réseaux",
+      "manifesto": "Manifeste",
+      "roadmap": "Feuille de route"
+    },
+    "homeCoopCta": "Découvrir la coopérative"
+  },
   "manifestoPage": {
     "believe1": "Nous croyons que les gens peuvent créer des choses extraordinaires quand ils sont vus, reconnus et soutenus.",
     "believe2": "Nous croyons que la reconnaissance — rendre visible l'invisible — est le fondement d'une coopération juste.",

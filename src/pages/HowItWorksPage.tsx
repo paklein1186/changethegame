@@ -1,7 +1,7 @@
 import { ContentPageShell, ContentSection, ContentList, ContentCTA } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
 
-export default function HowItWorksPage() {
+export default function HowItWorksPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const step2Items = t("howItWorksPage.step2Items", { returnObjects: true }) as string[];
   const step3Items = t("howItWorksPage.step3Items", { returnObjects: true }) as string[];
@@ -10,7 +10,7 @@ export default function HowItWorksPage() {
   const step9Items = t("howItWorksPage.step9Items", { returnObjects: true }) as string[];
 
   return (
-    <ContentPageShell title={t("pages.howItWorks.title")} subtitle={t("pages.howItWorks.subtitle")}>
+    <ContentPageShell embedded={embedded} title={t("pages.howItWorks.title")} subtitle={t("pages.howItWorks.subtitle")}>
       <ContentSection title={t("howItWorksPage.step1Title")}>
         <p>{t("howItWorksPage.step1Text")}</p>
       </ContentSection>
