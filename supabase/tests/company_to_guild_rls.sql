@@ -124,9 +124,9 @@ SELECT pg_temp.expect('aperçu : responsables, membres, quêtes, abonnement, ser
       m ->> 'partnerships.from_entity_id', m ->> 'company_applications.pending')
     FROM (SELECT public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'moves' AS m) x$q$),
   '1,1,1,1,1,1,1,1,1,1');
--- org_type vaut 'other' par défaut en base : il est donc toujours annoncé comme champ sans équivalent.
+-- org_type vaut 'other' par défaut en base : l'aperçu ne l'annonce pas (20270118200000).
 SELECT pg_temp.expect('aperçu : le secteur n''a pas d''équivalent, la mission devient la description',
-  pg_temp.ask(1, $q$SELECT (public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'unmapped_fields')::text$q$), '["sector", "org_type"]');
+  pg_temp.ask(1, $q$SELECT (public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'unmapped_fields')::text$q$), '["sector"]');
 SELECT pg_temp.expect('aperçu : la propriétaire crée la guilde',
   pg_temp.ask(1, $q$SELECT (p ->> 'user_id') || ':' || (p ->> 'awaiting_claim')
     FROM (SELECT public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'creator' AS p) x$q$),
@@ -169,6 +169,8 @@ SELECT pg_temp.expect('membres : la propriétaire admin, le membre membre',
   'fb000000-0000-4000-8000-000000000003:ADMIN,fb000000-0000-4000-8000-000000000004:MEMBER');
 SELECT pg_temp.expect('pas d''entrée « a rejoint » dans les fils d''activité',
   (SELECT count(*)::text FROM public.activity_log WHERE action_type = 'guild_joined' AND target_id::text = pg_temp.new_guild()::text), '0');
+SELECT pg_temp.expect('pas d''XP d''arrivée pour les membres repris (20270118200000)',
+  (SELECT count(*)::text FROM public.xp_events WHERE type = 'GUILD_JOINED' AND related_entity_id = pg_temp.new_guild()::text), '0');
 SELECT pg_temp.expect('thèmes et territoire principal',
   (SELECT string_agg(topic_id::text, ',') FROM public.guild_topics WHERE guild_id = pg_temp.new_guild())
     || '|' || (SELECT string_agg(territory_id::text || ':' || is_primary::text, ',') FROM public.guild_territories WHERE guild_id = pg_temp.new_guild()),
