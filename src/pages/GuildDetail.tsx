@@ -115,6 +115,7 @@ import { translateTopicName, translateEntityType } from "@/lib/entityLabels";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { GUILD_CAPABILITIES_ANCHOR, HiddenOpportunitiesHint, useGuildCapabilitiesToConfirm } from "@/components/opportunities/GuildCapabilitiesToConfirm";
 import { CapabilitiesPanel } from "@/components/opportunities/CapabilitiesPanel";
+import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
 /** Extracted tabs bar with admin-reorderable tabs — order stored in guild features_config */
 function GuildTabsBar({ allTabs, defaultOrder, isAdmin, guildId, featuresConfig }: {
   allTabs: TabDefinition[]; defaultOrder: string[];
@@ -683,6 +684,8 @@ export default function GuildDetail() {
             seeAllTo={isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public") ? `/guilds/${guild.id}?tab=news` : undefined} />
 
           <GuildMemberSectors guildId={guild.id} />
+          {/* Méthodologies que la guilde publie ou utilise ; rien quand il n'y en a pas. */}
+          <EntityMethodologies entityType="GUILD" entityId={guild.id} />
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
           {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}
