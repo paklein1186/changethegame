@@ -53,3 +53,11 @@ export function sectorGroupIds<T extends SectorFields>(group: SectorGroup<T>): s
 export function topSectors<T extends SectorFields>(items: T[], count = 3): SectorGroup<T>[] {
   return arrangeBySector(items, false).filter((g) => g.sectorId !== null).slice(0, count);
 }
+
+/**
+ * Les compétences à montrer sur une carte (Explorer › Personnes, PA 2026-12-14) : d'abord celles du secteur le plus
+ * fourni, puis des suivants ; celles sans secteur validé en dernier.
+ */
+export function featuredSkills<T extends SectorFields>(items: T[], count = 3): T[] {
+  return arrangeBySector(items, false).flatMap((g) => g.items).slice(0, count);
+}

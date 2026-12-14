@@ -1,3 +1,5 @@
+import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { GuildMemberSectors } from "@/components/guild/GuildMemberSectors";
 import { NewsSection } from "@/components/feed/NewsSection";
 import { NewsFeed } from "@/components/feed/NewsFeed";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -56,7 +58,6 @@ import { GuildKanbanBoard } from "@/components/guild/GuildKanbanBoard";
 import { GuildDocsSpace } from "@/components/guild/GuildDocsSpace";
 import { GuildEvents } from "@/components/guild/GuildEvents";
 import { UnitChat } from "@/components/UnitChat";
-import { MatchmakerPanel } from "@/components/MatchmakerPanel";
 import { FacilitatorPanel } from "@/components/FacilitatorPanel";
 import { MemoryEnginePanel } from "@/components/MemoryEnginePanel";
 // FeedSection removed — Agora content merged into Discussions #General room
@@ -414,7 +415,7 @@ export default function GuildDetail() {
   const currentMembership = isLoggedIn ? (guild.guild_members || []).find((gm: any) => gm.user_id === currentUser.id) : undefined;
   const isAdmin = currentMembership?.role === "ADMIN";
   const isMember = !!currentMembership;
-  const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : tab === "matchmaker" ? isAdmin : true));
+  const activeTab = availableTab("guild", requestedTab.tab, (tab) => (tab === "ai" ? isMember : true));
   const followState = guildFollowState(isFollowing, isMember, isAdmin);
   const descriptionPublic = guildDescriptionIsPublic(guild.join_policy);
   const duesMode = guildDuesMode(guild);
@@ -634,9 +635,6 @@ export default function GuildDetail() {
               </DropdownMenuItem>
               {isAdmin && (
                 <>
-                  <DropdownMenuItem onClick={() => setActiveTab("matchmaker")}>
-                    <Sparkles className="h-4 w-4 mr-2" /> {t("guildActivity.more.matchmaker")}
-                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to={`/guilds/${guild.id}/settings`}><Settings className="h-4 w-4 mr-2" /> {t("guildActivity.more.settings")}</Link>
                   </DropdownMenuItem>
@@ -648,6 +646,9 @@ export default function GuildDetail() {
 
         {/* ═══════════ OVERVIEW TAB ═══════════ */}
         <TabsContent value="overview" className="mt-6 space-y-6">
+          {/* Ce qui manque encore, avec une proposition (PA, 2026-12-14). */}
+          <EntityCompletionPanel type="GUILD" id={guild.id} name={guild.name} description={guild.description}
+            imageUrl={guild.logo_url} websiteUrl={guild.website_url} canEdit={isAdmin} />
           {guild.description && (
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiGuildDetail.about")}</h3>
@@ -677,6 +678,8 @@ export default function GuildDetail() {
 
           <NewsSection scope="guild" id={guild.id} limit={3} title={t("guildOverview.latestNews")}
             seeAllTo={isMember || ((fc as any).discussionTab && (fc as any).discussionAccess === "public") ? `/guilds/${guild.id}?tab=news` : undefined} />
+
+          <GuildMemberSectors guildId={guild.id} />
 
           {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
           {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}
@@ -1022,11 +1025,6 @@ export default function GuildDetail() {
           <GraphView centerType="guild" centerId={guild.id} height={700} />
         </TabsContent>
 
-        {isAdmin && (
-          <TabsContent value="matchmaker" className="mt-6">
-            <MatchmakerPanel matchType="guild" guildId={guild.id} />
-          </TabsContent>
-        )}
       </Tabs>
       <PiContextSetter contextType="guild" contextId={id} />
     </PageShell>

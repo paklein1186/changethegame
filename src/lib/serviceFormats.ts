@@ -19,6 +19,22 @@ export function topicFromSearch(search: string, topicIds: string[]): string | nu
   return id && topicIds.includes(id) ? id : null;
 }
 
+/** Coche ou décoche un sujet ; l'ordre des choix est gardé, le premier restant le sujet de la demande. */
+export function toggleTopic(chosen: string[], id: string): string[] {
+  return chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
+}
+
+/**
+ * Le message d'une demande portant sur plusieurs sujets (PA, 2026-12-14) : la demande n'enregistre qu'un sujet
+ * (`topic_capability_id`), les autres sont rappelés en tête du message, que la personne lit avant de répondre.
+ */
+export function notesWithTopics(notes: string, otherTopics: string[], prefix: string): string | null {
+  const text = notes.trim();
+  if (!otherTopics.length) return text || null;
+  const line = `${prefix} ${otherTopics.join(", ")}`;
+  return text ? `${line}\n\n${text}` : line;
+}
+
 export interface Offer { title: string; kind: "service" | "skill" }
 
 /**
