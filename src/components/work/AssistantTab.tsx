@@ -1,4 +1,6 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
+import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
+import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -79,7 +81,7 @@ export function AssistantTab({ userId }: { userId: string }) {
 
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<Record<string, { title: string; description: string }>>({});
-  const pending = rows.filter((r) => r.status === "pending");
+  const pending = rows.filter((r) => r.status === "pending" && !isLieuNeedProposal(r));
   const toInvite = rows.filter((r) => r.status === "a_inviter");
   const done = rows.filter((r) => r.status === "applied" || r.status === "auto_applied").slice(0, 10);
   const targets = [...new Set(pending.map(targetOf))];
@@ -147,6 +149,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       </section>
 
       <AssumedNeedsReview userId={userId} />
+      <LieuNeedProposals userId={userId} />
 
       <section className="space-y-3">
         <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
