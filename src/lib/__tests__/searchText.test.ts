@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { foldSearch, matchesSearch, searchOr, searchPattern } from "../searchText";
+import { SEARCH_OR_MAX_LENGTH, foldSearch, matchesSearch, searchOr, searchOrWithin, searchPattern } from "../searchText";
 
 // Équivalent JavaScript de l'opérateur imatch (~* de PostgreSQL) pour ces motifs simples.
 const imatch = (text: string, term: string) => new RegExp(searchPattern(term), "i").test(text);
@@ -40,6 +40,16 @@ describe("recherche sans casse ni accents", () => {
     expect(searchOr(["name", "description"], "ecole, (test)")).toBe(
       `name.imatch."${searchPattern("ecole, (test)")}",description.imatch."${searchPattern("ecole, (test)")}"`,
     );
+  });
+
+  it("garde des requêtes courtes, même avec des accents (« gouvernance » dans neuf colonnes échouait)", () => {
+    const columns = ["title", "title_i18n->>fr", "title_i18n->>en", "summary", "summary_i18n->>fr", "summary_i18n->>en",
+      "description", "description_i18n->>fr", "description_i18n->>en"];
+    expect(encodeURIComponent(searchOr(columns, "gouvernance")).length).toBeLessThan(SEARCH_OR_MAX_LENGTH);
+    const long = searchOrWithin(columns, "gouvernance partagée des communs et économie circulaire");
+    expect(encodeURIComponent(long).length).toBeLessThanOrEqual(SEARCH_OR_MAX_LENGTH);
+    expect(long.startsWith("title.imatch.")).toBe(true);
+    expect(searchOrWithin(columns, "gouvernance")).toBe(searchOr(columns, "gouvernance"));
   });
 
   it("la copie des fonctions serveur est identique", () => {
