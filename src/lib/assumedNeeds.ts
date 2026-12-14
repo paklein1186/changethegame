@@ -15,3 +15,24 @@ export function groupAssumedNeeds(rows: AssumedNeed[] = []): AssumedNeedGroup[] 
     .map(([questId, items]) => ({ questId, items: [...items].sort((a, b) => (a.priority ?? 2) - (b.priority ?? 2)) }))
     .sort((a, b) => b.items.length - a.items.length);
 }
+
+/**
+ * « Tout ajouter » (PA, 2026-12-14) : accepte les besoins un par un avec `accept_need_suggestion`, qui vérifie les
+ * droits sur chaque quête et ne recrée jamais un besoin déjà ajouté ; un refus n'arrête pas les suivants.
+ */
+export async function acceptNeedSuggestions(
+  accept: (id: string) => Promise<{ error: unknown }>,
+  ids: string[],
+): Promise<{ added: number; failed: number }> {
+  let added = 0;
+  let failed = 0;
+  for (const id of ids) {
+    try {
+      const { error } = await accept(id);
+      if (error) failed++; else added++;
+    } catch {
+      failed++;
+    }
+  }
+  return { added, failed };
+}

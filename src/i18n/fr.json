@@ -5092,7 +5092,11 @@
     "implied": "Les projets de ce type ont aussi souvent besoin de",
     "urgent": "Maintenant",
     "add": "Ajouter",
-    "dismiss": "Écarter"
+    "dismiss": "Écarter",
+    "addAll": "Tout ajouter ({{count}})",
+    "addedAll_one": "{{count}} besoin ajouté à la quête.",
+    "addedAll_other": "{{count}} besoins ajoutés à la quête.",
+    "addedPartly": "{{added}} ajoutés, {{failed}} non ajoutés : réessayez pour ceux qui restent."
   },
   "integrationReview": {
     "nav": {

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { groupAssumedNeeds, type AssumedNeed } from "@/lib/assumedNeeds";
+import { acceptNeedSuggestions, groupAssumedNeeds, type AssumedNeed } from "@/lib/assumedNeeds";
 
 const db = supabase as any;
 const SHOWN = 5;
@@ -57,6 +57,15 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     const { error } = await db.rpc("accept_need_suggestion", { _suggestion_id: n.id });
     setBusy(null);
     if (error) toast.error(t("needSuggestions.failed")); else { toast.success(t("needSuggestions.added")); refresh(n.quest_id); }
+  };
+  const acceptAll = async (g: { questId: string; items: AssumedNeed[] }) => {
+    setBusy(g.questId);
+    const { added, failed } = await acceptNeedSuggestions((id) => db.rpc("accept_need_suggestion", { _suggestion_id: id }), g.items.map((n) => n.id));
+    setBusy(null);
+    if (!failed) toast.success(t("needSuggestions.addedAll", { count: added }));
+    else if (added) toast.warning(t("needSuggestions.addedPartly", { added, failed }));
+    else toast.error(t("needSuggestions.failed"));
+    refresh(g.questId);
   };
   const dismiss = async (ids: string[], questId: string) => {
     setBusy(ids.length > 1 ? questId : ids[0]);
@@ -110,6 +119,11 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                     {g.items.length > SHOWN && (
                       <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setExpanded((e) => ({ ...e, [g.questId]: !e[g.questId] }))}>
                         {expanded[g.questId] ? t("assumedNeedsReview.less") : t("assumedNeedsReview.more", { count: g.items.length - SHOWN })}
+                      </Button>
+                    )}
+                    {g.items.length > 1 && (
+                      <Button size="sm" className="h-7 gap-1 text-xs" disabled={busy === g.questId} onClick={() => void acceptAll(g)}>
+                        <Plus className="h-3.5 w-3.5" />{t("needSuggestions.addAll", { count: g.items.length })}
                       </Button>
                     )}
                     <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy === g.questId}
