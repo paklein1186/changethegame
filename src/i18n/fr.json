@@ -16799,6 +16799,10 @@
     }
   },
   "serviceFormats": {
+    "pickTopics": "Choisissez un ou plusieurs sujets, par secteur",
+    "chosen_one": "{{count}} sujet choisi.",
+    "chosen_other": "{{count}} sujets choisis : le premier est le sujet principal, les autres sont rappelés dans votre message.",
+    "alsoTopics": "Autres sujets souhaités :",
     "topic": "Sujet",
     "topicFree": "Sujet libre (précisez dans le message)",
     "topics": "Sujets possibles :",

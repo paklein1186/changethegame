@@ -23,7 +23,7 @@ import { DraftBanner } from "@/components/DraftBanner";
 import { useServiceById, usePublicProfile, useGuildById, useCompanyById, useAvailabilityRules, useAvailabilityExceptions, useBookingsForProvider } from "@/hooks/useEntityQueries";
 import { generateSlots, generateCallUrl, type TimeSlot } from "@/lib/slots";
 import { isSkillService, proposedSlot, minProposalValue } from "@/lib/skillService";
-import { serviceFormat, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
+import { notesWithTopics, serviceFormat, toggleTopic, topicFromSearch, topicsBySector } from "@/lib/serviceFormats";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { capabilityLabel } from "@/lib/capabilityText";
 import { useUnitAvailability, generateUnitSlots } from "@/hooks/useUnitAvailability";
@@ -85,14 +85,42 @@ export default function ServiceDetail() {
         sector_topic_id?: string | null; sector_confirmed?: boolean; is_domain?: boolean }[]).filter((c) => !c.is_domain);
     },
   });
-  const [topicId, setTopicId] = useState<string | null>(null);
+  const [pickedTopics, setPickedTopics] = useState<string[] | null>(null);
   const { data: siteTopics } = useTopics();
   const sectorLabel = (id: string | null) => {
     const topic = id ? (siteTopics ?? []).find((x: any) => x.id === id) : null;
     return topic ? translateTopicName(topic.name, t) : t("capabilities.sectors.none");
   };
   const topicGroups = topicsBySector(topics);
-  const chosenTopic = topicId ?? topicFromSearch(location.search, topics.map((c) => c.id));
+  // Un ou plusieurs sujets (PA, 2026-12-14) : le premier choisi est le sujet de la demande, les autres sont
+  // rappelés dans le message. Sans choix à l'écran, le sujet de l'adresse (`?sujet=`) vaut.
+  const topicFromUrl = topicFromSearch(location.search, topics.map((c) => c.id));
+  const chosenTopics = pickedTopics ?? (topicFromUrl ? [topicFromUrl] : []);
+  const chosenTopic = chosenTopics[0] ?? null;
+  const topicLabel = (id: string) => { const c = topics.find((x) => x.id === id); return c ? capabilityLabel(c, i18n.language) : ""; };
+  const topicPicker = (selectable: boolean) => (
+    <div className="space-y-3">
+      {topicGroups.map((g) => (
+        <div key={g.sectorId ?? "none"} role="group" aria-label={sectorLabel(g.sectorId)}>
+          {!(topicGroups.length === 1 && g.sectorId === null) && (
+            <p className="mb-1.5 text-xs font-semibold text-foreground/80">{sectorLabel(g.sectorId)}</p>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {g.topics.map((c) => {
+              const on = chosenTopics.includes(c.id);
+              const look = `rounded-full border px-2.5 py-0.5 text-[11px] ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground"}`;
+              return selectable ? (
+                <button key={c.id} type="button" aria-pressed={on} onClick={() => setPickedTopics(toggleTopic(chosenTopics, c.id))}
+                  className={`${look} transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
+                  {capabilityLabel(c, i18n.language)}
+                </button>
+              ) : <span key={c.id} className={look}>{capabilityLabel(c, i18n.language)}</span>;
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
   const { data: unitAvailability } = useUnitAvailability(
     ownerType === "GUILD" ? "GUILD" : ownerType === "COMPANY" ? "COMPANY" : "",
     guildIdForAvail || companyId || undefined
@@ -208,12 +236,13 @@ export default function ServiceDetail() {
       status: autoConfirm ? "CONFIRMED" : "PENDING",
       payment_status: isFree ? "NOT_REQUIRED" : "PENDING",
       amount: svc.price_amount || 0, currency: svc.price_currency,
-      notes: bookNotes.trim() || null, call_url: callUrl,
+      notes: notesWithTopics(bookNotes, format ? chosenTopics.slice(1).map(topicLabel).filter(Boolean) : [], t("serviceFormats.alsoTopics")),
+      call_url: callUrl,
       ...(format && chosenTopic ? { topic_capability_id: chosenTopic } : {}),
     };
     const { data: newBooking, error } = await supabase.from("bookings").insert(bookingPayload).select("id").single();
     if (error || !newBooking) { toast({ title: t("uiServiceDetail.failedToBook"), description: error?.message || t("uiServiceDetail.thisSlotMayNoLongerBe"), variant: "destructive" }); return; }
-    setBookOpen(false); setBookNotes(""); setSelectedSlot(null); setWeekOffset(0); setProposedAt("");
+    setBookOpen(false); setBookNotes(""); setPickedTopics(null); setSelectedSlot(null); setWeekOffset(0); setProposedAt("");
     queryClient.invalidateQueries({ queryKey: ["bookings-for-provider"] });
     queryClient.invalidateQueries({ queryKey: ["bookings-for-unit"] });
     queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
@@ -343,10 +372,15 @@ export default function ServiceDetail() {
           </div>
         )}
         {format && topics.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            <span className="text-xs text-muted-foreground mr-1">{t("serviceFormats.topics")}</span>
-            {topics.map((c) => <Badge key={c.id} variant="outline" className="text-[11px] font-normal">{capabilityLabel(c, i18n.language)}</Badge>)}
-          </div>
+          <section className="mb-4 max-w-5xl rounded-xl border border-border bg-card/50 p-4" aria-labelledby="service-topics-title">
+            <h3 id="service-topics-title" className="mb-3 text-sm font-medium">
+              {t(isOwnService ? "serviceFormats.topics" : "serviceFormats.pickTopics")}
+            </h3>
+            {topicPicker(!isOwnService)}
+            {!isOwnService && chosenTopics.length > 0 && (
+              <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">{t("serviceFormats.chosen", { count: chosenTopics.length })}</p>
+            )}
+          </section>
         )}
         {!isOwnService && svc.is_active === false && (
           <p className="text-sm text-muted-foreground">{t("skillServices.paused")}</p>
@@ -385,18 +419,11 @@ export default function ServiceDetail() {
                 </>)}
                 {format && topics.length > 0 && (
                   <div>
-                    <label htmlFor="booking-topic" className="text-sm font-medium mb-1 block">{t("serviceFormats.topic")}</label>
-                    <select id="booking-topic" className="w-full h-9 rounded-md border border-input bg-background px-2 text-sm"
-                      value={chosenTopic ?? ""} onChange={(e) => setTopicId(e.target.value || null)}>
-                      <option value="">{t("serviceFormats.topicFree")}</option>
-                      {topicGroups.length === 1 && topicGroups[0].sectorId === null
-                        ? topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)
-                        : topicGroups.map((g) => (
-                          <optgroup key={g.sectorId ?? "none"} label={sectorLabel(g.sectorId)}>
-                            {g.topics.map((c) => <option key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</option>)}
-                          </optgroup>
-                        ))}
-                    </select>
+                    <p className="text-sm font-medium mb-1">{t("serviceFormats.topic")}</p>
+                    <p className="mb-2 text-xs text-muted-foreground">
+                      {chosenTopics.length ? t("serviceFormats.chosen", { count: chosenTopics.length }) : t("serviceFormats.topicFree")}
+                    </p>
+                    <div className="max-h-48 overflow-y-auto rounded-md border border-border p-2">{topicPicker(true)}</div>
                   </div>
                 )}
                 <div><label className="text-sm font-medium mb-1 block">{t("uiServiceDetail.notesOptional")}</label><Textarea value={bookNotes} onChange={e => setBookNotes(e.target.value)} maxLength={500} className="resize-none" /></div>

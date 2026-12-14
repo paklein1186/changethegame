@@ -16799,6 +16799,10 @@
     }
   },
   "serviceFormats": {
+    "pickTopics": "Pick one or more topics, by sector",
+    "chosen_one": "{{count}} topic chosen.",
+    "chosen_other": "{{count}} topics chosen: the first is the main topic, the others are recalled in your message.",
+    "alsoTopics": "Other topics wanted:",
     "topic": "Topic",
     "topicFree": "Open topic (say more in the message)",
     "topics": "Possible topics:",
