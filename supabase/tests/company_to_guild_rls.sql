@@ -124,8 +124,9 @@ SELECT pg_temp.expect('aperçu : responsables, membres, quêtes, abonnement, ser
       m ->> 'partnerships.from_entity_id', m ->> 'company_applications.pending')
     FROM (SELECT public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'moves' AS m) x$q$),
   '1,1,1,1,1,1,1,1,1,1');
+-- org_type vaut 'other' par défaut en base : il est donc toujours annoncé comme champ sans équivalent.
 SELECT pg_temp.expect('aperçu : le secteur n''a pas d''équivalent, la mission devient la description',
-  pg_temp.ask(1, $q$SELECT (public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'unmapped_fields')::text$q$), '["sector"]');
+  pg_temp.ask(1, $q$SELECT (public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'unmapped_fields')::text$q$), '["sector", "org_type"]');
 SELECT pg_temp.expect('aperçu : la propriétaire crée la guilde',
   pg_temp.ask(1, $q$SELECT (p ->> 'user_id') || ':' || (p ->> 'awaiting_claim')
     FROM (SELECT public.admin_company_to_guild_preview('fb000000-0000-4000-8000-0000000000c1') -> 'creator' AS p) x$q$),
