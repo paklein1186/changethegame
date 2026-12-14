@@ -47,8 +47,8 @@ export default function TrustGraphPage({ embedded }: { embedded?: boolean }) {
 
       <ContentCTA links={[
         { label: t("trustGraphPage.ctaExplore"), href: "/explore/users" },
-        { label: t("trustGraphPage.ctaCredits"), href: "/ecosystem?tab=credits" },
-        { label: t("trustGraphPage.ctaGovernance"), href: "/ecosystem?tab=governance" },
+        { label: t("trustGraphPage.ctaCredits"), href: "/ecosystem?tab=currencies#credits" },
+        { label: t("trustGraphPage.ctaGovernance"), href: "/about?tab=cooperative" },
       ]} />
     </ContentPageShell>
   );

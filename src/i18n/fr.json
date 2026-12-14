@@ -1423,14 +1423,6 @@
       "title": "Modèle de gouvernance",
       "subtitle": "Distribué, transparent, évolutif."
     },
-    "roadmap": {
-      "title": "Feuille de route & Journal des modifications",
-      "subtitle": "Ce qui arrive bientôt."
-    },
-    "whatComesNext": {
-      "title": "Et maintenant ?",
-      "subtitle": "La plateforme évolue avec vous. Voici ce qui est en route — et ce que vous pouvez façonner."
-    },
     "guides": {
       "title": "Guides & Tutoriels",
       "quickstart": "Démarrage rapide",
@@ -1887,6 +1879,118 @@
     "tagline": "L’écosystème coopératif des territoires vivants",
     "integrateNetwork": "Intégrer votre réseau"
   },
+  "economyHub": {
+    "title": "Économie",
+    "subtitle": "Les monnaies de la plateforme, le financement des quêtes et la confiance.",
+    "tabs": {
+      "currencies": "Monnaies & valeur",
+      "funding": "Financer une quête",
+      "trust": "Confiance"
+    },
+    "currenciesIntro": "Cinq monnaies circulent sur la plateforme, et seul l'euro se paie. Le tableau les résume ; les sections qui suivent donnent le détail.",
+    "fundingLink": "Financer une quête : campagnes, OCU et distribution →"
+  },
+  "roadmap": {
+    "title": "Feuille de route",
+    "subtitle": "Ce qui a changé récemment, ce qui est en cours et ce qui vient ensuite.",
+    "sections": {
+      "recent": "Récemment",
+      "inProgress": "En cours",
+      "next": "Ensuite"
+    },
+    "nextNote": "Sans date : ces chantiers avancent selon vos retours et les moyens de la coopérative.",
+    "see": "Voir",
+    "items": {
+      "methodologies": {
+        "title": "Méthodologies",
+        "text": "Chaque méthodologie a sa fiche, avec ses documents, ses variantes, ses gardien·nes et ses praticien·nes, en français et en anglais, et son onglet dans Explorer."
+      },
+      "cooperativeVotes": {
+        "title": "Coopérative : une voix par personne",
+        "text": "Chaque sociétaire a une voix, quelle que soit sa part, et peut siéger dans les collèges des 37 maisons thématiques."
+      },
+      "skillsServices": {
+        "title": "Compétences devenues services",
+        "text": "Une compétence que vous confirmez devient un service gratuit et réservable, rangé par secteur sur votre profil."
+      },
+      "leads": {
+        "title": "Pistes repérées pour vous",
+        "text": "Quand quelqu'un pourrait aider sur un besoin, les deux côtés sont prévenus, au plus une fois par jour."
+      },
+      "assistantIntegration": {
+        "title": "Intégrer son réseau avec son assistant IA",
+        "text": "Votre assistant IA prépare un dossier à partir de vos documents ; rien n'est créé avant que vous l'ayez relu. Il peut aussi mettre à jour les fiches que vous gérez."
+      },
+      "startWithoutAccount": {
+        "title": "Commencer avant le compte",
+        "text": "Dites d'abord ce que vous portez, ou ce que vous savez faire ; le compte vient ensuite et le reste se complète à votre rythme."
+      },
+      "mySpace": {
+        "title": "Mon espace",
+        "text": "Une seule maison pour vos tâches, quêtes, structures, services, réservations et portefeuille ; les réglages restent à part."
+      },
+      "homeToHandle": {
+        "title": "Une home qui dit quoi faire",
+        "text": "« À traiter », « Mes parcours », vos quêtes en cours et ce qui bouge dans vos guildes."
+      },
+      "translatedNotifications": {
+        "title": "Notifications dans votre langue",
+        "text": "Chaque notification s'affiche dans la langue de la personne qui la lit."
+      },
+      "territories": {
+        "title": "Territoires",
+        "text": "Des noms dans la langue du lieu et traduits, des photos libres du lieu, et un résumé qui montre les guildes, quêtes et systèmes naturels actifs."
+      },
+      "questFrame": {
+        "title": "Rejoindre une quête",
+        "text": "Un cadre à accepter, une intention pour se présenter, des niveaux d'accès clairs, et une clôture en un geste."
+      },
+      "seats": {
+        "title": "Adhésions par sièges",
+        "text": "Une organisation paie des sièges pour ses membres, par carte ou par virement, avec des codes solidaires et un espace pour son référent."
+      },
+      "euroDues": {
+        "title": "Cotisations de guilde en euros",
+        "text": "Une guilde décrit ses formules et demande une cotisation en euros, payée en ligne."
+      },
+      "partnerSites": {
+        "title": "Sites partenaires",
+        "text": "Le site d'un réseau, Trois-Tiers le premier, publie ses projets en quêtes et partage leurs besoins, nouvelles et discussions."
+      },
+      "feed": {
+        "title": "Un Fil refondu",
+        "text": "Un seul fil, filtrable : publications, échanges, nouvelles quêtes et nouvelles structures."
+      },
+      "methodologySessions": {
+        "title": "Méthodologies, la suite",
+        "text": "Réserver une session auprès d'une praticienne ou d'un praticien reconnu, et des forums pour chaque méthodologie."
+      },
+      "governance": {
+        "title": "La gouvernance dans l'interface",
+        "text": "Les décisions de la coopérative et des outils de gouvernance plus complets pour les guildes."
+      },
+      "territoryDashboards": {
+        "title": "Des territoires mieux outillés",
+        "text": "Des tableaux de bord plus riches, une mémoire du territoire et des comparaisons entre territoires."
+      },
+      "publicApi": {
+        "title": "Une API publique",
+        "text": "Pour que d'autres outils se branchent sur la plateforme."
+      },
+      "mobile": {
+        "title": "Le téléphone",
+        "text": "Une expérience plus confortable sur mobile."
+      },
+      "contentTranslation": {
+        "title": "Traduire les contenus",
+        "text": "Lire les quêtes, guildes et besoins publiés dans sa langue."
+      }
+    },
+    "ideas": {
+      "noAccount": "Pas de compte ? Écrivez-nous :",
+      "contact": "Nous contacter"
+    }
+  },
   "aboutHub": {
     "title": "À propos",
     "subtitle": "Ce qu'est changethegame, comment ça marche, la coopérative qui la porte et où elle va.",
@@ -1923,19 +2027,6 @@
     "together": "Ensemble."
   },
   "whatComesNextPage": {
-    "upcoming": "Voici les prochaines pièces que nous tissons :",
-    "items": [
-      "Gouvernance coopérative directement dans l'interface",
-      "Quêtes multi-créateurs",
-      "Écosystèmes de guildes partenaires",
-      "Expansion de la mémoire territoriale",
-      "Évolution XP + Crédits",
-      "Pods avec durée de vie limitée",
-      "Outils créatifs plus expressifs",
-      "Analyses inter-territoires approfondies",
-      "Traduction contextuelle multilingue",
-      "Onboarding collectif assisté par l'IA"
-    ],
     "haveIdea": "Vous avez une idée, une pensée folle, une frustration ou un souhait ?",
     "tellUs": "Dites-le nous.",
     "weListen": "Nous écoutons.",
@@ -2658,11 +2749,6 @@
     "s3Title": "Mesurer la valeur sur 3 dimensions",
     "s3P": "changethegame capte la valeur selon un triple axe :",
     "s3Profile": "Ensemble, Réputation (XP) + Indice de Confiance + Impact Communs ($CTG) + Valeur Mission (Coins) forment votre Profil Contributeur.",
-    "s4Title": "Couches de valeur : Coins, $CTG & Crédits",
-    "s4Sep": "Trois systèmes, totalement séparés. Coins ≠ $CTG ≠ Crédits.",
-    "s4bTitle": "Unités Contributives Ouvertes (OCU) — Distribution équitable de la valeur",
-    "s4bP": "Le module OCU est l'implémentation par changethegame d'un registre de contributions de type Slicing Pie. Il suit le travail de chaque contributeur en demi-journées, normalisé par un taux de valeur marchande de guilde et un multiplicateur de difficulté, et le convertit en part proportionnelle du pool de Coins de la quête.",
-    "s4bOptIn": "L'OCU est optionnel par quête et disponible sur les quêtes de type Projet et Mission Continue.",
     "s5Title": "Redistribution transparente",
     "s5P": "À la fin de chaque quête, le $CTG est automatiquement réparti entre :",
     "s5Fair": "Pas de frais cachés. Pas de négociation. Pas de jeux de pouvoir. Valeur = partagée, visible, et juste.",
@@ -12446,22 +12532,6 @@
     "sessionNotes": "Notes de séance",
     "saved": "✓ Enregistré",
     "saving": "Enregistrement…"
-  },
-  "uiRoadmapPage": {
-    "communityProposals": "Propositions de la communauté",
-    "featuresShapedByCommunityFeedbackAre": "Les fonctionnalités nées des retours de la communauté sont prioritaires dans notre cycle de développement. Partagez vos idées via les outils de gouvernance de votre guilde ou la page de contact.",
-    "enhancedTerritoryIntelligenceDashboards": "Tableaux de bord d'intelligence territoriale enrichis",
-    "advancedGuildGovernanceTools": "Outils avancés de gouvernance des guildes",
-    "publicApiForIntegrations": "API publique pour les intégrations",
-    "networkHubWithRelationalEcosystemView": "Centre réseau avec une vue relationnelle de l'écosystème",
-    "aiMatchmakerIntegrationAcrossAllUnits": "Mise en relation par IA dans toutes les unités",
-    "courseCreationAndEnrollmentSystem": "Création de formations et inscriptions",
-    "questProposalsAndFundingWorkflows": "Propositions et parcours de financement des quêtes",
-    "mobileOptimizedExperienceImprovements": "Améliorations de l'expérience sur mobile",
-    "crossPlatformAiMatchmakingUpgrades": "Amélioration de la mise en relation par IA sur toute la plateforme",
-    "personaBasedUiPersonalization": "Personnalisation de l'interface selon le profil d'usage",
-    "upcomingFeatures": "Fonctionnalités à venir",
-    "recentUpdates": "Mises à jour récentes"
   },
   "uiSearchPage": {
     "guilds": "Guildes",

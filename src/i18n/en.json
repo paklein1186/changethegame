@@ -1423,14 +1423,6 @@
       "title": "Governance Model",
       "subtitle": "Distributed, transparent, evolving."
     },
-    "roadmap": {
-      "title": "Roadmap & Changelog",
-      "subtitle": "What's coming next."
-    },
-    "whatComesNext": {
-      "title": "What Comes Next",
-      "subtitle": "The platform grows with you. Here's what's on the way — and what you can shape."
-    },
     "guides": {
       "title": "Guides & Tutorials",
       "quickstart": "Quickstart",
@@ -1887,6 +1879,118 @@
     "tagline": "The cooperative ecosystem of living territories",
     "integrateNetwork": "Bring your network in"
   },
+  "economyHub": {
+    "title": "Economy",
+    "subtitle": "The platform's currencies, quest funding and trust.",
+    "tabs": {
+      "currencies": "Currencies & value",
+      "funding": "Fund a quest",
+      "trust": "Trust"
+    },
+    "currenciesIntro": "Five currencies circulate on the platform, and only the euro is paid with. The table sums them up; the sections below give the detail.",
+    "fundingLink": "Fund a quest: campaigns, OCU and distribution →"
+  },
+  "roadmap": {
+    "title": "Roadmap",
+    "subtitle": "What changed recently, what is under way and what comes next.",
+    "sections": {
+      "recent": "Recently",
+      "inProgress": "Under way",
+      "next": "Next"
+    },
+    "nextNote": "No dates: this work moves forward with your feedback and the cooperative's means.",
+    "see": "See",
+    "items": {
+      "methodologies": {
+        "title": "Methodologies",
+        "text": "Each methodology has its own page, with its documents, variants, stewards and practitioners, in French and English, and its tab in Explore."
+      },
+      "cooperativeVotes": {
+        "title": "Cooperative: one person, one vote",
+        "text": "Every member has one vote, whatever their share, and can sit in the colleges of the 37 thematic houses."
+      },
+      "skillsServices": {
+        "title": "Skills become services",
+        "text": "A skill you confirm becomes a free, bookable service, sorted by sector on your profile."
+      },
+      "leads": {
+        "title": "Leads spotted for you",
+        "text": "When someone could help with a need, both sides are told, at most once a day."
+      },
+      "assistantIntegration": {
+        "title": "Integrate your network with your AI assistant",
+        "text": "Your AI assistant prepares a dossier from your documents; nothing is created before you have reviewed it. It can also update the pages you manage."
+      },
+      "startWithoutAccount": {
+        "title": "Start before the account",
+        "text": "First say what you carry, or what you can do; the account comes next and the rest fills in at your own pace."
+      },
+      "mySpace": {
+        "title": "My space",
+        "text": "One home for your tasks, quests, structures, services, bookings and wallet; settings stay apart."
+      },
+      "homeToHandle": {
+        "title": "A home that tells you what to do",
+        "text": "“To handle”, “My journeys”, your active quests and what is moving in your guilds."
+      },
+      "translatedNotifications": {
+        "title": "Notifications in your language",
+        "text": "Every notification shows in the language of the person reading it."
+      },
+      "territories": {
+        "title": "Territories",
+        "text": "Names in the place's own language and translated, free-licence photos of the place, and a summary showing active guilds, quests and natural systems."
+      },
+      "questFrame": {
+        "title": "Joining a quest",
+        "text": "A frame to accept, an intention to introduce yourself, clear access levels, and closing in one step."
+      },
+      "seats": {
+        "title": "Memberships by seats",
+        "text": "An organisation pays seats for its members, by card or bank transfer, with solidarity codes and a space for its referent."
+      },
+      "euroDues": {
+        "title": "Guild dues in euros",
+        "text": "A guild describes its plans and asks for dues in euros, paid online."
+      },
+      "partnerSites": {
+        "title": "Partner sites",
+        "text": "A network's website, Trois-Tiers first, publishes its projects as quests and shares their needs, news and discussions."
+      },
+      "feed": {
+        "title": "A rebuilt Feed",
+        "text": "One filterable feed: posts, conversations, new quests and new structures."
+      },
+      "methodologySessions": {
+        "title": "Methodologies, next steps",
+        "text": "Booking a session with a recognised practitioner, and forums for each methodology."
+      },
+      "governance": {
+        "title": "Governance in the interface",
+        "text": "The cooperative's decisions and fuller governance tools for guilds."
+      },
+      "territoryDashboards": {
+        "title": "Better-equipped territories",
+        "text": "Richer dashboards, a territory memory and comparisons between territories."
+      },
+      "publicApi": {
+        "title": "A public API",
+        "text": "So that other tools can plug into the platform."
+      },
+      "mobile": {
+        "title": "Phones",
+        "text": "A more comfortable experience on mobile."
+      },
+      "contentTranslation": {
+        "title": "Translating content",
+        "text": "Reading published quests, guilds and needs in your own language."
+      }
+    },
+    "ideas": {
+      "noAccount": "No account? Write to us:",
+      "contact": "Contact us"
+    }
+  },
   "aboutHub": {
     "title": "About",
     "subtitle": "What changethegame is, how it works, the cooperative behind it and where it is going.",
@@ -1923,19 +2027,6 @@
     "together": "Together."
   },
   "whatComesNextPage": {
-    "upcoming": "Here are upcoming pieces we're weaving:",
-    "items": [
-      "Coop-like governance directly in the UI",
-      "Multi-creator quests",
-      "Partnered guild ecosystems",
-      "Territory memory expansion",
-      "XP + Credits evolution",
-      "Pods with expiration time",
-      "More expressive creative tools",
-      "Deep cross-territory analytics",
-      "Multi-language contextual translation",
-      "AI-assisted collective onboarding"
-    ],
     "haveIdea": "Have an idea, a wild thought, a frustration, or a wish?",
     "tellUs": "Tell us.",
     "weListen": "We listen.",
@@ -2658,11 +2749,6 @@
     "s3Title": "Measuring Value Across 3 Dimensions",
     "s3P": "changethegame captures value along a triple axis:",
     "s3Profile": "Together, Reputation (XP) + Trust Index + Commons Output ($CTG) + Mission Value (Coins) form your Contributor Profile.",
-    "s4Title": "Value Layers: Coins, $CTG & Credits",
-    "s4Sep": "Three systems, fully separated. Coins ≠ $CTG ≠ Credits.",
-    "s4bTitle": "Open Contributive Units (OCU) — Fair Value Distribution",
-    "s4bP": "The OCU module is changethegame's implementation of a Slicing Pie-style contribution ledger. It tracks every contributor's work in half-days, normalised by a guild FMV rate and difficulty multiplier, and converts it into a percentage share of the quest's distributable Coins pool.",
-    "s4bOptIn": "OCU is opt-in per quest and available on Project and Ongoing Mission quest types.",
     "s5Title": "Transparent Redistribution",
     "s5P": "At the end of each quest, $CTG is automatically split into:",
     "s5Fair": "No hidden fees. No negotiation. No power games. Value = shared, visible, and fair.",
@@ -12446,22 +12532,6 @@
     "sessionNotes": "Session Notes",
     "saved": "✓ Saved",
     "saving": "Saving…"
-  },
-  "uiRoadmapPage": {
-    "communityProposals": "Community Proposals",
-    "featuresShapedByCommunityFeedbackAre": "Features shaped by community feedback are prioritized in our development cycle. Share your ideas through the governance tools in your guild or via the contact page.",
-    "enhancedTerritoryIntelligenceDashboards": "Enhanced territory intelligence dashboards",
-    "advancedGuildGovernanceTools": "Advanced guild governance tools",
-    "publicApiForIntegrations": "Public API for integrations",
-    "networkHubWithRelationalEcosystemView": "Network hub with relational ecosystem view",
-    "aiMatchmakerIntegrationAcrossAllUnits": "AI matchmaker integration across all units",
-    "courseCreationAndEnrollmentSystem": "Course creation and enrollment system",
-    "questProposalsAndFundingWorkflows": "Quest proposals and funding workflows",
-    "mobileOptimizedExperienceImprovements": "Mobile-optimized experience improvements",
-    "crossPlatformAiMatchmakingUpgrades": "Cross-platform AI matchmaking upgrades",
-    "personaBasedUiPersonalization": "Persona-based UI personalization",
-    "upcomingFeatures": "Upcoming Features",
-    "recentUpdates": "Recent Updates"
   },
   "uiSearchPage": {
     "guilds": "Guilds",
