@@ -72,6 +72,8 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate, useIsGuest } from "@/components/GuestContentGate";
 import { guildDescriptionIsPublic } from "@/lib/guildCard";
+import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
+import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { guildDuesMode, hidesInternalEconomy } from "@/lib/guildSettingsSections";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
@@ -523,6 +525,9 @@ export default function GuildDetail() {
 
       {guild.is_draft && <DraftBanner />}
       <AutoGuildBanner guild={guild} isLoggedIn={isLoggedIn} />
+      <IntegrationOrigin entityType="GUILD" entityId={guild.id}
+        canConfirm={isLoggedIn && guild.created_by_user_id !== currentUser.id && (isMember || checkIsGlobalAdmin(currentUser.email))} />
+      <EntityEditSuggestions entityType="GUILD" entityId={guild.id} current={guild as Record<string, unknown>} canDecide={isAdmin} entityQueryKey={["guild", id]} />
 
       {guild.banner_url && (
         <div className="w-full h-40 md:h-56 rounded-xl overflow-hidden mb-6">

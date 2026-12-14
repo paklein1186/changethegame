@@ -75,9 +75,18 @@ export default defineTool({
     if (Object.keys(patch).length) {
       const { data: updated, error } = await supabase.from(String(spec.table)).update(patch).eq(String(spec.idColumn), targetId).select(spec.idColumn);
       if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
-      // La base n'écrit rien, sans erreur, quand les droits manquent : on le dit plutôt que d'annoncer un succès.
+      // La base n'écrit rien, sans erreur, quand les droits manquent : on le dit plutôt que d'annoncer un succès, et on
+      // propose de suggérer la modification aux responsables de la fiche (demande de PA, 2026-12-14).
       if (!updated || updated.length === 0) {
-        return { content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.` }], isError: true };
+        const suggestible = ["organisation", "guild", "quest"].includes(type);
+        const hint = suggestible
+          ? ` The user does not manage this ${type}. Offer to send the same change to the people who manage it with suggest_entity_edit (same type, id and changes, plus a short reason); they accept or decline it.`
+          : "";
+        return {
+          content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.${hint}` }],
+          structuredContent: { changed: false, can_suggest: suggestible, suggest_tool: suggestible ? "suggest_entity_edit" : null },
+          isError: true,
+        };
       }
       done.push(`fields: ${Object.keys(patch).join(", ")}`);
     }

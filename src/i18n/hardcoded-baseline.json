@@ -33,6 +33,7 @@
   "lib/mcp/tools/search-quests.ts": 3,
   "lib/mcp/tools/set-watch.ts": 6,
   "lib/mcp/tools/share-signals.ts": 3,
+  "lib/mcp/tools/suggest-entity-edit.ts": 4,
   "lib/mcp/tools/update-entity.ts": 6,
   "lib/mcp/tools/update-personal-task.ts": 5,
   "lib/mcp/tools/what-awaits-me.ts": 4,
