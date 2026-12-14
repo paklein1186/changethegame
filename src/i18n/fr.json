@@ -4366,6 +4366,7 @@
   },
   "autoGuild": {
     "notice": "Cette fiche a été créée automatiquement à partir de {{agent}}. Si c'est votre lieu, demandez à la gérer.",
+    "noticeConverted": "Cette fiche reprend celle d'une organisation que personne ne gère encore sur ChangeTheGame. Si vous la représentez, demandez à la gérer.",
     "noticeOrganisation": "Cette fiche a été préparée par ChangeTheGame à partir d'informations publiques. Si vous représentez cette organisation, demandez à la gérer.",
     "anAgent": "un agent externe",
     "claim": "Demander à gérer cette fiche",
@@ -13438,7 +13439,7 @@
     "kindCollective": "Un collectif",
     "kindGuild": "Une guilde",
     "creatorAdmin": "Créée au nom de {{name}}, responsable de l'organisation.",
-    "creatorCaller": "L'organisation n'a pas de responsable : la guilde sera créée à votre nom, sans vous ajouter à ses membres.",
+    "creatorNone": "L'organisation n'a pas de responsable : la guilde n'aura ni créateur ni admin (vous non plus) et sera à revendiquer. Les admins de la plateforme décident des demandes.",
     "moves": "Passe à la guilde",
     "stays": "Reste sur l'ancienne organisation",
     "unmappedFields": "Sans équivalent dans une guilde (restent sur l'ancienne fiche) : {{fields}}",

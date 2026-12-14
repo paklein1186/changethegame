@@ -10,9 +10,16 @@ import { Input } from "@/components/ui/input";
 import { ReportButton } from "@/components/ReportButton";
 import { ReportTargetType } from "@/types/enums";
 import { toast } from "sonner";
+import { guildAwaitingClaim } from "@/lib/guildCard";
 
 interface Props {
-  guild: { id: string; auto_created_by_agent_id?: string | null; claimed_at?: string | null; is_physical_place?: boolean | null };
+  guild: {
+    id: string;
+    auto_created_by_agent_id?: string | null;
+    claim_origin_company_id?: string | null;
+    claimed_at?: string | null;
+    is_physical_place?: boolean | null;
+  };
   isLoggedIn: boolean;
 }
 
@@ -21,6 +28,8 @@ interface ClaimRequest { id: string; user_id: string; message: string | null; na
 /**
  * Shown on a guild created automatically by an external agent, until the coordination hands it to someone who asked.
  * A place comes from an agent's directory (Space2…); an organisation was prepared by ChangeTheGame from public information.
+ * A guild converted from an organisation nobody managed (`claim_origin_company_id`) is claimed the same way; platform
+ * admins decide.
  */
 export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
   const { t } = useTranslation();
@@ -29,12 +38,13 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
   const me = session?.user?.id;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const isAuto = !!guild.auto_created_by_agent_id && !guild.claimed_at;
+  const isAuto = guildAwaitingClaim(guild);
+  const isConverted = !guild.auto_created_by_agent_id && !!guild.claim_origin_company_id;
   const isPlace = guild.is_physical_place !== false;
 
   const { data: agent } = useQuery({
     queryKey: ["auto-guild-agent", guild.auto_created_by_agent_id],
-    enabled: isAuto && isPlace,
+    enabled: isAuto && isPlace && !isConverted,
     queryFn: async () => {
       const { data } = await supabase.from("agents").select("name").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
       return data;
@@ -92,7 +102,9 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 p-3">
       <Bot className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
       <p className="flex-1 min-w-[220px] text-sm text-amber-900 dark:text-amber-200">
-        {isPlace ? t("autoGuild.notice", { agent: agent?.name ?? t("autoGuild.anAgent") }) : t("autoGuild.noticeOrganisation")}
+        {isConverted
+          ? t("autoGuild.noticeConverted")
+          : isPlace ? t("autoGuild.notice", { agent: agent?.name ?? t("autoGuild.anAgent") }) : t("autoGuild.noticeOrganisation")}
       </p>
       {!isLoggedIn ? (
         <Button size="sm" asChild><Link to="/login">{t("autoGuild.loginToClaim")}</Link></Button>

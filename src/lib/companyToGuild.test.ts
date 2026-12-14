@@ -9,7 +9,7 @@ import {
 const preview = (over: Partial<CompanyToGuildPreview["company"]> = {}, blockers: string[] = []): CompanyToGuildPreview => ({
   company: { id: "c1", name: "Réseau", is_deleted: false, merged_into_id: null, converted_to_guild_id: null, awaiting_claim: false, ...over },
   blockers,
-  creator: { user_id: "u1", is_caller: false, name: "Une personne" },
+  creator: { user_id: "u1", awaiting_claim: false, name: "Une personne" },
   moves: {},
   stays: {},
   unmapped_fields: [],
@@ -62,7 +62,7 @@ describe("conversionBlock", () => {
 describe("summarizeConversion", () => {
   it("additionne les copies, les déplacements, les co-hôtes et ce qui est resté", () => {
     expect(summarizeConversion({
-      company_id: "c1", guild_id: "g1", kind: "network", creator_is_caller: false,
+      company_id: "c1", guild_id: "g1", kind: "network", awaiting_claim: false,
       counts: {
         guild_territories: 2,
         "guild_members.admins": 1,

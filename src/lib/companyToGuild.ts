@@ -19,7 +19,8 @@ export type CompanyToGuildPreview = {
     awaiting_claim: boolean;
   };
   blockers: string[];
-  creator: { user_id: string; is_caller: boolean; name: string | null };
+  /** Sans responsable, personne ne crée la guilde : `user_id` est vide et la guilde sera à revendiquer. */
+  creator: { user_id: string | null; awaiting_claim: boolean; name: string | null };
   moves: Record<string, number>;
   stays: Record<string, number>;
   unmapped_fields: string[];
@@ -30,7 +31,8 @@ export type CompanyToGuildResult = {
   company_id: string;
   guild_id: string;
   kind: GuildKind;
-  creator_is_caller: boolean;
+  /** Guilde sans créateur, à revendiquer (l'organisation n'avait pas de responsable). */
+  awaiting_claim: boolean;
   counts: Record<string, MoveCount | number>;
 };
 

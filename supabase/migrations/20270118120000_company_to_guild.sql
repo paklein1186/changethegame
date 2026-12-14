@@ -13,6 +13,12 @@
 --                                                   l'argent ou un engagement (company_to_guild_blockers).
 --   company_converted_to_guild(_id)                la guilde qu'est devenue une organisation : sa page y mène.
 --
+-- Une organisation sans propriétaire ni admin (fiche d'acteur awaiting_claim) devient une guilde à revendiquer
+-- (PA, 2026-12-14) : sans créateur (created_by_user_id vide, personne n'a le niveau 5 ni de ligne
+-- user_guild_memberships, pas même l'admin qui transforme), claim_origin_company_id pour repère d'origine,
+-- claimed_at vide. claim_auto_guild l'accepte comme une fiche importée, les admins de la plateforme décident
+-- (decide_guild_claim, inchangée : elle donne la fiche et le titre de créateur à la personne acceptée).
+--
 -- Comme admin_merge_companies (20270117210000) : les types d'entité s'écrivent 'COMPANY' ou 'company' selon les
 -- tables, on compare upper(type) = 'COMPANY' et on écrit 'GUILD' ou 'guild' dans la même casse.
 
@@ -21,6 +27,13 @@ COMMENT ON COLUMN public.companies.converted_to_guild_id IS
   'Organisation transformée en cette guilde par admin_company_to_guild : la page redirige vers la guilde.';
 CREATE INDEX IF NOT EXISTS companies_converted_to_guild_idx ON public.companies (converted_to_guild_id)
   WHERE converted_to_guild_id IS NOT NULL;
+
+-- Une guilde issue d'une organisation sans responsable n'a pas de créateur tant que personne ne l'a revendiquée.
+-- Les écritures du navigateur restent refusées sans créateur (règle d'insertion auth.uid() = created_by_user_id).
+ALTER TABLE public.guilds ALTER COLUMN created_by_user_id DROP NOT NULL;
+ALTER TABLE public.guilds ADD COLUMN IF NOT EXISTS claim_origin_company_id uuid NULL REFERENCES public.companies(id);
+COMMENT ON COLUMN public.guilds.claim_origin_company_id IS
+  'Guilde issue d''une organisation sans responsable (admin_company_to_guild) : à revendiquer tant que claimed_at est vide.';
 
 -- Trace, pour la plateforme seulement : les membres tels qu'ils étaient (pour défaire à la main) et les comptes.
 CREATE TABLE IF NOT EXISTS public.company_guild_conversions (
@@ -256,7 +269,7 @@ REVOKE ALL ON FUNCTION public.company_to_guild_move_refs(text, text, text, uuid,
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 5. Qui crée la guilde : la personne propriétaire, sinon le premier admin de l'organisation ; NULL si elle n'a
---    pas de responsable (la personne qui transforme devient alors créatrice, sans être ajoutée aux membres).
+--    pas de responsable : la guilde reste alors sans créateur, à revendiquer.
 -- ---------------------------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.company_to_guild_creator(_id uuid)
 RETURNS uuid LANGUAGE sql STABLE SET search_path = public AS $$
@@ -370,8 +383,8 @@ BEGIN
       'merged_into_id', c.merged_into_id, 'converted_to_guild_id', c.converted_to_guild_id,
       'awaiting_claim', coalesce(c.awaiting_claim, false)),
     'blockers', to_jsonb(public.company_to_guild_blockers(_company)),
-    'creator', jsonb_build_object('user_id', coalesce(v_creator, v_uid), 'is_caller', v_creator IS NULL,
-      'name', (SELECT p.name FROM profiles p WHERE p.user_id = coalesce(v_creator, v_uid))),
+    'creator', jsonb_build_object('user_id', v_creator, 'awaiting_claim', v_creator IS NULL,
+      'name', (SELECT p.name FROM profiles p WHERE p.user_id = v_creator)),
     'moves', v_inv -> 'moves',
     'stays', v_inv -> 'stays',
     'unmapped_fields', v_inv -> 'unmapped_fields');
@@ -393,7 +406,6 @@ DECLARE
   c companies%ROWTYPE;
   v_blockers text[];
   v_creator uuid;
-  v_creator_is_caller boolean;
   v_guild uuid;
   v_members jsonb;
   v_counts jsonb := '{}'::jsonb;
@@ -426,9 +438,8 @@ BEGIN
     RAISE EXCEPTION 'Transformation refusée : « % » a de l''argent ou un engagement (%). À traiter d''abord.',
       c.name, array_to_string(v_blockers, ', ') USING ERRCODE = '22023';
   END IF;
+  -- NULL sans responsable : ni l'admin qui transforme ni personne d'autre ne reçoit les droits du créateur.
   v_creator := public.company_to_guild_creator(_company);
-  v_creator_is_caller := v_creator IS NULL;
-  v_creator := coalesce(v_creator, v_uid);
 
   -- Comme la fusion : les gardes qui refusent au navigateur de changer un côté (partenariats, liens…) laissent
   -- passer le code serveur, quand auth.uid() est vide. Le rôle a été vérifié plus haut ; les claims sont remis à la fin.
@@ -443,7 +454,7 @@ BEGIN
     type, is_physical_place, created_by_user_id, is_draft, is_approved, public_visibility, universe_visibility,
     web_scopes, web_tags, web_visibility_override, allow_agent_crawling, allow_agent_subscription,
     feedpoint_default_guilds, feedpoint_default_partner_entities, feedpoint_default_posts, feedpoint_default_quests,
-    feedpoint_default_services, featured_order, created_at)
+    feedpoint_default_services, featured_order, created_at, claim_origin_company_id)
   VALUES (c.name,
     coalesce(nullif(btrim(c.description), ''), nullif(btrim(c.mission_statement), '')),
     nullif(btrim(c.logo_url), ''), nullif(btrim(c.banner_url), ''), nullif(btrim(c.website_url), ''),
@@ -452,7 +463,8 @@ BEGIN
     v_kind = 'place', v_creator, false, false, c.public_visibility, c.universe_visibility,
     c.web_scopes, c.web_tags, c.web_visibility_override, c.allow_agent_crawling, c.allow_agent_subscription,
     c.feedpoint_default_guilds, c.feedpoint_default_partner_entities, c.feedpoint_default_posts,
-    c.feedpoint_default_quests, c.feedpoint_default_services, c.featured_order, c.created_at)
+    c.feedpoint_default_quests, c.feedpoint_default_services, c.featured_order, c.created_at,
+    CASE WHEN v_creator IS NULL THEN _company END)
   RETURNING id INTO v_guild;
 
   -- b. Territoires et thèmes : copiés (ceux de l'organisation restent, elle est masquée).
@@ -586,7 +598,7 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', coalesce(v_claim_sub, ''), true);
 
   RETURN jsonb_build_object('company_id', _company, 'guild_id', v_guild, 'kind', v_kind,
-    'creator_is_caller', v_creator_is_caller, 'counts', v_counts);
+    'awaiting_claim', v_creator IS NULL, 'counts', v_counts);
 END $$;
 REVOKE ALL ON FUNCTION public.admin_company_to_guild(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_company_to_guild(uuid, text) TO authenticated;
@@ -601,5 +613,52 @@ RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
 $$;
 REVOKE ALL ON FUNCTION public.company_converted_to_guild(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.company_converted_to_guild(uuid) TO anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 10. Revendiquer une guilde issue d'une organisation sans responsable : repris de 20261206120000, une condition en
+--     plus. Sans agent, personne d'autre n'est prévenu : la demande attend les admins de la plateforme dans
+--     « À traiter » (platform_pending_actions, sorte claim), qui la décident par decide_guild_claim.
+-- ---------------------------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.claim_auto_guild(p_guild_id uuid, p_message text DEFAULT NULL)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE g guilds%ROWTYPE; v_rows int;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO g FROM guilds WHERE id = p_guild_id;
+  IF g.id IS NULL OR (g.auto_created_by_agent_id IS NULL AND g.claim_origin_company_id IS NULL)
+     OR g.claimed_at IS NOT NULL OR g.is_deleted THEN
+    RAISE EXCEPTION 'guild is not claimable' USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO guild_claim_requests (guild_id, user_id, message)
+  VALUES (p_guild_id, auth.uid(), nullif(btrim(left(p_message, 1000)), ''))
+  ON CONFLICT (guild_id, user_id) WHERE status = 'pending' DO NOTHING;
+  GET DIAGNOSTICS v_rows = ROW_COUNT;
+  IF v_rows = 0 OR g.auto_created_by_agent_id IS NULL THEN RETURN; END IF;
+  INSERT INTO notifications (user_id, type, title, body, related_entity_type, related_entity_id, deep_link_url)
+  SELECT DISTINCT x.user_id, 'GUILD_CLAIM_REQUESTED', 'Fiche revendiquée', 'Une personne demande à gérer « ' || g.name || ' ».',
+    'GUILD', g.id::text, '/guilds/' || g.id
+  FROM (SELECT a.creator_user_id AS user_id FROM agents a WHERE a.id = g.auto_created_by_agent_id
+        UNION SELECT m.user_id FROM agents a JOIN guild_members m ON a.owner_type = 'guild' AND m.guild_id = a.owner_id AND m.role = 'ADMIN'
+        WHERE a.id = g.auto_created_by_agent_id) x
+  WHERE x.user_id IS NOT NULL AND x.user_id <> auth.uid();
+END $$;
+REVOKE ALL ON FUNCTION public.claim_auto_guild(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.claim_auto_guild(uuid, text) TO authenticated;
+
+-- Les liens de quête vers l'organisation passent à la guilde : tant qu'elle attend d'être revendiquée, ils restent
+-- « non confirmés » comme avant (repris de 20270118110000, la condition guilde élargie).
+CREATE OR REPLACE FUNCTION public.entity_awaiting_claim(p_entity_type text, p_entity_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE upper(coalesce(p_entity_type, ''))
+    WHEN 'COMPANY' THEN EXISTS (SELECT 1 FROM companies c WHERE c.id = p_entity_id
+      AND coalesce(c.awaiting_claim, false) AND NOT coalesce(c.is_deleted, false))
+    WHEN 'GUILD' THEN EXISTS (SELECT 1 FROM guilds g WHERE g.id = p_entity_id
+      AND (g.auto_created_by_agent_id IS NOT NULL OR g.claim_origin_company_id IS NOT NULL)
+      AND g.claimed_at IS NULL AND NOT coalesce(g.is_deleted, false))
+    ELSE false
+  END
+$$;
+REVOKE ALL ON FUNCTION public.entity_awaiting_claim(text, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.entity_awaiting_claim(text, uuid) TO anon, authenticated, service_role;
 
 NOTIFY pgrst, 'reload schema';

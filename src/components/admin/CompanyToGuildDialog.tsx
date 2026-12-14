@@ -136,8 +136,8 @@ export function CompanyToGuildDialog({ companyId, companyName, open, onOpenChang
             )}
 
             <p className="text-xs text-muted-foreground">
-              {preview.creator.is_caller
-                ? t("uiAdminCompanyToGuild.creatorCaller")
+              {preview.creator.awaiting_claim
+                ? t("uiAdminCompanyToGuild.creatorNone")
                 : t("uiAdminCompanyToGuild.creatorAdmin", { name: preview.creator.name ?? preview.creator.user_id })}
             </p>
             <CountList title={t("uiAdminCompanyToGuild.moves")} rows={countRows(preview.moves)} />
