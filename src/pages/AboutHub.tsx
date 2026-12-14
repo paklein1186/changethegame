@@ -19,8 +19,7 @@ const AboutValues = lazy(() => import("@/components/about/AboutValues"));
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorksPage"));
 const AboutCooperative = lazy(() => import("@/components/about/AboutCooperative"));
 const ManifestoPage = lazy(() => import("@/pages/ManifestoPage"));
-const RoadmapPage = lazy(() => import("@/pages/RoadmapPage"));
-const WhatComesNextPage = lazy(() => import("@/pages/WhatComesNextPage"));
+const AboutRoadmap = lazy(() => import("@/components/about/AboutRoadmap"));
 const TeamSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ default: m.TeamTab })));
 const NetworksSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ default: m.NetworksTab })));
 
@@ -35,8 +34,8 @@ const TAB_SECTIONS: Record<AboutTab, Embeddable[]> = {
   team: [TeamSection, NetworksSection],
   // Le Manifeste, suivi des six valeurs de l'ancien « À propos ».
   manifesto: [ManifestoPage, AboutValues],
-  // Fusion à venir (lot 7) : feuille de route et « Et après ? ».
-  roadmap: [RoadmapPage, WhatComesNextPage],
+  // Lot 7 : Récemment (daté), En cours, Ensuite, et la boîte à idées (src/lib/roadmap.ts).
+  roadmap: [AboutRoadmap],
 };
 
 export default function AboutHub() {

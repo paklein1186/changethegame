@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Bot, Euro } from "lucide-react";
 import { ContentPageShell, ContentCTA } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
-import { CURRENCIES, ECONOMY_PATH, HOW_IT_WORKS_STEPS } from "@/lib/aboutContent";
+import { ECONOMY_PATH, HOW_IT_WORKS_STEPS } from "@/lib/aboutContent";
+import { CurrencyTable } from "@/components/economy/CurrencyTable";
 
 function Box({ icon: Icon, title, children }: { icon: typeof Bot; title: string; children: React.ReactNode }) {
   return (
@@ -58,29 +59,7 @@ export default function HowItWorksPage({ embedded }: { embedded?: boolean }) {
           <li>{h("pay.commission")}</li>
           <li>{h("pay.memberships")}</li>
         </ul>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
-            <caption className="text-left font-semibold text-foreground mb-2">{h("pay.tableTitle")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-foreground">
-                <th scope="col" className="py-2 pr-3 font-semibold">{h("pay.columns.currency")}</th>
-                <th scope="col" className="py-2 pr-3 font-semibold">{h("pay.columns.use")}</th>
-                <th scope="col" className="py-2 font-semibold">{h("pay.columns.note")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CURRENCIES.map((c) => (
-                <tr key={c} className="border-b border-border/60 align-top">
-                  <th scope="row" className="py-2 pr-3 text-left font-semibold text-foreground whitespace-nowrap">
-                    {h(`pay.currencies.${c}.name`)}
-                  </th>
-                  <td className="py-2 pr-3">{h(`pay.currencies.${c}.use`)}</td>
-                  <td className="py-2">{h(`pay.currencies.${c}.note`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CurrencyTable />
         <p>{h("pay.votes")}</p>
         <Link to={ECONOMY_PATH} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
           {h("pay.economyCta")} <ArrowRight className="h-3.5 w-3.5" />

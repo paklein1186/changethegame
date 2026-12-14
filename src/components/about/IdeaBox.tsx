@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { PageShell } from "@/components/PageShell";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,13 +8,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
-export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) {
+/**
+ * La boîte à idées de la feuille de route (venue de « Et après ? », réservée aux comptes depuis le lot 1 de l'audit
+ * « À propos ») : une idée part dans `feature_suggestions` avec le profil de la personne. Un visiteur sans compte
+ * est invité à se connecter ou à écrire au contact.
+ */
+export function IdeaBox() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { persona } = usePersona();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const items = t("whatComesNextPage.items", { returnObjects: true }) as string[];
 
   const handleSubmit = async () => {
     // Réservée aux comptes : la base refuse les visiteurs, et l'ancien écran affichait quand même « merci ».
@@ -40,40 +43,29 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
     }
   };
 
-  const content = (
-    <div className={embedded ? "max-w-2xl mx-auto px-4" : "max-w-2xl mx-auto py-12 sm:py-20 px-4"}>
-      <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground mb-2">
-          {t("pages.whatComesNext.title")}
-        </h1>
-        <p className="text-muted-foreground text-lg mb-12">
-          {t("pages.whatComesNext.subtitle")}
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4">
+      <div className="space-y-2 text-foreground/90">
+        <p className="font-display text-lg font-semibold">{t("whatComesNextPage.haveIdea")}</p>
+        <p>
+          {t("whatComesNextPage.tellUs")}<br />
+          {t("whatComesNextPage.weListen")}
         </p>
+      </div>
 
-        <div className="space-y-4 text-base sm:text-lg leading-relaxed text-foreground/90">
-          <p>{t("whatComesNextPage.upcoming")}</p>
-
-          <ul className="list-disc list-inside space-y-1 pl-1 pt-2">
-            {Array.isArray(items) && items.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-
-          <div className="pt-10 space-y-2">
-            <p>{t("whatComesNextPage.haveIdea")}</p>
-            <p>
-              {t("whatComesNextPage.tellUs")}<br />
-              {t("whatComesNextPage.weListen")}
-            </p>
+      {!user ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">{t("whatComesNextPage.signInToSuggest")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild variant="outline" size="sm"><Link to="/login">{t("whatComesNextPage.signIn")}</Link></Button>
+            <span className="text-sm text-muted-foreground">
+              {t("roadmap.ideas.noAccount")}{" "}
+              <Link to="/contact" className="font-medium text-primary hover:underline">{t("roadmap.ideas.contact")}</Link>
+            </span>
           </div>
         </div>
-
-        {!user ? (
-          <div className="mt-12 space-y-3">
-            <p className="text-sm text-muted-foreground">{t("whatComesNextPage.signInToSuggest")}</p>
-            <Button asChild variant="outline" size="sm"><Link to="/login">{t("whatComesNextPage.signIn")}</Link></Button>
-          </div>
-        ) : (
-        <div className="mt-12 space-y-4">
+      ) : (
+        <div className="space-y-4">
           <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -89,9 +81,7 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
             {sending ? t("whatComesNextPage.sending") : t("whatComesNextPage.sendButton")}
           </Button>
         </div>
-        )}
-      </div>
+      )}
+    </section>
   );
-  if (embedded) return content;
-  return <PageShell>{content}</PageShell>;
 }

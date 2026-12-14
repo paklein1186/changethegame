@@ -14,6 +14,9 @@
   <url><loc>https://changethegame.xyz/about?tab=team</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://changethegame.xyz/about?tab=manifesto</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://changethegame.xyz/about?tab=roadmap</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://changethegame.xyz/ecosystem</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://changethegame.xyz/ecosystem?tab=funding</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://changethegame.xyz/ecosystem?tab=trust</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://changethegame.xyz/contact</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://changethegame.xyz/legal</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://changethegame.xyz/legal?tab=terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>

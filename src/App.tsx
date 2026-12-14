@@ -107,6 +107,7 @@ import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
 import AboutHub from "./pages/AboutHub";
 import AboutLegacyRedirect from "./components/AboutLegacyRedirect";
+import EconomyLegacyRedirect from "./components/EconomyLegacyRedirect";
 
 import QuestsInfoPage from "./pages/QuestsInfoPage";
 import GuildsInfoPage from "./pages/GuildsInfoPage";
@@ -344,8 +345,9 @@ const App = () => (
                 <Route path="/what-comes-next" element={<AboutLegacyRedirect />} />
                 <Route path="/purpose" element={<AboutLegacyRedirect />} />
                 <Route path="/platform" element={<AboutLegacyRedirect />} />
-                <Route path="/revenue-models" element={<Navigate to="/ecosystem?tab=revenue" replace />} />
-                <Route path="/credit-economy" element={<Navigate to="/ecosystem?tab=credits" replace />} />
+                {/* Économie : les anciennes pages suivent ECONOMY_REDIRECTS (src/lib/economyRedirects.ts). */}
+                <Route path="/revenue-models" element={<EconomyLegacyRedirect />} />
+                <Route path="/credit-economy" element={<EconomyLegacyRedirect />} />
                 <Route path="/use-cases" element={<AboutLegacyRedirect />} />
                 <Route path="/features" element={<AboutLegacyRedirect />} />
                 <Route path="/vision" element={<AboutLegacyRedirect />} />

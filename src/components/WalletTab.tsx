@@ -303,7 +303,7 @@ export function WalletTab() {
             value={`Lv. ${limits.userLevel}`} subValue={`${limits.userXp} XP`}
             tooltip={ECONOMY_LABELS.xpNature}>
             <Button variant="ghost" size="sm" className="w-full mt-1 text-xs p-0 h-auto" asChild>
-              <Link to="/credit-economy">{t("uiWalletTab.viewXpLadder")}</Link>
+              <Link to="/ecosystem?tab=currencies#credits">{t("uiWalletTab.viewXpLadder")}</Link>
             </Button>
           </ValueTile>
 
