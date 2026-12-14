@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { capabilityLabel } from "@/lib/capabilityText";
@@ -103,10 +103,12 @@ export const helperUrl = (o: Opportunity) =>
  * - Guild: everything around one guild (its quests, the guild itself, its members).
  * - Quest: who could help this quest.
  */
-export function OpportunitiesPanel({ id, guildId, questId, defaultScope = "me", initialCount = 5, className, asDigest = false, showMapLink = false, varySelection = false }: {
+export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, defaultScope = "me", initialCount = 5, className, asDigest = false, showMapLink = false, varySelection = false }: {
   /** Ancre du panneau (l'aperçu des besoins d'une quête y renvoie). */
   id?: string;
   guildId?: string;
+  /** Page de guilde : ce qui s'affiche quand ses quêtes n'ont aucune opportunité (rien par défaut). */
+  guildEmpty?: ReactNode;
   questId?: string;
   defaultScope?: Scope;
   initialCount?: number;
@@ -256,10 +258,11 @@ export function OpportunitiesPanel({ id, guildId, questId, defaultScope = "me", 
     return <>{helper} {t("matchOpportunities.couldHelp")} {quest} {t("matchOpportunities.with")} {need}</>;
   };
 
-  // Page de guilde : sans aucune opportunité, pas de panneau. Un bandeau « rien pour l'instant » n'apprend rien
-  // au visiteur, et son conseil (compléter son profil) ne parle pas de la guilde. Rien non plus pendant le
-  // chargement : sinon le panneau apparaît une seconde puis disparaît.
-  if (guildId && (isLoading || rows.length === 0)) return null;
+  // Page de guilde : sans aucune opportunité, pas de panneau (seulement `guildEmpty`, que la page réserve à ceux qui
+  // peuvent écrire des besoins). Un bandeau « rien pour l'instant » n'apprend rien au visiteur. Rien non plus pendant
+  // le chargement : sinon le panneau apparaît une seconde puis disparaît.
+  if (guildId && isLoading) return null;
+  if (guildId && rows.length === 0) return <>{guildEmpty}</>;
 
   return (
     <section id={id} className={cn("scroll-mt-20 rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 sm:p-5", className)}>
@@ -269,7 +272,7 @@ export function OpportunitiesPanel({ id, guildId, questId, defaultScope = "me", 
             <Sparkles className="h-4 w-4 text-primary" />
             {questId ? t("matchOpportunities.titleQuest") : guildId ? t("matchOpportunities.titleGuild") : asDigest ? t("matchOpportunities.digestTitle") : t("matchOpportunities.title")}
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">{t(isHomeDigest ? `matchOpportunities.digestModes.subtitle.${digestMode}` : "matchOpportunities.subtitle")}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{t(isHomeDigest ? `matchOpportunities.digestModes.subtitle.${digestMode}` : guildId ? "matchOpportunities.subtitleGuild" : "matchOpportunities.subtitle")}</p>
           {isHomeDigest && (
             <div className="mt-2 inline-flex max-w-full flex-wrap rounded-lg border border-border bg-background p-0.5" role="tablist" aria-label={t("matchOpportunities.digestModes.label")}>
               {DIGEST_MODES.map((mode) => (
