@@ -1087,6 +1087,99 @@
       "activity": "Activity"
     }
   },
+  "fil": {
+    "subtitle": "Posts, conversations, new quests and new organisations, as they happen",
+    "someone": "Someone",
+    "aPost": "a post",
+    "inPlace": "in",
+    "search": "Search the Feed…",
+    "more": "Load more",
+    "empty": "Nothing in the Feed for these filters.",
+    "emptyFollowing": "Nothing new from the people and groups you follow.",
+    "error": "The Feed could not load. Try again in a moment.",
+    "scope": {
+      "label": "Scope",
+      "all": "Everywhere",
+      "following": "Following"
+    },
+    "kinds": {
+      "label": "What to show",
+      "posts": "Posts",
+      "interactions": "Interactions",
+      "quests": "New quests",
+      "entities": "New organisations"
+    },
+    "filters": {
+      "where": "Where",
+      "mediaPostsOnly": "This filter keeps posts only."
+    },
+    "place": {
+      "discussion": "Discussion",
+      "event": "Event"
+    },
+    "action": {
+      "guild_joined": "joined the guild",
+      "company_joined": "joined the organisation",
+      "pod_joined": "joined the pod",
+      "quest_joined": "joined the quest",
+      "quest_highlighted": "highlighted the quest",
+      "followed": "now follows",
+      "followed_user": "now follows",
+      "post_upvoted": "liked",
+      "comment_created": "commented on",
+      "course_enrolled": "enrolled in the course",
+      "event_registered": "registered for the event",
+      "quest_funded": "funded the quest",
+      "other": "acted on"
+    },
+    "newQuest": {
+      "label": "New quest",
+      "by": "started a quest"
+    },
+    "newEntity": {
+      "by": "Created by {{name}}"
+    },
+    "entity": {
+      "guild": "New guild",
+      "place": "New place",
+      "network": "New network",
+      "company": "New organisation"
+    },
+    "group": {
+      "show": "Show all {{count}}",
+      "hide": "Collapse",
+      "followed_user_one": "now follows {{count}} person",
+      "followed_user_other": "now follows {{count}} people",
+      "followed_one": "now follows {{count}} page",
+      "followed_other": "now follows {{count}} pages",
+      "guild_joined_one": "joined {{count}} guild",
+      "guild_joined_other": "joined {{count}} guilds",
+      "company_joined_one": "joined {{count}} organisation",
+      "company_joined_other": "joined {{count}} organisations",
+      "pod_joined_one": "joined {{count}} pod",
+      "pod_joined_other": "joined {{count}} pods",
+      "quest_joined_one": "joined {{count}} quest",
+      "quest_joined_other": "joined {{count}} quests",
+      "quest_highlighted_one": "highlighted {{count}} quest",
+      "quest_highlighted_other": "highlighted {{count}} quests",
+      "post_upvoted_one": "liked {{count}} post",
+      "post_upvoted_other": "liked {{count}} posts",
+      "comment_created_one": "wrote {{count}} comment",
+      "comment_created_other": "wrote {{count}} comments",
+      "course_enrolled_one": "enrolled in {{count}} course",
+      "course_enrolled_other": "enrolled in {{count}} courses",
+      "event_registered_one": "registered for {{count}} event",
+      "event_registered_other": "registered for {{count}} events",
+      "quest_funded_one": "funded {{count}} quest",
+      "quest_funded_other": "funded {{count}} quests",
+      "new_entity_one": "{{count}} new organisation",
+      "new_entity_other": "{{count}} new organisations",
+      "new_quest_one": "{{count}} new quest",
+      "new_quest_other": "{{count}} new quests",
+      "other_one": "{{count}} action",
+      "other_other": "{{count}} actions"
+    }
+  },
   "filters": {
     "filters": "Filters",
     "clearAll": "Clear all",
