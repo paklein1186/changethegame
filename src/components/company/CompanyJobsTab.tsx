@@ -16,6 +16,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
+import { Link } from "react-router-dom";
+import { structureNeedPath } from "@/lib/structureNeeds";
 
 const CONTRACT_TYPES = [
   { value: "full-time", get label() { return i18n.t("uiCompanyJobsTab.fullTime"); } },
@@ -314,7 +316,7 @@ export function CompanyJobsTab({ companyId, isAdmin }: Props) {
             <div key={job.id} className="rounded-xl border border-border bg-card p-4 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h4 className="font-display font-semibold text-sm">{job.title}</h4>
+                  <h4 className="font-display font-semibold text-sm"><Link to={structureNeedPath(job.id)} className="hover:text-primary">{job.title}</Link></h4>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     <Badge variant="secondary" className="text-xs capitalize">{job.contract_type}</Badge>
                     <Badge variant="outline" className="text-xs capitalize">{job.remote_policy}</Badge>

@@ -65,7 +65,7 @@ export const PAGE_TABS = {
   company: {
     tabs: ["overview", "members", "quests", "services", "jobs", "partnerships", "trust", "wall", "ai-chat"],
     fallback: "overview",
-    aliases: { partners: { tab: "partnerships" } },
+    aliases: { partners: { tab: "partnerships" }, needs: { tab: "jobs" }, besoins: { tab: "jobs" } },
   },
   // « Mon espace » (/work) : toutes les affaires de la personne (décision de PA du 2026-12-11).
   work: {

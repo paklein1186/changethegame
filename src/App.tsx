@@ -104,7 +104,7 @@ import ExploreUsers from "./pages/ExploreUsers";
 import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
 import ServiceCreate from "./pages/ServiceCreate";
-import JobsPage from "./pages/JobsPage";
+import StructureNeedDetail from "./pages/StructureNeedDetail";
 import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
 import AboutPage from "./pages/AboutPage";
@@ -162,6 +162,7 @@ import PublicWebsite from "./pages/PublicWebsite";
 import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
 import { opportunitiesPageRedirect } from "@/lib/exploreTabs";
+import { jobsLegacyRedirect } from "@/lib/structureNeeds";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
 const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
 const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
@@ -209,6 +210,12 @@ function GuildEditRedirect() {
 function OpportunitiesRedirect() {
   const { search } = useLocation();
   return <Navigate to={opportunitiesPageRedirect(search)} replace />;
+}
+
+/** Ancien tableau des offres d'emploi : ce sont des besoins sans quête (PA, 2026-12-14), dans Explorer › Besoins. */
+function JobsRedirect() {
+  const { pathname, search, hash } = useLocation();
+  return <Navigate to={`${jobsLegacyRedirect(pathname, search)}${hash}`} replace />;
 }
 
 const App = () => (
@@ -270,7 +277,9 @@ const App = () => (
                 <Route path="/organizations/:id/next-steps" element={<RequireAuth><OrganizationNextSteps /></RequireAuth>} />
                 <Route path="/error/:code" element={<ErrorPage />} />
                 <Route path="/explore" element={<ExploreHub />} />
-                <Route path="/jobs" element={<JobsPage />} />
+                <Route path="/jobs" element={<JobsRedirect />} />
+                <Route path="/jobs/*" element={<JobsRedirect />} />
+                <Route path="/needs/:id" element={<StructureNeedDetail />} />
                 <Route path="/opportunities" element={<OpportunitiesRedirect />} />
                 <Route path="/opportunities/carte" element={<RequireAuth><Suspense fallback={null}><OpportunityMap /></Suspense></RequireAuth>} />
                 <Route path="/demo/carte" element={<RequireAuth><Suspense fallback={null}><DemoFeveMap /></Suspense></RequireAuth>} />
