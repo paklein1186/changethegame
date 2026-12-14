@@ -5219,7 +5219,7 @@
     "nature": {
       "projet": "Project",
       "mission": "Mission",
-      "methode": "Shared method"
+      "methode": "Methodology"
     },
     "dimensions": {
       "territorial": "Territorial",
@@ -16598,9 +16598,17 @@
     "MISSION": "Mission",
     "METHODOLOGY": "Methodology"
   },
+  "questNatureHelp": {
+    "IDEA": "A rough concept: share it, gather feedback, upgrade it when it's ready.",
+    "PROJECT": "A collaboration carried over time with contributors: a project, a programme, an offer, a piece of research.",
+    "MISSION": "A precise deliverable, with a clear budget and outcome.",
+    "METHODOLOGY": "A reusable way of doing things that others can apply: a workshop format, a fresco, a game, a guide, a protocol.",
+    "methodologyHint": "A methodology is not a project, a service offer, the creation of a structure, a training course or one-off discovery, or a research programme: those stay a Project or a Mission, even when they apply a method. A methodology is best shared as a Methodology card, with its practitioners and its licence.",
+    "methodologyLink": "Describe a methodology"
+  },
   "methodologyQuests": {
     "title": "“Methodology” quests",
-    "subtitle": "Quests that share a method, open to everyone or to their guild's members.",
+    "subtitle": "Quests that carry a methodology, a way of doing things others can reuse, open to everyone or to their guild's members.",
     "badge": "Quest · methodology",
     "membersOnly": "Guild members"
   },
