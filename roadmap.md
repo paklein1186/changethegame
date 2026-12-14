@@ -198,3 +198,4 @@
 - [x] Clôture d'une tâche et d'une quête réparée (20270118180000, miroirs 0169 et 0170) ; essai de close_quest passé puis annulé
 - [x] Transformation organisation → guilde corrigée sans XP d'arrivée (20270118210000, miroir 0171), company_to_guild_rls passe
 - [x] 20270118090000 (facettes, 0172) et 20270118160000 (une voix par membre, 0173) appliquées, one_vote_per_member passe
+- [ ] Import AGORA : essai à blanc passé (125 fiches, 49 organisations, 8 lieux ; Roumanie et Pays-Bas absents des territoires) ; lancement réel en attente de l'accord de PA
