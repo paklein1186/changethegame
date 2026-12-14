@@ -211,7 +211,7 @@ export function useProfileData(userId: string | undefined) {
     queryFn: async () => {
       const { data } = await supabase
         .from("services")
-        .select("id, title, description, price_amount, price_currency, is_active, image_url")
+        .select("id, title, description, price_amount, price_currency, is_active, is_draft, image_url, format, duration_minutes, source_capability_id")
         .eq("provider_user_id", userId!)
         .eq("is_deleted", false)
         .order("created_at", { ascending: false });
