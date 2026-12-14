@@ -133,6 +133,7 @@ const ROLE_LABEL_KEYS: Record<string, string> = {
 export function ExploreFilters({ filters, onChange, config, houseFilter, universeMode, onUniverseModeChange }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [allHousesShown, setAllHousesShown] = useState(false);
   const { data: topics } = useTopics();
   const { data: territories } = useTerritories();
   const { persona } = usePersona();
@@ -272,16 +273,21 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
       {houseFilter && houseFilter.active && houseFilter.myTopicIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[10px] text-muted-foreground mr-1">{t("filters.showing")}</span>
-          {houseFilter.myTopicIds.slice(0, 5).map((id) => (
+          {(allHousesShown ? houseFilter.myTopicIds : houseFilter.myTopicIds.slice(0, 5)).map((id) => (
             <Badge key={id} variant="secondary" className="text-[10px] gap-1">
               <Home className="h-2.5 w-2.5" />{houseFilter.topicNames[id] || id}
             </Badge>
           ))}
+          {/* « +N de plus » déplie la liste ; le filtre se retire à part (PA, 2026-12-14 : « Tout afficher » faisait
+              disparaître la ligne au lieu de montrer les thématiques cachées). */}
           {houseFilter.myTopicIds.length > 5 && (
-            <span className="text-[10px] text-muted-foreground">{t("filters.more", { count: houseFilter.myTopicIds.length - 5 })}</span>
+            <Button variant="ghost" size="sm" className="text-[10px] h-5 px-2 text-muted-foreground" aria-expanded={allHousesShown}
+              onClick={() => setAllHousesShown((v) => !v)}>
+              {allHousesShown ? t("filters.less") : t("filters.more", { count: houseFilter.myTopicIds.length - 5 })}
+            </Button>
           )}
           <Button variant="ghost" size="sm" className="text-[10px] h-5 px-2" onClick={() => houseFilter.onToggle(false)}>
-            {t("filters.showAll")}
+            {t("filters.allTopics")}
           </Button>
         </div>
       )}

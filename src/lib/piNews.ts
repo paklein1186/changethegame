@@ -73,8 +73,10 @@ export function newsLine(item: PiNewsItem, hasAssistant: boolean, userId: string
         action: { type: "link", href: `/users/${userId}?tab=services`, labelKey: "piNews.confirm" } };
     case "needs_to_validate":
       return { textKey: "piNews.needsToValidate", params: { count: n, quest: name },
-        action: item.ref_id ? { type: "link", href: `/quests/${item.ref_id}?tab=work`, labelKey: "piNews.review" }
-          : { type: "link", href: "/work?tab=quests", labelKey: "piNews.review" } };
+        // Toutes les quêtes dans Mon espace › Mon assistant (PA, 2026-12-14) : le lien vers la plus récente seule
+        // laissait de côté les autres.
+        action: n > 1 || !item.ref_id ? { type: "link", href: "/work?tab=assistant#besoins", labelKey: "piNews.review" }
+          : { type: "link", href: `/quests/${item.ref_id}?tab=work`, labelKey: "piNews.review" } };
     case "draft_to_resume":
       return { textKey: name ? "piNews.draftToResume" : "piNews.draftToResumeUntitled", params: { name },
         action: { type: "link", href: item.ref_id ? `/integrer/${item.ref_id}` : "/integrer", labelKey: "piNews.resume" } };

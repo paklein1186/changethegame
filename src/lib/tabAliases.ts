@@ -12,10 +12,12 @@ const AI: TabTarget = { tab: "ai" };
 
 export const PAGE_TABS = {
   guild: {
-    tabs: ["overview", "network", "work", "activity", "ovn", "contribution-map", "living", "ai", "graph", "matchmaker"],
+    tabs: ["overview", "network", "work", "activity", "ovn", "contribution-map", "living", "ai", "graph"],
     fallback: "overview",
     aliases: {
       news: { tab: "activity", section: "news" },
+      // Matchmaker IA retiré (PA, 2026-12-14) : les pistes viennent des besoins et des compétences confirmées.
+      matchmaker: { tab: "work" },
       discussion: { tab: "activity", section: "discussions" },
       discussions: { tab: "activity", section: "discussions" },
       wall: { tab: "activity", section: "discussions" },
@@ -34,13 +36,14 @@ export const PAGE_TABS = {
     },
   },
   quest: {
-    tabs: ["explore", "work", "activity", "living", "agents", "ai-chat", "trust", "pods", "matchmaker", "memory", "fundraising-ai"],
+    tabs: ["explore", "work", "activity", "living", "agents", "ai-chat", "trust", "pods", "memory", "fundraising-ai"],
     fallback: "explore",
     aliases: {
       // Les documents vivent dans Activité ; l'entrée « Documents » du menu Plus était un doublon (audit du 11/12).
       documents: { tab: "activity", section: "documents" },
       // Les ressources sont sous les besoins, dans Activité › Opportunités (lien de l'onglet Travail d'une guilde).
       resources: { tab: "activity", section: "opportunities" },
+      matchmaker: { tab: "activity", section: "opportunities" },
       tasks: { tab: "work", section: "tasks" },
       subtasks: { tab: "work", section: "tasks" },
       contributions: { tab: "work", section: "contributions" },

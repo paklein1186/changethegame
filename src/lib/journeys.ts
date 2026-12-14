@@ -3,6 +3,8 @@
  * Ici seulement l'ordre, la prochaine étape et le lien qui permet de la faire. Une étape « en attente » dépend de
  * quelqu'un d'autre (une décision, une première demande) : elle s'affiche sans lien.
  */
+import { completionHref } from "@/lib/entityCompletion";
+
 export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills" | "profile" | "initiative";
 
 /** `skipped` : la personne a passé l'étape (journey_step_skips). Elle n'est pas faite, seulement plus demandée. */
@@ -115,11 +117,13 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "profile.territory":
     case "profile.interests": return "/me?tab=houses";
     // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    // Présentation, image et premier besoin s'ouvrent sur la vue d'ensemble, avec une proposition à valider
+    // (« À compléter », PA 2026-12-14) : les réglages laissaient la personne sans savoir quoi faire.
     case "initiative.presentation":
-    case "initiative.picture": return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.picture":
+    case "initiative.first_need": return completionHref(j.context_type, id, step.key);
     case "initiative.members": return `/guilds/${id}/settings?tab=members`;
     case "initiative.team": return `/quests/${id}/settings?tab=register`;
-    case "initiative.first_need": return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
     default: return null;
   }
 }
