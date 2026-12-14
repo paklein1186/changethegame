@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { createProposedMethodology, type MethodologyProposalPayload } from "./methodologyProposals";
 import { METHODOLOGY_DEFINITION } from "./methodologyDefinition";
+import { readGuildQuestProposal } from "./guildQuestProposalOutcome";
 
 // « methodologie » : déposée par propose_methodology, sans quête ni guilde (src/lib/methodologyProposals.ts).
 export const PROPOSAL_KINDS = ["besoin", "ressource", "nouvelle", "tache", "projet", "acteur", "methodologie"] as const;
@@ -42,7 +43,7 @@ export interface AssistantProposal {
   kind: ProposalKind;
   payload: {
     title: string; description?: string; category?: string; resource_kind?: string;
-    nature?: string; route?: "create" | "propose"; role?: string; entity_type?: string; entity_id?: string; url?: string;
+    nature?: string; route?: "create" | "propose"; activated?: boolean; role?: string; entity_type?: string; entity_id?: string; url?: string;
   } & Partial<Omit<MethodologyProposalPayload, "title" | "description">>;
   source_visibility?: "public" | "interne";
   source: string | null;
@@ -92,7 +93,11 @@ export function invitationText(name: string = "", target: string = "", site: str
 /** Où voir ce qui a été publié. */
 export function appliedHref(p: Pick<AssistantProposal, "kind" | "quest_id"> & Partial<Pick<AssistantProposal, "guild_id" | "applied_id" | "payload">>): string {
   if (p.kind === "methodologie") return p.payload?.slug ? `/methodologies/${p.payload.slug}` : "/explore?tab=methodologies";
-  if (p.kind === "projet") return p.payload?.route === "create" && p.applied_id ? `/quests/${p.applied_id}` : `/guilds/${p.guild_id}`;
+  // Projet : la quête créée (brouillon de l'admin, ou activée tout de suite parce que la personne administre la guilde),
+  // sinon la guilde, où la proposition attend sa coordination.
+  if (p.kind === "projet") {
+    return (p.payload?.route === "create" || p.payload?.activated) && p.applied_id ? `/quests/${p.applied_id}` : `/guilds/${p.guild_id}`;
+  }
   if (p.kind === "acteur" && p.payload?.entity_id) {
     return `${p.payload.entity_type === "GUILD" ? "/guilds/" : "/companies/"}${p.payload.entity_id}`;
   }
@@ -111,6 +116,8 @@ export function appliedHref(p: Pick<AssistantProposal, "kind" | "quest_id"> & Pa
 export async function applyProposal(client: any = ANY(), userId: string = "", p: AssistantProposal = ANY(), auto = false): Promise<string> {
   const { title, description, category, resource_kind } = p.payload;
   let appliedId: string;
+  // Ce que la publication ajoute à la proposition (une quête activée tout de suite).
+  let payloadPatch: AssistantProposal["payload"] | null = null;
   if (p.kind === "methodologie") {
     // Toujours validée à la main ; la base décide avec les droits de la personne (create_methodology, create_variant).
     if (auto) throw new Error("methodologies are always validated by hand");
@@ -136,12 +143,19 @@ export async function applyProposal(client: any = ANY(), userId: string = "", p:
       await client.from("quest_hosts").insert({ quest_id: appliedId, entity_type: "GUILD", entity_id: p.guild_id, role: "PRIMARY", created_by_user_id: userId });
       await client.from("quest_affiliations").insert({ quest_id: appliedId, entity_type: "GUILD", entity_id: p.guild_id, created_by_user_id: userId });
     } else {
-      // Sinon la coordination de la guilde active ou refuse (processus du 8/12).
+      // Sinon la coordination de la guilde active ou refuse (processus du 8/12). Devenue admin de la guilde entre-temps,
+      // la personne n'attend pas sa propre validation : la quête naît tout de suite (PA, 2026-12-15), et c'est elle
+      // qu'on retient comme publiée.
       const { data, error } = await client.rpc("propose_guild_quest", {
         p_guild_id: p.guild_id, p_title: title, p_description: description ?? null, p_why: p.source ?? null, p_assistant: p.assistant ?? null,
       });
       if (error) throw error;
       appliedId = data;
+      const outcome = await readGuildQuestProposal(client, data ? String(data) : "");
+      if (outcome.questId) {
+        appliedId = outcome.questId;
+        payloadPatch = { ...p.payload, activated: true };
+      }
     }
   } else if (p.kind === "acteur") {
     if (auto) throw new Error("actors are always validated by hand");
@@ -192,7 +206,10 @@ export async function applyProposal(client: any = ANY(), userId: string = "", p:
     }
   }
   const { data: marked, error: markError } = await client.from("assistant_proposals")
-    .update({ status: auto ? "auto_applied" : "applied", applied_id: appliedId, decided_at: new Date().toISOString() })
+    .update({
+      status: auto ? "auto_applied" : "applied", applied_id: appliedId, decided_at: new Date().toISOString(),
+      ...(payloadPatch ? { payload: payloadPatch } : {}),
+    })
     .eq("id", p.id).select("id");
   if (markError || !marked?.length) throw markError ?? new Error("proposal not marked");
   return appliedId;

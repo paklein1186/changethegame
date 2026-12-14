@@ -19,6 +19,7 @@ interface Proposal {
   proposed_by: string;
   created_at: string;
   decided_at: string | null;
+  decided_by: string | null;
   decision_note: string | null;
   quest_id: string | null;
 }
@@ -26,7 +27,8 @@ interface Proposal {
 /**
  * Quêtes proposées à la guilde par ses membres, souvent par leur assistant IA (décision de PA, 11/12) : la
  * coordination les active ou les refuse. Activer crée la quête dans la guilde, au nom de la personne qui l'a proposée,
- * qui en devient responsable (decide_guild_quest_proposal).
+ * qui en devient responsable (decide_guild_quest_proposal). Celle d'un admin de la guilde est activée dès sa proposition
+ * (PA, 2026-12-15) : elle n'apparaît que dans l'historique, marquée « Activée directement ».
  */
 export function GuildQuestProposals({ guildId }: { guildId: string }) {
   const { t, i18n } = useTranslation();
@@ -39,7 +41,7 @@ export function GuildQuestProposals({ guildId }: { guildId: string }) {
     queryKey: ["guild-quest-proposals", guildId],
     queryFn: async () => {
       const { data: rows, error } = await supabase.from("guild_quest_proposals")
-        .select("id, title, description, why, assistant, status, proposed_by, created_at, decided_at, decision_note, quest_id")
+        .select("id, title, description, why, assistant, status, proposed_by, created_at, decided_at, decided_by, decision_note, quest_id")
         .eq("guild_id", guildId).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       const proposals = (rows ?? []) as Proposal[];
@@ -118,7 +120,9 @@ export function GuildQuestProposals({ guildId }: { guildId: string }) {
             {decided.map((p) => (
               <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
                 <span className="flex-1 min-w-0 truncate">{p.title} <span className="text-muted-foreground">· {who(p)}</span></span>
-                <Badge variant="outline" className="text-[11px]">{t(`guildQuestProposals.status.${p.status}`)}</Badge>
+                <Badge variant="outline" className="text-[11px]">
+                  {t(p.status === "accepted" && p.decided_by === p.proposed_by ? "guildQuestProposals.status.selfActivated" : `guildQuestProposals.status.${p.status}`)}
+                </Badge>
                 {p.quest_id && <Link className="text-xs text-primary underline" to={`/quests/${p.quest_id}`}>{t("guildQuestProposals.open")}</Link>}
               </li>
             ))}

@@ -304,7 +304,7 @@ var list_my_guilds_default = defineTool5({
       count: rows3.length,
       guilds: withUrls(rows3, guildUrl),
       next_steps: [
-        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild proposes a new quest to a guild the user does not administer."
+        "get_guild_activity shows what is new in one of them since a date; propose_quest_to_guild starts a new quest in one of them (created at once in a guild the user administers, otherwise sent to its coordination)."
       ]
     };
     return {
@@ -1088,10 +1088,25 @@ var update_entity_default = defineTool15({
 // src/lib/mcp/tools/propose-quest-to-guild.ts
 import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z14 } from "npm:zod@^3.25.76";
+
+// src/lib/guildQuestProposalOutcome.ts
+var ANY2 = () => JSON.parse("null");
+function proposalOutcome(row = ANY2()) {
+  const r = Object(row ?? {});
+  const status = typeof r.status === "string" ? r.status : "pending";
+  return { status, questId: status === "accepted" && r.quest_id ? String(r.quest_id) : null };
+}
+async function readGuildQuestProposal(client = ANY2(), proposalId = "") {
+  if (!proposalId) return { status: "pending", questId: null };
+  const { data } = await client.from("guild_quest_proposals").select("status, quest_id").eq("id", proposalId).maybeSingle();
+  return proposalOutcome(data);
+}
+
+// src/lib/mcp/tools/propose-quest-to-guild.ts
 var propose_quest_to_guild_default = defineTool16({
   name: "propose_quest_to_guild",
   title: "Propose a quest to a guild",
-  description: "Propose a new quest (project) to a guild the user belongs to, for example a network such as Trois-Tiers that the user does not administer. Nothing is created: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
+  description: "Propose a new quest (project) to a guild the user belongs to. When the user administers that guild, the quest is created at once in the guild, with the user as its lead, and the answer gives its quest_url: there is no second validation by their own guild. Otherwise (for example a network such as Trois-Tiers that the user does not administer) nothing is created yet: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
   inputSchema: {
     guild_id: z14.string().uuid().describe("The guild to propose the quest to (from list_my_guilds)."),
     title: z14.string().trim().min(3).max(200).describe("The quest's title, in the user's own words."),
@@ -1132,8 +1147,22 @@ var propose_quest_to_guild_default = defineTool16({
       p_assistant: assistant ?? null
     });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const outcome = await readGuildQuestProposal(supabase, String(id));
+    if (outcome.questId) {
+      const created = {
+        proposed: true,
+        created: true,
+        proposal_id: String(id),
+        status: "accepted",
+        quest_id: outcome.questId,
+        quest_url: `${SITE2}/quests/${outcome.questId}`,
+        next: "The user administers this guild, so the quest is created and published in it, with the user as its lead: no validation by the guild is needed. Give the user the quest_url; they complete it (class, register, cadre) from its page."
+      };
+      return { content: [{ type: "text", text: JSON.stringify(created, null, 2) }], structuredContent: { ...created } };
+    }
     const payload = {
       proposed: true,
+      created: false,
       proposal_id: String(id),
       status: "pending",
       next: "The guild's coordination decides. The user is notified when the quest is activated (they become its lead) or declined. list_my_quest_proposals shows where it stands."
@@ -1330,7 +1359,7 @@ import { z as z19 } from "npm:zod@^3.25.76";
 import { z as z18 } from "npm:zod@^3.25.76";
 
 // src/lib/methodologyProposals.ts
-var ANY2 = () => JSON.parse("null");
+var ANY3 = () => JSON.parse("null");
 var METHODOLOGY_LICENSE = "CC BY-SA 4.0";
 function normalizeName(value = "") {
   return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/[^a-z0-9]+/g, " ").trim();
@@ -1347,7 +1376,7 @@ function resolveThemes(names2 = [""].slice(1), topics = [{ id: "", name: "", slu
   }
   return { ids: ids.slice(0, 8), unknown };
 }
-function methodologyCreateArgs(p = ANY2()) {
+function methodologyCreateArgs(p = ANY3()) {
   return {
     p_title: p.title.trim(),
     p_summary: p.summary?.trim() || null,
@@ -1361,10 +1390,10 @@ function methodologyCreateArgs(p = ANY2()) {
     p_language: p.language ?? null
   };
 }
-function variantNeedsUpdate(p = ANY2()) {
+function variantNeedsUpdate(p = ANY3()) {
   return !!(p.description?.trim() || p.topic_ids?.length || p.facets?.length || p.audiences?.length);
 }
-function variantUpdateArgs(variant = ANY2(), topicIds = ANY2(), facets = ANY2(), p = ANY2()) {
+function variantUpdateArgs(variant = ANY3(), topicIds = ANY3(), facets = ANY3(), p = ANY3()) {
   const lang = p.language ?? (variant.source_language === "en" ? "en" : "fr");
   return {
     p_methodology_id: variant.id,
@@ -1381,7 +1410,7 @@ function variantUpdateArgs(variant = ANY2(), topicIds = ANY2(), facets = ANY2(),
     p_note: "Compl\xE9t\xE9e \xE0 partir de la proposition de l'assistant"
   };
 }
-async function createProposedMethodology(client = ANY2(), p = ANY2()) {
+async function createProposedMethodology(client = ANY3(), p = ANY3()) {
   if (!p.variant_of) {
     const { data: data2, error: error2 } = await client.rpc("create_methodology", methodologyCreateArgs(p));
     if (error2) throw error2;
@@ -1428,18 +1457,19 @@ var proposalItemSchema = z18.object({
   entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."),
   url: z18.string().trim().max(500).regex(/^https:\/\//).optional().describe("For an acteur or a projet: its own website.")
 });
-var ANY3 = () => JSON.parse("null");
-function autoKinds(settings = ANY3()) {
+var ANY4 = () => JSON.parse("null");
+function autoKinds(settings = ANY4()) {
   const raw = Array.isArray(settings?.auto_kinds) ? settings.auto_kinds : [];
   return AUTO_KINDS.filter((k) => raw.includes(k));
 }
-function mayAutoApply(p = ANY3(), settings = ANY3()) {
+function mayAutoApply(p = ANY4(), settings = ANY4()) {
   if (!autoKinds(settings).includes(p.kind)) return false;
   return p.source_visibility !== "interne" || settings?.auto_internal === true;
 }
-async function applyProposal(client = ANY3(), userId = "", p = ANY3(), auto = false) {
+async function applyProposal(client = ANY4(), userId = "", p = ANY4(), auto = false) {
   const { title, description, category, resource_kind } = p.payload;
   let appliedId;
+  let payloadPatch = null;
   if (p.kind === "methodologie") {
     if (auto) throw new Error("methodologies are always validated by hand");
     const created = await createProposedMethodology(client, p.payload);
@@ -1478,6 +1508,11 @@ async function applyProposal(client = ANY3(), userId = "", p = ANY3(), auto = fa
       });
       if (error) throw error;
       appliedId = data;
+      const outcome = await readGuildQuestProposal(client, data ? String(data) : "");
+      if (outcome.questId) {
+        appliedId = outcome.questId;
+        payloadPatch = { ...p.payload, activated: true };
+      }
     }
   } else if (p.kind === "acteur") {
     if (auto) throw new Error("actors are always validated by hand");
@@ -1539,7 +1574,12 @@ async function applyProposal(client = ANY3(), userId = "", p = ANY3(), auto = fa
       appliedId = p.id;
     }
   }
-  const { data: marked, error: markError } = await client.from("assistant_proposals").update({ status: auto ? "auto_applied" : "applied", applied_id: appliedId, decided_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", p.id).select("id");
+  const { data: marked, error: markError } = await client.from("assistant_proposals").update({
+    status: auto ? "auto_applied" : "applied",
+    applied_id: appliedId,
+    decided_at: (/* @__PURE__ */ new Date()).toISOString(),
+    ...payloadPatch ? { payload: payloadPatch } : {}
+  }).eq("id", p.id).select("id");
   if (markError || !marked?.length) throw markError ?? new Error("proposal not marked");
   return appliedId;
 }
@@ -1613,13 +1653,13 @@ import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z20 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantWatch.ts
-var ANY4 = () => JSON.parse("null");
+var ANY5 = () => JSON.parse("null");
 function cadenceCron(cadence = "hebdomadaire") {
   if (cadence === "quotidienne") return "0 8 * * *";
   if (cadence === "mensuelle") return "0 8 1 * *";
   return "0 8 * * 1";
 }
-function cleanSources(raw = ANY4()) {
+function cleanSources(raw = ANY5()) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const list = Array.isArray(raw) ? raw : [];
@@ -1634,7 +1674,7 @@ function cleanSources(raw = ANY4()) {
   }
   return out;
 }
-function watchPrompt(watch = ANY4()) {
+function watchPrompt(watch = ANY5()) {
   return [
     `Veille changethegame \xAB ${watch.label} \xBB (id ${watch.id}).`,
     "",
@@ -1706,7 +1746,7 @@ ${task.prompt}` : "Paused: remove or pause the scheduled task in the user's assi
 import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z21 } from "npm:zod@^3.25.76";
 var SITE6 = "https://changethegame.xyz";
-var ANY5 = () => JSON.parse("null");
+var ANY6 = () => JSON.parse("null");
 var get_watch_default = defineTool25({
   name: "get_watch",
   title: "Read a watch and what is already on changethegame",
@@ -1746,7 +1786,7 @@ var get_watch_default = defineTool25({
       const { data: ups } = await client.from("quest_updates").select("quest_id, title, created_at").in("quest_id", questIds).eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
       const { data: links } = await client.from("guild_entity_links").select("quest_id, entity_type, entity_id, link_type, status").in("quest_id", questIds).limit(200);
       for (const q of Array.from(Object(qs ?? []), (r) => Object(r))) {
-        const mine = (rows3 = ANY5()) => Array.from(Object(rows3 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
+        const mine = (rows3 = ANY6()) => Array.from(Object(rows3 ?? []), (r) => Object(r)).filter((r) => r.quest_id === q.id);
         quests.push({
           id: q.id,
           title: q.title,
@@ -1773,7 +1813,7 @@ var get_watch_default = defineTool25({
       const { data } = await client.from("companies").select("id, name").in("id", [...ids.COMPANY]);
       for (const r of Array.from(Object(data ?? []), (x) => Object(x))) names2.set(r.id, r.name);
     }
-    const named = (l = ANY5()) => ({ name: names2.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
+    const named = (l = ANY6()) => ({ name: names2.get(l.entity_id) ?? null, entity_type: l.entity_type, entity_id: l.entity_id, role: l.link_type, status: l.status });
     if (guild) guild.network = guild.network.map(named);
     for (const q of quests) q.actors = q.actors.map(named);
     const since = new Date(Date.now() - 90 * 864e5).toISOString();
@@ -1860,8 +1900,8 @@ var PENDING_ORDER = [
   "assistant_proposal",
   "skill_to_confirm"
 ];
-var ANY6 = () => JSON.parse("null");
-function pendingHref(a = ANY6()) {
+var ANY7 = () => JSON.parse("null");
+function pendingHref(a = ANY7()) {
   const id = a.context_id ?? "";
   switch (a.kind) {
     case "booking":
@@ -1915,8 +1955,8 @@ function completionHref(type = "", id = "", step = "") {
 // src/lib/journeys.ts
 var JOURNEY_KINDS = ["member", "seats", "claim", "network", "quest", "skills", "profile", "initiative"];
 var WAITING = /* @__PURE__ */ new Set(["claim.accepted", "skills.first_booking"]);
-var ANY7 = () => JSON.parse("null");
-function isWaiting(j = ANY7(), step = ANY7()) {
+var ANY8 = () => JSON.parse("null");
+function isWaiting(j = ANY8(), step = ANY8()) {
   return WAITING.has(`${j.journey}.${step.key}`);
 }
 var OPTIONAL = /* @__PURE__ */ new Set([
@@ -1928,16 +1968,16 @@ var OPTIONAL = /* @__PURE__ */ new Set([
   "quest.team",
   "quest.needs"
 ]);
-function isOptional(j = ANY7(), step = ANY7()) {
+function isOptional(j = ANY8(), step = ANY8()) {
   return OPTIONAL.has(`${j.journey}.${step.key}`);
 }
-function isRequired(j = ANY7(), step = ANY7()) {
+function isRequired(j = ANY8(), step = ANY8()) {
   return !isOptional(j, step) && !step.skipped;
 }
 function entitySettings(type = "", id = "") {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
 }
-function stepHref(j = ANY7(), step = ANY7(), userId = "") {
+function stepHref(j = ANY8(), step = ANY8(), userId = "") {
   if (isWaiting(j, step)) return null;
   const id = j.context_id ?? "";
   switch (`${j.journey}.${step.key}`) {
@@ -2000,8 +2040,8 @@ function stepHref(j = ANY7(), step = ANY7(), userId = "") {
 
 // src/lib/mcp/awaiting.ts
 var SITE7 = "https://changethegame.xyz";
-var ANY8 = () => JSON.parse("null");
-var rows = (x = ANY8()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+var ANY9 = () => JSON.parse("null");
+var rows = (x = ANY9()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
 var PENDING_LABELS = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
@@ -2019,7 +2059,7 @@ var PENDING_LABELS = {
   skill_to_confirm: "skills the engine inferred, to confirm or remove"
 };
 var order = Array.from(PENDING_ORDER, (k) => String(k));
-function awaitingDecisions(pending = ANY8()) {
+function awaitingDecisions(pending = ANY9()) {
   return rows(pending).map((r) => ({ ...r, total: Number(r.total ?? 0) })).filter((r) => order.includes(r.kind) && r.total > 0).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || String(a.context_name ?? "").localeCompare(String(b.context_name ?? ""))).map((a) => ({
     kind: a.kind,
     what: Object(PENDING_LABELS)[a.kind] ?? a.kind,
@@ -2028,7 +2068,7 @@ function awaitingDecisions(pending = ANY8()) {
     url: SITE7 + pendingHref(a)
   }));
 }
-function awaitingJourneySteps(journeys = ANY8(), userId = "") {
+function awaitingJourneySteps(journeys = ANY9(), userId = "") {
   const kinds = Array.from(JOURNEY_KINDS, (k) => String(k));
   const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).map((x) => ({ ...x, required: x.steps.filter((s) => isRequired(x.j, s)) })).filter((x) => x.required.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];
@@ -2048,7 +2088,7 @@ function awaitingJourneySteps(journeys = ANY8(), userId = "") {
   }
   return out;
 }
-function awaitingQuestTasks(quests = ANY8()) {
+function awaitingQuestTasks(quests = ANY9()) {
   return rows(quests).filter((q) => Number(q.my_open_tasks ?? 0) > 0).sort((a, b) => String(a.next_task_due ?? "9999").localeCompare(String(b.next_task_due ?? "9999"))).map((q) => ({
     quest: q.title,
     my_open_tasks: Number(q.my_open_tasks),
@@ -2057,7 +2097,7 @@ function awaitingQuestTasks(quests = ANY8()) {
     url: `${SITE7}/quests/${q.quest_id}?tab=work`
   }));
 }
-function awaitingBookings(bookings = ANY8(), titles = ANY8(), userId = "") {
+function awaitingBookings(bookings = ANY9(), titles = ANY9(), userId = "") {
   const names2 = Object(titles ?? {});
   return rows(bookings).map((b) => ({
     service: names2[b.service_id] ?? null,
@@ -2068,7 +2108,7 @@ function awaitingBookings(bookings = ANY8(), titles = ANY8(), userId = "") {
   }));
 }
 var HELPER_PATH = { profile: "/users/", guild: "/guilds/", company: "/companies/" };
-function groupHelpers(opps = ANY8(), questId = "", needText = "", language = "fr") {
+function groupHelpers(opps = ANY9(), questId = "", needText = "", language = "fr") {
   const needle = needText.trim().toLowerCase();
   const quests = /* @__PURE__ */ new Map();
   for (const o of rows(opps)) {
@@ -2254,13 +2294,13 @@ function capabilitySimilarity(a = "", b = "") {
 var MERGE_THRESHOLD = 0.67;
 
 // src/lib/mcp/skills.ts
-var ANY9 = () => JSON.parse("null");
-var rows2 = (x = ANY9()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
-function names(c = ANY9()) {
+var ANY10 = () => JSON.parse("null");
+var rows2 = (x = ANY10()) => Array.from(Object(Array.isArray(x) ? x : []), (r) => Object(r));
+function names(c = ANY10()) {
   const i18n = Object(c.label_i18n ?? {});
   return [c.label, i18n.fr, i18n.en, c.label_fr, c.label_en].filter((n) => typeof n === "string" && n.trim().length > 1).map((n) => String(n));
 }
-function closestExisting(skill = ANY9(), existing = ANY9()) {
+function closestExisting(skill = ANY10(), existing = ANY10()) {
   let best = null;
   let bestScore = 0;
   for (const c of rows2(existing)) {
@@ -2277,11 +2317,11 @@ function closestExisting(skill = ANY9(), existing = ANY9()) {
   }
   return bestScore >= MERGE_THRESHOLD && best ? { id: best.id ?? null, label: String(best.label), status: String(best.status), exact: false } : null;
 }
-function splitProposed(skills = ANY9(), existing = ANY9()) {
+function splitProposed(skills = ANY10(), existing = ANY10()) {
   const send = [];
   const close = [];
   const seen = rows2(existing);
-  const pick = (s = ANY9()) => ({
+  const pick = (s = ANY10()) => ({
     label: s.label,
     label_fr: s.label_fr,
     label_en: s.label_en,
@@ -2310,7 +2350,7 @@ function splitProposed(skills = ANY9(), existing = ANY9()) {
   }
   return { send, close };
 }
-function skillsBySector(list = ANY9(), topics = ANY9(), notes = ANY9(), findings = ANY9()) {
+function skillsBySector(list = ANY10(), topics = ANY10(), notes = ANY10(), findings = ANY10()) {
   const all = rows2(list).filter((c) => !c.is_domain);
   const proofs = /* @__PURE__ */ new Map();
   const nuances = /* @__PURE__ */ new Set();
@@ -2320,7 +2360,7 @@ function skillsBySector(list = ANY9(), topics = ANY9(), notes = ANY9(), findings
   }
   const names2 = new Map(rows2(topics).map((t) => [String(t.id), String(t.name)]));
   const noteOf = new Map(rows2(notes).map((n) => [String(n.topic_id), n]));
-  const view = (c = ANY9()) => ({
+  const view = (c = ANY10()) => ({
     id: String(c.id),
     label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
     label_en: Object(c.label_i18n ?? {}).en ?? c.label,
@@ -2341,7 +2381,7 @@ function skillsBySector(list = ANY9(), topics = ANY9(), notes = ANY9(), findings
       sector_id: id,
       sector: names2.get(id) ?? null,
       // Le secteur est proposé par le moteur tant que la personne ne l'a pas validé.
-      sector_status: caps.every((c = ANY9()) => c.sector_confirmed) ? "confirmed" : "to_confirm",
+      sector_status: caps.every((c = ANY10()) => c.sector_confirmed) ? "confirmed" : "to_confirm",
       sentence: note ? {
         fr: Object(note.description_i18n ?? {}).fr ?? note.description,
         en: Object(note.description_i18n ?? {}).en ?? null,
@@ -2491,14 +2531,14 @@ import { defineTool as defineTool32 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z27 } from "npm:zod@^3.25.76";
 
 // src/lib/mcp/myWork.ts
-var ANY10 = () => JSON.parse("null");
+var ANY11 = () => JSON.parse("null");
 var SITE11 = "https://changethegame.xyz";
-var norm = (s = ANY10()) => typeof s === "string" ? s.toLowerCase().replace(/\s+/g, " ").trim() : "";
-var labelIn = (c = ANY10(), lang = "fr") => {
+var norm = (s = ANY11()) => typeof s === "string" ? s.toLowerCase().replace(/\s+/g, " ").trim() : "";
+var labelIn = (c = ANY11(), lang = "fr") => {
   const v = Object(c.label_i18n ?? {})[lang];
   return typeof v === "string" && v.trim() ? v.trim() : String(c.label ?? "");
 };
-function skillGroupIds(target = ANY10(), all = ANY10()) {
+function skillGroupIds(target = ANY11(), all = ANY11()) {
   const t = Object(target ?? {});
   const ids = /* @__PURE__ */ new Set([String(t.id)]);
   for (const c of Array.from(Object(Array.isArray(all) ? all : []), (r) => Object(r))) {
@@ -2507,15 +2547,15 @@ function skillGroupIds(target = ANY10(), all = ANY10()) {
   }
   return [...ids];
 }
-function isAssignee(subtask = ANY10(), userId = "") {
+function isAssignee(subtask = ANY11(), userId = "") {
   const s = Object(subtask ?? {});
   const list = Array.isArray(s.assignee_user_ids) ? s.assignee_user_ids.map(String) : [];
   return !!userId && (s.assignee_user_id === userId || list.includes(userId));
 }
-var isDone = (subtask = ANY10()) => String(Object(subtask ?? {}).status ?? "").toUpperCase() === "DONE";
+var isDone = (subtask = ANY11()) => String(Object(subtask ?? {}).status ?? "").toUpperCase() === "DONE";
 var DATE = /^\d{4}-\d{2}-\d{2}$/;
 var validDate = (d = "") => DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && (/* @__PURE__ */ new Date(`${d}T00:00:00Z`)).toISOString().startsWith(d);
-function subtaskEdit(changes = ANY10()) {
+function subtaskEdit(changes = ANY11()) {
   const c = Object(changes ?? {});
   const patch = Object({});
   const rejected = new Array();
@@ -2546,7 +2586,7 @@ function subtaskEdit(changes = ANY10()) {
   }
   return { patch, rejected };
 }
-function contributionRow(subtask = ANY10(), userId = "", guildId = ANY10()) {
+function contributionRow(subtask = ANY11(), userId = "", guildId = ANY11()) {
   const s = Object(subtask ?? {});
   const weight = Number(s.contribution_weight) > 0 ? Number(s.contribution_weight) : 1;
   return {
@@ -2565,8 +2605,8 @@ function contributionRow(subtask = ANY10(), userId = "", guildId = ANY10()) {
   };
 }
 var QUEST_STATUSES = ["DRAFT", "OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "COMPLETED", "CANCELLED"];
-function questStatusPlan(quest = ANY10(), next = "") {
-  const none = ANY10();
+function questStatusPlan(quest = ANY11(), next = "") {
+  const none = ANY11();
   const q = Object(quest ?? {});
   const settings = `${SITE11}/quests/${q.id ?? ""}/settings`;
   const current = String(q.status ?? "").toUpperCase();
@@ -2597,7 +2637,7 @@ function questStatusPlan(quest = ANY10(), next = "") {
   if (current === next) return { patch: none, refusal: "", unchanged: true, settings_url: settings };
   return { patch: { status: next, is_draft: next === "DRAFT" }, refusal: "", settings_url: settings };
 }
-function draftList(rows3 = ANY10()) {
+function draftList(rows3 = ANY11()) {
   return Array.from(Object(Array.isArray(rows3) ? rows3 : []), (r) => {
     const d = Object(r);
     const name = typeof d.organisation === "string" && d.organisation.trim() ? d.organisation.trim().slice(0, 200) : null;
@@ -2613,8 +2653,8 @@ function draftList(rows3 = ANY10()) {
   });
 }
 var CLOSE_WORD = "CLOSE";
-var isCloseConfirmed = (text = ANY10()) => String(text ?? "").trim() === CLOSE_WORD;
-function closePreview(quest = ANY10(), statuses = ANY10()) {
+var isCloseConfirmed = (text = ANY11()) => String(text ?? "").trim() === CLOSE_WORD;
+function closePreview(quest = ANY11(), statuses = ANY11()) {
   const q = Object(quest ?? {});
   let done = 0;
   for (const s of statuses ?? []) if (s === "DONE") done += 1;
@@ -3041,8 +3081,8 @@ var CREDIT_TX_TYPES = {
 };
 
 // src/lib/questClosingRewards.ts
-var ANY11 = () => JSON.parse("null");
-function validatedTaskRewards(validated = ANY11()) {
+var ANY12 = () => JSON.parse("null");
+function validatedTaskRewards(validated = ANY12()) {
   const ops = [];
   for (const task of validated ?? []) {
     for (const person of task.people ?? []) {
@@ -3069,7 +3109,7 @@ function validatedTaskRewards(validated = ANY11()) {
   }
   return ops;
 }
-function questCompletionRewards(quest = ANY11(), participants = ANY11(), closerId = ANY11()) {
+function questCompletionRewards(quest = ANY12(), participants = ANY12(), closerId = ANY12()) {
   const ops = [];
   ops.push({
     op: "xp",
@@ -3478,7 +3518,7 @@ var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, `search_methodologies` to find methods for facing climate crises (open-licence cards with their practitioners) and `declare_my_practice` when the user says they practise one (a steward recognises it later), `propose_methodology` when the user wants to add a methodology that is not there yet (search first; it waits in \xAB Mon assistant \xBB until the user creates it in one click), the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, `search_methodologies` to find methods for facing climate crises (open-licence cards with their practitioners) and `declare_my_practice` when the user says they practise one (a steward recognises it later), `propose_methodology` when the user wants to add a methodology that is not there yet (search first; it waits in \xAB Mon assistant \xBB until the user creates it in one click), the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild, use `propose_quest_to_guild`: in a guild the user administers, the quest is created at once with the user as its lead (no second validation by their own guild; give them its link); in another guild (for example a network such as Trois-Tiers) it goes to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
