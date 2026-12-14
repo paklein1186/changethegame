@@ -14,6 +14,7 @@ import { usePiPanel } from "@/hooks/usePiPanel";
 import { PiActionPaths } from "@/components/assistant/PiActionPaths";
 import { useUserEntities } from "@/hooks/useUserEntities";
 import { PiActionCard, XpToast } from "@/components/pi/PiActionCard";
+import { PiNews } from "@/components/pi/PiNews";
 import { toast } from "sonner";
 
 type SuggestedAction = {
@@ -402,6 +403,9 @@ export function PiChat({ className }: PiChatProps) {
               {t("pi.greetingSubtext")}
             </p>
           </div>
+        )}
+        {session?.user?.id && !messages.some((m) => m.role === "user") && (
+          <PiNews userId={session.user.id} onNavigate={closePiPanel} />
         )}
         <div className="space-y-3">
           {messages.map((msg) => (

@@ -5,44 +5,8 @@ import { usePiPanel } from "@/hooks/usePiPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-
-/**
- * Compute lightweight nudge count based on user onboarding progress.
- */
-function useNudgeCount(userId: string | undefined) {
-  return useQuery({
-    queryKey: ["pi-nudges", userId],
-    enabled: !!userId,
-    refetchInterval: 5 * 60_000,
-    staleTime: 2 * 60_000,
-    queryFn: async () => {
-      if (!userId) return 0;
-      let nudges = 0;
-
-      const { count: guildCount } = await supabase
-        .from("guild_members")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId);
-      if (!guildCount || guildCount === 0) nudges++;
-
-      const { count: questCreated } = await supabase
-        .from("quests")
-        .select("id", { count: "exact", head: true })
-        .eq("created_by_user_id", userId);
-      if (!questCreated || questCreated === 0) nudges++;
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("bio, avatar_url")
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (!profile?.bio || profile.bio.trim().length < 20) nudges++;
-      if (!profile?.avatar_url) nudges++;
-
-      return nudges;
-    },
-  });
-}
+import { usePiNews } from "@/hooks/usePiNews";
+import { freshCount } from "@/lib/piNews";
 
 /**
  * Poll for pending pi_triggers to show notification badge.
@@ -70,12 +34,13 @@ export function PiFloatingButton() {
   const { togglePiPanel, isOpen } = usePiPanel();
   const { t } = useTranslation();
 
-  const { data: nudgeCount } = useNudgeCount(session?.user?.id);
+  // Les nouveautés depuis la dernière ouverture de Pi (pi_news), plus les déclencheurs en attente.
+  const { data: news } = usePiNews(session?.user?.id);
   const { data: triggerCount } = usePendingTriggerCount(session?.user?.id);
 
   if (!session) return null;
 
-  const badgeCount = (nudgeCount ?? 0) + (triggerCount ?? 0);
+  const badgeCount = freshCount(news) + (triggerCount ?? 0);
 
   return (
     <button
