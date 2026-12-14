@@ -9236,7 +9236,9 @@
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails and digests",
     "tabTemplates": "E-mail templates",
-    "tabAlerts": "My alerts"
+    "tabAlerts": "My alerts",
+    "tabOrganizations": "Organisations",
+    "tabDuplicates": "Duplicates"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Activity Feed",
@@ -12538,15 +12540,12 @@
     "classA": "Class A",
     "forGovernanceParticipationAndOperationalDecision": "For governance participation and operational decision-making.",
     "participationInInnerGovernanceGroup": "Participation in inner governance group",
-    "votingWeightLog1Shares": "Voting weight: log(1 + shares)",
     "apply": "Apply",
     "classAMembershipIsSelectiveAnd": "Class A membership is selective and handled manually.",
     "share2": "€ / share",
     "openForPurchase": "Open for Purchase",
     "supportTheEcosystemJoinAssemblies": "Support the ecosystem & join assemblies.",
     "accessToAssembliesCommunityEvents": "Access to assemblies & community events",
-    "votingWeightLog1Shares0": "Voting weight: log(1 + shares) × 0.2",
-    "reducedWeightForCommunityInput": "Reduced weight for community input.",
     "confirmPurchase": "Confirm purchase",
     "cancel": "Cancel",
     "byApplication": "By Application",
@@ -12554,9 +12553,7 @@
     "whatThisRepresents": "What this represents",
     "classCSharesReflectStructuralParticipation": "Class C shares reflect structural participation in governance and long-term ecosystem development. Intended for institutional partners, territorial anchors, and long-term ecosystem allies.",
     "thisIsStewardshipNotSpeculation": "This is stewardship, not speculation.",
-    "governanceRightsAreBalancedWithXp": "Governance rights are balanced with XP-based participation to preserve contribution-led legitimacy.",
     "dividendsAreDistributedOnlyWhenAnnual": "Dividends are distributed only when annual surplus allows, after reinvestment and ecosystem allocation.",
-    "votingWeightRemainsBalancedByXp": "Voting weight remains balanced by XP and contribution metrics to preserve merit-based governance.",
     "participationInEcosystemInitiatives": "Participation in ecosystem initiatives",
     "xpThresholdForRepresentatives": "XP threshold for representatives",
     "organisationRepresentativesMustHoldSufficientXp": "Organisation representatives must hold sufficient XP level to activate governance rights.",
@@ -12574,14 +12571,11 @@
     "explore": "Explore",
     "guardian": "Guardian",
     "steward": "Steward",
-    "governanceWeight": "Governance weight:",
     "governanceDecisions": "Governance decisions",
-    "25000Minimum": "25 000 € minimum",
     "applicationOnly": "Application-Only",
     "guardianShares": "Guardian Shares",
     "strategicGovernanceVoting": "Strategic governance voting",
     "operationalDecisionPower": "Operational decision power",
-    "fullLogarithmicGovernanceWeight": "Full logarithmic governance weight.",
     "classB": "Class B",
     "stewardShares": "Steward Shares",
     "symbolicGovernanceInputLightVote": "Symbolic governance input (light vote)",
@@ -12604,7 +12598,18 @@
     "stewardshipCommitment": "Stewardship commitment",
     "class": "Class",
     "shares": "Shares",
-    "shareholders": "Shareholders"
+    "shareholders": "Shareholders",
+    "classAPrice": "€25,000",
+    "classCPrice": "€3,000",
+    "classCAudience": "Partners, actors, networks",
+    "votesInAssembly_one": "{{count}} vote at the general assembly",
+    "votesInAssembly_other": "{{count}} votes at the general assembly",
+    "collegeSeatsCount_one": "{{count}} college seat (houses)",
+    "collegeSeatsCount_other": "{{count}} college seats (houses)",
+    "noCollegeSeat": "No college seat",
+    "votesPerPerson": "One vote per member, by their highest class, however many shares they hold.",
+    "myVotes": "Votes at the general assembly:",
+    "awaitingAdmission": "Share awaiting admission"
   },
   "uiSupportPage": {
     "inDepthGuides": "In-depth Guides",
@@ -13389,6 +13394,31 @@
     "traditionalOrganizations": "Traditional Organizations",
     "sector": "Sector",
     "size": "Size"
+  },
+  "uiAdminCompanyDuplicates": {
+    "title": "Duplicate records",
+    "intro": "Organisation records with the same name (ignoring accents and punctuation) or the same website. Pick the one to keep: the others are merged into it.",
+    "reasonName": "Same name",
+    "reasonSite": "Same website",
+    "created": "Created",
+    "members": "Members",
+    "topics": "Topics",
+    "website": "Website",
+    "keepThis": "Keep this one",
+    "moneyRefs": "Money or seats ({{table}}): handle by hand",
+    "blocked": "Cannot merge: {{names}} has money or seats, handle by hand.",
+    "merge": "Merge",
+    "confirmTitle": "Merge into “{{name}}”?",
+    "confirmBody_one": "The other record will be deleted and its page will redirect to this one: members, topics, territories, followers, links, quests, services and posts move over, and its filled fields complete this one's empty fields. This cannot be undone from the screen.",
+    "confirmBody_other": "The {{count}} other records will be deleted and their pages will redirect to this one: members, topics, territories, followers, links, quests, services and posts move over, and their filled fields complete this one's empty fields. This cannot be undone from the screen.",
+    "confirmMerge": "Merge",
+    "cancel": "Cancel",
+    "merged_one": "One record merged into “{{name}}”",
+    "merged_other": "{{count}} records merged into “{{name}}”",
+    "mergedCounts": "{{moved}} references moved, {{removed}} duplicates removed, {{left}} left",
+    "mergeFailed": "Merge refused",
+    "loadFailed": "Could not load duplicates.",
+    "empty": "No duplicate records."
   },
   "uiAdminCommunityGuilds": {
     "guilds": "Guilds"
@@ -15405,6 +15435,20 @@
     "questsCaring_other": "{{count}} quests",
     "allies_one": "{{count}} ally",
     "allies_other": "{{count}} allies",
+    "guildsNotableTitle": "Guilds in this territory",
+    "organisationsTitle": "Most active organisations",
+    "organisationsHint": "The organisations carrying quests in {{name}} right now.",
+    "organisationsNotableTitle": "Organisations in this territory",
+    "notableHint": "The most active first, then those already presenting themselves in {{name}}.",
+    "questsNotableTitle": "Quests in this territory",
+    "questsNotableHint": "The ones moving forward first, then those already presenting themselves.",
+    "systemsNotableTitle": "Natural systems in this territory",
+    "systemsNotableHint": "The most mobilised first, then those already described.",
+    "chip": {
+      "toClaim": "To claim",
+      "noActivity": "No activity yet",
+      "toClaimHint": "Imported page nobody manages yet: it can be claimed from its page."
+    },
     "systemType": {
       "river_watershed": "River, watershed",
       "wetland_peatland": "Wetland, peatland",
@@ -16040,6 +16084,14 @@
     "integratedGuildConfirmed": {
       "title": "Guild confirmed",
       "body": "{{actor}} confirms “{{guild}}”, which you brought in"
+    },
+    "collegeDesignated": {
+      "title": "College seat",
+      "body": "{{company}} designates you to sit in its colleges"
+    },
+    "collegeSeatsEnded": {
+      "title": "Your college seats end",
+      "body": "The share that carried them was refunded or is no longer admitted: {{houses}}"
     }
   },
   "guildDelete": {
@@ -17170,5 +17222,42 @@
     "confirm": "I confirm",
     "confirmed": "Thank you: the guild is confirmed",
     "confirmFailed": "The confirmation could not be saved"
+  },
+  "colleges": {
+    "title": "My colleges",
+    "intro": "Each A or C member of the cooperative sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
+    "personTitle": "My seats",
+    "companyTitle": "Seats of {{name}}",
+    "shares_one": "{{count}} admitted A or C share",
+    "shares_other": "{{count}} admitted A or C shares",
+    "seatsLeft_one": "{{count}} seat left",
+    "seatsLeft_other": "{{count}} seats left",
+    "noSeat": "No seat yet.",
+    "sitsFor": "Sits for the organisation: {{name}}",
+    "noDesignee": "Nobody sits for the organisation yet: designate one of its members.",
+    "chooseMember": "Choose a member",
+    "unnamedMember": "Unnamed member",
+    "designate": "Designate",
+    "designated": "Person designated",
+    "nextChange": "Next college change possible on {{date}}.",
+    "changeFree": "Free choice: no seat to leave.",
+    "readOnly": "These seats are chosen by the organisation's admins.",
+    "searchPlaceholder": "Search a house",
+    "noHouse": "No house matches.",
+    "save": "Save my colleges",
+    "saved": "Colleges saved",
+    "problem": {
+      "too_many": "Three houses at most.",
+      "too_soon": "One college change per year: you can add a house to an empty seat, not leave one before the date shown."
+    },
+    "errors": {
+      "college_no_share": "College seats open with an admitted A or C share.",
+      "college_too_many": "Three houses at most.",
+      "college_unknown_house": "This house no longer exists.",
+      "college_too_soon": "One college change per year.",
+      "college_no_designated_person": "First designate the person who sits for the organisation.",
+      "college_not_admin": "Only the organisation's admins choose its colleges.",
+      "college_not_member": "The designated person must be a member of the organisation."
+    }
   }
 }

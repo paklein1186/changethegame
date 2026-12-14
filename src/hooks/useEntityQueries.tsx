@@ -693,11 +693,17 @@ export function useTopicStewards(topicId: string | undefined) {
   return useQuery({
     queryKey: ["topic-stewards", topicId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: rows, error } = await supabase
         .from("topic_stewards")
         .select("*")
         .eq("topic_id", topicId!);
       if (error) throw error;
+      // Une nomination arrivée à sa fin (`ends_at`) ne s'affiche plus (20270117200000_college_seats.sql).
+      const now = Date.now();
+      const data = (rows ?? []).filter((s) => {
+        const endsAt = (s as { ends_at?: string | null }).ends_at;
+        return !endsAt || new Date(endsAt).getTime() > now;
+      });
       // Fetch profiles
       const userIds = data.map(s => s.user_id);
       if (userIds.length > 0) {

@@ -9236,7 +9236,9 @@
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails et résumés",
     "tabTemplates": "Modèles d'e-mails",
-    "tabAlerts": "Mes alertes"
+    "tabAlerts": "Mes alertes",
+    "tabOrganizations": "Organisations",
+    "tabDuplicates": "Doublons"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -12538,15 +12540,12 @@
     "classA": "Parts A",
     "forGovernanceParticipationAndOperationalDecision": "Pour participer à la gouvernance et aux décisions opérationnelles.",
     "participationInInnerGovernanceGroup": "Participation au groupe de gouvernance interne",
-    "votingWeightLog1Shares": "Poids du vote : log(1 + parts)",
     "apply": "Candidater",
     "classAMembershipIsSelectiveAnd": "L'accès aux parts A est sélectif et traité à la main.",
     "share2": "€ / part",
     "openForPurchase": "Ouvertes à l'achat",
     "supportTheEcosystemJoinAssemblies": "Soutenir l'écosystème et participer aux assemblées.",
     "accessToAssembliesCommunityEvents": "Accès aux assemblées et aux événements de la communauté",
-    "votingWeightLog1Shares0": "Poids du vote : log(1 + parts) × 0,2",
-    "reducedWeightForCommunityInput": "Poids réduit pour l'avis de la communauté.",
     "confirmPurchase": "Confirmer l'achat",
     "cancel": "Annuler",
     "byApplication": "Sur candidature",
@@ -12554,9 +12553,7 @@
     "whatThisRepresents": "Ce que cela représente",
     "classCSharesReflectStructuralParticipation": "Les parts C traduisent une participation structurelle à la gouvernance et au développement de long terme de l'écosystème. Elles s'adressent aux partenaires institutionnels, aux ancrages territoriaux et aux alliés de long terme.",
     "thisIsStewardshipNotSpeculation": "C'est de l'intendance, pas de la spéculation.",
-    "governanceRightsAreBalancedWithXp": "Les droits de gouvernance sont équilibrés par la participation fondée sur les XP, pour préserver une légitimité tirée de la contribution.",
     "dividendsAreDistributedOnlyWhenAnnual": "Les dividendes ne sont versés que lorsque l'excédent annuel le permet, après réinvestissement et affectation à l'écosystème.",
-    "votingWeightRemainsBalancedByXp": "Le poids du vote reste équilibré par les XP et les indicateurs de contribution, pour préserver une gouvernance fondée sur le mérite.",
     "participationInEcosystemInitiatives": "Participation aux initiatives de l'écosystème",
     "xpThresholdForRepresentatives": "Seuil d'XP pour les représentants",
     "organisationRepresentativesMustHoldSufficientXp": "Les représentants des organisations doivent avoir un niveau d'XP suffisant pour activer leurs droits de gouvernance.",
@@ -12574,14 +12571,11 @@
     "explore": "Explorer",
     "guardian": "Gardien",
     "steward": "Steward",
-    "governanceWeight": "Poids de gouvernance :",
     "governanceDecisions": "Décisions de gouvernance",
-    "25000Minimum": "25 000 € minimum",
     "applicationOnly": "Sur candidature uniquement",
     "guardianShares": "Parts Gardien",
     "strategicGovernanceVoting": "Vote de gouvernance stratégique",
     "operationalDecisionPower": "Pouvoir de décision opérationnelle",
-    "fullLogarithmicGovernanceWeight": "Poids de gouvernance logarithmique complet.",
     "classB": "Parts B",
     "stewardShares": "Parts Steward",
     "symbolicGovernanceInputLightVote": "Avis de gouvernance symbolique (vote léger)",
@@ -12604,7 +12598,18 @@
     "stewardshipCommitment": "Engagement d'intendance",
     "class": "Catégorie",
     "shares": "Parts",
-    "shareholders": "Sociétaires"
+    "shareholders": "Sociétaires",
+    "classAPrice": "25 000 €",
+    "classCPrice": "3 000 €",
+    "classCAudience": "Partenaires, acteurs, réseaux",
+    "votesInAssembly_one": "{{count}} voix en assemblée générale",
+    "votesInAssembly_other": "{{count}} voix en assemblée générale",
+    "collegeSeatsCount_one": "{{count}} siège de collège (maisons)",
+    "collegeSeatsCount_other": "{{count}} sièges de collège (maisons)",
+    "noCollegeSeat": "Pas de siège de collège",
+    "votesPerPerson": "Une voix par sociétaire, selon sa classe la plus haute, quel que soit le nombre de parts.",
+    "myVotes": "Voix en assemblée générale :",
+    "awaitingAdmission": "Part en attente d'agrément"
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",
@@ -13389,6 +13394,31 @@
     "traditionalOrganizations": "Organisations traditionnelles",
     "sector": "Secteur",
     "size": "Taille"
+  },
+  "uiAdminCompanyDuplicates": {
+    "title": "Fiches en double",
+    "intro": "Fiches d'organisation au même nom (sans accents ni ponctuation) ou au même site. Choisissez celle qu'on garde : les autres y sont fusionnées.",
+    "reasonName": "Même nom",
+    "reasonSite": "Même site",
+    "created": "Créée",
+    "members": "Membres",
+    "topics": "Thèmes",
+    "website": "Site",
+    "keepThis": "Garder celle-ci",
+    "moneyRefs": "Argent ou sièges ({{table}}) : à traiter à la main",
+    "blocked": "Fusion impossible : {{names}} a de l'argent ou des sièges, à traiter à la main.",
+    "merge": "Fusionner",
+    "confirmTitle": "Fusionner dans « {{name}} » ?",
+    "confirmBody_one": "L'autre fiche sera supprimée et sa page redirigera vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, ses champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmBody_other": "Les {{count}} autres fiches seront supprimées et leurs pages redirigeront vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, leurs champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmMerge": "Fusionner",
+    "cancel": "Annuler",
+    "merged_one": "Une fiche fusionnée dans « {{name}} »",
+    "merged_other": "{{count}} fiches fusionnées dans « {{name}} »",
+    "mergedCounts": "{{moved}} références déplacées, {{removed}} doublons retirés, {{left}} laissées",
+    "mergeFailed": "Fusion refusée",
+    "loadFailed": "Impossible de charger les doublons.",
+    "empty": "Aucune fiche en double."
   },
   "uiAdminCommunityGuilds": {
     "guilds": "Guildes"
@@ -15405,6 +15435,20 @@
     "questsCaring_other": "{{count}} quêtes",
     "allies_one": "{{count}} allié",
     "allies_other": "{{count}} alliés",
+    "guildsNotableTitle": "Les guildes du territoire",
+    "organisationsTitle": "Les organisations les plus actives",
+    "organisationsHint": "Les structures qui portent des quêtes sur {{name}} en ce moment.",
+    "organisationsNotableTitle": "Les organisations du territoire",
+    "notableHint": "Les plus actives d'abord, puis celles qui se présentent déjà sur {{name}}.",
+    "questsNotableTitle": "Les quêtes du territoire",
+    "questsNotableHint": "Celles qui avancent d'abord, puis celles qui se présentent déjà.",
+    "systemsNotableTitle": "Les systèmes naturels du territoire",
+    "systemsNotableHint": "Les plus mobilisés d'abord, puis ceux qui sont déjà décrits.",
+    "chip": {
+      "toClaim": "À revendiquer",
+      "noActivity": "Pas encore d'activité",
+      "toClaimHint": "Page importée que personne ne gère encore : elle peut être revendiquée depuis sa page."
+    },
     "systemType": {
       "river_watershed": "Rivière, bassin versant",
       "wetland_peatland": "Zone humide, tourbière",
@@ -16040,6 +16084,14 @@
     "integratedGuildConfirmed": {
       "title": "Guilde confirmée",
       "body": "{{actor}} confirme « {{guild}} », que vous avez intégrée"
+    },
+    "collegeDesignated": {
+      "title": "Siège de collège",
+      "body": "{{company}} vous désigne pour siéger dans ses collèges"
+    },
+    "collegeSeatsEnded": {
+      "title": "Vos sièges de collège prennent fin",
+      "body": "La part qui les portait a été remboursée ou n'est plus agréée : {{houses}}"
     }
   },
   "guildDelete": {
@@ -17170,5 +17222,42 @@
     "confirm": "Je confirme",
     "confirmed": "Merci : la guilde est confirmée",
     "confirmFailed": "La confirmation n'a pas pu être enregistrée"
+  },
+  "colleges": {
+    "title": "Mes collèges",
+    "intro": "Chaque sociétaire A ou C siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "personTitle": "Mes sièges",
+    "companyTitle": "Sièges de {{name}}",
+    "shares_one": "{{count}} part A ou C agréée",
+    "shares_other": "{{count}} parts A ou C agréées",
+    "seatsLeft_one": "{{count}} place libre",
+    "seatsLeft_other": "{{count}} places libres",
+    "noSeat": "Aucun siège pour l'instant.",
+    "sitsFor": "Siège pour l'organisation : {{name}}",
+    "noDesignee": "Personne ne siège encore pour l'organisation : désignez un de ses membres.",
+    "chooseMember": "Choisir un membre",
+    "unnamedMember": "Membre sans nom",
+    "designate": "Désigner",
+    "designated": "Personne désignée",
+    "nextChange": "Prochain changement de collège possible le {{date}}.",
+    "changeFree": "Choix libre : aucun siège à quitter.",
+    "readOnly": "Ces sièges sont choisis par les admins de l'organisation.",
+    "searchPlaceholder": "Chercher une maison",
+    "noHouse": "Aucune maison ne correspond.",
+    "save": "Enregistrer mes collèges",
+    "saved": "Collèges enregistrés",
+    "problem": {
+      "too_many": "Trois maisons au plus.",
+      "too_soon": "Un seul changement de collège par an : vous pouvez ajouter une maison sur une place libre, pas en quitter une avant la date indiquée."
+    },
+    "errors": {
+      "college_no_share": "Les sièges de collège s'ouvrent avec une part A ou C agréée.",
+      "college_too_many": "Trois maisons au plus.",
+      "college_unknown_house": "Cette maison n'existe plus.",
+      "college_too_soon": "Un seul changement de collège par an.",
+      "college_no_designated_person": "Désignez d'abord la personne qui siège pour l'organisation.",
+      "college_not_admin": "Seuls les admins de l'organisation choisissent ses collèges.",
+      "college_not_member": "La personne désignée doit être membre de l'organisation."
+    }
   }
 }

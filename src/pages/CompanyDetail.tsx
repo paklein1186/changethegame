@@ -1,5 +1,5 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams, useLocation, Navigate } from "react-router-dom";
 import { CompanyClaimBanner } from "@/components/company/CompanyClaimBanner";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
@@ -48,7 +48,7 @@ import {
 import { FeedSection } from "@/components/feed/FeedSection";
 import { useGuilds } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { UnitChat } from "@/components/UnitChat";
 import { formatDistanceToNow } from "date-fns";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
@@ -68,6 +68,20 @@ export default function CompanyDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: company, isLoading } = useCompanyById(id);
+  // Fiche fusionnée dans une autre (admin_merge_companies) : sa page mène à la fiche gardée. Lue par une fonction,
+  // parce que la fiche supprimée n'est plus lisible ; lancée tout de suite pour ne pas attendre l'échec de la lecture.
+  const location = useLocation();
+  const { data: mergedInto } = useQuery({
+    queryKey: ["company-merged-into", id],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).rpc("company_merged_into", { _id: id });
+      if (error) return null;
+      return (data as string | null) ?? null;
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
   const { data: companyQuests } = useQuestsForCompany(id);
   const { data: companyBookings } = useBookingsForCompany(id);
   const { data: companyServices } = useServicesForCompany(id);
@@ -121,6 +135,7 @@ export default function CompanyDetail() {
   const trName = (companyTr.name?.isTranslated ? companyTr.name.text : null) ?? company?.name;
   const trDesc = (companyTr.description?.isTranslated ? companyTr.description.text : null) ?? company?.description;
 
+  if (mergedInto && mergedInto !== id) return <Navigate to={`/companies/${mergedInto}${location.search}${location.hash}`} replace />;
   if (isLoading) return <PageShell><p>{t("uiCompanyDetail.loading")}</p></PageShell>;
   if (!company) return <PageShell><p>{t("uiCompanyDetail.traditionalOrganizationNotFound")}</p></PageShell>;
   if (company.is_deleted && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("uiCompanyDetail.thisTraditionalOrganizationHasBeenRemoved")}</p></PageShell>;
