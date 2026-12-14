@@ -16997,5 +16997,42 @@
     "post": "Post",
     "someone": "Someone",
     "updateOf": "News · {{place}}"
+  },
+  "colleges": {
+    "title": "My colleges",
+    "intro": "Each member of the cooperative sits in up to three houses, however many shares they hold. You can change college once a year; the first choice is free and an empty seat can be filled at any time.",
+    "personTitle": "My seats",
+    "companyTitle": "Seats of {{name}}",
+    "shares_one": "{{count}} admitted share",
+    "shares_other": "{{count}} admitted shares",
+    "seatsLeft_one": "{{count}} seat left",
+    "seatsLeft_other": "{{count}} seats left",
+    "noSeat": "No seat yet.",
+    "sitsFor": "Sits for the organisation: {{name}}",
+    "noDesignee": "Nobody sits for the organisation yet: designate one of its members.",
+    "chooseMember": "Choose a member",
+    "unnamedMember": "Unnamed member",
+    "designate": "Designate",
+    "designated": "Person designated",
+    "nextChange": "Next college change possible on {{date}}.",
+    "changeFree": "Free choice: no seat to leave.",
+    "readOnly": "These seats are chosen by the organisation's admins.",
+    "searchPlaceholder": "Search a house",
+    "noHouse": "No house matches.",
+    "save": "Save my colleges",
+    "saved": "Colleges saved",
+    "problem": {
+      "too_many": "Three houses at most.",
+      "too_soon": "One college change per year: you can add a house to an empty seat, not leave one before the date shown."
+    },
+    "errors": {
+      "college_no_share": "Seats open once the share is admitted.",
+      "college_too_many": "Three houses at most.",
+      "college_unknown_house": "This house no longer exists.",
+      "college_too_soon": "One college change per year.",
+      "college_no_designated_person": "First designate the person who sits for the organisation.",
+      "college_not_admin": "Only the organisation's admins choose its colleges.",
+      "college_not_member": "The designated person must be a member of the organisation."
+    }
   }
 }

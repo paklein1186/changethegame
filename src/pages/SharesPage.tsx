@@ -18,6 +18,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 import { TREASURY_ALLOCATION } from "@/lib/xpCreditsConfig";
+import { MyColleges } from "@/components/shares/MyColleges";
 
 const CLASS_A_MAILTO = "mailto:pa@changethegame.xyz?subject=Class%20A%20Membership%20Application";
 
@@ -226,6 +227,9 @@ export default function SharesPage() {
             </div>
           </motion.div>
         )}
+
+        {/* Collèges : sociétaires (part agréée), organisations sociétaires et personnes désignées seulement */}
+        <MyColleges />
 
         <Separator />
 

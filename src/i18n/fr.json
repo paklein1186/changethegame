@@ -16997,5 +16997,42 @@
     "post": "Publication",
     "someone": "Quelqu'un",
     "updateOf": "Nouvelle · {{place}}"
+  },
+  "colleges": {
+    "title": "Mes collèges",
+    "intro": "Chaque sociétaire siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "personTitle": "Mes sièges",
+    "companyTitle": "Sièges de {{name}}",
+    "shares_one": "{{count}} part agréée",
+    "shares_other": "{{count}} parts agréées",
+    "seatsLeft_one": "{{count}} place libre",
+    "seatsLeft_other": "{{count}} places libres",
+    "noSeat": "Aucun siège pour l'instant.",
+    "sitsFor": "Siège pour l'organisation : {{name}}",
+    "noDesignee": "Personne ne siège encore pour l'organisation : désignez un de ses membres.",
+    "chooseMember": "Choisir un membre",
+    "unnamedMember": "Membre sans nom",
+    "designate": "Désigner",
+    "designated": "Personne désignée",
+    "nextChange": "Prochain changement de collège possible le {{date}}.",
+    "changeFree": "Choix libre : aucun siège à quitter.",
+    "readOnly": "Ces sièges sont choisis par les admins de l'organisation.",
+    "searchPlaceholder": "Chercher une maison",
+    "noHouse": "Aucune maison ne correspond.",
+    "save": "Enregistrer mes collèges",
+    "saved": "Collèges enregistrés",
+    "problem": {
+      "too_many": "Trois maisons au plus.",
+      "too_soon": "Un seul changement de collège par an : vous pouvez ajouter une maison sur une place libre, pas en quitter une avant la date indiquée."
+    },
+    "errors": {
+      "college_no_share": "Les sièges s'ouvrent une fois la part agréée.",
+      "college_too_many": "Trois maisons au plus.",
+      "college_unknown_house": "Cette maison n'existe plus.",
+      "college_too_soon": "Un seul changement de collège par an.",
+      "college_no_designated_person": "Désignez d'abord la personne qui siège pour l'organisation.",
+      "college_not_admin": "Seuls les admins de l'organisation choisissent ses collèges.",
+      "college_not_member": "La personne désignée doit être membre de l'organisation."
+    }
   }
 }

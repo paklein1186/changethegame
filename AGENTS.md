@@ -189,6 +189,10 @@
 
 - `profiles.preferred_language` stays empty until the person chooses: at first sign-in the app saves the screen language (`profileLanguageSync` in `src/lib/language.ts`). Never give it a default again: with `'en'` by default, every account created in French from a guild site switched to English.
 
+## Cooperative colleges
+
+- The 37 houses (every non-deleted `topics` row) are the cooperative's colleges (PA's decisions, 2026-12-14): a sociétaire (a person, or an organisation through `shareholdings.company_id`) gets three seats however many shares it holds, only while a share is admitted (`admitted_at`, no `refunded_at`; written by platform admins or the service key only), changes college once a year (first choice free, filling an empty seat is not a change) and an organisation sits through the one member its admins designate (`designate_college_member`). Seats are written only by `choose_colleges` (caller from `auth.uid()`), fall with the share (trigger on `shareholdings`) and are mirrored into `topic_stewards` as `source = 'part'`, never over a `nomination` (stewards named before keep their seat without a share); `college_seats` itself is read only by the holder, the seat, the organisation's admins and platform admins. AG weight is `cooperative_vote_weight` (part A = 2 votes, part B = 1, per share; reading only). Screens: « Mes collèges » on `/shares` (`src/lib/colleges.ts`). Rerun `supabase/tests/college_seats_rls.sql` after touching them.
+
 ## Contribution tokens
 
 - A money function never trusts a user id it is given: it reads the caller from `auth.uid()` (or runs for `service_role` only). `transfer_ctg`, `exchange_ctg_to_credits`, the demurrage functions and `get_user_id_by_email` are server-only, called by edge functions that check the person; `admin_grant_ctg`, `admin_deduct_ctg` and `set_ctg_exchange_rate` require `p_admin_id = auth.uid()` and an admin role; `apply_monthly_demurrage` runs once per month (`cooperative_settings.monthly_demurrage_last_run`), rate at most 5 %. On 2026-12-11 a visitor without an account could move anyone's $CTG. Rerun `supabase/tests/money_functions_rls.sql` after touching them.
