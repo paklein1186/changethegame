@@ -18,7 +18,7 @@
 --    au réseau (ou à la quête). Jamais sans un clic : enregistrer une proposition ne crée rien. Les acteurs déjà
 --    « invités » à l'ancienne (status applied sans applied_id) reçoivent le même bouton ; la fiche créée s'inscrit
 --    alors dans applied_id et payload, sans changer leur statut.
--- Annulation : supabase/rollbacks/20270117200000_guild_network.sql
+-- Annulation : supabase/rollbacks/20270117235000_guild_network.sql
 
 -- ---------------------------------------------------------------------------
 -- 2. Lecture des liens : les liens en attente vers une fiche sans gestionnaire sont publics

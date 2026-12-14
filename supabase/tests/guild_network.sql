@@ -1,4 +1,4 @@
--- Réseau d'une guilde et acteurs de l'assistant ajoutés d'un clic (20270117200000_guild_network.sql).
+-- Réseau d'une guilde et acteurs de l'assistant ajoutés d'un clic (20270117235000_guild_network.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/guild_network.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;

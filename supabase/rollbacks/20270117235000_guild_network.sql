@@ -1,4 +1,4 @@
--- Annule 20270117200000_guild_network.sql : les fiches créées et les liens demandés restent (ce sont de vraies
+-- Annule 20270117235000_guild_network.sql : les fiches créées et les liens demandés restent (ce sont de vraies
 -- structures et de vraies demandes) ; seuls la lecture publique des liens à confirmer, les fonctions et la transition
 -- « invité → écarté » disparaissent.
 
