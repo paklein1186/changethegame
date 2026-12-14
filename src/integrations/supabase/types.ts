@@ -15084,6 +15084,10 @@ export type Database = {
         Returns: undefined
       }
       accept_skill_nuance: { Args: { p_id: string }; Returns: undefined }
+      activate_guild_quest_proposal: {
+        Args: { p_decided_by: string; p_note?: string; p_proposal_id: string }
+        Returns: string
+      }
       actor_entity_match: {
         Args: { p_exclude_guild?: string; p_name: string; p_url: string }
         Returns: {
@@ -15393,6 +15397,13 @@ export type Database = {
           methodology_id: string
           quest_id: string
           result: string
+        }[]
+      }
+      cooperative_shareholder_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          holders: number
+          share_class: string
         }[]
       }
       cooperative_vote_weight: { Args: { p_user: string }; Returns: number }

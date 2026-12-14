@@ -945,7 +945,7 @@
       {
         "name": "propose_quest_to_guild",
         "title": "Propose a quest to a guild",
-        "description": "Propose a new quest (project) to a guild the user belongs to, for example a network such as Trois-Tiers that the user does not administer. Nothing is created: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
+        "description": "Propose a new quest (project) to a guild the user belongs to. When the user administers that guild, the quest is created at once in the guild, with the user as its lead, and the answer gives its quest_url: there is no second validation by their own guild. Otherwise (for example a network such as Trois-Tiers that the user does not administer) nothing is created yet: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,

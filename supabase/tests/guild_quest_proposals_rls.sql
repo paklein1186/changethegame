@@ -17,12 +17,16 @@ ON CONFLICT DO NOTHING;
 INSERT INTO public.guilds (id, name, created_by_user_id) VALUES
   ('f9b20000-0000-4000-8000-0000000000b1', 'Guilde de test', 'f9b20000-0000-4000-8000-000000000001'),
   ('f9b20000-0000-4000-8000-0000000000b2', 'Réseau de test', 'f9b20000-0000-4000-8000-000000000002');
+-- L'arrivée dans une guilde donne des XP, et grant_user_xp exige une personne connectée : les membres sont inscrits
+-- au nom de l'admin, comme depuis l'écran.
+SELECT set_config('request.jwt.claims', '{"sub":"f9b20000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 INSERT INTO public.guild_members (guild_id, user_id, role) VALUES
   ('f9b20000-0000-4000-8000-0000000000b1', 'f9b20000-0000-4000-8000-000000000001', 'ADMIN'),
   ('f9b20000-0000-4000-8000-0000000000b1', 'f9b20000-0000-4000-8000-000000000002', 'ADMIN'),
   ('f9b20000-0000-4000-8000-0000000000b1', 'f9b20000-0000-4000-8000-000000000003', 'MEMBER'),
   ('f9b20000-0000-4000-8000-0000000000b2', 'f9b20000-0000-4000-8000-000000000002', 'ADMIN'),
   ('f9b20000-0000-4000-8000-0000000000b2', 'f9b20000-0000-4000-8000-000000000001', 'MEMBER') ON CONFLICT DO NOTHING;
+SELECT set_config('request.jwt.claims', '', true);
 
 CREATE FUNCTION pg_temp.ask(p_user text, q text, p_role text DEFAULT 'authenticated') RETURNS text LANGUAGE plpgsql AS $$
 DECLARE v_out text;
