@@ -8,7 +8,7 @@ import { methodologySearchText, type TranslatableMethodology } from "@/lib/metho
  * Migration : supabase/migrations/20270117230000_methodologies.sql.
  */
 
-// Rapport au climat et conditions d'usage ajoutés le 2026-12-14 (migration 20270118180000, renumérotée : 090000 était pris).
+// Rapport au climat et conditions d'usage ajoutés le 2026-12-14 (migration 20270118190000, renumérotée : 090000 puis 180000 étaient pris).
 export type FacetKind = "approach" | "hazard" | "scale" | "duration" | "usage";
 export const FACET_KINDS: FacetKind[] = ["approach", "hazard", "scale", "duration", "usage"];
 

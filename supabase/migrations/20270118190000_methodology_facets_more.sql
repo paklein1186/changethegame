@@ -1,7 +1,7 @@
 -- Deux facettes de plus pour les méthodologies (PA, 2026-12-14, après la pré-analyse de la grille AGORA) :
 -- le rapport au climat (ce que la méthode fait du climat) et les conditions d'usage (qui peut l'animer, à quelles
 -- conditions). La seconde sert surtout l'import : une fresque sous licence ou un jeu commercial se liste sans se diffuser.
--- Annulation : supabase/rollbacks/20270118180000_methodology_facets_more.sql.
+-- Annulation : supabase/rollbacks/20270118190000_methodology_facets_more.sql.
 
 ALTER TABLE public.methodology_facets DROP CONSTRAINT IF EXISTS methodology_facets_kind_check;
 ALTER TABLE public.methodology_facets ADD CONSTRAINT methodology_facets_kind_check
