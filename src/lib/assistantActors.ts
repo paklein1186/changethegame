@@ -62,3 +62,16 @@ export async function addActorToNetwork(client: any, proposalId: string, action:
 
 export const actorPagePath = (type: "GUILD" | "COMPANY", id: string): string =>
   `${type === "GUILD" ? "/guilds/" : "/companies/"}${id}`;
+
+/**
+ * La phrase qui dit ce qu'est l'acteur, sur sa carte (PA, 2026-12-14 : « Ajoute une phrase qui résume ce que c'est ») :
+ * la première phrase de la description que l'assistant a jointe, 220 caractères au plus. Sans description, rien :
+ * on n'invente pas de résumé.
+ */
+export function actorSummary(description: string | null | undefined, max = 220): string | null {
+  const text = (description ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const end = text.search(/[.!?…](\s|$)/);
+  const first = end >= 0 ? text.slice(0, end + 1) : text;
+  return first.length <= max ? first : `${first.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
