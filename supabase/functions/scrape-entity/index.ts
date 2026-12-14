@@ -75,6 +75,39 @@ function extractFavicon(html: string, baseUrl: string): string | null {
   try { return new URL("/favicon.ico", baseUrl).href; } catch { return null; }
 }
 
+/**
+ * Images d'un site à proposer pour une fiche (PA, 2026-12-14) : og:image, logos, icône haute définition, puis les
+ * premières images du contenu. La personne choisit ; rien n'est écrit sans elle, et jamais d'image générée.
+ */
+function extractImages(html: string, baseUrl: string, max = 8): string[] {
+  const found: string[] = [];
+  const add = (raw: string | null | undefined) => {
+    if (!raw || raw.startsWith("data:")) return;
+    let abs: string;
+    try { abs = new URL(decodeEntities(raw) ?? raw, baseUrl).href; } catch { return; }
+    if (!/^https?:/i.test(abs)) return;
+    if (/(pixel|tracking|spacer|blank|1x1|gravatar|emoji|sprite)/i.test(abs)) return;
+    if (/\.(ico|gif)(\?|$)/i.test(abs)) return;
+    if (!found.includes(abs)) found.push(abs);
+  };
+  add(getMetaContent(html, "og:image"));
+  add(getMetaContent(html, "og:image:secure_url"));
+  const apple = html.match(/<link[^>]+rel=["']apple-touch-icon[^"']*["'][^>]+href=["']([^"']+)["']/i)
+    || html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']apple-touch-icon[^"']*["']/i);
+  const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  const src = (tag: string) => (tag.match(/\s(?:data-src|src)=["']([^"']+)["']/i) ?? [])[1];
+  // Les logos d'abord (classe, alt ou nom de fichier), puis l'icône, puis les autres images.
+  for (const tag of imgs) if (/logo/i.test(tag)) add(src(tag));
+  add(apple?.[1]);
+  for (const tag of imgs) {
+    if (found.length >= max) break;
+    const w = Number((tag.match(/\swidth=["']?(\d+)/i) ?? [])[1] ?? 0);
+    if (w && w < 120) continue;
+    add(src(tag));
+  }
+  return found.slice(0, max);
+}
+
 /** Strip HTML tags and collapse whitespace; return a plain-text snippet. */
 function htmlToText(html: string, maxChars = 12_000): string {
   return html
@@ -268,6 +301,8 @@ serve(async (req) => {
       suggestedTopics: [] as string[],
       suggestedTerritories: [] as string[],
       pagesVisited: 1,
+      images: [] as string[],
+      excerpt: "" as string,
     };
 
     // ── Step 1: Fetch the homepage ───────────────────────────────────────────
@@ -294,6 +329,8 @@ serve(async (req) => {
     } else {
       result.logo = extractFavicon(homeHtml, finalUrl);
     }
+
+    result.images = extractImages(homeHtml, finalUrl);
 
     // ── Step 2: Discover & fetch additional pages in parallel ────────────────
     // First try well-known slug paths directly (most reliable)
@@ -329,6 +366,8 @@ serve(async (req) => {
     ].join(" ");
 
     result.pagesVisited = 1 + extraHtmls.filter(Boolean).length;
+    // Un extrait du texte du site, pour rédiger une présentation fidèle à ce qu'il dit.
+    result.excerpt = decodeEntities(allText.slice(0, 3000)) ?? "";
 
     // Improve description if OG desc was missing / too short
     if (!result.description || result.description.length < 40) {

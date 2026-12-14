@@ -1,3 +1,4 @@
+import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
 import { NewsSection } from "@/components/feed/NewsSection";
 import { NewsFeed } from "@/components/feed/NewsFeed";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -643,6 +644,9 @@ export default function GuildDetail() {
 
         {/* ═══════════ OVERVIEW TAB ═══════════ */}
         <TabsContent value="overview" className="mt-6 space-y-6">
+          {/* Ce qui manque encore, avec une proposition (PA, 2026-12-14). */}
+          <EntityCompletionPanel type="GUILD" id={guild.id} name={guild.name} description={guild.description}
+            imageUrl={guild.logo_url} websiteUrl={guild.website_url} canEdit={isAdmin} />
           {guild.description && (
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiGuildDetail.about")}</h3>
