@@ -147,7 +147,7 @@ export async function createProposedMethodology(client: any = ANY(), p: Methodol
 }
 
 /** Où créer une méthodologie depuis un autre écran (Explorer, profil, Mon espace) : la liste ouvre le formulaire. */
-export const CREATE_METHODOLOGY_HREF = "/methodologies?nouvelle=1";
+export const CREATE_METHODOLOGY_HREF = "/explore?tab=methodologies&nouvelle=1";
 
 /**
  * Les structures au nom desquelles publier, avec l'éditrice préremplie depuis sa page (en tête si la liste ne la

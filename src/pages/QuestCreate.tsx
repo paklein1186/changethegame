@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Compass, Loader2, Sparkles, X, RotateCcw, Check, Tag, Globe, Lightbulb, Plus, Pencil, Trash2, MapPin } from "lucide-react";
@@ -804,7 +805,7 @@ export default function QuestCreate() {
             {questNature === QuestNature.METHODOLOGY && (
               <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
                 {t("questNatureHelp.methodologyHint")}{" "}
-                <Link to="/methodologies" className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
+                <Link to={METHODOLOGIES_TAB_PATH} className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
               </p>
             )}
           </div>

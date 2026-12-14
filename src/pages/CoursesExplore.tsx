@@ -14,10 +14,7 @@ import { useExploreGridDensity } from "@/pages/ExploreHub";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useMethodologyQuests } from "@/hooks/useMethodologyQuests";
-import { useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
-import { MethodologyCard } from "@/components/methodology/MethodologyCard";
-import { Button } from "@/components/ui/button";
-import { CREATE_METHODOLOGY_HREF } from "@/lib/methodologyProposals";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 
 export default function CoursesExplore({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
@@ -26,9 +23,6 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
 
   const { data: coursesData, isLoading } = useCourses();
   const { data: methodologies = [] } = useMethodologyQuests();
-  // Méthodologies (entité à part, PA 2026-12-14) ; les quêtes « Méthodologie » pas encore converties restent listées.
-  const { data: methodologyItems = [] } = useMethodologyList();
-  const { data: methodologyFacets = [] } = useMethodologyFacets();
   const hf = useHouseFilter();
   const { session } = useAuth();
   const isLoggedIn = !!session;
@@ -49,11 +43,6 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
   // Les quêtes « Méthodologie » n'ont ni niveau, ni prix, ni thèmes de formation : un filtre posé les écarte.
   const noCourseFilter = filters.level === "all" && filters.price === "all" && filters.topicIds.length === 0;
   const showMethodologies = methodologies.length > 0 && noCourseFilter;
-  // Les maisons choisies filtrent aussi les méthodologies ; niveau et prix n'ont pas de sens pour elles.
-  const shownMethodologyItems = methodologyItems
-    .filter((m) => filters.topicIds.length === 0 || m.topic_ids.some((id) => filters.topicIds.includes(id)))
-    .slice(0, 6);
-  const showMethodologyItems = filters.level === "all" && filters.price === "all" && shownMethodologyItems.length > 0;
 
   return (
     <PageShell bare={bare}>
@@ -90,25 +79,12 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
         />
       </div>
 
-      <section className="mb-8" aria-labelledby="methodology-entities-title">
-        <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
-          <div>
-            <h2 id="methodology-entities-title" className="font-display text-lg font-semibold flex items-center gap-2">
-              <Compass className="h-5 w-5 text-primary" /> {t("methodologies.title")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("methodologies.exploreSubtitle")}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" asChild><Link to={CREATE_METHODOLOGY_HREF}><Plus className="h-4 w-4 mr-1" />{t("methodologies.propose")}</Link></Button>
-            <Button size="sm" variant="outline" asChild><Link to="/methodologies">{t("methodologies.seeAll")}</Link></Button>
-          </div>
-        </div>
-        {showMethodologyItems && (
-          <div className={gridClassName}>
-            {shownMethodologyItems.map((m) => <MethodologyCard key={m.id} item={m} facets={methodologyFacets} />)}
-          </div>
-        )}
-      </section>
+      {/* Les méthodologies ont leur onglet (PA, 2026-12-14) : ici, un renvoi seulement. */}
+      <p className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Compass className="h-4 w-4 text-primary" aria-hidden />
+        {t("methodologies.seeAlsoInCourses")}{" "}
+        <Link to={METHODOLOGIES_TAB_PATH} className="font-medium text-primary hover:underline">{t("methodologies.title")}</Link>
+      </p>
 
       {showMethodologies && (
         <section className="mb-8" aria-labelledby="methodologies-title">

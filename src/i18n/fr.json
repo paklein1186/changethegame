@@ -17550,7 +17550,10 @@
     "entityBlock": {
       "title": "Méthodologies",
       "weUse": "Nous utilisons",
-      "membersPractise": "Pratiquées par nos membres"
+      "membersPractise": "Pratiquées par nos membres",
+      "wePublish": "Nous éditons",
+      "seeAll_one": "Voir la méthodologie",
+      "seeAll_other": "Voir les {{count}} méthodologies"
     },
     "profile": {
       "title": "Méthodologies",
@@ -17602,7 +17605,9 @@
       "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
       "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires.",
       "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
-    }
+    },
+    "structureFilter": "Méthodologies liées à",
+    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :"
   },
   "siteReading": {
     "signInRequired": "Connectez-vous pour faire lire un site.",

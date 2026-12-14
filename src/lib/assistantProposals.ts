@@ -91,7 +91,7 @@ export function invitationText(name: string = "", target: string = "", site: str
 
 /** Où voir ce qui a été publié. */
 export function appliedHref(p: Pick<AssistantProposal, "kind" | "quest_id"> & Partial<Pick<AssistantProposal, "guild_id" | "applied_id" | "payload">>): string {
-  if (p.kind === "methodologie") return p.payload?.slug ? `/methodologies/${p.payload.slug}` : "/methodologies";
+  if (p.kind === "methodologie") return p.payload?.slug ? `/methodologies/${p.payload.slug}` : "/explore?tab=methodologies";
   if (p.kind === "projet") return p.payload?.route === "create" && p.applied_id ? `/quests/${p.applied_id}` : `/guilds/${p.guild_id}`;
   if (p.kind === "acteur" && p.payload?.entity_id) {
     return `${p.payload.entity_type === "GUILD" ? "/guilds/" : "/companies/"}${p.payload.entity_id}`;

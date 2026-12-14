@@ -7,21 +7,26 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import { useEntityMethodologies } from "@/hooks/useMethodologies";
+import { ENTITY_METHODOLOGIES_SHOWN, entityMethodologyBlock, structureParam } from "@/lib/entityMethodologies";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
 
 /**
- * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle déclare utiliser
- * (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
+ * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle édite, celles qu'elle
+ * déclare utiliser (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
  * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché,
  * sauf pour ses admins (`canCreate`), qui y créent une méthodologie éditée par la structure (create_methodology vérifie).
+ * Six au plus (PA, 2026-12-14 : pas d'onglet) ; au-delà, « Voir les N » ouvre Explorer › Méthodologies filtré.
  */
 export function EntityMethodologies({ entityType, entityId, entityName, canCreate = false }: {
   entityType: "GUILD" | "COMPANY"; entityId: string; entityName?: string; canCreate?: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const { data } = useEntityMethodologies(entityType, entityId);
+  const { data: all } = useEntityMethodologies(entityType, entityId);
   const [createOpen, setCreateOpen] = useState(false);
-  const empty = !data || (data.uses.length === 0 && data.members.length === 0);
+  const data = entityMethodologyBlock(all);
+  const empty = data.total === 0;
+  const seeAllHref = `${METHODOLOGIES_TAB_PATH}&structure=${encodeURIComponent(structureParam({ type: entityType, id: entityId }))}`;
   if (empty && !canCreate) return null;
   return (
     <section className="space-y-3" aria-labelledby={`methodologies-${entityId}`}>
@@ -40,7 +45,20 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
         <MethodologyEditDialog open={createOpen} onOpenChange={setCreateOpen}
           initialPublisher={{ type: entityType, id: entityId, name: entityName ?? "" }} />
       )}
-      {data && data.uses.length > 0 && (
+      {data.published.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.wePublish")}</p>
+          <ul className="space-y-1">
+            {data.published.map((m) => (
+              <li key={m.methodology_id} className="text-sm">
+                <Link to={`/methodologies/${m.slug}`} className="font-medium hover:text-primary">{methodologyTitle(m, i18n.language)}</Link>
+                {methodologySummary(m, i18n.language) && <span className="text-muted-foreground"> — {methodologySummary(m, i18n.language)}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.uses.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.weUse")}</p>
           <ul className="space-y-1">
@@ -55,7 +73,7 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
           </ul>
         </div>
       )}
-      {data && data.members.length > 0 && (
+      {data.members.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.membersPractise")}</p>
           <ul className="space-y-2">
@@ -78,6 +96,11 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
             ))}
           </ul>
         </div>
+      )}
+      {data.total > ENTITY_METHODOLOGIES_SHOWN && (
+        <Button variant="link" size="sm" className="h-auto p-0" asChild>
+          <Link to={seeAllHref}>{t("methodologies.entityBlock.seeAll", { count: data.total })}</Link>
+        </Button>
       )}
     </section>
   );

@@ -161,10 +161,9 @@ import ExternalResourceRedirect from "./pages/ExternalResourceRedirect";
 import PublicWebsite from "./pages/PublicWebsite";
 import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
-import { opportunitiesPageRedirect } from "@/lib/exploreTabs";
+import { methodologiesPageRedirect, opportunitiesPageRedirect } from "@/lib/exploreTabs";
 import { jobsLegacyRedirect } from "@/lib/structureNeeds";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
-const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
 const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
 const DemoFeveMatchmaker = lazy(() => import("./pages/DemoFeveMatchmaker"));
@@ -210,6 +209,12 @@ function GuildEditRedirect() {
 function OpportunitiesRedirect() {
   const { search } = useLocation();
   return <Navigate to={opportunitiesPageRedirect(search)} replace />;
+}
+
+/** L'ancienne page des méthodologies : Explorer › Méthodologies, avec ses paramètres (?nouvelle=1, ?structure=…). */
+function MethodologiesRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={methodologiesPageRedirect(search)} replace />;
 }
 
 /** Ancien tableau des offres d'emploi : ce sont des besoins sans quête (PA, 2026-12-14), dans Explorer › Besoins. */
@@ -305,7 +310,7 @@ const App = () => (
                 <Route path="/companies/:id/settings" element={<RequireAuth><CompanySettings /></RequireAuth>} />
                 <Route path="/topics/:slug" element={<TopicHouse />} />
                 <Route path="/courses/:id" element={<CourseDetail />} />
-                <Route path="/methodologies" element={<Suspense fallback={null}><MethodologiesList /></Suspense>} />
+                <Route path="/methodologies" element={<MethodologiesRedirect />} />
                 <Route path="/methodologies/:slug" element={<Suspense fallback={null}><MethodologyDetail /></Suspense>} />
                 <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/edit" element={<RequireAuth><EventEdit /></RequireAuth>} />

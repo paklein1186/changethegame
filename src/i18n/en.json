@@ -17550,7 +17550,10 @@
     "entityBlock": {
       "title": "Methodologies",
       "weUse": "We use",
-      "membersPractise": "Practised by our members"
+      "membersPractise": "Practised by our members",
+      "wePublish": "We publish",
+      "seeAll_one": "See the methodology",
+      "seeAll_other": "See all {{count}} methodologies"
     },
     "profile": {
       "title": "Methodologies",
@@ -17602,7 +17605,9 @@
       "methodology_not_declared": "This person has not declared practising this methodology.",
       "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed.",
       "methodology_language_invalid": "Unknown language: French and English only."
-    }
+    },
+    "structureFilter": "Methodologies linked to",
+    "seeAlsoInCourses": "Methods that places and practitioners facilitate have their own tab:"
   },
   "siteReading": {
     "signInRequired": "Sign in to have a website read.",

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Compass, Loader2, Plus, Search, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +13,9 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { translateTopicName } from "@/lib/entityLabels";
-import { useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
+import { useEntityMethodologies, useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
+import { entityMethodologyIds, parseStructureParam } from "@/lib/entityMethodologies";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { MethodologyCard } from "@/components/methodology/MethodologyCard";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
@@ -19,8 +23,12 @@ import {
 } from "@/lib/methodologies";
 import { methodologyTitle } from "@/lib/methodologyText";
 
-/** /methodologies : toutes les méthodologies, avec recherche, maisons et taxonomie climat (aléa, échelle, durée, public). */
-export default function MethodologiesList() {
+/**
+ * Explorer › Méthodologies (`/explore?tab=methodologies`, PA 2026-12-14) : toutes les méthodologies, avec recherche,
+ * maisons et taxonomie climat. `?structure=GUILD:<id>` (ou COMPANY) ne garde que celles qu'une structure édite,
+ * utilise ou dont ses membres sont praticiens : c'est le « Voir les N » du bloc de sa page.
+ */
+export default function MethodologiesExplore({ bare = false }: { bare?: boolean }) {
   const { t, i18n } = useTranslation();
   useDocumentTitle(t("methodologies.title"));
   const currentUser = useCurrentUser();
@@ -29,9 +37,26 @@ export default function MethodologiesList() {
   const { data: topics = [] } = useTopics();
   const [filters, setFilters] = useState<MethodologyFilters>(EMPTY_FILTERS);
   const [createOpen, setCreateOpen] = useState(false);
-  // « Proposer une méthodologie » depuis un autre écran (Explorer, profil, Mon espace) : /methodologies?nouvelle=1.
+  // « Proposer une méthodologie » depuis un autre écran (Explorer, profil, Mon espace) : ?nouvelle=1 (CREATE_METHODOLOGY_HREF).
   const [params, setParams] = useSearchParams();
   const askedCreate = params.get("nouvelle") === "1";
+  const structure = parseStructureParam(params.get("structure"));
+  const { data: structureData } = useEntityMethodologies(structure?.type ?? "GUILD", structure?.id);
+  const { data: structureName } = useQuery({
+    queryKey: ["methodology-structure-name", structure?.type, structure?.id],
+    enabled: !!structure,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from(structure!.type === "GUILD" ? "guilds" : "companies")
+        .select("name").eq("id", structure!.id).maybeSingle();
+      return (data?.name as string | undefined) ?? null;
+    },
+  });
+  const clearStructure = () => {
+    const next = new URLSearchParams(params);
+    next.delete("structure");
+    setParams(next, { replace: true });
+  };
   useEffect(() => {
     if (askedCreate && currentUser.id) setCreateOpen(true);
   }, [askedCreate, currentUser.id]);
@@ -45,10 +70,12 @@ export default function MethodologiesList() {
   };
 
   // Classées par le titre affiché, dans la langue de l'interface.
+  const structureIds = useMemo(() => (structure ? entityMethodologyIds(structureData) : null), [structure, structureData]);
   const shown = useMemo(() => filterMethodologies(items, filters)
+    .filter((m) => !structureIds || structureIds.has(m.id))
     .map((m) => ({ m, title: methodologyTitle(m, i18n.language) }))
     .sort((a, b) => a.title.localeCompare(b.title, i18n.language))
-    .map(({ m }) => m), [items, filters, i18n.language]);
+    .map(({ m }) => m), [items, filters, i18n.language, structureIds]);
   // Seules les maisons qui ont au moins une méthodologie sont proposées.
   const usedTopics = useMemo(() => {
     const used = new Set(items.flatMap((m) => m.topic_ids));
@@ -57,23 +84,38 @@ export default function MethodologiesList() {
   const filtered = filters.search || filters.topicIds.length > 0 || filters.facets.length > 0 || filters.audience;
 
   return (
-    <PageShell>
+    <PageShell bare={bare}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold flex items-center gap-2">
-            <Compass className="h-7 w-7 text-primary" /> {t("methodologies.title")}
-          </h1>
+          {bare ? (
+            <h2 className="font-display text-lg font-semibold flex items-center gap-2">
+              <Compass className="h-5 w-5 text-primary" /> {t("methodologies.title")}
+            </h2>
+          ) : (
+            <h1 className="font-display text-3xl font-bold flex items-center gap-2">
+              <Compass className="h-7 w-7 text-primary" /> {t("methodologies.title")}
+            </h1>
+          )}
           <p className="text-muted-foreground mt-1 max-w-2xl">{t("methodologies.subtitle")}</p>
         </div>
         {currentUser.id ? (
           <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Button>
         ) : (
           <Button size="sm" variant="outline" asChild>
-            <Link to={`/login?redirect=${encodeURIComponent("/methodologies?nouvelle=1")}`}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Link>
+            <Link to={`/login?redirect=${encodeURIComponent(`${METHODOLOGIES_TAB_PATH}&nouvelle=1`)}`}><Plus className="h-4 w-4 mr-1" /> {t("methodologies.propose")}</Link>
           </Button>
         )}
       </div>
 
+      {structure && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">{t("methodologies.structureFilter")}</span>
+          <Badge variant="secondary" className="gap-1">
+            {structureName ?? "…"}
+            <button type="button" onClick={clearStructure} aria-label={t("methodologies.clearFilters")}><X className="h-3 w-3" /></button>
+          </Badge>
+        </div>
+      )}
       <div className="mb-6 space-y-3 rounded-xl border border-border bg-card/50 p-4">
         <div className="flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">

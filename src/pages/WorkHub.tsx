@@ -277,6 +277,8 @@ export default function WorkHub() {
                 <h2 id="work-availability" className="font-display text-lg font-semibold mb-3">{t("work.availability")}</h2>
                 <MyAvailability bare />
               </section>
+              {/* Ce que la personne offre aussi : les méthodologies qu'elle pratique ou garde (PA, 2026-12-14). */}
+              <ProfileMethodologies userId={currentUser.id} isOwner />
             </div>
           )}
         </TabsContent>
@@ -394,8 +396,6 @@ export default function WorkHub() {
 
         <TabsContent value="courses">
           <MyCourses bare />
-          {/* Les méthodologies que la personne pratique ou garde, et « Proposer une méthodologie ». */}
-          {currentUser.id && <ProfileMethodologies userId={currentUser.id} isOwner />}
         </TabsContent>
         <TabsContent value="bookings">
           <div className="space-y-8">

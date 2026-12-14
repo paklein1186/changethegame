@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 import { useTranslation } from "react-i18next";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -576,7 +577,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                     {editQuestNature === QuestNatureEnum.METHODOLOGY && (
                       <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
                         {t("questNatureHelp.methodologyHint")}{" "}
-                        <Link to="/methodologies" className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
+                        <Link to={METHODOLOGIES_TAB_PATH} className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
                       </p>
                     )}
                   </div>
