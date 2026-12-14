@@ -63,7 +63,6 @@ import { DistributeCompensation } from "@/components/ocu/DistributeCompensation"
 import { DistributionPanel } from "@/components/ocu/DistributionPanel";
 import { ContractTab } from "@/components/ocu/ContractTab";
 import { PiQuestChatLauncher } from "@/components/PiQuestChatLauncher";
-import { MatchmakerPanel } from "@/components/MatchmakerPanel";
 import { UnitAgentsTab } from "@/components/UnitAgentsTab";
 import { MemoryEnginePanel } from "@/components/MemoryEnginePanel";
 import { FundraisingAIPanel } from "@/components/FundraisingAIPanel";
@@ -468,7 +467,7 @@ export default function QuestDetail() {
   const canAdministerQuest = isOwner || !!myAccess?.is_admin || isGlobalAdmin;
   const isParticipant = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id);
   const activeTab = availableTab("quest", requestedTab.tab, (tab) =>
-    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["matchmaker", "memory", "fundraising-ai"].includes(tab) ? canAdministerQuest : true);
+    tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["memory", "fundraising-ai"].includes(tab) ? canAdministerQuest : true);
   const isCollaborator = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR"));
 
   const isGuildAdmin = !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role);
@@ -1116,9 +1115,6 @@ export default function QuestDetail() {
               {/* Outils d'administration */}
               {canAdministerQuest && (
                 <>
-                  <DropdownMenuItem onClick={() => setActiveTab("matchmaker")}>
-                    <Sparkles className="h-4 w-4 mr-2" /> {t("uiQuestDetail.matchmaker")}
-                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setActiveTab("memory")}>
                     <Brain className="h-4 w-4 mr-2" /> {t("uiQuestDetail.memory")}
                   </DropdownMenuItem>
@@ -1278,11 +1274,6 @@ export default function QuestDetail() {
           })}
         </TabsContent>
 
-        {isOwner && (
-          <TabsContent value="matchmaker" className="mt-6">
-            <MatchmakerPanel matchType="quest" questId={quest.id} />
-          </TabsContent>
-        )}
 
         {isOwner && (
           <TabsContent value="memory" className="mt-6">

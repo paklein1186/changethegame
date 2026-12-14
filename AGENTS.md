@@ -129,6 +129,8 @@
 
 ## Capabilities
 
+- Explorer › Personnes cards show the « À propos » excerpt, three confirmed skills (fullest sector first, `featuredSkills`) and the count of bookable services; the profile overview shows « À propos », top sectors and up to three bookable offers before anything else. A guild shows what its network can do only as people per sector (`guild_member_sectors`: confirmed skills with a confirmed sector, counts only, nothing for an invite-only guild seen from outside). The AI Matchmaker tabs of guilds and quests were removed (PA, 2026-12-14); old `?tab=matchmaker` links fall back to the work or opportunities tab.
+
 - A capability keeps its original `label` (how the engine recognises it) and its translations in `label_i18n` / `description_i18n` ({fr, en}); screens show the interface language through `src/lib/capabilityText.ts` and group the same capability found in both languages, so a removal dismisses the whole group. `opportunity-engine` writes the translations when it analyses, fills missing ones (manual additions included) and matches existing capabilities by any of their labels (`_shared/capability-i18n.ts`), so it never recreates one in the other language. Profiles group skills by sector, a site theme (`capabilities.sector_topic_id`, PA's decision, 2026-12-13: sector → precise skills): `opportunity-engine` proposes one (`sector_confirmed` false, `sector_checked_at` so it never re-proposes) and never touches a confirmed sector; the person confirms or changes it on the profile (`src/lib/capabilitySectors.ts`), and visitors see only confirmed sectors. Rerun `supabase/tests/capability_sectors.sql` after touching them.
 
 ## Territories
@@ -171,6 +173,8 @@
 - Duplicate skills are merged by their owner only (`merge_capabilities`, « Regrouper les doublons » in the skills panel, PA's decision of 2026-12-12): the others become `dismissed` with `merged_into`, so their free service pauses and is never deleted, and `unmerge_capability` undoes it. `opportunity-engine` must never count a service born from a skill (`services.source_capability_id`) as evidence, and gives the model the labels already listed so it reuses them: both together made it rephrase a skill, auto-confirm the rephrasing (backed by a service) and publish one more service at each run. Rerun `supabase/tests/capability_merge.sql` after touching them.
 
 ## Bookings
+
+- A booking request names the skill the requester picked (`bookings.topic_capability_id`) in `notify_booking`'s request and recap texts and in `data.topic` (PA, 2026-12-14).
 
 - What a signed-in person may write on `bookings` is decided by `bookings_insert_guard` / `bookings_update_guard`, not by the update policies (their column checks compared each column with itself and protected nothing): amount, currency and payment come from the service, payment fields, Stripe ids, service and parties never change from the browser, and the requester can only cancel. Only Stripe functions with the service key confirm a payment.
 

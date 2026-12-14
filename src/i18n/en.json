@@ -16969,7 +16969,10 @@
     "othersHint": "A skill ticked “separate offer” or a service you created.",
     "othersEmpty": "No other offer yet.",
     "create": "Create an offer",
-    "empty": "{{name}} doesn't offer anything to book yet."
+    "empty": "{{name}} doesn't offer anything to book yet.",
+    "seeAll": "Skills and services",
+    "moreOffers_one": "+ {{count}} more offer",
+    "moreOffers_other": "+ {{count}} more offers"
   },
   "questTeamSkills": {
     "title": "In the team",
@@ -16997,6 +17000,19 @@
     "post": "Post",
     "someone": "Someone",
     "updateOf": "News · {{place}}"
+  },
+  "exploreUserCard": {
+    "skills": "Skills",
+    "moreSkills_one": "+ {{count}} skill",
+    "moreSkills_other": "+ {{count}} skills",
+    "services_one": "{{count}} service to book",
+    "services_other": "{{count}} services to book"
+  },
+  "guildMemberSectors": {
+    "title": "What the network can do",
+    "hint": "Sectors where members have confirmed skills, by number of people.",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
   },
   "entityCompletion": {
     "title": "To complete",
