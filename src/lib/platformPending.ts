@@ -15,7 +15,7 @@ export type PlatformPendingItem = {
 };
 
 /** Ordre d'affichage : ce qui attend une décision d'abord, les nouvelles inscriptions pour finir. */
-export const PENDING_KINDS = ["claim", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
+export const PENDING_KINDS = ["claim", "company_claim", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
 export type PendingKind = (typeof PENDING_KINDS)[number];
 
 /**

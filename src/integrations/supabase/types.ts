@@ -165,6 +165,39 @@ export type Database = {
         }
         Relationships: []
       }
+      actor_company_origins: {
+        Row: {
+          company_id: string
+          created_at: string
+          draft_id: string | null
+          proposal_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          draft_id?: string | null
+          proposal_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          draft_id?: string | null
+          proposal_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "actor_company_origins_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_access_consents: {
         Row: {
           agent_id: string
@@ -1737,16 +1770,22 @@ export type Database = {
           created_at: string
           description: string | null
           description_i18n: NonNullable<Json>
+          domain_id: string | null
           embedded_hash: string | null
           embedding: string | null
           evidence: NonNullable<Json>
           id: string
+          is_domain: boolean
           label: string
           label_i18n: NonNullable<Json>
           merged_into: string | null
           own_service: boolean
           owner_id: string
           owner_type: string
+          proposed_members: string[] | null
+          sector_checked_at: string | null
+          sector_confirmed: boolean
+          sector_topic_id: string | null
           source: string
           status: string
           updated_at: string
@@ -1758,16 +1797,22 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_i18n?: NonNullable<Json>
+          domain_id?: string | null
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
+          is_domain?: boolean
           label: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
           own_service?: boolean
           owner_id: string
           owner_type: string
+          proposed_members?: string[] | null
+          sector_checked_at?: string | null
+          sector_confirmed?: boolean
+          sector_topic_id?: string | null
           source?: string
           status?: string
           updated_at?: string
@@ -1778,24 +1823,89 @@ export type Database = {
           created_at?: string
           description?: string | null
           description_i18n?: NonNullable<Json>
+          domain_id?: string | null
           embedded_hash?: string | null
           embedding?: string | null
           evidence?: NonNullable<Json>
           id?: string
+          is_domain?: boolean
           label?: string
           label_i18n?: NonNullable<Json>
           merged_into?: string | null
           own_service?: boolean
           owner_id?: string
           owner_type?: string
+          proposed_members?: string[] | null
+          sector_checked_at?: string | null
+          sector_confirmed?: boolean
+          sector_topic_id?: string | null
           source?: string
           status?: string
           updated_at?: string
         }
         Relationships: [
           {
+            foreignKeyName: "capabilities_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "capabilities_merged_into_fkey"
             columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "capabilities_sector_topic_id_fkey"
+            columns: ["sector_topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      capability_findings: {
+        Row: {
+          capability_id: string
+          created_at: string
+          id: string
+          kind: string
+          line: string
+          line_i18n: NonNullable<Json>
+          origin: string
+          owner_id: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          capability_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          line: string
+          line_i18n?: NonNullable<Json>
+          origin: string
+          owner_id: string
+          url?: string | null
+        }
+        Update: {
+          capability_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          line?: string
+          line_i18n?: NonNullable<Json>
+          origin?: string
+          owner_id?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capability_findings_capability_id_fkey"
+            columns: ["capability_id"]
             isOneToOne: false
             referencedRelation: "capabilities"
             referencedColumns: ["id"]
@@ -1842,6 +1952,48 @@ export type Database = {
           owner_type?: string
         }
         Relationships: []
+      }
+      capability_sector_notes: {
+        Row: {
+          description: string
+          description_i18n: NonNullable<Json>
+          owner_id: string
+          owner_type: string
+          source: string
+          status: string
+          topic_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          description: string
+          description_i18n?: NonNullable<Json>
+          owner_id: string
+          owner_type: string
+          source?: string
+          status?: string
+          topic_id: string
+          updated_at?: string
+        }
+        Update: {
+          description?: string
+          description_i18n?: NonNullable<Json>
+          owner_id?: string
+          owner_type?: string
+          source?: string
+          status?: string
+          topic_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capability_sector_notes_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       coin_transactions: {
         Row: {
@@ -1940,6 +2092,65 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      college_seats: {
+        Row: {
+          chosen_at: string
+          end_reason: string | null
+          ended_at: string | null
+          holder_company_id: string | null
+          holder_user_id: string | null
+          holding_id: string | null
+          id: string
+          seat_user_id: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chosen_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
+          holder_company_id?: string | null
+          holder_user_id?: string | null
+          holding_id?: string | null
+          id?: string
+          seat_user_id: string
+          topic_id: string
+        }
+        Update: {
+          chosen_at?: string
+          end_reason?: string | null
+          ended_at?: string | null
+          holder_company_id?: string | null
+          holder_user_id?: string | null
+          holding_id?: string | null
+          id?: string
+          seat_user_id?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "college_seats_holder_company_id_fkey"
+            columns: ["holder_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "college_seats_holding_id_fkey"
+            columns: ["holding_id"]
+            isOneToOne: false
+            referencedRelation: "shareholdings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "college_seats_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       comment_mentions: {
         Row: {
@@ -2116,8 +2327,10 @@ export type Database = {
       }
       companies: {
         Row: {
+          added_by_guild_id: string | null
           allow_agent_crawling: boolean
           allow_agent_subscription: boolean
+          awaiting_claim: boolean
           banner_url: string | null
           coins_balance: number
           collaboration_interests: string[] | null
@@ -2138,6 +2351,7 @@ export type Database = {
           is_verified: boolean | null
           linkedin_url: string | null
           logo_url: string | null
+          merged_into_id: string | null
           mission_statement: string | null
           name: string
           org_type: string | null
@@ -2157,8 +2371,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_by_guild_id?: string | null
           allow_agent_crawling?: boolean
           allow_agent_subscription?: boolean
+          awaiting_claim?: boolean
           banner_url?: string | null
           coins_balance?: number
           collaboration_interests?: string[] | null
@@ -2179,6 +2395,7 @@ export type Database = {
           is_verified?: boolean | null
           linkedin_url?: string | null
           logo_url?: string | null
+          merged_into_id?: string | null
           mission_statement?: string | null
           name: string
           org_type?: string | null
@@ -2197,8 +2414,10 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
+          added_by_guild_id?: string | null
           allow_agent_crawling?: boolean
           allow_agent_subscription?: boolean
+          awaiting_claim?: boolean
           banner_url?: string | null
           coins_balance?: number
           collaboration_interests?: string[] | null
@@ -2219,6 +2438,7 @@ export type Database = {
           is_verified?: boolean | null
           linkedin_url?: string | null
           logo_url?: string | null
+          merged_into_id?: string | null
           mission_statement?: string | null
           name?: string
           org_type?: string | null
@@ -2236,7 +2456,22 @@ export type Database = {
           web_visibility_override?: string
           website_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "companies_added_by_guild_id_fkey"
+            columns: ["added_by_guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "companies_merged_into_id_fkey"
+            columns: ["merged_into_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_applications: {
         Row: {
@@ -2286,6 +2521,48 @@ export type Database = {
           },
         ]
       }
+      company_claim_requests: {
+        Row: {
+          company_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          message: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          message?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_claim_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_members: {
         Row: {
           company_id: string
@@ -2313,6 +2590,52 @@ export type Database = {
           {
             foreignKeyName: "company_members_company_id_fkey"
             columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_merges: {
+        Row: {
+          counts: NonNullable<Json>
+          dropped_company_id: string
+          dropped_name: string | null
+          id: string
+          kept_company_id: string
+          merged_at: string
+          merged_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          counts?: NonNullable<Json>
+          dropped_company_id: string
+          dropped_name?: string | null
+          id?: string
+          kept_company_id: string
+          merged_at?: string
+          merged_by?: string | null
+        }
+        Update: {
+          counts?: NonNullable<Json>
+          dropped_company_id?: string
+          dropped_name?: string | null
+          id?: string
+          kept_company_id?: string
+          merged_at?: string
+          merged_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_merges_dropped_company_id_fkey"
+            columns: ["dropped_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_merges_kept_company_id_fkey"
+            columns: ["kept_company_id"]
             isOneToOne: false
             referencedRelation: "companies"
             referencedColumns: ["id"]
@@ -2957,6 +3280,36 @@ export type Database = {
             columns: ["guild_inbox_id"]
             isOneToOne: false
             referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cooperative_designations: {
+        Row: {
+          company_id: string
+          designated_at: string
+          designated_by: string | null
+          designated_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          designated_at?: string
+          designated_by?: string | null
+          designated_user_id: string
+        }
+        Update: {
+          company_id?: string
+          designated_at?: string
+          designated_by?: string | null
+          designated_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cooperative_designations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -4234,6 +4587,52 @@ export type Database = {
           subject?: string
           updated_at?: string
           updated_by_user_id?: string | null
+        }
+        Relationships: []
+      }
+      entity_edit_suggestions: {
+        Row: {
+          assistant: string | null
+          changes: NonNullable<Json>
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          reason: string | null
+          status: string
+          suggested_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          assistant?: string | null
+          changes: NonNullable<Json>
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested_by: string
+        }
+        Update: {
+          assistant?: string | null
+          changes?: NonNullable<Json>
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested_by?: string
         }
         Relationships: []
       }
@@ -7087,6 +7486,45 @@ export type Database = {
         }
         Relationships: []
       }
+      integration_origins: {
+        Row: {
+          awaiting_confirmation: boolean
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          record_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awaiting_confirmation?: boolean
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          record_id: string
+        }
+        Update: {
+          awaiting_confirmation?: boolean
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          record_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_origins_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "integration_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_records: {
         Row: {
           assistant: string | null
@@ -7100,8 +7538,13 @@ export type Database = {
           id: string
           validated_at: string
           validated_by: string
+          integration_record_origins: {
+            awaiting: boolean
+            entity_id: string
+            entity_type: string
+          } | null
         }
-        ComputedFields: never
+        ComputedFields: "integration_record_origins"
         Insert: {
           assistant?: string | null
           company_id?: string | null
@@ -7282,6 +7725,31 @@ export type Database = {
           },
         ]
       }
+      journey_step_skips: {
+        Row: {
+          context_key: string
+          created_at: string
+          journey: string
+          step_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          context_key?: string
+          created_at?: string
+          journey: string
+          step_key: string
+          user_id?: string
+        }
+        Update: {
+          context_key?: string
+          created_at?: string
+          journey?: string
+          step_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       languages: {
         Row: {
           code: string
@@ -7443,6 +7911,431 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodologies: {
+        Row: {
+          audiences: string[]
+          cover_image_url: string | null
+          created_at: string
+          created_by: string | null
+          current_version: number
+          description: string | null
+          detached_from_id: string | null
+          id: string
+          is_deleted: boolean
+          license: string
+          parent_id: string | null
+          publisher_company_id: string | null
+          publisher_guild_id: string | null
+          slug: string
+          source_quest_id: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audiences?: string[]
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_version?: number
+          description?: string | null
+          detached_from_id?: string | null
+          id?: string
+          is_deleted?: boolean
+          license?: string
+          parent_id?: string | null
+          publisher_company_id?: string | null
+          publisher_guild_id?: string | null
+          slug: string
+          source_quest_id?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audiences?: string[]
+          cover_image_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_version?: number
+          description?: string | null
+          detached_from_id?: string | null
+          id?: string
+          is_deleted?: boolean
+          license?: string
+          parent_id?: string | null
+          publisher_company_id?: string | null
+          publisher_guild_id?: string | null
+          slug?: string
+          source_quest_id?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodologies_detached_from_id_fkey"
+            columns: ["detached_from_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodologies_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodologies_publisher_company_id_fkey"
+            columns: ["publisher_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodologies_publisher_guild_id_fkey"
+            columns: ["publisher_guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodologies_source_quest_id_fkey"
+            columns: ["source_quest_id"]
+            isOneToOne: true
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_documents: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          is_deleted: boolean
+          kind: string
+          license: string
+          methodology_id: string
+          storage_path: string | null
+          title: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          is_deleted?: boolean
+          kind: string
+          license?: string
+          methodology_id: string
+          storage_path?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          is_deleted?: boolean
+          kind?: string
+          license?: string
+          methodology_id?: string
+          storage_path?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_documents_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_entity_uses: {
+        Row: {
+          created_at: string
+          declared_by: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          methodology_id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          declared_by?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          methodology_id: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          declared_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          methodology_id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_entity_uses_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_facet_values: {
+        Row: {
+          code: string
+          kind: string
+          methodology_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          kind: string
+          methodology_id: string
+        }
+        Update: {
+          code?: string
+          kind?: string
+          methodology_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_facet_values_kind_code_fkey"
+            columns: ["kind", "code"]
+            isOneToOne: false
+            referencedRelation: "methodology_facets"
+            referencedColumns: ["kind", "code"]
+          },
+          {
+            foreignKeyName: "methodology_facet_values_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_facets: {
+        Row: {
+          code: string
+          kind: string
+          label_i18n: NonNullable<Json>
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          kind: string
+          label_i18n: NonNullable<Json>
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          kind?: string
+          label_i18n?: NonNullable<Json>
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      methodology_practitioners: {
+        Row: {
+          created_at: string
+          id: string
+          methodology_id: string
+          note: string | null
+          recognised_at: string | null
+          recognised_by: string | null
+          service_id: string | null
+          show_on_entities: boolean
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          methodology_id: string
+          note?: string | null
+          recognised_at?: string | null
+          recognised_by?: string | null
+          service_id?: string | null
+          show_on_entities?: boolean
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          methodology_id?: string
+          note?: string | null
+          recognised_at?: string | null
+          recognised_by?: string | null
+          service_id?: string | null
+          show_on_entities?: boolean
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_practitioners_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodology_practitioners_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_stewards: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          methodology_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          methodology_id: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          methodology_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_stewards_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_topics: {
+        Row: {
+          methodology_id: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          methodology_id: string
+          topic_id: string
+        }
+        Update: {
+          methodology_id?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_topics_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "methodology_topics_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      methodology_versions: {
+        Row: {
+          audiences: string[]
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          edited_by: string | null
+          facets: NonNullable<Json>
+          id: string
+          license: string
+          methodology_id: string
+          note: string | null
+          summary: string | null
+          title: string
+          topic_ids: string[]
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          audiences?: string[]
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          edited_by?: string | null
+          facets?: NonNullable<Json>
+          id?: string
+          license: string
+          methodology_id: string
+          note?: string | null
+          summary?: string | null
+          title: string
+          topic_ids?: string[]
+          version: number
+        }
+        Update: {
+          audiences?: string[]
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          edited_by?: string | null
+          facets?: NonNullable<Json>
+          id?: string
+          license?: string
+          methodology_id?: string
+          note?: string | null
+          summary?: string | null
+          title?: string
+          topic_ids?: string[]
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "methodology_versions_methodology_id_fkey"
+            columns: ["methodology_id"]
+            isOneToOne: false
+            referencedRelation: "methodologies"
             referencedColumns: ["id"]
           },
         ]
@@ -7907,6 +8800,7 @@ export type Database = {
           channel_in_app_enabled: boolean
           created_at: string
           digest_frequency: string
+          email_opportunity_matches: boolean
           id: string
           instant_email_for_bookings: boolean
           instant_email_for_invites: boolean
@@ -7938,6 +8832,7 @@ export type Database = {
           notify_new_quests_from_followed: boolean
           notify_new_services_from_followed: boolean
           notify_new_user_registrations: boolean
+          notify_opportunity_matches: boolean
           notify_payments_and_shares: boolean
           notify_quest_updates_and_comments: boolean
           notify_quest_updates_from_followed: boolean
@@ -7953,6 +8848,7 @@ export type Database = {
           channel_in_app_enabled?: boolean
           created_at?: string
           digest_frequency?: string
+          email_opportunity_matches?: boolean
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
@@ -7984,6 +8880,7 @@ export type Database = {
           notify_new_quests_from_followed?: boolean
           notify_new_services_from_followed?: boolean
           notify_new_user_registrations?: boolean
+          notify_opportunity_matches?: boolean
           notify_payments_and_shares?: boolean
           notify_quest_updates_and_comments?: boolean
           notify_quest_updates_from_followed?: boolean
@@ -7998,6 +8895,7 @@ export type Database = {
           channel_in_app_enabled?: boolean
           created_at?: string
           digest_frequency?: string
+          email_opportunity_matches?: boolean
           id?: string
           instant_email_for_bookings?: boolean
           instant_email_for_invites?: boolean
@@ -8029,6 +8927,7 @@ export type Database = {
           notify_new_quests_from_followed?: boolean
           notify_new_services_from_followed?: boolean
           notify_new_user_registrations?: boolean
+          notify_opportunity_matches?: boolean
           notify_payments_and_shares?: boolean
           notify_quest_updates_and_comments?: boolean
           notify_quest_updates_from_followed?: boolean
@@ -8109,6 +9008,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "opportunity_feedback_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_match_pings: {
+        Row: {
+          created_at: string
+          match_id: string
+          side: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          match_id: string
+          side: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          side?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_match_pings_match_id_fkey"
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "opportunity_matches"
@@ -8299,6 +9228,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      opportunity_ping_state: {
+        Row: {
+          id: boolean
+          since: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          since?: string
+        }
+        Update: {
+          id?: boolean
+          since?: string
+        }
+        Relationships: []
       }
       opportunity_requests: {
         Row: {
@@ -8574,6 +9519,22 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pi_news_seen: {
+        Row: {
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       pi_tool_logs: {
         Row: {
@@ -11487,10 +12448,13 @@ export type Database = {
       }
       shareholdings: {
         Row: {
+          admitted_at: string | null
+          company_id: string | null
           created_at: string
           id: string
           number_of_shares: number
           purchase_price_per_share: number
+          refunded_at: string | null
           share_class: string
           stripe_payment_intent_id: string | null
           total_paid: number
@@ -11498,26 +12462,40 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admitted_at?: string | null
+          company_id?: string | null
           created_at?: string
           id?: string
           number_of_shares?: number
           purchase_price_per_share?: number
+          refunded_at?: string | null
           share_class: string
           stripe_payment_intent_id?: string | null
           total_paid: number
           user_id: string
         }
         Update: {
+          admitted_at?: string | null
+          company_id?: string | null
           created_at?: string
           id?: string
           number_of_shares?: number
           purchase_price_per_share?: number
+          refunded_at?: string | null
           share_class?: string
           stripe_payment_intent_id?: string | null
           total_paid?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "shareholdings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_codes: {
         Row: {
@@ -12543,23 +13521,29 @@ export type Database = {
       topic_stewards: {
         Row: {
           created_at: string
+          ends_at: string | null
           id: string
           role: string
+          source: string
           topic_id: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           role?: string
+          source?: string
           topic_id: string
           user_id: string
         }
         Update: {
           created_at?: string
+          ends_at?: string | null
           id?: string
           role?: string
+          source?: string
           topic_id?: string
           user_id?: string
         }
@@ -13955,6 +14939,51 @@ export type Database = {
         Args: { p_quest_id: string; p_version: number }
         Returns: undefined
       }
+      accept_skill_nuance: { Args: { p_id: string }; Returns: undefined }
+      actor_entity_match: {
+        Args: { p_exclude_guild?: string; p_name: string; p_url: string }
+        Returns: {
+          entity_id: string
+          entity_type: string
+          name: string
+        }[]
+      }
+      add_assistant_actor: {
+        Args: {
+          p_entity_id?: string
+          p_entity_type?: string
+          p_proposal_id: string
+        }
+        Returns: Json
+      }
+      add_methodology_document: {
+        Args: {
+          p_excerpt?: string
+          p_kind: string
+          p_license?: string
+          p_methodology_id: string
+          p_storage_path?: string
+          p_title: string
+          p_url?: string
+        }
+        Returns: string
+      }
+      admin_company_duplicates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          group_key: string
+          has_money_refs: boolean
+          id: string
+          logo_url: string
+          member_count: number
+          money_ref: string
+          name: string
+          reason: string
+          topic_count: number
+          website_url: string
+        }[]
+      }
       admin_deduct_ctg: {
         Args: {
           p_admin_id: string
@@ -13971,6 +15000,10 @@ export type Database = {
           p_note?: string
           p_user_id: string
         }
+        Returns: Json
+      }
+      admin_merge_companies: {
+        Args: { _drop: string[]; _keep: string }
         Returns: Json
       }
       affiliation_category: {
@@ -14014,9 +15047,17 @@ export type Database = {
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
       can_access_quest_ref: { Args: { _ref: string }; Returns: boolean }
+      can_decide_company_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_decide_guild_claim: { Args: { p_guild_id: string }; Returns: boolean }
       can_decide_suggestion: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
+      }
+      can_edit_methodology: {
+        Args: { p_methodology_id: string; p_user: string }
         Returns: boolean
       }
       can_manage_agent: {
@@ -14025,6 +15066,10 @@ export type Database = {
       }
       can_manage_capability_owner: {
         Args: { _owner_id: string; _owner_type: string; _uid: string }
+        Returns: boolean
+      }
+      can_manage_methodology_stewards: {
+        Args: { p_methodology_id: string; p_user: string }
         Returns: boolean
       }
       can_mark_opportunity_done: {
@@ -14072,6 +15117,10 @@ export type Database = {
         Args: { _agent_id: string; _user_id: string }
         Returns: Json
       }
+      choose_colleges: {
+        Args: { p_company_id?: string; p_topic_ids: string[] }
+        Returns: Json
+      }
       claim_auto_guild: {
         Args: { p_guild_id: string; p_message?: string }
         Returns: undefined
@@ -14084,10 +15133,28 @@ export type Database = {
         Args: { p_quest_id: string; p_remaining?: string }
         Returns: Json
       }
+      college_holder_shares: {
+        Args: { p_company: string; p_user: string }
+        Returns: number
+      }
+      college_holder_votes: {
+        Args: { p_company: string; p_user: string }
+        Returns: number
+      }
+      college_next_change_at: {
+        Args: { p_company: string; p_user: string }
+        Returns: string
+      }
+      college_sync_steward: {
+        Args: { p_topic: string; p_user: string }
+        Returns: undefined
+      }
       comment_target_quest: {
         Args: { _target_id: string; _target_type: string }
         Returns: string
       }
+      company_merged_into: { Args: { _id: string }; Returns: string }
+      company_money_ref: { Args: { _id: string }; Returns: string }
       compute_contribution_fmv: {
         Args: {
           p_cash_multiplier: number
@@ -14098,11 +15165,28 @@ export type Database = {
         }
         Returns: number
       }
+      confirm_integrated_guild: {
+        Args: { p_guild_id: string }
+        Returns: boolean
+      }
+      confirm_sector_note: {
+        Args: { p_owner_id: string; p_owner_type: string; p_topic_id: string }
+        Returns: undefined
+      }
       confirm_use_cases: { Args: { p_codes: string[] }; Returns: string[] }
       contract_amendment_quest_id: {
         Args: { _amendment_id: string }
         Returns: string
       }
+      convert_methodology_quests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          methodology_id: string
+          quest_id: string
+          result: string
+        }[]
+      }
+      cooperative_vote_weight: { Args: { p_user: string }; Returns: number }
       course_outline: {
         Args: { p_course_id: string }
         Returns: {
@@ -14111,6 +15195,17 @@ export type Database = {
           position: number
           title: string
         }[]
+      }
+      create_actor_company: {
+        Args: {
+          p_distinct?: boolean
+          p_draft: string
+          p_guild?: string
+          p_id?: string
+          p_name: string
+          p_website?: string
+        }
+        Returns: string
       }
       create_and_link_natural_system: {
         Args: {
@@ -14136,9 +15231,38 @@ export type Database = {
         Args: { p_confirm_new?: boolean; p_guild_id: string; p_new: Json }
         Returns: Json
       }
+      create_methodology: {
+        Args: {
+          p_audiences?: string[]
+          p_cover_image_url?: string
+          p_description?: string
+          p_facets?: Json
+          p_license?: string
+          p_note?: string
+          p_publisher_company_id?: string
+          p_publisher_guild_id?: string
+          p_steward_ids?: string[]
+          p_summary?: string
+          p_title: string
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      create_variant: {
+        Args: { p_parent_id: string; p_summary?: string; p_title: string }
+        Returns: Json
+      }
       decide_affiliation: {
         Args: { p_accept: boolean; p_id: string; p_reason?: string }
         Returns: undefined
+      }
+      decide_company_claim: {
+        Args: { p_accept: boolean; p_id: string }
+        Returns: undefined
+      }
+      decide_entity_edit: {
+        Args: { p_accept: boolean; p_note?: string; p_suggestion_id: string }
+        Returns: string
       }
       decide_entity_suggestion: {
         Args: { p_accept: boolean; p_id: string }
@@ -14177,6 +15301,20 @@ export type Database = {
         Returns: boolean
       }
       decision_poll_quest_id: { Args: { _poll_id: string }; Returns: string }
+      declare_entity_use: {
+        Args: {
+          p_entity_id: string
+          p_entity_type: string
+          p_methodology_id: string
+          p_note?: string
+          p_uses?: boolean
+        }
+        Returns: undefined
+      }
+      declare_practice: {
+        Args: { p_methodology_id: string; p_note?: string }
+        Returns: string
+      }
       decline_quest_access_request: {
         Args: { p_request_id: string }
         Returns: undefined
@@ -14221,6 +15359,11 @@ export type Database = {
         }
         Returns: string
       }
+      designate_college_member: {
+        Args: { p_company_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      detach_variant: { Args: { p_methodology_id: string }; Returns: undefined }
       distribute_commons_pulse: {
         Args: { p_triggered_by?: string }
         Returns: Json
@@ -14261,6 +15404,28 @@ export type Database = {
         Returns: undefined
       }
       ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
+      entity_edit_can_decide: {
+        Args: { p_id: string; p_type: string; p_uid: string }
+        Returns: boolean
+      }
+      entity_edit_close: {
+        Args: { p_accept: boolean; p_note?: string; p_suggestion_id: string }
+        Returns: string
+      }
+      entity_edit_fields: { Args: { p_type: string }; Returns: string[] }
+      entity_edit_link: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
+      entity_edit_problem: {
+        Args: { p_changes: Json; p_type: string }
+        Returns: string
+      }
+      entity_edit_recipients: {
+        Args: { p_id: string; p_type: string }
+        Returns: string[]
+      }
+      entity_edit_table: { Args: { p_type: string }; Returns: string }
       entity_has_seats: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -14268,6 +15433,18 @@ export type Database = {
       entity_kind: {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: string
+      }
+      entity_member_methodologies: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: {
+          avatar_url: string
+          methodology_id: string
+          name: string
+          slug: string
+          status: string
+          title: string
+          user_id: string
+        }[]
       }
       entity_missing: {
         Args: { p_entity_id: string; p_entity_type: string }
@@ -14794,6 +15971,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      group_capabilities: {
+        Args: {
+          p_description?: string
+          p_domain?: string
+          p_ids: string[]
+          p_label?: string
+          p_lang?: string
+        }
+        Returns: string
+      }
       guild_accepts_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
@@ -14887,11 +16074,35 @@ export type Database = {
           territoire: Json
         }[]
       }
+      guild_member_sectors: {
+        Args: { p_guild_id: string }
+        Returns: {
+          people: number
+          topic_id: string
+        }[]
+      }
       guild_members_only_allows: {
         Args: { _guild_id: string; _kind: string; _user_id: string }
         Returns: boolean
       }
       guild_membership_overview: { Args: { p_guild_id: string }; Returns: Json }
+      guild_network: {
+        Args: { _guild_id: string }
+        Returns: {
+          awaiting_claim: boolean
+          entity_id: string
+          entity_type: string
+          kind: string
+          link_status: string
+          logo_url: string
+          name: string
+          quest_id: string
+          quest_title: string
+          relation: string
+          section: string
+          via: string
+        }[]
+      }
       guild_plan_is_active: {
         Args: { _end: string; _status: string }
         Returns: boolean
@@ -14918,6 +16129,29 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
+      inspiration_engine_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          label: string
+          quest_id: string
+          reason: string
+          strength: number
+        }[]
+      }
+      integration_record_origins: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["integration_records"]["Row"],
+            Database["public"]["Tables"]["integration_records"]["ComputedFields"]
+          >
+        }
+        Returns: {
+          awaiting: boolean
+          entity_id: string
+          entity_type: string
+        }[]
+      }
+      integration_uuid: { Args: { p: string }; Returns: string }
       is_company_admin: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
@@ -14975,6 +16209,16 @@ export type Database = {
           p_quest_id: string
         }
         Returns: Json
+      }
+      leave_quest_task: { Args: { p_subtask_id: string }; Returns: Json }
+      lieu_need_quests: {
+        Args: { p_guild_id: string; p_text?: string }
+        Returns: {
+          id: string
+          last_activity: string
+          score: number
+          title: string
+        }[]
       }
       link_natural_system: {
         Args: {
@@ -15101,9 +16345,54 @@ export type Database = {
         Args: { p_keep: string; p_merge: string[] }
         Returns: number
       }
+      merge_company_move_refs: {
+        Args: {
+          _dedupe: string[]
+          _from: string
+          _id_col: string
+          _on_conflict: string
+          _table: string
+          _to: string
+          _type_col: string
+        }
+        Returns: number[]
+      }
+      merge_company_repoint_children: {
+        Args: { _from: string; _parent: unknown; _to: string }
+        Returns: number
+      }
       message_guild: {
         Args: { p_body: string; p_guild_id: string }
         Returns: string
+      }
+      methodology_actor_name: { Args: { p_user: string }; Returns: string }
+      methodology_add_steward: {
+        Args: { p_by: string; p_methodology_id: string; p_user: string }
+        Returns: boolean
+      }
+      methodology_apply_card: {
+        Args: {
+          p_audiences: string[]
+          p_cover_image_url: string
+          p_description: string
+          p_facets: Json
+          p_id: string
+          p_license: string
+          p_note: string
+          p_summary: string
+          p_title: string
+          p_topic_ids: string[]
+          p_user: string
+        }
+        Returns: number
+      }
+      methodology_is_platform_admin: {
+        Args: { p_user: string }
+        Returns: boolean
+      }
+      methodology_quest_converted: {
+        Args: { p_quest_id: string }
+        Returns: boolean
       }
       methodology_quests: {
         Args: { p_limit?: number }
@@ -15119,6 +16408,8 @@ export type Database = {
           title: string
         }[]
       }
+      methodology_slugify: { Args: { p: string }; Returns: string }
+      methodology_unique_slug: { Args: { p_title: string }; Returns: string }
       my_active_quests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -15140,6 +16431,17 @@ export type Database = {
           title: string
         }[]
       }
+      my_assistant_actor_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_add: boolean
+          entity_id: string
+          entity_type: string
+          name: string
+          proposal_id: string
+        }[]
+      }
+      my_college_seats: { Args: Record<PropertyKey, never>; Returns: Json }
       my_conversation_summaries: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -15164,6 +16466,20 @@ export type Database = {
           new_members: number
           new_quests: number
           posts: number
+        }[]
+      }
+      my_inspirations: {
+        Args: { p_limit?: number }
+        Returns: {
+          description: string
+          guild_name: string
+          id: string
+          kind: string
+          last_active: string
+          name: string
+          picture: string
+          reasons: Json
+          score: number
         }[]
       }
       my_journeys: {
@@ -15213,6 +16529,30 @@ export type Database = {
       name_seat_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
         Returns: string
+      }
+      network_news: {
+        Args: {
+          p_before?: string
+          p_id?: string
+          p_kinds?: string[]
+          p_limit?: number
+          p_scope?: string
+        }
+        Returns: {
+          author_avatar: string
+          author_id: string
+          author_name: string
+          content: string
+          created_at: string
+          guild_id: string
+          guild_name: string
+          image_url: string
+          item_id: string
+          kind: string
+          quest_id: string
+          quest_title: string
+          title: string
+        }[]
       }
       new_membership_code: { Args: Record<PropertyKey, never>; Returns: string }
       norm_entity_name: { Args: { _s: string }; Returns: string }
@@ -15382,6 +16722,10 @@ export type Database = {
         Returns: Json
       }
       notify_new_follower: { Args: { p_target_user_id: string }; Returns: Json }
+      notify_opportunity_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       notify_partnership_accepted: {
         Args: { p_partnership_id: string }
         Returns: Json
@@ -15435,10 +16779,29 @@ export type Database = {
         Args: { p_items: Json; p_quest_id: string }
         Returns: Json
       }
+      opportunity_ping_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          helper: string
+          match_id: string
+          need: string
+          offer: string
+          quest_id: string
+          quest_title: string
+          score: number
+          side: string
+          user_id: string
+        }[]
+      }
       org_type_of_kind: { Args: { _kind: string }; Returns: string }
       oversees_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
+      }
+      pi_news: { Args: Record<PropertyKey, never>; Returns: Json }
+      pi_news_mark_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       platform_pending_actions: {
         Args: Record<PropertyKey, never>
@@ -15496,6 +16859,10 @@ export type Database = {
         }
         Returns: string
       }
+      propose_lieu_needs: {
+        Args: { p_guild_id: string; p_items: Json; p_origin?: string }
+        Returns: Json
+      }
       propose_my_skills: {
         Args: { p_origin?: string; p_skills: Json }
         Returns: Json
@@ -15508,6 +16875,24 @@ export type Database = {
           p_requested_credits?: number
           p_requested_fiat?: number
           p_title: string
+        }
+        Returns: Json
+      }
+      propose_sector_note: {
+        Args: {
+          p_description_en?: string
+          p_description_fr: string
+          p_topic_id: string
+        }
+        Returns: Json
+      }
+      propose_skill_domain: {
+        Args: {
+          p_description_en?: string
+          p_description_fr?: string
+          p_label_en: string
+          p_label_fr: string
+          p_member_ids: string[]
         }
         Returns: Json
       }
@@ -15595,8 +16980,31 @@ export type Database = {
         Args: { _quest_id: string; _user_id: string }
         Returns: number
       }
+      quest_team_skills: {
+        Args: { p_quest_id: string }
+        Returns: {
+          avatar_url: string
+          capability_id: string
+          label: string
+          label_i18n: Json
+          name: string
+          need_id: string
+          need_label: string
+          sector_topic_id: string
+          similarity: number
+          user_id: string
+        }[]
+      }
       rebuild_territory_closure: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      recognise_practitioner: {
+        Args: {
+          p_methodology_id: string
+          p_recognised?: boolean
+          p_user_id: string
+        }
         Returns: undefined
       }
       recompute_all_indicators: {
@@ -15647,6 +17055,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      remove_methodology_document: {
+        Args: { p_document_id: string }
+        Returns: undefined
+      }
       renew_guild_membership_coins: {
         Args: {
           p_amount: number
@@ -15665,6 +17077,10 @@ export type Database = {
       request_affiliation: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: string
+      }
+      request_company_claim: {
+        Args: { p_company_id: string; p_message?: string }
+        Returns: undefined
       }
       request_guild_link: {
         Args: {
@@ -15747,6 +17163,17 @@ export type Database = {
           url: string
         }[]
       }
+      search_integration_entities: {
+        Args: { p_kinds: string[]; p_query: string }
+        Returns: {
+          claimable: boolean
+          detail: string
+          i_am_admin: boolean
+          id: string
+          kind: string
+          name: string
+        }[]
+      }
       search_join_entities: {
         Args: {
           p_guild_id: string
@@ -15824,12 +17251,24 @@ export type Database = {
         }
         Returns: Json
       }
+      set_methodology_deleted: {
+        Args: { p_deleted: boolean; p_methodology_id: string }
+        Returns: undefined
+      }
+      set_methodology_steward: {
+        Args: { p_add?: boolean; p_methodology_id: string; p_user_id: string }
+        Returns: undefined
+      }
       set_opportunity_feedback: {
         Args: { p_match_id: string; p_verdict: string }
         Returns: undefined
       }
       set_opportunity_trust_given: {
         Args: { p_outcome_id: string }
+        Returns: undefined
+      }
+      set_practice_visibility: {
+        Args: { p_methodology_id: string; p_show: boolean }
         Returns: undefined
       }
       set_quest_access: {
@@ -15949,6 +17388,16 @@ export type Database = {
         }
         Returns: string
       }
+      suggest_entity_edit: {
+        Args: {
+          p_assistant?: string
+          p_changes: Json
+          p_entity_id: string
+          p_entity_type: string
+          p_reason?: string
+        }
+        Returns: string
+      }
       take_back_seat: {
         Args: { p_reason?: string; p_seat_id: string }
         Returns: undefined
@@ -15987,10 +17436,27 @@ export type Database = {
         }
         Returns: Json
       }
+      ungroup_capability: { Args: { p_id: string }; Returns: undefined }
       unmerge_capability: { Args: { p_id: string }; Returns: undefined }
       update_living_system_external_data: {
         Args: { p_natural_system_id: string }
         Returns: undefined
+      }
+      update_methodology: {
+        Args: {
+          p_audiences?: string[]
+          p_cover_image_url?: string
+          p_description?: string
+          p_expected_version: number
+          p_facets?: Json
+          p_license?: string
+          p_methodology_id: string
+          p_note?: string
+          p_summary?: string
+          p_title: string
+          p_topic_ids?: string[]
+        }
+        Returns: number
       }
       upsert_stewardship_edge: {
         Args: {
@@ -16051,6 +17517,10 @@ export type Database = {
           reason: string
           use_id: string
         }[]
+      }
+      withdraw_practice: {
+        Args: { p_methodology_id: string }
+        Returns: undefined
       }
     }
     Enums: {

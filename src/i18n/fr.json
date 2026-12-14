@@ -1143,7 +1143,9 @@
     "sortMostXP": "Plus d'XP",
     "sortNewest": "Plus récent",
     "mostShared": "Plus partagés",
-    "recent": "Récent"
+    "recent": "Récent",
+    "less": "Réduire",
+    "allTopics": "Toutes les thématiques"
   },
   "tabs": {
     "needs": "Besoins",
@@ -2536,60 +2538,6 @@
     "suggestSearchExistingPrompt": "Cherche dans mes quêtes, guildes et services existants quelque chose de similaire",
     "suggestDifferent": "Essayer autrement",
     "suggestDifferentPrompt": "Laisse-moi essayer une approche différente"
-  },
-  "piActions": {
-    "chooseAction": "Choisissez une action ci-dessous",
-    "contribute": {
-      "label": "Contribuer",
-      "browseQuests": "Parcourir les quêtes ouvertes",
-      "aiMatchmaker": "Matchmaker IA",
-      "aiMatchmakerPrompt": "Je veux être utile tout de suite. Utilise mon profil, mes compétences et mon territoire pour me proposer des quêtes qui ont besoin de contributeurs immédiatement.",
-      "myActiveTasks": "Mes tâches actives",
-      "submitProposal": "Soumettre une proposition",
-      "submitProposalPrompt": "Je veux répondre à un besoin de quête ouverte ou soumettre une proposition. Quelles opportunités correspondent à mes compétences ?",
-      "browseJobs": "Parcourir les offres",
-      "postUpdate": "Publier une mise à jour",
-      "postUpdatePrompt": "Je veux publier une mise à jour sur une de mes quêtes actives — une étape franchie, un appel à l'aide, ou une réflexion. Quelle quête dois-je mettre à jour ?"
-    },
-    "explore": {
-      "label": "Explorer",
-      "discoverGuilds": "Découvrir des guildes",
-      "myTerritory": "Mon territoire",
-      "meetPeople": "Rencontrer des gens",
-      "eventsRituals": "Événements & réunions",
-      "eventsRitualsPrompt": "Je veux trouver les prochains événements, réunions ou ateliers dans mon territoire ou mes guildes. Qu'est-ce qui se passe bientôt ?",
-      "coursesLearning": "Cours & formations",
-      "globalSearch": "Recherche globale"
-    },
-    "network": {
-      "label": "Réseau",
-      "myGuilds": "Mes guildes",
-      "directMessage": "Message direct",
-      "trustGraph": "Graphe de confiance",
-      "myFollows": "Mes abonnements",
-      "proposePartnership": "Proposer un partenariat",
-      "proposePartnershipPrompt": "Je veux proposer une collaboration ou un partenariat entre deux guildes ou entités sur la plateforme. Quelles entités devraient être connectées ?"
-    },
-    "create": {
-      "label": "Créer",
-      "launchQuest": "Lancer une quête",
-      "publishService": "Publier un service",
-      "organizeEvent": "Organiser un événement",
-      "organizeEventPrompt": "Je veux créer un événement — public ou privé, en ligne ou en présentiel. Quelle guilde devrait l'héberger ?",
-      "createGuild": "Créer une guilde",
-      "getQuestFunded": "Faire financer ma quête",
-      "getQuestFundedPrompt": "Je veux ouvrir ma quête au financement collectif — crédits ou monnaie réelle. Aide-moi à configurer le budget et les paramètres de financement.",
-      "myWallet": "Mon portefeuille"
-    },
-    "impact": {
-      "label": "Impact",
-      "myContributions": "Mes contributions",
-      "valuePieRewards": "Répartition de valeur & récompenses",
-      "territoryIndicators": "Indicateurs du territoire",
-      "territoryIndicatorsPrompt": "Je veux consulter et mettre à jour les indicateurs de système naturel de mon territoire. Quel système vivant dois-je ouvrir ?",
-      "xpLevel": "XP & niveau",
-      "milestones": "Jalons"
-    }
   },
   "questFundingPage": {
     "title": "Financement & Distribution des Quêtes",
@@ -3988,7 +3936,8 @@
       "discussions": "Discussions",
       "docs": "Docs",
       "decisions": "Décisions",
-      "rituals": "Réunions"
+      "rituals": "Réunions",
+      "news": "Nouvelles"
     },
     "disabled": {
       "discussions": "Les discussions sont désactivées pour cette guilde.",
@@ -3996,7 +3945,8 @@
       "rituals": "Les réunions sont désactivées pour cette guilde.",
       "membersOnlyGovernance": "Seuls les adhérents à jour de cotisation participent aux décisions. Adhérez depuis la carte Adhésion.",
       "joinToParticipate": "Rejoignez la guilde pour participer aux décisions."
-    }
+    },
+    "newsHint": "Les publications de la guilde et les nouvelles de toutes ses quêtes."
   },
   "audienceTypes": {
     "public": "Public",
@@ -4602,6 +4552,10 @@
     "withoutPresentation_other": "{{count}} lieux sans présentation"
   },
   "territoryMap": {
+    "quests_one": "{{count}} quête",
+    "quests_other": "{{count}} quêtes",
+    "entities_one": "{{count}} structure",
+    "entities_other": "{{count}} structures",
     "view": "Voir le territoire →",
     "zoomHint": "Zoomez pour distinguer les communes",
     "levels": {
@@ -4736,7 +4690,8 @@
   },
   "guildOverview": {
     "recentQuests": "Quêtes récentes",
-    "seeAll": "Tout voir"
+    "seeAll": "Tout voir",
+    "latestNews": "Dernières nouvelles"
   },
   "landingV2": {
     "hero": {
@@ -5056,19 +5011,77 @@
       "open_one": "Regrouper les doublons ({{count}} groupe)",
       "open_other": "Regrouper les doublons ({{count}} groupes)",
       "openNone": "Regrouper des compétences",
-      "title": "Regrouper les compétences en double",
-      "intro": "Ces compétences semblent dire la même chose. Dans chaque groupe, cochez celles qui sont bien des doublons et choisissez le libellé que vous gardez.",
+      "title": "Regrouper mes compétences",
+      "intro": "Fusionnez les vrais doublons, ou rangez des compétences proches dans un domaine : elles restent visibles comme nuances, et c'est le domaine qui se réserve.",
       "keepHint": "Le libellé coché est gardé",
-      "none": "Aucun doublon évident : vous pouvez composer un groupe ci-dessous.",
+      "none": "Aucun doublon évident : composez un groupe ci-dessous, par exemple pour ranger plusieurs compétences dans un domaine.",
       "manual": "Composer un groupe : choisissez au moins deux compétences",
       "addGroup": "Ajouter ce groupe",
-      "services": "Les compétences fusionnées sont retirées de votre profil et leur service gratuit est mis en pause, pas supprimé. Celle que vous gardez reste un service.",
+      "services": "Fusionner retire les autres libellés de votre profil (leur service est mis en pause, pas supprimé). Ranger dans un domaine garde chaque compétence : on réserve alors le domaine.",
       "submit_one": "Fusionner ({{count}} compétence en moins)",
       "submit_other": "Fusionner ({{count}} compétences en moins)",
       "done_one": "{{count}} doublon fusionné",
       "done_other": "{{count}} doublons fusionnés",
       "closeTo": "Vous avez déjà « {{label}} » : est-ce vraiment une compétence différente ?",
-      "addAnyway": "Ajouter quand même"
+      "addAnyway": "Ajouter quand même",
+      "apply_one": "Appliquer ({{count}} groupe)",
+      "apply_other": "Appliquer ({{count}} groupes)",
+      "applied_one": "{{count}} groupe appliqué",
+      "applied_other": "{{count}} groupes appliqués"
+    },
+    "evidenceOrigin": {
+      "cv": "CV / LinkedIn",
+      "linkedin": "CV / LinkedIn",
+      "conversation": "Conversation avec l'assistant",
+      "document": "Document",
+      "veille": "Veille de l'assistant"
+    },
+    "bulk": {
+      "all": "Tout sélectionner",
+      "selected": "{{count}} sur {{total}} sélectionnées",
+      "confirm": "Confirmer ({{count}})",
+      "dismiss": "Écarter ({{count}})",
+      "confirmed_one": "{{count}} compétence confirmée",
+      "confirmed_other": "{{count}} compétences confirmées",
+      "dismissed_one": "{{count}} compétence écartée",
+      "dismissed_other": "{{count}} compétences écartées",
+      "partial": "{{done}} sur {{total}} enregistrées : rechargez la page pour voir les autres"
+    },
+    "sectors": {
+      "none": "Autres compétences",
+      "count_one": "{{count}}",
+      "count_other": "{{count}}",
+      "proposed": "secteur proposé",
+      "validate": "Valider",
+      "change": "Changer de secteur",
+      "pick": "Secteur",
+      "saved": "Secteur enregistré",
+      "proposedHint_one": "L'assistant a proposé un secteur pour vos compétences : vérifiez-le, puis validez.",
+      "proposedHint_other": "L'assistant a proposé {{count}} secteurs pour ranger vos compétences : vérifiez-les, changez ce qui ne va pas (menu ⋯ d'une compétence), puis validez.",
+      "validateAll_one": "Valider",
+      "validateAll_other": "Valider les {{count}}"
+    },
+    "actions": "Actions pour « {{name}} »",
+    "ownServiceToggle": "Offre à part (son propre service)",
+    "ownServiceBadge": "offre à part",
+    "sectorNotes": {
+      "label": "Ce que je propose dans ce secteur",
+      "placeholder": "Une phrase : ce que vous faites concrètement dans ce secteur, pour qui.",
+      "write": "Dire ce que je propose ici",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "remove": "Retirer la phrase",
+      "proposed": "Proposée par votre assistant, à valider",
+      "saved": "Phrase enregistrée"
+    },
+    "findings": {
+      "proofs_one": "{{count}} preuve",
+      "proofs_other": "{{count}} preuves",
+      "nuancesTitle_one": "Une précision proposée par votre assistant",
+      "nuancesTitle_other": "{{count}} précisions proposées par votre assistant",
+      "useNuance": "Prendre cette description",
+      "keepMine": "Garder la mienne",
+      "nuanceAccepted": "Description mise à jour"
     }
   },
   "needSuggestions": {
@@ -5083,7 +5096,11 @@
     "implied": "Les projets de ce type ont aussi souvent besoin de",
     "urgent": "Maintenant",
     "add": "Ajouter",
-    "dismiss": "Écarter"
+    "dismiss": "Écarter",
+    "addAll": "Tout ajouter ({{count}})",
+    "addedAll_one": "{{count}} besoin ajouté à la quête.",
+    "addedAll_other": "{{count}} besoins ajoutés à la quête.",
+    "addedPartly": "{{added}} ajoutés, {{failed}} non ajoutés : réessayez pour ceux qui restent."
   },
   "integrationReview": {
     "nav": {
@@ -5133,7 +5150,9 @@
       "createNew": "Non, créer une nouvelle guilde",
       "presentation": "Reprendre cette présentation",
       "logo": "Logo publié par l'organisation",
-      "socials": "Ses réseaux sociaux"
+      "socials": "Ses réseaux sociaux",
+      "sameTitle": "Une guilde porte ce nom ou ce site. Est-ce la même ?",
+      "notSame": "Ce n'est pas la même : créer une nouvelle guilde"
     },
     "territory": {
       "link": "Relier au territoire",
@@ -5186,11 +5205,12 @@
       "linkGuild": "Rattacher à la guilde « {{name}} »",
       "linkQuest": "Rattacher à la quête « {{name}} »",
       "done": "(terminée)",
-      "createNew": "Créer quand même une nouvelle quête",
+      "createNew": "Ce n'est pas le même projet : créer une nouvelle quête",
       "open": "Voir",
       "direct": "Vous l'administrez : le lien est fait tout de suite.",
       "ask": "Ses responsables recevront la demande et décideront.",
-      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez."
+      "needsElsewhere": "Les besoins ne s'ajoutent qu'aux quêtes que vous administrez.",
+      "recheck": "Corrigez le titre pour chercher une autre fiche : la recherche suit vos modifications."
     },
     "themes": {
       "title": "Thèmes",
@@ -5236,20 +5256,25 @@
       "les_deuxHint": "L'organisation, et la guilde de la communauté qu'elle anime, reliées l'une à l'autre.",
       "companyExists": "Cette organisation existe déjà et vous l'administrez : rien n'est recréé.",
       "companyAskAdmins": "Cette organisation existe déjà sur changethegame et vous ne l'administrez pas : demandez à ses administrateurs de vous ajouter, ou choisissez la forme guilde.",
-      "openCompany": "Voir l'organisation"
+      "openCompany": "Voir l'organisation",
+      "companyChoice": "Une organisation porte ce nom. Est-ce la même ?",
+      "notSameCompany": "Ce n'est pas la même : créer une nouvelle organisation"
     },
     "actors": {
       "title": "Acteurs autour des projets ({{count}})",
-      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Les autres sont à inviter par vous : rien n'est créé à leur nom.",
+      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Pour les autres, si vous les gardez cochés, une fiche publique est créée à la validation, sans gestionnaire : la structure pourra demander à la gérer.",
       "include": "Prendre en compte cet acteur",
       "link": "Relier à la fiche « {{name}} »",
-      "invite": "À inviter",
+      "invite": "Créer sa fiche (sans gestionnaire)",
       "noProject": "Aucune quête du dossier n'est nommée pour cet acteur : vous pourrez le relier depuis la quête.",
       "projects": "Soutient : {{titles}}",
       "inviteText": "Texte d'invitation à envoyer vous-même",
       "copy": "Copier",
       "copied": "Copié",
-      "pending": "En attente de son accord"
+      "pending": "En attente de son accord",
+      "willCreate": "Sa fiche sera créée à la validation, sans gestionnaire, et reliée aux quêtes qu'il soutient. La structure demande à la gérer, un admin de la plateforme valide ; ses liens attendent son accord.",
+      "claimInvitation": "Bonjour {{name}},\n\nNous vous citons comme acteur de « {{project}} » sur changethegame, la plateforme où nous coordonnons nos projets. Votre structure y a une fiche, sans gestionnaire pour l'instant : vous pouvez demander à la gérer, puis accepter le lien avec ce projet.\n\n{{url}}\n\nÀ bientôt !",
+      "notSame": "Ce n'est pas la même : lui créer sa fiche (sans gestionnaire)"
     },
     "role": {
       "financeur": "Financeur",
@@ -5262,7 +5287,48 @@
     "resume": "Reprendre",
     "resumed": "Ce dossier revient dans « À traiter ».",
     "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
-    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{invite}} à inviter."
+    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{created}} fiche(s) d'acteur créée(s).",
+    "pick": {
+      "open": "Choisir une fiche",
+      "other": "Choisir une autre fiche",
+      "existsGuild": "Ce réseau est déjà sur changethegame ? Choisir sa fiche",
+      "existsCompany": "Cette organisation est déjà sur changethegame ? Choisir sa fiche",
+      "existsProject": "Ce projet est déjà sur changethegame ? Choisir sa fiche",
+      "existsActor": "Cet acteur est déjà sur changethegame ? Choisir sa fiche",
+      "placeholder": "Chercher par le nom",
+      "none": "Aucune fiche ne porte ce nom.",
+      "kind": {
+        "guild": "Guilde",
+        "company": "Organisation",
+        "quest": "Quête"
+      },
+      "status": {
+        "OPEN": "ouverte",
+        "IN_PROGRESS": "en cours",
+        "COMPLETED": "terminée",
+        "CANCELLED": "annulée",
+        "DRAFT": "brouillon",
+        "ACTIVE": "active",
+        "IDEA": "idée",
+        "OPEN_FOR_PROPOSALS": "ouverte aux propositions"
+      }
+    },
+    "update": {
+      "title": "Mettre à jour la fiche",
+      "hint": "Ce que le dossier apporte de différent. Les champs vides de la fiche sont cochés ; cochez un champ déjà rempli pour le remplacer.",
+      "upToDate": "La fiche affiche déjà ce que propose le dossier.",
+      "current": "Aujourd'hui : {{value}}",
+      "empty": "Vide aujourd'hui",
+      "summary": "{{count}} champ(s) de la fiche mis à jour.",
+      "field": {
+        "description": "Présentation",
+        "logo_url": "Logo",
+        "website_url": "Site",
+        "linkedin_url": "LinkedIn",
+        "instagram_url": "Instagram",
+        "twitter_url": "X"
+      }
+    }
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
@@ -5833,7 +5899,8 @@
     "partnerships": "Partenariats",
     "volunteers": "Bénévoles",
     "met": "Satisfait",
-    "category": "Catégorie"
+    "category": "Catégorie",
+    "place": "Lieu"
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "Nouvelle proposition sur votre quête",
@@ -6604,7 +6671,8 @@
     "today": "Aujourd'hui",
     "source": "Source",
     "backlog": "Réserve",
-    "organisation": "Organisation"
+    "organisation": "Organisation",
+    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée"
   },
   "uiBioregionMembersSection": {
     "territoriesInThisBioregion": "Territoires de cette biorégion"
@@ -9176,7 +9244,9 @@
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails et résumés",
     "tabTemplates": "Modèles d'e-mails",
-    "tabAlerts": "Mes alertes"
+    "tabAlerts": "Mes alertes",
+    "tabOrganizations": "Organisations",
+    "tabDuplicates": "Doublons"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -9963,7 +10033,7 @@
     "recognizingValueAcrossTheEcosystem": "Reconnaître la valeur dans tout l'écosystème.",
     "topContributorsByCtgTokenBalance": "Les contributeurs avec le plus de jetons $CTG.",
     "territoryPulse": "🌍 Pouls des territoires",
-    "mostActiveTerritoriesByHumansQuests": "Les territoires les plus actifs en personnes, quêtes et stewards.",
+    "mostActiveTerritoriesByHumansQuests": "Les territoires les plus actifs, chacun comparé à ceux de son niveau.",
     "xpLeaders": "⭐ Leaders en XP",
     "highestReputationByExperiencePoints": "La plus haute réputation en points d'expérience.",
     "mostTrustedHumansByPeerAttestations": "Les personnes à qui leurs pairs font le plus confiance.",
@@ -9975,7 +10045,15 @@
     "leaderboard": "Classement",
     "ctgChampions": "🌱 Champions des $CTG",
     "trustNetwork": "🤝 Réseau de confiance",
-    "partnershipChampions": "🏛️ Champions des partenariats"
+    "partnershipChampions": "🏛️ Champions des partenariats",
+    "territoryLevels": "Niveaux de territoire",
+    "territoryLevel": {
+      "local": "Villes et villages",
+      "province": "Départements et provinces",
+      "region": "Régions",
+      "country": "Pays",
+      "bioregion": "Biorégions"
+    }
   },
   "uiAddLinkNaturalSystemModal": {
     "createANewNaturalSystem": "Créer un nouveau système naturel",
@@ -12470,15 +12548,12 @@
     "classA": "Parts A",
     "forGovernanceParticipationAndOperationalDecision": "Pour participer à la gouvernance et aux décisions opérationnelles.",
     "participationInInnerGovernanceGroup": "Participation au groupe de gouvernance interne",
-    "votingWeightLog1Shares": "Poids du vote : log(1 + parts)",
     "apply": "Candidater",
     "classAMembershipIsSelectiveAnd": "L'accès aux parts A est sélectif et traité à la main.",
     "share2": "€ / part",
     "openForPurchase": "Ouvertes à l'achat",
     "supportTheEcosystemJoinAssemblies": "Soutenir l'écosystème et participer aux assemblées.",
     "accessToAssembliesCommunityEvents": "Accès aux assemblées et aux événements de la communauté",
-    "votingWeightLog1Shares0": "Poids du vote : log(1 + parts) × 0,2",
-    "reducedWeightForCommunityInput": "Poids réduit pour l'avis de la communauté.",
     "confirmPurchase": "Confirmer l'achat",
     "cancel": "Annuler",
     "byApplication": "Sur candidature",
@@ -12486,9 +12561,7 @@
     "whatThisRepresents": "Ce que cela représente",
     "classCSharesReflectStructuralParticipation": "Les parts C traduisent une participation structurelle à la gouvernance et au développement de long terme de l'écosystème. Elles s'adressent aux partenaires institutionnels, aux ancrages territoriaux et aux alliés de long terme.",
     "thisIsStewardshipNotSpeculation": "C'est de l'intendance, pas de la spéculation.",
-    "governanceRightsAreBalancedWithXp": "Les droits de gouvernance sont équilibrés par la participation fondée sur les XP, pour préserver une légitimité tirée de la contribution.",
     "dividendsAreDistributedOnlyWhenAnnual": "Les dividendes ne sont versés que lorsque l'excédent annuel le permet, après réinvestissement et affectation à l'écosystème.",
-    "votingWeightRemainsBalancedByXp": "Le poids du vote reste équilibré par les XP et les indicateurs de contribution, pour préserver une gouvernance fondée sur le mérite.",
     "participationInEcosystemInitiatives": "Participation aux initiatives de l'écosystème",
     "xpThresholdForRepresentatives": "Seuil d'XP pour les représentants",
     "organisationRepresentativesMustHoldSufficientXp": "Les représentants des organisations doivent avoir un niveau d'XP suffisant pour activer leurs droits de gouvernance.",
@@ -12506,14 +12579,11 @@
     "explore": "Explorer",
     "guardian": "Gardien",
     "steward": "Steward",
-    "governanceWeight": "Poids de gouvernance :",
     "governanceDecisions": "Décisions de gouvernance",
-    "25000Minimum": "25 000 € minimum",
     "applicationOnly": "Sur candidature uniquement",
     "guardianShares": "Parts Gardien",
     "strategicGovernanceVoting": "Vote de gouvernance stratégique",
     "operationalDecisionPower": "Pouvoir de décision opérationnelle",
-    "fullLogarithmicGovernanceWeight": "Poids de gouvernance logarithmique complet.",
     "classB": "Parts B",
     "stewardShares": "Parts Steward",
     "symbolicGovernanceInputLightVote": "Avis de gouvernance symbolique (vote léger)",
@@ -12536,7 +12606,18 @@
     "stewardshipCommitment": "Engagement d'intendance",
     "class": "Catégorie",
     "shares": "Parts",
-    "shareholders": "Sociétaires"
+    "shareholders": "Sociétaires",
+    "classAPrice": "25 000 €",
+    "classCPrice": "3 000 €",
+    "classCAudience": "Partenaires, acteurs, réseaux",
+    "votesInAssembly_one": "{{count}} voix en assemblée générale",
+    "votesInAssembly_other": "{{count}} voix en assemblée générale",
+    "collegeSeatsCount_one": "{{count}} siège de collège (maisons)",
+    "collegeSeatsCount_other": "{{count}} sièges de collège (maisons)",
+    "noCollegeSeat": "Pas de siège de collège",
+    "votesPerPerson": "Une voix par sociétaire, selon sa classe la plus haute, quel que soit le nombre de parts.",
+    "myVotes": "Voix en assemblée générale :",
+    "awaitingAdmission": "Part en attente d'agrément"
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",
@@ -12644,7 +12725,8 @@
     "enrichWithPulse": "Enrichir avec Pulse",
     "pausedServices_one": "{{count}} service en pause, masqué de votre profil.",
     "pausedServices_other": "{{count}} services en pause, masqués de votre profil.",
-    "manageServices": "Les gérer dans Mon espace"
+    "manageServices": "Les gérer dans Mon espace",
+    "skillsServices": "Compétences et services"
   },
   "uiWebhookSpecPage": {
     "enterAWebhookUrl": "Saisissez l'adresse d'un webhook",
@@ -13320,6 +13402,31 @@
     "traditionalOrganizations": "Organisations traditionnelles",
     "sector": "Secteur",
     "size": "Taille"
+  },
+  "uiAdminCompanyDuplicates": {
+    "title": "Fiches en double",
+    "intro": "Fiches d'organisation au même nom (sans accents ni ponctuation) ou au même site. Choisissez celle qu'on garde : les autres y sont fusionnées.",
+    "reasonName": "Même nom",
+    "reasonSite": "Même site",
+    "created": "Créée",
+    "members": "Membres",
+    "topics": "Thèmes",
+    "website": "Site",
+    "keepThis": "Garder celle-ci",
+    "moneyRefs": "Argent ou sièges ({{table}}) : à traiter à la main",
+    "blocked": "Fusion impossible : {{names}} a de l'argent ou des sièges, à traiter à la main.",
+    "merge": "Fusionner",
+    "confirmTitle": "Fusionner dans « {{name}} » ?",
+    "confirmBody_one": "L'autre fiche sera supprimée et sa page redirigera vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, ses champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmBody_other": "Les {{count}} autres fiches seront supprimées et leurs pages redirigeront vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, leurs champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmMerge": "Fusionner",
+    "cancel": "Annuler",
+    "merged_one": "Une fiche fusionnée dans « {{name}} »",
+    "merged_other": "{{count}} fiches fusionnées dans « {{name}} »",
+    "mergedCounts": "{{moved}} références déplacées, {{removed}} doublons retirés, {{left}} laissées",
+    "mergeFailed": "Fusion refusée",
+    "loadFailed": "Impossible de charger les doublons.",
+    "empty": "Aucune fiche en double."
   },
   "uiAdminCommunityGuilds": {
     "guilds": "Guildes"
@@ -14285,7 +14392,8 @@
     "types": {
       "member": "Membre",
       "territorial_support": "Soutien territorial",
-      "network_place": "Lieu du réseau"
+      "network_place": "Lieu du réseau",
+      "holder": "Structure porteuse"
     },
     "states": {
       "pending": "En attente",
@@ -14306,7 +14414,43 @@
       "suspend": "Lien suspendu",
       "resume": "Lien rétabli",
       "remove": "Lien retiré"
-    }
+    },
+    "holder": "Structure porteuse",
+    "carries": "Porte la communauté"
+  },
+  "guildNetwork": {
+    "sections": {
+      "holder": "Structure porteuse",
+      "member": "Membres du réseau",
+      "partner": "Partenaires",
+      "territorial": "Soutiens territoriaux",
+      "belongs_to": "Fait partie de"
+    },
+    "relations": {
+      "member": "Membre du réseau",
+      "network_place": "Lieu du réseau",
+      "holder": "Structure porteuse",
+      "territorial_support": "Soutien territorial",
+      "partnership": "Partenaire",
+      "partner": "Partenaire",
+      "funder": "Financeur",
+      "sponsor": "Mécène",
+      "place_concerned": "Lieu concerné"
+    },
+    "forQuest": "{{role}} pour la quête « {{quest}} »",
+    "ofTheirQuest": "{{role}} de sa quête « {{quest}} »",
+    "toConfirm": "Ajoutée par le réseau, à confirmer par la structure",
+    "add": "Ajouter au réseau",
+    "addAsMember": "Ajouter comme membre du réseau",
+    "added": "{{name}} est membre du réseau",
+    "requested": "Demande envoyée à {{name}}",
+    "failed": "Impossible d'ajouter cette structure au réseau",
+    "people": "Personnes impliquées",
+    "questPeople_one": "{{count}} personne engagée dans ses quêtes",
+    "questPeople_other": "{{count}} personnes engagées dans ses quêtes",
+    "inQuest": "dans la quête « {{quest}} »",
+    "tile_one": "Réseau : {{count}} structure",
+    "tile_other": "Réseau : {{count}} structures"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",
@@ -15274,6 +15418,12 @@
     "showAll": "Voir les {{count}} besoins",
     "showLess": "Réduire"
   },
+  "guildQuestResources": {
+    "title": "Ressources des quêtes ({{count}})",
+    "subtitle": "Ce que les projets de la guilde ont et peuvent partager, et ce que leurs membres ont dit pouvoir apporter.",
+    "ofProject": "Ressource du projet",
+    "showAll": "Voir les {{count}} ressources"
+  },
   "territoryHighlights": {
     "guildsTitle": "Les guildes les plus actives",
     "guildsHint": "Les collectifs qui portent le plus de quêtes en ce moment sur {{name}}.",
@@ -15293,6 +15443,20 @@
     "questsCaring_other": "{{count}} quêtes",
     "allies_one": "{{count}} allié",
     "allies_other": "{{count}} alliés",
+    "guildsNotableTitle": "Les guildes du territoire",
+    "organisationsTitle": "Les organisations les plus actives",
+    "organisationsHint": "Les structures qui portent des quêtes sur {{name}} en ce moment.",
+    "organisationsNotableTitle": "Les organisations du territoire",
+    "notableHint": "Les plus actives d'abord, puis celles qui se présentent déjà sur {{name}}.",
+    "questsNotableTitle": "Les quêtes du territoire",
+    "questsNotableHint": "Celles qui avancent d'abord, puis celles qui se présentent déjà.",
+    "systemsNotableTitle": "Les systèmes naturels du territoire",
+    "systemsNotableHint": "Les plus mobilisés d'abord, puis ceux qui sont déjà décrits.",
+    "chip": {
+      "toClaim": "À revendiquer",
+      "noActivity": "Pas encore d'activité",
+      "toClaimHint": "Page importée que personne ne gère encore : elle peut être revendiquée depuis sa page."
+    },
     "systemType": {
       "river_watershed": "Rivière, bassin versant",
       "wetland_peatland": "Zone humide, tourbière",
@@ -15335,7 +15499,9 @@
       "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
       "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser",
       "assistant_proposal_one": "{{count}} proposition de votre assistant",
-      "assistant_proposal_other": "{{count}} propositions de votre assistant"
+      "assistant_proposal_other": "{{count}} propositions de votre assistant",
+      "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
+      "entity_edit_other": "{{count}} modifications suggérées pour votre fiche"
     },
     "actions": {
       "booking": "Répondre",
@@ -15350,7 +15516,8 @@
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer",
       "quest_proposal": "Décider",
-      "assistant_proposal": "Publier"
+      "assistant_proposal": "Publier",
+      "entity_edit": "Décider"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15376,16 +15543,20 @@
         "done": "Vous êtes connecté·e."
       },
       "connect": {
-        "title": "Ajoutez le connecteur à votre assistant",
+        "title": "Ajoutez le connecteur à Claude, une fois pour toutes",
         "copyLabel": "Copier l'adresse du connecteur",
-        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame.",
+        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame. Il apparaît ensuite parmi les plug-ins de Claude, sous le nom Changethegame.",
         "others": "Tout assistant qui accepte un connecteur MCP distant avec connexion OAuth peut faire de même. L'adresse seule ne donne accès à rien : l'assistant agit avec votre compte et vos droits."
       },
       "ask": {
-        "title": "Demandez-lui de préparer le dossier",
+        "title": "Ouvrez une nouvelle discussion, activez le plug-in, envoyez la demande",
         "copyLabel": "Copier la demande",
         "prompt": "Intègre notre réseau à changethegame. Pars d'abord de ce que tu sais déjà de nos projets, par nos conversations, nos documents et nos notes : périmètre, livrables, résultats attendus, échéances, partenaires et financeurs. Sers-toi de notre site seulement pour confirmer ou compléter. Vérifie ce qui existe déjà sur changethegame, prépare le dossier d'intégration, puis donne-moi le lien pour le relire.",
-        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double.",
+        "newChat": "Ouvrir une nouvelle discussion dans Claude",
+        "newChatHint": "La demande s'y trouve déjà, sans être envoyée.",
+        "enable": "Avant d'envoyer : cliquez sur « + » sous la zone de saisie → Plug-ins → Connecteurs, et activez Changethegame. Une discussion déjà commencée ne voit pas un plug-in activé en cours de route : partez toujours d'une nouvelle discussion.",
+        "otherAssistant": "Avec un autre assistant, ou si le bouton n'ouvre pas Claude, copiez la demande et collez-la dans une nouvelle discussion où le connecteur est actif."
       },
       "review": {
         "title": "Relisez, corrigez, validez",
@@ -15429,7 +15600,10 @@
       "title": "Mes réseaux intégrés",
       "count_one": "{{count}} à compléter",
       "count_other": "{{count}} à compléter",
-      "showAll": "Voir les {{count}} réseaux"
+      "showAll": "Voir les {{count}} réseaux",
+      "askMissions": "Prépare des missions pour « {{name}} » sur changethegame : des quêtes précises, chacune avec un objectif et une échéance, tirées de ce que tu sais de nos projets (nos conversations, documents et notes), le site web seulement pour confirmer. Dépose-les dans un dossier d'intégration, je le vérifierai.",
+      "askMissionsLabel": "Demander des missions à mon assistant",
+      "askMissionsCopied": "Demande copiée : colle-la à ton assistant."
     },
     "title": "Mes parcours",
     "progress": "{{done}} / {{total}}",
@@ -15474,7 +15648,8 @@
         "deposited": "Dossier déposé par votre assistant",
         "validated": "Dossier relu et validé",
         "profile": "Logo et présentation de la guilde",
-        "first_needs": "Premiers besoins publiés"
+        "first_needs": "Premiers besoins publiés",
+        "first_quest": "Une première quête publiée"
       },
       "quest": {
         "cadre": "Cadre publié",
@@ -15520,7 +15695,8 @@
       "network": {
         "validated": "Relire le dossier",
         "profile": "Compléter la fiche",
-        "first_needs": "Ajouter des besoins"
+        "first_needs": "Ajouter des besoins",
+        "first_quest": "Créer une quête"
       },
       "quest": {
         "team": "Inscrire l'équipe",
@@ -15555,7 +15731,16 @@
       "skills": {
         "first_booking": "En attente d'une première demande."
       }
-    }
+    },
+    "optional": " · facultatif",
+    "skip": "Passer",
+    "skipLabel": "Passer l'étape « {{step}} »",
+    "skipped": "· passée",
+    "resume": "Reprendre",
+    "resumeLabel": "Reprendre l'étape « {{step}} »",
+    "skipFailed": "L'étape n'a pas pu être enregistrée : réessayez",
+    "skipThis": "Passer cette étape",
+    "openPage": "Voir la page"
   },
   "onboardingStart": {
     "stepOf": "Étape {{step}} sur {{total}}",
@@ -15863,6 +16048,70 @@
     "newUser": {
       "title": "Nouvelle personne inscrite",
       "body": "{{name}} vient de s'inscrire."
+    },
+    "companyClaimRequested": {
+      "title": "Fiche revendiquée",
+      "body": "{{actor}} demande à gérer « {{entity}} »"
+    },
+    "companyClaimAccepted": {
+      "title": "Demande acceptée",
+      "body": "Vous gérez maintenant « {{entity}} »"
+    },
+    "companyClaimRefused": {
+      "title": "Demande non retenue",
+      "body": "Votre demande pour gérer « {{entity}} » n'a pas été retenue"
+    },
+    "opportunityLead": {
+      "title": "Quelqu'un pourrait aider « {{quest}} »",
+      "body": "{{names}} — pour : {{need}}"
+    },
+    "opportunityLeadMany": {
+      "title": "De nouvelles pistes pour vos quêtes",
+      "body": "{{quests}}"
+    },
+    "opportunityHelper": {
+      "title": "« {{quest}} » pourrait avoir besoin de vous",
+      "body": "Besoin : {{need}} — vous proposez : {{offer}}"
+    },
+    "opportunityHelperMany": {
+      "title": "Des quêtes pourraient avoir besoin de vous",
+      "body": "{{quests}}"
+    },
+    "entityEditSuggested": {
+      "title": "Modification suggérée pour « {{entity}} »",
+      "body": "{{actor}} propose de compléter la fiche : à accepter ou refuser"
+    },
+    "entityEditAccepted": {
+      "title": "Suggestion acceptée",
+      "body": "Votre modification de « {{entity}} » est en ligne"
+    },
+    "entityEditDeclined": {
+      "title": "Suggestion non retenue",
+      "body": "Votre modification de « {{entity}} » n'a pas été retenue. {{note}}"
+    },
+    "integratedGuildConfirmed": {
+      "title": "Guilde confirmée",
+      "body": "{{actor}} confirme « {{guild}} », que vous avez intégrée"
+    },
+    "collegeDesignated": {
+      "title": "Siège de collège",
+      "body": "{{company}} vous désigne pour siéger dans ses collèges"
+    },
+    "collegeSeatsEnded": {
+      "title": "Vos sièges de collège prennent fin",
+      "body": "La part qui les portait a été remboursée ou n'est plus agréée : {{houses}}"
+    },
+    "methodologyPracticeDeclared": {
+      "title": "Nouvelle pratique de « {{methodology}} »",
+      "body": "{{actor}} dit pratiquer cette méthodologie : à reconnaître si vous l'avez vu·e à l'œuvre"
+    },
+    "methodologyPracticeRecognised": {
+      "title": "Pratique reconnue",
+      "body": "{{actor}} reconnaît votre pratique de « {{methodology}} »"
+    },
+    "methodologyStewardAdded": {
+      "title": "Vous êtes gardien·ne d'une méthodologie",
+      "body": "{{actor}} vous nomme gardien·ne de « {{methodology}} »"
     }
   },
   "guildDelete": {
@@ -15989,7 +16238,8 @@
       "distribution_concern": "Répartitions contestées",
       "payment_failed": "Paiements en échec",
       "idea": "Idées nouvelles",
-      "new_user": "Inscriptions des 7 derniers jours"
+      "new_user": "Inscriptions des 7 derniers jours",
+      "company_claim": "Revendications de fiches d'acteurs"
     }
   },
   "notifSettings": {
@@ -16007,7 +16257,8 @@
       "quests": "Mes quêtes",
       "messages": "Messages et mentions",
       "guilds": "Mes guildes et organisations",
-      "follows": "Suivis et reconnaissance"
+      "follows": "Suivis et reconnaissance",
+      "opportunities": "Opportunités"
     },
     "row": {
       "bookingStatus": "Mes réservations : confirmation, refus, annulation",
@@ -16032,7 +16283,8 @@
       "followedEvents": "Nouveaux événements des structures suivies",
       "followedServices": "Nouveaux services des personnes suivies",
       "followedCourses": "Nouvelles formations des structures suivies",
-      "xp": "XP et réussites"
+      "xp": "XP et réussites",
+      "opportunityMatches": "Quand quelqu'un pourrait aider mes quêtes, ou quand une quête pourrait avoir besoin de moi"
     },
     "alert": {
       "newUsers": "Nouvelles inscriptions",
@@ -16060,7 +16312,8 @@
     "pushDenied": "Bloquées par le navigateur : autorisez-les dans ses réglages.",
     "pushBlocked": "Notifications bloquées",
     "pushBlockedHint": "Autorisez les notifications pour ce site dans les réglages du navigateur.",
-    "savedAutomatically": "Chaque changement est enregistré aussitôt."
+    "savedAutomatically": "Chaque changement est enregistré aussitôt.",
+    "dailyAtMost": "regroupé, une fois par jour au plus"
   },
   "referrals": {
     "title": "Parrainages",
@@ -16071,8 +16324,7 @@
     "createFailed": "Le lien n'a pas pu être créé.",
     "signedUp": "Inscrit",
     "pending": "En attente",
-    "earned": "+{{xp}} XP gagnés",
-    "waiting": "En attente"
+    "earned": "+{{xp}} XP gagnés"
   },
   "faqPage": {
     "headerTitle": "FAQ — changethegame",
@@ -16346,7 +16598,7 @@
     "METHODOLOGY": "Méthodologie"
   },
   "methodologyQuests": {
-    "title": "Méthodologies",
+    "title": "Quêtes « Méthodologie »",
     "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
     "badge": "Quête · méthodologie",
     "membersOnly": "Membres de la guilde"
@@ -16582,6 +16834,21 @@
       "sortie": "Sortie"
     }
   },
+  "lieuNeeds": {
+    "title": "Besoins remontés par l'entretien Space2 ({{count}})",
+    "hint": "Un besoin vit dans une quête, jamais seul : choisissez la quête du lieu où le ranger (la plus proche est présélectionnée), ou créez-en une, puis publiez. Rien n'est publié sans vous.",
+    "quest": "Quête :",
+    "chooseQuest": "Choisir une quête…",
+    "suggested": "suggérée",
+    "noQuest": "Aucune quête de ce lieu où vous pouvez ajouter un besoin : créez-en une ou proposez-la à sa coordination.",
+    "createQuest": "Créer une quête",
+    "proposeQuest": "Proposer une quête",
+    "questTitle": "Titre de la quête proposée",
+    "sendProposal": "Envoyer à la coordination",
+    "proposeHint": "La coordination du lieu active ou refuse la quête ; une fois activée, vous en êtes responsable et vous y publiez ce besoin.",
+    "questProposed": "Quête proposée à la coordination du lieu",
+    "dismissed": "Besoin écarté"
+  },
   "assistantTab": {
     "tab": "Mon assistant",
     "title": "Ce que mon assistant propose",
@@ -16619,21 +16886,33 @@
     },
     "guild": "Guilde",
     "internal": "Source interne",
-    "listedToInvite": "Ajouté aux acteurs à inviter",
     "projectCreate": "Créer en brouillon",
     "projectPropose": "Proposer à la guilde",
     "projectCreateHint": "La quête sera créée en brouillon dans la guilde : vous la complétez avant de la montrer.",
     "projectProposeHint": "La coordination de la guilde l'activera ou la refusera ; vous en serez responsable si elle l'active.",
     "actorLink": "Demander le lien",
-    "actorInvite": "À inviter",
     "onPlatform": "déjà sur changethegame : le lien attend son accord",
-    "notOnPlatform": "pas encore sur changethegame",
     "website": "site",
     "copied": "Copié",
-    "inviteTitle_one": "{{count}} acteur à inviter",
-    "inviteTitle_other": "{{count}} acteurs à inviter",
-    "inviteHint": "Ces acteurs ne sont pas encore sur changethegame : rien n'est créé à leur place. Copiez le texte d'invitation, envoyez-le vous-même, puis marquez-les invités.",
     "copyInvitation": "Copier l'invitation",
+    "actorsTitle_one": "{{count}} acteur à ajouter au réseau",
+    "actorsTitle_other": "{{count}} acteurs à ajouter au réseau",
+    "actorsHint": "Ces acteurs n'ont pas encore de fiche reliée. « Créer la fiche et l'ajouter » crée leur page sur changethegame, sans gestionnaire : elle se voit tout de suite dans le réseau, marquée « à confirmer par la structure », et la structure la revendique ensuite. Une fiche du même nom ou du même site est reprise, jamais recréée. Rien ne se crée sans votre clic.",
+    "actorsInvited_one": "Déjà invité, pas encore relié au réseau",
+    "actorsInvited_other": "Déjà invités, pas encore reliés au réseau",
+    "actorsAddAll_one": "Ajouter l'acteur",
+    "actorsAddAll_other": "Tout ajouter ({{count}})",
+    "actorsAdded_one": "{{count}} acteur ajouté",
+    "actorsAdded_other": "{{count}} acteurs ajoutés",
+    "actorFound": "Déjà sur changethegame :",
+    "actorNoPage": "Pas encore sur changethegame : sa fiche sera créée, en attente de la structure.",
+    "actorAddExisting": "Ajouter au réseau",
+    "actorCreateAndAdd": "Créer la fiche et l'ajouter",
+    "actorCreated": "Fiche de {{name}} créée et ajoutée",
+    "actorAdded": "{{name}} est ajouté",
+    "actorRequested": "Demande envoyée à {{name}}",
+    "actorAdminsOnly": "Seuls les admins de la guilde ajoutent un acteur à son réseau.",
+    "actorQuestLeadsOnly": "Seuls les responsables de la quête la relient à un acteur.",
     "invited": "Invité",
     "autoInternal": "Aussi pour ce qui vient de sources internes",
     "autoInternalHint": "Sans cette case, ce que votre assistant trouve dans vos e-mails, drives ou messageries attend toujours votre accord, même pour les types cochés.",
@@ -16674,6 +16953,10 @@
     }
   },
   "serviceFormats": {
+    "pickTopics": "Choisissez un ou plusieurs sujets, par secteur",
+    "chosen_one": "{{count}} sujet choisi.",
+    "chosen_other": "{{count}} sujets choisis : le premier est le sujet principal, les autres sont rappelés dans votre message.",
+    "alsoTopics": "Autres sujets souhaités :",
     "topic": "Sujet",
     "topicFree": "Sujet libre (précisez dans le message)",
     "topics": "Sujets possibles :",
@@ -16707,6 +16990,477 @@
       "not_member": "Un bénéficiaire n'est pas membre de la quête (contributeur ou plus, ou contribution vérifiée).",
       "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
       "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution."
+    }
+  },
+  "companyClaim": {
+    "notice": "Fiche ajoutée par un réseau qui cite cette structure : elle n'a pas encore de gestionnaire.",
+    "claim": "C'est ma structure : demander à la gérer",
+    "messagePlaceholder": "Votre rôle dans la structure (facultatif)",
+    "pending": "Votre demande est envoyée : un admin de la plateforme la valide.",
+    "loginToClaim": "Se connecter pour la gérer",
+    "claimed": "Demande envoyée",
+    "claimFailed": "La demande n'a pas pu être envoyée.",
+    "requests": "Demandes pour gérer cette fiche",
+    "someone": "Quelqu'un",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "accepted": "Demande acceptée",
+    "refused": "Demande refusée",
+    "decideFailed": "La décision n'a pas été enregistrée.",
+    "addedBy": "Ajoutée par {{guild}}"
+  },
+  "inspirations": {
+    "title": "Inspirations",
+    "subtitle": "Des quêtes et des guildes proches des vôtres, dont vous ne faites pas encore partie.",
+    "other": "Voir d'autres inspirations",
+    "kind": {
+      "quest": "Quête",
+      "guild": "Guilde"
+    },
+    "reason": {
+      "themes": "Thème : {{labels}}",
+      "my_skills": "Fait appel à vos compétences : {{labels}}",
+      "same_needs": "Cherche aussi : {{labels}}",
+      "resources": "Propose : {{labels}}"
+    }
+  },
+  "aiProposals": {
+    "proposePresentation": "Proposer une présentation",
+    "proposeNeed": "Proposer une description"
+  },
+  "questOpportunityPreview": {
+    "title": "Qui pourrait répondre à ces besoins",
+    "seeAll_one": "Voir l'opportunité",
+    "seeAll_other": "Voir les {{count}} opportunités",
+    "need": "Besoin :",
+    "couldBring": "pourrait apporter : {{what}}"
+  },
+  "piNews": {
+    "sinceLastVisit": "Depuis votre dernière visite",
+    "ongoing": "En cours",
+    "question": "Une question",
+    "matchesLead": "Quelqu'un pourrait aider « {{quest}} ».",
+    "matchesLeadMany": "{{n}} nouvelles pistes pour vos quêtes.",
+    "matchesHelper": "« {{quest}} » pourrait avoir besoin de vous.",
+    "matchesHelperMany": "{{n}} quêtes pourraient avoir besoin de vous.",
+    "assistantApplied_one": "Votre assistant a publié « {{title}} ».",
+    "assistantApplied_other": "Votre assistant a publié {{count}} éléments, dont « {{title}} ».",
+    "assistantPending_one": "Votre assistant propose « {{title}} » : à publier ou écarter.",
+    "assistantPending_other": "Votre assistant a {{count}} propositions qui attendent votre réponse.",
+    "watchRan": "Votre veille « {{watch}} » est passée.",
+    "watchRanNote": "Votre veille « {{watch}} » est passée : {{note}}",
+    "watchLate": "Votre veille « {{watch}} » n'est pas passée depuis un moment.",
+    "analysisPending": "Le texte que vous avez collé (CV, bio) n'a pas encore été analysé. Je peux le faire maintenant.",
+    "skillsToConfirm": "J'ai repéré une compétence chez vous : « {{skill}} ». Vous confirmez ?",
+    "skillsToConfirmMany": "J'ai repéré {{n}} compétences chez vous, dont « {{skill}} ». Vous confirmez ?",
+    "needsToValidate_one": "Un besoin supposé de « {{quest}} » attend votre avis.",
+    "needsToValidate_other": "{{count}} besoins supposés attendent votre avis, dont « {{quest}} ».",
+    "draftToResume": "Votre dossier « {{name}} » est en cours.",
+    "draftToResumeUntitled": "Un dossier d'intégration est en cours.",
+    "ask": {
+      "territory": "Dans quel territoire agissez-vous ? Je pourrai vous proposer des quêtes et des personnes proches.",
+      "interests": "Quels sujets vous tiennent à cœur ? Je m'en sers pour choisir ce que je vous montre.",
+      "photo": "Une photo aide les autres à vous reconnaître. Vous en ajoutez une ?",
+      "linkedin": "Votre LinkedIn m'aiderait à repérer ce que vous savez faire.",
+      "name": "Comment vous appelez-vous ? Votre nom complet rassure les personnes qui vous contactent."
+    },
+    "seeLeads": "Voir les pistes",
+    "seeQuest": "Voir la quête",
+    "review": "Voir",
+    "relaunchWithAssistant": "Relancer avec votre assistant",
+    "connectAssistant": "Brancher un assistant",
+    "analyseNow": "Analyser maintenant",
+    "confirm": "Confirmer mes compétences",
+    "resume": "Reprendre",
+    "answer": "Répondre",
+    "analysed": "Analyse lancée : vos compétences repérées sont sur votre profil."
+  },
+  "piPaths": {
+    "pending_one": "À traiter ({{count}})",
+    "pending_other": "À traiter ({{count}})",
+    "journeys": "Mes parcours",
+    "here": {
+      "label": "Ici",
+      "quest": {
+        "summary": "Où en est cette quête ?",
+        "summaryPrompt": "Résume-moi cette quête (id {{id}}) : où elle en est, ce qui avance, ce qui bloque.",
+        "whoCouldHelp": "Qui pourrait l'aider ?",
+        "whoCouldHelpPrompt": "Qui pourrait aider cette quête (id {{id}}) ? Appuie-toi sur ses besoins et sur les pistes repérées.",
+        "needs": "Quels besoins publier ?",
+        "needsPrompt": "Quels besoins cette quête (id {{id}}) devrait-elle publier pour avancer ? Propose-m'en trois.",
+        "update": "Rédiger une nouvelle",
+        "updatePrompt": "Aide-moi à rédiger une nouvelle pour les participants de cette quête (id {{id}}) : ce qui a changé, ce qui vient."
+      },
+      "guild": {
+        "summary": "Que se passe-t-il ici ?",
+        "summaryPrompt": "Résume-moi l'activité récente de cette guilde (id {{id}}) : quêtes, besoins, décisions.",
+        "questsNeedingHelp": "Quelles quêtes ont besoin d'aide ?",
+        "questsNeedingHelpPrompt": "Quelles quêtes de cette guilde (id {{id}}) ont des besoins que je pourrais combler ?",
+        "whoToMeet": "Qui rencontrer ici ?",
+        "whoToMeetPrompt": "Qui devrais-je rencontrer dans cette guilde (id {{id}}), vu ce que je sais faire et ce que je cherche ?"
+      }
+    },
+    "leads": {
+      "label": "Pistes",
+      "helpFor": "{{name}} pourrait aider « {{quest}} »",
+      "youCanHelp": "« {{quest}} » pourrait avoir besoin de vous",
+      "all": "Toutes mes pistes"
+    },
+    "explore": {
+      "label": "Explorer",
+      "quests": "Quêtes",
+      "guilds": "Guildes et organisations",
+      "territories": "Territoires",
+      "people": "Personnes",
+      "courses": "Formations",
+      "search": "Rechercher"
+    }
+  },
+  "profileOffers": {
+    "formats": "Réserver un moment avec {{name}}",
+    "formatsOwn": "Ce qu'on peut réserver avec vous",
+    "formatHint": {
+      "decouverte": "Un premier échange pour faire connaissance : vous choisissez le sujet parmi les compétences de {{name}}.",
+      "accompagnement": "Un accompagnement plus long, sur un sujet choisi parmi les compétences de {{name}}."
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "free": "Gratuit",
+    "book": "Réserver",
+    "manage": "Régler",
+    "state": {
+      "paused": "En pause",
+      "priceToSet": "Prix à fixer",
+      "draft": "Brouillon"
+    },
+    "others": "Offres à part",
+    "othersHint": "Une compétence cochée « offre à part » ou un service que vous avez créé.",
+    "othersEmpty": "Aucune offre à part pour l'instant.",
+    "create": "Créer une offre",
+    "empty": "{{name}} ne propose encore rien à réserver.",
+    "seeAll": "Compétences et services",
+    "moreOffers_one": "+ {{count}} autre offre",
+    "moreOffers_other": "+ {{count}} autres offres"
+  },
+  "questTeamSkills": {
+    "title": "Dans l'équipe",
+    "hint": "Ce que les membres ont dit apporter en rejoignant la quête, parmi leurs compétences confirmées.",
+    "forNeed": "Pour « {{need}} »",
+    "alsoBrings": "L'équipe apporte aussi",
+    "otherSkills": "Autres compétences",
+    "someone": "Un membre"
+  },
+  "profileTopSectors": {
+    "title": "Secteurs phares",
+    "seeAll_one": "Voir la compétence",
+    "seeAll_other": "Voir les {{count}} compétences",
+    "more_one": "+ {{count}} autre",
+    "more_other": "+ {{count}} autres"
+  },
+  "networkNews": {
+    "homeTitle": "Nouvelles de mon réseau",
+    "homeSubtitle": "Nouvelles des quêtes et publications des guildes, quêtes et personnes que vous suivez.",
+    "questTitle": "Dernières nouvelles",
+    "seeAll": "Tout voir",
+    "more": "Voir plus",
+    "empty": "Pas encore de nouvelles.",
+    "questUpdate": "Nouvelle de quête",
+    "post": "Publication",
+    "someone": "Quelqu'un",
+    "updateOf": "Nouvelle · {{place}}"
+  },
+  "exploreUserCard": {
+    "skills": "Compétences",
+    "moreSkills_one": "+ {{count}} compétence",
+    "moreSkills_other": "+ {{count}} compétences",
+    "services_one": "{{count}} service à réserver",
+    "services_other": "{{count}} services à réserver"
+  },
+  "guildMemberSectors": {
+    "title": "Ce que le réseau sait faire",
+    "hint": "Secteurs où des membres ont des compétences confirmées, en nombre de personnes.",
+    "people_one": "{{count}} personne",
+    "people_other": "{{count}} personnes"
+  },
+  "entityCompletion": {
+    "title": "À compléter",
+    "subtitle_one": "Il manque encore {{count}} élément pour que votre page donne envie : on vous propose de quoi le remplir, vous choisissez.",
+    "subtitle_other": "Il manque encore {{count}} éléments pour que votre page donne envie : on vous propose de quoi les remplir, vous choisissez.",
+    "hide": "Masquer",
+    "saveFailed": "Enregistrement refusé : vérifiez que vous gérez bien cette page.",
+    "saved": "C'est en ligne.",
+    "publish": "Publier",
+    "siteLabel": "Adresse du site",
+    "sitePlaceholder": "monsite.fr",
+    "steps": {
+      "presentation": {
+        "title": "Une présentation",
+        "hint": "Rédigée d'après votre site ou quelques mots de vous, à relire avant de publier.",
+        "propose": "Proposer une présentation",
+        "notes": "Pas de site ? Dites en quelques mots ce que vous faites, pour qui et où.",
+        "fromNotes": "Rédiger à partir de ces mots",
+        "draft": "Présentation",
+        "review": "Relisez : rien n'est publié avant que vous cliquiez sur « Publier ».",
+        "failed": "Aucune proposition pour l'instant : écrivez quelques mots ci-dessous ou rédigez vous-même."
+      },
+      "picture": {
+        "title": "Un logo ou une image",
+        "titleCover": "Une image de couverture",
+        "hint": "Choisissez parmi les images de votre site, ou importez la vôtre.",
+        "propose": "Chercher sur le site",
+        "pick": "Images trouvées sur le site : cliquez sur celle à utiliser.",
+        "use": "Utiliser",
+        "none": "Aucune image utilisable sur ce site : importez la vôtre.",
+        "upload": "Ou importer une image"
+      },
+      "first_need": {
+        "title": "Un premier besoin",
+        "hint": "Ce qui vous aiderait maintenant : des pistes d'après votre titre et votre présentation, à ajouter en un clic.",
+        "noQuest": "Les besoins se publient dans une quête : créez la première, puis revenez ici.",
+        "createQuest": "Créer une première quête",
+        "forQuest": "Pour la quête",
+        "writeOwn": "Ou écrire un besoin vous-même"
+      }
+    }
+  },
+  "assumedNeedsReview": {
+    "title_one": "{{count}} besoin supposé attend votre avis",
+    "title_other": "{{count}} besoins supposés attendent votre avis",
+    "intro_one": "Détecté par l'assistant dans une quête que vous gérez : ajoutez ce qui est juste, écartez le reste.",
+    "intro_other": "Détectés par l'assistant dans {{count}} quêtes que vous gérez : ajoutez ce qui est juste, écartez le reste.",
+    "more": "Voir les {{count}} autres",
+    "less": "Réduire",
+    "dismissAll": "Tout écarter pour cette quête",
+    "openQuest": "Ouvrir la quête"
+  },
+  "entityEdit": {
+    "title_one": "{{count}} modification suggérée",
+    "title_other": "{{count}} modifications suggérées",
+    "intro": "Quelqu'un qui ne gère pas cette fiche propose de la compléter. Acceptée, la modification s'écrit en votre nom ; refusée, rien ne change.",
+    "someone": "Quelqu'un",
+    "viaAssistant": "préparée avec {{assistant}}",
+    "reason": "« {{reason}} »",
+    "current": "Actuellement",
+    "proposed": "Proposé",
+    "empty": "vide",
+    "alreadyApplied": "La fiche porte déjà ces valeurs.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepted": "Modification acceptée : la fiche est à jour",
+    "declined": "Suggestion refusée",
+    "decideFailed": "La décision n'a pas pu être enregistrée",
+    "fields": {
+      "name": "Nom",
+      "title": "Titre",
+      "description": "Description",
+      "mission_statement": "Mission",
+      "sector": "Secteur",
+      "logo_url": "Logo",
+      "banner_url": "Bannière",
+      "cover_image_url": "Image de couverture",
+      "website_url": "Site web",
+      "linkedin_url": "LinkedIn",
+      "twitter_url": "X (Twitter)",
+      "instagram_url": "Instagram"
+    }
+  },
+  "integrationOrigin": {
+    "ai": "Préparé avec un assistant IA",
+    "aiHint": "Cette fiche a été créée à partir d'un dossier d'intégration préparé par l'assistant IA d'un membre, puis relu et validé par ce membre.",
+    "awaiting": "Intégrée par un membre, à confirmer",
+    "confirm": "Je confirme",
+    "confirmed": "Merci : la guilde est confirmée",
+    "confirmFailed": "La confirmation n'a pas pu être enregistrée"
+  },
+  "colleges": {
+    "title": "Mes collèges",
+    "intro": "Chaque sociétaire A ou C siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "personTitle": "Mes sièges",
+    "companyTitle": "Sièges de {{name}}",
+    "shares_one": "{{count}} part A ou C agréée",
+    "shares_other": "{{count}} parts A ou C agréées",
+    "seatsLeft_one": "{{count}} place libre",
+    "seatsLeft_other": "{{count}} places libres",
+    "noSeat": "Aucun siège pour l'instant.",
+    "sitsFor": "Siège pour l'organisation : {{name}}",
+    "noDesignee": "Personne ne siège encore pour l'organisation : désignez un de ses membres.",
+    "chooseMember": "Choisir un membre",
+    "unnamedMember": "Membre sans nom",
+    "designate": "Désigner",
+    "designated": "Personne désignée",
+    "nextChange": "Prochain changement de collège possible le {{date}}.",
+    "changeFree": "Choix libre : aucun siège à quitter.",
+    "readOnly": "Ces sièges sont choisis par les admins de l'organisation.",
+    "searchPlaceholder": "Chercher une maison",
+    "noHouse": "Aucune maison ne correspond.",
+    "save": "Enregistrer mes collèges",
+    "saved": "Collèges enregistrés",
+    "problem": {
+      "too_many": "Trois maisons au plus.",
+      "too_soon": "Un seul changement de collège par an : vous pouvez ajouter une maison sur une place libre, pas en quitter une avant la date indiquée."
+    },
+    "errors": {
+      "college_no_share": "Les sièges de collège s'ouvrent avec une part A ou C agréée.",
+      "college_too_many": "Trois maisons au plus.",
+      "college_unknown_house": "Cette maison n'existe plus.",
+      "college_too_soon": "Un seul changement de collège par an.",
+      "college_no_designated_person": "Désignez d'abord la personne qui siège pour l'organisation.",
+      "college_not_admin": "Seuls les admins de l'organisation choisissent ses collèges.",
+      "college_not_member": "La personne désignée doit être membre de l'organisation."
+    }
+  },
+  "methodologies": {
+    "title": "Méthodologies",
+    "subtitle": "Des méthodes éprouvées pour faire face aux crises climatiques : leur fiche, leurs documents libres, leurs variantes et les personnes qui les pratiquent.",
+    "exploreSubtitle": "Des méthodes partagées sous licence libre, avec les personnes qui les pratiquent.",
+    "seeAll": "Toutes les méthodologies",
+    "badge": "Méthodologie",
+    "variantBadge": "Variante",
+    "propose": "Proposer une méthodologie",
+    "searchPlaceholder": "Rechercher une méthodologie",
+    "house": "Maisons",
+    "allHouses": "Toutes les maisons",
+    "clearFilters": "Effacer les filtres",
+    "empty": "Aucune méthodologie pour l'instant.",
+    "noMatch": "Aucune méthodologie ne correspond à ces filtres.",
+    "notFound": "Cette méthodologie n'existe pas ou a été retirée.",
+    "backToList": "Retour aux méthodologies",
+    "practitionersCount_one": "{{count}} praticien·ne",
+    "practitionersCount_other": "{{count}} praticien·nes",
+    "recognisedCount_one": "{{count}} reconnu·e",
+    "recognisedCount_other": "{{count}} reconnu·es",
+    "about": "La méthode",
+    "variantOf": "Variante de « {{title}} »",
+    "detachedFrom": "Issue de « {{title}} »",
+    "publishedBy": "Publiée par {{name}}",
+    "fromQuest": "Reprise d'une quête « Méthodologie » :",
+    "fromQuestLink": "voir la quête d'origine",
+    "facets": {
+      "approach": "Rapport au climat",
+      "usage": "Conditions d'usage",
+      "hazard": "Aléa",
+      "scale": "Échelle",
+      "duration": "Durée",
+      "audience": "Public visé"
+    },
+    "edit": {
+      "button": "Modifier la fiche",
+      "createTitle": "Proposer une méthodologie",
+      "createHint": "Vous en devenez gardien·ne. La fiche et ses documents sont publics, sous licence libre.",
+      "editTitle": "Modifier la fiche",
+      "editHint": "Chaque modification crée une nouvelle version ; les précédentes restent dans l'historique.",
+      "title": "Nom",
+      "summary": "En une ou deux phrases",
+      "description": "Description",
+      "cover": "Image (adresse)",
+      "license": "Licence",
+      "licenseLocked": "Une variante garde la licence de l'original (partage dans les mêmes conditions).",
+      "houses": "Maisons",
+      "audiencesPlaceholder": "Élus, habitants, agriculteurs… (séparés par des virgules)",
+      "publisher": "Publier au nom de",
+      "publisherNone": "En mon nom",
+      "note": "Ce qui change",
+      "notePlaceholder": "Facultatif : une ligne pour l'historique",
+      "create": "Publier",
+      "save": "Enregistrer une nouvelle version",
+      "created": "Méthodologie publiée",
+      "saved": "Nouvelle version enregistrée"
+    },
+    "practice": {
+      "declare": "Je pratique cette méthodologie",
+      "declared": "C'est noté : vous apparaissez parmi les praticien·nes. Ses gardien·nes peuvent reconnaître votre pratique.",
+      "youDeclared": "Vous pratiquez cette méthodologie. Ses gardien·nes peuvent reconnaître votre pratique.",
+      "youAreRecognised": "Votre pratique est reconnue par un·e gardien·ne.",
+      "showOnEntities": "Afficher sur les pages de mes structures",
+      "withdraw": "Je ne la pratique plus",
+      "signInToDeclare": "Connectez-vous pour dire que vous la pratiquez."
+    },
+    "practitioners": {
+      "title": "Praticien·nes",
+      "explain": "« Pratique » : la personne le dit. « Reconnu·e » : un·e gardien·ne l'atteste.",
+      "empty": "Personne ne l'a encore déclarée.",
+      "declared": "Pratique",
+      "recognised": "Reconnu·e",
+      "recognise": "Reconnaître",
+      "unrecognise": "Retirer la reconnaissance"
+    },
+    "stewards": {
+      "title": "Gardien·nes",
+      "explain": "Ils et elles tiennent la fiche à jour et reconnaissent les praticien·nes.",
+      "add": "Nommer gardien·ne",
+      "remove": "Retirer des gardien·nes"
+    },
+    "documents": {
+      "title": "Documents",
+      "licenseNote": "Documents publics, sous licence {{license}} sauf mention contraire.",
+      "empty": "Aucun document pour l'instant.",
+      "upload": "Déposer un fichier",
+      "linkPlaceholder": "Adresse d'un document en ligne",
+      "addLink": "Ajouter le lien",
+      "added": "Document ajouté",
+      "remove": "Retirer le document",
+      "hosted": "Hébergé sur changethegame",
+      "openFailed": "Le fichier n'a pas pu être ouvert. Réessayez dans un instant.",
+      "externalSource": "Source : {{url}}"
+    },
+    "entities": {
+      "title": "Structures qui l'utilisent",
+      "empty": "Aucune structure ne l'a encore déclarée.",
+      "choose": "Une de mes structures",
+      "declare": "Nous l'utilisons",
+      "declared": "C'est noté sur la page de la structure",
+      "undeclare": "{{name}} ne l'utilise plus"
+    },
+    "variants": {
+      "title": "Variantes",
+      "create": "Créer une variante",
+      "titleLabel": "Nom de la variante",
+      "hint": "La variante reprend la fiche actuelle et a sa propre histoire. Vous en devenez gardien·ne.",
+      "confirm": "Créer",
+      "created": "Variante créée",
+      "detach": "Détacher",
+      "detachTitle": "Détacher cette variante ?",
+      "detachExplain": "Elle devient une méthodologie à part entière ; la page rappellera qu'elle est issue de « {{title}} ».",
+      "detached": "Variante détachée"
+    },
+    "history": {
+      "title": "Historique",
+      "version": "Version {{n}}"
+    },
+    "entityBlock": {
+      "title": "Méthodologies",
+      "weUse": "Nous utilisons",
+      "membersPractise": "Pratiquées par nos membres"
+    },
+    "profile": {
+      "title": "Méthodologies",
+      "steward": "Gardien·ne",
+      "emptyOwner": "Vous n'avez encore déclaré aucune méthodologie.",
+      "browse": "Parcourir les méthodologies"
+    },
+    "errors": {
+      "generic": "L'action n'a pas abouti.",
+      "not_authenticated": "Connectez-vous d'abord.",
+      "methodology_forbidden": "Vos droits ne le permettent pas.",
+      "methodology_not_found": "Cette méthodologie n'existe pas ou a été retirée.",
+      "methodology_title_invalid": "Le nom doit compter entre 2 et 200 caractères.",
+      "methodology_text_too_long": "Le texte est trop long.",
+      "methodology_cover_invalid": "L'image doit être une adresse web (pas d'image générée).",
+      "methodology_license_invalid": "Licence trop longue.",
+      "methodology_license_locked": "Une variante garde la licence de l'original.",
+      "methodology_audiences_invalid": "Douze publics au plus, de 60 caractères chacun.",
+      "methodology_unknown_topic": "Une des maisons n'existe pas (huit au plus).",
+      "methodology_unknown_facet": "Une des catégories n'existe pas.",
+      "methodology_publisher_forbidden": "Seuls les admins de cette structure publient en son nom.",
+      "methodology_one_publisher": "Une seule structure éditrice.",
+      "methodology_steward_not_member": "Les gardien·nes doivent être membres de la structure éditrice.",
+      "methodology_rate_limited": "Dix méthodologies par jour au plus.",
+      "methodology_version_conflict": "Quelqu'un a modifié la fiche entre-temps : rechargez la page.",
+      "methodology_last_steward": "Il faut au moins un·e gardien·ne.",
+      "methodology_unknown_user": "Cette personne n'a pas de compte.",
+      "methodology_self_recognition": "Un·e autre gardien·ne doit reconnaître votre pratique.",
+      "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
+      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires."
     }
   }
 }

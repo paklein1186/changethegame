@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INTEGRATION_EXAMPLE, guildTypeFor, parseDossier, questNatureFor, questStatusFor } from "@/lib/integration/format";
-import { canValidate, closeMatches, decideOrganisation, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectMatch } from "@/lib/integration/plan";
+import { canValidate, decideOrganisation, orgOptions, decideProject, NEW_GUILD, NEW_QUEST, projectMatches, type OrgMatch, type ProjectMatch } from "@/lib/integration/plan";
 import { addsNeeds, countSteps } from "@/lib/integration/apply";
 
 const guild = (over: Partial<OrgMatch>): OrgMatch => ({
@@ -87,10 +87,19 @@ describe("décision sur l'organisation", () => {
     expect(decideOrganisation([]).kind).toBe("create");
   });
 
-  it("ajoute à une guilde de même nom que la personne administre, sans pouvoir la recréer", () => {
-    const d = decideOrganisation([guild({ same: true, i_am_admin: true })], NEW_GUILD);
+  it("ajoute par défaut à une guilde de même nom que la personne administre", () => {
+    const d = decideOrganisation([guild({ same: true, i_am_admin: true })]);
     expect(d.kind).toBe("link");
     expect(canValidate(d)).toBe(true);
+  });
+
+  it("crée une nouvelle guilde quand la personne dit que ce n'est pas la même", () => {
+    expect(decideOrganisation([guild({ same: true, i_am_admin: true })], NEW_GUILD).kind).toBe("create");
+  });
+
+  it("suit une guilde choisie par la personne plutôt que celle de même nom", () => {
+    const d = decideOrganisation([guild({ same: true }), guild({ id: "g9", i_am_admin: true })], "g9");
+    expect(d.kind === "link" && d.guild.id).toBe("g9");
   });
 
   it("fait revendiquer une fiche importée et renvoie aux administrateurs sinon", () => {
@@ -102,10 +111,10 @@ describe("décision sur l'organisation", () => {
 
   it("propose les noms proches et suit le choix de la personne", () => {
     const close = [guild({ id: "g2", i_am_admin: true })];
-    expect(closeMatches(close)).toHaveLength(1);
+    expect(orgOptions(close)).toHaveLength(1);
     expect(decideOrganisation(close).kind).toBe("create");
     expect(decideOrganisation(close, "g2").kind).toBe("link");
-    expect(closeMatches([guild({ same: true }), ...close])).toHaveLength(0);
+    expect(orgOptions([...close, guild({ id: "g1", same: true })]).map((m) => m.id)).toEqual(["g1", "g2"]);
   });
 });
 

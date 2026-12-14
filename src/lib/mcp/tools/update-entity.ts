@@ -7,7 +7,7 @@ export default defineTool({
   name: "update_entity",
   title: "Update an entity's public profile",
   description:
-    "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+    "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. An image field (a quest's cover_image_url, logo_url, banner_url, avatar_url) takes only an https image address the user gave you. A quest's status changes with `set_quest_status`. The change is applied immediately; tell the user what you changed.",
   inputSchema: {
     type: z.enum(["organisation", "guild", "quest", "territory", "course", "need", "profile"]).describe("Kind of entity."),
     id: z.string().uuid().optional().describe("Entity id. Omit for `profile` (the user's own)."),
@@ -75,9 +75,18 @@ export default defineTool({
     if (Object.keys(patch).length) {
       const { data: updated, error } = await supabase.from(String(spec.table)).update(patch).eq(String(spec.idColumn), targetId).select(spec.idColumn);
       if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
-      // La base n'écrit rien, sans erreur, quand les droits manquent : on le dit plutôt que d'annoncer un succès.
+      // La base n'écrit rien, sans erreur, quand les droits manquent : on le dit plutôt que d'annoncer un succès, et on
+      // propose de suggérer la modification aux responsables de la fiche (demande de PA, 2026-12-14).
       if (!updated || updated.length === 0) {
-        return { content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.` }], isError: true };
+        const suggestible = ["organisation", "guild", "quest"].includes(type);
+        const hint = suggestible
+          ? ` The user does not manage this ${type}. Offer to send the same change to the people who manage it with suggest_entity_edit (same type, id and changes, plus a short reason); they accept or decline it.`
+          : "";
+        return {
+          content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.${hint}` }],
+          structuredContent: { changed: false, can_suggest: suggestible, suggest_tool: suggestible ? "suggest_entity_edit" : null },
+          isError: true,
+        };
       }
       done.push(`fields: ${Object.keys(patch).join(", ")}`);
     }

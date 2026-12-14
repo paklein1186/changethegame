@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useRefreshLeaderboard } from "@/hooks/useLeaderboard";
 import { toast } from "sonner";
+import { defaultGroup, entriesOfGroup, groupsWithEntries, type RankGroup } from "@/lib/territoryRanking";
 
 /* ── Types ── */
 
@@ -240,10 +241,10 @@ function useTrustLeaders(period: TimePeriod, limit = 10) {
   });
 }
 
-function useActiveTerritories(period: TimePeriod, limit = 10) {
+function useActiveTerritories(period: TimePeriod) {
   const dateFrom = getDateFrom(period);
   return useQuery<RankedTerritory[]>({
-    queryKey: ["leaderboard-active-territories", period, limit],
+    queryKey: ["leaderboard-active-territories", period],
     staleTime: 120_000,
     queryFn: async () => {
       const { data: territories } = await supabase
@@ -301,9 +302,9 @@ function useActiveTerritories(period: TimePeriod, limit = 10) {
             secondary: `${dateFrom ? "" : `${humans} humans · `}${quests} quests · ${stew} steward${stew !== 1 ? "s" : ""}`,
           };
         })
+        // Tous les territoires actifs : la section les range par niveau (territoryRanking) et garde les dix premiers.
         .filter((t) => t.value > 0)
-        .sort((a, b) => b.value - a.value)
-        .slice(0, limit);
+        .sort((a, b) => b.value - a.value);
     },
   });
 }
@@ -518,6 +519,10 @@ function TerritorySection({
   entries,
 }: SectionProps & { entries: RankedTerritory[] }) {
   const { t } = useTranslation();
+  const groups = groupsWithEntries(entries);
+  const [picked, setPicked] = useState<RankGroup | null>(null);
+  const group = picked && groups.includes(picked) ? picked : defaultGroup(groups);
+  const shown = entriesOfGroup(entries, group);
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-border bg-card overflow-hidden">
       <div className={`p-4 border-b border-border ${accentClass}`}>
@@ -528,17 +533,33 @@ function TerritorySection({
             <p className="text-xs text-muted-foreground">{subtitle}</p>
           </div>
         </div>
+        {groups.length > 1 && (
+          <div role="tablist" aria-label={t("uiLeaderboardTab.territoryLevels")} className="mt-3 flex flex-wrap gap-1.5">
+            {groups.map((g) => (
+              <button
+                key={g}
+                type="button"
+                role="tab"
+                aria-selected={g === group}
+                onClick={() => setPicked(g)}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${g === group ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-muted/60"}`}
+              >
+                {t(`uiLeaderboardTab.territoryLevel.${g}`)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {isLoading ? (
         <div className="flex justify-center py-8">
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
-      ) : entries.length === 0 ? (
+      ) : shown.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-8">{t("uiLeaderboardTab.noTerritoryDataYet")}</p>
       ) : (
         <div className="divide-y divide-border">
-          {entries.map((t, i) => (
+          {shown.map((t, i) => (
             <Link
               key={t.id}
               to={`/territories/${t.id}`}
@@ -565,9 +586,6 @@ function TerritorySection({
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                {t.level && (
-                  <Badge variant="outline" className="text-[9px] capitalize">{t.level.toLowerCase()}</Badge>
-                )}
                 <Badge variant="secondary" className="text-[10px]">{t.value} pts</Badge>
               </div>
             </Link>

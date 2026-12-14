@@ -26,6 +26,21 @@ describe("notificationSettingsThemes", () => {
         for (const r of th.rows) expect(n.row[r.labelKey]).toBeTruthy();
       }
       for (const a of PLATFORM_ALERT_KEYS) expect(n.alert[a.labelKey]).toBeTruthy();
+      for (const th of NOTIFICATION_THEMES) if (th.emailHintKey) expect(n[th.emailHintKey]).toBeTruthy();
+    }
+  });
+  it("les pistes ont leur thème, avec un e-mail regroupé", () => {
+    const th = NOTIFICATION_THEMES.find((t) => t.id === "opportunities");
+    expect(th?.rows.map((r) => r.key)).toEqual(["notify_opportunity_matches"]);
+    expect(th?.emailKey).toBe("email_opportunity_matches");
+    expect(th?.emailHintKey).toBe("dailyAtMost");
+  });
+  it("les textes des pistes existent sous notif.* dans les deux langues", () => {
+    for (const dict of [fr, en] as Record<string, any>[]) {
+      for (const k of ["opportunityLead", "opportunityLeadMany", "opportunityHelper", "opportunityHelperMany"]) {
+        expect(dict.notif[k].title).toBeTruthy();
+        expect(dict.notif[k].body).toBeTruthy();
+      }
     }
   });
 });

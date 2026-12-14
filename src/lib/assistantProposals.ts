@@ -19,7 +19,7 @@ export const NEED_CATEGORY_LIST = ["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MEN
 export const proposalItemSchema = z.object({
   kind: z.enum(["besoin", "ressource", "nouvelle", "tache", "projet", "acteur"]).describe("On a quest — besoin: something the project lacks; ressource: something it has and can share; nouvelle: news for its followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team; acteur: an organisation or collective involved (partner, funder, sponsor, place). On a guild — projet: a new project of the network, proposed as a quest; acteur: an organisation or place joining its network."),
   title: z.string().trim().min(1).max(200).describe("Short and concrete. For a nouvelle, its headline."),
-  description: z.string().trim().max(5000).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. Never filler."),
+  description: z.string().trim().max(5000).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. For an acteur, start with one sentence saying what the structure is and does (it is shown on its card and becomes its page's description), from the source only. Never filler."),
   category: z.enum(["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"]).optional().describe("For a besoin only."),
   resource_kind: z.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
   source: z.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),
@@ -27,7 +27,7 @@ export const proposalItemSchema = z.object({
   nature: z.enum(["idee", "projet", "mission"]).optional().describe("For a projet: an idea, a project, or a mission (a precise, bounded task)."),
   role: z.enum(["partner", "funder", "sponsor", "place_concerned", "member", "network_place"]).optional().describe("For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."),
   entity_type: z.enum(["GUILD", "COMPANY"]).optional().describe("For an acteur already on changethegame (found with find_existing)."),
-  entity_id: z.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: it will be listed « to invite », never created."),
+  entity_id: z.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."),
   url: z.string().trim().max(500).regex(/^https:\/\//).optional().describe("For an acteur or a projet: its own website."),
 });
 export type ProposalItem = z.infer<typeof proposalItemSchema>;
@@ -44,7 +44,7 @@ export interface AssistantProposal {
   source_visibility?: "public" | "interne";
   source: string | null;
   assistant: string | null;
-  origin: "conversation" | "veille";
+  origin: "conversation" | "veille" | "space2";
   status: "pending" | "applied" | "auto_applied" | "dismissed" | "a_inviter";
   applied_id: string | null;
   created_at: string;
@@ -73,8 +73,15 @@ export function mayAutoApply(
   return p.source_visibility !== "interne" || settings?.auto_internal === true;
 }
 
-/** Le texte d'invitation d'un acteur absent de changethegame, à envoyer par la personne elle-même. */
-export function invitationText(name: string = "", target: string = "", site: string = "https://changethegame.xyz"): string {
+/**
+ * Le texte d'invitation d'un acteur, à envoyer par la personne elle-même. Avec l'adresse de sa page (créée ou déjà
+ * là), il l'invite à la revendiquer pour la compléter et confirmer le lien ; sans page, à se présenter.
+ */
+export function invitationText(name: string = "", target: string = "", site: string = "https://changethegame.xyz", page: string = ""): string {
+  if (page) {
+    return `Bonjour ${name},\n\nNous avons ajouté votre structure à « ${target} » sur changethegame, la plateforme où nous coordonnons nos projets. ` +
+      `Sa page vous attend : ${page}\nDemandez à la gérer depuis cette page pour la compléter et confirmer le lien.\n\nÀ bientôt !`;
+  }
   return `Bonjour ${name},\n\nNous vous citons comme acteur de « ${target} » sur changethegame, la plateforme où nous coordonnons nos projets. ` +
     `Vous pouvez y présenter votre structure et la relier à ce projet : ${site}/initiative\n\nÀ bientôt !`;
 }
@@ -82,6 +89,9 @@ export function invitationText(name: string = "", target: string = "", site: str
 /** Où voir ce qui a été publié. */
 export function appliedHref(p: Pick<AssistantProposal, "kind" | "quest_id"> & Partial<Pick<AssistantProposal, "guild_id" | "applied_id" | "payload">>): string {
   if (p.kind === "projet") return p.payload?.route === "create" && p.applied_id ? `/quests/${p.applied_id}` : `/guilds/${p.guild_id}`;
+  if (p.kind === "acteur" && p.payload?.entity_id) {
+    return `${p.payload.entity_type === "GUILD" ? "/guilds/" : "/companies/"}${p.payload.entity_id}`;
+  }
   if (!p.quest_id) return `/guilds/${p.guild_id}`;
   const base = `/quests/${p.quest_id}`;
   if (p.kind === "acteur") return base;
@@ -122,7 +132,8 @@ export async function applyProposal(client: any = ANY(), userId: string = "", p:
   } else if (p.kind === "acteur") {
     if (auto) throw new Error("actors are always validated by hand");
     if (!p.payload.entity_id || !p.payload.entity_type) {
-      // Absent de changethegame : listé « à inviter », jamais créé.
+      // Sans fiche connue : rangé parmi les acteurs à ajouter au réseau ; sa fiche se crée (ou se retrouve) d'un clic de
+      // la personne, jamais ici (add_assistant_actor, PA, 2026-12-14).
       const { data, error } = await client.from("assistant_proposals").update({ status: "a_inviter" }).eq("id", p.id).select("id");
       if (error || !data?.length) throw error ?? new Error("not saved");
       return "";
@@ -173,7 +184,7 @@ export async function applyProposal(client: any = ANY(), userId: string = "", p:
   return appliedId;
 }
 
-/** Un acteur « à inviter » que la personne a invité elle-même. */
+/** Un acteur que la personne a invité elle-même. Il reste proposé à l'ajout au réseau tant qu'il n'a pas de fiche. */
 export async function markInvited(client: any = ANY(), id: string = "") {
   const { data, error } = await client.from("assistant_proposals")
     .update({ status: "applied", decided_at: new Date().toISOString() }).eq("id", id).select("id");

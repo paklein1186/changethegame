@@ -11,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { PiModelSelector } from "./PiModelSelector";
 import { PiRecentConversations } from "./PiRecentConversations";
 import { PiChat } from "./PiChat";
-import { PiMilestoneBanner } from "./PiMilestoneBanner";
 import { cn } from "@/lib/utils";
 import { fetchMyBalances } from "@/lib/profileBalances";
 
@@ -32,7 +31,8 @@ export function PiDesktopPanel() {
   const isMobile = useIsMobile();
   const isResizing = useRef(false);
 
-  const [convsOpen, setConvsOpen] = useState(true);
+  // Repliées par défaut, sur ordinateur comme sur téléphone (PA, 2026-12-14).
+  const [convsOpen, setConvsOpen] = useState(false);
 
   const { data: creditsBalance } = useQuery({
     queryKey: ["pi-credits-balance", session?.user?.id],
@@ -155,9 +155,6 @@ export function PiDesktopPanel() {
             </button>
             {convsOpen && <PiRecentConversations />}
           </div>
-
-          {/* Milestone banner */}
-          <PiMilestoneBanner />
 
           {/* Chat area */}
           <PiChat className="flex-1 min-h-0" />

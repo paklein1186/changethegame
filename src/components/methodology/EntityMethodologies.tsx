@@ -1,0 +1,61 @@
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { BadgeCheck, Compass } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useEntityMethodologies } from "@/hooks/useMethodologies";
+
+/**
+ * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle déclare utiliser
+ * (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
+ * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché.
+ */
+export function EntityMethodologies({ entityType, entityId }: { entityType: "GUILD" | "COMPANY"; entityId: string }) {
+  const { t } = useTranslation();
+  const { data } = useEntityMethodologies(entityType, entityId);
+  if (!data || (data.uses.length === 0 && data.members.length === 0)) return null;
+  return (
+    <section className="space-y-3" aria-labelledby={`methodologies-${entityId}`}>
+      <h3 id={`methodologies-${entityId}`} className="font-display font-semibold flex items-center gap-2">
+        <Compass className="h-4 w-4 text-primary" /> {t("methodologies.entityBlock.title")}
+      </h3>
+      {data.uses.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.weUse")}</p>
+          <ul className="space-y-1">
+            {data.uses.map((u) => (
+              <li key={u.methodology_id} className="text-sm">
+                <Link to={`/methodologies/${u.slug}`} className="font-medium hover:text-primary">{u.title}</Link>
+                {(u.note || u.summary) && <span className="text-muted-foreground"> — {u.note || u.summary}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.members.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.membersPractise")}</p>
+          <ul className="space-y-2">
+            {data.members.map((m) => (
+              <li key={m.methodology_id} className="flex flex-wrap items-center gap-2 text-sm">
+                <Link to={`/methodologies/${m.slug}`} className="font-medium hover:text-primary">{m.title}</Link>
+                {m.people.map((p) => (
+                  <Link key={p.user_id} to={`/users/${p.user_id}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs hover:border-primary/30">
+                    <Avatar className="h-4 w-4"><AvatarImage src={p.avatar_url ?? undefined} /><AvatarFallback className="text-[8px]">{p.name?.[0] ?? "?"}</AvatarFallback></Avatar>
+                    {p.name ?? "—"}
+                    {p.status === "recognised" && (
+                      <Badge className="h-4 px-1 bg-emerald-500/10 text-emerald-700 border-0" title={t("methodologies.practitioners.recognised")}>
+                        <BadgeCheck className="h-3 w-3" />
+                      </Badge>
+                    )}
+                  </Link>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,4 +1,6 @@
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { useParams, Link, useNavigate, useSearchParams, useLocation, Navigate } from "react-router-dom";
+import { CompanyClaimBanner } from "@/components/company/CompanyClaimBanner";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { useState, useMemo } from "react";
@@ -34,6 +36,8 @@ import { useToast } from "@/hooks/use-toast";
 import { CommentTargetType, FollowTargetType, OnlineLocationType, TrustNodeType } from "@/types/enums";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
+import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
+import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { SocialLinksDisplay } from "@/components/SocialLinks";
 import { EntityJoinButton } from "@/components/EntityJoinButton";
 import { EntityFollowersCount } from "@/components/FollowersDialog";
@@ -44,13 +48,14 @@ import {
 import { FeedSection } from "@/components/feed/FeedSection";
 import { useGuilds } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { UnitChat } from "@/components/UnitChat";
 import { formatDistanceToNow } from "date-fns";
 import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { PartnersBlock } from "@/components/partnership/PartnersBlock";
 import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
+import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -64,6 +69,20 @@ export default function CompanyDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: company, isLoading } = useCompanyById(id);
+  // Fiche fusionnée dans une autre (admin_merge_companies) : sa page mène à la fiche gardée. Lue par une fonction,
+  // parce que la fiche supprimée n'est plus lisible ; lancée tout de suite pour ne pas attendre l'échec de la lecture.
+  const location = useLocation();
+  const { data: mergedInto } = useQuery({
+    queryKey: ["company-merged-into", id],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).rpc("company_merged_into", { _id: id });
+      if (error) return null;
+      return (data as string | null) ?? null;
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
   const { data: companyQuests } = useQuestsForCompany(id);
   const { data: companyBookings } = useBookingsForCompany(id);
   const { data: companyServices } = useServicesForCompany(id);
@@ -117,6 +136,7 @@ export default function CompanyDetail() {
   const trName = (companyTr.name?.isTranslated ? companyTr.name.text : null) ?? company?.name;
   const trDesc = (companyTr.description?.isTranslated ? companyTr.description.text : null) ?? company?.description;
 
+  if (mergedInto && mergedInto !== id) return <Navigate to={`/companies/${mergedInto}${location.search}${location.hash}`} replace />;
   if (isLoading) return <PageShell><p>{t("uiCompanyDetail.loading")}</p></PageShell>;
   if (!company) return <PageShell><p>{t("uiCompanyDetail.traditionalOrganizationNotFound")}</p></PageShell>;
   if (company.is_deleted && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("uiCompanyDetail.thisTraditionalOrganizationHasBeenRemoved")}</p></PageShell>;
@@ -178,6 +198,9 @@ export default function CompanyDetail() {
 
   return (
     <PageShell>
+      <CompanyClaimBanner company={company as any} />
+      <IntegrationOrigin entityType="COMPANY" entityId={company.id} />
+      <EntityEditSuggestions entityType="COMPANY" entityId={company.id} current={company as Record<string, unknown>} canDecide={isAdmin} entityQueryKey={["company", id]} />
       <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.back")}
@@ -265,6 +288,9 @@ export default function CompanyDetail() {
 
         {/* Overview */}
         <TabsContent value="overview" className="mt-6 space-y-6">
+          {/* Ce qui manque encore, avec une proposition (PA, 2026-12-14). */}
+          <EntityCompletionPanel type="COMPANY" id={company.id} name={company.name} description={company.description}
+            imageUrl={company.logo_url} websiteUrl={company.website_url} canEdit={isAdmin} />
           {company.description && (
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiCompanyDetail.about")}</h3>
@@ -337,6 +363,7 @@ export default function CompanyDetail() {
           </div>
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
           <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
+          <EntityMethodologies entityType="COMPANY" entityId={company.id} />
         </TabsContent>
 
         {/* Partnerships */}

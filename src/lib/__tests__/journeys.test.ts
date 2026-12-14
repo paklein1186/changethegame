@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupJourneys, nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
+import { entityHref, groupJourneys, nextStep, progress, sortJourneys, stepHref, type Journey } from "../journeys";
 
 const j = (over: Partial<Journey>): Journey => ({
   journey: "seats", context_type: "COMPANY", context_id: "c", context_name: "Coopé", ref_id: "g", ref_name: "Guilde",
@@ -20,19 +20,19 @@ describe("journeys", () => {
     expect(stepHref(j({ journey: "skills", context_type: "PROFILE", context_id: "me" }), { key: "confirm", done: false }, "me")).toBe("/users/me");
   });
 
-  it("links the profile and initiative steps to the settings that fill them", () => {
+  it("links profile steps to settings and initiative steps to the overview's « À compléter »", () => {
     const me = j({ journey: "profile", context_type: "PROFILE", context_id: "me" });
     expect(stepHref(me, { key: "linkedin", done: false }, "me")).toBe("/me?tab=profile");
     expect(stepHref(me, { key: "interests", done: false }, "me")).toBe("/me?tab=houses");
     const guild = j({ journey: "initiative", context_type: "GUILD", context_id: "g1" });
-    expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1/settings?tab=identity");
+    expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1?tab=overview&completer=picture");
     expect(stepHref(guild, { key: "members", done: false }, "me")).toBe("/guilds/g1/settings?tab=members");
-    expect(stepHref(guild, { key: "first_need", done: false }, "me")).toBe("/guilds/g1?tab=work");
+    expect(stepHref(guild, { key: "first_need", done: false }, "me")).toBe("/guilds/g1?tab=overview&completer=first_need");
     const quest = j({ journey: "initiative", context_type: "QUEST", context_id: "q1" });
-    expect(stepHref(quest, { key: "presentation", done: false }, "me")).toBe("/quests/q1/settings");
-    expect(stepHref(quest, { key: "first_need", done: false }, "me")).toBe("/quests/q1?tab=work");
+    expect(stepHref(quest, { key: "presentation", done: false }, "me")).toBe("/quests/q1?tab=explore&completer=presentation");
+    expect(stepHref(quest, { key: "first_need", done: false }, "me")).toBe("/quests/q1?tab=explore&completer=first_need");
     const company = j({ journey: "initiative", context_type: "COMPANY", context_id: "c1" });
-    expect(stepHref(company, { key: "picture", done: false }, "me")).toBe("/companies/c1/settings");
+    expect(stepHref(company, { key: "picture", done: false }, "me")).toBe("/companies/c1?completer=picture");
   });
 
   it("gives no link to a step that waits for someone else", () => {
@@ -65,5 +65,26 @@ describe("journeys", () => {
     expect(items.map((i) => i.kind)).toEqual(["networks", "one"]);
     expect(items[0].kind === "networks" && items[0].journeys.map((x) => x.context_id)).toEqual(["a", "b", "c"]);
     expect(groupJourneys([quest, net("a"), net("b")]).map((i) => i.kind)).toEqual(["one", "networks"]);
+  });
+
+  it("treats needs and invitations as optional: never the next step, not counted, not keeping a journey open", () => {
+    const steps = [{ key: "deposited", done: true }, { key: "validated", done: true }, { key: "profile", done: false }, { key: "first_quest", done: false }];
+    const net = j({ journey: "network", context_type: "GUILD", steps });
+    expect(nextStep(net)?.key).toBe("profile");
+    expect(progress(net)).toEqual({ done: 2, total: 3 });
+    const finished = j({ journey: "network", context_type: "GUILD", steps: steps.map((s) => (s.key === "profile" ? { ...s, done: true } : s)) });
+    expect(nextStep(finished)).toBeUndefined();
+    expect(sortJourneys([finished, net])).toEqual([net]);
+    const initiative = j({ journey: "initiative", context_type: "GUILD", steps: [{ key: "presentation", done: true }, { key: "members", done: false }, { key: "first_need", done: false }] });
+    expect(sortJourneys([initiative])).toEqual([]);
+  });
+
+  it("links each card to the quest, guild or organisation it is about, never to one's own profile", () => {
+    const j = (context_type: string, context_id: string | null) => ({ journey: "initiative", context_type, context_id, steps: [] } as unknown as Journey);
+    expect(entityHref(j("QUEST", "q1"))).toBe("/quests/q1");
+    expect(entityHref(j("GUILD", "g1"))).toBe("/guilds/g1");
+    expect(entityHref(j("COMPANY", "c1"))).toBe("/companies/c1");
+    expect(entityHref(j("PROFILE", "u1"))).toBeNull();
+    expect(entityHref(j("QUEST", null))).toBeNull();
   });
 });

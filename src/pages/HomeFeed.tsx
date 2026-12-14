@@ -1,3 +1,4 @@
+import { NewsSection } from "@/components/feed/NewsSection";
 import { DigestSections } from "@/components/home/DigestSections";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -18,6 +19,7 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
 import { MyJourneys } from "@/components/home/MyJourneys";
+import { Inspirations } from "@/components/home/Inspirations";
 import { MyActiveQuests } from "@/components/home/MyActiveQuests";
 import { MyGuildsActivity } from "@/components/home/MyGuildsActivity";
 import { cn } from "@/lib/utils";
@@ -88,6 +90,7 @@ export default function HomeFeed() {
             <MyActiveQuests userId={currentUser.id} />
             <OpportunitiesPanel asDigest showMapLink initialCount={3} />
             <MyGuildsActivity userId={currentUser.id} />
+            <NewsSection scope="me" limit={5} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />
             <DigestSections userId={currentUser.id} />
             <div>
               <div className="flex items-center gap-2 mb-3">
@@ -96,6 +99,7 @@ export default function HomeFeed() {
               </div>
               <MyTaskBoard userId={currentUser.id} />
             </div>
+            <Inspirations userId={currentUser.id} />
           </>
         )}
         <FollowingActivity />

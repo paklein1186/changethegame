@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDecideLink, useEntityLinks, useRequestLink, type ResolvedLink } from "@/hooks/useEntityLinks";
-import { entityPath, linkActions, linkState, linkTypesFor, type LinkAction, type LinkEntityType, type LinkType } from "@/lib/entityLinks";
+import { entityPath, linkActions, linkGroups, linkState, linkTypesFor, type LinkAction, type LinkEntityType, type LinkType } from "@/lib/entityLinks";
 import { searchPattern } from "@/lib/searchText";
 
 interface Candidate { type: LinkEntityType; id: string; name: string }
@@ -81,10 +81,7 @@ export function EntityLinksPanel({ entityType, entityId }: { entityType: "GUILD"
       ? t(link.requested_by === link.side ? "entityLinks.actions.withdraw" : "entityLinks.actions.decline")
       : t(`entityLinks.actions.${action}`);
 
-  const groups = [
-    { key: "inside", items: links.filter((l) => l.side === "guild") },
-    { key: "belongsTo", items: links.filter((l) => l.side === "entity") },
-  ].filter((g) => g.items.length > 0);
+  const groups = linkGroups(links);
 
   return (
     <section className="space-y-5 max-w-2xl">

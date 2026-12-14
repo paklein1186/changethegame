@@ -779,7 +779,7 @@
                   },
                   "maxItems": 30,
                   "default": [],
-                  "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."
+                  "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."
                 },
                 "manquant": {
                   "type": "array",
@@ -876,7 +876,7 @@
       {
         "name": "update_entity",
         "title": "Update an entity's public profile",
-        "description": "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+        "description": "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. An image field (a quest's cover_image_url, logo_url, banner_url, avatar_url) takes only an https image address the user gave you. A quest's status changes with `set_quest_status`. The change is applied immediately; tell the user what you changed.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -1200,7 +1200,7 @@
       {
         "name": "propose_quest_items",
         "title": "Propose needs, resources, news, tasks, projects or actors",
-        "description": "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in « Mon espace › Mon assistant »; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame is listed « to invite », never created. Mark source_visibility interne for anything from an e-mail, a drive, a chat, your conversations with the user or a private document. When a conversation mentions something about one of the user's quests or guilds, offer to send it here, and send it once they agree. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
+        "description": "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in « Mon espace › Mon assistant »; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame gets a page awaiting its claim only when the user clicks to add it (an existing page with the same name or website is reused, never duplicated). Mark source_visibility interne for anything from an e-mail, a drive, a chat, your conversations with the user or a private document. When a conversation mentions something about one of the user's quests or guilds, offer to send it here, and send it once they agree. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -1322,7 +1322,7 @@
                   "entity_id": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "Its id, from find_existing. Leave out when it is not on changethegame: it will be listed « to invite », never created."
+                    "description": "Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."
                   },
                   "url": {
                     "type": "string",
@@ -1547,8 +1547,8 @@
       },
       {
         "name": "propose_my_skills",
-        "title": "Propose skills to my profile from my CV, LinkedIn or our conversation",
-        "description": "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive « to confirm », visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+        "title": "Add to my skills: a proof, a nuance or a new skill",
+        "description": "Read `list_my_skills` first, every time: the user's skills grow with each proof, not with near-duplicates (PA's rule). For everything you found about what the user does (CV, LinkedIn, a document, the conversation, or a watch run), and with their agreement, decide for each finding: `match: \"same\"` when it is one of their skills under another wording, with its `skill_id` and an `evidence` line in your words (what was done, where, when; no quote, no name of another person) and a public https `url` if there is one: it is kept as a proof, visible to the user alone, nothing to confirm; `match: \"refines\"` when it adds a nuance to one of their skills, with its `skill_id` and a better description in both languages (description_fr, description_en): the user accepts or dismisses it on their profile; `match: \"new\"` only when none of their skills covers it, with label_fr and label_en (2 to 80 characters, concrete), an optional short description and a `sector_id` from `list_my_skills` (or the site's themes): it arrives « to confirm ». Never send the CV or personal details. A new skill close to an existing one comes back in `close_to_existing` with that skill's id: resend it as same or refines, or with `really_different: true` only if the user says it differs. To say what the user offers in a whole sector, use `propose_sector_descriptions`. For a LinkedIn address, use `update_entity` on their profile instead.",
         "annotations": {
           "readOnlyHint": false,
           "idempotentHint": true,
@@ -1563,28 +1563,61 @@
                 "cv",
                 "linkedin",
                 "conversation",
-                "document"
+                "document",
+                "veille"
               ],
-              "description": "Where you read these skills."
+              "description": "Where you read these skills; veille for a scheduled watch run."
             },
             "skills": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
+                  "match": {
+                    "type": "string",
+                    "enum": [
+                      "same",
+                      "refines",
+                      "new"
+                    ],
+                    "default": "new",
+                    "description": "same: a proof of an existing skill; refines: a nuance of an existing skill; new: none of their skills covers it."
+                  },
+                  "skill_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "For same and refines: the id of the existing skill, from list_my_skills."
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "What was found, in one line and your words (what, where, when). Required for same."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "A public https page showing it, if any."
+                  },
+                  "sector_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "For new: the sector (a site theme) it belongs to."
+                  },
                   "label": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 80,
-                    "description": "The skill, in the user's language."
+                    "description": "The skill, in the user's language (for same and refines, the wording you found)."
                   },
                   "label_fr": {
                     "type": "string",
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "The skill in French. Always send it, with label_en: the site shows the interface language."
                   },
                   "label_en": {
                     "type": "string",
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "The skill in English."
                   },
                   "category": {
                     "type": "string",
@@ -1600,7 +1633,17 @@
                   "description": {
                     "type": "string",
                     "maxLength": 300,
-                    "description": "One sentence in your words; no quote from the CV."
+                    "description": "One sentence in your words, in the user's language; no quote from the CV."
+                  },
+                  "description_fr": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "The same sentence in French."
+                  },
+                  "description_en": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "The same sentence in English."
                   },
                   "really_different": {
                     "type": "boolean",
@@ -1620,6 +1663,449 @@
           "required": [
             "origin",
             "skills"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_skills",
+        "title": "List the skills on my profile, by sector",
+        "description": "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI…), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels, its status, how many proofs it already has and whether a nuance waits for the user. Use it before `propose_my_skills` to recognise a skill they already have under another wording (send it as a proof or a nuance, never as a new skill), and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "include_removed": {
+              "type": "boolean",
+              "default": false,
+              "description": "Also list skills the user removed, so you never propose them again."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_sector_descriptions",
+        "title": "Propose what I offer in each of my skill sectors",
+        "description": "After reading `list_my_skills`, propose for some of the user's sectors one sentence saying what they concretely offer there (for example « Je diagnostique un territoire, construis sa stratégie et ses récits, et j'engage les entreprises »), in French and English, at most 400 characters each, written from what you know of their work and their skills in that sector. Give the sector_id from `list_my_skills`. The sentence arrives « to confirm » on their profile and replaces only another proposal, never a sentence they wrote or confirmed. Ask the user before sending, and tell them where to confirm (confirm_url).",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sectors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sector_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "description_fr": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 400
+                  },
+                  "description_en": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 400
+                  }
+                },
+                "required": [
+                  "sector_id",
+                  "description_fr"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 15
+            }
+          },
+          "required": [
+            "sectors"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_my_skill_sector",
+        "title": "Change the sector of one of my skills",
+        "description": "Move one of the signed-in user's skills to another sector (a site theme), exactly as their profile does: the skill and its other-language twin get that sector, marked as chosen by the user, so the engine no longer moves it. Take skill_id and sector_id from `list_my_skills` (sector_id must be an existing theme); send sector_id null to leave the skill without a sector. Only do it when the user asks or agrees; tell them what moved.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The skill id, from list_my_skills."
+            },
+            "sector_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The new sector (a theme id from list_my_skills), or null for no sector."
+            }
+          },
+          "required": [
+            "skill_id",
+            "sector_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "remove_my_skill",
+        "title": "Remove one of my skills",
+        "description": "Remove a skill from the signed-in user's profile, exactly as « Retirer » on their profile: the skill (and its other-language twin) is set aside, not erased, so it is never proposed again, and the platform pauses its free skill service (never deletes it). Take skill_id from `list_my_skills`. Only do it when the user asks for this skill to go; tell them they can confirm it again from their profile.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "skill_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The skill id, from list_my_skills."
+            }
+          },
+          "required": [
+            "skill_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_my_subtask",
+        "title": "Update a quest subtask assigned to me",
+        "description": "Change a quest subtask assigned to the signed-in user (from `list_my_tasks`, assigned_quest_subtasks): its title, description, due date, or its progress (TODO or IN_PROGRESS). To mark it done use `complete_my_subtask`, to give it up `leave_my_subtask`. The platform refuses when the quest is closed or read-only for the user; tell the user what changed.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300,
+              "description": "New title."
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 5000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "New description; null or an empty string clears it."
+            },
+            "due_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "New due date in YYYY-MM-DD format; null clears it."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "TODO",
+                "IN_PROGRESS"
+              ],
+              "description": "New progress. Done is complete_my_subtask."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_my_subtask",
+        "title": "Mark a quest subtask assigned to me as done",
+        "description": "Mark a quest subtask assigned to the signed-in user as done, exactly as ticking it on their home task board: the subtask becomes DONE and the user's usual contribution is recorded once (half a day weighted by the task), which the platform turns into $CTG by itself. Only do it when the user says the task is done. The platform refuses when the quest is closed or read-only for the user.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "leave_my_subtask",
+        "title": "Give up a quest subtask assigned to me",
+        "description": "Remove the signed-in user from the assignees of a quest subtask they no longer carry (the counterpart of taking an open task). Only the user themselves leaves: other assignees stay, the task stays in the quest for someone else to take, and nothing is recorded as a contribution. Refused when the task is already done or the quest is closed or read-only for the user. Ask the user before giving up a task, and suggest telling the quest's team.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "subtask_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The subtask id, from list_my_tasks."
+            }
+          },
+          "required": [
+            "subtask_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_quest_status",
+        "title": "Change the status of a quest I lead",
+        "description": "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (« Clôturer la quête » settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quest_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The quest id, from list_my_quests."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "OPEN",
+                "OPEN_FOR_PROPOSALS",
+                "ACTIVE",
+                "COMPLETED",
+                "CANCELLED"
+              ],
+              "description": "The new status."
+            }
+          },
+          "required": [
+            "quest_id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_integration_drafts",
+        "title": "List my pending integration drafts",
+        "description": "List the integration drafts the signed-in user still has to review (prepared with `propose_integration`): for each, its id, the organisation's name, when it was last updated, whether the user put it on hold, when it expires (30 days) and its review_url (/integrer/<id>), where the user validates it. Nothing else of a draft is returned: drafts hold extracts of internal documents. Validated drafts are gone from this list.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "suggest_entity_edit",
+        "title": "Suggest a change to a page the user does not manage",
+        "description": "Send a suggested change of the public profile of an organisation, guild or quest the user does not administer to the people who manage it (when update_entity says the user's rights do not allow the edit). Same fields and rules as update_entity: public profile fields only (see `editable_fields` from get_entity), never placeholder text or generated images; topics and territories cannot be suggested. Nothing changes until one of the page's admins accepts it; the change is then written with that admin's rights, and the user is notified of the decision. Ask the user before sending, and include a short reason (what the change brings, where the information comes from).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "organisation",
+                "guild",
+                "quest"
+              ],
+              "description": "Kind of entity."
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Entity id (from get_entity, find_existing or search)."
+            },
+            "changes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": "Fields to change, e.g. {\"description\": \"…\", \"website_url\": \"https://…\"}. An empty string or null empties the field."
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 1000,
+              "description": "Why this change, and its source, shown to the page's admins."
+            },
+            "assistant": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "Your name, e.g. Claude, shown to the admins."
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "changes"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "search_methodologies",
+        "title": "Search methodologies",
+        "description": "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) or scale (individu, collectif, quartier_commune, territoire, region_plus). Each result has its page url; `declare_my_practice` records that the user practises one.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Keyword to look for in names, summaries and descriptions. Omit to list the most recent."
+            },
+            "hazard": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Hazard code, e.g. inondation or secheresse."
+            },
+            "scale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Scale code, e.g. collectif or territoire."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10,
+              "description": "Maximum number of methodologies to return."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "declare_my_practice",
+        "title": "Declare that I practise a methodology",
+        "description": "Record, exactly as « Je pratique cette méthodologie » on its page, that the signed-in user practises a methodology (take methodology_id from `search_methodologies`). It appears on the methodology's page and the user's profile as « pratique » (declared by the person); only a steward of the methodology can make it « reconnu·e », and its stewards are told. Calling it again only updates the note. It is never shown on the pages of the user's organisations unless the user turns that on from the methodology's page. Only do it when the user says they practise this methodology.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "methodology_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The methodology id, from search_methodologies."
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "Optional short note in the user's words: how or how often they practise it."
+            }
+          },
+          "required": [
+            "methodology_id"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
