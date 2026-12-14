@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDescription, guildCardView, guildDescriptionIsPublic, guildInitials, guildLocation, sharedTopicIds } from "@/lib/guildCard";
+import { cleanDescription, guildAwaitingClaim, guildCardView, guildDescriptionIsPublic, guildInitials, guildLocation, sharedTopicIds } from "@/lib/guildCard";
 
 const tiersLieux = { id: "t1", name: "Third Spaces" };
 const agri = { id: "t2", name: "Urban agriculture" };
@@ -71,5 +71,13 @@ describe("guildCard", () => {
   it("prend le nombre public de membres quand la liste n'est pas lisible", () => {
     expect(guildCardView({ name: "Trois-Tiers", guild_members: [] }, { memberCount: 42 }).memberCount).toBe(42);
     expect(guildCardView({ name: "Trois-Tiers", guild_members: [{ id: "a" }, { id: "b" }] }).memberCount).toBe(2);
+  });
+
+  it("une guilde issue d'une organisation sans responsable est à revendiquer comme une fiche importée", () => {
+    expect(guildAwaitingClaim({ auto_created_by_agent_id: "a1" })).toBe(true);
+    expect(guildAwaitingClaim({ claim_origin_company_id: "c1" })).toBe(true);
+    expect(guildAwaitingClaim({ claim_origin_company_id: "c1", claimed_at: "2026-12-14" })).toBe(false);
+    expect(guildAwaitingClaim({ auto_created_by_agent_id: null, claim_origin_company_id: null })).toBe(false);
+    expect(guildCardView({ name: "Collectif", claim_origin_company_id: "c1" }).unclaimedImport).toBe(true);
   });
 });

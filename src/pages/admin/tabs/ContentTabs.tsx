@@ -218,7 +218,8 @@ export function GuildsTab() {
     queryKey: ["admin-guild-creators"],
     enabled: guilds.length > 0,
     queryFn: async () => {
-      const ids = [...new Set(guilds.map((g) => g.created_by_user_id))];
+      // Une guilde issue d'une organisation sans responsable n'a pas de créateur tant qu'elle n'est pas revendiquée.
+      const ids = [...new Set(guilds.map((g) => g.created_by_user_id).filter(Boolean))];
       if (!ids.length) return {};
       const { data } = await supabase.from("profiles").select("user_id, name").in("user_id", ids);
       const map: Record<string, string> = {};
