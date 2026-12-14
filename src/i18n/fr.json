@@ -11068,7 +11068,12 @@
     "assignedUsers": "Personnes assignées",
     "unnamed": "Sans nom",
     "organisation": "Organisation",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "taskDone": "Tâche faite ✓",
+    "statusNotSaved": "Le statut n'a pas été enregistré",
+    "statusRefused": "Changement refusé",
+    "statusRefusedHint": "La base n'a rien modifié : la quête est peut-être close, son cadre est à accepter, ou vous n'avez pas le droit de modifier cette tâche.",
+    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée"
   },
   "uiXpLadderModal": {
     "theRegenerativeCollaborationLadder": "L'échelle de la collaboration régénérative",
@@ -15523,7 +15528,9 @@
     "done": "Quête clôturée",
     "doneDetail": "Validées : {{validated}} · bloquées : {{blocked}} · contributions enregistrées : {{contributions}}",
     "blocked": "Bloquée",
-    "blockedHint": "Pas faite à la clôture de la quête."
+    "blockedHint": "Pas faite à la clôture de la quête.",
+    "onlyLeads": "Seuls les responsables de la quête peuvent la clôturer",
+    "alreadyClosed": "Cette quête est déjà close"
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",

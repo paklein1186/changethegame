@@ -2,10 +2,9 @@ import i18n from "@/i18n/config";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Compass, Zap, Users, Undo2 } from "lucide-react";
+import { Compass, Zap, Users } from "lucide-react";
 import { PriorityPicker, type Priority } from "@/components/PriorityPicker";
 import { GuildColorLabel } from "@/components/GuildColorLabel";
 import { cn } from "@/lib/utils";
@@ -48,11 +47,9 @@ const PRIORITY_ICONS: Record<string, string> = {
 interface WorkTasksKanbanProps {
   tasks: UnifiedTask[];
   onStatusChange: (task: UnifiedTask, newStatus: string) => void;
-  pendingDone: Map<string, { task: UnifiedTask; prevStatus: string }>;
-  undoDone: (task: UnifiedTask) => void;
 }
 
-export function WorkTasksKanban({ tasks, onStatusChange, pendingDone, undoDone }: WorkTasksKanbanProps) {
+export function WorkTasksKanban({ tasks, onStatusChange }: WorkTasksKanbanProps) {
   const { t } = useTranslation();
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
@@ -80,11 +77,7 @@ export function WorkTasksKanban({ tasks, onStatusChange, pendingDone, undoDone }
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {COLUMNS.map((col) => {
-        const colTasks = tasks.filter((t) => {
-          const key = `${t.source}-${t.id}`;
-          if (pendingDone.has(key)) return col.key === "DONE";
-          return t.status === col.key;
-        });
+        const colTasks = tasks.filter((t) => t.status === col.key);
 
         return (
           <div
@@ -104,25 +97,6 @@ export function WorkTasksKanban({ tasks, onStatusChange, pendingDone, undoDone }
             <div className="space-y-2">
               {colTasks.map((task) => {
                 const key = `${task.source}-${task.id}`;
-                const isPendingDone = pendingDone.has(key);
-
-                if (isPendingDone) {
-                  return (
-                    <motion.div
-                      key={key}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm text-muted-foreground line-through truncate">{task.title}</span>
-                        <Button variant="outline" size="sm" className="h-6 gap-1 text-[10px] shrink-0" onClick={() => undoDone(task)}>
-                          <Undo2 className="h-3 w-3" /> {t("uiWorkTasksKanban.undo")}
-                        </Button>
-                      </div>
-                    </motion.div>
-                  );
-                }
 
                 const questLink = task.source === "quest"
                   ? `/quests/${task.sourceId || task.id}`

@@ -11068,7 +11068,12 @@
     "assignedUsers": "Assigned users",
     "unnamed": "Unnamed",
     "organisation": "Organisation",
-    "clear": "Clear"
+    "clear": "Clear",
+    "taskDone": "Task done ✓",
+    "statusNotSaved": "The status was not saved",
+    "statusRefused": "Change refused",
+    "statusRefusedHint": "Nothing was changed: the quest may be closed, its framework may need accepting, or you may not be allowed to change this task.",
+    "contributionLogFailed": "The task is done, but its contribution was not recorded"
   },
   "uiXpLadderModal": {
     "theRegenerativeCollaborationLadder": "The Regenerative Collaboration Ladder",
@@ -15523,7 +15528,9 @@
     "done": "Quest closed",
     "doneDetail": "Validated: {{validated}} · blocked: {{blocked}} · contributions logged: {{contributions}}",
     "blocked": "Blocked",
-    "blockedHint": "Not done when the quest was closed."
+    "blockedHint": "Not done when the quest was closed.",
+    "onlyLeads": "Only the quest's leads can close it",
+    "alreadyClosed": "This quest is already closed"
   },
   "guildQuestNeeds": {
     "title": "Quest needs ({{count}})",

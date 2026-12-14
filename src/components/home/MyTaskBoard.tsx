@@ -41,7 +41,7 @@ import { Label } from "@/components/ui/label";
 import { PriorityPicker, PRIORITY_ORDER, type Priority } from "@/components/PriorityPicker";
 import { GuildColorLabel } from "@/components/GuildColorLabel";
 import { matchesSearch } from "@/lib/searchText";
-import { subtaskContributionRow, type SubtaskForContribution } from "@/lib/subtaskContribution";
+import { logSubtaskContribution } from "@/lib/subtaskCompletion";
 
 const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
@@ -620,27 +620,9 @@ export function MyTaskBoard({ userId }: { userId: string }) {
 
       // La contribution de la sous-tâche, comme depuis la page de la quête (une par personne et par sous-tâche).
       if (task.source === "subtask" && userId) {
-        const { data: subtask } = await supabase
-          .from("quest_subtasks" as any)
-          .select("id, title, quest_id, contribution_weight, status")
-          .eq("id", task.id)
-          .maybeSingle();
-        const st = subtask as unknown as (SubtaskForContribution & { status: string | null }) | null;
-        if (st?.status === "DONE") {
-          const { data: quest } = await supabase.from("quests" as any).select("guild_id").eq("id", st.quest_id).maybeSingle();
-          const { data: existing } = await supabase
-            .from("contribution_logs" as any)
-            .select("id")
-            .eq("user_id", userId)
-            .eq("subtask_id", st.id)
-            .limit(1);
-          if (!existing?.length) {
-            const { error: logError } = await supabase.from("contribution_logs" as any)
-              .insert(subtaskContributionRow(st, userId, (quest as any)?.guild_id ?? null) as any);
-            if (logError) toast({ title: t("uiMyTaskBoard.contributionLogFailed"), description: logError.message, variant: "destructive" });
-          }
-          qc.invalidateQueries({ queryKey: ["contribution-logs"] });
-        }
+        const logged = await logSubtaskContribution(supabase, task.id, userId);
+        if (logged.status === "error") toast({ title: t("uiMyTaskBoard.contributionLogFailed"), description: logged.message, variant: "destructive" });
+        if (logged.status !== "not_done") qc.invalidateQueries({ queryKey: ["contribution-logs"] });
       }
 
       // Invalidate Work hub queries so status is reflected there too
