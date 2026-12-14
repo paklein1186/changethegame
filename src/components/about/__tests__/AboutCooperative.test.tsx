@@ -20,7 +20,7 @@ const rpc = vi.fn(async (name: string) =>
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     rpc: (name: string) => rpc(name),
-    from: () => ({ select: () => ({ eq: async () => ({ count: 37, error: null }) }) }),
+    from: () => ({ select: () => ({ eq: async () => ({ count: 37, error: null as { message: string } | null }) }) }),
   },
 }));
 
