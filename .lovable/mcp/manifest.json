@@ -1547,8 +1547,8 @@
       },
       {
         "name": "propose_my_skills",
-        "title": "Propose skills to my profile from my CV, LinkedIn or our conversation",
-        "description": "Read `list_my_skills` first. When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names and an optional short description in your words, each in both French and English (label_fr, label_en, description_fr, description_en): the site shows the reader's interface language. They arrive « to confirm », visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. When several skills (new or existing) say close things, propose a domain that groups them with `propose_skill_domains` instead of adding near-duplicates. For a LinkedIn address, use `update_entity` on their profile instead.",
+        "title": "Add to my skills: a proof, a nuance or a new skill",
+        "description": "Read `list_my_skills` first, every time: the user's skills grow with each proof, not with near-duplicates (PA's rule). For everything you found about what the user does (CV, LinkedIn, a document, the conversation, or a watch run), and with their agreement, decide for each finding: `match: \"same\"` when it is one of their skills under another wording, with its `skill_id` and an `evidence` line in your words (what was done, where, when; no quote, no name of another person) and a public https `url` if there is one: it is kept as a proof, visible to the user alone, nothing to confirm; `match: \"refines\"` when it adds a nuance to one of their skills, with its `skill_id` and a better description in both languages (description_fr, description_en): the user accepts or dismisses it on their profile; `match: \"new\"` only when none of their skills covers it, with label_fr and label_en (2 to 80 characters, concrete), an optional short description and a `sector_id` from `list_my_skills` (or the site's themes): it arrives « to confirm ». Never send the CV or personal details. A new skill close to an existing one comes back in `close_to_existing` with that skill's id: resend it as same or refines, or with `really_different: true` only if the user says it differs. To say what the user offers in a whole sector, use `propose_sector_descriptions`. For a LinkedIn address, use `update_entity` on their profile instead.",
         "annotations": {
           "readOnlyHint": false,
           "idempotentHint": true,
@@ -1563,20 +1563,51 @@
                 "cv",
                 "linkedin",
                 "conversation",
-                "document"
+                "document",
+                "veille"
               ],
-              "description": "Where you read these skills."
+              "description": "Where you read these skills; veille for a scheduled watch run."
             },
             "skills": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
+                  "match": {
+                    "type": "string",
+                    "enum": [
+                      "same",
+                      "refines",
+                      "new"
+                    ],
+                    "default": "new",
+                    "description": "same: a proof of an existing skill; refines: a nuance of an existing skill; new: none of their skills covers it."
+                  },
+                  "skill_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "For same and refines: the id of the existing skill, from list_my_skills."
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "What was found, in one line and your words (what, where, when). Required for same."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "A public https page showing it, if any."
+                  },
+                  "sector_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "For new: the sector (a site theme) it belongs to."
+                  },
                   "label": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 80,
-                    "description": "The skill, in the user's language."
+                    "description": "The skill, in the user's language (for same and refines, the wording you found)."
                   },
                   "label_fr": {
                     "type": "string",
@@ -1640,8 +1671,8 @@
       },
       {
         "name": "list_my_skills",
-        "title": "List the skills on my profile, by domain",
-        "description": "Read the skills already on the signed-in user's profile before proposing new ones or domains: confirmed skills, skills waiting for their confirmation, and the domains that group close skills (a domain keeps each skill as a nuance and is what people book). Each skill has its id, its French and English labels, its status and its domain. Use it to avoid proposing a skill they already have, to spot close skills worth grouping, and to send `propose_skill_domains` with these ids.",
+        "title": "List the skills on my profile, by sector",
+        "description": "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI…), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels, its status, how many proofs it already has and whether a nuance waits for the user. Use it before `propose_my_skills` to recognise a skill they already have under another wording (send it as a proof or a nuance, never as a new skill), and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -1662,9 +1693,9 @@
         "outputSchema": null
       },
       {
-        "name": "propose_skill_domains",
-        "title": "Propose domains that group close skills on my profile",
-        "description": "After reading `list_my_skills`, when several of the user's skills say close things (for example three wordings of territorial strategy), propose a domain that groups them instead of adding more skills or merging them: the profile then shows the domain with each skill as a nuance, and people book the domain. Name each domain in French and English (2 to 80 characters), give the ids of 2 to 12 of the user's own skills, and optionally one sentence in both languages. Domains arrive « to confirm » on the user's profile: nothing moves until they confirm. A domain with the same name as an existing one is left out. Ask the user before sending, and tell them where to confirm (confirm_url).",
+        "name": "propose_sector_descriptions",
+        "title": "Propose what I offer in each of my skill sectors",
+        "description": "After reading `list_my_skills`, propose for some of the user's sectors one sentence saying what they concretely offer there (for example « Je diagnostique un territoire, construis sa stratégie et ses récits, et j'engage les entreprises »), in French and English, at most 400 characters each, written from what you know of their work and their skills in that sector. Give the sector_id from `list_my_skills`. The sentence arrives « to confirm » on their profile and replaces only another proposal, never a sentence they wrote or confirmed. Ask the user before sending, and tell them where to confirm (confirm_url).",
         "annotations": {
           "readOnlyHint": false,
           "idempotentHint": true,
@@ -1673,53 +1704,38 @@
         "inputSchema": {
           "type": "object",
           "properties": {
-            "domains": {
+            "sectors": {
               "type": "array",
               "items": {
                 "type": "object",
                 "properties": {
-                  "label_fr": {
+                  "sector_id": {
                     "type": "string",
-                    "minLength": 2,
-                    "maxLength": 80
-                  },
-                  "label_en": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 80
-                  },
-                  "skill_ids": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "minItems": 2,
-                    "maxItems": 12,
-                    "description": "Ids from list_my_skills; skills already in a domain move to this one once confirmed."
+                    "format": "uuid"
                   },
                   "description_fr": {
                     "type": "string",
-                    "maxLength": 300
+                    "minLength": 2,
+                    "maxLength": 400
                   },
                   "description_en": {
                     "type": "string",
-                    "maxLength": 300
+                    "minLength": 2,
+                    "maxLength": 400
                   }
                 },
                 "required": [
-                  "label_fr",
-                  "label_en",
-                  "skill_ids"
+                  "sector_id",
+                  "description_fr"
                 ],
                 "additionalProperties": false
               },
               "minItems": 1,
-              "maxItems": 10
+              "maxItems": 15
             }
           },
           "required": [
-            "domains"
+            "sectors"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
