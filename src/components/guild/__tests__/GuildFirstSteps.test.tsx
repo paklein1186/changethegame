@@ -27,4 +27,15 @@ describe("GuildFirstSteps", () => {
     await waitFor(() => expect(update).toHaveBeenCalledWith({ dues_reminder_at: null }));
     expect(eq).toHaveBeenCalledWith("id", "g1");
   });
+
+  it("le type se choisit sur place, « Guilde » compris, et l'étape se coche", async () => {
+    page({ id: "g1", name: "Ma guilde", type: "GUILD", dues_reminder_at: "2026-12-11T08:00:00Z" });
+    fireEvent.click(screen.getByText("guildFirstSteps.types.GUILD"));
+    await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ type: "GUILD", type_chosen_at: expect.any(String) })));
+  });
+
+  it("type déjà choisi : plus de boutons de type", () => {
+    page({ id: "g1", name: "Ma guilde", type: "GUILD", type_chosen_at: "2026-12-14T08:00:00Z", dues_reminder_at: "2026-12-11T08:00:00Z" });
+    expect(screen.queryByText("guildFirstSteps.types.NETWORK")).toBeNull();
+  });
 });

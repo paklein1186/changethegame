@@ -15373,7 +15373,13 @@
     "coins": "En Coins",
     "open": "Sans cotisation, la guilde reste ouverte et participative. Tant que rien n'est choisi, un rappel part 7 jours après la création.",
     "noDuesSaved": "Pas de cotisation : c'est noté, plus de rappel.",
-    "failed": "Le choix n'a pas été enregistré"
+    "failed": "Le choix n'a pas été enregistré",
+    "typeSaved": "Type enregistré.",
+    "types": {
+      "GUILD": "Guilde",
+      "NETWORK": "Réseau",
+      "COLLECTIVE": "Collectif"
+    }
   },
   "questClasses": {
     "tab": "Classes de quêtes",
