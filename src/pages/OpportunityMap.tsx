@@ -242,7 +242,7 @@ export default function OpportunityMap() {
         <h1 className="flex items-center gap-2 font-display text-2xl font-bold"><MapPinned className="h-7 w-7 text-primary" /> Carte des rapprochements</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Vos vraies opportunités, placées au niveau de leurs territoires. Chaque trait relie un besoin de projet à une personne ou une ressource susceptible d’aider.</p>
       </div>
-      <Button variant="outline" size="sm" asChild><Link to="/opportunities"><Sparkles className="mr-1.5 h-4 w-4" /> Toutes les opportunités</Link></Button>
+      <Button variant="outline" size="sm" asChild><Link to="/explore?tab=matchmaker"><Sparkles className="mr-1.5 h-4 w-4" /> Toutes les opportunités</Link></Button>
     </div>
 
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">

@@ -1174,7 +1174,6 @@
     "createQuest": "Créer une quête",
     "createService": "Créer un service",
     "createCourse": "Créer une formation",
-    "postJob": "Publier une offre",
     "questDrafts": "Brouillons de quêtes",
     "guildDrafts": "Brouillons de guildes",
     "podDrafts": "Brouillons de pods",
@@ -4232,28 +4231,6 @@
       "markedCompleted": "Réunion marquée comme terminée"
     }
   },
-  "opportunities": {
-    "title": "Opportunités",
-    "subtitle": "Missions, offres d'emploi, services et formations au même endroit — parcourez par ce que vous cherchez, pas par catégorie.",
-    "tabs": {
-      "all": "Toutes",
-      "MISSION": "Missions",
-      "JOB": "Emplois",
-      "SERVICE": "Services",
-      "COURSE": "Formations"
-    },
-    "type": {
-      "MISSION": "Mission",
-      "JOB": "Emploi",
-      "SERVICE": "Service",
-      "COURSE": "Formation"
-    },
-    "free": "Gratuit",
-    "searchPlaceholder": "Rechercher une opportunité…",
-    "loading": "Chargement des opportunités…",
-    "empty": "Aucune opportunité ne correspond à vos filtres.",
-    "clearFilters": "Réinitialiser les filtres"
-  },
   "profileAgents": {
     "tab": "Agentique",
     "intro": "Les agents IA que vous pouvez utiliser : ceux que vous avez loués vous-même, et ceux attachés aux guildes, pods et quêtes dont vous faites partie.",
@@ -4704,7 +4681,7 @@
         "title2": "Amplifiez son impact.",
         "sub": "Trouvez de nouvelles ressources — lieux, compétences, financements, partenaires — et rendez visibles vos manières de faire pour qu'elles essaiment ailleurs.",
         "cta1": "Faire connaître mon initiative",
-        "cta2": "Explorer les opportunités"
+        "cta2": "Explorer les besoins"
       }
     },
     "entities": {
@@ -5454,7 +5431,7 @@
   },
   "needsExplore": {
     "offerNotFound": "Ce besoin n'existe plus ou n'est plus ouvert.",
-    "intro": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, ceux qui correspondent à ce que vous savez faire.",
+    "intro": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, « Pour moi » : les quêtes ouvertes et leurs besoins qui demandent une compétence que vous avez confirmée.",
     "scopeLabel": "Quels besoins afficher",
     "scope": {
       "me": "Pour moi",
@@ -5510,7 +5487,24 @@
     "offerUpdated": "Proposition mise à jour",
     "offerRelayed": "Proposition enregistrée. Ce lieu n'a pas encore de membre sur changethegame : l'équipe est prévenue pour la relayer.",
     "offerDone_one": "Proposition envoyée : {{count}} personne prévenue",
-    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues"
+    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues",
+    "introGuest": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles…",
+    "jobsHint": "Vous cherchez un emploi ?",
+    "jobsLink": "Voir les offres d'emploi",
+    "forMe": {
+      "noSkills": "Confirmez vos compétences pour voir les quêtes ouvertes et les besoins qui vous correspondent : seules les compétences confirmées servent aux rapprochements.",
+      "confirmSkills": "Confirmer mes compétences",
+      "empty": "Aucune quête ouverte ne demande encore une de vos compétences confirmées.",
+      "awaiting_one": "{{count}} besoin correspond à une compétence que vous n'avez pas encore confirmée.",
+      "awaiting_other": "{{count}} besoins correspondent à des compétences que vous n'avez pas encore confirmées.",
+      "count_one": "{{count}} quête a besoin de vos compétences",
+      "count_other": "{{count}} quêtes ont besoin de vos compétences",
+      "inTeam": "Vous en faites partie",
+      "viaSkill": "Votre compétence : {{skill}}",
+      "moreQuests_one": "Voir {{count}} autre quête",
+      "moreQuests_other": "Voir les {{count}} autres quêtes",
+      "less": "Réduire"
+    }
   },
   "questAccess": {
     "whoSees": "Qui voit cette quête",
@@ -7059,7 +7053,6 @@
     "territoryPortal": "Portail du territoire",
     "createBioregion": "Créer une biorégion",
     "quests": "Quêtes",
-    "opportunities": "Opportunités",
     "missions": "Missions",
     "ideas": "Idées"
   },
@@ -13229,7 +13222,7 @@
     "readGuides": "Lire les guides",
     "browseServices": "Parcourir les services",
     "explorePeople": "Explorer les personnes",
-    "browseOpportunities": "Parcourir les opportunités",
+    "browseOpportunities": "Parcourir les besoins",
     "setAvailability": "Définir les disponibilités",
     "discover": "Découvrir",
     "contribute": "Contribuer",

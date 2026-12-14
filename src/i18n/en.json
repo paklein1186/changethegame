@@ -1174,7 +1174,6 @@
     "createQuest": "Create Quest",
     "createService": "Create Service",
     "createCourse": "Create Course",
-    "postJob": "Post a Job",
     "questDrafts": "Quest Drafts",
     "guildDrafts": "Guild Drafts",
     "podDrafts": "Pod Drafts",
@@ -4232,28 +4231,6 @@
       "markedCompleted": "Meeting marked as completed"
     }
   },
-  "opportunities": {
-    "title": "Opportunities",
-    "subtitle": "Missions, jobs, services and courses in one place — browse by what you're looking for, not by category.",
-    "tabs": {
-      "all": "All",
-      "MISSION": "Missions",
-      "JOB": "Jobs",
-      "SERVICE": "Services",
-      "COURSE": "Courses"
-    },
-    "type": {
-      "MISSION": "Mission",
-      "JOB": "Job",
-      "SERVICE": "Service",
-      "COURSE": "Course"
-    },
-    "free": "Free",
-    "searchPlaceholder": "Search opportunities…",
-    "loading": "Loading opportunities…",
-    "empty": "No opportunities match your filters.",
-    "clearFilters": "Clear filters"
-  },
   "profileAgents": {
     "tab": "Agentic",
     "intro": "The AI agents you can use: the ones you hired yourself, and those attached to the guilds, pods and quests you belong to.",
@@ -4704,7 +4681,7 @@
         "title2": "Amplify its impact.",
         "sub": "Find new resources — places, skills, funding, partners — and make your ways of doing visible so they can spread elsewhere.",
         "cta1": "Showcase my initiative",
-        "cta2": "Explore opportunities"
+        "cta2": "Explore needs"
       }
     },
     "entities": {
@@ -5454,7 +5431,7 @@
   },
   "needsExplore": {
     "offerNotFound": "This need no longer exists or is no longer open.",
-    "intro": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers… By default, the ones that match what you can do.",
+    "intro": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers… By default, “For me”: open quests and their needs that call for a skill you have confirmed.",
     "scopeLabel": "Which needs to show",
     "scope": {
       "me": "For me",
@@ -5510,7 +5487,24 @@
     "offerUpdated": "Offer updated",
     "offerRelayed": "Offer saved. This place has no member on changethegame yet: the team has been told to pass it on.",
     "offerDone_one": "Offer sent: {{count}} person notified",
-    "offerDone_other": "Offer sent: {{count}} people notified"
+    "offerDone_other": "Offer sent: {{count}} people notified",
+    "introGuest": "What quests and their guilds need to move forward: skills, places, equipment, funding, volunteers…",
+    "jobsHint": "Looking for a job?",
+    "jobsLink": "See job offers",
+    "forMe": {
+      "noSkills": "Confirm your skills to see the open quests and needs that match you: only confirmed skills are used for matching.",
+      "confirmSkills": "Confirm my skills",
+      "empty": "No open quest asks for one of your confirmed skills yet.",
+      "awaiting_one": "{{count}} need matches a skill you have not confirmed yet.",
+      "awaiting_other": "{{count}} needs match skills you have not confirmed yet.",
+      "count_one": "{{count}} quest needs your skills",
+      "count_other": "{{count}} quests need your skills",
+      "inTeam": "You are part of it",
+      "viaSkill": "Your skill: {{skill}}",
+      "moreQuests_one": "See {{count}} more quest",
+      "moreQuests_other": "See {{count}} more quests",
+      "less": "Show less"
+    }
   },
   "questAccess": {
     "whoSees": "Who sees this quest",
@@ -7059,7 +7053,6 @@
     "territoryPortal": "Territory Portal",
     "createBioregion": "Create Bioregion",
     "quests": "Quests",
-    "opportunities": "Opportunities",
     "missions": "Missions",
     "ideas": "Ideas"
   },
@@ -13229,7 +13222,7 @@
     "readGuides": "Read guides",
     "browseServices": "Browse services",
     "explorePeople": "Explore people",
-    "browseOpportunities": "Browse opportunities",
+    "browseOpportunities": "Browse needs",
     "setAvailability": "Set availability",
     "discover": "Discover",
     "contribute": "Contribute",
