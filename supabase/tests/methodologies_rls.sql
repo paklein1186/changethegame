@@ -1,4 +1,5 @@
 -- Méthodologies (20270117230000_methodologies.sql) : lecture publique, écritures par fonctions seulement.
+-- Deux langues et import (20270118100000_methodology_translations.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/methodologies_rls.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -119,6 +120,97 @@ DO $$ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'OK : versions en ajout seul';
 END $$;
 
+-- ─── Deux langues (20270118100000_methodology_translations.sql) ──────────────────────────────────────────────────
+-- Écrire une langue la confirme ; modifier une langue qui existait signale l'autre « traduction à revoir ».
+-- as_server : la requête telle que le serveur (postgres de Lovable, clé service) la lance ; relue par un EXECUTE à part,
+-- elle voit ce que l'appel précédent de la même instruction vient d'écrire.
+CREATE FUNCTION pg_temp.as_server(q text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_out text;
+BEGIN
+  EXECUTE q INTO v_out;
+  RETURN v_out;
+EXCEPTION WHEN OTHERS THEN RETURN SQLERRM;
+END $$;
+SELECT pg_temp.expect('une langue absente laissée vide n''est pas écrite : seul le reste change',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 2, '', p_facets => '[{"kind":"hazard","code":"inondation"}]',
+       p_language => 'en')::text$q$)
+  || ':' || pg_temp.as_server($q$SELECT title || ':' || (title_i18n ? 'en')::text FROM public.methodologies
+             WHERE id = (SELECT m FROM ids)$q$),
+  '3:Fresque des inondations:false');
+SELECT pg_temp.expect('la gardienne écrit l''anglais : une première traduction ne signale rien',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 3, 'Flood fresco', 'A 3-hour workshop', 'Steps',
+       p_facets => '[{"kind":"hazard","code":"inondation"}]', p_language => 'en')::text$q$)
+  || ':' || pg_temp.as_server($q$SELECT title || '|' || (title_i18n->>'en') || '|' || array_to_string(translation_review, ',')
+             FROM public.methodologies WHERE id = (SELECT m FROM ids)$q$),
+  '4:Fresque des inondations|Flood fresco|');
+SELECT pg_temp.expect('modifier le français signale l''anglais (traduction à revoir), toujours lisible',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 4, 'Fresque des inondations', 'Un atelier de 3 h',
+       'Description revue', p_facets => '[{"kind":"hazard","code":"inondation"}]', p_language => 'fr')::text$q$)
+  || ':' || pg_temp.as_server($q$SELECT description || '|' || array_to_string(translation_review, ',')
+             FROM public.methodologies WHERE id = (SELECT m FROM ids)$q$)
+  || ':' || pg_temp.ask(NULL, $q$SELECT title_i18n->>'en' FROM public.methodologies WHERE id = (SELECT m FROM ids)$q$),
+  '5:Description revue|en:Flood fresco');
+SELECT pg_temp.expect('enregistrer l''anglais le confirme, sans signaler le français',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 5, 'Flood fresco', 'A 3-hour workshop', 'Steps',
+       p_facets => '[{"kind":"hazard","code":"inondation"}]', p_language => 'en')::text$q$)
+  || ':' || pg_temp.as_server($q$SELECT cardinality(translation_review)::text FROM public.methodologies
+             WHERE id = (SELECT m FROM ids)$q$),
+  '6:0');
+SELECT pg_temp.expect('l''historique garde ce qui a été traduit et ce qui était à revoir',
+  (SELECT language || ':' || (title_i18n->>'en') FROM public.methodology_versions
+   WHERE methodology_id = (SELECT m FROM ids) AND version = 4)
+  || ':' || (SELECT array_to_string(translation_review, ',') FROM public.methodology_versions
+   WHERE methodology_id = (SELECT m FROM ids) AND version = 5), 'en:Flood fresco:en');
+SELECT pg_temp.expect('une langue inconnue est refusée',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 6, 'Hochwasser', p_language => 'de')::text$q$),
+  'methodology_language_invalid');
+SELECT pg_temp.expect('on ne vide pas le titre d''une langue qui existe',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000001',
+    $q$SELECT public.update_methodology((SELECT m FROM ids), 6, '', p_language => 'en')::text$q$),
+  'methodology_title_invalid');
+
+-- Import : postgres de Lovable ou clé service seulement, avec p_user explicite.
+SELECT pg_temp.expect('un visiteur n''importe pas',
+  pg_temp.ask(NULL, $q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'en',
+    '{"en": "Climate collage"}')::text$q$), '42501');
+SELECT pg_temp.expect('un compte n''importe pas, même en son nom',
+  pg_temp.ask('f9a00000-0000-4000-8000-000000000002',
+    $q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'en',
+    '{"en": "Climate collage"}')::text$q$), '42501');
+SELECT pg_temp.expect('l''import écrit les deux langues d''un coup, au nom de p2',
+  pg_temp.as_server($q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'en',
+    '{"en": "Climate collage", "fr": "Fresque du climat"}',
+    '{"en": "Understand climate science", "fr": "Comprendre le climat"}',
+    p_facets => '[{"kind":"hazard","code":"canicule"}]')->>'slug'$q$), 'climate-collage');
+SELECT pg_temp.expect('fiche importée : langue d''origine, deux langues, rien à revoir, version « both », p2 gardien',
+  (SELECT source_language || ':' || title || ':' || (title_i18n->>'fr') || ':' || (summary_i18n->>'fr') || ':'
+     || cardinality(translation_review) || ':'
+     || (SELECT language FROM public.methodology_versions v WHERE v.methodology_id = x.id AND v.version = 1) || ':'
+     || (SELECT count(*) FROM public.methodology_stewards s WHERE s.methodology_id = x.id
+         AND s.user_id = 'f9a00000-0000-4000-8000-000000000002')
+   FROM public.methodologies x WHERE slug = 'climate-collage'),
+  'en:Climate collage:Fresque du climat:Comprendre le climat:0:both:1');
+SELECT pg_temp.expect('un import qui ne change que l''anglais signale le français',
+  pg_temp.as_server($q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'en',
+    '{"en": "Climate collage workshop"}', p_methodology_id => (SELECT id FROM public.methodologies WHERE slug = 'climate-collage'))->>'version'$q$)
+  || ':' || pg_temp.as_server($q$SELECT array_to_string(translation_review, ',') || '|' || (title_i18n->>'fr')
+             FROM public.methodologies WHERE slug = 'climate-collage'$q$),
+  '2:fr|Fresque du climat');
+SELECT pg_temp.expect('l''import refuse une personne sans compte',
+  pg_temp.as_server($q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000099', 'en',
+    '{"en": "Climate collage"}')::text$q$), 'methodology_unknown_user');
+SELECT pg_temp.expect('l''import exige un titre dans la langue d''origine',
+  pg_temp.as_server($q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'fr',
+    '{"en": "Only English"}')::text$q$), 'methodology_language_invalid');
+SELECT pg_temp.expect('l''import refuse un résumé dans une langue sans titre',
+  pg_temp.as_server($q$SELECT public.import_methodology_card('f9a00000-0000-4000-8000-000000000002', 'en',
+    '{"en": "Climate collage"}', '{"fr": "Résumé orphelin"}')::text$q$), 'methodology_language_invalid');
+
 -- ─── Praticien·nes ────────────────────────────────────────────────────────────────────────────────────────────────
 SELECT pg_temp.expect('p2 déclare pratiquer',
   pg_temp.ask('f9a00000-0000-4000-8000-000000000002',
@@ -203,6 +295,9 @@ INSERT INTO ids SELECT id FROM public.methodologies WHERE slug = 'fresque-des-in
 SELECT pg_temp.expect('la variante reprend la fiche et commence à la version 1',
   (SELECT (parent_id = (SELECT min(m::text)::uuid FROM ids WHERE m <> v.id))::text || ':' || current_version || ':' || coalesce(summary, '')
    FROM public.methodologies v WHERE slug = 'fresque-des-inondations-version-rurale'), 'true:1:Un atelier de 3 h');
+SELECT pg_temp.expect('la variante garde les deux langues de l''original, mais pas son titre anglais',
+  (SELECT (title_i18n ? 'en')::text || ':' || (summary_i18n->>'en') || ':' || source_language
+   FROM public.methodologies WHERE slug = 'fresque-des-inondations-version-rurale'), 'false:A 3-hour workshop:fr');
 SELECT pg_temp.expect('les gardien·nes de l''original ne modifient pas la variante',
   pg_temp.ask('f9a00000-0000-4000-8000-000000000004',
     $q$SELECT public.update_methodology((SELECT id FROM public.methodologies WHERE slug = 'fresque-des-inondations-version-rurale'),

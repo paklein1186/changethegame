@@ -4,6 +4,7 @@ import { BadgeCheck, Compass } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useEntityMethodologies } from "@/hooks/useMethodologies";
+import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
 
 /**
  * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle déclare utiliser
@@ -11,7 +12,7 @@ import { useEntityMethodologies } from "@/hooks/useMethodologies";
  * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché.
  */
 export function EntityMethodologies({ entityType, entityId }: { entityType: "GUILD" | "COMPANY"; entityId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data } = useEntityMethodologies(entityType, entityId);
   if (!data || (data.uses.length === 0 && data.members.length === 0)) return null;
   return (
@@ -25,8 +26,10 @@ export function EntityMethodologies({ entityType, entityId }: { entityType: "GUI
           <ul className="space-y-1">
             {data.uses.map((u) => (
               <li key={u.methodology_id} className="text-sm">
-                <Link to={`/methodologies/${u.slug}`} className="font-medium hover:text-primary">{u.title}</Link>
-                {(u.note || u.summary) && <span className="text-muted-foreground"> — {u.note || u.summary}</span>}
+                <Link to={`/methodologies/${u.slug}`} className="font-medium hover:text-primary">{methodologyTitle(u, i18n.language)}</Link>
+                {(u.note || methodologySummary(u, i18n.language)) && (
+                  <span className="text-muted-foreground"> — {u.note || methodologySummary(u, i18n.language)}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -38,7 +41,7 @@ export function EntityMethodologies({ entityType, entityId }: { entityType: "GUI
           <ul className="space-y-2">
             {data.members.map((m) => (
               <li key={m.methodology_id} className="flex flex-wrap items-center gap-2 text-sm">
-                <Link to={`/methodologies/${m.slug}`} className="font-medium hover:text-primary">{m.title}</Link>
+                <Link to={`/methodologies/${m.slug}`} className="font-medium hover:text-primary">{methodologyTitle(m, i18n.language)}</Link>
                 {m.people.map((p) => (
                   <Link key={p.user_id} to={`/users/${p.user_id}`}
                     className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs hover:border-primary/30">
