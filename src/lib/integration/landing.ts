@@ -9,3 +9,11 @@ export function connectorUrl(supabaseUrl: string | undefined): string {
 export function integrationInvite(template: string, origin: string): string {
   return template.replace("{link}", `${origin.replace(/\/+$/, "")}/integrer`);
 }
+
+/**
+ * Une nouvelle discussion dans Claude, la demande déjà écrite mais pas envoyée (PA, 2026-12-14). Claude range
+ * désormais les connecteurs parmi ses plug-ins : la personne doit encore activer Changethegame avant d'envoyer.
+ */
+export function claudeNewChatUrl(prompt: string): string {
+  return `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+}

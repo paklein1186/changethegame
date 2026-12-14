@@ -15452,16 +15452,20 @@
         "done": "You are signed in."
       },
       "connect": {
-        "title": "Add the connector to your assistant",
+        "title": "Add the connector to Claude, once and for all",
         "copyLabel": "Copy the connector address",
-        "claude": "In Claude: Settings → Connectors → Add custom connector, paste this address, then sign in with your changethegame account.",
+        "claude": "In Claude: Settings → Connectors → Add custom connector, paste this address, then sign in with your changethegame account. It then appears among Claude's plug-ins as Changethegame.",
         "others": "Any assistant that accepts a remote MCP connector with OAuth sign-in can do the same. The address alone gives access to nothing: the assistant acts with your account and your rights."
       },
       "ask": {
-        "title": "Ask it to prepare the dossier",
+        "title": "Open a new chat, turn on the plug-in, send the request",
         "copyLabel": "Copy the request",
         "prompt": "Bring our network onto changethegame. Start from what you already know about our projects from our conversations, documents and notes: scope, deliverables, expected outcomes, deadlines, partners and funders. Use our website only to confirm or fill gaps. Check what already exists on changethegame, prepare the integration dossier, then give me the link to review it.",
-        "hint": "Most useful are your conversations with the assistant, your project documents and your notes: they say what each project will deliver better than a website. It first checks whether your network already exists, so nothing is created twice."
+        "hint": "Most useful are your conversations with the assistant, your project documents and your notes: they say what each project will deliver better than a website. It first checks whether your network already exists, so nothing is created twice.",
+        "newChat": "Open a new chat in Claude",
+        "newChatHint": "The request is already there, not yet sent.",
+        "enable": "Before sending: click “+” under the message box → Plug-ins → Connectors, and turn on Changethegame. A chat that has already started does not see a plug-in turned on midway: always start from a new chat.",
+        "otherAssistant": "With another assistant, or if the button does not open Claude, copy the request and paste it into a new chat where the connector is on."
       },
       "review": {
         "title": "Review, correct, validate",

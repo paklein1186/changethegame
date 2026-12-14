@@ -15452,16 +15452,20 @@
         "done": "Vous êtes connecté·e."
       },
       "connect": {
-        "title": "Ajoutez le connecteur à votre assistant",
+        "title": "Ajoutez le connecteur à Claude, une fois pour toutes",
         "copyLabel": "Copier l'adresse du connecteur",
-        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame.",
+        "claude": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, collez cette adresse, puis connectez-vous avec votre compte changethegame. Il apparaît ensuite parmi les plug-ins de Claude, sous le nom Changethegame.",
         "others": "Tout assistant qui accepte un connecteur MCP distant avec connexion OAuth peut faire de même. L'adresse seule ne donne accès à rien : l'assistant agit avec votre compte et vos droits."
       },
       "ask": {
-        "title": "Demandez-lui de préparer le dossier",
+        "title": "Ouvrez une nouvelle discussion, activez le plug-in, envoyez la demande",
         "copyLabel": "Copier la demande",
         "prompt": "Intègre notre réseau à changethegame. Pars d'abord de ce que tu sais déjà de nos projets, par nos conversations, nos documents et nos notes : périmètre, livrables, résultats attendus, échéances, partenaires et financeurs. Sers-toi de notre site seulement pour confirmer ou compléter. Vérifie ce qui existe déjà sur changethegame, prépare le dossier d'intégration, puis donne-moi le lien pour le relire.",
-        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double."
+        "hint": "Le plus utile, ce sont vos conversations avec l'assistant, vos documents de projet et vos notes : ils disent ce que chaque projet va livrer, mieux qu'un site. Il cherche d'abord si votre réseau existe déjà, pour ne rien créer en double.",
+        "newChat": "Ouvrir une nouvelle discussion dans Claude",
+        "newChatHint": "La demande s'y trouve déjà, sans être envoyée.",
+        "enable": "Avant d'envoyer : cliquez sur « + » sous la zone de saisie → Plug-ins → Connecteurs, et activez Changethegame. Une discussion déjà commencée ne voit pas un plug-in activé en cours de route : partez toujours d'une nouvelle discussion.",
+        "otherAssistant": "Avec un autre assistant, ou si le bouton n'ouvre pas Claude, copiez la demande et collez-la dans une nouvelle discussion où le connecteur est actif."
       },
       "review": {
         "title": "Relisez, corrigez, validez",
