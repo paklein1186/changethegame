@@ -4886,6 +4886,9 @@
     "digestSubtitle": "Real matches to review today, based on your projects, guilds and what you can offer.",
     "map": "Match map",
     "titleGuild": "Opportunities around this guild",
+    "subtitleGuild": "Needs of the guild's quests, and who could meet them.",
+    "guildEmpty": "No opportunities yet: they come from the needs written in the guild's quests.",
+    "guildEmptyAction": "See the quests' needs",
     "titleQuest": "Who could help this quest",
     "subtitle": "Needs of projects matched with what members, guilds and organisations can offer.",
     "scope": {
@@ -17290,7 +17293,7 @@
   },
   "guildMemberSectors": {
     "title": "What the network can do",
-    "hint": "Sectors where members have confirmed skills, by number of people.",
+    "hint": "Sectors where the most members have confirmed skills.",
     "people_one": "{{count}} person",
     "people_other": "{{count}} people"
   },

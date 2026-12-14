@@ -4886,6 +4886,9 @@
     "digestSubtitle": "Les rapprochements réels à examiner aujourd’hui, selon vos projets, vos guildes et ce que vous pouvez offrir.",
     "map": "Carte des rapprochements",
     "titleGuild": "Opportunités autour de cette guilde",
+    "subtitleGuild": "Les besoins des quêtes de la guilde, et qui pourrait y répondre.",
+    "guildEmpty": "Aucune opportunité pour l'instant : elles naissent des besoins écrits dans les quêtes de la guilde.",
+    "guildEmptyAction": "Voir les besoins des quêtes",
     "titleQuest": "Qui pourrait aider cette quête",
     "subtitle": "Les besoins des projets rapprochés de ce que les membres, guildes et organisations peuvent offrir.",
     "scope": {
@@ -17290,7 +17293,7 @@
   },
   "guildMemberSectors": {
     "title": "Ce que le réseau sait faire",
-    "hint": "Secteurs où des membres ont des compétences confirmées, en nombre de personnes.",
+    "hint": "Les secteurs où le plus de membres ont des compétences confirmées.",
     "people_one": "{{count}} personne",
     "people_other": "{{count}} personnes"
   },

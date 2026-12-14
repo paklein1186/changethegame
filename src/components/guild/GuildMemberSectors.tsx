@@ -8,7 +8,10 @@ import { useTopics } from "@/hooks/useSupabaseData";
 /**
  * Ce dont le réseau est capable (PA, 2026-12-14 : « guilde en chiffres ») : les secteurs où ses membres ont des
  * compétences confirmées, en nombre de personnes, sans noms. Rien pour une guilde sur invitation vue de dehors.
+ * Les six plus représentés seulement (PA, 2026-12-14 : la liste entière, à une personne chacun, n'apprenait rien).
  */
+export const GUILD_SECTORS_SHOWN = 6;
+
 export function GuildMemberSectors({ guildId }: { guildId: string }) {
   const { t } = useTranslation();
   const { data = [] } = useQuery({
@@ -27,15 +30,17 @@ export function GuildMemberSectors({ guildId }: { guildId: string }) {
     const topic = (topics ?? []).find((x: any) => x.id === id);
     return topic ? translateTopicName(topic.name, t) : null;
   };
+  // La base les rend du plus au moins représenté ; secteurs inconnus écartés avant de couper.
+  const shown = data.filter((s) => name(s.topic_id)).slice(0, GUILD_SECTORS_SHOWN);
+  if (!shown.length) return null;
 
   return (
     <section aria-labelledby={`guild-sectors-${guildId}`}>
       <h3 id={`guild-sectors-${guildId}`} className="mb-1 font-display font-semibold">{t("guildMemberSectors.title")}</h3>
       <p className="mb-3 text-xs text-muted-foreground">{t("guildMemberSectors.hint")}</p>
       <ul className="flex flex-wrap gap-2">
-        {data.map((s) => {
+        {shown.map((s) => {
           const label = name(s.topic_id);
-          if (!label) return null;
           return (
             <li key={s.topic_id} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs">
               <span className="font-medium text-foreground">{label}</span>

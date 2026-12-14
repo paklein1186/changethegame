@@ -687,7 +687,18 @@ export default function GuildDetail() {
           {/* Méthodologies que la guilde publie ou utilise ; rien quand il n'y en a pas. */}
           <EntityMethodologies entityType="GUILD" entityId={guild.id} entityName={guild.name} canCreate={isAdmin} />
 
-          {currentUser.id && <OpportunitiesPanel guildId={guild.id} />}
+          {/* Seulement les besoins des quêtes de la guilde (get_opportunities) ; quand il n'y en a aucun, les admins
+              voient d'où elles viennent, les autres rien. */}
+          {currentUser.id && (
+            <OpportunitiesPanel guildId={guild.id} guildEmpty={isAdmin ? (
+              <p className="rounded-xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+                {t("matchOpportunities.guildEmpty")}{" "}
+                <Button variant="link" size="sm" className="h-auto p-0 align-baseline" onClick={() => setActiveTab("work")}>
+                  {t("matchOpportunities.guildEmptyAction")}
+                </Button>
+              </p>
+            ) : null} />
+          )}
           {isAdmin && <HiddenOpportunitiesHint counts={capabilitiesToConfirm} />}
           {isAdmin && (
             <div id={GUILD_CAPABILITIES_ANCHOR} className="scroll-mt-24">
