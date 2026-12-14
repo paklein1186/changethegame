@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { Crown, Shield, Users, Vote, ArrowRight, Loader2, Plus, Minus, Mail, Lock, Compass, Handshake, Check, Building2 } from "lucide-react";
+import { Crown, Shield, Users, Vote, ArrowRight, Loader2, Plus, Minus, Mail, Lock, Compass, Handshake, Check, Coins, Eye, Sparkles } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -277,6 +277,17 @@ export default function SharesPage() {
                 <li className="flex items-start gap-2"><Vote className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.strategicGovernanceVoting")}</li>
                 <li className="flex items-start gap-2"><Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.operationalDecisionPower")}</li>
                 <li className="flex items-start gap-2"><Users className="h-4 w-4 text-primary mt-0.5 shrink-0" /> {t("uiSharesPage.participationInInnerGovernanceGroup")}</li>
+                <li className="flex items-start gap-2">
+                  <Coins className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="cursor-help border-b border-dotted border-muted-foreground/40">{t("uiSharesPage.dividendEligibility")}</span>
+                      </TooltipTrigger>
+                      <TooltipContent><p className="max-w-xs text-xs">{t("uiSharesPage.dividendsAreDistributedOnlyWhenAnnual")}</p></TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </li>
               </ul>
               <ClassVotesBox shareClass="A" />
 
@@ -310,6 +321,9 @@ export default function SharesPage() {
             <CardContent className="space-y-4">
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start gap-2"><Users className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.accessToAssembliesCommunityEvents")}</li>
+                <li className="flex items-start gap-2"><Compass className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBRoadmap")}</li>
+                <li className="flex items-start gap-2"><Eye className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBVisibility")}</li>
+                <li className="flex items-start gap-2"><Sparkles className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBEarlyAccess")}</li>
                 <li className="flex items-start gap-2"><Vote className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBNoWeighting")}</li>
                 <li className="flex items-start gap-2"><Minus className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBNoDividend")}</li>
               </ul>
@@ -352,11 +366,8 @@ export default function SharesPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge className="bg-muted text-muted-foreground border-0">{t("uiSharesPage.classC")}</Badge>
                 <Badge variant="outline">{t("uiSharesPage.classCPrice")}</Badge>
-                <Badge variant="outline" className="text-[10px]">
-                  <Building2 className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.institutional")}
-                </Badge>
                 <Badge variant="secondary" className="text-[10px]">
-                  <Lock className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.byApplication")}
+                  <Lock className="h-3 w-3 mr-0.5" /> {t("uiSharesPage.classCAdmission")}
                 </Badge>
               </div>
               <CardTitle className="font-display text-xl">{t("uiSharesPage.strategicStewardship")}</CardTitle>
@@ -411,10 +422,9 @@ export default function SharesPage() {
                   <li className="flex items-start gap-2"><span className="text-foreground">•</span> {t("uiSharesPage.minimumStrategicAlignmentReview")}</li>
                   <li className="flex items-start gap-2"><span className="text-foreground">•</span> {t("uiSharesPage.participationInEcosystemInitiatives")}</li>
                   <li className="flex items-start gap-2"><span className="text-foreground">•</span> {t("uiSharesPage.administrativeApproval")}</li>
-                  <li className="flex items-start gap-2"><span className="text-foreground">•</span> {t("uiSharesPage.xpThresholdForRepresentatives")}</li>
                 </ul>
                 <p className="text-xs text-muted-foreground">
-                  {t("uiSharesPage.organisationRepresentativesMustHoldSufficientXp")}
+                  {t("uiSharesPage.classCOrganisationDesignates")}
                 </p>
               </div>
 

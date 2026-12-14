@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { attachEmails } from "@/lib/profileEmails";
+import { SHARE_CLASSES } from "@/lib/colleges";
 import { useState, useEffect } from "react";
 import { Star, Crown, Users, Download, Settings } from "lucide-react";
 import { GovernanceTab } from "./tabs/ContentTabs";
@@ -134,9 +135,10 @@ function CooperativeSettings() {
           <CardTitle className="text-sm font-medium">{t("uiAdminSystemGovernance.votingWeightFormulas")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <p><strong>{t("uiAdminSystemGovernance.classA")}</strong> {t("uiAdminSystemGovernance.log1Shares")}</p>
-          <p><strong>{t("uiAdminSystemGovernance.classB")}</strong> {t("uiAdminSystemGovernance.log1Shares02")}</p>
-          <p className="text-xs text-muted-foreground">{t("uiAdminSystemGovernance.formulasAreAppliedAutomaticallyViaDatabase")}</p>
+          <p><strong>{t("uiAdminSystemGovernance.classA")}</strong> {t("uiAdminSystemGovernance.votes", { count: SHARE_CLASSES.A.votes })}</p>
+          <p><strong>{t("uiAdminSystemGovernance.classC")}</strong> {t("uiAdminSystemGovernance.votes", { count: SHARE_CLASSES.C.votes })}</p>
+          <p><strong>{t("uiAdminSystemGovernance.classB")}</strong> {t("uiAdminSystemGovernance.votes", { count: SHARE_CLASSES.B.votes })}</p>
+          <p className="text-xs text-muted-foreground">{t("uiAdminSystemGovernance.oneVotePerPersonNote")}</p>
         </CardContent>
       </Card>
     </div>
@@ -159,7 +161,7 @@ function ShareholdersList() {
 
   const exportCSV = () => {
     const headers = ["Name", "Email", "Class A", "Class B", "Weight"];
-    const rows = shareholders.map((s: any) => [s.name, s.email, s.total_shares_a, s.total_shares_b, Number(s.governance_weight).toFixed(4)]);
+    const rows = shareholders.map((s: any) => [s.name, s.email, s.total_shares_a, s.total_shares_b, Number(s.governance_weight)]);
     const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -193,7 +195,7 @@ function ShareholdersList() {
                 <TableCell className="text-muted-foreground text-sm">{s.email}</TableCell>
                 <TableCell className="text-right">{s.total_shares_a}</TableCell>
                 <TableCell className="text-right">{s.total_shares_b}</TableCell>
-                <TableCell className="text-right font-mono">{Number(s.governance_weight).toFixed(4)}</TableCell>
+                <TableCell className="text-right font-mono">{Number(s.governance_weight)}</TableCell>
               </TableRow>
             ))}
             {shareholders.length === 0 && (
