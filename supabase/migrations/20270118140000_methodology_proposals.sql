@@ -43,7 +43,7 @@ END $$;
 -- Dépose des méthodologies proposées (1 à 10). Chaque élément :
 --   { title, summary?, description?, license?, topic_ids?: uuid[], facets?: [{kind, code}], audiences?: text[],
 --     publisher_type?: 'GUILD' | 'COMPANY', publisher_id?: uuid, variant_of?: uuid, really_different?: boolean,
---     source?, source_visibility?: 'public' | 'interne' }
+--     language?: 'fr' | 'en', source?, source_visibility?: 'public' | 'interne' }
 -- Vérifie ce que create_methodology vérifiera (longueurs, maisons, facettes, structure éditrice que la personne administre),
 -- pour que la validation ne bute pas plus tard ; la création reste jugée par create_methodology au moment du clic.
 -- Doublons : une méthodologie au nom identique (aux accents, à la casse et à la ponctuation près) n'est pas reproposée :
@@ -163,7 +163,10 @@ BEGIN
     -- Déjà sur changethegame sous ce nom : pas de doublon.
     IF v_variant_id IS NULL AND v_item->'really_different' IS DISTINCT FROM 'true'::jsonb THEN
       SELECT id, slug, title INTO v_same FROM methodologies
-      WHERE NOT is_deleted AND public.methodology_slugify(title) = public.methodology_slugify(v_title)
+      -- Le nom de repli ou l'une de ses traductions (title_i18n, 20270118100000).
+      WHERE NOT is_deleted AND public.methodology_slugify(v_title) IN (public.methodology_slugify(title),
+        CASE WHEN title_i18n ? 'fr' THEN public.methodology_slugify(title_i18n->>'fr') END,
+        CASE WHEN title_i18n ? 'en' THEN public.methodology_slugify(title_i18n->>'en') END)
       ORDER BY created_at LIMIT 1;
       IF FOUND THEN
         v_existing := v_existing || jsonb_build_object('title', left(v_title, 80), 'methodology_id', v_same.id,
@@ -189,7 +192,9 @@ BEGIN
         'publisher_type', CASE WHEN v_pub_name IS NOT NULL THEN v_pub_type END,
         'publisher_id', CASE WHEN v_pub_name IS NOT NULL THEN v_pub_id END,
         'publisher_name', v_pub_name,
-        'variant_of', v_variant_id, 'variant_of_slug', v_variant_slug, 'variant_of_title', v_variant_title)),
+        'variant_of', v_variant_id, 'variant_of_slug', v_variant_slug, 'variant_of_title', v_variant_title,
+        -- Langue des textes proposés (fr ou en), passée à create_methodology / create_variant à la validation.
+        'language', CASE WHEN v_item->>'language' IN ('fr', 'en') THEN v_item->>'language' END)),
       left(nullif(btrim(coalesce(v_item->>'source', '')), ''), 500), left(p_assistant, 60), p_origin, v_vis)
     RETURNING id INTO v_id;
     v_today := v_today + 1;

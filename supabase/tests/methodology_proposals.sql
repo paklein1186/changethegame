@@ -121,6 +121,22 @@ SELECT pg_temp.expect('la variante garde l''original et sa structure éditrice',
 SELECT pg_temp.expect('sans structure, une variante reste possible',
   pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Fresque test du membre')->>'slug'$q$),
   'fresque-test-du-membre');
+SELECT pg_temp.expect('une variante écrite en anglais garde la langue d''origine de l''original',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT concat_ws(',', source_language, title_i18n->>'en', title_i18n ? 'fr')
+    FROM public.methodologies WHERE id = (public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Test fresco for farmers',
+      p_language => 'en', p_publisher_guild_id => 'fa140000-0000-4000-8000-0000000000a1')->>'id')::uuid)$q$),
+  'fr,Test fresco for farmers,false');
+
+-- ─── Langue des propositions (20270118100000) ──────────────────────────────────────────────────────────────────────
+SELECT pg_temp.expect('la langue des textes proposés est gardée pour la création',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT (SELECT payload->>'language' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
+    '[{"title":"Flood mapping workshop","language":"en"}]')#>>'{saved,0,id}')::uuid)$q$),
+  'en');
+UPDATE public.methodologies SET title_i18n = '{"fr":"Fresque test existante","en":"Existing test fresco"}'::jsonb
+WHERE id = 'fa140000-0000-4000-8000-0000000000f1';
+SELECT pg_temp.expect('une méthodologie existante est reconnue sous son nom traduit',
+  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.propose_methodologies('[{"title":"Existing test fresco"}]')#>>'{existing,0,slug}'$q$),
+  'fresque-test-existante');
 
 -- ─── Jamais publiée sans la personne, ni lue ou décidée par une autre ──────────────────────────────────────────────
 INSERT INTO public.assistant_settings (user_id, auto_kinds, auto_internal)

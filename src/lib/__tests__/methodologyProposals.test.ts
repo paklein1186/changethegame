@@ -24,24 +24,30 @@ describe("méthodologies proposées par l'assistant", () => {
   it("prépare create_methodology avec la structure éditrice et la licence par défaut", () => {
     expect(methodologyCreateArgs({ title: " Fresque ", publisher_type: "GUILD", publisher_id: "g1", facets: [{ kind: "hazard", code: "eau" }] })).toEqual({
       p_title: "Fresque", p_summary: null, p_description: null, p_license: "CC BY-SA 4.0", p_topic_ids: [],
-      p_facets: [{ kind: "hazard", code: "eau" }], p_audiences: [], p_publisher_guild_id: "g1", p_publisher_company_id: null,
+      p_facets: [{ kind: "hazard", code: "eau" }], p_audiences: [], p_publisher_guild_id: "g1", p_publisher_company_id: null, p_language: null,
     });
+    expect(methodologyCreateArgs({ title: "Guide", language: "en" }).p_language).toBe("en");
     expect(methodologyCreateArgs({ title: "Guide", publisher_type: "COMPANY", publisher_id: "c1", license: "CC BY 4.0" }))
       .toMatchObject({ p_license: "CC BY 4.0", p_publisher_guild_id: null, p_publisher_company_id: "c1" });
   });
 
-  it("complète une variante seulement de ce que la proposition apporte, sans toucher la licence", () => {
+  it("complète une variante seulement de ce que la proposition apporte, dans sa langue, sans toucher la licence", () => {
     expect(variantNeedsUpdate({ title: "V", summary: "s" })).toBe(false);
     expect(variantNeedsUpdate({ title: "V", facets: [{ kind: "scale", code: "collectif" }] })).toBe(true);
-    const args = variantUpdateArgs(
-      { id: "v1", current_version: 1, title: "V", summary: "s", description: "texte de l'original", cover_image_url: null, audiences: ["Élus"] },
-      ["t-eau"], [{ kind: "hazard", code: "inondation" }],
-      { title: "V", facets: [{ kind: "scale", code: "collectif" }] },
-    );
+    const variant = {
+      id: "v1", current_version: 1, source_language: "fr", cover_image_url: null as string | null, audiences: ["Élus"],
+      summary_i18n: { fr: "résumé", en: "summary" }, description_i18n: { fr: "texte de l'original", en: "original text" },
+    };
+    const args = variantUpdateArgs(variant, ["t-eau"], [{ kind: "hazard", code: "inondation" }],
+      { title: "V", facets: [{ kind: "scale", code: "collectif" }] });
     expect(args).toMatchObject({
-      p_methodology_id: "v1", p_expected_version: 1, p_description: "texte de l'original", p_license: null,
+      p_methodology_id: "v1", p_expected_version: 1, p_language: "fr", p_title: "V", p_summary: "résumé",
+      p_description: "texte de l'original", p_license: null,
       p_topic_ids: ["t-eau"], p_facets: [{ kind: "scale", code: "collectif" }], p_audiences: ["Élus"],
     });
+    // Une proposition en anglais reprend le texte anglais, jamais le français.
+    expect(variantUpdateArgs(variant, [], [], { title: "V", language: "en", audiences: ["Farmers"] }))
+      .toMatchObject({ p_language: "en", p_summary: "summary", p_description: "original text", p_audiences: ["Farmers"] });
   });
 
   it("garde l'éditrice préremplie même absente de la liste, sans doublon", () => {
@@ -57,7 +63,7 @@ function fakeClient(rpcAnswers: Record<string, { data: any; error: any }>) {
   const calls: { name: string; args: any }[] = [];
   const rpc = vi.fn(async (name: string, args: any) => { calls.push({ name, args }); return rpcAnswers[name] ?? { data: null, error: null }; });
   const reads: Record<string, any> = {
-    methodologies: { id: "v1", current_version: 1, title: "Variante", summary: "s", description: "original", cover_image_url: null, audiences: [] },
+    methodologies: { id: "v1", current_version: 1, source_language: "fr", summary_i18n: { fr: "s" }, description_i18n: { fr: "original" }, cover_image_url: null, audiences: [] },
     methodology_topics: [{ topic_id: "t-eau" }],
     methodology_facet_values: [{ kind: "hazard", code: "inondation" }],
   };

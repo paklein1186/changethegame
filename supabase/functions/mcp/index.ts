@@ -1347,19 +1347,22 @@ function methodologyCreateArgs(p = ANY2()) {
     p_facets: p.facets ?? [],
     p_audiences: p.audiences ?? [],
     p_publisher_guild_id: p.publisher_type === "GUILD" ? p.publisher_id ?? null : null,
-    p_publisher_company_id: p.publisher_type === "COMPANY" ? p.publisher_id ?? null : null
+    p_publisher_company_id: p.publisher_type === "COMPANY" ? p.publisher_id ?? null : null,
+    p_language: p.language ?? null
   };
 }
 function variantNeedsUpdate(p = ANY2()) {
   return !!(p.description?.trim() || p.topic_ids?.length || p.facets?.length || p.audiences?.length);
 }
 function variantUpdateArgs(variant = ANY2(), topicIds = ANY2(), facets = ANY2(), p = ANY2()) {
+  const lang = p.language ?? (variant.source_language === "en" ? "en" : "fr");
   return {
     p_methodology_id: variant.id,
     p_expected_version: variant.current_version,
-    p_title: variant.title,
-    p_summary: variant.summary,
-    p_description: p.description?.trim() || variant.description,
+    p_language: lang,
+    p_title: p.title.trim(),
+    p_summary: p.summary?.trim() || variant.summary_i18n?.[lang] || null,
+    p_description: p.description?.trim() || variant.description_i18n?.[lang] || null,
     p_cover_image_url: variant.cover_image_url,
     p_license: null,
     p_topic_ids: p.topic_ids?.length ? p.topic_ids : topicIds ?? [],
@@ -1379,6 +1382,7 @@ async function createProposedMethodology(client = ANY2(), p = ANY2()) {
     p_parent_id: p.variant_of,
     p_title: p.title.trim(),
     p_summary: p.summary?.trim() || null,
+    p_language: p.language ?? null,
     p_publisher_guild_id: publisher.p_publisher_guild_id,
     p_publisher_company_id: publisher.p_publisher_company_id
   });
@@ -1386,7 +1390,7 @@ async function createProposedMethodology(client = ANY2(), p = ANY2()) {
   const created = { id: String(data.id), slug: String(data.slug) };
   if (!variantNeedsUpdate(p)) return created;
   const [card, topics, facets] = await Promise.all([
-    client.from("methodologies").select("id, current_version, title, summary, description, cover_image_url, audiences").eq("id", created.id).single(),
+    client.from("methodologies").select("id, current_version, source_language, summary_i18n, description_i18n, cover_image_url, audiences").eq("id", created.id).single(),
     client.from("methodology_topics").select("topic_id").eq("methodology_id", created.id),
     client.from("methodology_facet_values").select("kind, code").eq("methodology_id", created.id)
   ]);
@@ -2946,17 +2950,18 @@ import { z as z34 } from "npm:zod@^3.25.76";
 var search_methodologies_default = defineTool40({
   name: "search_methodologies",
   title: "Search methodologies",
-  description: METHODOLOGY_DEFINITION + " Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
+  description: METHODOLOGY_DEFINITION + " Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Keywords match both languages of each methodology (French and English); pass `language` to get titles and summaries in the user's language when a translation exists (otherwise the original language), each result saying which language its text is in. Each result has its page url; `declare_my_practice` records that the user practises one.",
   inputSchema: {
     query: z34.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
     hazard: z34.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
     scale: z34.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
     approach: z34.string().trim().min(1).max(40).optional().describe("Relationship to climate, e.g. adapter or attenuer."),
     usage: z34.string().trim().min(1).max(40).optional().describe("Conditions of use, e.g. libre for freely usable methods."),
+    language: z34.enum(["fr", "en"]).optional().describe("Language of the returned titles and summaries (the user's language). Omit for each methodology's original language."),
     limit: z34.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return.")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ query, hazard, scale, approach, usage, limit }, ctx) => {
+  handler: async ({ query, hazard, scale, approach, usage, language, limit }, ctx) => {
     if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
     let ids = null;
@@ -2967,17 +2972,41 @@ var search_methodologies_default = defineTool40({
       const found = (rows3 ?? []).map((r) => String(r.methodology_id));
       ids = ids === null ? found : ids.filter((id) => found.includes(id));
     }
-    let q = client.from("methodologies").select("id, slug, title, summary, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(limit ?? 10);
-    if (query) q = q.or(searchOr(["title", "summary", "description"], query));
+    let q = client.from("methodologies").select("id, slug, title, summary, source_language, title_i18n, summary_i18n, translation_review, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(limit ?? 10);
+    if (query) {
+      q = q.or(searchOr([
+        "title",
+        "summary",
+        "description",
+        "title_i18n->>fr",
+        "title_i18n->>en",
+        "summary_i18n->>fr",
+        "summary_i18n->>en",
+        "description_i18n->>fr",
+        "description_i18n->>en"
+      ], query));
+    }
     if (ids !== null) q = q.in("id", ids.length > 0 ? ids.slice(0, 500) : ["00000000-0000-0000-0000-000000000000"]);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const methodologies = Array.from(data ?? [], (m) => {
       const practitioners = Array.from(Object(m).methodology_practitioners ?? [], (p) => String(Object(p).status ?? ""));
+      const source2 = m.source_language === "en" ? "en" : "fr";
+      const wanted = language ?? source2;
+      const order2 = Array.from(/* @__PURE__ */ new Set([wanted, source2, wanted === "fr" ? "en" : "fr"]));
+      const titles = Object(m.title_i18n);
+      const summaries = Object(m.summary_i18n);
+      const review = Array.from(m.translation_review ?? [], (l) => String(l));
+      const titleLang = order2.find((l) => typeof titles[l] === "string" && titles[l].trim() !== "");
+      const summaryLang = order2.find((l) => typeof summaries[l] === "string" && summaries[l].trim() !== "");
       return {
         id: String(m.id),
-        title: String(m.title ?? ""),
-        summary: m.summary ?? null,
+        title: titleLang ? String(titles[titleLang]).trim() : String(m.title ?? ""),
+        summary: summaryLang ? String(summaries[summaryLang]).trim() : m.summary ?? null,
+        language: titleLang ?? source2,
+        original_language: source2,
+        available_languages: Object.keys(titles).filter((l) => l === "fr" || l === "en"),
+        translation_to_review: [titleLang, summaryLang].some((l) => !!l && review.includes(l)),
         license: String(m.license ?? ""),
         is_variant: m.parent_id !== null,
         practitioners: practitioners.length,
@@ -3045,6 +3074,7 @@ var propose_methodology_default = defineTool42({
         code: z36.string().trim().min(1).max(40)
       })).max(30).optional().describe("approach (relationship to climate): comprendre, attenuer, adapter, emotions, decider. hazard: inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante. scale: individu, collectif, quartier_commune, territoire, region_plus. duration: minutes, heures, journee, jours, semaines, mois. usage (conditions of use): libre, licence (licensed or certified facilitator), commercial, lieu (tied to a place)."),
       audiences: z36.array(z36.string().trim().min(1).max(60)).max(12).optional().describe("Who it is for, e.g. \xE9lus, habitants, agriculteurs."),
+      language: z36.enum(["fr", "en"]).optional().describe("The language its title, summary and description are written in (fr or en). Write them in the user's language; the card is published in that language and can be translated later."),
       publisher: z36.object({
         type: z36.enum(["GUILD", "COMPANY"]),
         id: z36.string().uuid()
@@ -3080,6 +3110,7 @@ var propose_methodology_default = defineTool42({
         publisher_id: m.publisher?.id,
         variant_of: m.variant_of,
         really_different: m.really_different === true,
+        language: m.language,
         source: m.source,
         source_visibility: m.source_visibility ?? "public"
       };

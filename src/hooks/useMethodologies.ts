@@ -1,9 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { FacetKind, FacetValue, MethodologyFacet, MethodologyListItem, PracticeStatus } from "@/lib/methodologies";
+import type { TranslatableMethodology } from "@/lib/methodologyText";
 
 /* Les tables des méthodologies ne sont pas encore dans les types générés : lecture par `as any`, écriture par RPC. */
 const db = supabase as any;
+
+/** Colonnes des textes en deux langues (20270118100000), affichées par src/lib/methodologyText.ts. */
+const TEXT_I18N = "source_language, title_i18n, summary_i18n, translation_review";
 
 export const METHODOLOGY_KEYS = {
   all: ["methodologies"] as const,
@@ -36,7 +40,7 @@ export function useMethodologyList(enabled = true) {
     retry: false,
     queryFn: async (): Promise<MethodologyListItem[]> => {
       const { data, error } = await db.from("methodologies")
-        .select("id, slug, title, summary, cover_image_url, parent_id, audiences, methodology_topics(topic_id), methodology_facet_values(kind, code), methodology_practitioners(status)")
+        .select(`id, slug, title, summary, ${TEXT_I18N}, cover_image_url, parent_id, audiences, methodology_topics(topic_id), methodology_facet_values(kind, code), methodology_practitioners(status)`)
         .eq("is_deleted", false)
         .order("title")
         .limit(1000);
@@ -44,7 +48,9 @@ export function useMethodologyList(enabled = true) {
       return (data ?? []).map((m: any) => {
         const practitioners = (m.methodology_practitioners ?? []) as { status: PracticeStatus }[];
         return {
-          id: m.id, slug: m.slug, title: m.title, summary: m.summary, cover_image_url: m.cover_image_url,
+          id: m.id, slug: m.slug, title: m.title, summary: m.summary, source_language: m.source_language,
+          title_i18n: m.title_i18n, summary_i18n: m.summary_i18n, translation_review: m.translation_review,
+          cover_image_url: m.cover_image_url,
           parent_id: m.parent_id, audiences: m.audiences ?? [],
           topic_ids: (m.methodology_topics ?? []).map((t: any) => t.topic_id),
           facets: (m.methodology_facet_values ?? []) as FacetValue[],
@@ -58,7 +64,9 @@ export function useMethodologyList(enabled = true) {
 
 export interface PersonLite { user_id: string; name: string | null; avatar_url: string | null }
 
-export interface MethodologyDetail {
+type RelatedMethodology = { id: string; slug: string } & TranslatableMethodology;
+
+export interface MethodologyDetail extends TranslatableMethodology {
   id: string;
   slug: string;
   title: string;
@@ -79,10 +87,12 @@ export interface MethodologyDetail {
   updated_at: string;
   topic_ids: string[];
   facets: FacetValue[];
-  parent: { id: string; slug: string; title: string } | null;
-  detachedFrom: { id: string; slug: string; title: string } | null;
-  variants: { id: string; slug: string; title: string; summary: string | null }[];
-  versions: { id: string; version: number; title: string; note: string | null; edited_by: string | null; created_at: string }[];
+  source_language: "fr" | "en";
+  parent: RelatedMethodology | null;
+  detachedFrom: RelatedMethodology | null;
+  variants: (RelatedMethodology & { summary: string | null })[];
+  /** language : langue écrite par cette version (fr, en, both ; vide avant les traductions). */
+  versions: { id: string; version: number; title: string; note: string | null; edited_by: string | null; created_at: string; language: "fr" | "en" | "both" | null }[];
   documents: {
     id: string; kind: "file" | "link"; storage_path: string | null; url: string | null; title: string;
     excerpt: string | null; license: string; created_at: string;
@@ -92,6 +102,12 @@ export interface MethodologyDetail {
   entityUses: { entity_type: "GUILD" | "COMPANY"; entity_id: string; note: string | null; name: string; logo_url: string | null }[];
   publisher: { type: "GUILD" | "COMPANY"; id: string; name: string } | null;
 }
+
+/** Les textes d'une méthodologie lue par une jointure, pour methodologyText. */
+const texts = (m: any): TranslatableMethodology => ({
+  title: m.title, summary: m.summary ?? null, source_language: m.source_language, title_i18n: m.title_i18n,
+  summary_i18n: m.summary_i18n, translation_review: m.translation_review,
+});
 
 async function profilesById(ids: string[]): Promise<Map<string, PersonLite>> {
   const unique = [...new Set(ids.filter(Boolean))];
@@ -112,7 +128,7 @@ export function useMethodology(slug: string | undefined) {
       const [topics, facets, versions, documents, stewards, practitioners, uses, variants, related] = await Promise.all([
         db.from("methodology_topics").select("topic_id").eq("methodology_id", m.id),
         db.from("methodology_facet_values").select("kind, code").eq("methodology_id", m.id),
-        db.from("methodology_versions").select("id, version, title, note, edited_by, created_at").eq("methodology_id", m.id)
+        db.from("methodology_versions").select("id, version, title, note, edited_by, created_at, language").eq("methodology_id", m.id)
           .order("version", { ascending: false }).limit(100),
         db.from("methodology_documents").select("id, kind, storage_path, url, title, excerpt, license, created_at")
           .eq("methodology_id", m.id).order("created_at"),
@@ -120,9 +136,9 @@ export function useMethodology(slug: string | undefined) {
         db.from("methodology_practitioners").select("user_id, status, note, recognised_at, recognised_by, show_on_entities")
           .eq("methodology_id", m.id).limit(500),
         db.from("methodology_entity_uses").select("entity_type, entity_id, note").eq("methodology_id", m.id).limit(200),
-        db.from("methodologies").select("id, slug, title, summary").eq("parent_id", m.id).eq("is_deleted", false).order("title"),
+        db.from("methodologies").select(`id, slug, title, summary, ${TEXT_I18N}`).eq("parent_id", m.id).eq("is_deleted", false).order("title"),
         [m.parent_id, m.detached_from_id].some(Boolean)
-          ? db.from("methodologies").select("id, slug, title").in("id", [m.parent_id, m.detached_from_id].filter(Boolean))
+          ? db.from("methodologies").select(`id, slug, title, ${TEXT_I18N}`).in("id", [m.parent_id, m.detached_from_id].filter(Boolean))
           : Promise.resolve({ data: [] }),
       ]);
       const people = await profilesById([
@@ -143,7 +159,7 @@ export function useMethodology(slug: string | undefined) {
       const entityName = new Map<string, { name: string; logo_url: string | null }>();
       for (const g of guilds.data ?? []) entityName.set(`GUILD:${g.id}`, g);
       for (const c of companies.data ?? []) entityName.set(`COMPANY:${c.id}`, c);
-      const relatedRows = (related.data ?? []) as { id: string; slug: string; title: string }[];
+      const relatedRows = (related.data ?? []) as RelatedMethodology[];
 
       const publisherKey = m.publisher_guild_id ? `GUILD:${m.publisher_guild_id}` : m.publisher_company_id ? `COMPANY:${m.publisher_company_id}` : null;
       const publisherEntity = publisherKey ? entityName.get(publisherKey) : undefined;
@@ -171,7 +187,7 @@ export function useMethodology(slug: string | undefined) {
   });
 }
 
-export interface UserPractice {
+export interface UserPractice extends TranslatableMethodology {
   methodology_id: string;
   slug: string;
   title: string;
@@ -190,31 +206,31 @@ export function useUserMethodologies(userId: string | undefined) {
     retry: false,
     queryFn: async (): Promise<UserPractice[]> => {
       const [practices, stewardships] = await Promise.all([
-        db.from("methodology_practitioners").select("status, show_on_entities, methodologies!inner(id, slug, title, is_deleted)")
+        db.from("methodology_practitioners").select(`status, show_on_entities, methodologies!inner(id, slug, title, ${TEXT_I18N}, is_deleted)`)
           .eq("user_id", userId).eq("methodologies.is_deleted", false),
-        db.from("methodology_stewards").select("methodologies!inner(id, slug, title, is_deleted)")
+        db.from("methodology_stewards").select(`methodologies!inner(id, slug, title, ${TEXT_I18N}, is_deleted)`)
           .eq("user_id", userId).eq("methodologies.is_deleted", false),
       ]);
       if (practices.error) throw practices.error;
       const out = new Map<string, UserPractice>();
       for (const p of practices.data ?? []) {
         const m = p.methodologies;
-        out.set(m.id, { methodology_id: m.id, slug: m.slug, title: m.title, status: p.status, show_on_entities: p.show_on_entities, is_steward: false });
+        out.set(m.id, { ...texts(m), methodology_id: m.id, slug: m.slug, status: p.status, show_on_entities: p.show_on_entities, is_steward: false });
       }
       for (const s of stewardships.data ?? []) {
         const m = s.methodologies;
         const row = out.get(m.id);
         if (row) row.is_steward = true;
-        else out.set(m.id, { methodology_id: m.id, slug: m.slug, title: m.title, status: null, show_on_entities: false, is_steward: true });
+        else out.set(m.id, { ...texts(m), methodology_id: m.id, slug: m.slug, status: null, show_on_entities: false, is_steward: true });
       }
-      return [...out.values()].sort((a, b) => a.title.localeCompare(b.title));
+      return [...out.values()];
     },
   });
 }
 
 export interface EntityMethodologies {
-  uses: { methodology_id: string; slug: string; title: string; summary: string | null; note: string | null }[];
-  members: { methodology_id: string; slug: string; title: string; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] }[];
+  uses: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; note: string | null })[];
+  members: (TranslatableMethodology & { methodology_id: string; slug: string; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] })[];
 }
 
 /** Ce qu'une guilde ou une organisation déclare utiliser, et ce que ses membres pratiquent avec leur accord. */
@@ -226,19 +242,28 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
     retry: false,
     queryFn: async (): Promise<EntityMethodologies> => {
       const [uses, members] = await Promise.all([
-        db.from("methodology_entity_uses").select("note, methodologies!inner(id, slug, title, summary, is_deleted)")
+        db.from("methodology_entity_uses").select(`note, methodologies!inner(id, slug, title, summary, ${TEXT_I18N}, is_deleted)`)
           .eq("entity_type", entityType).eq("entity_id", entityId).eq("methodologies.is_deleted", false),
         db.rpc("entity_member_methodologies", { p_entity_type: entityType, p_entity_id: entityId }),
       ]);
       if (uses.error) throw uses.error;
+      const memberRows = (members.data ?? []) as any[];
+      // entity_member_methodologies rend le titre de repli : les traductions se lisent sur les fiches (lecture publique).
+      const ids = [...new Set(memberRows.map((r) => r.methodology_id))];
+      const { data: translated } = ids.length
+        ? await db.from("methodologies").select(`id, title, summary, ${TEXT_I18N}`).in("id", ids)
+        : { data: [] };
+      const textById = new Map<string, TranslatableMethodology>((translated ?? []).map((m: any) => [m.id, texts(m)]));
       const grouped = new Map<string, EntityMethodologies["members"][number]>();
-      for (const r of (members.data ?? []) as any[]) {
-        if (!grouped.has(r.methodology_id)) grouped.set(r.methodology_id, { methodology_id: r.methodology_id, slug: r.slug, title: r.title, people: [] });
+      for (const r of memberRows) {
+        if (!grouped.has(r.methodology_id)) {
+          grouped.set(r.methodology_id, { ...(textById.get(r.methodology_id) ?? { title: r.title }), methodology_id: r.methodology_id, slug: r.slug, people: [] });
+        }
         grouped.get(r.methodology_id)!.people.push({ user_id: r.user_id, name: r.name, avatar_url: r.avatar_url, status: r.status });
       }
       return {
         uses: (uses.data ?? []).map((u: any) => ({
-          methodology_id: u.methodologies.id, slug: u.methodologies.slug, title: u.methodologies.title,
+          ...texts(u.methodologies), methodology_id: u.methodologies.id, slug: u.methodologies.slug,
           summary: u.methodologies.summary, note: u.note,
         })),
         members: [...grouped.values()],

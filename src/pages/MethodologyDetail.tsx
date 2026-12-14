@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { fr as frLocale, enUS } from "date-fns/locale";
 import {
-  BadgeCheck, BookOpen, Building2, Compass, FileText, GitBranch, History, Link2, Loader2, Pencil, Scissors, ShieldCheck,
-  Upload, UserPlus, Users, X,
+  BadgeCheck, BookOpen, Building2, Compass, FileText, GitBranch, History, Languages, Link2, Loader2, Pencil, Scissors,
+  ShieldCheck, Upload, UserPlus, Users, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/PageShell";
@@ -36,6 +36,9 @@ import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditD
 import {
   DOCUMENTS_BUCKET, FACET_KINDS, canEditMethodology, documentPath, facetLabel, methodologyErrorKey, sortPractitioners,
 } from "@/lib/methodologies";
+import {
+  methodologyLanguage, methodologyReading, methodologySummary, methodologyText, methodologyTitle,
+} from "@/lib/methodologyText";
 
 function PersonChip({ person, suffix }: { person: PersonLite; suffix?: React.ReactNode }) {
   return (
@@ -175,7 +178,8 @@ export default function MethodologyDetail() {
   const { data: topics = [] } = useTopics();
   const { isAdmin: isPlatformAdmin } = useUserRoles(userId ?? undefined);
   const { data: myEntities = [] } = usePublishableEntities(userId ?? undefined, !!userId);
-  useDocumentTitle(m?.title ?? t("methodologies.title"));
+  const lng = i18n.language;
+  useDocumentTitle(m ? methodologyTitle(m, lng) : t("methodologies.title"));
 
   const declare = useMethodologyRpc("declare_practice");
   const withdraw = useMethodologyRpc("withdraw_practice");
@@ -218,13 +222,18 @@ export default function MethodologyDetail() {
   const declarable = myEntities.filter((e) => !usedBy.has(e.value));
   const myUses = myEntities.filter((e) => usedBy.has(e.value));
   const topicNames = (topics as any[]).filter((tp) => m.topic_ids.includes(tp.id));
+  const title = methodologyTitle(m, lng);
+  const summary = methodologySummary(m, lng);
+  const description = methodologyText(m, "description", lng);
+  const reading = methodologyReading(m, lng);
 
   const createVariant = async () => {
     try {
-      // Une variante peut être publiée au nom d'une structure que la personne administre (create_variant vérifie).
+      // Une variante peut être publiée au nom d'une structure que la personne administre (create_variant vérifie) ;
+      // son titre est écrit dans la langue de l'interface.
       const [pubType, pubId] = variantPublisher === "none" ? [null, null] : variantPublisher.split(":");
       const res = await variant.mutateAsync({
-        p_parent_id: m.id, p_title: variantTitle.trim(),
+        p_parent_id: m.id, p_title: variantTitle.trim(), p_language: methodologyLanguage(lng),
         p_publisher_guild_id: pubType === "GUILD" ? pubId : null, p_publisher_company_id: pubType === "COMPANY" ? pubId : null,
       });
       setVariantOpen(false);
@@ -240,19 +249,19 @@ export default function MethodologyDetail() {
         {/* ─── Fiche ─── */}
         <header className="space-y-4">
           <div className="rounded-xl overflow-hidden border border-border">
-            <UnitCoverImage type="COURSE" imageUrl={m.cover_image_url} name={m.title} height="h-48" />
+            <UnitCoverImage type="COURSE" imageUrl={m.cover_image_url} name={title} height="h-48" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-cyan-500/10 text-cyan-700 border-0">{t("methodologies.badge")}</Badge>
             <Badge variant="outline">{m.license}</Badge>
             {m.parent && (
               <Badge variant="outline" className="gap-1"><GitBranch className="h-3 w-3" />
-                <Link to={`/methodologies/${m.parent.slug}`} className="hover:underline">{t("methodologies.variantOf", { title: m.parent.title })}</Link>
+                <Link to={`/methodologies/${m.parent.slug}`} className="hover:underline">{t("methodologies.variantOf", { title: methodologyTitle(m.parent, lng) })}</Link>
               </Badge>
             )}
             {m.detachedFrom && (
               <Badge variant="outline" className="gap-1"><Scissors className="h-3 w-3" />
-                <Link to={`/methodologies/${m.detachedFrom.slug}`} className="hover:underline">{t("methodologies.detachedFrom", { title: m.detachedFrom.title })}</Link>
+                <Link to={`/methodologies/${m.detachedFrom.slug}`} className="hover:underline">{t("methodologies.detachedFrom", { title: methodologyTitle(m.detachedFrom, lng) })}</Link>
               </Badge>
             )}
             {m.publisher && (
@@ -263,8 +272,19 @@ export default function MethodologyDetail() {
               </Badge>
             )}
           </div>
-          <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Compass className="h-7 w-7 text-primary shrink-0" /> {m.title}</h1>
-          {m.summary && <p className="text-lg text-muted-foreground">{m.summary}</p>}
+          <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Compass className="h-7 w-7 text-primary shrink-0" /> {title}</h1>
+          {summary && <p className="text-lg text-muted-foreground">{summary}</p>}
+          {(reading.shownIn || reading.toReview) && (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Languages className="h-3.5 w-3.5" />
+              {reading.shownIn && <span>{t(`methodologies.translation.shownIn.${reading.shownIn}`)}</span>}
+              {reading.toReview && (
+                <Badge variant="outline" className="border-amber-500/40 text-amber-700" title={t("methodologies.translation.toReviewHint")}>
+                  {t("methodologies.translation.toReview")}
+                </Badge>
+              )}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {userId && !mine && (
@@ -323,9 +343,9 @@ export default function MethodologyDetail() {
           )}
         </header>
 
-        {m.description && (
+        {description.text && (
           <Section title={t("methodologies.about")} icon={BookOpen}>
-            <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">{m.description}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">{description.text}</p>
           </Section>
         )}
 
@@ -458,8 +478,8 @@ export default function MethodologyDetail() {
             <ul className="space-y-1.5">
               {m.variants.map((v) => (
                 <li key={v.id}>
-                  <Link to={`/methodologies/${v.slug}`} className="font-medium hover:text-primary">{v.title}</Link>
-                  {v.summary && <span className="text-sm text-muted-foreground"> — {v.summary}</span>}
+                  <Link to={`/methodologies/${v.slug}`} className="font-medium hover:text-primary">{methodologyTitle(v, lng)}</Link>
+                  {methodologySummary(v, lng) && <span className="text-sm text-muted-foreground"> — {methodologySummary(v, lng)}</span>}
                 </li>
               ))}
             </ul>
@@ -473,6 +493,7 @@ export default function MethodologyDetail() {
               <li key={v.id} className="flex flex-wrap gap-x-2 text-muted-foreground">
                 <span className="font-medium text-foreground">{t("methodologies.history.version", { n: v.version })}</span>
                 <span>{formatDistanceToNow(new Date(v.created_at), { addSuffix: true, locale: dateLocale })}</span>
+                {v.language && <span>· {t(`methodologies.history.editedIn.${v.language}`)}</span>}
                 {v.note && <span>— {v.note}</span>}
               </li>
             ))}
@@ -485,7 +506,7 @@ export default function MethodologyDetail() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("methodologies.variants.detachTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("methodologies.variants.detachExplain", { title: m.parent?.title ?? "" })}</AlertDialogDescription>
+            <AlertDialogDescription>{t("methodologies.variants.detachExplain", { title: m.parent ? methodologyTitle(m.parent, lng) : "" })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>

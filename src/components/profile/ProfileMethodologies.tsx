@@ -5,14 +5,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useUserMethodologies } from "@/hooks/useMethodologies";
 import { CREATE_METHODOLOGY_HREF } from "@/lib/methodologyProposals";
+import { methodologyTitle } from "@/lib/methodologyText";
 
 /**
  * « Méthodologies » d'un profil : celles que la personne pratique (déclarée ou reconnue) et celles qu'elle garde.
  * Sur son propre profil (et dans Mon espace › Formations), la personne y trouve aussi « Proposer une méthodologie ».
  */
 export function ProfileMethodologies({ userId, isOwner }: { userId: string; isOwner: boolean }) {
-  const { t } = useTranslation();
-  const { data = [] } = useUserMethodologies(userId);
+  const { t, i18n } = useTranslation();
+  const { data: rows = [] } = useUserMethodologies(userId);
+  const data = rows
+    .map((m) => ({ ...m, shownTitle: methodologyTitle(m, i18n.language) }))
+    .sort((a, b) => a.shownTitle.localeCompare(b.shownTitle));
   if (data.length === 0 && !isOwner) return null;
   return (
     <section className="space-y-3 mt-8" aria-labelledby="profile-methodologies">
@@ -37,7 +41,7 @@ export function ProfileMethodologies({ userId, isOwner }: { userId: string; isOw
             <li key={m.methodology_id}>
               <Link to={`/methodologies/${m.slug}`}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-sm hover:border-primary/30">
-                {m.title}
+                {m.shownTitle}
                 {m.is_steward && (
                   <Badge variant="outline" className="h-5 gap-1 text-[10px]"><ShieldCheck className="h-3 w-3" />{t("methodologies.profile.steward")}</Badge>
                 )}

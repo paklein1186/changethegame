@@ -23,6 +23,7 @@ export default defineTool({
         code: z.string().trim().min(1).max(40),
       })).max(30).optional().describe("approach (relationship to climate): comprendre, attenuer, adapter, emotions, decider. hazard: inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante. scale: individu, collectif, quartier_commune, territoire, region_plus. duration: minutes, heures, journee, jours, semaines, mois. usage (conditions of use): libre, licence (licensed or certified facilitator), commercial, lieu (tied to a place)."),
       audiences: z.array(z.string().trim().min(1).max(60)).max(12).optional().describe("Who it is for, e.g. élus, habitants, agriculteurs."),
+      language: z.enum(["fr", "en"]).optional().describe("The language its title, summary and description are written in (fr or en). Write them in the user's language; the card is published in that language and can be translated later."),
       publisher: z.object({
         type: z.enum(["GUILD", "COMPANY"]),
         id: z.string().uuid(),
@@ -51,7 +52,7 @@ export default defineTool({
         title: m.title, summary: m.summary, description: m.description, license: m.license,
         topic_ids: themes.ids, facets: m.facets ?? [], audiences: m.audiences ?? [],
         publisher_type: m.publisher?.type, publisher_id: m.publisher?.id,
-        variant_of: m.variant_of, really_different: m.really_different === true,
+        variant_of: m.variant_of, really_different: m.really_different === true, language: m.language,
         source: m.source, source_visibility: m.source_visibility ?? "public",
       };
     });

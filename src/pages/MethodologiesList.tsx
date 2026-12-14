@@ -17,6 +17,7 @@ import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditD
 import {
   EMPTY_FILTERS, FACET_KINDS, facetLabel, filterMethodologies, toggleFacet, type MethodologyFilters,
 } from "@/lib/methodologies";
+import { methodologyTitle } from "@/lib/methodologyText";
 
 /** /methodologies : toutes les méthodologies, avec recherche, maisons et taxonomie climat (aléa, échelle, durée, public). */
 export default function MethodologiesList() {
@@ -43,7 +44,11 @@ export default function MethodologiesList() {
     }
   };
 
-  const shown = useMemo(() => filterMethodologies(items, filters), [items, filters]);
+  // Classées par le titre affiché, dans la langue de l'interface.
+  const shown = useMemo(() => filterMethodologies(items, filters)
+    .map((m) => ({ m, title: methodologyTitle(m, i18n.language) }))
+    .sort((a, b) => a.title.localeCompare(b.title, i18n.language))
+    .map(({ m }) => m), [items, filters, i18n.language]);
   // Seules les maisons qui ont au moins une méthodologie sont proposées.
   const usedTopics = useMemo(() => {
     const used = new Set(items.flatMap((m) => m.topic_ids));

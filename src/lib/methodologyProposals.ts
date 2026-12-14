@@ -27,6 +27,8 @@ export interface MethodologyProposalPayload {
   variant_of?: string;
   variant_of_slug?: string;
   variant_of_title?: string;
+  /** Langue des textes proposés : la fiche est écrite dans cette langue (20270118100000). */
+  language?: "fr" | "en";
   /** Écrite à la validation : l'adresse de la fiche créée. */
   slug?: string;
 }
@@ -70,6 +72,7 @@ export function methodologyCreateArgs(p: MethodologyProposalPayload = ANY()): Re
     p_audiences: p.audiences ?? [],
     p_publisher_guild_id: p.publisher_type === "GUILD" ? p.publisher_id ?? null : null,
     p_publisher_company_id: p.publisher_type === "COMPANY" ? p.publisher_id ?? null : null,
+    p_language: p.language ?? null,
   };
 }
 
@@ -80,21 +83,28 @@ export function variantNeedsUpdate(p: MethodologyProposalPayload = ANY()): boole
 
 /**
  * La fiche d'une variante après création, complétée par la proposition : ce que la proposition porte remplace ce qui a
- * été repris de l'original, le reste est gardé (update_methodology réécrit toute la fiche). La licence n'est pas
- * envoyée : une variante garde celle de l'original.
+ * été repris de l'original, le reste est gardé (update_methodology réécrit toute la fiche). Le texte s'écrit dans la
+ * langue de la proposition (sinon la langue d'origine de la fiche, 20270118100000) : on y reprend le texte de cette
+ * langue, jamais celui de l'autre, qu'on enregistrerait sous la mauvaise étiquette. La licence n'est pas envoyée : une
+ * variante garde celle de l'original.
  */
 export function variantUpdateArgs(
-  variant: { id: string; current_version: number; title: string; summary: string | null; description: string | null; cover_image_url: string | null; audiences: string[] | null } = ANY(),
+  variant: {
+    id: string; current_version: number; source_language?: string | null; cover_image_url: string | null; audiences: string[] | null;
+    summary_i18n?: Record<string, string> | null; description_i18n?: Record<string, string> | null;
+  } = ANY(),
   topicIds: string[] = ANY(),
   facets: { kind: string; code: string }[] = ANY(),
   p: MethodologyProposalPayload = ANY(),
 ): Record<string, unknown> {
+  const lang = p.language ?? (variant.source_language === "en" ? "en" : "fr");
   return {
     p_methodology_id: variant.id,
     p_expected_version: variant.current_version,
-    p_title: variant.title,
-    p_summary: variant.summary,
-    p_description: p.description?.trim() || variant.description,
+    p_language: lang,
+    p_title: p.title.trim(),
+    p_summary: p.summary?.trim() || variant.summary_i18n?.[lang] || null,
+    p_description: p.description?.trim() || variant.description_i18n?.[lang] || null,
     p_cover_image_url: variant.cover_image_url,
     p_license: null,
     p_topic_ids: p.topic_ids?.length ? p.topic_ids : topicIds ?? [],
@@ -117,14 +127,14 @@ export async function createProposedMethodology(client: any = ANY(), p: Methodol
   }
   const publisher = methodologyCreateArgs(p);
   const { data, error } = await client.rpc("create_variant", {
-    p_parent_id: p.variant_of, p_title: p.title.trim(), p_summary: p.summary?.trim() || null,
+    p_parent_id: p.variant_of, p_title: p.title.trim(), p_summary: p.summary?.trim() || null, p_language: p.language ?? null,
     p_publisher_guild_id: publisher.p_publisher_guild_id, p_publisher_company_id: publisher.p_publisher_company_id,
   });
   if (error) throw error;
   const created = { id: String(data.id), slug: String(data.slug) };
   if (!variantNeedsUpdate(p)) return created;
   const [card, topics, facets] = await Promise.all([
-    client.from("methodologies").select("id, current_version, title, summary, description, cover_image_url, audiences").eq("id", created.id).single(),
+    client.from("methodologies").select("id, current_version, source_language, summary_i18n, description_i18n, cover_image_url, audiences").eq("id", created.id).single(),
     client.from("methodology_topics").select("topic_id").eq("methodology_id", created.id),
     client.from("methodology_facet_values").select("kind, code").eq("methodology_id", created.id),
   ]);
