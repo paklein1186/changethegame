@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Wand2, Loader2, Plus, X } from "lucide-react";
@@ -13,7 +13,7 @@ interface Suggestion {
 }
 
 /** Needs detected in a quest (written ones and those this kind of project always runs into), for its managers to add or dismiss. */
-export function NeedSuggestionsPanel({ questId }: { questId: string }) {
+export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId: string; autoDetect?: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const currentUser = useCurrentUser();
@@ -29,7 +29,7 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
     enabled: !!currentUser.id && !!questId,
   });
 
-  const { data: rows = [] } = useQuery({
+  const { data: rows = [], isFetched } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("need_suggestions")
@@ -40,6 +40,12 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
     },
     enabled: canManage,
   });
+
+  // Ouvert depuis « À compléter » (PA, 2026-12-14) : sans proposition en attente, on lance la détection une fois.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoDetect && canManage && isFetched && rows.length === 0 && !autoRan.current) { autoRan.current = true; void detect(); }
+  }, [autoDetect, canManage, isFetched, rows.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!canManage) return null;
 

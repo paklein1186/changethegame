@@ -1143,7 +1143,9 @@
     "sortMostXP": "Plus d'XP",
     "sortNewest": "Plus récent",
     "mostShared": "Plus partagés",
-    "recent": "Récent"
+    "recent": "Récent",
+    "less": "Réduire",
+    "allTopics": "Toutes les thématiques"
   },
   "tabs": {
     "needs": "Besoins",
@@ -16969,7 +16971,10 @@
     "othersHint": "Une compétence cochée « offre à part » ou un service que vous avez créé.",
     "othersEmpty": "Aucune offre à part pour l'instant.",
     "create": "Créer une offre",
-    "empty": "{{name}} ne propose encore rien à réserver."
+    "empty": "{{name}} ne propose encore rien à réserver.",
+    "seeAll": "Compétences et services",
+    "moreOffers_one": "+ {{count}} autre offre",
+    "moreOffers_other": "+ {{count}} autres offres"
   },
   "questTeamSkills": {
     "title": "Dans l'équipe",
@@ -16997,6 +17002,60 @@
     "post": "Publication",
     "someone": "Quelqu'un",
     "updateOf": "Nouvelle · {{place}}"
+  },
+  "exploreUserCard": {
+    "skills": "Compétences",
+    "moreSkills_one": "+ {{count}} compétence",
+    "moreSkills_other": "+ {{count}} compétences",
+    "services_one": "{{count}} service à réserver",
+    "services_other": "{{count}} services à réserver"
+  },
+  "guildMemberSectors": {
+    "title": "Ce que le réseau sait faire",
+    "hint": "Secteurs où des membres ont des compétences confirmées, en nombre de personnes.",
+    "people_one": "{{count}} personne",
+    "people_other": "{{count}} personnes"
+  },
+  "entityCompletion": {
+    "title": "À compléter",
+    "subtitle_one": "Il manque encore {{count}} élément pour que votre page donne envie : on vous propose de quoi le remplir, vous choisissez.",
+    "subtitle_other": "Il manque encore {{count}} éléments pour que votre page donne envie : on vous propose de quoi les remplir, vous choisissez.",
+    "hide": "Masquer",
+    "saveFailed": "Enregistrement refusé : vérifiez que vous gérez bien cette page.",
+    "saved": "C'est en ligne.",
+    "publish": "Publier",
+    "siteLabel": "Adresse du site",
+    "sitePlaceholder": "monsite.fr",
+    "steps": {
+      "presentation": {
+        "title": "Une présentation",
+        "hint": "Rédigée d'après votre site ou quelques mots de vous, à relire avant de publier.",
+        "propose": "Proposer une présentation",
+        "notes": "Pas de site ? Dites en quelques mots ce que vous faites, pour qui et où.",
+        "fromNotes": "Rédiger à partir de ces mots",
+        "draft": "Présentation",
+        "review": "Relisez : rien n'est publié avant que vous cliquiez sur « Publier ».",
+        "failed": "Aucune proposition pour l'instant : écrivez quelques mots ci-dessous ou rédigez vous-même."
+      },
+      "picture": {
+        "title": "Un logo ou une image",
+        "titleCover": "Une image de couverture",
+        "hint": "Choisissez parmi les images de votre site, ou importez la vôtre.",
+        "propose": "Chercher sur le site",
+        "pick": "Images trouvées sur le site : cliquez sur celle à utiliser.",
+        "use": "Utiliser",
+        "none": "Aucune image utilisable sur ce site : importez la vôtre.",
+        "upload": "Ou importer une image"
+      },
+      "first_need": {
+        "title": "Un premier besoin",
+        "hint": "Ce qui vous aiderait maintenant : des pistes d'après votre titre et votre présentation, à ajouter en un clic.",
+        "noQuest": "Les besoins se publient dans une quête : créez la première, puis revenez ici.",
+        "createQuest": "Créer une première quête",
+        "forQuest": "Pour la quête",
+        "writeOwn": "Ou écrire un besoin vous-même"
+      }
+    }
   },
   "assumedNeedsReview": {
     "title_one": "{{count}} besoin supposé attend votre avis",
