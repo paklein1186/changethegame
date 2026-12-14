@@ -45,3 +45,11 @@ export function arrangeBySector<T extends SectorFields>(items: T[], owner: boole
 export function sectorGroupIds<T extends SectorFields>(group: SectorGroup<T>): string[] {
   return group.items.flatMap((i) => i.ids ?? [i.id]);
 }
+
+/**
+ * Les secteurs phares d'un profil (PA, 2026-12-14) : les 2-3 secteurs validés les plus fournis, pour l'aperçu ; la
+ * liste complète reste dans l'onglet « Compétences et services ». À égalité, l'ordre reçu (le plus sûr d'abord).
+ */
+export function topSectors<T extends SectorFields>(items: T[], count = 3): SectorGroup<T>[] {
+  return arrangeBySector(items, false).filter((g) => g.sectorId !== null).slice(0, count);
+}

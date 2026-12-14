@@ -63,6 +63,7 @@ import { LivingTab } from "@/components/living/LivingTab";
 import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { ProfileSkillsServices } from "@/components/profile/ProfileSkillsServices";
+import { ProfileTopSectors } from "@/components/profile/ProfileTopSectors";
 import { formatPrice } from "@/lib/profileOffers";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
@@ -769,6 +770,9 @@ function UserProfileInner() {
 
             {/* Bio */}
             {profile.bio && <GuestContentGate blur><AboutSection bio={trBio || profile.bio} /></GuestContentGate>}
+
+            {/* Secteurs phares : les plus fournis ; la liste complète est dans l'onglet Compétences et services. */}
+            <ProfileTopSectors userId={profile.userId} onSeeAll={() => setTab("services")} />
 
             {/* Activity summary */}
             <ActivitySummary

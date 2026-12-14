@@ -16967,5 +16967,12 @@
     "alsoBrings": "The team also brings",
     "otherSkills": "Other skills",
     "someone": "A member"
+  },
+  "profileTopSectors": {
+    "title": "Main sectors",
+    "seeAll_one": "See the skill",
+    "seeAll_other": "See all {{count}} skills",
+    "more_one": "+ {{count}} more",
+    "more_other": "+ {{count}} more"
   }
 }
