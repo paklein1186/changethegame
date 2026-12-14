@@ -153,7 +153,7 @@ export default function SharesPage() {
           purchase_price_per_share: sharePrice,
           total_paid: totalPaid,
         });
-        toast({ title: t("uiSharesPage.sharesPurchased"), description: `${quantity} Class B share(s) added.` });
+        toast({ title: t("uiSharesPage.sharesPurchased"), description: t("uiSharesPage.sharesAdded", { count: quantity }) });
         setShowBuyB(false);
         setQuantity(1);
       }

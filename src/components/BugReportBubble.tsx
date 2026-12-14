@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { Bug, X, Send, ImagePlus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { OPEN_BUG_REPORT_EVENT } from "@/lib/contactMail";
 
 export function BugReportBubble() {
   const { t } = useTranslation();
@@ -17,6 +18,13 @@ export function BugReportBubble() {
   const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
+
+  // `/bugs` et le contact ouvrent la bulle : c'est le seul chemin qui envoie vraiment un rapport.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_BUG_REPORT_EVENT, show);
+    return () => window.removeEventListener(OPEN_BUG_REPORT_EVENT, show);
+  }, []);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];

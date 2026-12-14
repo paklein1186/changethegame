@@ -16,7 +16,6 @@ const TEAM = [
   { key: "pa", name: "Pierre-Alexandre Klein", initials: "PA" },
   { key: "emelie", name: "Emelie Bergius", initials: "EB" },
   { key: "jeanPhilippe", name: "Jean-Philippe Vaudet", initials: "JV" },
-  { key: "yannick", name: "Yannick Vilain", initials: "YV" },
 ] as const;
 
 /** Founding members of the cooperative — add an entry only once the organization has agreed to be listed. */

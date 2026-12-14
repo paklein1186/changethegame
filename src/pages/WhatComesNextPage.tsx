@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { PageShell } from "@/components/PageShell";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -17,10 +18,11 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
   const items = t("whatComesNextPage.items", { returnObjects: true }) as string[];
 
   const handleSubmit = async () => {
-    if (!text.trim()) return;
+    // Réservée aux comptes : la base refuse les visiteurs, et l'ancien écran affichait quand même « merci ».
+    if (!text.trim() || !user) return;
     setSending(true);
     try {
-      await supabase.from("feature_suggestions").insert({
+      const { error } = await supabase.from("feature_suggestions").insert({
         user_id: user?.id ?? null,
         original_text: text.trim(),
         source: "OTHER",
@@ -28,6 +30,7 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
         status: "NEW",
         user_explicit: true,
       } as any);
+      if (error) throw error;
       toast.success(t("whatComesNextPage.successToast"));
       setText("");
     } catch {
@@ -64,6 +67,12 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
           </div>
         </div>
 
+        {!user ? (
+          <div className="mt-12 space-y-3">
+            <p className="text-sm text-muted-foreground">{t("whatComesNextPage.signInToSuggest")}</p>
+            <Button asChild variant="outline" size="sm"><Link to="/login">{t("whatComesNextPage.signIn")}</Link></Button>
+          </div>
+        ) : (
         <div className="mt-12 space-y-4">
           <Textarea
             value={text}
@@ -80,6 +89,7 @@ export default function WhatComesNextPage({ embedded }: { embedded?: boolean }) 
             {sending ? t("whatComesNextPage.sending") : t("whatComesNextPage.sendButton")}
           </Button>
         </div>
+        )}
       </div>
   );
   if (embedded) return content;

@@ -1806,7 +1806,9 @@
     "sending": "Envoi…",
     "sendButton": "Envoyer aux bâtisseurs",
     "successToast": "Merci — votre idée a été plantée.",
-    "errorToast": "Quelque chose s'est mal passé. Veuillez réessayer."
+    "errorToast": "Quelque chose s'est mal passé. Veuillez réessayer.",
+    "signInToSuggest": "Connectez-vous pour proposer une idée : elle arrive à l'équipe avec votre profil, pour qu'on puisse vous répondre.",
+    "signIn": "Se connecter"
   },
   "cooperativeVenturePage": {
     "badge": "Venture coopérative",
@@ -2291,7 +2293,7 @@
       "Actions de gamification"
     ],
     "demurrageTitle": "Décroissance (Redistribution mensuelle) :",
-    "demurrageP": "Les crédits sont soumis à un taux de redistribution mensuel de 1,5 %. Les soldes inactifs retournent progressivement à la Trésorerie de la Plateforme, qui les réinvestit dans des quêtes collectives, initiatives territoriales et développement de l'écosystème.",
+    "demurrageP": "Les crédits sont soumis à un taux de redistribution mensuel de 1 %. Les soldes inactifs retournent progressivement à la Trésorerie de la Plateforme, qui les réinvestit dans des quêtes collectives, initiatives territoriales et développement de l'écosystème.",
     "creditsCallout": "Crédits ≠ Argent · Crédits ≠ Investissement · Crédits ≠ Capital",
     "creditsCalloutSub": "Les crédits sont un outil de coordination et de réciprocité, pas un actif financier.",
     "learnMoreCredits": "En savoir plus sur l'économie des Crédits →",
@@ -2442,7 +2444,7 @@
     "s4Title": "4. Isolation des données de territoire, guilde et quête",
     "s4P": "Les données au sein des guildes, entreprises et quêtes sont isolées pour les membres autorisés. Le contenu public est visible par tous les utilisateurs ; le contenu privé est restreint par contrôle d'accès basé sur les rôles.",
     "s5Title": "5. Cookies et analytique",
-    "s5P": "Nous utilisons des cookies essentiels, analytiques et de préférence. Voir notre <a href='/legal?tab=terms#cookies'>Politique de Cookies</a> pour plus de détails.",
+    "s5P": "Nous utilisons des cookies essentiels, analytiques et de préférence. Voir notre <a href='/cookies'>Politique de Cookies</a> pour plus de détails.",
     "s6Title": "6. Services tiers",
     "s6P": "Nous utilisons des prestataires de services pour le traitement des paiements, l'hébergement et l'analytique. Tous opèrent sous des accords stricts de protection des données.",
     "s7Title": "7. Conservation des données",
@@ -2481,18 +2483,20 @@
   },
   "contactPage": {
     "reachOut": "Nous contacter",
-    "reachOutP": "Vous avez une question, une demande ou un problème ? Nous répondons à tous les messages.",
-    "namePlaceholder": "Nom",
-    "emailPlaceholder": "E-mail",
-    "typePlaceholder": "Type de demande (optionnel)",
-    "typeBug": "Rapport de bug",
-    "typeFeedback": "Retour d'expérience",
-    "typeSupport": "Support",
-    "typePartnership": "Partenariat",
+    "reachOutP": "Une question, une demande, une idée de partenariat ? Écrivez-nous : nous répondons à chaque message.",
+    "typePlaceholder": "Type de demande",
     "messagePlaceholder": "Votre message…",
-    "sendMessage": "Envoyer le message",
-    "successToast": "Merci ! Nous reviendrons vers vous rapidement.",
-    "otherChannels": "Autres canaux"
+    "otherChannels": "Autres canaux",
+    "types": {
+      "support": "Question ou aide",
+      "feedback": "Retour d'expérience",
+      "partnership": "Partenariat",
+      "bug": "Signaler un bug"
+    },
+    "openMail": "Préparer l'e-mail",
+    "mailNote": "Votre messagerie s'ouvre avec le message prêt, adressé à {{email}} : il part quand vous l'envoyez.",
+    "bugHint": "Un bug se signale depuis la bulle en bas de l'écran : elle joint la page concernée et, si vous voulez, une capture.",
+    "openBugReport": "Ouvrir le signalement de bug"
   },
   "territoryAgentsPage": {
     "whatAnalyze": "Ce que les Agents de Territoire analysent",
@@ -11272,14 +11276,9 @@
     "session": "Séance"
   },
   "uiBugReportingPage": {
-    "bugReportSubmittedThankYou": "Signalement envoyé. Merci !",
     "reportABug": "Signaler un bug",
-    "ifSomethingIsBrokenConfusingOr": "Si quelque chose ne marche pas, est confus ou incomplet, nous voulons le savoir. La plateforme évolue avec vos retours.",
-    "bugTitle": "Titre du bug",
-    "stepsToReproduce": "Étapes pour reproduire…",
-    "linkToImpactedPageOptional": "Lien vers la page concernée (facultatif)",
-    "submitBugReport": "Envoyer le signalement",
-    "deviceBrowser": "Appareil / navigateur"
+    "useTheBubble": "Le signalement se fait depuis la bulle en bas à gauche de l'écran : décrivez ce qui ne va pas, joignez une capture si vous le souhaitez, et le rapport nous parvient avec l'adresse de la page.",
+    "openTheBubble": "Ouvrir le signalement"
   },
   "uiBuyXpPage": {
     "exchangeFailed": "L'échange a échoué",
@@ -12636,7 +12635,9 @@
     "classBVisibility": "Visibilité en tant que copropriétaire",
     "classBEarlyAccess": "Accès anticipé aux nouvelles fonctionnalités",
     "classCOrganisationDesignates": "Une organisation sociétaire désigne parmi ses membres la personne qui siège et vote pour elle, une à la fois.",
-    "classCAdmission": "Sur agrément du cercle restreint"
+    "classCAdmission": "Sur agrément du cercle restreint",
+    "sharesAdded_one": "{{count}} part de classe B ajoutée.",
+    "sharesAdded_other": "{{count}} parts de classe B ajoutées."
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",
@@ -14130,8 +14131,7 @@
     "legalChangethegameXyz": "legal@changethegame.xyz"
   },
   "uiContactPage": {
-    "email": "E-mail :",
-    "helloChangethegameXyz": "hello@changethegame.xyz"
+    "email": "E-mail :"
   },
   "uiPrivacyPage": {
     "privacyChangethegameXyz": "privacy@changethegame.xyz"
