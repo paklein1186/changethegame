@@ -63,6 +63,7 @@ import { LivingTab } from "@/components/living/LivingTab";
 import { Leaf, Bot } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { ProfileSkillsServices } from "@/components/profile/ProfileSkillsServices";
+import { ProfileMethodologies } from "@/components/profile/ProfileMethodologies";
 import { ProfileTopSectors } from "@/components/profile/ProfileTopSectors";
 import { ProfileOffersPreview } from "@/components/profile/ProfileOffersPreview";
 import { formatPrice } from "@/lib/profileOffers";
@@ -896,6 +897,8 @@ function UserProfileInner() {
         <TabsContent value="services">
           <ProfileSkillsServices userId={profile.userId} name={profile.name?.split(" ")[0] || profile.name || ""}
             isOwner={isOwnProfile} showSkills={isLoggedIn} services={filteredServices} />
+          {/* Méthodologies pratiquées (déclarées ou reconnues) et gardées (PA, 2026-12-14). */}
+          <ProfileMethodologies userId={profile.userId} isOwner={isOwnProfile} />
         </TabsContent>
 
         {/* ─── Territories ─── */}

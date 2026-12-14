@@ -2848,13 +2848,97 @@ var suggest_entity_edit_default = defineTool39({
   }
 });
 
+// src/lib/mcp/tools/search-methodologies.ts
+import { defineTool as defineTool40 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z34 } from "npm:zod@^3.25.76";
+var search_methodologies_default = defineTool40({
+  name: "search_methodologies",
+  title: "Search methodologies",
+  description: "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) or scale (individu, collectif, quartier_commune, territoire, region_plus). Each result has its page url; `declare_my_practice` records that the user practises one.",
+  inputSchema: {
+    query: z34.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
+    hazard: z34.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
+    scale: z34.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
+    limit: z34.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ query, hazard, scale, limit }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    let ids = null;
+    for (const [kind, code] of [["hazard", hazard], ["scale", scale]]) {
+      if (!code) continue;
+      const { data: rows3, error: facetError } = await client.from("methodology_facet_values").select("methodology_id").eq("kind", String(kind)).eq("code", String(code)).limit(1e3);
+      if (facetError) return { content: [{ type: "text", text: facetError.message }], isError: true };
+      const found = (rows3 ?? []).map((r) => String(r.methodology_id));
+      ids = ids === null ? found : ids.filter((id) => found.includes(id));
+    }
+    let q = client.from("methodologies").select("id, slug, title, summary, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(limit ?? 10);
+    if (query) q = q.or(searchOr(["title", "summary", "description"], query));
+    if (ids !== null) q = q.in("id", ids.length > 0 ? ids.slice(0, 500) : ["00000000-0000-0000-0000-000000000000"]);
+    const { data, error } = await q;
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const methodologies = Array.from(data ?? [], (m) => {
+      const practitioners = Array.from(Object(m).methodology_practitioners ?? [], (p) => String(Object(p).status ?? ""));
+      return {
+        id: String(m.id),
+        title: String(m.title ?? ""),
+        summary: m.summary ?? null,
+        license: String(m.license ?? ""),
+        is_variant: m.parent_id !== null,
+        practitioners: practitioners.length,
+        recognised_practitioners: practitioners.filter((s) => s === "recognised").length,
+        url: `${SITE}/methodologies/${String(m.slug ?? "")}`
+      };
+    });
+    const payload = {
+      count: methodologies.length,
+      methodologies,
+      next_steps: [`declare_my_practice records that the user practises one of them. All methodologies: ${SITE}/methodologies.`]
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/declare-my-practice.ts
+import { defineTool as defineTool41 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z35 } from "npm:zod@^3.25.76";
+var declare_my_practice_default = defineTool41({
+  name: "declare_my_practice",
+  title: "Declare that I practise a methodology",
+  description: "Record, exactly as \xAB Je pratique cette m\xE9thodologie \xBB on its page, that the signed-in user practises a methodology (take methodology_id from `search_methodologies`). It appears on the methodology's page and the user's profile as \xAB pratique \xBB (declared by the person); only a steward of the methodology can make it \xAB reconnu\xB7e \xBB, and its stewards are told. Calling it again only updates the note. It is never shown on the pages of the user's organisations unless the user turns that on from the methodology's page. Only do it when the user says they practise this methodology.",
+  inputSchema: {
+    methodology_id: z35.string().uuid().describe("The methodology id, from search_methodologies."),
+    note: z35.string().trim().max(500).optional().describe("Optional short note in the user's words: how or how often they practise it.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ methodology_id, note }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: methodology, error: readError } = await client.from("methodologies").select("id, slug, title").eq("id", methodology_id).eq("is_deleted", false).maybeSingle();
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    if (!methodology) return { content: [{ type: "text", text: "Methodology not found: read search_methodologies for its id." }], isError: true };
+    const { error } = await client.rpc("declare_practice", { p_methodology_id: methodology_id, p_note: note ?? null });
+    if (error) return { content: [{ type: "text", text: `Nothing was recorded: ${error.message}` }], isError: true };
+    const url = `${SITE}/methodologies/${String(methodology.slug ?? "")}`;
+    const payload = {
+      methodology_id,
+      title: String(methodology.title ?? ""),
+      status: "declared",
+      url,
+      next_step: "Tell the user they now appear among its practitioners as \xAB pratique \xBB; a steward can recognise their practice, and they can choose on the page (url) to show it on their organisations' pages."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, `search_methodologies` to find methods for facing climate crises (open-licence cards with their practitioners) and `declare_my_practice` when the user says they practise one (a steward recognises it later), the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2900,7 +2984,9 @@ var mcp_default = defineMcp({
     leave_my_subtask_default,
     set_quest_status_default,
     list_my_integration_drafts_default,
-    suggest_entity_edit_default
+    suggest_entity_edit_default,
+    search_methodologies_default,
+    declare_my_practice_default
   ]
 });
 

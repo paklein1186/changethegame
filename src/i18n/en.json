@@ -16058,6 +16058,18 @@
     "collegeSeatsEnded": {
       "title": "Your college seats end",
       "body": "The share that carried them was refunded or is no longer admitted: {{houses}}"
+    },
+    "methodologyPracticeDeclared": {
+      "title": "New practice of “{{methodology}}”",
+      "body": "{{actor}} says they practise this methodology: recognise it if you have seen them at work"
+    },
+    "methodologyPracticeRecognised": {
+      "title": "Practice recognised",
+      "body": "{{actor}} recognises your practice of “{{methodology}}”"
+    },
+    "methodologyStewardAdded": {
+      "title": "You steward a methodology",
+      "body": "{{actor}} made you a steward of “{{methodology}}”"
     }
   },
   "guildDelete": {
@@ -16544,7 +16556,7 @@
     "METHODOLOGY": "Methodology"
   },
   "methodologyQuests": {
-    "title": "Methodologies",
+    "title": "“Methodology” quests",
     "subtitle": "Quests that share a method, open to everyone or to their guild's members.",
     "badge": "Quest · methodology",
     "membersOnly": "Guild members"
@@ -17212,6 +17224,157 @@
       "college_no_designated_person": "First designate the person who sits for the organisation.",
       "college_not_admin": "Only the organisation's admins choose its colleges.",
       "college_not_member": "The designated person must be a member of the organisation."
+    }
+  },
+  "methodologies": {
+    "title": "Methodologies",
+    "subtitle": "Proven methods for facing climate crises: their card, open documents, variants and the people who practise them.",
+    "exploreSubtitle": "Methods shared under an open licence, with the people who practise them.",
+    "seeAll": "All methodologies",
+    "badge": "Methodology",
+    "variantBadge": "Variant",
+    "propose": "Propose a methodology",
+    "searchPlaceholder": "Search a methodology",
+    "house": "Houses",
+    "allHouses": "All houses",
+    "clearFilters": "Clear filters",
+    "empty": "No methodology yet.",
+    "noMatch": "No methodology matches these filters.",
+    "notFound": "This methodology does not exist or was removed.",
+    "backToList": "Back to methodologies",
+    "practitionersCount_one": "{{count}} practitioner",
+    "practitionersCount_other": "{{count}} practitioners",
+    "recognisedCount_one": "{{count}} recognised",
+    "recognisedCount_other": "{{count}} recognised",
+    "about": "The method",
+    "variantOf": "Variant of “{{title}}”",
+    "detachedFrom": "Derived from “{{title}}”",
+    "publishedBy": "Published by {{name}}",
+    "fromQuest": "Taken over from a “Methodology” quest:",
+    "fromQuestLink": "see the original quest",
+    "facets": {
+      "hazard": "Hazard",
+      "scale": "Scale",
+      "duration": "Duration",
+      "audience": "Audience"
+    },
+    "edit": {
+      "button": "Edit the card",
+      "createTitle": "Propose a methodology",
+      "createHint": "You become its steward. The card and its documents are public, under an open licence.",
+      "editTitle": "Edit the card",
+      "editHint": "Every edit creates a new version; earlier ones stay in the history.",
+      "title": "Name",
+      "summary": "In one or two sentences",
+      "description": "Description",
+      "cover": "Image (address)",
+      "license": "Licence",
+      "licenseLocked": "A variant keeps the original's licence (share-alike).",
+      "houses": "Houses",
+      "audiencesPlaceholder": "Elected officials, residents, farmers… (comma-separated)",
+      "publisher": "Publish on behalf of",
+      "publisherNone": "In my name",
+      "note": "What changes",
+      "notePlaceholder": "Optional: one line for the history",
+      "create": "Publish",
+      "save": "Save a new version",
+      "created": "Methodology published",
+      "saved": "New version saved"
+    },
+    "practice": {
+      "declare": "I practise this methodology",
+      "declared": "Noted: you now appear among practitioners. Its stewards can recognise your practice.",
+      "youDeclared": "You practise this methodology. Its stewards can recognise your practice.",
+      "youAreRecognised": "Your practice is recognised by a steward.",
+      "showOnEntities": "Show on my organisations' pages",
+      "withdraw": "I no longer practise it",
+      "signInToDeclare": "Sign in to say you practise it."
+    },
+    "practitioners": {
+      "title": "Practitioners",
+      "explain": "“Practises”: the person says so. “Recognised”: a steward attests it.",
+      "empty": "Nobody has declared it yet.",
+      "declared": "Practises",
+      "recognised": "Recognised",
+      "recognise": "Recognise",
+      "unrecognise": "Withdraw recognition"
+    },
+    "stewards": {
+      "title": "Stewards",
+      "explain": "They keep the card up to date and recognise practitioners.",
+      "add": "Make steward",
+      "remove": "Remove from stewards"
+    },
+    "documents": {
+      "title": "Documents",
+      "licenseNote": "Public documents, under {{license}} unless stated otherwise.",
+      "empty": "No document yet.",
+      "upload": "Upload a file",
+      "linkPlaceholder": "Address of an online document",
+      "addLink": "Add the link",
+      "added": "Document added",
+      "remove": "Remove the document",
+      "hosted": "Hosted on changethegame",
+      "externalSource": "Source: {{url}}"
+    },
+    "entities": {
+      "title": "Organisations that use it",
+      "empty": "No organisation has declared it yet.",
+      "choose": "One of my organisations",
+      "declare": "We use it",
+      "declared": "Noted on the organisation's page",
+      "undeclare": "{{name}} no longer uses it"
+    },
+    "variants": {
+      "title": "Variants",
+      "create": "Create a variant",
+      "titleLabel": "Variant name",
+      "hint": "The variant starts from the current card and has its own history. You become its steward.",
+      "confirm": "Create",
+      "created": "Variant created",
+      "detach": "Detach",
+      "detachTitle": "Detach this variant?",
+      "detachExplain": "It becomes a methodology of its own; its page will say it derives from “{{title}}”.",
+      "detached": "Variant detached"
+    },
+    "history": {
+      "title": "History",
+      "version": "Version {{n}}"
+    },
+    "entityBlock": {
+      "title": "Methodologies",
+      "weUse": "We use",
+      "membersPractise": "Practised by our members"
+    },
+    "profile": {
+      "title": "Methodologies",
+      "steward": "Steward",
+      "emptyOwner": "You have not declared any methodology yet.",
+      "browse": "Browse methodologies"
+    },
+    "errors": {
+      "generic": "The action did not go through.",
+      "not_authenticated": "Sign in first.",
+      "methodology_forbidden": "Your rights do not allow it.",
+      "methodology_not_found": "This methodology does not exist or was removed.",
+      "methodology_title_invalid": "The name must be 2 to 200 characters long.",
+      "methodology_text_too_long": "The text is too long.",
+      "methodology_cover_invalid": "The image must be a web address (no generated image).",
+      "methodology_license_invalid": "Licence too long.",
+      "methodology_license_locked": "A variant keeps the original's licence.",
+      "methodology_audiences_invalid": "Twelve audiences at most, 60 characters each.",
+      "methodology_unknown_topic": "One of the houses does not exist (eight at most).",
+      "methodology_unknown_facet": "One of the categories does not exist.",
+      "methodology_publisher_forbidden": "Only this organisation's admins publish on its behalf.",
+      "methodology_one_publisher": "A single publishing organisation.",
+      "methodology_steward_not_member": "Stewards must be members of the publishing organisation.",
+      "methodology_rate_limited": "Ten methodologies per day at most.",
+      "methodology_version_conflict": "Someone edited the card meanwhile: reload the page.",
+      "methodology_last_steward": "At least one steward is needed.",
+      "methodology_unknown_user": "This person has no account.",
+      "methodology_self_recognition": "Another steward must recognise your practice.",
+      "methodology_not_declared": "This person has not declared practising this methodology.",
+      "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed."
     }
   }
 }

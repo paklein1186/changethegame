@@ -55,6 +55,7 @@ import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { PartnersBlock } from "@/components/partnership/PartnersBlock";
 import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
+import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -362,6 +363,7 @@ export default function CompanyDetail() {
           </div>
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
           <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
+          <EntityMethodologies entityType="COMPANY" entityId={company.id} />
         </TabsContent>
 
         {/* Partnerships */}
