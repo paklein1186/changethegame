@@ -15413,7 +15413,9 @@
       "quest_proposal_one": "{{count}} proposed quest to activate or decline",
       "quest_proposal_other": "{{count}} proposed quests to activate or decline",
       "assistant_proposal_one": "{{count}} proposal from your assistant",
-      "assistant_proposal_other": "{{count}} proposals from your assistant"
+      "assistant_proposal_other": "{{count}} proposals from your assistant",
+      "entity_edit_one": "{{count}} change suggested for your page",
+      "entity_edit_other": "{{count}} changes suggested for your page"
     },
     "actions": {
       "booking": "Answer",
@@ -15428,7 +15430,8 @@
       "free_seat": "Assign",
       "skill_to_confirm": "Confirm",
       "quest_proposal": "Decide",
-      "assistant_proposal": "Publish"
+      "assistant_proposal": "Publish",
+      "entity_edit": "Decide"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -15987,6 +15990,22 @@
     "opportunityHelperMany": {
       "title": "Some quests could use your help",
       "body": "{{quests}}"
+    },
+    "entityEditSuggested": {
+      "title": "Change suggested for “{{entity}}”",
+      "body": "{{actor}} suggests completing the page: accept or decline"
+    },
+    "entityEditAccepted": {
+      "title": "Suggestion accepted",
+      "body": "Your change to “{{entity}}” is live"
+    },
+    "entityEditDeclined": {
+      "title": "Suggestion not accepted",
+      "body": "Your change to “{{entity}}” was not accepted. {{note}}"
+    },
+    "integratedGuildConfirmed": {
+      "title": "Guild confirmed",
+      "body": "{{actor}} confirms “{{guild}}”, which you brought in"
     }
   },
   "guildDelete": {
@@ -17066,5 +17085,44 @@
     "less": "Show less",
     "dismissAll": "Dismiss all for this quest",
     "openQuest": "Open the quest"
+  },
+  "entityEdit": {
+    "title_one": "{{count}} suggested change",
+    "title_other": "{{count}} suggested changes",
+    "intro": "Someone who does not manage this page suggests completing it. If you accept, the change is written in your name; if you decline, nothing changes.",
+    "someone": "Someone",
+    "viaAssistant": "prepared with {{assistant}}",
+    "reason": "“{{reason}}”",
+    "current": "Currently",
+    "proposed": "Proposed",
+    "empty": "empty",
+    "alreadyApplied": "The page already holds these values.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Change accepted: the page is up to date",
+    "declined": "Suggestion declined",
+    "decideFailed": "The decision could not be saved",
+    "fields": {
+      "name": "Name",
+      "title": "Title",
+      "description": "Description",
+      "mission_statement": "Mission",
+      "sector": "Sector",
+      "logo_url": "Logo",
+      "banner_url": "Banner",
+      "cover_image_url": "Cover image",
+      "website_url": "Website",
+      "linkedin_url": "LinkedIn",
+      "twitter_url": "X (Twitter)",
+      "instagram_url": "Instagram"
+    }
+  },
+  "integrationOrigin": {
+    "ai": "Prepared with an AI assistant",
+    "aiHint": "This page was created from an integration dossier prepared by a member's AI assistant, then reviewed and validated by that member.",
+    "awaiting": "Brought in by a member, awaiting confirmation",
+    "confirm": "I confirm",
+    "confirmed": "Thank you: the guild is confirmed",
+    "confirmFailed": "The confirmation could not be saved"
   }
 }

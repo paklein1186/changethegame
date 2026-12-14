@@ -17,6 +17,7 @@ export const PENDING_LABELS: Record<string, string> = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  entity_edit: "changes suggested to a page the user manages, to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",

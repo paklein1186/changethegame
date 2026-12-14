@@ -3,6 +3,8 @@ import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPane
 import { QUEST_OPPORTUNITIES_ANCHOR } from "@/components/opportunities/QuestOpportunitiesPreview";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
 import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
+import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
+import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -703,6 +705,8 @@ export default function QuestDetail() {
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiQuestDetail.back")}
       </Button>
       {quest.is_draft && <DraftBanner />}
+      <IntegrationOrigin entityType="QUEST" entityId={quest.id} />
+      <EntityEditSuggestions entityType="QUEST" entityId={quest.id} current={quest as Record<string, unknown>} canDecide={canAdministerQuest} entityQueryKey={["quest", id]} />
 
       {/* Cancelled Quest Banner + Timeline */}
       {isCancelled && (

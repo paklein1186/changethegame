@@ -1034,7 +1034,13 @@ var update_entity_default = defineTool15({
       const { data: updated, error } = await supabase.from(String(spec.table)).update(patch).eq(String(spec.idColumn), targetId).select(spec.idColumn);
       if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
       if (!updated || updated.length === 0) {
-        return { content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.` }], isError: true };
+        const suggestible = ["organisation", "guild", "quest"].includes(type);
+        const hint = suggestible ? ` The user does not manage this ${type}. Offer to send the same change to the people who manage it with suggest_entity_edit (same type, id and changes, plus a short reason); they accept or decline it.` : "";
+        return {
+          content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.${hint}` }],
+          structuredContent: { changed: false, can_suggest: suggestible, suggest_tool: suggestible ? "suggest_entity_edit" : null },
+          isError: true
+        };
       }
       done.push(`fields: ${Object.keys(patch).join(", ")}`);
     }
@@ -1725,11 +1731,18 @@ var log_watch_run_default = defineTool26({
 // src/lib/mcp/tools/what-awaits-me.ts
 import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
 
+// src/lib/entityEditSuggestions.ts
+function suggestionsHref(type = "", id = "") {
+  const base = type === "GUILD" ? "/guilds/" : type === "COMPANY" ? "/companies/" : "/quests/";
+  return `${base}${id}#suggestions`;
+}
+
 // src/lib/pendingActions.ts
 var PENDING_ORDER = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "entity_edit",
   "role_request",
   "affiliation",
   "claim",
@@ -1772,6 +1785,8 @@ function pendingHref(a = ANY5()) {
       return `/guilds/${id}/settings?tab=quest-proposals`;
     case "assistant_proposal":
       return "/work?tab=assistant";
+    case "entity_edit":
+      return suggestionsHref(a.context_type, id);
   }
 }
 
@@ -1885,6 +1900,7 @@ var PENDING_LABELS = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  entity_edit: "changes suggested to a page the user manages, to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",
@@ -2789,13 +2805,56 @@ var list_my_integration_drafts_default = defineTool38({
   }
 });
 
+// src/lib/mcp/tools/suggest-entity-edit.ts
+import { defineTool as defineTool39 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z33 } from "npm:zod@^3.25.76";
+var DB_TYPES = { organisation: "COMPANY", guild: "GUILD", quest: "QUEST" };
+var suggest_entity_edit_default = defineTool39({
+  name: "suggest_entity_edit",
+  title: "Suggest a change to a page the user does not manage",
+  description: "Send a suggested change of the public profile of an organisation, guild or quest the user does not administer to the people who manage it (when update_entity says the user's rights do not allow the edit). Same fields and rules as update_entity: public profile fields only (see `editable_fields` from get_entity), never placeholder text or generated images; topics and territories cannot be suggested. Nothing changes until one of the page's admins accepts it; the change is then written with that admin's rights, and the user is notified of the decision. Ask the user before sending, and include a short reason (what the change brings, where the information comes from).",
+  inputSchema: {
+    type: z33.enum(["organisation", "guild", "quest"]).describe("Kind of entity."),
+    id: z33.string().uuid().describe("Entity id (from get_entity, find_existing or search)."),
+    changes: z33.record(z33.string(), z33.string().nullable()).describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
+    reason: z33.string().trim().max(1e3).optional().describe("Why this change, and its source, shown to the page's admins."),
+    assistant: z33.string().trim().max(80).optional().describe("Your name, e.g. Claude, shown to the admins.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async ({ type, id, changes, reason, assistant }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { patch, rejected } = pickPatch(type, changes ?? {});
+    if (rejected.length) return { content: [{ type: "text", text: `Nothing was suggested:
+- ${rejected.join("\n- ")}` }], isError: true };
+    if (!Object.keys(patch).length) return { content: [{ type: "text", text: "Nothing to suggest." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const { data: suggestionId, error } = await supabase.rpc("suggest_entity_edit", {
+      p_entity_type: String(Object(DB_TYPES)[type]),
+      p_entity_id: id,
+      p_changes: patch,
+      p_reason: reason ?? null,
+      p_assistant: assistant ?? null
+    });
+    if (error) return { content: [{ type: "text", text: `Nothing was suggested: ${error.message}` }], isError: true };
+    const payload = {
+      suggested: true,
+      suggestion_id: String(suggestionId),
+      status: "pending",
+      fields: Object.keys(patch),
+      url: entityPath(type, Object({ id })),
+      next: "The page's admins are notified; they accept or decline on the page or from their \xAB \xC0 traiter \xBB list. The user is notified of the decision. Nothing has changed on the page yet."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
 // src/lib/mcp/index.ts
 var projectRef = "anzeimppqytonfxrnqxp";
 var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2840,7 +2899,8 @@ var mcp_default = defineMcp({
     complete_my_subtask_default,
     leave_my_subtask_default,
     set_quest_status_default,
-    list_my_integration_drafts_default
+    list_my_integration_drafts_default,
+    suggest_entity_edit_default
   ]
 });
 

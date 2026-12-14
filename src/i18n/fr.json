@@ -15413,7 +15413,9 @@
       "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
       "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser",
       "assistant_proposal_one": "{{count}} proposition de votre assistant",
-      "assistant_proposal_other": "{{count}} propositions de votre assistant"
+      "assistant_proposal_other": "{{count}} propositions de votre assistant",
+      "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
+      "entity_edit_other": "{{count}} modifications suggérées pour votre fiche"
     },
     "actions": {
       "booking": "Répondre",
@@ -15428,7 +15430,8 @@
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer",
       "quest_proposal": "Décider",
-      "assistant_proposal": "Publier"
+      "assistant_proposal": "Publier",
+      "entity_edit": "Décider"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15987,6 +15990,22 @@
     "opportunityHelperMany": {
       "title": "Des quêtes pourraient avoir besoin de vous",
       "body": "{{quests}}"
+    },
+    "entityEditSuggested": {
+      "title": "Modification suggérée pour « {{entity}} »",
+      "body": "{{actor}} propose de compléter la fiche : à accepter ou refuser"
+    },
+    "entityEditAccepted": {
+      "title": "Suggestion acceptée",
+      "body": "Votre modification de « {{entity}} » est en ligne"
+    },
+    "entityEditDeclined": {
+      "title": "Suggestion non retenue",
+      "body": "Votre modification de « {{entity}} » n'a pas été retenue. {{note}}"
+    },
+    "integratedGuildConfirmed": {
+      "title": "Guilde confirmée",
+      "body": "{{actor}} confirme « {{guild}} », que vous avez intégrée"
     }
   },
   "guildDelete": {
@@ -17066,5 +17085,44 @@
     "less": "Réduire",
     "dismissAll": "Tout écarter pour cette quête",
     "openQuest": "Ouvrir la quête"
+  },
+  "entityEdit": {
+    "title_one": "{{count}} modification suggérée",
+    "title_other": "{{count}} modifications suggérées",
+    "intro": "Quelqu'un qui ne gère pas cette fiche propose de la compléter. Acceptée, la modification s'écrit en votre nom ; refusée, rien ne change.",
+    "someone": "Quelqu'un",
+    "viaAssistant": "préparée avec {{assistant}}",
+    "reason": "« {{reason}} »",
+    "current": "Actuellement",
+    "proposed": "Proposé",
+    "empty": "vide",
+    "alreadyApplied": "La fiche porte déjà ces valeurs.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "accepted": "Modification acceptée : la fiche est à jour",
+    "declined": "Suggestion refusée",
+    "decideFailed": "La décision n'a pas pu être enregistrée",
+    "fields": {
+      "name": "Nom",
+      "title": "Titre",
+      "description": "Description",
+      "mission_statement": "Mission",
+      "sector": "Secteur",
+      "logo_url": "Logo",
+      "banner_url": "Bannière",
+      "cover_image_url": "Image de couverture",
+      "website_url": "Site web",
+      "linkedin_url": "LinkedIn",
+      "twitter_url": "X (Twitter)",
+      "instagram_url": "Instagram"
+    }
+  },
+  "integrationOrigin": {
+    "ai": "Préparé avec un assistant IA",
+    "aiHint": "Cette fiche a été créée à partir d'un dossier d'intégration préparé par l'assistant IA d'un membre, puis relu et validé par ce membre.",
+    "awaiting": "Intégrée par un membre, à confirmer",
+    "confirm": "Je confirme",
+    "confirmed": "Merci : la guilde est confirmée",
+    "confirmFailed": "La confirmation n'a pas pu être enregistrée"
   }
 }

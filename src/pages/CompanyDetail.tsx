@@ -36,6 +36,8 @@ import { useToast } from "@/hooks/use-toast";
 import { CommentTargetType, FollowTargetType, OnlineLocationType, TrustNodeType } from "@/types/enums";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
+import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
+import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { SocialLinksDisplay } from "@/components/SocialLinks";
 import { EntityJoinButton } from "@/components/EntityJoinButton";
 import { EntityFollowersCount } from "@/components/FollowersDialog";
@@ -181,6 +183,8 @@ export default function CompanyDetail() {
   return (
     <PageShell>
       <CompanyClaimBanner company={company as any} />
+      <IntegrationOrigin entityType="COMPANY" entityId={company.id} />
+      <EntityEditSuggestions entityType="COMPANY" entityId={company.id} current={company as Record<string, unknown>} canDecide={isAdmin} entityQueryKey={["company", id]} />
       <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.back")}
