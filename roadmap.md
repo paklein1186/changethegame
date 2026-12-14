@@ -191,4 +191,4 @@
 - [ ] Régénérer .lovable/mcp/manifest.json
 - [ ] Lancer quetes-nature.sql (4 quêtes METHODOLOGY → PROJECT, fichier fourni par PA dans le chat)
 - [ ] Tests SQL : unconfirmed_quest_links, company_to_guild_rls, actor_enrichment, methodology_proposals, structure_needs
-- [ ] 20270118090000_methodology_facets_more : sur main, absente en base, hors liste de PA
+- [ ] 20270118180000_methodology_facets_more (renumérotée : 090000 était déjà pris par territory_activity_counts_subtree) : absente en base, à appliquer avant l'import AGORA

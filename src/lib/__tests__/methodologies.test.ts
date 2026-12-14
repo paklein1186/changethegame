@@ -137,7 +137,7 @@ describe("méthodologies : la base", () => {
 });
 
 describe("facettes ajoutées le 2026-12-14", () => {
-  const MORE = readFileSync("supabase/migrations/20270118090000_methodology_facets_more.sql", "utf8");
+  const MORE = readFileSync("supabase/migrations/20270118180000_methodology_facets_more.sql", "utf8");
   it("rapport au climat et conditions d'usage existent côté base et côté écran", () => {
     expect(FACET_KINDS).toEqual(["approach", "hazard", "scale", "duration", "usage"]);
     expect(MORE).toMatch(/CHECK \(kind IN \('hazard', 'scale', 'duration', 'approach', 'usage'\)\)/);
