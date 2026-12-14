@@ -5024,7 +5024,8 @@
       "cv": "CV / LinkedIn",
       "linkedin": "CV / LinkedIn",
       "conversation": "Conversation avec l'assistant",
-      "document": "Document"
+      "document": "Document",
+      "veille": "Veille de l'assistant"
     },
     "bulk": {
       "all": "Tout sélectionner",
@@ -5063,6 +5064,15 @@
       "remove": "Retirer la phrase",
       "proposed": "Proposée par votre assistant, à valider",
       "saved": "Phrase enregistrée"
+    },
+    "findings": {
+      "proofs_one": "{{count}} preuve",
+      "proofs_other": "{{count}} preuves",
+      "nuancesTitle_one": "Une précision proposée par votre assistant",
+      "nuancesTitle_other": "{{count}} précisions proposées par votre assistant",
+      "useNuance": "Prendre cette description",
+      "keepMine": "Garder la mienne",
+      "nuanceAccepted": "Description mise à jour"
     }
   },
   "needSuggestions": {
