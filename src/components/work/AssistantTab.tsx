@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, Check, Copy, ExternalLink, Loader2, Lock, Pause, Pencil, Play, Radar, Trash2, UserPlus, X } from "lucide-react";
+import { Bot, Check, Copy, ExternalLink, Loader2, Lock, Network, Pause, Pencil, Play, Radar, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import {
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
 import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
+import { actorAction, actorPagePath, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 
 const db = supabase as any;
 
@@ -81,9 +82,21 @@ export function AssistantTab({ userId }: { userId: string }) {
 
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<Record<string, { title: string; description: string }>>({});
-  const pending = rows.filter((r) => r.status === "pending" && !isLieuNeedProposal(r));
-  const toInvite = rows.filter((r) => r.status === "a_inviter");
-  const done = rows.filter((r) => r.status === "applied" || r.status === "auto_applied").slice(0, 10);
+  // Les acteurs sans fiche reliée ont leur propre carte (à ajouter au réseau, d'un clic) ; déjà invités compris.
+  const { toAdd, invited } = actorsToAdd(rows);
+  const unresolved = new Set([...toAdd, ...invited].map((p) => p.id));
+  const pending = rows.filter((r) => r.status === "pending" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
+  const done = rows.filter((r) => (r.status === "applied" || r.status === "auto_applied") && !unresolved.has(r.id)).slice(0, 10);
+  const { data: matchRows = [] } = useQuery({
+    queryKey: ["assistant-actor-matches", userId, [...unresolved].sort()],
+    enabled: unresolved.size > 0,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("my_assistant_actor_matches");
+      if (error) throw error;
+      return (data ?? []) as ActorMatch[];
+    },
+  });
+  const matches = new Map(matchRows.map((m) => [m.proposal_id, m]));
   const targets = [...new Set(pending.map(targetOf))];
   const nameOf = (key: string) => names[key] ?? t(key.startsWith("q:") ? "assistantTab.quest" : "assistantTab.guild");
   const hrefOf = (key: string) => (key.startsWith("q:") ? `/quests/${key.slice(2)}` : `/guilds/${key.slice(2)}`);
@@ -116,12 +129,35 @@ export function AssistantTab({ userId }: { userId: string }) {
     }
     await applyProposal(db, userId, proposal);
     setEditing(({ [p.id]: _, ...rest }) => rest);
-  }, t(p.kind === "acteur" && !p.payload.entity_id ? "assistantTab.listedToInvite" : "assistantTab.published"));
+  }, t("assistantTab.published"));
 
   const publishLabel = (p: AssistantProposal) => {
     if (p.kind === "projet") return t(p.payload.route === "create" ? "assistantTab.projectCreate" : "assistantTab.projectPropose");
-    if (p.kind === "acteur") return t(p.payload.entity_id ? "assistantTab.actorLink" : "assistantTab.actorInvite");
+    // Ici, un acteur a déjà sa fiche : ceux qui n'en ont pas sont dans « Acteurs à ajouter au réseau ».
+    if (p.kind === "acteur") return t("assistantTab.actorLink");
     return t("assistantTab.publish");
+  };
+
+  const addActor = (p: AssistantProposal) => run(p.id, async () => {
+    const added = await addActorToNetwork(db, p.id, actorAction(matches.get(p.id)));
+    toast.success(t(added.created ? "assistantTab.actorCreated" : added.link_status === "validated" ? "assistantTab.actorAdded" : "assistantTab.actorRequested", { name: added.name }));
+    qc.invalidateQueries({ queryKey: ["guild-network"] });
+    qc.invalidateQueries({ queryKey: ["entity-links"] });
+  });
+  const addAll = async (list: AssistantProposal[]) => {
+    setBusy("all");
+    let added = 0;
+    const failures: string[] = [];
+    for (const p of list) {
+      try { await addActorToNetwork(db, p.id, actorAction(matches.get(p.id))); added += 1; }
+      catch (e: any) { failures.push(`${p.payload.title} : ${e?.message ?? ""}`); }
+    }
+    setBusy(null);
+    if (added) toast.success(t("assistantTab.actorsAdded", { count: added }));
+    if (failures.length) toast.error(t("assistantTab.failed"), { description: failures.join("\n") });
+    refresh();
+    qc.invalidateQueries({ queryKey: ["guild-network"] });
+    qc.invalidateQueries({ queryKey: ["entity-links"] });
   };
 
   const copy = async (text: string) => {
@@ -171,7 +207,7 @@ export function AssistantTab({ userId }: { userId: string }) {
                         {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[10px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
                         {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
                         {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
-                        {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t(p.payload.entity_id ? "assistantTab.onPlatform" : "assistantTab.notOnPlatform")}</span>}
+                        {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t("assistantTab.onPlatform")}</span>}
                       </div>
                       {edit ? (
                         <div className="space-y-2">
@@ -204,27 +240,60 @@ export function AssistantTab({ userId }: { userId: string }) {
           ))}
       </section>
 
-      {toInvite.length > 0 && (
-        <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-          <h3 className="font-display font-semibold flex items-center gap-2"><UserPlus className="h-4 w-4 text-primary" />{t("assistantTab.inviteTitle", { count: toInvite.length })}</h3>
-          <p className="text-sm text-muted-foreground">{t("assistantTab.inviteHint")}</p>
-          <ul className="space-y-2">
-            {toInvite.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
+      {toAdd.length + invited.length > 0 && (() => {
+        const addable = [...toAdd, ...invited].filter((p) => matches.get(p.id)?.can_add);
+        const actorRow = (p: AssistantProposal, wasInvited: boolean) => {
+          const match = matches.get(p.id);
+          const action = actorAction(match);
+          const target = nameOf(targetOf(p));
+          const page = action.kind === "link" ? `${window.location.origin}${actorPagePath(action.entityType, action.entityId)}` : "";
+          return (
+            <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-1.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{p.payload.title}</span>
                 {p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
-                <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}</span>
+                <span className="text-xs text-muted-foreground">· {target}</span>
                 {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">{t("assistantTab.website")}</a>}
-                <span className="flex gap-1 ml-auto">
-                  <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => copy(invitationText(p.payload.title, nameOf(targetOf(p)), window.location.origin))}><Copy className="h-3.5 w-3.5" />{t("assistantTab.copyInvitation")}</Button>
-                  <Button size="sm" variant="outline" className="h-7 gap-1" disabled={busy === p.id} onClick={() => run(p.id, () => markInvited(db, p.id))}><Check className="h-3.5 w-3.5" />{t("assistantTab.invited")}</Button>
-                  <Button size="sm" variant="ghost" className="h-7" disabled={busy === p.id} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" /></Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {action.kind === "link"
+                  ? <>{t("assistantTab.actorFound")} <Link to={actorPagePath(action.entityType, action.entityId)} className="text-primary hover:underline">{action.name}</Link></>
+                  : t("assistantTab.actorNoPage")}
+              </p>
+              {match && !match.can_add && <p className="text-xs text-muted-foreground">{t(p.quest_id ? "assistantTab.actorQuestLeadsOnly" : "assistantTab.actorAdminsOnly")}</p>}
+              <div className="flex flex-wrap gap-1.5">
+                <Button size="sm" className="h-7 gap-1" disabled={busy !== null || !match?.can_add} onClick={() => addActor(p)}>
+                  {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Network className="h-3.5 w-3.5" />}
+                  {t(action.kind === "link" ? "assistantTab.actorAddExisting" : "assistantTab.actorCreateAndAdd")}
+                </Button>
+                <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => copy(invitationText(p.payload.title, target, window.location.origin, page))}><Copy className="h-3.5 w-3.5" />{t("assistantTab.copyInvitation")}</Button>
+                {!wasInvited && <Button size="sm" variant="ghost" className="h-7 gap-1" disabled={busy !== null} onClick={() => run(p.id, () => markInvited(db, p.id))}><Check className="h-3.5 w-3.5" />{t("assistantTab.invited")}</Button>}
+                <Button size="sm" variant="ghost" className="h-7" aria-label={t("assistantTab.dismiss")} disabled={busy !== null} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" /></Button>
+              </div>
+            </li>
+          );
+        };
+        return (
+          <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display font-semibold flex items-center gap-2"><Network className="h-4 w-4 text-primary" />{t("assistantTab.actorsTitle", { count: toAdd.length + invited.length })}</h3>
+              {addable.length > 1 && (
+                <Button size="sm" variant="outline" className="h-8 gap-1 ml-auto" disabled={busy !== null} onClick={() => addAll(addable)}>
+                  {busy === "all" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Network className="h-3.5 w-3.5" />}{t("assistantTab.actorsAddAll", { count: addable.length })}
+                </Button>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">{t("assistantTab.actorsHint")}</p>
+            {toAdd.length > 0 && <ul className="space-y-2">{toAdd.map((p) => actorRow(p, false))}</ul>}
+            {invited.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold">{t("assistantTab.actorsInvited", { count: invited.length })}</h4>
+                <ul className="space-y-2">{invited.map((p) => actorRow(p, true))}</ul>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
         <h3 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h3>
@@ -298,6 +367,12 @@ export function AssistantTab({ userId }: { userId: string }) {
                 <Badge variant="outline" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
                 <Link to={appliedHref(p)} className="hover:text-primary">{p.payload.title}</Link>
                 <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>
+                {p.kind === "acteur" && p.payload.entity_type === "COMPANY" && p.payload.entity_id && (
+                  <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-xs"
+                    onClick={() => copy(invitationText(p.payload.title, nameOf(targetOf(p)), window.location.origin, `${window.location.origin}${appliedHref(p)}`))}>
+                    <Copy className="h-3 w-3" />{t("assistantTab.copyInvitation")}
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
