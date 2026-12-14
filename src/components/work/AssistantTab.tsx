@@ -1,4 +1,6 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
+import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
+import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -83,7 +85,7 @@ export function AssistantTab({ userId }: { userId: string }) {
   // Les acteurs sans fiche reliée ont leur propre carte (à ajouter au réseau, d'un clic) ; déjà invités compris.
   const { toAdd, invited } = actorsToAdd(rows);
   const unresolved = new Set([...toAdd, ...invited].map((p) => p.id));
-  const pending = rows.filter((r) => r.status === "pending" && !unresolved.has(r.id));
+  const pending = rows.filter((r) => r.status === "pending" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
   const done = rows.filter((r) => (r.status === "applied" || r.status === "auto_applied") && !unresolved.has(r.id)).slice(0, 10);
   const { data: matchRows = [] } = useQuery({
     queryKey: ["assistant-actor-matches", userId, [...unresolved].sort()],
@@ -183,6 +185,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       </section>
 
       <AssumedNeedsReview userId={userId} />
+      <LieuNeedProposals userId={userId} />
 
       <section className="space-y-3">
         <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>

@@ -16814,6 +16814,21 @@
       "sortie": "Leaving"
     }
   },
+  "lieuNeeds": {
+    "title": "Needs raised by the Space2 interview ({{count}})",
+    "hint": "A need lives in a quest, never on its own: choose the place's quest to file it in (the closest one is preselected), or create one, then publish. Nothing is published without you.",
+    "quest": "Quest:",
+    "chooseQuest": "Choose a quest…",
+    "suggested": "suggested",
+    "noQuest": "No quest of this place where you can add a need: create one or propose it to its coordination.",
+    "createQuest": "Create a quest",
+    "proposeQuest": "Propose a quest",
+    "questTitle": "Title of the proposed quest",
+    "sendProposal": "Send to the coordination",
+    "proposeHint": "The place's coordination activates or declines the quest; once activated, you lead it and publish this need there.",
+    "questProposed": "Quest proposed to the place's coordination",
+    "dismissed": "Need dismissed"
+  },
   "assistantTab": {
     "tab": "My assistant",
     "title": "What my assistant proposes",
