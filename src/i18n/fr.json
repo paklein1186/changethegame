@@ -9236,7 +9236,9 @@
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails et résumés",
     "tabTemplates": "Modèles d'e-mails",
-    "tabAlerts": "Mes alertes"
+    "tabAlerts": "Mes alertes",
+    "tabOrganizations": "Organisations",
+    "tabDuplicates": "Doublons"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -13389,6 +13391,31 @@
     "traditionalOrganizations": "Organisations traditionnelles",
     "sector": "Secteur",
     "size": "Taille"
+  },
+  "uiAdminCompanyDuplicates": {
+    "title": "Fiches en double",
+    "intro": "Fiches d'organisation au même nom (sans accents ni ponctuation) ou au même site. Choisissez celle qu'on garde : les autres y sont fusionnées.",
+    "reasonName": "Même nom",
+    "reasonSite": "Même site",
+    "created": "Créée",
+    "members": "Membres",
+    "topics": "Thèmes",
+    "website": "Site",
+    "keepThis": "Garder celle-ci",
+    "moneyRefs": "Argent ou sièges ({{table}}) : à traiter à la main",
+    "blocked": "Fusion impossible : {{names}} a de l'argent ou des sièges, à traiter à la main.",
+    "merge": "Fusionner",
+    "confirmTitle": "Fusionner dans « {{name}} » ?",
+    "confirmBody_one": "L'autre fiche sera supprimée et sa page redirigera vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, ses champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmBody_other": "Les {{count}} autres fiches seront supprimées et leurs pages redirigeront vers celle-ci : membres, thèmes, territoires, abonnés, liens, quêtes, services et publications y passent, leurs champs remplis complètent les champs vides de celle-ci. Cela ne peut pas être défait depuis l'écran.",
+    "confirmMerge": "Fusionner",
+    "cancel": "Annuler",
+    "merged_one": "Une fiche fusionnée dans « {{name}} »",
+    "merged_other": "{{count}} fiches fusionnées dans « {{name}} »",
+    "mergedCounts": "{{moved}} références déplacées, {{removed}} doublons retirés, {{left}} laissées",
+    "mergeFailed": "Fusion refusée",
+    "loadFailed": "Impossible de charger les doublons.",
+    "empty": "Aucune fiche en double."
   },
   "uiAdminCommunityGuilds": {
     "guilds": "Guildes"

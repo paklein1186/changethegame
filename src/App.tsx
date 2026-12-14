@@ -56,7 +56,7 @@ const AdminTreasuryCtg = lazy(() => import("./pages/admin/AdminTreasuryCtg"));
 const AdminCommunications = lazy(() => import("./pages/admin/AdminCommunications"));
 const AdminLegacyRedirect = lazy(() => import("./components/admin/AdminLegacyRedirect"));
 const AdminCommunityGuilds = lazy(() => import("./pages/admin/AdminCommunityGuilds"));
-const AdminCommunityCompanies = lazy(() => import("./pages/admin/AdminCommunityCompanies"));
+const AdminOrganizations = lazy(() => import("./pages/admin/AdminOrganizations"));
 const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests"));
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
@@ -379,7 +379,7 @@ const App = () => (
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />
                   <Route path="community/users" element={<Suspense fallback={null}><AdminPeople /></Suspense>} />
                   <Route path="community/guilds" element={<Suspense fallback={null}><AdminCommunityGuilds /></Suspense>} />
-                  <Route path="community/companies" element={<Suspense fallback={null}><AdminCommunityCompanies /></Suspense>} />
+                  <Route path="community/companies" element={<Suspense fallback={null}><AdminOrganizations /></Suspense>} />
                   <Route path="content/quests" element={<Suspense fallback={null}><AdminContentQuests /></Suspense>} />
                   <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminTerritoriesTopics /></Suspense>} />
                   <Route path="content/services" element={<Suspense fallback={null}><AdminContentServices /></Suspense>} />

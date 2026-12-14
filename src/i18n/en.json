@@ -9236,7 +9236,9 @@
     "tabNotifications": "Notifications",
     "tabEmails": "E-mails and digests",
     "tabTemplates": "E-mail templates",
-    "tabAlerts": "My alerts"
+    "tabAlerts": "My alerts",
+    "tabOrganizations": "Organisations",
+    "tabDuplicates": "Duplicates"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Activity Feed",
@@ -13389,6 +13391,31 @@
     "traditionalOrganizations": "Traditional Organizations",
     "sector": "Sector",
     "size": "Size"
+  },
+  "uiAdminCompanyDuplicates": {
+    "title": "Duplicate records",
+    "intro": "Organisation records with the same name (ignoring accents and punctuation) or the same website. Pick the one to keep: the others are merged into it.",
+    "reasonName": "Same name",
+    "reasonSite": "Same website",
+    "created": "Created",
+    "members": "Members",
+    "topics": "Topics",
+    "website": "Website",
+    "keepThis": "Keep this one",
+    "moneyRefs": "Money or seats ({{table}}): handle by hand",
+    "blocked": "Cannot merge: {{names}} has money or seats, handle by hand.",
+    "merge": "Merge",
+    "confirmTitle": "Merge into “{{name}}”?",
+    "confirmBody_one": "The other record will be deleted and its page will redirect to this one: members, topics, territories, followers, links, quests, services and posts move over, and its filled fields complete this one's empty fields. This cannot be undone from the screen.",
+    "confirmBody_other": "The {{count}} other records will be deleted and their pages will redirect to this one: members, topics, territories, followers, links, quests, services and posts move over, and their filled fields complete this one's empty fields. This cannot be undone from the screen.",
+    "confirmMerge": "Merge",
+    "cancel": "Cancel",
+    "merged_one": "One record merged into “{{name}}”",
+    "merged_other": "{{count}} records merged into “{{name}}”",
+    "mergedCounts": "{{moved}} references moved, {{removed}} duplicates removed, {{left}} left",
+    "mergeFailed": "Merge refused",
+    "loadFailed": "Could not load duplicates.",
+    "empty": "No duplicate records."
   },
   "uiAdminCommunityGuilds": {
     "guilds": "Guilds"
