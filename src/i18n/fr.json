@@ -17637,7 +17637,8 @@
         "members": "Pratiquées par ses membres"
       },
       "empty": "Aucune méthodologie liée à cette guilde pour l'instant."
-    }
+    },
+    "allAudiences": "Tous les publics"
   },
   "siteReading": {
     "signInRequired": "Connectez-vous pour faire lire un site.",

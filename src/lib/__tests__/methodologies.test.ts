@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
 import {
-  EMPTY_FILTERS, FACET_KINDS, canEditMethodology, documentPath, facetLabel, filterMethodologies, methodologyErrorKey, parseAudiences,
+  EMPTY_FILTERS, FACET_KINDS, audienceOptions, canEditMethodology, documentPath, facetCounts, usedFacetKeys, facetLabel, filterMethodologies, methodologyErrorKey, parseAudiences,
   sortPractitioners, toggleFacet, type MethodologyListItem, type PractitionerRow,
 } from "../methodologies";
 
@@ -144,5 +144,34 @@ describe("facettes ajoutées le 2026-12-14", () => {
     for (const code of ["comprendre", "attenuer", "adapter", "emotions", "decider", "libre", "licence", "commercial", "lieu"]) {
       expect(MORE).toContain(`'${code}'`);
     }
+  });
+});
+
+describe("méthodologies : nombres derrière les filtres", () => {
+  const row = (id: string, facets: { kind: string; code: string }[], audiences: string[] = []) =>
+    ({ id, slug: id, title: id, summary: null, cover_image_url: null, parent_id: null, audiences, topic_ids: [],
+      facets, practitioners: 0, recognised: 0 }) as any;
+  const list = [
+    row("a", [{ kind: "scale", code: "collectif" }, { kind: "usage", code: "libre" }], ["enfants", "jeunes"]),
+    row("b", [{ kind: "scale", code: "individu" }, { kind: "usage", code: "libre" }], ["Enfants"]),
+    row("c", [{ kind: "scale", code: "collectif" }, { kind: "usage", code: "commercial" }], ["élus"]),
+  ];
+
+  it("compte chaque valeur sans tenir compte de la sélection de sa propre facette", () => {
+    const f = { ...EMPTY_FILTERS, facets: [{ kind: "scale", code: "collectif" }] } as any;
+    const counts = facetCounts(list, f);
+    expect(counts.get("scale:collectif")).toBe(2);
+    expect(counts.get("scale:individu")).toBe(1);
+    expect(counts.get("usage:libre")).toBe(1);
+    expect(counts.get("usage:commercial")).toBe(1);
+  });
+
+  it("ne propose que les valeurs portées par une fiche", () => {
+    expect([...usedFacetKeys(list)].sort()).toEqual(["scale:collectif", "scale:individu", "usage:commercial", "usage:libre"]);
+  });
+
+  it("liste les publics réels, une fois chacun, du plus fréquent au moins fréquent", () => {
+    const options = audienceOptions(list, { ...EMPTY_FILTERS, facets: [{ kind: "usage", code: "libre" }] } as any);
+    expect(options.map((o) => [o.value, o.total, o.count])).toEqual([["enfants", 2, 2], ["élus", 1, 0], ["jeunes", 1, 1]]);
   });
 });

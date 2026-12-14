@@ -19,7 +19,7 @@ import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { MethodologyCard } from "@/components/methodology/MethodologyCard";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
-  EMPTY_FILTERS, FACET_KINDS, facetLabel, filterMethodologies, toggleFacet, type MethodologyFilters,
+  EMPTY_FILTERS, FACET_KINDS, facetLabel, filterMethodologies, toggleFacet, type MethodologyFilters, audienceLabel, audienceOptions, facetCounts, usedFacetKeys,
 } from "@/lib/methodologies";
 import { methodologyTitle } from "@/lib/methodologyText";
 
@@ -89,11 +89,15 @@ export default function MethodologiesExplore({ bare = false, guild }: {
     for (const r of relations.values()) counts[r] += 1;
     return counts;
   }, [relations]);
-  const shown = useMemo(() => filterMethodologies(items, filters)
-    .filter((m) => !structureIds || structureIds.has(m.id))
+  // Ce que les filtres parcourent : tout le catalogue, ou les méthodologies de la structure.
+  const scope = useMemo(() => (structureIds ? items.filter((m) => structureIds.has(m.id)) : items), [items, structureIds]);
+  const counts = useMemo(() => facetCounts(scope, filters), [scope, filters]);
+  const usedFacets = useMemo(() => usedFacetKeys(scope), [scope]);
+  const audiences = useMemo(() => audienceOptions(scope, filters), [scope, filters]);
+  const shown = useMemo(() => filterMethodologies(scope, filters)
     .map((m) => ({ m, title: methodologyTitle(m, i18n.language) }))
     .sort((a, b) => a.title.localeCompare(b.title, i18n.language))
-    .map(({ m }) => m), [items, filters, i18n.language, structureIds]);
+    .map(({ m }) => m), [scope, filters, i18n.language]);
   const canPropose = guild ? guild.canCreate : true;
   // Seules les maisons qui ont au moins une méthodologie sont proposées.
   const usedTopics = useMemo(() => {
@@ -167,24 +171,44 @@ export default function MethodologiesExplore({ bare = false, guild }: {
               </SelectContent>
             </Select>
           )}
-          <Input className="w-[200px]" value={filters.audience} placeholder={t("methodologies.facets.audience")}
-            aria-label={t("methodologies.facets.audience")}
-            onChange={(e) => setFilters({ ...filters, audience: e.target.value })} />
+          {audiences.length > 0 && (
+            <Select value={filters.audience || "all"} onValueChange={(v) => setFilters({ ...filters, audience: v === "all" ? "" : v })}>
+              <SelectTrigger className="w-[220px]" aria-label={t("methodologies.facets.audience")}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("methodologies.allAudiences")}</SelectItem>
+                {audiences.map((a) => (
+                  <SelectItem key={a.value} value={a.value} disabled={a.count === 0 && a.value !== filters.audience}>
+                    {audienceLabel(a.value, i18n.language)} ({a.count})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
-        {FACET_KINDS.map((kind) => (
-          <div key={kind} className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground w-24">{t(`methodologies.facets.${kind}`)}</span>
-            {facets.filter((f) => f.kind === kind).map((f) => {
-              const on = filters.facets.some((v) => v.kind === kind && v.code === f.code);
-              return (
-                <button key={f.code} type="button" aria-pressed={on}
-                  onClick={() => setFilters({ ...filters, facets: toggleFacet(filters.facets, { kind, code: f.code }) })}>
-                  <Badge variant={on ? "default" : "outline"} className="cursor-pointer text-xs">{facetLabel(f, i18n.language)}</Badge>
-                </button>
-              );
-            })}
-          </div>
-        ))}
+        {/* Seules les valeurs portées par au moins une fiche sont proposées, avec leur nombre compte tenu des autres
+            filtres ; une sorte de facette encore vide (approche, durée tant que les fiches ne sont pas enrichies) disparaît. */}
+        {FACET_KINDS.map((kind) => {
+          const values = facets.filter((f) => f.kind === kind && usedFacets.has(`${kind}:${f.code}`));
+          if (values.length === 0) return null;
+          return (
+            <div key={kind} className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium text-muted-foreground w-24">{t(`methodologies.facets.${kind}`)}</span>
+              {values.map((f) => {
+                const on = filters.facets.some((v) => v.kind === kind && v.code === f.code);
+                const count = counts.get(`${kind}:${f.code}`) ?? 0;
+                return (
+                  <button key={f.code} type="button" aria-pressed={on} disabled={!on && count === 0}
+                    className="disabled:cursor-not-allowed disabled:opacity-40"
+                    onClick={() => setFilters({ ...filters, facets: toggleFacet(filters.facets, { kind, code: f.code }) })}>
+                    <Badge variant={on ? "default" : "outline"} className="cursor-pointer text-xs tabular-nums">
+                      {facetLabel(f, i18n.language)} <span className="ml-1 opacity-70">{count}</span>
+                    </Badge>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
         {filtered && (
           <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
             <X className="h-3.5 w-3.5 mr-1" /> {t("methodologies.clearFilters")}
