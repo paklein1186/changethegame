@@ -161,7 +161,7 @@ import ExternalResourceRedirect from "./pages/ExternalResourceRedirect";
 import PublicWebsite from "./pages/PublicWebsite";
 import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
-import OpportunitiesPage from "./pages/OpportunitiesPage";
+import { opportunitiesPageRedirect } from "@/lib/exploreTabs";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
 const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
 const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
@@ -203,6 +203,12 @@ function ScrollToTop(): null {
 function GuildEditRedirect() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/guilds/${id}/settings`} replace />;
+}
+
+/** Ancienne page « Opportunités » (services, emplois, missions, formations mêlés) : Explorer › Besoins (PA, 2026-12-14). */
+function OpportunitiesRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={opportunitiesPageRedirect(search)} replace />;
 }
 
 const App = () => (
@@ -265,7 +271,7 @@ const App = () => (
                 <Route path="/error/:code" element={<ErrorPage />} />
                 <Route path="/explore" element={<ExploreHub />} />
                 <Route path="/jobs" element={<JobsPage />} />
-                <Route path="/opportunities" element={<OpportunitiesPage />} />
+                <Route path="/opportunities" element={<OpportunitiesRedirect />} />
                 <Route path="/opportunities/carte" element={<RequireAuth><Suspense fallback={null}><OpportunityMap /></Suspense></RequireAuth>} />
                 <Route path="/demo/carte" element={<RequireAuth><Suspense fallback={null}><DemoFeveMap /></Suspense></RequireAuth>} />
                 <Route path="/demo/matchmaker" element={<RequireAuth><Suspense fallback={null}><DemoFeveMatchmaker /></Suspense></RequireAuth>} />

@@ -7,6 +7,7 @@
  */
 import { z } from "zod";
 import { GENERATED_IMAGE } from "../mcp/entityProfiles";
+import { METHODOLOGY_DEFINITION } from "../methodologyDefinition";
 
 export const INTEGRATION_FORMAT = "ctg-integration/0.1";
 
@@ -22,7 +23,11 @@ export const PROJECT_FORMS = ["quete", "collectif", "lieu"] as const;
 export const ACTOR_ROLES = ["financeur", "partenaire", "sponsor", "lieu"] as const;
 export const QUEST_STATES = ["en_cours", "ouverte", "idee"] as const;
 // Listes écrites dans z.enum même : esbuild efface « as const » dans la fonction MCP générée, que Deno vérifie.
-/** Nature d'une quête (quests.quest_nature) : projet, mission ponctuelle ou méthode partagée (listée dans Formations). */
+/**
+ * Nature d'une quête (quests.quest_nature) : projet, mission ponctuelle, ou méthodologie (METHODOLOGY_DEFINITION),
+ * jamais par défaut (décision de PA, 2026-12-14). Une méthodologie listée ici devient une quête « Méthodologie »,
+ * que Formations affiche et que convert_methodology_quests peut reprendre en fiche : le format ne crée pas de fiche.
+ */
 const natureEnum = z.enum(["projet", "mission", "methode"]);
 export const QUEST_NATURES = natureEnum.options;
 export const MAX_THEMES = 5;
@@ -71,7 +76,7 @@ export const questSchema = z.object({
   description: z.string().trim().max(4000).optional().describe("Taken from the network's documents, never invented."),
   statut: z.enum(QUEST_STATES).default("en_cours"),
   nature: natureEnum.default("projet")
-    .describe("projet: an ongoing project or learning community; mission: a bounded task with a deliverable; methode: a shared method or training others can reuse (also listed under Formations)."),
+    .describe("projet (the default): an ongoing project, programme, learning series, research, service offer or community; mission: a bounded task with a deliverable; methode: only for a methodology as defined in rule 2e of describe_integration_format, never for a project, an offer, a training or a research programme."),
   thematiques: themes,
   dimensions: z.array(dimensionEnum).max(7).default([])
     .describe("What the documents show about this project: territorial, social or environmental impact, a community, cooperation, several actors, a contributive way of working."),
@@ -258,7 +263,8 @@ export const INTEGRATION_GUIDE = [
   "2. Never invent filler text, logos or figures. List what you looked for and did not find in `manquant`: those fields stay empty.",
   "2b. Images: look for the organisation's logo (site header, or the home page's og:image) and, for each project, the picture its own page publishes (main photo or og:image). Give `organisation.logo` and each quest's `image` as a direct https address of that image file, with the page as `source`. Never a generated, stock or AI image, never a picture of an identifiable person without the network's say; if you find none, leave it out and add it to `manquant`. The person ticks each image before it is used.",
   "2c. Social media: give the organisation's own LinkedIn, Instagram and X pages in `organisation.reseaux`, as its website links them. Never a person's profile.",
-  "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode).",
+  "2d. Categories: pick up to 5 themes for the organisation and for each project from the catalogue `themes` returned by this tool (use the slug), only where the documents support it. Give each project its `nature` (projet, mission or methode, see 2e).",
+  `2e. Methodologies: ${METHODOLOGY_DEFINITION} Use nature methode only for such a method, never by default: a programme, an offer or a training that applies a method stays projet or mission. A methodology belongs on changethegame as a Methodology card (/methodologies), not as a project: call search_methodologies first, and if it is already there, leave it out of the dossier and tell the person they can declare that they practise it (declare_my_practice). This format cannot create a Methodology card yet: a methodology that is not there yet goes in \`quetes\` with nature methode (listed under Formations, and the platform can turn it into a card), and tell the person they can also describe it directly on /methodologies.`,
   "3. Who carries it (`organisation.porteur`): guilde for a network or collective that gathers members (meetings, events); organisation for a legal structure that gives visibility, partnerships or funding (company, ethical bank, foundation, local authority: never a guild); les_deux for a structure that also hosts a community. Set `type` accordingly (banque_finance for a bank or a funder).",
   "3b. Quests are precise missions: something to do or obtain, with an actionable `objectif` (« Recruter 40 coopérateurs d'ici juin », « Ouvrir un jardin-école dans 5 communes ») and an `echeance` when the documents give one. A place (garden, third place, farm) or an ongoing activity without a goal is not a quest: give it `forme: lieu` (or `collectif` for a group of its own), and turn into quests only the concrete missions the documents describe there. Focus on territorial projects or projects with a social or environmental impact, that involve a community, cooperation or several actors, that work in a contributive way, and that deserve a showcase; say which apply in `dimensions`, add `vitrine` with the reason when one deserves to be shown. Leave out internal or purely administrative projects. Needs are what those missions say they are looking for.",
   "3c. Outside actors (funders, partners, sponsors, places) go in `acteurs`, with the titles of the quests they support. Never as a quest or as the organisation.",

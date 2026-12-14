@@ -230,7 +230,7 @@ export default function SharesPage() {
                 </h3>
                 <div className="flex gap-4 mt-2 text-sm">
                   {(profile.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-xs">{t("uiSharesPage.guardian")}</Badge>}
-                  {(profile.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-xs">{t("uiSharesPage.steward")}</Badge>}
+                  {(profile.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-xs">{t("uiSharesPage.member")}</Badge>}
                   {myVotes > 0
                     ? <span>{t("uiSharesPage.myVotes")} <strong>{myVotes}</strong></span>
                     : <span className="text-muted-foreground">{t("uiSharesPage.awaitingAdmission")}</span>}
@@ -302,7 +302,7 @@ export default function SharesPage() {
                   {t("uiSharesPage.openForPurchase")}
                 </Badge>
               </div>
-              <CardTitle className="font-display text-xl">{t("uiSharesPage.stewardShares")}</CardTitle>
+              <CardTitle className="font-display text-xl">{t("uiSharesPage.memberShares")}</CardTitle>
               <CardDescription>
                 {t("uiSharesPage.supportTheEcosystemJoinAssemblies")}
               </CardDescription>
@@ -310,9 +310,11 @@ export default function SharesPage() {
             <CardContent className="space-y-4">
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start gap-2"><Users className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.accessToAssembliesCommunityEvents")}</li>
-                <li className="flex items-start gap-2"><Vote className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.symbolicGovernanceInputLightVote")}</li>
+                <li className="flex items-start gap-2"><Vote className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBNoWeighting")}</li>
+                <li className="flex items-start gap-2"><Minus className="h-4 w-4 text-accent mt-0.5 shrink-0" /> {t("uiSharesPage.classBNoDividend")}</li>
               </ul>
               <ClassVotesBox shareClass="B" />
+              <p className="text-xs text-muted-foreground">{t("uiSharesPage.classBAdmissionNote")}</p>
 
               {showBuyB ? (
                 <div className="space-y-3 pt-2">
@@ -532,7 +534,7 @@ export default function SharesPage() {
                           )}
                           {hasB && (
                             <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                              <Users className="h-2.5 w-2.5 mr-0.5" /> {t("uiSharesPage.steward")}
+                              <Users className="h-2.5 w-2.5 mr-0.5" /> {t("uiSharesPage.member")}
                             </Badge>
                           )}
                         </div>

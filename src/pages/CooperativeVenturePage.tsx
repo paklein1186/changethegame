@@ -160,7 +160,7 @@ export default function CooperativeVenturePage({ embedded }: { embedded?: boolea
                   <div className="rounded-lg bg-muted/50 border border-border p-4 space-y-2 text-sm">
                     <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBPrice")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBPriceVal")}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBGovWeight")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBGovWeightVal")}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBXPReq")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBXPReqVal")}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBLevelReq")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBLevelReqVal")}</span></div>
                     <div className="flex justify-between"><span className="text-muted-foreground">{t("cooperativeVenturePage.classBTransfer")}</span><span className="font-semibold">{t("cooperativeVenturePage.classBTransferVal")}</span></div>
                   </div>
                   <p className="text-xs text-muted-foreground">{t("cooperativeVenturePage.classBGovNote")}</p>

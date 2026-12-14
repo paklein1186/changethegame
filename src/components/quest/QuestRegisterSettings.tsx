@@ -16,13 +16,15 @@ import {
   type QuestLinkRole, type RegisterLevel,
 } from "@/lib/questRegister";
 import { useGuildQuestClasses } from "@/components/guild/GuildQuestClassesSettings";
+import type { QuestLinkState } from "@/lib/questLinks";
+import { fetchQuestEntityLinks } from "@/hooks/useQuestEntityLinks";
 import { useMyQuestAccess } from "./questAccess";
 
 interface Row {
   user_id: string; role: string | null; status: string | null; access_level: string | null; ends_at: string | null;
   name: string | null; avatar_url: string | null;
 }
-interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; status: string; requested_by: "guild" | "entity"; name: string }
+interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; state: QuestLinkState; requested_by: "guild" | "entity"; name: string }
 interface Entity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
 
 const NO_CLASS = "__none__";
@@ -73,18 +75,13 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
   const { data: links = [], refetch: refetchLinks } = useQuery({
     queryKey: ["quest-links", questId],
     enabled: !!access?.is_admin,
+    // Une requête, avec l'état de chaque lien : « non confirmé » quand l'entité n'a encore personne pour accepter.
     queryFn: async (): Promise<Link[]> => {
-      const { data, error } = await (supabase as any).from("guild_entity_links")
-        .select("id, entity_type, entity_id, link_type, status, requested_by").eq("quest_id", questId).order("created_at");
-      if (error) throw error;
-      const gIds = (data ?? []).filter((l: any) => l.entity_type === "GUILD").map((l: any) => l.entity_id);
-      const cIds = (data ?? []).filter((l: any) => l.entity_type === "COMPANY").map((l: any) => l.entity_id);
-      const [g, c] = await Promise.all([
-        gIds.length ? supabase.from("guilds").select("id, name").in("id", gIds) : Promise.resolve({ data: [] as any[] }),
-        cIds.length ? supabase.from("companies").select("id, name").in("id", cIds) : Promise.resolve({ data: [] as any[] }),
-      ]);
-      const names = new Map<string, string>([...(g.data ?? []), ...(c.data ?? [])].map((x: any) => [x.id, x.name]));
-      return (data ?? []).map((l: any) => ({ ...l, name: names.get(l.entity_id) ?? "?" }));
+      const data = await fetchQuestEntityLinks({ questId });
+      return data.map((l) => ({
+        id: l.link_id, entity_type: l.entity_type, entity_id: l.entity_id, link_type: l.link_type,
+        state: l.state, requested_by: l.requested_by, name: l.name,
+      }));
     },
   });
 
@@ -297,9 +294,13 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                   {l.entity_type === "GUILD" ? <Shield className="h-4 w-4 text-muted-foreground" /> : <Building2 className="h-4 w-4 text-muted-foreground" />}
                   <span className="text-sm flex-1 truncate">{l.name}</span>
                   <Badge variant="secondary" className="text-[11px]">{t(`questRegister.role.${l.link_type}`)}</Badge>
-                  {l.status !== "validated" && <Badge variant="outline" className="text-[11px]">{t(`questRegister.linkStatus.${l.status}`, { defaultValue: l.status })}</Badge>}
+                  {l.state !== "validated" && (
+                    <Badge variant="outline" className="text-[11px]" title={l.state === "unconfirmed" ? t("questLinks.unconfirmedHint") : undefined}>
+                      {t(`questRegister.linkStatus.${l.state}`, { defaultValue: l.state })}
+                    </Badge>
+                  )}
                   {/* Une structure qui demande à rejoindre la quête : ses responsables acceptent ou retirent la demande. */}
-                  {l.status === "pending" && l.requested_by === "entity" && (
+                  {l.state === "pending" && l.requested_by === "entity" && (
                     <Button size="sm" variant="outline" className="h-8" disabled={!!busy}
                       onClick={async () => { if (await run(`accept:${l.id}`, () => (supabase as any).rpc("decide_guild_link", { p_link_id: l.id, p_action: "accept" }))) refetchLinks(); }}>
                       {t("questRegister.acceptLink")}

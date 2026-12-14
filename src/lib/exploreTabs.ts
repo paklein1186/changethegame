@@ -1,0 +1,29 @@
+/**
+ * Explorer's former « Opportunités » tab (`?tab=jobs`, PA's decision, 2026-12-14) mixed services, job offers, missions
+ * and courses; services and courses have their own tabs, job offers their board (`/jobs`), missions are quests.
+ * What it was meant for, the quests and needs that match the person's skills, is Explorer › Besoins › « Pour moi ».
+ * Old addresses (`?tab=jobs`, `?tab=jobs&sub=opportunities`, `?tab=opportunities`, `/opportunities`) land there.
+ */
+export const NEEDS_TAB_PATH = "/explore?tab=needs";
+
+const FORMER_OPPORTUNITY_TABS = new Set(["jobs", "opportunities", "opportunites", "opportunités", "opportunity"]);
+
+/** Where an Explorer address with a removed tab now leads, keeping its other parameters; null if the tab still exists. */
+export function exploreLegacyRedirect(search: string): string | null {
+  const params = new URLSearchParams(search);
+  const tab = (params.get("tab") ?? "").trim().toLowerCase();
+  return FORMER_OPPORTUNITY_TABS.has(tab) ? toNeedsTab(params) : null;
+}
+
+/** The former standalone page `/opportunities` (same mixed list): Explorer › Besoins, with the address's parameters. */
+export function opportunitiesPageRedirect(search: string): string {
+  return toNeedsTab(new URLSearchParams(search));
+}
+
+function toNeedsTab(params: URLSearchParams): string {
+  const next = new URLSearchParams({ tab: "needs" });
+  for (const [key, value] of params) {
+    if (key !== "tab" && key !== "sub") next.append(key, value);
+  }
+  return `/explore?${next.toString()}`;
+}

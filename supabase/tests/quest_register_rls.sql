@@ -46,13 +46,25 @@ INSERT INTO public.quest_needs (quest_id, title, created_by_user_id, is_public) 
 INSERT INTO public.quest_subtasks (quest_id, title, visibility) VALUES
   ('b0000000-0000-4000-8000-0000000000b1', 'Tâche ouverte', 'ouverte'),
   ('b0000000-0000-4000-8000-0000000000b1', 'Tâche interne', 'interne');
+-- Entités liées (20270118110000) : un lien validé, un lien « non confirmé » vers une fiche sans gestionnaire, et une
+-- demande en attente vers une organisation gérée. Les deux premiers se lisent avec le contenu de la quête ; la
+-- demande, seulement de ses deux côtés.
+INSERT INTO public.companies (id, name, awaiting_claim) VALUES
+  ('b0000000-0000-4000-8000-0000000000e1', 'Organisation gérée (registre)', false),
+  ('b0000000-0000-4000-8000-0000000000e2', 'Fiche sans gestionnaire (registre)', true);
+INSERT INTO public.company_members (company_id, user_id, role)
+VALUES ('b0000000-0000-4000-8000-0000000000e1', 'b0000000-0000-4000-8000-000000000001', 'admin');
+INSERT INTO public.guild_entity_links (guild_id, quest_id, entity_type, entity_id, link_type, status, requested_by) VALUES
+  ('b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-0000000000b1', 'COMPANY', 'b0000000-0000-4000-8000-0000000000e1', 'partner', 'validated', 'guild'),
+  ('b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-0000000000b1', 'COMPANY', 'b0000000-0000-4000-8000-0000000000e2', 'funder', 'pending', 'guild'),
+  ('b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-0000000000b1', 'COMPANY', 'b0000000-0000-4000-8000-0000000000e1', 'sponsor', 'pending', 'guild');
 SELECT public.set_quest_register_entry('b0000000-0000-4000-8000-0000000000b1', u.id, u.lvl)
 FROM (VALUES ('b0000000-0000-4000-8000-000000000004'::uuid, 'suivi'), ('b0000000-0000-4000-8000-000000000005'::uuid, 'contributeur'),
              ('b0000000-0000-4000-8000-000000000006'::uuid, 'equipe'), ('b0000000-0000-4000-8000-000000000007'::uuid, 'lead')) u(id, lvl);
 SELECT public.set_quest_register_entry('b0000000-0000-4000-8000-0000000000b2', 'b0000000-0000-4000-8000-000000000005', 'contributeur');
 SELECT public.set_quest_register_entry('b0000000-0000-4000-8000-0000000000b2', 'b0000000-0000-4000-8000-000000000006', 'equipe');
 
-CREATE TEMP TABLE quest_register_result (person text, card int, needs int, tasks int, internal int, team_quest int, self_admin text);
+CREATE TEMP TABLE quest_register_result (person text, card int, needs int, tasks int, internal int, team_quest int, self_admin text, links text);
 GRANT INSERT, SELECT ON quest_register_result TO anon, authenticated;
 
 SET LOCAL ROLE authenticated;
@@ -79,7 +91,8 @@ BEGIN
       (SELECT count(*) FROM public.quest_subtasks WHERE quest_id = 'b0000000-0000-4000-8000-0000000000b1'),
       (SELECT count(*) FROM public.quest_subtasks WHERE quest_id = 'b0000000-0000-4000-8000-0000000000b1' AND visibility = 'interne'),
       (SELECT count(*) FROM public.quests WHERE id = 'b0000000-0000-4000-8000-0000000000b2'),
-      v_self;
+      v_self,
+      (SELECT coalesce(string_agg(state, ',' ORDER BY state), '') FROM public.quest_entity_links('b0000000-0000-4000-8000-0000000000b1') WHERE state <> 'pending');
   END LOOP;
 END $$;
 RESET ROLE;
@@ -87,17 +100,17 @@ RESET ROLE;
 DO $$
 DECLARE r record;
   expected jsonb := '{
-    "hors guilde":  [0,0,0,0,0,"sans ligne"],
-    "cotisant":     [1,1,1,0,0,"sans ligne"],
-    "suivi":        [1,1,1,0,0,"refusé"],
-    "contributeur": [1,2,1,0,0,"refusé"],
-    "équipe":       [1,2,2,1,1,"refusé"],
-    "lead":         [1,2,2,1,0,"accepté"]}';
+    "hors guilde":  [0,0,0,0,0,"sans ligne",""],
+    "cotisant":     [1,1,1,0,0,"sans ligne",""],
+    "suivi":        [1,1,1,0,0,"refusé",""],
+    "contributeur": [1,2,1,0,0,"refusé","unconfirmed,validated"],
+    "équipe":       [1,2,2,1,1,"refusé","unconfirmed,validated"],
+    "lead":         [1,2,2,1,0,"accepté","unconfirmed,validated"]}';
 BEGIN
   FOR r IN SELECT * FROM quest_register_result LOOP
-    RAISE NOTICE '% : fiche %, besoins %, tâches % (internes %), quête de l''équipe %, se faire responsable : %',
-      r.person, r.card, r.needs, r.tasks, r.internal, r.team_quest, r.self_admin;
-    IF jsonb_build_array(r.card, r.needs, r.tasks, r.internal, r.team_quest, r.self_admin) <> expected->r.person THEN
+    RAISE NOTICE '% : fiche %, besoins %, tâches % (internes %), quête de l''équipe %, se faire responsable : %, entités liées : %',
+      r.person, r.card, r.needs, r.tasks, r.internal, r.team_quest, r.self_admin, r.links;
+    IF jsonb_build_array(r.card, r.needs, r.tasks, r.internal, r.team_quest, r.self_admin, r.links) <> expected->r.person THEN
       RAISE EXCEPTION 'ÉCHEC : % (attendu %)', row_to_json(r), expected->r.person;
     END IF;
   END LOOP;

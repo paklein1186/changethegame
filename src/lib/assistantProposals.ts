@@ -5,6 +5,7 @@
  * automatique choisi par la personne, type par type). Pas d'import du client du navigateur : le client est passé.
  */
 import { z } from "zod";
+import { METHODOLOGY_DEFINITION } from "./methodologyDefinition";
 
 export const PROPOSAL_KINDS = ["besoin", "ressource", "nouvelle", "tache", "projet", "acteur"] as const;
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
@@ -24,7 +25,7 @@ export const proposalItemSchema = z.object({
   resource_kind: z.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
   source: z.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),
   source_visibility: z.enum(["public", "interne"]).optional().describe("public when the source is a public web page; interne for an e-mail, a shared drive, a chat, a private document. Internal items are never published without the user unless they allowed it."),
-  nature: z.enum(["idee", "projet", "mission"]).optional().describe("For a projet: an idea, a project, or a mission (a precise, bounded task)."),
+  nature: z.enum(["idee", "projet", "mission"]).optional().describe(`For a projet: an idea, a project, or a mission (a precise, bounded task). A methodology is never a projet: ${METHODOLOGY_DEFINITION} Look for it with search_methodologies instead, and tell the user they can describe it on the Methodologies page.`),
   role: z.enum(["partner", "funder", "sponsor", "place_concerned", "member", "network_place"]).optional().describe("For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."),
   entity_type: z.enum(["GUILD", "COMPANY"]).optional().describe("For an acteur already on changethegame (found with find_existing)."),
   entity_id: z.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."),
