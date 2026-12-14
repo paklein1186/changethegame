@@ -19,13 +19,11 @@ const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const ProductVisionPage = lazy(() => import("@/pages/ProductVisionPage"));
 const UseCasesPage = lazy(() => import("@/pages/UseCasesPage"));
 const HowItWorksPage = lazy(() => import("@/pages/HowItWorksPage"));
-const CooperativeVenturePage = lazy(() => import("@/pages/CooperativeVenturePage"));
-const GovernancePage = lazy(() => import("@/pages/GovernancePage"));
+const AboutCooperative = lazy(() => import("@/components/about/AboutCooperative"));
 const ManifestoPage = lazy(() => import("@/pages/ManifestoPage"));
 const RoadmapPage = lazy(() => import("@/pages/RoadmapPage"));
 const WhatComesNextPage = lazy(() => import("@/pages/WhatComesNextPage"));
 const TeamSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ default: m.TeamTab })));
-const TeamCooperativeSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ default: m.CooperativeTab })));
 const NetworksSection = lazy(() => import("@/pages/TeamHub").then((m) => ({ default: m.NetworksTab })));
 
 /** Ce que chaque onglet empile, dans l'ordre de lecture. */
@@ -33,8 +31,9 @@ const TAB_SECTIONS: Record<AboutTab, Embeddable[]> = {
   // Fusion à venir (lot 4) : Raison d'être, À propos, La Plateforme, Cas d'usage.
   brief: [PurposePage, AboutPage, ProductVisionPage, UseCasesPage],
   "how-it-works": [HowItWorksPage],
-  // Fusion à venir (lot 5) : la coopérative, l'onglet coopérative de l'équipe, la gouvernance de la coopérative.
-  cooperative: [CooperativeVenturePage, TeamCooperativeSection, GovernancePage],
+  // Lot 5 : un seul texte pour le futur sociétaire (coopérative, onglet coopérative de l'équipe, assemblée générale,
+  // partie publique de /shares, actionnariat de la page Revenus).
+  cooperative: [AboutCooperative],
   team: [TeamSection, NetworksSection],
   manifesto: [ManifestoPage],
   // Fusion à venir (lot 7) : feuille de route et « Et après ? ».

@@ -1,7 +1,8 @@
 /**
- * La seule description des classes de parts A, B et C (prix, voix, sièges, qui peut souscrire), partagée par la page
- * Coopérative (/vision?tab=cooperative) et /shares. Les chiffres viennent de SHARE_CLASSES (`shareClassFacts`) ;
- * chaque page peut remplacer le bouton d'une classe (le formulaire d'achat des parts B sur /shares).
+ * La seule description des classes de parts A, B et C (prix, voix, sièges, qui peut souscrire), partagée par l'onglet
+ * Coopérative (/about?tab=cooperative) et /shares. Les chiffres viennent de SHARE_CLASSES (`shareClassFacts`) ;
+ * chaque page peut remplacer le bouton d'une classe (le choix du nombre de parts B sur /shares). Tant que l'achat est
+ * fermé (`SHARE_PURCHASE_OPEN`), chaque classe propose « Manifester mon intérêt » au lieu d'acheter ou de postuler.
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +11,8 @@ import { ArrowRight, Building2, CheckCircle2, Lock, Shield, Star, type LucideIco
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ShareClass } from "@/lib/colleges";
-import { SHARE_CLASS_MAILTO, SHARE_CLASS_ORDER, shareClassFacts } from "@/lib/shareClassFacts";
+import { SHARE_CLASS_MAILTO, SHARE_CLASS_ORDER, SHARE_PURCHASE_OPEN, shareClassFacts } from "@/lib/shareClassFacts";
+import { ShareInterestButton } from "@/components/shares/ShareInterestButton";
 
 const STYLE: Record<ShareClass, { icon: LucideIcon; tone: string; badge: string; border: string }> = {
   A: { icon: Shield, tone: "text-amber-500 bg-amber-500/10", badge: "bg-amber-500/10 text-amber-600 border-amber-500/20", border: "border-border" },
@@ -20,8 +22,9 @@ const STYLE: Record<ShareClass, { icon: LucideIcon; tone: string; badge: string;
 
 const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 
-function DefaultAction({ shareClass }: { shareClass: ShareClass }) {
+function DefaultAction({ shareClass, purchaseOpen }: { shareClass: ShareClass; purchaseOpen: boolean }) {
   const { t } = useTranslation();
+  if (!purchaseOpen) return <ShareInterestButton shareClass={shareClass} variant={shareClass === "B" ? "default" : "outline"} />;
   if (shareClass === "B") {
     return (
       <Button asChild className="gap-2">
@@ -36,7 +39,7 @@ function DefaultAction({ shareClass }: { shareClass: ShareClass }) {
   );
 }
 
-function ShareClassCard({ shareClass, action }: { shareClass: ShareClass; action?: ReactNode }) {
+function ShareClassCard({ shareClass, action, purchaseOpen }: { shareClass: ShareClass; action?: ReactNode; purchaseOpen: boolean }) {
   const { t, i18n } = useTranslation();
   const facts = shareClassFacts(shareClass, t, i18n.language ?? "fr");
   const style = STYLE[shareClass];
@@ -89,18 +92,25 @@ function ShareClassCard({ shareClass, action }: { shareClass: ShareClass; action
             <p className="text-xs text-muted-foreground">{t(`shareClasses.${shareClass}.note`)}</p>
           </div>
         </div>
-        {action ?? <DefaultAction shareClass={shareClass} />}
+        {action ?? <DefaultAction shareClass={shareClass} purchaseOpen={purchaseOpen} />}
       </div>
     </article>
   );
 }
 
-export function ShareClassCards({ actions = {} }: { actions?: Partial<Record<ShareClass, ReactNode>> }) {
+export function ShareClassCards({
+  actions = {},
+  purchaseOpen = SHARE_PURCHASE_OPEN,
+}: {
+  actions?: Partial<Record<ShareClass, ReactNode>>;
+  /** Achat ouvert : par défaut le drapeau `SHARE_PURCHASE_OPEN` ; un test peut le forcer. */
+  purchaseOpen?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {SHARE_CLASS_ORDER.map((c) => (
-        <ShareClassCard key={c} shareClass={c} action={actions[c]} />
+        <ShareClassCard key={c} shareClass={c} action={actions[c]} purchaseOpen={purchaseOpen} />
       ))}
       <p className="text-xs text-muted-foreground">{t("shareClasses.footnote")}</p>
     </div>

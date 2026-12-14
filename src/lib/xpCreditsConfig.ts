@@ -137,12 +137,20 @@ export const PLAN_MIGRATION_MAP: Record<string, string> = {
 };
 
 // ─── Ecosystem Treasury Allocation Model ────────────────────
+/**
+ * Répartition du surplus annuel. Décision PA du 2026-12-15 : c'est une proposition soumise à l'assemblée générale,
+ * pas un engagement ; toute page qui l'affiche le dit (`cooperativeSurplus.proposal`). Seule source de ces chiffres.
+ */
 export const TREASURY_ALLOCATION = {
-  REINVESTMENT: { percent: 40, get label() { return i18n.t("uiXpCreditsConfig.reinvestmentReserve"); } },
-  SHAREHOLDERS: { percent: 30, get label() { return i18n.t("uiXpCreditsConfig.shareholderDistribution"); } },
-  ECOSYSTEM: { percent: 20, get label() { return i18n.t("uiXpCreditsConfig.ecosystemTreasury"); } },
-  SOLIDARITY: { percent: 10, get label() { return i18n.t("uiXpCreditsConfig.solidarityNewTerritories"); } },
+  REINVESTMENT: { percent: 40, labelKey: "uiXpCreditsConfig.reinvestmentReserve", get label() { return i18n.t("uiXpCreditsConfig.reinvestmentReserve"); } },
+  SHAREHOLDERS: { percent: 30, labelKey: "uiXpCreditsConfig.shareholderDistribution", get label() { return i18n.t("uiXpCreditsConfig.shareholderDistribution"); } },
+  ECOSYSTEM: { percent: 20, labelKey: "uiXpCreditsConfig.ecosystemTreasury", get label() { return i18n.t("uiXpCreditsConfig.ecosystemTreasury"); } },
+  SOLIDARITY: { percent: 10, labelKey: "uiXpCreditsConfig.solidarityNewTerritories", get label() { return i18n.t("uiXpCreditsConfig.solidarityNewTerritories"); } },
 } as const;
+
+export type TreasuryPool = keyof typeof TREASURY_ALLOCATION;
+/** Les quatre parts du surplus, dans l'ordre d'affichage. */
+export const TREASURY_POOLS: readonly TreasuryPool[] = ["REINVESTMENT", "SHAREHOLDERS", "ECOSYSTEM", "SOLIDARITY"];
 
 // ─── Cross-Territory XP Bonus ───────────────────────────────
 /** Flat bonus when contributing outside primary territory */

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { PageShell } from "@/components/PageShell";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Card, CardContent } from "@/components/ui/card";
@@ -97,7 +98,6 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
     return () => observer.disconnect();
   }, []);
 
-  const shareholdingItems = t("revenuePage.shareholdingItems", { returnObjects: true }) as string[];
   const creditsCoreItems = t("revenuePage.creditsCoreItems", { returnObjects: true }) as string[];
   const creditsObtainedItems = t("revenuePage.creditsObtainedItems", { returnObjects: true }) as string[];
   const creditsUsedItems = t("revenuePage.creditsUsedItems", { returnObjects: true }) as string[];
@@ -187,13 +187,13 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
         {/* SHAREHOLDING */}
         <section>
           <SectionHeader id="shareholding" title={t("revenuePage.shareholding")} icon={Landmark} />
+          {/* Les parts sont décrites une seule fois, dans À propos › Coopérative (lot 5 de l'audit « À propos »). */}
           <Prose>
             <p>{t("revenuePage.shareholdingP")}</p>
-            <BulletList items={Array.isArray(shareholdingItems) ? shareholdingItems : []} />
+            <p>
+              <Link to="/about?tab=cooperative" className="text-primary hover:underline">{t("revenuePage.shareholdingLink")}</Link>
+            </p>
           </Prose>
-          <div className="mt-4">
-            <CalloutBox>{t("revenuePage.shareholdingCallout").split("\n").map((line, i) => <span key={i}>{line}<br /></span>)}</CalloutBox>
-          </div>
         </section>
 
         <hr className="my-8 border-border/40" />

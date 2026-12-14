@@ -397,7 +397,7 @@ const App = () => (
                 <Route path="/me/credit-shop" element={<RequireAuth><CreditShopPage /></RequireAuth>} />
                 <Route path="/me/companies" element={<RequireAuth><MyCompanies /></RequireAuth>} />
                 <Route path="/plans" element={<RequireAuth><PlansPage /></RequireAuth>} />
-                <Route path="/shares" element={<RequireAuth><SharesPage /></RequireAuth>} />
+                <Route path="/shares" element={<SharesPage />} />
                 <Route path="/notifications" element={<RequireAuth><NotificationsCenter /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth><Suspense fallback={null}><AdminLayout /></Suspense></RequireAuth>}>
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />

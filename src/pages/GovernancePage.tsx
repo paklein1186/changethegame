@@ -1,34 +1,20 @@
 import { Link } from "react-router-dom";
 import { ContentPageShell, ContentSection } from "@/components/ContentPageShell";
-import { CollegesNote } from "@/components/shares/CollegesNote";
 import { useTranslation } from "react-i18next";
-import { votesByClass } from "@/lib/shareClassFacts";
 
 /**
- * Gouvernance de la coopérative (lot 2 de l'audit « À propos », décisions PA du 2026-12-15) : une voix par personne
- * en assemblée générale selon sa part agréée la plus haute, les maisons thématiques pour collèges, le cercle
- * restreint qui agrée les parts. L'XP mesure la réputation et ne donne aucun droit de gouvernance.
+ * Gouvernance, onglet de l'Économie (/ecosystem?tab=governance) : celle des guildes et des territoires. La gouvernance
+ * de la coopérative (assemblée générale, collèges, cercle restreint, XP) a un seul texte, `CooperativeGovernance`,
+ * dans À propos › Coopérative (lot 5 de l'audit « À propos ») : cette page y renvoie sans le recopier.
  */
 export default function GovernancePage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
 
   return (
     <ContentPageShell embedded={embedded} title={t("governancePage.title")} subtitle={t("governancePage.subtitle")}>
-      <ContentSection title={t("governancePage.assembly")}>
-        <p className="text-muted-foreground mb-3">{t("governancePage.assemblyP", votesByClass())}</p>
-        <Link to="/vision?tab=cooperative" className="text-sm text-primary hover:underline">{t("governancePage.shareClassesLink")}</Link>
-      </ContentSection>
-
-      <ContentSection title={t("governancePage.colleges")}>
-        <CollegesNote />
-      </ContentSection>
-
-      <ContentSection title={t("governancePage.circle")}>
-        <p className="text-muted-foreground">{t("governancePage.circleP")}</p>
-      </ContentSection>
-
-      <ContentSection title={t("governancePage.xp")}>
-        <p className="text-muted-foreground">{t("governancePage.xpP")}</p>
+      <ContentSection title={t("governancePage.cooperative")}>
+        <p className="text-muted-foreground mb-3">{t("governancePage.cooperativeP")}</p>
+        <Link to="/about?tab=cooperative" className="text-sm text-primary hover:underline">{t("governancePage.cooperativeLink")}</Link>
       </ContentSection>
 
       <ContentSection title={t("governancePage.guildGov")}>

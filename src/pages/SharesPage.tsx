@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { Crown, Shield, Users, ArrowRight, Loader2, Plus, Minus, Compass, Handshake } from "lucide-react";
+import { Crown, Shield, Users, Compass, Handshake } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,12 +13,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
 import { usePersona } from "@/hooks/usePersona";
 import { getLabel } from "@/lib/personaLabels";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { MyColleges } from "@/components/shares/MyColleges";
 import { ShareClassCards } from "@/components/shares/ShareClassCards";
+import { ShareOrderAction } from "@/components/shares/ShareOrderAction";
+import { ShareInterestButton, SharePurchaseClosedNote } from "@/components/shares/ShareInterestButton";
+import { ShareholderCounts } from "@/components/shares/ShareholderCounts";
 import { fetchMyVoteWeight } from "@/lib/colleges";
 import { callFunction } from "@/lib/callFunction";
-import { SHARE_CLASS_MAILTO, formatEuros, sharesTotal } from "@/lib/shareClassFacts";
+import { SHARE_CLASS_MAILTO, SHARE_PURCHASE_OPEN } from "@/lib/shareClassFacts";
 
 function useShareholdings(userId?: string) {
   return useQuery({
@@ -50,42 +52,25 @@ function useProfileShares(userId?: string) {
   });
 }
 
-function useAllShareholders() {
-  return useQuery({
-    queryKey: ["all-shareholders"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("user_id, name, avatar_url, total_shares_a, total_shares_b")
-        .eq("is_cooperative_member", true)
-        .order("total_shares_a", { ascending: false });
-      return (data ?? []) as {
-        user_id: string;
-        name: string;
-        avatar_url: string | null;
-        total_shares_a: number;
-        total_shares_b: number;
-      }[];
-    },
-    staleTime: 60_000,
-  });
-}
-
+/**
+ * /shares : les parts de la coopérative, lisibles sans compte (lot 5 de l'audit « À propos »). Tant que l'achat est
+ * fermé (`SHARE_PURCHASE_OPEN`, décision PA du 2026-12-15), chaque classe propose « Manifester mon intérêt » ; un·e
+ * sociétaire connecté·e garde sa vue (statut, voix, collèges, historique de ses parts). Les sociétaires se comptent
+ * par classe, sans nom.
+ */
 export default function SharesPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const { effectiveMode } = usePersona();
   const { data: holdings = [], isLoading } = useShareholdings(user?.id);
   const { data: profile } = useProfileShares(user?.id);
-  const { data: shareholders = [] } = useAllShareholders();
   const { data: myVotes = 0 } = useQuery({
     queryKey: ["cooperative-vote-weight", user?.id],
     enabled: !!user,
     staleTime: 60_000,
     queryFn: () => fetchMyVoteWeight(user!.id),
   });
-  const [quantity, setQuantity] = useState(1);
   const [purchasing, setPurchasing] = useState(false);
   const [showBuyB, setShowBuyB] = useState(false);
 
@@ -97,8 +82,8 @@ export default function SharesPage() {
 
   // Le prix est décidé par create-checkout (serveur) : le navigateur n'envoie que la classe et le nombre de parts,
   // et n'écrit jamais de part lui-même (seul stripe-webhook l'enregistre, une fois le paiement reçu).
-  const handlePurchaseB = async () => {
-    if (!user) return;
+  const handlePurchaseB = async (quantity: number) => {
+    if (!SHARE_PURCHASE_OPEN || !user) return;
     setPurchasing(true);
     try {
       const { data, error } = await callFunction<{ url?: string }>("create-checkout", { mode: "shares", shareClass: "B", quantity });
@@ -111,32 +96,16 @@ export default function SharesPage() {
     }
   };
 
-  const buyClassB = showBuyB ? (
-    <div className="space-y-3 pt-2">
-      <div className="flex items-center gap-3 justify-center">
-        <Button variant="outline" size="sm" onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1}>
-          <Minus className="h-4 w-4" />
-        </Button>
-        <span className="font-display text-2xl font-bold w-12 text-center">{quantity}</span>
-        <Button variant="outline" size="sm" onClick={() => setQuantity(Math.min(100, quantity + 1))}>
-          <Plus className="h-4 w-4" />
-        </Button>
-      </div>
-      <p className="text-center text-sm text-muted-foreground">
-        {t("uiSharesPage.total")} <strong>{formatEuros(sharesTotal("B", quantity), i18n.language ?? "fr")}</strong>
-      </p>
-      <div className="flex gap-2">
-        <Button className="flex-1" variant="secondary" onClick={handlePurchaseB} disabled={purchasing}>
-          {purchasing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-          {t("uiSharesPage.confirmPurchase")}
-        </Button>
-        <Button variant="ghost" onClick={() => { setShowBuyB(false); setQuantity(1); }}>{t("uiSharesPage.cancel")}</Button>
-      </div>
-    </div>
-  ) : (
-    <Button className="w-full sm:w-auto" variant="secondary" onClick={() => setShowBuyB(true)}>
-      {t("uiSharesPage.buyClassBShares")} <ArrowRight className="ml-2 h-4 w-4" />
-    </Button>
+  const buyClassB = (
+    <ShareOrderAction
+      shareClass="B"
+      purchaseOpen={SHARE_PURCHASE_OPEN}
+      signedIn={!!user}
+      purchasing={purchasing}
+      onPurchase={handlePurchaseB}
+      expanded={showBuyB}
+      onExpandedChange={setShowBuyB}
+    />
   );
 
   const isMember = profile?.is_cooperative_member;
@@ -156,6 +125,8 @@ export default function SharesPage() {
             {t("uiSharesPage.changethegameIsCoOwnedByIts")}
           </p>
         </motion.div>
+
+        {!SHARE_PURCHASE_OPEN && <SharePurchaseClosedNote />}
 
         {/* ═══ Start by joining the guild ═══ */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
@@ -213,12 +184,18 @@ export default function SharesPage() {
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/governance">{t("uiSharesPage.governanceDecisions")}</Link>
+                  <Link to="/about?tab=cooperative">{t("uiSharesPage.governanceDecisions")}</Link>
                 </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <a href={SHARE_CLASS_MAILTO.A}>{t("uiSharesPage.applyForClassA")}</a>
-                </Button>
-                <Button size="sm" onClick={() => setShowBuyB(true)}>{t("uiSharesPage.buyMoreClassB")}</Button>
+                {SHARE_PURCHASE_OPEN ? (
+                  <>
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={SHARE_CLASS_MAILTO.A}>{t("uiSharesPage.applyForClassA")}</a>
+                    </Button>
+                    <Button size="sm" onClick={() => setShowBuyB(true)}>{t("uiSharesPage.buyMoreClassB")}</Button>
+                  </>
+                ) : (
+                  <ShareInterestButton size="sm" />
+                )}
               </div>
             </div>
           </motion.div>
@@ -229,13 +206,13 @@ export default function SharesPage() {
 
         <Separator />
 
-        {/* Classes de parts : une seule description, partagée avec la page Coopérative */}
+        {/* Classes de parts : une seule description, partagée avec l'onglet Coopérative */}
         <ShareClassCards actions={{ B: buyClassB }} />
 
-        <Separator />
-
-        {/* Purchase history */}
+        {/* Historique de ses propres parts (la personne seule le lit) */}
         {holdings.length > 0 && (
+          <>
+          <Separator />
           <div className="space-y-4">
             <h2 className="font-display text-xl font-semibold">{t("uiSharesPage.yourShareHistory")}</h2>
             <div className="rounded-xl border border-border overflow-x-auto">
@@ -263,52 +240,20 @@ export default function SharesPage() {
               </table>
             </div>
           </div>
-        )}
-
-        {/* ═══ Shareholders ═══ */}
-        {shareholders.length > 0 && (
-          <>
-            <Separator />
-            <div className="space-y-4">
-              <h2 className="font-display text-xl font-semibold flex items-center gap-2">
-                <Crown className="h-5 w-5 text-primary" /> {t("uiSharesPage.shareholders")}
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-                {shareholders.map((s) => {
-                  const hasA = (s.total_shares_a ?? 0) > 0;
-                  const hasB = (s.total_shares_b ?? 0) > 0;
-                  return (
-                    <Link
-                      key={s.user_id}
-                      to={`/users/${s.user_id}`}
-                      className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 hover:bg-muted/50 transition-colors"
-                    >
-                      <Avatar className="h-10 w-10 shrink-0">
-                        <AvatarImage src={s.avatar_url || undefined} />
-                        <AvatarFallback className="text-sm">{(s.name || "?")[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{s.name}</p>
-                        <div className="flex gap-1 mt-0.5 flex-wrap">
-                          {hasA && (
-                            <Badge className="text-[10px] bg-primary/10 text-primary border-0 px-1.5 py-0">
-                              <Shield className="h-2.5 w-2.5 mr-0.5" /> {t("shareClasses.A.holder")}
-                            </Badge>
-                          )}
-                          {hasB && (
-                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                              <Users className="h-2.5 w-2.5 mr-0.5" /> {t("uiSharesPage.member")}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
           </>
         )}
+
+        {/* ═══ Sociétaires : un nombre par classe, sans nom ═══ */}
+        <Separator />
+        <div className="space-y-4">
+          <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+            <Crown className="h-5 w-5 text-primary" /> {t("uiSharesPage.shareholders")}
+          </h2>
+          <ShareholderCounts />
+          <p className="text-sm">
+            <Link to="/about?tab=cooperative" className="text-primary hover:underline">{t("shareInterest.coopLink")}</Link>
+          </p>
+        </div>
       </div>
     </PageShell>
   );

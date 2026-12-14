@@ -1819,68 +1819,77 @@
     "signInToSuggest": "Sign in to suggest an idea: it reaches the team with your profile, so we can answer you.",
     "signIn": "Sign in"
   },
-  "cooperativeVenturePage": {
-    "badge": "Coop-like Venture",
-    "heroTitle": "A platform owned by the people who use it.",
-    "heroDesc": "changethegame is not just a tool. It is a shared infrastructure — built, governed, and owned collectively by its members. We chose a coop-like structure because the tools we use to cooperate should belong to the people who cooperate.",
-    "whyTitle": "Why a coop-like structure?",
-    "whyCards": [
-      {
-        "title": "Member-owned",
-        "desc": "Humans who contribute shape what gets built. Ownership is earned through participation, not just capital."
+  "aboutCooperative": {
+    "badge": "Cooperative",
+    "title": "A platform that will belong to the people who bring it to life",
+    "lead": "changethegame is carried by Poiethic and is organising as a cooperative: the platform is a commons, and the people who bring it to life will be able to become members. This text is the single reference for anyone considering a share: what a share gives, what it costs and what it does not promise.",
+    "entity": {
+      "title": "The entity and its documents",
+      "issuer": "The changethegame cooperative is being set up. Until then, the issuer is {{issuer}}, the organisation that carries the platform.",
+      "issuerLink": "See {{issuer}} on the platform",
+      "documents": {
+        "statutes": "Articles of the cooperative",
+        "rules": "Internal rules"
       },
-      {
-        "title": "Democratic governance",
-        "desc": "Decisions are made collectively. At the general assembly, each person has one vote, by their highest share class — never a sum of shares, never weighted by XP."
+      "atConstitution": "Published when the cooperative is formed."
+    },
+    "shares": {
+      "title": "The three share classes",
+      "intro": "Three share classes, from participation open to anyone to long-term commitment. Prices, votes and seats are the same everywhere on the platform."
+    },
+    "governance": {
+      "title": "Governance"
+    },
+    "surplus": {
+      "title": "Surplus and dividends",
+      "intro": "This is how the annual surplus could be split. These figures are not a commitment: the general assembly will decide.",
+      "pools": {
+        "REINVESTMENT": "Platform development and infrastructure",
+        "SHAREHOLDERS": "Possible dividend for Class A and C shares; Class B receives none",
+        "ECOSYSTEM": "Collective reserves and funding for the commons",
+        "SOLIDARITY": "Support for under-resourced members and territories"
       },
-      {
-        "title": "Surplus reinvested",
-        "desc": "Annual surplus is split across reinvestment, shareholders, treasury, and solidarity — never extracted for private gain."
-      }
-    ],
-    "shareClassesTitle": "Three share classes",
-    "shareClassesSubtitle": "Each class reflects a different form of commitment, from day-to-day participation to long-term responsibility.",
-    "governanceTitle": "How governance works",
-    "governanceDesc": "At the general assembly, each member of the cooperative has one vote, by their highest admitted share class (B: {{b}}, C: {{c}}, A: {{a}}), never a sum: neither XP nor the number of shares weighs on this vote. The inner circle admits shares.",
-    "govXPNote": "XP measures the reputation earned through activity: it gives no right to vote, propose or sit. It never decays and cannot be bought.",
-    "surplusTitle": "Where the surplus goes",
-    "surplusDesc": "Annual surplus is never extracted. It is redistributed across four pools defined by member governance.",
-    "surplusPools": [
-      {
-        "pct": "40%",
-        "label": "Reinvestment",
-        "desc": "Platform development & infrastructure"
-      },
-      {
-        "pct": "30%",
-        "label": "Shareholders",
-        "desc": "Dividend distribution to the shares entitled to it (not Class B)"
-      },
-      {
-        "pct": "20%",
-        "label": "Ecosystem Treasury",
-        "desc": "Collective reserves & commons funding"
-      },
-      {
-        "pct": "10%",
-        "label": "Solidarity Fund",
-        "desc": "Support for under-resourced members"
-      }
-    ],
-    "contributionTitle": "What your contribution funds",
-    "contributionItems": [
-      "Infrastructure & hosting for the global platform",
-      "AI development reinforcing collective intelligence",
-      "Territorial intelligence & memory tools",
-      "Community support, assemblies & gatherings",
-      "New features shaped by members' needs",
-      "Solidarity support for under-resourced Humans"
-    ],
-    "ctaTitle": "Ready to become a co-owner?",
-    "ctaDesc": "We're building this with you, for you, and ultimately owned by you. Choose your level of commitment and join the venture.",
-    "ctaClassB": "Become a member (Class B)",
-    "ctaClassA": "Apply for Class A",
-    "ctaClassC": "Strategic Partnership (C)"
+      "dividend": "No dividend is guaranteed. A dividend for Class A and C shares would only be paid if the annual surplus allows it, and only as a proposal put to the general assembly and voted by it. Class B shares carry no dividend."
+    },
+    "shareholders": {
+      "title": "Members",
+      "intro": "How many members hold each share class. Names are not published."
+    },
+    "faq": {
+      "title": "Investor questions",
+      "items": [
+        {
+          "q": "Can I lose my money?",
+          "a": "Yes. A share is a contribution to a cooperative's capital, not guaranteed savings: if the cooperative runs into difficulty, the value of your share can fall, down to zero. Only commit what you can afford to lose."
+        },
+        {
+          "q": "How do I leave?",
+          "a": "Shares are neither listed nor tradeable on the platform, and Class B shares cannot be transferred. Exit terms (resignation, notice, when the refund is paid) will be set by the articles, published when the cooperative is formed."
+        },
+        {
+          "q": "At what price am I refunded?",
+          "a": "At most the nominal value of the share, that is the price paid, under the articles to come. A share does not gain value over time."
+        },
+        {
+          "q": "Will there be dividends?",
+          "a": "Nothing is promised. A possible dividend for Class A and C shares is a proposal put to the general assembly, which could only be voted if the annual surplus allows it. Class B shares carry no dividend."
+        },
+        {
+          "q": "Who approves my share?",
+          "a": "The inner circle approves each share. A share only counts, for votes as for college seats, once approved. If approval is refused, the amount paid is refunded."
+        },
+        {
+          "q": "Is a share like $CTG, credits or XP?",
+          "a": "No. $CTG, credits and XP are the platform's currencies and reputation: they are not shares, give no vote at the general assembly and cannot be exchanged for shares. Only an approved share makes you a member."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Thinking of becoming a member?",
+      "descClosed": "Share purchases will open after legal validation. Tell us now which share interests you: nothing is charged.",
+      "descOpen": "Choose your share class and join the cooperative.",
+      "details": "See share details"
+    }
   },
   "useCasesPage": {
     "title": "10 Use Cases",
@@ -2164,13 +2173,7 @@
     "ownershipDesc": "Governance rights through formal shareholding.",
     "xpLabel": "XP",
     "xpDesc": "Contribution-based reputation recognition.",
-    "shareholdingP": "Shareholding refers to legal participation in ownership or governance, governed by formal legal statutes. It may grant governance rights depending on the legal structure.",
-    "shareholdingItems": [
-      "Is not automatically linked to XP, credits, or usage.",
-      "Does not guarantee financial returns unless legally defined.",
-      "Is separate from platform participation."
-    ],
-    "shareholdingCallout": "Shareholding ≠ XP\nShareholding ≠ Credits\nShareholding ≠ Guaranteed Income",
+    "shareholdingP": "The cooperative's shares are described in one place, with their governance and their risks. A share is not XP, credits or $CTG, and guarantees no income.",
     "monetaryP": "Users may generate revenue through the platform via:",
     "monetaryItems": [
       "Paid services",
@@ -2268,7 +2271,8 @@
       "Mission alignment",
       "Non-extractive design",
       "Long-term resilience"
-    ]
+    ],
+    "shareholdingLink": "About › Cooperative"
   },
   "creditEconomyPage": {
     "title": "Hybrid Sovereign Economy",
@@ -2307,10 +2311,6 @@
     "treasuryTitle": "Ecosystem Treasury",
     "treasuryIntro": "A portion of platform surplus supports territorial and regenerative initiatives.",
     "treasuryAllocation": "Annual allocation model:",
-    "treasuryReinvestment": "Reinvestment reserve",
-    "treasuryShareholder": "Shareholder distribution",
-    "treasuryEcosystem": "Ecosystem treasury",
-    "treasurySolidarity": "Solidarity & new territories",
     "treasuryMaySupport": "Treasury funds may support: new territorial hubs, residencies, regenerative missions, and collective innovation projects.",
     "treasuryConnects": "This connects marketplace success to ecosystem growth.",
     "dashboardTitle": "Economy Dashboard",
@@ -2338,14 +2338,9 @@
     "territorialActivationP": "Territories are activated through quests, guilds, and people. AI agents help identify gaps and opportunities for local collaboration.",
     "designPrinciples": "Design Principles",
     "designPrinciplesP": "The governance architecture avoids complex quadratic voting and token-based voting. It is designed for progressive activation — simple today, with infrastructure for deeper participation as the ecosystem matures.",
-    "assembly": "General assembly",
-    "assemblyP": "Each member of the cooperative has one vote, by their highest admitted share class (B: {{b}}, C: {{c}}, A: {{a}}), never a sum. Neither XP nor the number of shares weighs on this vote.",
-    "shareClassesLink": "See the share classes",
-    "colleges": "Colleges",
-    "circle": "Inner circle",
-    "circleP": "The inner circle admits shares. A share counts, for votes as for college seats, only once admitted.",
-    "xp": "XP",
-    "xpP": "XP measures the reputation earned through activity. It gives no right to vote, propose or sit, and never weighs on a vote."
+    "cooperative": "Cooperative governance",
+    "cooperativeP": "General assembly, colleges, inner circle and the place of XP are described in one place, together with the shares.",
+    "cooperativeLink": "Read the cooperative's governance"
   },
   "privacyPage": {
     "intro": "We collect only the data necessary to provide the platform and its collaborative features. We never sell your data. AI agents operate with strict boundaries and unit-specific context.",
@@ -4730,13 +4725,6 @@
   },
   "teamHub": {
     "footerLabel": "Team & ecosystem",
-    "title": "Team & ecosystem",
-    "subtitle": "Who builds changethegame, the cooperative behind it, and the networks it grows with.",
-    "tabs": {
-      "team": "Team",
-      "cooperative": "Cooperative",
-      "networks": "Networks & partners"
-    },
     "team": {
       "pa": {
         "role": "Co-founder · vision & ecosystems",
@@ -4754,13 +4742,6 @@
         "role": "Role to be confirmed",
         "bio": "Introduction coming soon."
       }
-    },
-    "cooperative": {
-      "lead": "changethegame is carried by Poiethic and organised as a cooperative: the platform is a commons, and those who bring it to life are its members. Governance opens up step by step.",
-      "membersTitle": "Founding members",
-      "membersPending": "The list of founding members will be published here with their consent.",
-      "ctaGovernance": "Understand the governance",
-      "ctaCoop": "The cooperative venture"
     },
     "networks": {
       "lead": "changethegame grows with networks that already weave cooperation across their territories.",
@@ -11360,10 +11341,6 @@
     "6Contact": "6. Contact",
     "privacyChangethegameXyz": "privacy@changethegame.xyz"
   },
-  "uiCooperativeVenturePage": {
-    "theShareClassesGovernanceWeightsAnd": "The share classes, governance weights, and economic terms described below are provisional. They will be formally defined and ratified by the first active co-creators of the platform.",
-    "alphaPhaseShareholdingStructure": "Alpha Phase — Shareholding Structure"
-  },
   "uiCourseDetail": {
     "loading": "Loading…",
     "courseNotFound": "Course not found.",
@@ -12967,7 +12944,7 @@
     "nonMonetaryPlatformUtilityPowersQuotas": "Non-monetary platform utility. Powers quotas, boosts, and gamification actions. Cannot be withdrawn, exchanged for Coins, or used for quest compensation in any form. Gently fades at 1%/month to encourage use. Obtained via subscription plans, onboarding bonuses, or top-up purchases.",
     "xpReputation": "⭐ XP — Reputation",
     "reflectsYourCumulativeImpactAndParticipation": "Reflects your cumulative impact and participation. Never decays, cannot be purchased or transferred. Measures reputation without granting governance rights. XP is never clawed back — even on contributor exit.",
-    "longTermCommitmentToThePlatform": "Long-term commitment to the platform mission. One vote per person at the general assembly, by their highest share class; dividends for Class A and C shares. Not tradeable within the platform.",
+    "longTermCommitmentToThePlatform": "Long-term commitment to the platform mission. One vote per person at the general assembly, by their highest share class; a possible dividend for Class A and C shares, as a proposal put to the general assembly. Not tradeable within the platform.",
     "fiatCurrency": "Fiat Currency (€)",
     "shares": "Shares"
   },
@@ -17403,7 +17380,7 @@
       "seats": "College seats",
       "who": "Who can subscribe"
     },
-    "footnote": "At the general assembly, each person has one vote, by their highest admitted share class, never a sum: neither XP nor the number of shares weighs on it. Dividends are paid only when the annual surplus allows, after reinvestment and ecosystem allocation.",
+    "footnote": "At the general assembly, each person has one vote, by their highest approved share class, never a sum: neither XP nor the number of shares weighs on it. No dividend is guaranteed: a possible dividend is a proposal put to the general assembly, if the annual surplus allows it.",
     "A": {
       "title": "Class A — Founders",
       "holder": "Founder",
@@ -17412,7 +17389,7 @@
       "desc": "changethegame's founders take part in strategic decisions and carry long-term responsibility for the mission. Their involvement goes beyond investment.",
       "rights": [
         "Strategic decision participation",
-        "Dividend eligibility (annual surplus)",
+        "Possible dividend, as a proposal put to the general assembly",
         "Access to all assemblies & sprints",
         "Priority input on the product roadmap"
       ],
@@ -17443,7 +17420,7 @@
       "who": "Partners, actors and networks, approved by the inner circle",
       "desc": "For institutions, foundations, public bodies and long-term aligned organisations that want to take a structural part in the governance and development of the ecosystem. An organisation designates among its members the person who sits and votes for it, one at a time.",
       "rights": [
-        "Dividend eligibility (annual surplus)",
+        "Possible dividend, as a proposal put to the general assembly",
         "Visibility as ecosystem partner",
         "Strategic consultation access",
         "Treasury oversight participation"
@@ -17457,6 +17434,42 @@
       "note": "Not listed and not publicly tradable. Bound by a mission protection clause; require a strategic alignment review.",
       "cta": "Request strategic participation"
     }
+  },
+  "cooperativeGovernance": {
+    "assembly": "General assembly",
+    "assemblyP": "Each member has one vote, by their highest approved share class (B: {{b}}, C: {{c}}, A: {{a}}), never a sum. Neither XP nor the number of shares weighs on this vote.",
+    "colleges": "Colleges",
+    "collegesCount_one": "Today, {{count}} thematic house, so {{count}} college.",
+    "collegesCount_other": "Today, {{count}} thematic houses, so {{count}} colleges.",
+    "circle": "Inner circle",
+    "circleP": "The inner circle approves shares. A share only counts, for votes as for college seats, once approved. If approval is refused, the amount paid is refunded.",
+    "xp": "XP",
+    "xpP": "XP measures reputation earned through activity. It gives no right to vote, propose or sit, and does not enter into the weight of a vote."
+  },
+  "cooperativeSurplus": {
+    "proposal": "Proposal put to the general assembly"
+  },
+  "shareInterest": {
+    "cta": "Express my interest",
+    "subject": "Interest in cooperative shares",
+    "subjectClass": "Interest in Class {{shareClass}} shares",
+    "bodyIntro": "Hello, I would like to express my interest in shares of the changethegame cooperative.",
+    "bodyClass": "Class: {{title}}",
+    "bodyQuantity_one": "Number of shares: {{count}}",
+    "bodyQuantity_other": "Number of shares: {{count}}",
+    "bodyOutro": "I understand that purchases are not open yet and that nothing is charged at this stage.",
+    "closedTitle": "The cooperative is being set up",
+    "closedBody": "Share purchases will open after legal validation. Meanwhile, you can express your interest: an e-mail is prepared in your mail app, you send it yourself, and nothing is charged.",
+    "signInToBuy": "Sign in to buy shares",
+    "fewer": "One share less",
+    "more": "One share more",
+    "coopLink": "All about the cooperative: governance, surplus, investor questions"
+  },
+  "shareholderCounts": {
+    "holders_one": "{{count}} member",
+    "holders_other": "{{count}} members",
+    "note": "Distinct people or organisations holding a paid, unrefunded share of this class. Names are not published.",
+    "unavailable": "The number of members is not available right now."
   },
   "collegesNote": {
     "title": "Colleges: the thematic houses",
