@@ -10,7 +10,8 @@ BEGIN;
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('fb000000-0000-4000-8000-00000000000' || n)::uuid, 'p' || n || '@versguilde.test', 'authenticated', 'authenticated' FROM generate_series(1, 5) n;
 INSERT INTO public.profiles (user_id, name)
-SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@versguilde.test' ON CONFLICT DO NOTHING;
+SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@versguilde.test'
+ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO public.user_roles (user_id, role) VALUES ('fb000000-0000-4000-8000-000000000001', 'admin');
 
 -- c1 : un réseau enregistré comme organisation (sans description, avec une mission) ; c2 : a un solde ; c3 : porte
@@ -28,10 +29,14 @@ WHERE id IN ('fb000000-0000-4000-8000-0000000000c4', 'fb000000-0000-4000-8000-00
 INSERT INTO public.company_claim_requests (company_id, user_id)
 VALUES ('fb000000-0000-4000-8000-0000000000c5', 'fb000000-0000-4000-8000-000000000005');
 
+-- L'arrivée d'un membre donne des XP, ce qui demande une personne connectée ; le reste des jeux d'essai est écrit
+-- comme le serveur (sans personne), sinon les garde-fous refusent un partenariat déjà accepté.
+SELECT set_config('request.jwt.claims', '{"sub":"fb000000-0000-4000-8000-000000000001","role":"service_role"}', true);
 INSERT INTO public.company_members (company_id, user_id, role) VALUES
   ('fb000000-0000-4000-8000-0000000000c1', 'fb000000-0000-4000-8000-000000000003', 'owner'),
   ('fb000000-0000-4000-8000-0000000000c1', 'fb000000-0000-4000-8000-000000000004', 'member'),
   ('fb000000-0000-4000-8000-0000000000c3', 'fb000000-0000-4000-8000-000000000003', 'ADMIN');
+SELECT set_config('request.jwt.claims', '', true);
 INSERT INTO public.topics (id, name, slug) VALUES ('fb000000-0000-4000-8000-0000000000d1', 'Vers guilde thème', 'vers-guilde-theme');
 INSERT INTO public.company_topics (company_id, topic_id) VALUES ('fb000000-0000-4000-8000-0000000000c1', 'fb000000-0000-4000-8000-0000000000d1');
 INSERT INTO public.territories (id, name) VALUES ('fb000000-0000-4000-8000-0000000000e1', 'Territoire vers guilde');

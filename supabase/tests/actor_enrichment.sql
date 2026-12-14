@@ -2,13 +2,17 @@
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/actor_enrichment.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
+-- Les jeux d'essai sont écrits comme le serveur, au nom du premier compte fictif : des déclencheurs (XP à
+-- l'arrivée d'un membre) refusent une écriture sans personne connectée.
+SELECT set_config('request.jwt.claims', '{"sub":"f6000000-0000-4000-8000-000000000001","role":"service_role"}', true);
 -- 1 la personne qui vient d'ajouter la fiche · 2 une autre personne · 3 un admin de la plateforme
 -- 4 la personne qui a ajouté une fiche il y a deux jours · 5 gestionnaire d'une fiche
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('f6000000-0000-4000-8000-00000000000' || n)::uuid, 'p' || n || '@enrichissement.test', 'authenticated', 'authenticated'
 FROM generate_series(1, 5) n;
 INSERT INTO public.profiles (user_id, name)
-SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@enrichissement.test' ON CONFLICT DO NOTHING;
+SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@enrichissement.test'
+ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO public.user_roles (user_id, role) VALUES ('f6000000-0000-4000-8000-000000000003', 'admin');
 
 -- c1 : ajoutée par 1 à l'instant, vide · c2 : ajoutée par 4 il y a deux jours · c3 : gérée par 5
@@ -31,6 +35,9 @@ INSERT INTO public.actor_company_origins (company_id, user_id, created_at) VALUE
 INSERT INTO public.topics (id, name, slug, is_deleted) VALUES
   ('f6000000-0000-4000-8000-0000000000e1', 'Thème test agriculture', 'theme-test-agri', false),
   ('f6000000-0000-4000-8000-0000000000e2', 'Thème test supprimé', 'theme-test-supprime', true);
+-- La fiche « complète » a aussi un thème : sans thème, il lui manque quelque chose et la lecture s'ouvre.
+INSERT INTO public.company_topics (company_id, topic_id)
+VALUES ('f6000000-0000-4000-8000-0000000000c4', 'f6000000-0000-4000-8000-0000000000e1');
 
 CREATE FUNCTION pg_temp.ask(n int, q text) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE v_out text;

@@ -4,6 +4,9 @@
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/methodology_proposals.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
+-- Les jeux d'essai sont écrits comme le serveur, au nom du premier compte fictif : des déclencheurs (XP à
+-- l'arrivée d'un membre) refusent une écriture sans personne connectée.
+SELECT set_config('request.jwt.claims', '{"sub":"fa140000-0000-4000-8000-000000000001","role":"service_role"}', true);
 -- a1 admin de la guilde et de l'organisation, m2 simple membre de la guilde.
 INSERT INTO auth.users (id, email, aud, role) VALUES
   ('fa140000-0000-4000-8000-000000000001', 'a1@methodo-prop.test', 'authenticated', 'authenticated'),
@@ -55,7 +58,7 @@ SELECT pg_temp.expect('une méthodologie déposée, avec maison, facettes et pub
        "facets":[{"kind":"hazard","code":"inondation"}],"audiences":["Élus","élus"],"source_visibility":"interne"}]')->'saved')::text$q$),
   '1');
 SELECT pg_temp.expect('elle attend la personne : ni quête, ni guilde, publics dédoublonnés',
-  (SELECT concat_ws(',', status, quest_id IS NULL, guild_id IS NULL, payload->'audiences', source_visibility)
+  (SELECT concat_ws(',', status, (quest_id IS NULL)::text, (guild_id IS NULL)::text, payload->'audiences', source_visibility)
    FROM public.assistant_proposals WHERE user_id = 'fa140000-0000-4000-8000-000000000002' AND kind = 'methodologie'),
   'pending,true,true,["Élus"],interne');
 SELECT pg_temp.expect('pas deux fois la même proposition',
@@ -90,13 +93,16 @@ SELECT pg_temp.expect('un simple membre ne propose pas au nom de la guilde',
 SELECT pg_temp.expect('l''admin propose au nom de la guilde',
   pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT jsonb_array_length(public.propose_methodologies('[{"title":"Jeu du bassin","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')->'saved')::text$q$),
   '1');
+-- L'appel puis la lecture en deux instructions : une requête ne voit pas ce qu'une fonction écrit pendant qu'elle tourne.
+SELECT pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.propose_methodologies(
+    '[{"title":"Guide des haies","publisher_type":"COMPANY","publisher_id":"fa140000-0000-4000-8000-0000000000c1"}]')::text$q$);
 SELECT pg_temp.expect('… et au nom de son organisation, avec son nom gardé pour l''écran',
-  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
-    '[{"title":"Guide des haies","publisher_type":"COMPANY","publisher_id":"fa140000-0000-4000-8000-0000000000c1"}]')#>>'{saved,0,id}')::uuid)$q$),
+  (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE payload->>'title' = 'Guide des haies'),
   'Coopérative de test méthodes');
+SELECT pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.propose_methodologies(
+    '[{"title":"Variante éditée","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')::text$q$);
 SELECT pg_temp.expect('une variante se propose aussi au nom d''une structure administrée (20270118150000)',
-  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
-    '[{"title":"Variante éditée","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')#>>'{saved,0,id}')::uuid)$q$),
+  (SELECT payload->>'publisher_name' FROM public.assistant_proposals WHERE payload->>'title' = 'Variante éditée'),
   'Réseau de test méthodes');
 SELECT pg_temp.expect('… mais pas au nom d''une structure qu''on n''administre pas',
   pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.propose_methodologies('[{"title":"Variante d''un membre","variant_of":"fa140000-0000-4000-8000-0000000000f1","publisher_type":"GUILD","publisher_id":"fa140000-0000-4000-8000-0000000000a1"}]')#>>'{skipped,0,reason}'$q$),
@@ -116,21 +122,22 @@ SELECT pg_temp.expect('l''admin de l''organisation crée une variante en son nom
     p_publisher_company_id => 'fa140000-0000-4000-8000-0000000000c1')->>'slug'$q$),
   'fresque-test-cooperative');
 SELECT pg_temp.expect('la variante garde l''original et sa structure éditrice',
-  (SELECT concat_ws(',', parent_id, publisher_company_id, publisher_guild_id IS NULL) FROM public.methodologies WHERE slug = 'fresque-test-cooperative'),
+  (SELECT concat_ws(',', parent_id, publisher_company_id, (publisher_guild_id IS NULL)::text) FROM public.methodologies WHERE slug = 'fresque-test-cooperative'),
   'fa140000-0000-4000-8000-0000000000f1,fa140000-0000-4000-8000-0000000000c1,true');
 SELECT pg_temp.expect('sans structure, une variante reste possible',
   pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Fresque test du membre')->>'slug'$q$),
   'fresque-test-du-membre');
+SELECT pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Test fresco for farmers',
+    p_language => 'en', p_publisher_guild_id => 'fa140000-0000-4000-8000-0000000000a1')::text$q$);
 SELECT pg_temp.expect('une variante écrite en anglais garde la langue d''origine de l''original',
-  pg_temp.ask('fa140000-0000-4000-8000-000000000001', $q$SELECT (SELECT concat_ws(',', source_language, title_i18n->>'en', title_i18n ? 'fr')
-    FROM public.methodologies WHERE id = (public.create_variant('fa140000-0000-4000-8000-0000000000f1', 'Test fresco for farmers',
-      p_language => 'en', p_publisher_guild_id => 'fa140000-0000-4000-8000-0000000000a1')->>'id')::uuid)$q$),
+  (SELECT concat_ws(',', source_language, title_i18n->>'en', (title_i18n ? 'fr')::text)
+   FROM public.methodologies WHERE title_i18n->>'en' = 'Test fresco for farmers'),
   'fr,Test fresco for farmers,false');
 
 -- ─── Langue des propositions (20270118100000) ──────────────────────────────────────────────────────────────────────
+SELECT pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT public.propose_methodologies('[{"title":"Flood mapping workshop","language":"en"}]')::text$q$);
 SELECT pg_temp.expect('la langue des textes proposés est gardée pour la création',
-  pg_temp.ask('fa140000-0000-4000-8000-000000000002', $q$SELECT (SELECT payload->>'language' FROM public.assistant_proposals WHERE id = (public.propose_methodologies(
-    '[{"title":"Flood mapping workshop","language":"en"}]')#>>'{saved,0,id}')::uuid)$q$),
+  (SELECT payload->>'language' FROM public.assistant_proposals WHERE payload->>'title' = 'Flood mapping workshop'),
   'en');
 UPDATE public.methodologies SET title_i18n = '{"fr":"Fresque test existante","en":"Existing test fresco"}'::jsonb
 WHERE id = 'fa140000-0000-4000-8000-0000000000f1';

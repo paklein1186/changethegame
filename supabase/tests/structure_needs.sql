@@ -9,11 +9,15 @@
 --   j4 offre ouverte d'une personne, bénévolat, sans territoire
 --   j5 offre ouverte avec une structure nommée en texte libre
 BEGIN;
+-- Les jeux d'essai sont écrits comme le serveur, au nom du premier compte fictif : des déclencheurs (XP à
+-- l'arrivée d'un membre) refusent une écriture sans personne connectée.
+SELECT set_config('request.jwt.claims', '{"sub":"f8100000-0000-4000-8000-000000000001","role":"service_role"}', true);
 INSERT INTO auth.users (id, email, aud, role)
 SELECT ('f8100000-0000-4000-8000-00000000000' || n)::uuid, 'p' || n || '@besoins-structures.test', 'authenticated', 'authenticated'
 FROM generate_series(1, 2) n;
 INSERT INTO public.profiles (user_id, name)
-SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@besoins-structures.test' ON CONFLICT DO NOTHING;
+SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@besoins-structures.test'
+ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO public.territories (id, name, parent_id) VALUES
   ('f8100000-0000-4000-8000-0000000000c1', 'Province de test (besoins structures)', NULL),

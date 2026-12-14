@@ -184,3 +184,11 @@
 - [ ] Connecteur mcp (3.7.1, 41 outils) : part avec la publication du site ; fin à confirmer.
 - [ ] Conversion des 4 quêtes « Méthodologie » : attend la décision de PA ; rien lancé.
 - À reprendre (performance, sans changer les droits) : index sur les clés étrangères de company_merges et des tables methodolog*, (select auth.uid()) dans la règle de company_merges.
+
+## Liste du 2026-12-14 (PR #234 à #244)
+- [ ] Migrations 20270118100000 → 170000 dans l'ordre (100000, 110000, 120000 passées)
+- [ ] Déployer enrich-actor-company ; redéployer scrape-entity, scrape-organization ; mcp part avec la publication
+- [ ] Régénérer .lovable/mcp/manifest.json
+- [ ] Lancer quetes-nature.sql (4 quêtes METHODOLOGY → PROJECT, fichier fourni par PA dans le chat)
+- [ ] Tests SQL : unconfirmed_quest_links, company_to_guild_rls, actor_enrichment, methodology_proposals, structure_needs
+- [ ] 20270118090000_methodology_facets_more : sur main, absente en base, hors liste de PA

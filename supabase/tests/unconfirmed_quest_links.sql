@@ -15,7 +15,8 @@ INSERT INTO auth.users (id, email, aud, role)
 SELECT ('1c000000-0000-4000-8000-00000000000' || n)::uuid, 'p' || n || '@liens-non-confirmes.test', 'authenticated', 'authenticated'
 FROM generate_series(1, 8) n;
 INSERT INTO public.profiles (user_id, name)
-SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@liens-non-confirmes.test' ON CONFLICT DO NOTHING;
+SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@liens-non-confirmes.test'
+ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name;
 INSERT INTO public.user_roles (user_id, role) VALUES ('1c000000-0000-4000-8000-000000000004', 'admin');
 
 INSERT INTO public.agents (id, name, creator_user_id, owner_type, owner_id, is_published, system_prompt, agent_user_id)
@@ -89,7 +90,8 @@ SELECT pg_temp.expect('un visiteur sans compte aussi',
   pg_temp.ask_anon($q$SELECT string_agg(state, ',' ORDER BY state) FROM quest_entity_links('1c000000-0000-4000-8000-0000000000b1')$q$),
   'unconfirmed,unconfirmed,validated');
 SELECT pg_temp.expect('la table elle-même : le lien en attente vers une organisation gérée reste privé',
-  pg_temp.ask(2, $q$SELECT string_agg(id::text, ',' ORDER BY id) FROM guild_entity_links WHERE quest_id IS NOT NULL AND status = 'pending'$q$),
+  pg_temp.ask(2, $q$SELECT string_agg(id::text, ',' ORDER BY id) FROM guild_entity_links WHERE quest_id IS NOT NULL AND status = 'pending'
+    AND guild_id = '1c000000-0000-4000-8000-0000000000a1'$q$),
   '1c000000-0000-4000-8000-0000000000d1,1c000000-0000-4000-8000-0000000000d5');
 SELECT pg_temp.expect('la quête cachée ne montre rien, même ses liens non confirmés',
   pg_temp.ask(2, $q$SELECT count(*)::text FROM quest_entity_links('1c000000-0000-4000-8000-0000000000b2')$q$), '0');
