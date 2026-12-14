@@ -767,7 +767,7 @@
     ],
     "packageJson": {
       "dependencies": [
-        "npm:@lovable.dev/mcp-js@0.24.0",
+        "npm:@lovable.dev/mcp-js@3.7.1",
         "npm:@supabase/supabase-js@2.57.2",
         "npm:hono@4",
         "npm:mcp-lite@0.10",

@@ -59,8 +59,9 @@ export function watchPrompt(watch: { id: string; label: string } = ANY()): strin
     "2. Parcours tout ce que tu peux lire : les sources listées, le web public (site et actualités du réseau, des projets, des partenaires, appels à projets), et les connecteurs que j'ai branchés (messagerie, Drive, Slack, Notion, agenda…) dans la limite de ce que la veille indique. Ne garde que ce qui est nouveau depuis le dernier passage. Si ton client te permet de chercher dans nos conversations passées, regarde aussi celles depuis le dernier passage qui parlent de ces quêtes ou de ce réseau, et ignore tout le reste.",
     "3. Ne retiens que les éléments probants : un besoin ou une ressource réels, un événement daté, un résultat, un financement obtenu, un nouveau partenaire, une tâche concrète, un nouveau projet du réseau, un nouvel acteur. Rien de spéculatif, rien d'inventé, toujours avec la source. Pour un acteur, cherche-le d'abord avec find_existing.",
     "4. Envoie-les avec propose_quest_items, origin « veille » : sur la quête concernée (quest_id) ou, pour un nouveau projet ou un acteur du réseau, sur la guilde (guild_id). Marque source_visibility « interne » tout ce qui vient d'un e-mail, d'un drive, d'une messagerie, de nos conversations ou d'un document privé, et ne recopie de ces sources que le strict nécessaire.",
-    `5. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regardé, ce que tu as proposé).`,
-    "6. Résume-moi en quelques lignes ce que tu as proposé, avec le lien vers Mon espace › Mon assistant. Si rien de nouveau, dis-le simplement.",
+    "5. Si un élément montre ce que je sais faire (une mission menée, une intervention, une publication), lis list_my_skills puis envoie-le avec propose_my_skills, origin « veille » : comme preuve d'une de mes compétences (match « same », avec une ligne de preuve), sinon comme nuance (« refines ») s'il la précise, et comme nouvelle compétence seulement si aucune ne la couvre. Ne crée jamais un doublon d'une compétence que j'ai déjà.",
+    `6. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regardé, ce que tu as proposé).`,
+    "7. Résume-moi en quelques lignes ce que tu as proposé, avec le lien vers Mon espace › Mon assistant. Si rien de nouveau, dis-le simplement.",
   ].join("\n");
 }
 

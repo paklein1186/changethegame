@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Wand2, Loader2, Plus, X } from "lucide-react";
@@ -7,17 +7,19 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { acceptNeedSuggestions } from "@/lib/assumedNeeds";
 
 interface Suggestion {
   id: string; label: string; category: string; kind: "explicit" | "implied"; reason: string | null; priority: number;
 }
 
 /** Needs detected in a quest (written ones and those this kind of project always runs into), for its managers to add or dismiss. */
-export function NeedSuggestionsPanel({ questId }: { questId: string }) {
+export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId: string; autoDetect?: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const currentUser = useCurrentUser();
   const [detecting, setDetecting] = useState(false);
+  const [addingAll, setAddingAll] = useState(false);
   const key = ["need-suggestions", questId];
 
   const { data: canManage = false } = useQuery({
@@ -29,7 +31,7 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
     enabled: !!currentUser.id && !!questId,
   });
 
-  const { data: rows = [] } = useQuery({
+  const { data: rows = [], isFetched } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("need_suggestions")
@@ -41,6 +43,12 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
     enabled: canManage,
   });
 
+  // Ouvert depuis « À compléter » (PA, 2026-12-14) : sans proposition en attente, on lance la détection une fois.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoDetect && canManage && isFetched && rows.length === 0 && !autoRan.current) { autoRan.current = true; void detect(); }
+  }, [autoDetect, canManage, isFetched, rows.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!canManage) return null;
 
   const refresh = () => {
@@ -51,6 +59,15 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
   const accept = async (id: string) => {
     const { error } = await (supabase as any).rpc("accept_need_suggestion", { _suggestion_id: id });
     if (error) toast.error(t("needSuggestions.failed")); else { toast.success(t("needSuggestions.added")); refresh(); }
+  };
+  const acceptAll = async () => {
+    setAddingAll(true);
+    const { added, failed } = await acceptNeedSuggestions((id) => (supabase as any).rpc("accept_need_suggestion", { _suggestion_id: id }), rows.map((r) => r.id));
+    setAddingAll(false);
+    if (!failed) toast.success(t("needSuggestions.addedAll", { count: added }));
+    else if (added) toast.warning(t("needSuggestions.addedPartly", { added, failed }));
+    else toast.error(t("needSuggestions.failed"));
+    refresh();
   };
   const dismiss = async (id: string) => {
     const { error } = await (supabase as any).from("need_suggestions").update({ status: "dismissed" }).eq("id", id);
@@ -110,6 +127,12 @@ export function NeedSuggestionsPanel({ questId }: { questId: string }) {
               </ul>
             </div>
           ))}
+          {rows.length > 1 && (
+            <Button size="sm" className="h-7 text-xs gap-1" onClick={acceptAll} disabled={addingAll}>
+              {addingAll ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+              {t("needSuggestions.addAll", { count: rows.length })}
+            </Button>
+          )}
         </div>
       )}
     </section>

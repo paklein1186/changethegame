@@ -12,8 +12,9 @@ type Cap = { id: string; ids: string[]; label: string };
 interface Group { keep: string; members: Set<string> }
 
 /**
- * Regrouper les compétences en double : des groupes proposés, que la personne ajuste (décocher, choisir le libellé
- * gardé, composer un groupe à la main). merge_capabilities écarte les autres et met leur service en pause.
+ * Regrouper ses compétences : des groupes proposés, que la personne ajuste (décocher, composer un groupe à la main).
+ * Chaque groupe se fusionne : un libellé gardé, merge_capabilities écarte les autres. Les nuances proches restent
+ * des compétences distinctes rangées dans le même secteur (les domaines ont été retirés, PA, 2026-12-13).
  */
 export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
   caps: Cap[];
@@ -38,13 +39,12 @@ export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
   const grouped = new Set(groups.flatMap((g) => [...g.members]));
   const rest = caps.filter((c) => !grouped.has(c.id));
   const ready = groups.filter((g) => g.members.size > 1 && g.members.has(g.keep));
-  const removed = ready.reduce((n, g) => n + g.members.size - 1, 0);
 
   const toggle = (gi: number, id: string) => setGroups((gs) => gs.map((g, i) => {
     if (i !== gi) return g;
     const members = new Set(g.members);
     if (members.has(id)) members.delete(id); else members.add(id);
-    return { keep: members.has(g.keep) ? g.keep : [...members][0] ?? g.keep, members };
+    return { ...g, keep: members.has(g.keep) ? g.keep : [...members][0] ?? g.keep, members };
   }));
   const addManual = () => {
     if (manual.size < 2) return;
@@ -64,7 +64,7 @@ export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
         if (error) throw error;
         done++;
       }
-      toast.success(t("capabilities.merge.done", { count: removed }));
+      toast.success(t("capabilities.merge.applied", { count: done }));
       onOpenChange(false);
     } catch (e: any) {
       toast.error(t("capabilities.saveFailed"), { description: e?.message });
@@ -124,7 +124,7 @@ export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{t("questJoin.cancel")}</Button>
           <Button onClick={merge} disabled={busy || !ready.length}>
             {busy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Combine className="h-4 w-4 mr-1.5" />}
-            {t("capabilities.merge.submit", { count: removed })}
+            {t("capabilities.merge.apply", { count: ready.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

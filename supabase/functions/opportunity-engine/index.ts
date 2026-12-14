@@ -30,7 +30,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // même modèle que l'index de recherche (1536 dimensions)
 const CHAT_MODEL = "google/gemini-3-flash-preview";
 const TIME_BUDGET_MS = 125_000;
-const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120 };
+const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120, sectors: 120 };
 const SIM_MIN = 0.36;     // similarité minimale entre un besoin et une capacité
 const SCORE_MIN = 0.42;   // score minimal pour proposer une correspondance
 const PER_NEED = 4;       // correspondances gardées par besoin
@@ -134,6 +134,11 @@ third places, farms, commons, transition projects). For each numbered line ("lab
 description in French and in English: natural phrasing a native speaker would use, 3–7 words for labels, not word for
 word. Keep proper names, programme names and acronyms (Erasmus+, KA122, DAO). Return every number.`;
 
+const SECTOR_SYSTEM = `You file the "what I can offer" capabilities of changethegame members (territorial cooperation:
+third places, farms, commons, transition projects) under the platform's themes, so a profile reads "theme → precise
+skills". For each numbered line ("label — description"), pick the single theme that best describes the field this skill is
+used in. Answer NONE when no theme fits reasonably: a wrong theme is worse than none. Return every number.`;
+
 const PAIR_SYSTEM = `You check suggested matches on changethegame between a project need and what a member can offer.
 For each pair, keep it only if the member could realistically help with this specific need (same kind of help, plausible
 scale, not a vague thematic overlap). When kept, write one short, concrete sentence explaining why, citing the evidence
@@ -179,7 +184,7 @@ serve(async (req) => {
   }
 
   const report: Record<string, any> = {
-    mode, owners_inferred: 0, capabilities_written: 0, capabilities_translated: 0, quests_analysed: 0, needs_suggested: 0,
+    mode, owners_inferred: 0, capabilities_written: 0, capabilities_translated: 0, capabilities_sectored: 0, quests_analysed: 0, needs_suggested: 0,
     embedded: 0, needs_active: 0, matches_new: 0, matches_updated: 0, matches_removed: 0, pairs_rejected: 0,
     deferred: 0, errors: [] as string[],
   };
@@ -205,7 +210,7 @@ serve(async (req) => {
       fetchAll((a, b) => sb.from("trust_edges").select("to_node_type, to_node_id, edge_type, tags, note, status, visibility").range(a, b)),
       fetchAll((a, b) => sb.from("guild_members").select("guild_id, user_id, role").range(a, b)),
       fetchAll((a, b) => sb.from("company_members").select("company_id, user_id, role").range(a, b)),
-      fetchAll((a, b) => sb.from("topics").select("id, name").range(a, b)),
+      fetchAll((a, b) => sb.from("topics").select("id, name, is_deleted").range(a, b)),
       fetchAll((a, b) => sb.from("user_topics").select("user_id, topic_id").range(a, b)),
       fetchAll((a, b) => sb.from("guild_topics").select("guild_id, topic_id").range(a, b)),
       fetchAll((a, b) => sb.from("quest_topics").select("quest_id, topic_id").range(a, b)),
@@ -447,6 +452,48 @@ serve(async (req) => {
         }
       }
     } catch (e) { fail("traductions des capacités", e); }
+
+    // Secteurs proposés (PA, 2026-12-13) : chaque capacité, domaines compris, reçoit un thème du site que sa titulaire
+    // valide ou change. Un secteur validé n'est jamais retouché ; une capacité déjà classée (même sans thème) n'est
+    // pas reproposée. La cible d'abord, par lots.
+    try {
+      const sectors = topics.filter((t: any) => !t.is_deleted && t.name).map((t: any) => ({ id: t.id, name: String(t.name) }));
+      const sectorByName = new Map(sectors.map((t: any) => [t.name.toLowerCase(), t.id]));
+      let q = sb.from("capabilities").select("id, label, description").neq("status", "dismissed")
+        .is("sector_checked_at", null).eq("sector_confirmed", false).limit(BUDGET.sectors);
+      if (target.ownerId) q = q.eq("owner_type", target.ownerType!).eq("owner_id", target.ownerId);
+      const { data: unsorted, error: unsortedError } = sectors.length ? await q : { data: [], error: null };
+      // Base pas encore migrée (colonnes absentes) : on passe sans rien proposer.
+      if (unsortedError && unsortedError.code !== "42703") throw unsortedError;
+      for (let i = 0; i < (unsorted ?? []).length && timeLeft() > 45_000; i += 40) {
+        const batch = unsorted!.slice(i, i + 40);
+        const res = await callTool(apiKey, SECTOR_SYSTEM,
+          `THEMES: ${sectors.map((t: any) => t.name).join(" | ")}\n\n` +
+            batch.map((c: any, k: number) => `[${k + 1}] ${c.label}${c.description ? ` — ${clip(c.description, 200)}` : ""}`).join("\n"),
+          "report_sectors", {
+            type: "object",
+            properties: {
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: { n: { type: "integer" }, theme: { type: "string", enum: [...sectors.map((t: any) => t.name), "NONE"] } },
+                  required: ["n", "theme"],
+                },
+              },
+            },
+            required: ["items"],
+          });
+        for (const it of res.items ?? []) {
+          const c = batch[Number(it.n) - 1];
+          if (!c) continue;
+          const sectorId = sectorByName.get(String(it.theme ?? "").toLowerCase()) ?? null;
+          await sb.from("capabilities").update({ sector_topic_id: sectorId, sector_checked_at: new Date().toISOString() })
+            .eq("id", c.id).eq("sector_confirmed", false);
+          if (sectorId) report.capabilities_sectored++;
+        }
+      }
+    } catch (e) { fail("secteurs des capacités", e); }
 
     // Vecteurs des capacités nouvelles ou modifiées.
     try {
@@ -749,6 +796,13 @@ serve(async (req) => {
         }
         report.nudges_sent = sent;
       } catch (e) { fail("relances", e); }
+    }
+    // ── 6. pings : prévenir les deux côtés des nouvelles correspondances (au plus une fois par jour chacun) ──
+    // notify_opportunity_matches choisit les destinataires, regroupe et retient qui a été prévenu de quoi.
+    if (timeLeft() > 3_000) {
+      const { data: pinged, error } = await sb.rpc("notify_opportunity_matches");
+      if (error) fail("pings des correspondances", error);
+      else report.match_pings = pinged ?? 0;
     }
   } catch (e) {
     fail("moteur", e);

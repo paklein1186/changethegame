@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AIWriterButton } from "@/components/AIWriterButton";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
@@ -307,7 +308,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
                       <div><label className="text-sm font-medium mb-1 block">{t("uiCompanySettings.name")}</label><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
                       <ImageUpload label={t("uiCompanySettings.logo")} currentImageUrl={logoUrl || undefined} onChange={(url) => setLogoUrl(url ?? "")} aspectRatio="1/1" description={t("uiCompanySettings.squareLogo256256Recommended")} />
                       <ImageUpload label={t("uiCompanySettings.bannerOptional")} currentImageUrl={bannerUrl || undefined} onChange={(url) => setBannerUrl(url ?? "")} aspectRatio="16/9" description={t("uiCompanySettings.wideBanner1200400Recommended")} />
-                      <div><label className="text-sm font-medium mb-1 block">{t("uiCompanySettings.description")}</label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} className="resize-none min-h-[120px]" /></div>
+                      <div><div className="flex items-center justify-between mb-1"><label className="text-sm font-medium">{t("uiCompanySettings.description")}</label><AIWriterButton type="company_presentation" context={{ title: name, sector }} currentText={description} onAccept={(text) => setDescription(text)} label={t("aiProposals.proposePresentation")} /></div><Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} className="resize-none min-h-[120px]" /></div>
                       <div className="grid grid-cols-2 gap-3">
                         <div><label className="text-sm font-medium mb-1 block">{t("uiCompanySettings.sector")}</label><Input value={sector} onChange={(e) => setSector(e.target.value)} maxLength={50} /></div>
                         <div><label className="text-sm font-medium mb-1 block">{t("companySize.sizeLabel")}</label>

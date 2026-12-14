@@ -1,3 +1,4 @@
+import { QuestTeamSkills } from "@/components/quest/QuestTeamSkills";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -242,6 +243,7 @@ export function QuestActivityTab({
         <TabsContent value="opportunities" className="mt-4">
           <NeedSuggestionsPanel questId={quest.id} />
           <QuestNeedsManager questId={quest.id} questOwnerId={quest.created_by_user_id} />
+          <QuestTeamSkills questId={quest.id} />
           <QuestResources questId={quest.id} userId={currentUser.id || null} isAdmin={!!canAdminister || isOwner} isMember={isParticipant || isOwner} />
           {currentUser.id && <OpportunitiesPanel questId={quest.id} className="mt-4" />}
         </TabsContent>

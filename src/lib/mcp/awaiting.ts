@@ -6,7 +6,7 @@
  * esbuild efface les annotations au regroupement : chaque paramètre a une valeur par défaut typée (ANY()).
  */
 import { pendingHref, PENDING_ORDER } from "../pendingActions";
-import { JOURNEY_KINDS, stepHref } from "../journeys";
+import { isRequired, JOURNEY_KINDS, stepHref } from "../journeys";
 
 export const SITE = "https://changethegame.xyz";
 const ANY = (): any => JSON.parse("null");
@@ -17,6 +17,7 @@ export const PENDING_LABELS: Record<string, string> = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  entity_edit: "changes suggested to a page the user manages, to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",
@@ -52,18 +53,21 @@ export function awaitingJourneySteps(journeys = ANY(), userId = "") {
   const list = rows(journeys)
     .filter((j) => kinds.includes(j.journey))
     .map((j) => ({ j, steps: rows(j.steps) }))
-    .filter((x) => x.steps.some((s) => !s.done))
+    // Une étape facultative (besoins sans quête, invitations sans personne à inviter) ou passée par la personne ne
+    // laisse pas un parcours en cours.
+    .map((x) => ({ ...x, required: x.steps.filter((s) => isRequired(x.j, s)) }))
+    .filter((x) => x.required.some((s) => !s.done))
     .sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];
-  for (const { j, steps } of list) {
-    const step = steps.find((s) => !s.done);
+  for (const { j, steps, required } of list) {
+    const step = required.find((s) => !s.done);
     if (!step) continue;
     const href = stepHref({ ...j, steps }, step, userId);
     out.push({
       journey: j.journey,
       about: j.context_name ?? null,
       next_step: step.key,
-      progress: `${steps.filter((s) => s.done).length}/${steps.length}`,
+      progress: `${required.filter((s) => s.done).length}/${required.length}`,
       // Une étape sans lien attend quelqu'un d'autre : rien à faire, sinon patienter.
       url: href ? SITE + href : null,
       waiting_for_someone_else: !href,

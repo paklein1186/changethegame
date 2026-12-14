@@ -132,8 +132,10 @@ export function WorkTasksTab() {
   });
 
   // Fetch quests where user is owner (all statuses, filter client-side)
+  // Clé propre : sous « my-active-quests », ces lignes (id, sans quest_id) remplaçaient celles de la home, dont les
+  // cartes « Mes quêtes en cours » menaient alors à /quests/undefined (PA, 2026-12-13).
   const { data: myQuests = [], isLoading: loadingQuests } = useQuery({
-    queryKey: ["my-active-quests", userId],
+    queryKey: ["work-owned-quests", userId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("quests")
@@ -406,7 +408,7 @@ export function WorkTasksTab() {
         p_related_entity_type: 'quest',
       } as any).then(() => {});
     }
-    qc.invalidateQueries({ queryKey: ["my-active-quests", userId] });
+    qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] });
     qc.invalidateQueries({ queryKey: ["my-participant-quests", userId] });
   };
 
@@ -469,7 +471,7 @@ export function WorkTasksTab() {
       qc.invalidateQueries({ queryKey: ["personal-tasks", userId] });
     } else if (task.source === "quest") {
       await supabase.from("quests").update({ priority } as any).eq("id", task.id);
-      qc.invalidateQueries({ queryKey: ["my-active-quests", userId] });
+      qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] });
       qc.invalidateQueries({ queryKey: ["my-active-quests-home", userId] });
       qc.invalidateQueries({ queryKey: ["my-participant-quests-home", userId] });
     } else if (task.source === "subtask") {
@@ -493,7 +495,7 @@ export function WorkTasksTab() {
       qc.invalidateQueries({ queryKey: ["personal-tasks", userId] });
     } else if (editingSource === "quest") {
       await supabase.from("quests").update({ title: trimmed }).eq("id", editingId);
-      qc.invalidateQueries({ queryKey: ["my-active-quests", userId] });
+      qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] });
     } else if (editingSource === "subtask") {
       await supabase.from("quest_subtasks" as any).update({ title: trimmed } as any).eq("id", editingId);
       qc.invalidateQueries({ queryKey: ["my-subtasks", userId] });
@@ -581,7 +583,7 @@ export function WorkTasksTab() {
 
     await supabase.from("personal_tasks" as any).update({ converted_to_quest_id: questId } as any).eq("id", pendingConvertTask.id);
     qc.invalidateQueries({ queryKey: ["personal-tasks", userId] });
-    qc.invalidateQueries({ queryKey: ["my-active-quests", userId] });
+    qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] });
     setConverting(false); setUnitPickerOpen(false); setPendingConvertTask(null);
     toast({ title: t("uiWorkTasksTab.taskConvertedToQuest") });
     navigate(`/quests/${questId}`);

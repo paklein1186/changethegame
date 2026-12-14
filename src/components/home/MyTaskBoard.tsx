@@ -41,6 +41,7 @@ import { Label } from "@/components/ui/label";
 import { PriorityPicker, PRIORITY_ORDER, type Priority } from "@/components/PriorityPicker";
 import { GuildColorLabel } from "@/components/GuildColorLabel";
 import { matchesSearch } from "@/lib/searchText";
+import { subtaskContributionRow, type SubtaskForContribution } from "@/lib/subtaskContribution";
 
 const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
@@ -617,54 +618,28 @@ export function MyTaskBoard({ userId }: { userId: string }) {
       const entityType = task.source === "personal" ? "personal_task" : task.source === "quest" ? "quest" : "quest_subtask";
       await upsertWorkState(entityType, task.id, "DONE");
 
-      // Auto-log contribution for subtask completion
+      // La contribution de la sous-tâche, comme depuis la page de la quête (une par personne et par sous-tâche).
       if (task.source === "subtask" && userId) {
-        try {
-          const { data: subtask } = await supabase
-            .from("quest_subtasks" as any)
-            .select("id, title, quest_id, credit_reward, assignee_user_id")
-            .eq("id", task.id)
-            .single();
-
-          if (subtask) {
-            const { data: quest } = await supabase
-              .from("quests" as any)
-              .select("guild_id")
-              .eq("id", (subtask as any).quest_id)
-              .single();
-
-            const wu = Number((subtask as any).credit_reward) || 1;
-            const logTitle = "✓ " + (subtask as any).title;
-
-            // Deduplication guard
-            const { data: existing } = await supabase
-              .from("contribution_logs" as any)
-              .select("id")
-              .eq("quest_id", (subtask as any).quest_id)
-              .eq("user_id", userId)
-              .eq("contribution_type", "subtask_completed")
-              .eq("title", logTitle)
-              .limit(1);
-
-            if (!existing || existing.length === 0) {
-              await supabase.from("contribution_logs" as any).insert({
-                user_id: userId,
-                quest_id: (subtask as any).quest_id,
-                guild_id: (quest as any)?.guild_id ?? null,
-                contribution_type: "subtask_completed",
-                title: logTitle,
-                task_type: "general",
-                base_units: wu,
-                weight_factor: 1.0,
-                weighted_units: wu,
-                ip_licence: "CC-BY-SA",
-              } as any);
-            }
-
-            qc.invalidateQueries({ queryKey: ["contribution-logs"] });
+        const { data: subtask } = await supabase
+          .from("quest_subtasks" as any)
+          .select("id, title, quest_id, contribution_weight, status")
+          .eq("id", task.id)
+          .maybeSingle();
+        const st = subtask as unknown as (SubtaskForContribution & { status: string | null }) | null;
+        if (st?.status === "DONE") {
+          const { data: quest } = await supabase.from("quests" as any).select("guild_id").eq("id", st.quest_id).maybeSingle();
+          const { data: existing } = await supabase
+            .from("contribution_logs" as any)
+            .select("id")
+            .eq("user_id", userId)
+            .eq("subtask_id", st.id)
+            .limit(1);
+          if (!existing?.length) {
+            const { error: logError } = await supabase.from("contribution_logs" as any)
+              .insert(subtaskContributionRow(st, userId, (quest as any)?.guild_id ?? null) as any);
+            if (logError) toast({ title: t("uiMyTaskBoard.contributionLogFailed"), description: logError.message, variant: "destructive" });
           }
-        } catch (e) {
-          console.warn("[auto-log] contribution log failed", e);
+          qc.invalidateQueries({ queryKey: ["contribution-logs"] });
         }
       }
 
@@ -961,12 +936,12 @@ export function MyTaskBoard({ userId }: { userId: string }) {
     qc.invalidateQueries({ queryKey: ["my-active-quests-home", userId] });
     qc.invalidateQueries({ queryKey: ["user-work-items", userId] });
 
-    // Auto contribution log for quest creation
+    // Auto contribution log for quest creation (contribution_type_enum : OTHER, en majuscules)
     try {
-      await supabase.from("contribution_logs" as any).insert({
+      const { error: logError } = await supabase.from("contribution_logs" as any).insert({
         user_id: userId,
         quest_id: questId,
-        contribution_type: "other",
+        contribution_type: "OTHER",
         title: t("uiMyTaskBoard.questCreatedFromPersonalTask"),
         task_type: "coordination",
         base_units: 1,
@@ -974,6 +949,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
         weighted_units: 1.0,
         ip_licence: "CC-BY-SA",
       } as any);
+      if (logError) console.error("Auto contribution log failed:", logError);
       qc.invalidateQueries({ queryKey: ["contribution-logs"] });
     } catch (e) {
       console.error("Auto contribution log failed:", e);

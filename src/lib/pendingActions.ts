@@ -3,6 +3,8 @@
  * (une seule requête, avec les droits de la personne). Ici seulement le lien et l'ordre d'affichage, pour que chaque
  * ligne mène à l'écran où l'on répond.
  */
+import { suggestionsHref } from "./entityEditSuggestions";
+
 export type PendingKind =
   | "booking"
   | "integration_draft"
@@ -16,7 +18,8 @@ export type PendingKind =
   | "free_seat"
   | "skill_to_confirm"
   | "quest_proposal"
-  | "assistant_proposal";
+  | "assistant_proposal"
+  | "entity_edit";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -32,6 +35,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "entity_edit",
   "role_request",
   "affiliation",
   "claim",
@@ -78,6 +82,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
       return `/guilds/${id}/settings?tab=quest-proposals`;
     case "assistant_proposal":
       return "/work?tab=assistant";
+    case "entity_edit":
+      // Le panneau des suggestions, en haut de la fiche, pour ses responsables.
+      return suggestionsHref(a.context_type, id);
   }
 }
 

@@ -323,15 +323,15 @@ var list_my_tasks_default = defineTool6({
     const max = limit ?? 30;
     let personalQuery = supabase.from("personal_tasks").select("id, title, description, status, priority, due_date, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(max);
     if (!include_done) personalQuery = personalQuery.neq("status", "done");
-    let subtaskQuery = supabase.from("quest_subtasks").select("id, quest_id, title, status, priority, due_date, xp_reward, ctg_reward").contains("assignee_user_ids", [userId]).order("due_date", { ascending: true }).limit(max);
-    if (!include_done) subtaskQuery = subtaskQuery.neq("status", "done");
+    let subtaskQuery = supabase.from("quest_subtasks").select("id, quest_id, title, description, status, priority, due_date, xp_reward, ctg_reward").contains("assignee_user_ids", [userId]).order("due_date", { ascending: true }).limit(max);
+    if (!include_done) subtaskQuery = subtaskQuery.not("status", "in", "(DONE,done)");
     const [personal, subtasks] = await Promise.all([personalQuery, subtaskQuery]);
     if (personal.error) return { content: [{ type: "text", text: personal.error.message }], isError: true };
     const payload = {
       tasks_url: PAGES.tasks,
       personal_tasks: personal.data ?? [],
       assigned_quest_subtasks: withUrls(subtasks.data, (id = "") => questUrl(id, "work"), "quest_id"),
-      next_steps: ["update_personal_task marks a personal task done; a quest subtask is done from its quest's Work tab (url)."]
+      next_steps: ["update_personal_task marks a personal task done; for a quest subtask, update_my_subtask changes it, complete_my_subtask marks it done (with the usual contribution) and leave_my_subtask gives it up. Its quest's Work tab is its url."]
     };
     return {
       content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
@@ -670,7 +670,7 @@ var integrationSchema = z9.object({
     }).optional()
   }),
   quetes: z9.array(questSchema).max(30).default([]),
-  acteurs: z9.array(actorSchema).max(30).default([]).describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree, the others are listed for the person to invite. Never created in their name."),
+  acteurs: z9.array(actorSchema).max(30).default([]).describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."),
   manquant: z9.array(z9.string().trim().min(1).max(120)).max(30).default([]).describe("What was looked for and not found (logo, budget\u2026). Those fields stay empty on the platform.")
 }).passthrough();
 var INTEGRATION_EXAMPLE = {
@@ -815,7 +815,7 @@ var find_existing_default = defineTool11({
       })),
       next_steps: ["propose_integration saves the dossier as a draft; the user reviews it at the address it returns before anything is created."],
       projects_advice: "A project listed in existing_projects is linked to it on the review page rather than created again: keep its exact title in the dossier. A quest is a precise mission with an `objectif`; a place or an ongoing activity is `forme: lieu` or `collectif`, not a quest.",
-      actors_advice: "Put funders, partners and sponsors in `acteurs` with the exact name found here: existing ones are linked to the quests they support once they agree, the others are listed for the user to invite. A bank, a foundation or a company carrying the dossier is `porteur: organisation`, never a guild.",
+      actors_advice: "Put funders, partners and sponsors in `acteurs` with the exact name found here: existing ones are linked to the quests they support once they agree; for the others, the user creates their page (awaiting the organisation's claim) when validating the dossier. A bank, a foundation or a company carrying the dossier is `porteur: organisation`, never a guild.",
       advice: (guilds ?? []).some((g) => g.same) ? "A guild with this name or website exists: use its exact name in the dossier; the review page will link to it instead of creating a new one." : "No guild with this name or website: the review page will create one. Close names are listed in case one of them is the same network."
     };
     return {
@@ -980,7 +980,7 @@ import { z as z13 } from "npm:zod@^3.25.76";
 var update_entity_default = defineTool15({
   name: "update_entity",
   title: "Update an entity's public profile",
-  description: "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. The change is applied immediately; tell the user what you changed.",
+  description: "Change the public profile of an organisation, guild, quest, territory, course, quest need or the user's own profile, with the signed-in user's own rights: the platform refuses what its website would refuse. Only public profile fields can change (see `editable_fields` from get_entity), plus topics and territories where the entity has them; balances, verification, visibility, members and roles never can, and new guilds, quests or needs are proposed with `propose_integration`, not created here. Never write placeholder text or generated images: leave a field empty instead. An image field (a quest's cover_image_url, logo_url, banner_url, avatar_url) takes only an https image address the user gave you. A quest's status changes with `set_quest_status`. The change is applied immediately; tell the user what you changed.",
   inputSchema: {
     type: z13.enum(["organisation", "guild", "quest", "territory", "course", "need", "profile"]).describe("Kind of entity."),
     id: z13.string().uuid().optional().describe("Entity id. Omit for `profile` (the user's own)."),
@@ -1034,7 +1034,13 @@ var update_entity_default = defineTool15({
       const { data: updated, error } = await supabase.from(String(spec.table)).update(patch).eq(String(spec.idColumn), targetId).select(spec.idColumn);
       if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
       if (!updated || updated.length === 0) {
-        return { content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.` }], isError: true };
+        const suggestible = ["organisation", "guild", "quest"].includes(type);
+        const hint = suggestible ? ` The user does not manage this ${type}. Offer to send the same change to the people who manage it with suggest_entity_edit (same type, id and changes, plus a short reason); they accept or decline it.` : "";
+        return {
+          content: [{ type: "text", text: `Nothing was changed: this user's rights on changethegame do not allow editing this ${type}.${hint}` }],
+          structuredContent: { changed: false, can_suggest: suggestible, suggest_tool: suggestible ? "suggest_entity_edit" : null },
+          isError: true
+        };
       }
       done.push(`fields: ${Object.keys(patch).join(", ")}`);
     }
@@ -1312,7 +1318,7 @@ var AUTO_KINDS = ["besoin", "ressource", "nouvelle", "tache"];
 var proposalItemSchema = z18.object({
   kind: z18.enum(["besoin", "ressource", "nouvelle", "tache", "projet", "acteur"]).describe("On a quest \u2014 besoin: something the project lacks; ressource: something it has and can share; nouvelle: news for its followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team; acteur: an organisation or collective involved (partner, funder, sponsor, place). On a guild \u2014 projet: a new project of the network, proposed as a quest; acteur: an organisation or place joining its network."),
   title: z18.string().trim().min(1).max(200).describe("Short and concrete. For a nouvelle, its headline."),
-  description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. Never filler."),
+  description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. For an acteur, start with one sentence saying what the structure is and does (it is shown on its card and becomes its page's description), from the source only. Never filler."),
   category: z18.enum(["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"]).optional().describe("For a besoin only."),
   resource_kind: z18.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
   source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),
@@ -1320,7 +1326,7 @@ var proposalItemSchema = z18.object({
   nature: z18.enum(["idee", "projet", "mission"]).optional().describe("For a projet: an idea, a project, or a mission (a precise, bounded task)."),
   role: z18.enum(["partner", "funder", "sponsor", "place_concerned", "member", "network_place"]).optional().describe("For an acteur: on a quest partner, funder, sponsor or place_concerned; on a guild member (of its network) or network_place."),
   entity_type: z18.enum(["GUILD", "COMPANY"]).optional().describe("For an acteur already on changethegame (found with find_existing)."),
-  entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: it will be listed \xAB to invite \xBB, never created."),
+  entity_id: z18.string().uuid().optional().describe("Its id, from find_existing. Leave out when it is not on changethegame: the user creates its page (awaiting the organisation's claim) and adds it with one click, or finds it if it exists by then."),
   url: z18.string().trim().max(500).regex(/^https:\/\//).optional().describe("For an acteur or a projet: its own website.")
 });
 var ANY2 = () => JSON.parse("null");
@@ -1437,7 +1443,7 @@ var SITE4 = "https://changethegame.xyz";
 var propose_quest_items_default = defineTool23({
   name: "propose_quest_items",
   title: "Propose needs, resources, news, tasks, projects or actors",
-  description: "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in \xAB Mon espace \u203A Mon assistant \xBB; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame is listed \xAB to invite \xBB, never created. Mark source_visibility interne for anything from an e-mail, a drive, a chat, your conversations with the user or a private document. When a conversation mentions something about one of the user's quests or guilds, offer to send it here, and send it once they agree. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
+  description: "Propose items found in a document, a web page, an e-mail, a shared drive or the conversation. On one of the user's quests (quest_id): needs (what the project lacks), resources (what it has and can share), news for its followers (an event, a result, funding obtained, a new partner), tasks, and actors (partner, funder, sponsor, place). On a guild (guild_id): new projects of its network and actors joining it. By default each item waits until the user publishes or dismisses it in \xAB Mon espace \u203A Mon assistant \xBB; the user may have chosen, kind by kind, to let you publish needs, resources, news or tasks directly, from public sources only unless they also allowed internal ones (the result says which). Projects and actors always wait for the user: a project becomes a quest only once the user (or the guild's coordination) agrees, an actor already on changethegame (find its id with find_existing) is linked pending its own agreement, and an actor not on changethegame gets a page awaiting its claim only when the user clicks to add it (an existing page with the same name or website is reused, never duplicated). Mark source_visibility interne for anything from an e-mail, a drive, a chat, your conversations with the user or a private document. When a conversation mentions something about one of the user's quests or guilds, offer to send it here, and send it once they agree. Never invent anything: only what the source says, with the source. Items already proposed in the last 90 days are skipped, so a watch agent can revisit the same pages. Needs are for the quest's leads, tasks and news for its team, resources and actors for its members.",
   inputSchema: {
     quest_id: z19.string().uuid().optional().describe("The quest, from list_my_quests or get_quest. Give a quest or a guild, not both."),
     guild_id: z19.string().uuid().optional().describe("The guild, from list_my_guilds, for new projects and actors of its network."),
@@ -1487,7 +1493,7 @@ var propose_quest_items_default = defineTool23({
       waiting.length ? `Waiting for the user to publish or dismiss: ${waiting.join("; ")}. Review: ${reviewUrl}` : "",
       skipped.length ? `Skipped: ${skipped.join("; ")}.` : "",
       failed.length ? `Could not publish directly, left to review: ${failed.join("; ")}.` : "",
-      quest_id ? `Quest page: ${questUrl2}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.` : `Guild page: ${questUrl2}. Next steps on changethegame: validate the proposed projects and actors; actors not on changethegame get an invitation text to send yourself.`
+      quest_id ? `Quest page: ${questUrl2}. Next steps on changethegame: publish the waiting items, then see who could help with the open needs on the quest page.` : `Guild page: ${questUrl2}. Next steps on changethegame: validate the proposed projects and actors; an actor not on changethegame gets its page (awaiting its claim) and joins the network in one click, with an invitation to claim it that the user sends themselves.`
     ].filter(Boolean);
     return {
       content: [{ type: "text", text: lines.join("\n") }],
@@ -1530,8 +1536,9 @@ function watchPrompt(watch = ANY3()) {
     "2. Parcours tout ce que tu peux lire : les sources list\xE9es, le web public (site et actualit\xE9s du r\xE9seau, des projets, des partenaires, appels \xE0 projets), et les connecteurs que j'ai branch\xE9s (messagerie, Drive, Slack, Notion, agenda\u2026) dans la limite de ce que la veille indique. Ne garde que ce qui est nouveau depuis le dernier passage. Si ton client te permet de chercher dans nos conversations pass\xE9es, regarde aussi celles depuis le dernier passage qui parlent de ces qu\xEAtes ou de ce r\xE9seau, et ignore tout le reste.",
     "3. Ne retiens que les \xE9l\xE9ments probants : un besoin ou une ressource r\xE9els, un \xE9v\xE9nement dat\xE9, un r\xE9sultat, un financement obtenu, un nouveau partenaire, une t\xE2che concr\xE8te, un nouveau projet du r\xE9seau, un nouvel acteur. Rien de sp\xE9culatif, rien d'invent\xE9, toujours avec la source. Pour un acteur, cherche-le d'abord avec find_existing.",
     "4. Envoie-les avec propose_quest_items, origin \xAB veille \xBB : sur la qu\xEAte concern\xE9e (quest_id) ou, pour un nouveau projet ou un acteur du r\xE9seau, sur la guilde (guild_id). Marque source_visibility \xAB interne \xBB tout ce qui vient d'un e-mail, d'un drive, d'une messagerie, de nos conversations ou d'un document priv\xE9, et ne recopie de ces sources que le strict n\xE9cessaire.",
-    `5. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regard\xE9, ce que tu as propos\xE9).`,
-    "6. R\xE9sume-moi en quelques lignes ce que tu as propos\xE9, avec le lien vers Mon espace \u203A Mon assistant. Si rien de nouveau, dis-le simplement."
+    "5. Si un \xE9l\xE9ment montre ce que je sais faire (une mission men\xE9e, une intervention, une publication), lis list_my_skills puis envoie-le avec propose_my_skills, origin \xAB veille \xBB : comme preuve d'une de mes comp\xE9tences (match \xAB same \xBB, avec une ligne de preuve), sinon comme nuance (\xAB refines \xBB) s'il la pr\xE9cise, et comme nouvelle comp\xE9tence seulement si aucune ne la couvre. Ne cr\xE9e jamais un doublon d'une comp\xE9tence que j'ai d\xE9j\xE0.",
+    `6. Termine par log_watch_run avec watch_id ${watch.id} et une note d'une ou deux phrases (ce que tu as regard\xE9, ce que tu as propos\xE9).`,
+    "7. R\xE9sume-moi en quelques lignes ce que tu as propos\xE9, avec le lien vers Mon espace \u203A Mon assistant. Si rien de nouveau, dis-le simplement."
   ].join("\n");
 }
 
@@ -1724,11 +1731,18 @@ var log_watch_run_default = defineTool26({
 // src/lib/mcp/tools/what-awaits-me.ts
 import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
 
+// src/lib/entityEditSuggestions.ts
+function suggestionsHref(type = "", id = "") {
+  const base = type === "GUILD" ? "/guilds/" : type === "COMPANY" ? "/companies/" : "/quests/";
+  return `${base}${id}#suggestions`;
+}
+
 // src/lib/pendingActions.ts
 var PENDING_ORDER = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "entity_edit",
   "role_request",
   "affiliation",
   "claim",
@@ -1771,6 +1785,24 @@ function pendingHref(a = ANY5()) {
       return `/guilds/${id}/settings?tab=quest-proposals`;
     case "assistant_proposal":
       return "/work?tab=assistant";
+    case "entity_edit":
+      return suggestionsHref(a.context_type, id);
+  }
+}
+
+// src/lib/entityCompletion.ts
+function completionHref(type = "", id = "", step = "") {
+  if (!id) return null;
+  const q = step ? `completer=${encodeURIComponent(step)}` : "";
+  switch (type) {
+    case "QUEST":
+      return `/quests/${id}?tab=explore${q ? `&${q}` : ""}`;
+    case "GUILD":
+      return `/guilds/${id}?tab=overview${q ? `&${q}` : ""}`;
+    case "COMPANY":
+      return `/companies/${id}${q ? `?${q}` : ""}`;
+    default:
+      return null;
   }
 }
 
@@ -1780,6 +1812,21 @@ var WAITING = /* @__PURE__ */ new Set(["claim.accepted", "skills.first_booking"]
 var ANY6 = () => JSON.parse("null");
 function isWaiting(j = ANY6(), step = ANY6()) {
   return WAITING.has(`${j.journey}.${step.key}`);
+}
+var OPTIONAL = /* @__PURE__ */ new Set([
+  "network.first_quest",
+  "network.first_needs",
+  "initiative.members",
+  "initiative.team",
+  "initiative.first_need",
+  "quest.team",
+  "quest.needs"
+]);
+function isOptional(j = ANY6(), step = ANY6()) {
+  return OPTIONAL.has(`${j.journey}.${step.key}`);
+}
+function isRequired(j = ANY6(), step = ANY6()) {
+  return !isOptional(j, step) && !step.skipped;
 }
 function entitySettings(type = "", id = "") {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
@@ -1807,6 +1854,8 @@ function stepHref(j = ANY6(), step = ANY6(), userId = "") {
       return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
     case "network.first_needs":
       return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "network.first_quest":
+      return j.context_type === "GUILD" ? `/guilds/${id}/quests/new` : null;
     case "quest.team":
       return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed":
@@ -1828,15 +1877,16 @@ function stepHref(j = ANY6(), step = ANY6(), userId = "") {
     case "profile.interests":
       return "/me?tab=houses";
     // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    // Présentation, image et premier besoin s'ouvrent sur la vue d'ensemble, avec une proposition à valider
+    // (« À compléter », PA 2026-12-14) : les réglages laissaient la personne sans savoir quoi faire.
     case "initiative.presentation":
     case "initiative.picture":
-      return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.first_need":
+      return completionHref(j.context_type, id, step.key);
     case "initiative.members":
       return `/guilds/${id}/settings?tab=members`;
     case "initiative.team":
       return `/quests/${id}/settings?tab=register`;
-    case "initiative.first_need":
-      return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
     default:
       return null;
   }
@@ -1850,6 +1900,7 @@ var PENDING_LABELS = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  entity_edit: "changes suggested to a page the user manages, to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",
@@ -1873,17 +1924,17 @@ function awaitingDecisions(pending = ANY7()) {
 }
 function awaitingJourneySteps(journeys = ANY7(), userId = "") {
   const kinds = Array.from(JOURNEY_KINDS, (k) => String(k));
-  const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).filter((x) => x.steps.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
+  const list = rows(journeys).filter((j) => kinds.includes(j.journey)).map((j) => ({ j, steps: rows(j.steps) })).map((x) => ({ ...x, required: x.steps.filter((s) => isRequired(x.j, s)) })).filter((x) => x.required.some((s) => !s.done)).sort((a, b) => String(b.j.started_at ?? "").localeCompare(String(a.j.started_at ?? "")));
   const out = [];
-  for (const { j, steps } of list) {
-    const step = steps.find((s) => !s.done);
+  for (const { j, steps, required: required2 } of list) {
+    const step = required2.find((s) => !s.done);
     if (!step) continue;
     const href = stepHref({ ...j, steps }, step, userId);
     out.push({
       journey: j.journey,
       about: j.context_name ?? null,
       next_step: step.key,
-      progress: `${steps.filter((s) => s.done).length}/${steps.length}`,
+      progress: `${required2.filter((s) => s.done).length}/${required2.length}`,
       // Une étape sans lien attend quelqu'un d'autre : rien à faire, sinon patienter.
       url: href ? SITE7 + href : null,
       waiting_for_someone_else: !href
@@ -2109,7 +2160,7 @@ function closestExisting(skill = ANY8(), existing = ANY8()) {
   for (const c of rows2(existing)) {
     for (const a of names(skill)) {
       for (const b of names(c)) {
-        if (a.trim().toLowerCase() === b.trim().toLowerCase()) return { label: String(c.label), status: String(c.status), exact: true };
+        if (a.trim().toLowerCase() === b.trim().toLowerCase()) return { id: c.id ?? null, label: String(c.label), status: String(c.status), exact: true };
         const score = capabilitySimilarity(a, b);
         if (score > bestScore) {
           bestScore = score;
@@ -2118,38 +2169,105 @@ function closestExisting(skill = ANY8(), existing = ANY8()) {
       }
     }
   }
-  return bestScore >= MERGE_THRESHOLD && best ? { label: String(best.label), status: String(best.status), exact: false } : null;
+  return bestScore >= MERGE_THRESHOLD && best ? { id: best.id ?? null, label: String(best.label), status: String(best.status), exact: false } : null;
 }
 function splitProposed(skills = ANY8(), existing = ANY8()) {
   const send = [];
   const close = [];
   const seen = rows2(existing);
+  const pick = (s = ANY8()) => ({
+    label: s.label,
+    label_fr: s.label_fr,
+    label_en: s.label_en,
+    category: s.category,
+    description: s.description,
+    description_fr: s.description_fr,
+    description_en: s.description_en,
+    match: s.match ?? "new",
+    skill_id: s.skill_id,
+    evidence: s.evidence,
+    url: s.url,
+    sector_id: s.sector_id
+  });
   for (const s of rows2(skills)) {
-    const near = s.really_different ? null : closestExisting(s, seen);
-    if (near && !near.exact) {
-      close.push({ label: String(s.label), close_to: near.label, its_status: near.status });
+    if (s.match === "same" || s.match === "refines") {
+      send.push(pick(s));
       continue;
     }
-    send.push({ label: s.label, label_fr: s.label_fr, label_en: s.label_en, category: s.category, description: s.description });
+    const near = s.really_different ? null : closestExisting(s, seen);
+    if (near && !near.exact) {
+      close.push({ label: String(s.label), close_to: near.label, close_to_id: near.id, its_status: near.status });
+      continue;
+    }
+    send.push(pick(s));
     seen.push({ label: s.label, label_i18n: { fr: s.label_fr, en: s.label_en }, status: "sent" });
   }
   return { send, close };
+}
+function skillsBySector(list = ANY8(), topics = ANY8(), notes = ANY8(), findings = ANY8()) {
+  const all = rows2(list).filter((c) => !c.is_domain);
+  const proofs = /* @__PURE__ */ new Map();
+  const nuances = /* @__PURE__ */ new Set();
+  for (const f of rows2(findings)) {
+    if (f.kind === "proof") proofs.set(String(f.capability_id), (proofs.get(String(f.capability_id)) ?? 0) + 1);
+    else if (f.kind === "nuance") nuances.add(String(f.capability_id));
+  }
+  const names2 = new Map(rows2(topics).map((t) => [String(t.id), String(t.name)]));
+  const noteOf = new Map(rows2(notes).map((n) => [String(n.topic_id), n]));
+  const view = (c = ANY8()) => ({
+    id: String(c.id),
+    label_fr: Object(c.label_i18n ?? {}).fr ?? c.label,
+    label_en: Object(c.label_i18n ?? {}).en ?? c.label,
+    category: c.category ?? null,
+    status: c.status === "inferred" ? "to_confirm" : c.status === "dismissed" ? "removed" : String(c.status),
+    proofs: proofs.get(String(c.id)) ?? 0,
+    nuance_waiting: nuances.has(String(c.id))
+  });
+  const bySector = /* @__PURE__ */ new Map();
+  for (const c of all) {
+    if (!c.sector_topic_id) continue;
+    const id = String(c.sector_topic_id);
+    bySector.set(id, [...bySector.get(id) ?? [], c]);
+  }
+  const sectors = [...bySector.entries()].map(([id, caps]) => {
+    const note = noteOf.get(id);
+    return {
+      sector_id: id,
+      sector: names2.get(id) ?? null,
+      // Le secteur est proposé par le moteur tant que la personne ne l'a pas validé.
+      sector_status: caps.every((c = ANY8()) => c.sector_confirmed) ? "confirmed" : "to_confirm",
+      sentence: note ? {
+        fr: Object(note.description_i18n ?? {}).fr ?? note.description,
+        en: Object(note.description_i18n ?? {}).en ?? null,
+        status: note.status === "proposed" ? "to_confirm" : "confirmed"
+      } : null,
+      skills: caps.map(view)
+    };
+  }).sort((a, b) => b.skills.length - a.skills.length);
+  return { sectors, skills_without_sector: all.filter((c) => !c.sector_topic_id).map(view) };
 }
 
 // src/lib/mcp/tools/propose-my-skills.ts
 var SITE8 = "https://changethegame.xyz";
 var propose_my_skills_default = defineTool29({
   name: "propose_my_skills",
-  title: "Propose skills to my profile from my CV, LinkedIn or our conversation",
-  description: "When the user shares their CV, LinkedIn profile, a document about their work, or talks about what they do, and agrees, send the skills you recognise (concrete, in your own words, 2 to 80 characters, at most 30) so they can confirm them on their profile. Never send the CV, a quote or personal details: only skill names, an optional short description in your words, and their French and English labels. They arrive \xAB to confirm \xBB, visible to the user alone; once confirmed, people can book them through the user's free discovery call. Skills the user already has (confirmed, to confirm, or removed before) are left out, and so are wordings close to one they already have: tell the user, and resend one with `really_different: true` only if they say it differs. For a LinkedIn address, use `update_entity` on their profile instead.",
+  title: "Add to my skills: a proof, a nuance or a new skill",
+  description: 'Read `list_my_skills` first, every time: the user\'s skills grow with each proof, not with near-duplicates (PA\'s rule). For everything you found about what the user does (CV, LinkedIn, a document, the conversation, or a watch run), and with their agreement, decide for each finding: `match: "same"` when it is one of their skills under another wording, with its `skill_id` and an `evidence` line in your words (what was done, where, when; no quote, no name of another person) and a public https `url` if there is one: it is kept as a proof, visible to the user alone, nothing to confirm; `match: "refines"` when it adds a nuance to one of their skills, with its `skill_id` and a better description in both languages (description_fr, description_en): the user accepts or dismisses it on their profile; `match: "new"` only when none of their skills covers it, with label_fr and label_en (2 to 80 characters, concrete), an optional short description and a `sector_id` from `list_my_skills` (or the site\'s themes): it arrives \xAB to confirm \xBB. Never send the CV or personal details. A new skill close to an existing one comes back in `close_to_existing` with that skill\'s id: resend it as same or refines, or with `really_different: true` only if the user says it differs. To say what the user offers in a whole sector, use `propose_sector_descriptions`. For a LinkedIn address, use `update_entity` on their profile instead.',
   inputSchema: {
-    origin: z24.enum(["cv", "linkedin", "conversation", "document"]).describe("Where you read these skills."),
+    origin: z24.enum(["cv", "linkedin", "conversation", "document", "veille"]).describe("Where you read these skills; veille for a scheduled watch run."),
     skills: z24.array(z24.object({
-      label: z24.string().min(2).max(80).describe("The skill, in the user's language."),
-      label_fr: z24.string().max(80).optional(),
-      label_en: z24.string().max(80).optional(),
+      match: z24.enum(["same", "refines", "new"]).default("new").describe("same: a proof of an existing skill; refines: a nuance of an existing skill; new: none of their skills covers it."),
+      skill_id: z24.string().uuid().optional().describe("For same and refines: the id of the existing skill, from list_my_skills."),
+      evidence: z24.string().max(300).optional().describe("What was found, in one line and your words (what, where, when). Required for same."),
+      url: z24.string().url().optional().describe("A public https page showing it, if any."),
+      sector_id: z24.string().uuid().optional().describe("For new: the sector (a site theme) it belongs to."),
+      label: z24.string().min(2).max(80).describe("The skill, in the user's language (for same and refines, the wording you found)."),
+      label_fr: z24.string().max(80).optional().describe("The skill in French. Always send it, with label_en: the site shows the interface language."),
+      label_en: z24.string().max(80).optional().describe("The skill in English."),
       category: z24.enum(["SKILLS", "TOOLS", "MENTORSHIP", "VOLUNTEER"]).default("SKILLS").describe("SKILLS a know-how, TOOLS a tool or method they master, MENTORSHIP something they can teach, VOLUNTEER something they give time for."),
-      description: z24.string().max(300).optional().describe("One sentence in your words; no quote from the CV."),
+      description: z24.string().max(300).optional().describe("One sentence in your words, in the user's language; no quote from the CV."),
+      description_fr: z24.string().max(300).optional().describe("The same sentence in French."),
+      description_en: z24.string().max(300).optional().describe("The same sentence in English."),
       really_different: z24.boolean().default(false).describe("The user said it differs from the close skill they already have.")
     })).min(1).max(30)
   },
@@ -2158,10 +2276,10 @@ var propose_my_skills_default = defineTool29({
     const userId = ctx.getUserId();
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
-    const { data: existing, error: readError } = await client.from("capabilities").select("label, label_i18n, status").eq("owner_type", "profile").eq("owner_id", userId);
+    const { data: existing, error: readError } = await client.from("capabilities").select("id, label, label_i18n, status").eq("owner_type", "profile").eq("owner_id", userId);
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     const { send, close } = splitProposed(skills, existing);
-    let result = Object({ added: [], skipped: [], waiting_for_confirmation: null });
+    let result = Object({ added: [], proofs: [], nuances: [], skipped: [], waiting_for_confirmation: null });
     if (send.length) {
       const { data, error } = await client.rpc("propose_my_skills", { p_skills: send, p_origin: origin });
       if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -2169,11 +2287,648 @@ var propose_my_skills_default = defineTool29({
     }
     const payload = {
       added: result.added,
+      proofs_kept: result.proofs ?? [],
+      nuances_to_accept: result.nuances ?? [],
       already_there: result.skipped,
       close_to_existing: close,
       waiting_for_confirmation: result.waiting_for_confirmation,
-      confirm_url: `${SITE8}/users/${userId}`,
-      next_step: "Tell the user which skills were added and where to confirm them (confirm_url, or \xAB \xC0 traiter \xBB on their home); ask about each close one before resending it."
+      confirm_url: `${SITE8}/users/${userId}?tab=services`,
+      next_step: "Tell the user what was kept as proof, which nuances and new skills wait for them (confirm_url), and ask about each close one before resending it as same, refines or really different."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/list-my-skills.ts
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z25 } from "npm:zod@^3.25.76";
+var SITE9 = "https://changethegame.xyz";
+var list_my_skills_default = defineTool30({
+  name: "list_my_skills",
+  title: "List the skills on my profile, by sector",
+  description: "Read the skills already on the signed-in user's profile before proposing new ones: they are grouped by sector, a theme shared across the site (Territorial Innovation, AI\u2026), each sector with the user's own sentence about what they offer there (confirmed, or to confirm when you proposed it), then the skills without a sector. Each skill has its id, its French and English labels, its status, how many proofs it already has and whether a nuance waits for the user. Use it before `propose_my_skills` to recognise a skill they already have under another wording (send it as a proof or a nuance, never as a new skill), and to send `propose_sector_descriptions` with a sector_id. Sectors replace the former personal domains: never propose a domain.",
+  inputSchema: {
+    include_removed: z25.boolean().default(false).describe("Also list skills the user removed, so you never propose them again.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ include_removed }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const FULL = "id, label, label_i18n, category, status, is_domain, sector_topic_id, sector_confirmed";
+    const BASIC = "id, label, label_i18n, category, status";
+    const res = await client.from("capabilities").select(FULL).eq("owner_type", "profile").eq("owner_id", userId).order("label");
+    let data = Object(res.data ?? []);
+    if (res.error?.code === "42703") {
+      const basic = await client.from("capabilities").select(BASIC).eq("owner_type", "profile").eq("owner_id", userId).order("label");
+      if (basic.error) return { content: [{ type: "text", text: basic.error.message }], isError: true };
+      data = Object(basic.data ?? []);
+    } else if (res.error) return { content: [{ type: "text", text: res.error.message }], isError: true };
+    const rows3 = Array.from(Object(data ?? []), (r) => Object(r)).filter((r) => include_removed || r.status !== "dismissed");
+    const sectorIds = [...new Set(rows3.map((r) => r.sector_topic_id).filter(Boolean))];
+    const topics = sectorIds.length ? (await client.from("topics").select("id, name").in("id", sectorIds)).data ?? [] : [];
+    const notes = (await client.from("capability_sector_notes").select("topic_id, description, description_i18n, status").eq("owner_type", "profile").eq("owner_id", userId)).data ?? [];
+    const findings = (await client.from("capability_findings").select("capability_id, kind").eq("owner_id", userId)).data ?? [];
+    const payload = { ...skillsBySector(rows3, topics, notes, findings), profile_url: `${SITE9}/users/${userId}?tab=services` };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/propose-sector-descriptions.ts
+import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z26 } from "npm:zod@^3.25.76";
+var SITE10 = "https://changethegame.xyz";
+var propose_sector_descriptions_default = defineTool31({
+  name: "propose_sector_descriptions",
+  title: "Propose what I offer in each of my skill sectors",
+  description: "After reading `list_my_skills`, propose for some of the user's sectors one sentence saying what they concretely offer there (for example \xAB Je diagnostique un territoire, construis sa strat\xE9gie et ses r\xE9cits, et j'engage les entreprises \xBB), in French and English, at most 400 characters each, written from what you know of their work and their skills in that sector. Give the sector_id from `list_my_skills`. The sentence arrives \xAB to confirm \xBB on their profile and replaces only another proposal, never a sentence they wrote or confirmed. Ask the user before sending, and tell them where to confirm (confirm_url).",
+  inputSchema: {
+    sectors: z26.array(z26.object({
+      sector_id: z26.string().uuid(),
+      description_fr: z26.string().trim().min(2).max(400),
+      description_en: z26.string().trim().min(2).max(400).optional()
+    })).min(1).max(15)
+  },
+  annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ sectors }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const proposed = [];
+    const skipped = [];
+    for (const s of sectors) {
+      const { data, error } = await client.rpc("propose_sector_note", {
+        p_topic_id: s.sector_id,
+        p_description_fr: s.description_fr,
+        p_description_en: s.description_en ?? null
+      });
+      if (error) {
+        skipped.push({ sector_id: s.sector_id, reason: error.message });
+        continue;
+      }
+      const r = Object(data ?? {});
+      if (r.skipped) skipped.push({ sector_id: s.sector_id, reason: "the user already wrote or confirmed this sector's sentence" });
+      else proposed.push({ sector_id: s.sector_id });
+    }
+    const payload = {
+      proposed,
+      skipped,
+      confirm_url: `${SITE10}/users/${userId}?tab=services`,
+      next_step: "Tell the user which sentences wait for their confirmation on their profile (confirm_url) and why some were left out."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/set-my-skill-sector.ts
+import { defineTool as defineTool32 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z27 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/myWork.ts
+var ANY9 = () => JSON.parse("null");
+var SITE11 = "https://changethegame.xyz";
+var norm = (s = ANY9()) => typeof s === "string" ? s.toLowerCase().replace(/\s+/g, " ").trim() : "";
+var labelIn = (c = ANY9(), lang = "fr") => {
+  const v = Object(c.label_i18n ?? {})[lang];
+  return typeof v === "string" && v.trim() ? v.trim() : String(c.label ?? "");
+};
+function skillGroupIds(target = ANY9(), all = ANY9()) {
+  const t = Object(target ?? {});
+  const ids = /* @__PURE__ */ new Set([String(t.id)]);
+  for (const c of Array.from(Object(Array.isArray(all) ? all : []), (r) => Object(r))) {
+    if (c.id === t.id || c.is_domain) continue;
+    if (["fr", "en"].some((lang) => norm(labelIn(c, lang)) !== "" && norm(labelIn(c, lang)) === norm(labelIn(t, lang)))) ids.add(String(c.id));
+  }
+  return [...ids];
+}
+function isAssignee(subtask = ANY9(), userId = "") {
+  const s = Object(subtask ?? {});
+  const list = Array.isArray(s.assignee_user_ids) ? s.assignee_user_ids.map(String) : [];
+  return !!userId && (s.assignee_user_id === userId || list.includes(userId));
+}
+var isDone = (subtask = ANY9()) => String(Object(subtask ?? {}).status ?? "").toUpperCase() === "DONE";
+var DATE = /^\d{4}-\d{2}-\d{2}$/;
+var validDate = (d = "") => DATE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && (/* @__PURE__ */ new Date(`${d}T00:00:00Z`)).toISOString().startsWith(d);
+function subtaskEdit(changes = ANY9()) {
+  const c = Object(changes ?? {});
+  const patch = Object({});
+  const rejected = new Array();
+  if (c.title !== void 0) {
+    const title = String(c.title ?? "").trim();
+    const problem = valueProblem("title", title);
+    if (title.length < 2 || title.length > 300) rejected.push("title: between 2 and 300 characters");
+    else if (problem) rejected.push(problem);
+    else patch.title = title;
+  }
+  if (c.description !== void 0) {
+    const description = c.description === null ? "" : String(c.description).trim();
+    const problem = valueProblem("description", description || null);
+    if (description.length > 5e3) rejected.push("description: 5000 characters at most");
+    else if (problem) rejected.push(problem);
+    else patch.description = description || null;
+  }
+  if (c.due_date !== void 0) {
+    const due = c.due_date === null || c.due_date === "" ? null : String(c.due_date);
+    if (due !== null && !validDate(due)) rejected.push("due_date: a real date in YYYY-MM-DD format, or null to clear it");
+    else patch.due_date = due;
+  }
+  if (c.status !== void 0) {
+    const status = String(c.status ?? "").toUpperCase();
+    if (status === "DONE") rejected.push("status: to mark the task done, use complete_my_subtask (it records the contribution)");
+    else if (!["TODO", "IN_PROGRESS"].includes(status)) rejected.push("status: TODO or IN_PROGRESS");
+    else patch.status = status;
+  }
+  return { patch, rejected };
+}
+function contributionRow(subtask = ANY9(), userId = "", guildId = ANY9()) {
+  const s = Object(subtask ?? {});
+  const weight = Number(s.contribution_weight) > 0 ? Number(s.contribution_weight) : 1;
+  return {
+    user_id: userId,
+    quest_id: String(s.quest_id),
+    guild_id: guildId ? String(guildId) : null,
+    subtask_id: String(s.id),
+    contribution_type: "TIME",
+    title: `\u2713 ${s.title ?? ""}`.slice(0, 200),
+    task_type: "general",
+    half_days: 1,
+    base_units: 1,
+    weight_factor: weight,
+    weighted_units: weight,
+    ip_licence: "CC-BY-SA"
+  };
+}
+var QUEST_STATUSES = ["DRAFT", "OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "COMPLETED", "CANCELLED"];
+function questStatusPlan(quest = ANY9(), next = "") {
+  const none = ANY9();
+  const q = Object(quest ?? {});
+  const settings = `${SITE11}/quests/${q.id ?? ""}/settings`;
+  const current = String(q.status ?? "").toUpperCase();
+  if (!QUEST_STATUSES.includes(next)) {
+    return { patch: none, refusal: `Unknown status ${next}: ${QUEST_STATUSES.join(", ")}.`, settings_url: settings };
+  }
+  if (next === "COMPLETED") {
+    return {
+      patch: none,
+      settings_url: settings,
+      refusal: "Closing a quest is done with \xAB Cl\xF4turer la qu\xEAte \xBB in its settings: the lead chooses what happens to unfinished subtasks and the completion rewards are distributed there. Give the user the settings_url."
+    };
+  }
+  if (next === "CANCELLED") {
+    return {
+      patch: none,
+      settings_url: settings,
+      refusal: "Cancelling a quest refunds its funding and cannot be undone: the user does it from the quest's settings (settings_url)."
+    };
+  }
+  if (q.closed_at || current === "COMPLETED" || current === "CANCELLED") {
+    return {
+      patch: none,
+      settings_url: settings,
+      refusal: "This quest is closed: only its leads can reopen it, from its settings (settings_url)."
+    };
+  }
+  if (current === next) return { patch: none, refusal: "", unchanged: true, settings_url: settings };
+  return { patch: { status: next, is_draft: next === "DRAFT" }, refusal: "", settings_url: settings };
+}
+function draftList(rows3 = ANY9()) {
+  return Array.from(Object(Array.isArray(rows3) ? rows3 : []), (r) => {
+    const d = Object(r);
+    const name = typeof d.organisation === "string" && d.organisation.trim() ? d.organisation.trim().slice(0, 200) : null;
+    return {
+      id: String(d.id),
+      organisation: name,
+      updated_at: d.updated_at ?? null,
+      held: !!d.held_at,
+      held_at: d.held_at ?? null,
+      expires_at: d.expires_at ?? null,
+      review_url: `${SITE11}/integrer/${d.id}`
+    };
+  });
+}
+
+// src/lib/mcp/tools/set-my-skill-sector.ts
+var SITE12 = "https://changethegame.xyz";
+var set_my_skill_sector_default = defineTool32({
+  name: "set_my_skill_sector",
+  title: "Change the sector of one of my skills",
+  description: "Move one of the signed-in user's skills to another sector (a site theme), exactly as their profile does: the skill and its other-language twin get that sector, marked as chosen by the user, so the engine no longer moves it. Take skill_id and sector_id from `list_my_skills` (sector_id must be an existing theme); send sector_id null to leave the skill without a sector. Only do it when the user asks or agrees; tell them what moved.",
+  inputSchema: {
+    skill_id: z27.string().uuid().describe("The skill id, from list_my_skills."),
+    sector_id: z27.string().uuid().nullable().describe("The new sector (a theme id from list_my_skills), or null for no sector.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ skill_id, sector_id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: mine, error: readError } = await client.from("capabilities").select("id, label, label_i18n, status, is_domain").eq("owner_type", "profile").eq("owner_id", userId);
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    const target = (mine ?? []).find((c) => String(c.id) === skill_id);
+    if (!target) return { content: [{ type: "text", text: "This skill is not on the user's profile: read list_my_skills for its id." }], isError: true };
+    let sectorName = "";
+    if (sector_id) {
+      const { data: topic, error: error2 } = await client.from("topics").select("id, name").eq("id", sector_id).eq("is_deleted", false).maybeSingle();
+      if (error2) return { content: [{ type: "text", text: error2.message }], isError: true };
+      if (!topic) {
+        return { content: [{ type: "text", text: `Nothing was changed: ${sector_id} is not a theme of the site. Use a sector_id from list_my_skills.` }], isError: true };
+      }
+      sectorName = String(topic.name);
+    }
+    const ids = skillGroupIds(target, mine);
+    const { data, error } = await client.from("capabilities").update({ sector_topic_id: sector_id, sector_confirmed: true }).in("id", ids).select("id");
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    if (!data || data.length === 0) {
+      return { content: [{ type: "text", text: "Nothing was changed: changethegame refused to edit this skill with the user's rights." }], isError: true };
+    }
+    const payload = {
+      skill_id,
+      sector_id,
+      sector: sectorName || null,
+      changed_ids: data.map((r) => String(r.id)),
+      profile_url: `${SITE12}/users/${userId}?tab=services`,
+      next_step: "Tell the user which sector the skill is now in; they can check it on their profile (profile_url)."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/remove-my-skill.ts
+import { defineTool as defineTool33 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z28 } from "npm:zod@^3.25.76";
+var SITE13 = "https://changethegame.xyz";
+var remove_my_skill_default = defineTool33({
+  name: "remove_my_skill",
+  title: "Remove one of my skills",
+  description: "Remove a skill from the signed-in user's profile, exactly as \xAB Retirer \xBB on their profile: the skill (and its other-language twin) is set aside, not erased, so it is never proposed again, and the platform pauses its free skill service (never deletes it). Take skill_id from `list_my_skills`. Only do it when the user asks for this skill to go; tell them they can confirm it again from their profile.",
+  inputSchema: {
+    skill_id: z28.string().uuid().describe("The skill id, from list_my_skills.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ skill_id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: mine, error: readError } = await client.from("capabilities").select("id, label, label_i18n, status, is_domain").eq("owner_type", "profile").eq("owner_id", userId);
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    const target = (mine ?? []).find((c) => String(c.id) === skill_id);
+    if (!target) return { content: [{ type: "text", text: "This skill is not on the user's profile: read list_my_skills for its id." }], isError: true };
+    const profileUrl = `${SITE13}/users/${userId}?tab=services`;
+    if (target.status === "dismissed") {
+      const done = { skill_id, already_removed: true, profile_url: profileUrl };
+      return { content: [{ type: "text", text: JSON.stringify(done, null, 2) }], structuredContent: { ...done } };
+    }
+    const ids = skillGroupIds(target, mine);
+    const { data, error } = await client.from("capabilities").update({ status: "dismissed" }).in("id", ids).select("id, status");
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    if (!data || data.length === 0) {
+      return { content: [{ type: "text", text: "Nothing was changed: changethegame refused to edit this skill with the user's rights." }], isError: true };
+    }
+    const payload = {
+      skill_id,
+      label: String(target.label),
+      removed_ids: data.map((r) => String(r.id)),
+      profile_url: profileUrl,
+      next_step: "Tell the user the skill left their profile and its service is paused; they can confirm it again from their profile (profile_url)."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/update-my-subtask.ts
+import { defineTool as defineTool34 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z29 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/mySubtask.ts
+var SITE14 = "https://changethegame.xyz";
+var COLUMNS = "id, quest_id, title, description, status, due_date, assignee_user_id, assignee_user_ids, contribution_weight";
+var workUrl = (questId = "") => `${SITE14}/quests/${questId}?tab=work`;
+async function loadMySubtask(client = supabaseForToken(), subtaskId = "", userId = "") {
+  const { data, error } = await client.from("quest_subtasks").select(COLUMNS).eq("id", subtaskId).maybeSingle();
+  if (error) return { subtask: null, problem: error.message };
+  const subtask = Object(data ?? null);
+  if (!data) return { subtask: null, problem: "Subtask not found or not visible to this user: read list_my_tasks for its id." };
+  if (!isAssignee(subtask, userId)) {
+    return { subtask: null, problem: `This subtask is not assigned to the user: only its assignees change it here. Its quest: ${workUrl(String(subtask.quest_id))}` };
+  }
+  const { data: open, error: rpcError } = await client.rpc("quest_accepts_writes", { _quest_id: subtask.quest_id, _user_id: userId });
+  if (!rpcError && open === false) {
+    return { subtask: null, problem: `Nothing was changed: this quest is closed, or read-only for the user until they accept its current cadre (or a lead gives back editing). ${workUrl(String(subtask.quest_id))}` };
+  }
+  return { subtask, problem: "" };
+}
+var refusedByRights = (questId = "") => `Nothing was changed: changethegame refused it with the user's rights (on a subtask, its main assignee, the quest's creator and its guild's admins can edit it). The quest's leads can do it from ${workUrl(questId)}`;
+
+// src/lib/mcp/tools/update-my-subtask.ts
+var update_my_subtask_default = defineTool34({
+  name: "update_my_subtask",
+  title: "Update a quest subtask assigned to me",
+  description: "Change a quest subtask assigned to the signed-in user (from `list_my_tasks`, assigned_quest_subtasks): its title, description, due date, or its progress (TODO or IN_PROGRESS). To mark it done use `complete_my_subtask`, to give it up `leave_my_subtask`. The platform refuses when the quest is closed or read-only for the user; tell the user what changed.",
+  inputSchema: {
+    subtask_id: z29.string().uuid().describe("The subtask id, from list_my_tasks."),
+    title: z29.string().min(2).max(300).optional().describe("New title."),
+    description: z29.string().max(5e3).nullable().optional().describe("New description; null or an empty string clears it."),
+    due_date: z29.string().nullable().optional().describe("New due date in YYYY-MM-DD format; null clears it."),
+    status: z29.enum(["TODO", "IN_PROGRESS"]).optional().describe("New progress. Done is complete_my_subtask.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ subtask_id, title, description, due_date, status }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { patch, rejected } = subtaskEdit({ title, description, due_date, status });
+    if (rejected.length) return { content: [{ type: "text", text: `Nothing was changed:
+- ${rejected.join("\n- ")}` }], isError: true };
+    if (!Object.keys(patch).length) return { content: [{ type: "text", text: "Nothing to change." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { subtask, problem } = await loadMySubtask(client, subtask_id, userId);
+    if (!subtask) return { content: [{ type: "text", text: problem }], isError: true };
+    const questId = String(subtask.quest_id);
+    if (patch.status && String(subtask.status ?? "").toUpperCase() === "DONE") {
+      return { content: [{ type: "text", text: `Nothing was changed: this subtask is already done; its quest's leads reopen it from ${workUrl(questId)}` }], isError: true };
+    }
+    const { data, error } = await client.from("quest_subtasks").update(patch).eq("id", subtask_id).select("id, quest_id, title, description, status, due_date");
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    if (!data || data.length === 0) return { content: [{ type: "text", text: refusedByRights(questId) }], isError: true };
+    if (patch.status) {
+      await client.from("user_work_items").upsert(
+        { user_id: userId, entity_type: "quest_subtask", entity_id: subtask_id, work_state: patch.status },
+        { onConflict: "user_id,entity_type,entity_id" }
+      );
+    }
+    const payload = { updated: data[0], changed: Object.keys(patch), url: workUrl(questId) };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/complete-my-subtask.ts
+import { defineTool as defineTool35 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z30 } from "npm:zod@^3.25.76";
+var complete_my_subtask_default = defineTool35({
+  name: "complete_my_subtask",
+  title: "Mark a quest subtask assigned to me as done",
+  description: "Mark a quest subtask assigned to the signed-in user as done, exactly as ticking it on their home task board: the subtask becomes DONE and the user's usual contribution is recorded once (half a day weighted by the task), which the platform turns into $CTG by itself. Only do it when the user says the task is done. The platform refuses when the quest is closed or read-only for the user.",
+  inputSchema: {
+    subtask_id: z30.string().uuid().describe("The subtask id, from list_my_tasks.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ subtask_id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { subtask, problem } = await loadMySubtask(client, subtask_id, userId);
+    if (!subtask) return { content: [{ type: "text", text: problem }], isError: true };
+    const questId = String(subtask.quest_id);
+    if (isDone(subtask)) {
+      const already = { subtask_id, already_done: true, url: workUrl(questId) };
+      return { content: [{ type: "text", text: JSON.stringify(already, null, 2) }], structuredContent: { ...already } };
+    }
+    const { data, error } = await client.from("quest_subtasks").update({ status: "DONE" }).eq("id", subtask_id).select("id, status");
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    if (!data || data.length === 0) return { content: [{ type: "text", text: refusedByRights(questId) }], isError: true };
+    await client.from("user_work_items").upsert(
+      { user_id: userId, entity_type: "quest_subtask", entity_id: subtask_id, work_state: "DONE" },
+      { onConflict: "user_id,entity_type,entity_id" }
+    );
+    let contribution = "already recorded";
+    const { data: existing } = await client.from("contribution_logs").select("id").eq("user_id", userId).eq("subtask_id", subtask_id).limit(1);
+    if (!existing || existing.length === 0) {
+      const { data: quest } = await client.from("quests").select("guild_id").eq("id", questId).maybeSingle();
+      const { error: logError } = await client.from("contribution_logs").insert(contributionRow(subtask, userId, quest?.guild_id ?? null));
+      contribution = logError ? `not recorded (${logError.message}): the user can log it from the quest's Work tab` : "recorded";
+    }
+    const payload = {
+      subtask_id,
+      title: String(subtask.title ?? ""),
+      status: "DONE",
+      contribution,
+      url: workUrl(questId),
+      next_step: "Tell the user the task is done and whether their contribution was recorded."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/leave-my-subtask.ts
+import { defineTool as defineTool36 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z31 } from "npm:zod@^3.25.76";
+var leave_my_subtask_default = defineTool36({
+  name: "leave_my_subtask",
+  title: "Give up a quest subtask assigned to me",
+  description: "Remove the signed-in user from the assignees of a quest subtask they no longer carry (the counterpart of taking an open task). Only the user themselves leaves: other assignees stay, the task stays in the quest for someone else to take, and nothing is recorded as a contribution. Refused when the task is already done or the quest is closed or read-only for the user. Ask the user before giving up a task, and suggest telling the quest's team.",
+  inputSchema: {
+    subtask_id: z31.string().uuid().describe("The subtask id, from list_my_tasks.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ subtask_id }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data, error } = await client.rpc("leave_quest_task", { p_subtask_id: subtask_id });
+    if (error) {
+      const missing = error.code === "PGRST202" || /leave_quest_task/.test(error.message ?? "");
+      const text = missing ? "Giving up a task is not available yet on changethegame: the user can ask the quest's leads to unassign them from the quest's Work tab." : `Nothing was changed: ${error.message}`;
+      return { content: [{ type: "text", text }], isError: true };
+    }
+    const r = Object(data ?? {});
+    const payload = {
+      subtask_id,
+      left: true,
+      remaining_assignees: Number(r.remaining_assignees ?? 0),
+      url: workUrl(String(r.quest_id ?? "")),
+      next_step: "Tell the user they are no longer on this task, and suggest a word to the quest's team (url)."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/set-quest-status.ts
+import { defineTool as defineTool37 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z32 } from "npm:zod@^3.25.76";
+var SITE15 = "https://changethegame.xyz";
+var set_quest_status_default = defineTool37({
+  name: "set_quest_status",
+  title: "Change the status of a quest I lead",
+  description: "Change the status of a quest the signed-in user leads, as its settings do: DRAFT (hidden while it is prepared), OPEN, OPEN_FOR_PROPOSALS or ACTIVE. Finishing (COMPLETED) and cancelling (CANCELLED) are refused here with the settings_url, because the quest's leads do them from its settings (\xAB Cl\xF4turer la qu\xEAte \xBB settles unfinished subtasks and completion rewards; cancelling refunds funding); a closed quest is reopened there too. The platform refuses when the user does not lead the quest. To change a quest's cover, use `update_entity` (type quest, field cover_image_url) with an https image address the user gave you.",
+  inputSchema: {
+    quest_id: z32.string().uuid().describe("The quest id, from list_my_quests."),
+    // Liste écrite ici : esbuild efface le `as const` de QUEST_STATUSES, et z.enum refuserait un tableau quelconque.
+    status: z32.enum(["DRAFT", "OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "COMPLETED", "CANCELLED"]).describe("The new status.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ quest_id, status }, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: quest, error: readError } = await client.from("quests").select("id, title, status, closed_at, is_deleted").eq("id", quest_id).maybeSingle();
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    if (!quest || quest.is_deleted) return { content: [{ type: "text", text: "Quest not found or not visible to this user." }], isError: true };
+    const plan = questStatusPlan(quest, status);
+    if (plan.refusal) return { content: [{ type: "text", text: `Nothing was changed: ${plan.refusal} ${plan.settings_url}` }], isError: true };
+    const url = `${SITE15}/quests/${quest_id}`;
+    if (!plan.patch) {
+      const same = { quest_id, status, unchanged: true, url };
+      return { content: [{ type: "text", text: JSON.stringify(same, null, 2) }], structuredContent: { ...same } };
+    }
+    const { data, error } = await client.from("quests").update(plan.patch).eq("id", quest_id).select("id, status");
+    if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
+    if (!data || data.length === 0) {
+      return { content: [{ type: "text", text: "Nothing was changed: only the quest's leads can change its status, and this user is not one of them." }], isError: true };
+    }
+    const payload = { quest_id, title: String(quest.title ?? ""), previous_status: String(quest.status ?? ""), status, url, settings_url: plan.settings_url };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/list-my-integration-drafts.ts
+import { defineTool as defineTool38 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var SITE16 = "https://changethegame.xyz";
+var COLUMNS2 = "id, organisation:payload->organisation->>nom, updated_at, held_at, expires_at";
+var list_my_integration_drafts_default = defineTool38({
+  name: "list_my_integration_drafts",
+  title: "List my pending integration drafts",
+  description: "List the integration drafts the signed-in user still has to review (prepared with `propose_integration`): for each, its id, the organisation's name, when it was last updated, whether the user put it on hold, when it expires (30 days) and its review_url (/integrer/<id>), where the user validates it. Nothing else of a draft is returned: drafts hold extracts of internal documents. Validated drafts are gone from this list.",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_args, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data, error } = await client.from("integration_drafts").select(String(COLUMNS2)).eq("user_id", userId).order("updated_at", { ascending: false }).limit(50);
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const drafts = draftList(data);
+    const payload = {
+      drafts,
+      integrate_url: `${SITE16}/integrer`,
+      next_step: drafts.length ? "Give the user the review_url of the draft they want to finish; they validate it there before anything is created." : "The user has no draft waiting."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/suggest-entity-edit.ts
+import { defineTool as defineTool39 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z33 } from "npm:zod@^3.25.76";
+var DB_TYPES = { organisation: "COMPANY", guild: "GUILD", quest: "QUEST" };
+var suggest_entity_edit_default = defineTool39({
+  name: "suggest_entity_edit",
+  title: "Suggest a change to a page the user does not manage",
+  description: "Send a suggested change of the public profile of an organisation, guild or quest the user does not administer to the people who manage it (when update_entity says the user's rights do not allow the edit). Same fields and rules as update_entity: public profile fields only (see `editable_fields` from get_entity), never placeholder text or generated images; topics and territories cannot be suggested. Nothing changes until one of the page's admins accepts it; the change is then written with that admin's rights, and the user is notified of the decision. Ask the user before sending, and include a short reason (what the change brings, where the information comes from).",
+  inputSchema: {
+    type: z33.enum(["organisation", "guild", "quest"]).describe("Kind of entity."),
+    id: z33.string().uuid().describe("Entity id (from get_entity, find_existing or search)."),
+    changes: z33.record(z33.string(), z33.string().nullable()).describe('Fields to change, e.g. {"description": "\u2026", "website_url": "https://\u2026"}. An empty string or null empties the field.'),
+    reason: z33.string().trim().max(1e3).optional().describe("Why this change, and its source, shown to the page's admins."),
+    assistant: z33.string().trim().max(80).optional().describe("Your name, e.g. Claude, shown to the admins.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  handler: async ({ type, id, changes, reason, assistant }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const { patch, rejected } = pickPatch(type, changes ?? {});
+    if (rejected.length) return { content: [{ type: "text", text: `Nothing was suggested:
+- ${rejected.join("\n- ")}` }], isError: true };
+    if (!Object.keys(patch).length) return { content: [{ type: "text", text: "Nothing to suggest." }], isError: true };
+    const supabase = supabaseForToken(ctx.getToken() ?? "");
+    const { data: suggestionId, error } = await supabase.rpc("suggest_entity_edit", {
+      p_entity_type: String(Object(DB_TYPES)[type]),
+      p_entity_id: id,
+      p_changes: patch,
+      p_reason: reason ?? null,
+      p_assistant: assistant ?? null
+    });
+    if (error) return { content: [{ type: "text", text: `Nothing was suggested: ${error.message}` }], isError: true };
+    const payload = {
+      suggested: true,
+      suggestion_id: String(suggestionId),
+      status: "pending",
+      fields: Object.keys(patch),
+      url: entityPath(type, Object({ id })),
+      next: "The page's admins are notified; they accept or decline on the page or from their \xAB \xC0 traiter \xBB list. The user is notified of the decision. Nothing has changed on the page yet."
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/search-methodologies.ts
+import { defineTool as defineTool40 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z34 } from "npm:zod@^3.25.76";
+var search_methodologies_default = defineTool40({
+  name: "search_methodologies",
+  title: "Search methodologies",
+  description: "Search changethegame methodologies (methods for facing climate crises, shared under an open licence, each with its stewards and practitioners) by keyword across name, summary and description, optionally filtered by hazard (inondation, secheresse, canicule, feux, tempetes, submersion, erosion, biodiversite, eau, alimentation, energie, sante) scale (individu, collectif, quartier_commune, territoire, region_plus), relationship to climate (approach: comprendre, attenuer, adapter, emotions, decider) or conditions of use (usage: libre, licence, commercial, lieu). Each result has its page url; `declare_my_practice` records that the user practises one.",
+  inputSchema: {
+    query: z34.string().trim().min(1).optional().describe("Keyword to look for in names, summaries and descriptions. Omit to list the most recent."),
+    hazard: z34.string().trim().min(1).max(40).optional().describe("Hazard code, e.g. inondation or secheresse."),
+    scale: z34.string().trim().min(1).max(40).optional().describe("Scale code, e.g. collectif or territoire."),
+    approach: z34.string().trim().min(1).max(40).optional().describe("Relationship to climate, e.g. adapter or attenuer."),
+    usage: z34.string().trim().min(1).max(40).optional().describe("Conditions of use, e.g. libre for freely usable methods."),
+    limit: z34.number().int().min(1).max(50).default(10).describe("Maximum number of methodologies to return.")
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async ({ query, hazard, scale, approach, usage, limit }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    let ids = null;
+    for (const [kind, code] of [["hazard", hazard], ["scale", scale], ["approach", approach], ["usage", usage]]) {
+      if (!code) continue;
+      const { data: rows3, error: facetError } = await client.from("methodology_facet_values").select("methodology_id").eq("kind", String(kind)).eq("code", String(code)).limit(1e3);
+      if (facetError) return { content: [{ type: "text", text: facetError.message }], isError: true };
+      const found = (rows3 ?? []).map((r) => String(r.methodology_id));
+      ids = ids === null ? found : ids.filter((id) => found.includes(id));
+    }
+    let q = client.from("methodologies").select("id, slug, title, summary, license, parent_id, updated_at, methodology_practitioners(status)").eq("is_deleted", false).order("updated_at", { ascending: false }).limit(limit ?? 10);
+    if (query) q = q.or(searchOr(["title", "summary", "description"], query));
+    if (ids !== null) q = q.in("id", ids.length > 0 ? ids.slice(0, 500) : ["00000000-0000-0000-0000-000000000000"]);
+    const { data, error } = await q;
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const methodologies = Array.from(data ?? [], (m) => {
+      const practitioners = Array.from(Object(m).methodology_practitioners ?? [], (p) => String(Object(p).status ?? ""));
+      return {
+        id: String(m.id),
+        title: String(m.title ?? ""),
+        summary: m.summary ?? null,
+        license: String(m.license ?? ""),
+        is_variant: m.parent_id !== null,
+        practitioners: practitioners.length,
+        recognised_practitioners: practitioners.filter((s) => s === "recognised").length,
+        url: `${SITE}/methodologies/${String(m.slug ?? "")}`
+      };
+    });
+    const payload = {
+      count: methodologies.length,
+      methodologies,
+      next_steps: [`declare_my_practice records that the user practises one of them. All methodologies: ${SITE}/methodologies.`]
+    };
+    return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
+  }
+});
+
+// src/lib/mcp/tools/declare-my-practice.ts
+import { defineTool as defineTool41 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z35 } from "npm:zod@^3.25.76";
+var declare_my_practice_default = defineTool41({
+  name: "declare_my_practice",
+  title: "Declare that I practise a methodology",
+  description: "Record, exactly as \xAB Je pratique cette m\xE9thodologie \xBB on its page, that the signed-in user practises a methodology (take methodology_id from `search_methodologies`). It appears on the methodology's page and the user's profile as \xAB pratique \xBB (declared by the person); only a steward of the methodology can make it \xAB reconnu\xB7e \xBB, and its stewards are told. Calling it again only updates the note. It is never shown on the pages of the user's organisations unless the user turns that on from the methodology's page. Only do it when the user says they practise this methodology.",
+  inputSchema: {
+    methodology_id: z35.string().uuid().describe("The methodology id, from search_methodologies."),
+    note: z35.string().trim().max(500).optional().describe("Optional short note in the user's words: how or how often they practise it.")
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  handler: async ({ methodology_id, note }, ctx) => {
+    if (!ctx.getUserId()) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const { data: methodology, error: readError } = await client.from("methodologies").select("id, slug, title").eq("id", methodology_id).eq("is_deleted", false).maybeSingle();
+    if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
+    if (!methodology) return { content: [{ type: "text", text: "Methodology not found: read search_methodologies for its id." }], isError: true };
+    const { error } = await client.rpc("declare_practice", { p_methodology_id: methodology_id, p_note: note ?? null });
+    if (error) return { content: [{ type: "text", text: `Nothing was recorded: ${error.message}` }], isError: true };
+    const url = `${SITE}/methodologies/${String(methodology.slug ?? "")}`;
+    const payload = {
+      methodology_id,
+      title: String(methodology.title ?? ""),
+      status: "declared",
+      url,
+      next_step: "Tell the user they now appear among its practitioners as \xAB pratique \xBB; a steward can recognise their practice, and they can choose on the page (url) to show it on their organisations' pages."
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }
@@ -2185,7 +2940,7 @@ var mcp_default = defineMcp({
   name: "changethegame",
   title: "changethegame",
   version: "0.1.0",
-  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), `search_quests` and `get_quest` to explore work, the personal-task tools to manage their to-do list, `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created). For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed). To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
+  instructions: "Tools for changethegame, a regenerative collaboration platform of quests, guilds and territories. Every call acts as the signed-in human: use `whoami` for their profile and balances, `list_my_quests` / `list_my_guilds` / `list_my_tasks` for their commitments, `what_awaits_me` when they ask what is waiting for them (decisions others wait for, next steps, tasks, bookings, each with its link), `who_could_help` to find who could help on the needs of the quests they lead, `list_my_skills` first, then `propose_my_skills` when they share their CV, LinkedIn profile or talk about what they do and agree to add the skills you recognise (they confirm each one on their profile), and `propose_sector_descriptions` to propose, for each sector of their skills, one sentence on what they offer there, `set_my_skill_sector` and `remove_my_skill` when the user asks to move or remove one of their skills, `search_quests` and `get_quest` to explore work, `search_methodologies` to find methods for facing climate crises (open-licence cards with their practitioners) and `declare_my_practice` when the user says they practise one (a steward recognises it later), the personal-task tools to manage their to-do list, `update_my_subtask`, `complete_my_subtask` and `leave_my_subtask` for the quest subtasks assigned to them, `set_quest_status` for a quest they lead (finishing and cancelling stay in the quest's settings), `get_guild_activity` to follow everything new in one of their guilds since a date, and `describe_integration_format` \u2192 `find_existing` \u2192 `propose_integration` when the person asks to bring their learning network or organisation onto changethegame (they review the draft before anything is created); `list_my_integration_drafts` lists the drafts still waiting for their review, with each review link. For entities that already exist, `list_my_entities` lists what the user administers, stewards or belongs to, `get_entity` reads a public profile and `update_entity` changes it directly with the user's own rights (public profile fields, topics and territories only; tell the user what you changed); when the user does not manage an organisation, guild or quest, `suggest_entity_edit` sends the change to its admins, who accept or decline it. To start a new quest in a guild the user does not administer (for example a network such as Trois-Tiers), `propose_quest_to_guild` sends it to the guild's coordination, which activates or declines it; `list_my_quest_proposals` shows where each proposal stands. To help the user find their way, recognise how they use changethegame: read `describe_signals`, share short extracted signals with `share_signals` (with their consent, never content), present the result of `get_my_use_case` as a question, record their answer with `confirm_use_case`, and erase on request with `forget_signals`. To bring what a document, a web page or the conversation says about one of the user's quests (needs, resources, news, tasks), use `propose_quest_items`: by default the user publishes each item in \xAB Mon espace \u203A Mon assistant \xBB, unless they chose to let you publish some kinds directly; it also takes new projects and actors of a guild's network, always left for the user to validate. During any conversation, when the user mentions something that concerns one of their quests or guilds (a need, a resource, an event, a result, funding, a task, a new project or partner), offer to send it with `propose_quest_items` (origin conversation, source_visibility interne unless it comes from a public page) and send it only once they agree. Once the user's network or projects are on changethegame, offer `set_watch`: it gives a scheduled task to install in the user's own assistant, which at each run reads `get_watch`, looks through everything the assistant can read (public web and the connectors the user plugged in), sends what is new and well-sourced with `propose_quest_items` (origin veille) and ends with `log_watch_run`. All data is scoped by the platform's access rules \u2014 only what this user may see is returned.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -2221,7 +2976,19 @@ var mcp_default = defineMcp({
     log_watch_run_default,
     what_awaits_me_default,
     who_could_help_default,
-    propose_my_skills_default
+    propose_my_skills_default,
+    list_my_skills_default,
+    propose_sector_descriptions_default,
+    set_my_skill_sector_default,
+    remove_my_skill_default,
+    update_my_subtask_default,
+    complete_my_subtask_default,
+    leave_my_subtask_default,
+    set_quest_status_default,
+    list_my_integration_drafts_default,
+    suggest_entity_edit_default,
+    search_methodologies_default,
+    declare_my_practice_default
   ]
 });
 

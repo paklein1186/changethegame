@@ -127,7 +127,8 @@ Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/Integratio
 - **Porteur** (`organisation.porteur`) : `guilde` (réseau ou collectif qui rassemble des membres : rencontres,
   décisions, quêtes partagées), `organisation` (structure qui cherche visibilité, partenariats ou financements :
   entreprise, banque éthique, fondation, collectivité ; jamais une guilde), ou `les_deux` (l'organisation et la guilde
-  de sa communauté, reliées par `request_guild_link`, ses quêtes co-portées). La personne confirme à la revue ; une
+  de sa communauté : l'organisation en devient la structure porteuse, lien `holder` par `request_guild_link`, une seule
+  par guilde, jamais une guilde ; ses quêtes co-portées). La personne confirme à la revue ; une
   organisation de même nom n'est jamais recréée (`find_integration_actor_matches`). Une validation sans guilde se
   termine par `finish_integration_org` (trace sur `integration_records.company_id`).
 - **Projets** (`quetes[].forme`) : une quête est une mission précise avec un `objectif` (et une `echeance` si les
@@ -135,7 +136,20 @@ Tests : `src/lib/__tests__/integration.test.ts`, `src/pages/__tests__/Integratio
   écrit. Un lieu (`lieu`, jardin, tiers-lieu) ou un groupe (`collectif`) devient une guilde reliée au réseau du
   porteur, sans besoins ; un lieu arrive décoché.
 - **Acteurs** (`acteurs[]`, rôle financeur, partenaire, sponsor ou lieu, avec les titres des quêtes soutenues) :
-  ceux qui ont une fiche sont reliés à ces quêtes par `request_quest_link`, en attente de leur accord ; les autres
-  sont listés « à inviter » avec un texte à envoyer par la personne. Rien n'est créé à leur nom.
+  ceux qui ont une fiche sont reliés à ces quêtes par `request_quest_link`, en attente de leur accord. Les autres,
+  si la personne les garde cochés, reçoivent une fiche d'organisation à la validation (décision de PA du
+  2026-12-13) : `create_actor_company` la crée sans gestionnaire (`awaiting_claim`), à l'id que la page a choisi
+  (le texte d'invitation, copié avant, y mène), reprend une fiche du même nom ou du même site, et ses liens attendent.
+  La structure demande à la gérer (`request_company_claim`), un admin de la plateforme décide (`decide_company_claim`,
+  « À traiter »). Décochés, rien n'est créé.
+- **Fiches déjà connues** (décisions de PA du 2026-12-13) : une guilde, une organisation, un projet ou un acteur de
+  même nom est repris par défaut, mais la personne peut dire « ce n'est pas la même » (une nouvelle fiche est créée ;
+  pour un acteur, `create_actor_company(…, p_distinct => true)` ne reprend pas la fiche homonyme) ou « choisir une
+  autre fiche » par son nom (`search_integration_entities`, SECURITY INVOKER : une quête cachée reste cachée). Les
+  titres corrigés sont revérifiés 600 ms après la dernière frappe. Quand la guilde ou l'organisation porteuse existe
+  et que la personne l'administre, la page propose de **mettre à jour la fiche** (`src/lib/integration/pageUpdate.ts`) :
+  présentation, logo, site et réseaux qui diffèrent ; un champ vide est coché d'office, un champ rempli n'est remplacé
+  que si la personne le coche. L'écriture passe par RLS et la ligne relue le prouve. Test :
+  `supabase/tests/integration_review_choices.sql`.
 - **Mise en attente** : `integration_drafts.held_at` retire un dossier de « À traiter » ; il reste sur
   `/integrer#mes-dossiers` et expire toujours au bout de 30 jours.

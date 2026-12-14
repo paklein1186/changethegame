@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Loader2, FileText, MapPin, Sparkles, Radar, Copy, PauseCircle, PlayCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,14 +23,17 @@ import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
 import { parseDossier, porteurFor, questReady } from "@/lib/integration/format";
 import {
-  actorMatches, actorProjectIndexes, canValidateHolder, closeMatches, decideActor, decideCompany, decideOrganisation, decideProject,
-  holderHasCompany, holderHasGuild, INVITE_ACTOR, NEW_GUILD, NEW_QUEST, projectMatches,
+  actorCompanyId, actorMatches, actorProjectIndexes, canValidateHolder, decideActor, decideCompany, decideOrganisation, decideProject,
+  holderHasCompany, holderHasGuild, INVITE_ACTOR, NEW_COMPANY, NEW_GUILD, NEW_QUEST, orgOptions, projectMatches,
   type ActorMatch, type Holder, type OrgMatch, type ProjectDecision, type ProjectMatch,
 } from "@/lib/integration/plan";
 import { actorTargets, addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
-import { invitationText } from "@/lib/assistantProposals";
 import { watchFromDossier } from "@/lib/assistantWatch";
 import { neighbours, nextToReview, orderDrafts, type DraftNavRow } from "@/lib/integration/navigation";
+import { PAGE_FIELDS, pageChanges, pagePatch, proposedPage, type PageField, type PageValues } from "@/lib/integration/pageUpdate";
+import { useDebounce } from "@/hooks/useDebounce";
+import { EntityPicker, type PickedEntity } from "@/components/integration/EntityPicker";
+import { PageUpdateBlock } from "@/components/integration/PageUpdateBlock";
 
 /** Éléments des lots suivants : signalés, jamais créés ici. */
 const LATER_KEYS = ["savoir_faire", "cercles", "rencontres", "lieux", "invitations"] as const;
@@ -153,11 +156,16 @@ function DraftReview({ draftId }: { draftId: string }) {
     },
   });
 
-  // Projets qui existent déjà comme quête ou comme guilde : rattachés plutôt que recréés.
-  const titles = dossier?.quetes.map((q) => q.titre) ?? [];
+  // Projets qui existent déjà comme quête ou comme guilde : rattachés plutôt que recréés. La recherche suit les
+  // titres tels que la personne les corrige (revérifiée 600 ms après la dernière frappe).
+  const [selection, setSelection] = useState<IntegrationSelection | null>(null);
+  const liveTitles = (dossier?.quetes ?? []).map((q, qi) => selection?.quests[qi]?.title.trim() || q.titre).join("\n");
+  const settledTitles = useDebounce(liveTitles, 600);
+  const titles = dossier?.quetes.length ? (settledTitles || liveTitles).split("\n") : [];
   const { data: projectFound = [] } = useQuery({
     queryKey: ["integration-project-matches", titles],
     enabled: titles.length > 0,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("find_integration_project_matches", { p_titles: titles });
       if (error) throw error;
@@ -209,8 +217,15 @@ function DraftReview({ draftId }: { draftId: string }) {
   const [choice, setChoice] = useState<string | undefined>(undefined);
   const [projectChoice, setProjectChoice] = useState<Record<number, string>>({});
   const [actorChoice, setActorChoice] = useState<Record<number, string>>({});
+  const [companyChoice, setCompanyChoice] = useState<string | undefined>(undefined);
+  // Fiches choisies par la personne avec « Choisir une autre fiche », ajoutées à celles trouvées.
+  const [pickedGuilds, setPickedGuilds] = useState<OrgMatch[]>([]);
+  const [pickedCompanies, setPickedCompanies] = useState<ActorMatch[]>([]);
+  const [pickedProjects, setPickedProjects] = useState<ProjectMatch[]>([]);
+  const [pickedActors, setPickedActors] = useState<ActorMatch[]>([]);
+  // Champs de la fiche existante cochés ou décochés par la personne (sinon : ceux qui comblent un vide).
+  const [pagePicks, setPagePicks] = useState<{ guild: Partial<Record<PageField, boolean>>; company: Partial<Record<PageField, boolean>> }>({ guild: {}, company: {} });
   const [held, setHeld] = useState<boolean | null>(null);
-  const [selection, setSelection] = useState<IntegrationSelection | null>(null);
   const [running, setRunning] = useState<{ done: number; total: number } | null>(null);
   // Décision de PA (2026-12-12) : après validation, préparer la veille que l'assistant de la personne fera tourner.
   const [prepareWatch, setPrepareWatch] = useState(true);
@@ -232,20 +247,59 @@ function DraftReview({ draftId }: { draftId: string }) {
         on: questReady(q) || q.forme === "collectif", visible: true, image: !!q.image, title: q.titre, description: q.description ?? "",
         needs: q.besoins.map(() => true), form: q.forme, objective: q.objectif ?? "",
       })),
-      actors: dossier.acteurs.map((a) => ({ on: true, link: null as { entity_type: "GUILD" | "COMPANY"; id: string } | null, projects: actorProjectIndexes(a.projets, dossier.quetes.map((q) => q.titre)) })),
+      actors: dossier.acteurs.map((a, ai) => ({
+        on: true, link: null as { entity_type: "GUILD" | "COMPANY"; id: string } | null,
+        projects: actorProjectIndexes(a.projets, dossier.quetes.map((q) => q.titre)), newId: actorCompanyId(draftId, ai),
+      })),
     });
   }, [dossier, selection]);
 
   const holder: Holder = selection?.holder ?? "guilde";
   const withGuild = holderHasGuild(holder);
   const withCompany = holderHasCompany(holder);
-  const companyDecision = decideCompany(actorFound.filter((m) => m.idx === actorNames.length - 1));
-  const decision = decideOrganisation(matches, choice);
+  const holderIdx = actorNames.length - 1;
+  const holderCompanies = [...actorFound.filter((m) => m.idx === holderIdx && m.entity_type === "COMPANY"), ...pickedCompanies]
+    .filter((m, i, all) => all.findIndex((x) => x.id === m.id) === i);
+  const companyDecision = decideCompany(holderCompanies, companyChoice);
+  const orgMatches = [...matches, ...pickedGuilds.filter((p) => !matches.some((m) => m.id === p.id))];
+  const decision = decideOrganisation(orgMatches, choice);
+  const allActorFound = [...actorFound, ...pickedActors];
   const ownGuildId = !withGuild || decision.kind === "create" ? undefined : decision.guild.id;
   const projects = (dossier?.quetes ?? []).map((_, qi) => {
-    const found = projectMatches(projectFound, qi, ownGuildId);
+    const found = projectMatches([...projectFound, ...pickedProjects.filter((p) => !projectFound.some((m) => m.idx === p.idx && m.id === p.id))], qi, ownGuildId);
     return { found, decision: decideProject(found, projectChoice[qi]) };
   });
+  // « Mettre à jour la fiche » : ce que la guilde ou l'organisation existantes affichent aujourd'hui.
+  const linkedGuildId = withGuild && decision.kind === "link" ? decision.guild.id : null;
+  const linkedCompanyId = withCompany && companyDecision.kind === "link" ? companyDecision.company.id : null;
+  const { data: guildPage, isLoading: guildPageLoading } = useQuery({
+    queryKey: ["integration-page", "guilds", linkedGuildId],
+    enabled: !!linkedGuildId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("guilds").select(PAGE_FIELDS.join(", ")).eq("id", linkedGuildId).maybeSingle();
+      if (error) throw error;
+      return (data ?? {}) as PageValues;
+    },
+  });
+  const { data: companyPage, isLoading: companyPageLoading } = useQuery({
+    queryKey: ["integration-page", "companies", linkedCompanyId],
+    enabled: !!linkedCompanyId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).from("companies").select(PAGE_FIELDS.join(", ")).eq("id", linkedCompanyId).maybeSingle();
+      if (error) throw error;
+      return (data ?? {}) as PageValues;
+    },
+  });
+  const proposed = org ? proposedPage(org, !!org.logo && broken.has(org.logo.url)) : {};
+  const guildChanges = linkedGuildId && guildPage ? pageChanges(guildPage, proposed) : [];
+  const companyChanges = linkedCompanyId && companyPage ? pageChanges(companyPage, proposed) : [];
+  const pageUpdates = {
+    guild: linkedGuildId ? pagePatch(guildChanges, pagePicks.guild) : undefined,
+    company: linkedCompanyId ? pagePatch(companyChanges, pagePicks.company) : undefined,
+  };
+  const updatedFields = Object.keys(pageUpdates.guild ?? {}).length + Object.keys(pageUpdates.company ?? {}).length;
+  /** Quelque chose du porteur est créé ici : la présentation, le logo et les réseaux se reprennent à la création. */
+  const creatingHolder = (withGuild && decision.kind === "create") || (withCompany && companyDecision.kind === "create");
   const linkOf = (d: ProjectDecision) => (d.kind === "create" ? null : { kind: d.match.kind, id: d.match.id, i_am_admin: d.match.i_am_admin });
   /** La sélection telle qu'elle sera appliquée, avec le rattachement choisi pour chaque projet. */
   const applied = selection && {
@@ -256,14 +310,20 @@ function DraftReview({ draftId }: { draftId: string }) {
       return { ...q, image: !!q.image && !!img && !broken.has(img), link: projects[qi] ? linkOf(projects[qi].decision) : null };
     }),
     actors: (selection.actors ?? []).map((a, ai) => {
-      const d = decideActor(actorFound, ai, actorChoice[ai]);
-      return { ...a, link: d.kind === "link" ? { entity_type: d.match.entity_type, id: d.match.id } : null };
+      const d = decideActor(allActorFound, ai, actorChoice[ai]);
+      return {
+        ...a,
+        link: d.kind === "link" ? { entity_type: d.match.entity_type, id: d.match.id } : null,
+        distinct: d.kind === "invite" && actorMatches(allActorFound, ai).length > 0,
+      };
     }),
+    pageUpdates,
   };
   /** Une quête cochée et créée ici doit avoir un objectif : c'est une mission, pas une activité ou un lieu. */
   const missingObjective = !!applied?.quests.some((q) => q.on && !q.link && (q.form ?? "quete") === "quete" && !q.objective?.trim());
   const validable = canValidateHolder(holder, decision, companyDecision) && !missingObjective;
-  const close = closeMatches(matches);
+  const orgChoices = orgOptions(orgMatches);
+  const hasSameGuild = orgMatches.some((m) => m.same);
   const later = dossier ? LATER_KEYS.filter((k) => Array.isArray((dossier as any)[k]) && (dossier as any)[k].length) : [];
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" });
 
@@ -297,6 +357,8 @@ function DraftReview({ draftId }: { draftId: string }) {
     } catch (e: any) {
       toast.error(t("integrationReview.failed"), { description: e?.message });
       setRunning(null);
+      // Ce qui a été créé avant l'échec est enregistré dans le dossier : la page le relit pour la prochaine tentative.
+      qc.invalidateQueries({ queryKey: ["integration-draft", draftId] });
     }
   };
 
@@ -360,6 +422,7 @@ function DraftReview({ draftId }: { draftId: string }) {
     needs: selectedNeeds,
     actors: chosenActors.filter((a) => a.link && applied && actorTargets(applied, a).length).length,
     invite: chosenActors.filter((a) => !a.link).length,
+    created: chosenActors.filter((a) => !a.link).length,
   });
   const setActor = (ai: number, patch: Partial<NonNullable<IntegrationSelection["actors"]>[number]>) =>
     setSelection((s) => s && { ...s, actors: (s.actors ?? []).map((a, i) => (i === ai ? { ...a, ...patch } : a)) });
@@ -398,6 +461,30 @@ function DraftReview({ draftId }: { draftId: string }) {
               <Link className="text-primary underline" to={`/companies/${companyDecision.company.id}`} target="_blank">{t("integrationReview.holder.openCompany")}</Link>
             </p>
           )}
+          {withCompany && holderCompanies.length > 0 && (
+            <fieldset className="rounded-xl bg-muted/40 p-3 space-y-2">
+              <legend className="text-sm font-medium px-1">{t("integrationReview.holder.companyChoice")}</legend>
+              {[...holderCompanies.map((m) => ({ id: m.id, label: m.name })), { id: NEW_COMPANY, label: t("integrationReview.holder.notSameCompany") }].map((o) => (
+                <label key={o.id} className="flex items-center gap-2 text-sm cursor-pointer min-h-[32px]">
+                  <input type="radio" name="company-choice" className="accent-[hsl(var(--primary))]"
+                    checked={(companyDecision.kind === "create" ? NEW_COMPANY : companyDecision.company.id) === o.id} onChange={() => setCompanyChoice(o.id)} />
+                  {o.label}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {withCompany && (
+            <EntityPicker kinds={["company"]} excludeIds={holderCompanies.map((m) => m.id)}
+              label={holderCompanies.length ? t("integrationReview.pick.other") : t("integrationReview.pick.existsCompany")}
+              onPick={(e) => {
+                setPickedCompanies((p) => [...p, { idx: holderIdx, entity_type: "COMPANY", id: e.id, name: e.name, i_am_admin: e.i_am_admin }]);
+                setCompanyChoice(e.id);
+              }} />
+          )}
+          {linkedCompanyId && (
+            <PageUpdateBlock changes={companyChanges} picked={pagePicks.company} loading={companyPageLoading}
+              onToggle={(field, on) => setPagePicks((p) => ({ ...p, company: { ...p.company, [field]: on } }))} />
+          )}
         </section>
 
         {/* L'organisation */}
@@ -417,18 +504,33 @@ function DraftReview({ draftId }: { draftId: string }) {
           {withGuild && decision.kind === "ask_admins" && (
             <p className="text-sm">{t("integrationReview.org.askAdmins")} <Link className="text-primary underline" to={`/guilds/${decision.guild.id}`}>{t("integrationReview.org.openGuild")}</Link></p>
           )}
-          {withGuild && close.length > 0 && (
+          {withGuild && orgChoices.length > 0 && (
             <fieldset className="rounded-xl bg-muted/40 p-3 space-y-2">
-              <legend className="text-sm font-medium px-1">{t("integrationReview.org.closeTitle")}</legend>
-              {[{ id: NEW_GUILD, label: t("integrationReview.org.createNew") }, ...close.map((m) => ({ id: m.id, label: m.town ? `${m.name} · ${m.town}` : m.name }))].map((o) => (
+              <legend className="text-sm font-medium px-1">{t(hasSameGuild ? "integrationReview.org.sameTitle" : "integrationReview.org.closeTitle")}</legend>
+              {[...orgChoices.map((m) => ({ id: m.id, label: m.town ? `${m.name} · ${m.town}` : m.name })),
+                { id: NEW_GUILD, label: t(hasSameGuild ? "integrationReview.org.notSame" : "integrationReview.org.createNew") }].map((o) => (
                 <label key={o.id} className="flex items-center gap-2 text-sm cursor-pointer min-h-[32px]">
-                  <input type="radio" name="org-choice" className="accent-[hsl(var(--primary))]" checked={(choice ?? NEW_GUILD) === o.id} onChange={() => setChoice(o.id)} />
-                  {o.label}
+                  <input type="radio" name="org-choice" className="accent-[hsl(var(--primary))]"
+                    checked={(decision.kind === "create" ? NEW_GUILD : decision.guild.id) === o.id} onChange={() => setChoice(o.id)} />
+                  <span className="flex-1">{o.label}</span>
+                  {o.id !== NEW_GUILD && <Link className="text-xs text-primary underline" to={`/guilds/${o.id}`} target="_blank">{t("integrationReview.project.open")}</Link>}
                 </label>
               ))}
             </fieldset>
           )}
-          {(!withGuild || decision.kind === "create") && org.presentation && (
+          {withGuild && (
+            <EntityPicker kinds={["guild"]} excludeIds={orgChoices.map((m) => m.id)}
+              label={orgChoices.length ? t("integrationReview.pick.other") : t("integrationReview.pick.existsGuild")}
+              onPick={(e) => {
+                setPickedGuilds((p) => [...p, { id: e.id, name: e.name, website_url: null, town: e.detail, same: false, i_am_admin: e.i_am_admin, claimable: e.claimable }]);
+                setChoice(e.id);
+              }} />
+          )}
+          {linkedGuildId && (
+            <PageUpdateBlock changes={guildChanges} picked={pagePicks.guild} loading={guildPageLoading}
+              onToggle={(field, on) => setPagePicks((p) => ({ ...p, guild: { ...p.guild, [field]: on } }))} />
+          )}
+          {creatingHolder && org.presentation && (
             <label className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer">
               <Checkbox checked={selection.presentation} onCheckedChange={(v) => setSelection({ ...selection, presentation: v === true })} className="mt-0.5" />
               <span className="min-w-0">
@@ -438,7 +540,7 @@ function DraftReview({ draftId }: { draftId: string }) {
               </span>
             </label>
           )}
-          {(!withGuild || decision.kind === "create") && org.logo && (
+          {creatingHolder && org.logo && (
             <label className="flex items-center gap-3 rounded-xl border border-border p-3 cursor-pointer">
               <Checkbox checked={!!selection.logo && !broken.has(org.logo.url)} disabled={broken.has(org.logo.url)}
                 onCheckedChange={(v) => setSelection({ ...selection, logo: v === true })} />
@@ -452,7 +554,7 @@ function DraftReview({ draftId }: { draftId: string }) {
               </span>
             </label>
           )}
-          {(!withGuild || decision.kind === "create") && org.reseaux && (org.reseaux.linkedin || org.reseaux.instagram || org.reseaux.x) && (
+          {creatingHolder && org.reseaux && (org.reseaux.linkedin || org.reseaux.instagram || org.reseaux.x) && (
             <label className="flex items-start gap-3 rounded-xl border border-border p-3 cursor-pointer">
               <Checkbox checked={!!selection.socials} onCheckedChange={(v) => setSelection({ ...selection, socials: v === true })} className="mt-0.5" />
               <span className="min-w-0">
@@ -510,7 +612,9 @@ function DraftReview({ draftId }: { draftId: string }) {
                 <div className="flex items-start gap-3">
                   <Checkbox checked={c.on} onCheckedChange={(v) => setQuest(qi, { on: v === true })} className="mt-2" aria-label={t("integrationReview.quests.include")} />
                   <div className="flex-1 min-w-0 space-y-2">
-                    <Input id={`quest-${qi}-title`} value={c.title} onChange={(e) => setQuest(qi, { title: e.target.value })} disabled={!c.on || linked} className="font-medium" />
+                    <Input id={`quest-${qi}-title`} value={c.title} onChange={(e) => setQuest(qi, { title: e.target.value })} disabled={!c.on} className="font-medium"
+                      aria-describedby={linked ? `quest-${qi}-recheck` : undefined} />
+                    {linked && <p id={`quest-${qi}-recheck`} className="text-xs text-muted-foreground">{t("integrationReview.project.recheck")}</p>}
                     {!linked && (
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="text-muted-foreground">{t("integrationReview.quests.form")}</span>
@@ -557,6 +661,14 @@ function DraftReview({ draftId }: { draftId: string }) {
                           </p>
                         )}
                       </fieldset>
+                    )}
+                    {c.on && (
+                      <EntityPicker kinds={["quest", "guild"]} excludeIds={found.map((m) => m.id)}
+                        label={found.length ? t("integrationReview.pick.other") : t("integrationReview.pick.existsProject")}
+                        onPick={(e) => {
+                          setPickedProjects((p) => [...p, { idx: qi, kind: e.kind === "guild" ? "guild" : "quest", id: e.id, name: e.name, status: e.kind === "quest" ? e.detail : null, i_am_admin: e.i_am_admin }]);
+                          setProjectChoice((p) => ({ ...p, [qi]: e.id }));
+                        }} />
                     )}
                     {(q.nature !== "projet" || q.dimensions.length > 0 || (selection.themes && q.thematiques.length > 0)) && (
                       <div className="flex flex-wrap gap-1">
@@ -629,11 +741,13 @@ function DraftReview({ draftId }: { draftId: string }) {
             {dossier.acteurs.map((a, ai) => {
               const c = (selection.actors ?? [])[ai];
               if (!c) return null;
-              const found = actorMatches(actorFound, ai);
-              const d = decideActor(actorFound, ai, actorChoice[ai]);
+              const found = actorMatches(allActorFound, ai);
+              const d = decideActor(allActorFound, ai, actorChoice[ai]);
               const titles = c.projects.map((qi) => (applied ?? selection).quests[qi]?.title).filter(Boolean);
               const linkedQuests = applied ? actorTargets(applied, { ...c, link: d.kind === "link" ? { entity_type: d.match.entity_type, id: d.match.id } : null }) : [];
-              const invite = invitationText(a.nom, titles[0] ?? org.nom);
+              // Sans fiche : elle sera créée à cet id, sans gestionnaire ; l'invitation y mène pour que la structure la revendique.
+              const ficheUrl = `${window.location.origin}/companies/${c.newId ?? actorCompanyId(draftId, ai)}`;
+              const invite = t("integrationReview.actors.claimInvitation", { name: a.nom, project: titles[0] ?? org.nom, url: ficheUrl });
               return (
                 <article key={ai} className={`rounded-2xl border bg-card p-4 space-y-2 ${c.on ? "border-border" : "border-dashed border-border opacity-60"}`}>
                   <div className="flex items-start gap-3">
@@ -649,11 +763,11 @@ function DraftReview({ draftId }: { draftId: string }) {
                         : <p className="text-xs text-muted-foreground">{t("integrationReview.actors.noProject")}</p>}
                       <SourceLine source={a.source} />
                     </div>
-                    <StateBadge state={d.kind === "link" ? "exist" : "gap"} />
+                    <StateBadge state={d.kind === "link" ? "exist" : c.on ? "new" : "gap"} />
                   </div>
                   {found.length > 0 && (
                     <fieldset className="ml-7 rounded-xl bg-muted/40 p-3 space-y-1" disabled={!c.on}>
-                      {[...found.map((m) => ({ id: m.id, label: t("integrationReview.actors.link", { name: m.name }) })), { id: INVITE_ACTOR, label: t("integrationReview.actors.invite") }].map((o) => (
+                      {[...found.map((m) => ({ id: m.id, label: t("integrationReview.actors.link", { name: m.name }) })), { id: INVITE_ACTOR, label: t("integrationReview.actors.notSame") }].map((o) => (
                         <label key={o.id} className="flex items-center gap-2 text-sm cursor-pointer min-h-[32px]">
                           <input type="radio" name={`actor-${ai}`} className="accent-[hsl(var(--primary))]"
                             checked={(d.kind === "link" ? d.match.id : INVITE_ACTOR) === o.id} onChange={() => setActorChoice((p) => ({ ...p, [ai]: o.id }))} />
@@ -663,8 +777,19 @@ function DraftReview({ draftId }: { draftId: string }) {
                       {d.kind === "link" && linkedQuests.length > 0 && <p className="text-xs text-muted-foreground">{t("integrationReview.actors.pending")}</p>}
                     </fieldset>
                   )}
+                  {c.on && (
+                    <div className="ml-7">
+                      <EntityPicker kinds={["company", "guild"]} excludeIds={found.map((m) => m.id)}
+                        label={found.length ? t("integrationReview.pick.other") : t("integrationReview.pick.existsActor")}
+                        onPick={(e) => {
+                          setPickedActors((p) => [...p, { idx: ai, entity_type: e.kind === "guild" ? "GUILD" : "COMPANY", id: e.id, name: e.name, i_am_admin: e.i_am_admin }]);
+                          setActorChoice((p) => ({ ...p, [ai]: e.id }));
+                        }} />
+                    </div>
+                  )}
                   {c.on && d.kind === "invite" && (
                     <div className="ml-7 rounded-xl border border-dashed border-border p-3 space-y-2">
+                      <p className="text-xs text-muted-foreground">{t("integrationReview.actors.willCreate")}</p>
                       <p className="text-xs font-medium">{t("integrationReview.actors.inviteText")}</p>
                       <pre className="whitespace-pre-wrap break-words font-sans text-xs text-muted-foreground">{invite}</pre>
                       <Button size="sm" variant="outline" type="button"
@@ -716,9 +841,9 @@ function DraftReview({ draftId }: { draftId: string }) {
               {missingObjective
                 ? t("integrationReview.cannotValidateObjective")
                 : canValidateHolder(holder, decision, companyDecision)
-                  ? selectedLinks
-                    ? `${summary} ${t("integrationReview.summaryLinks", { quests: selectedQuests, needs: selectedNeeds, links: selectedLinks })}`
-                    : summary
+                  ? [summary,
+                    selectedLinks ? t("integrationReview.summaryLinks", { quests: selectedQuests, needs: selectedNeeds, links: selectedLinks }) : "",
+                    updatedFields ? t("integrationReview.update.summary", { count: updatedFields }) : ""].filter(Boolean).join(" ")
                   : t("integrationReview.cannotValidate")}
             </p>
           )}

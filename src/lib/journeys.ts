@@ -3,9 +3,12 @@
  * Ici seulement l'ordre, la prochaine étape et le lien qui permet de la faire. Une étape « en attente » dépend de
  * quelqu'un d'autre (une décision, une première demande) : elle s'affiche sans lien.
  */
+import { completionHref } from "@/lib/entityCompletion";
+
 export type JourneyKind = "member" | "seats" | "claim" | "network" | "quest" | "skills" | "profile" | "initiative";
 
-export interface JourneyStep { key: string; done: boolean }
+/** `skipped` : la personne a passé l'étape (journey_step_skips). Elle n'est pas faite, seulement plus demandée. */
+export interface JourneyStep { key: string; done: boolean; skipped?: boolean }
 
 export interface Journey {
   journey: JourneyKind;
@@ -31,16 +34,58 @@ export function isWaiting(j: Journey = ANY(), step: JourneyStep = ANY()): boolea
   return WAITING.has(`${j.journey}.${step.key}`);
 }
 
-export function nextStep(j: Journey): JourneyStep | undefined {
-  return j.steps.find((s) => !s.done);
+/**
+ * Étapes facultatives (PA, 2026-12-13) : publier des besoins quand il n'y a pas encore de quête, ou inviter des membres
+ * quand personne n'est encore sur la plateforme, ne doit pas laisser un parcours inachevé. Elles s'affichent, mais un
+ * parcours dont il ne reste qu'elles est terminé, et elles ne comptent pas dans l'avancement.
+ */
+const OPTIONAL = new Set([
+  "network.first_quest", "network.first_needs",
+  "initiative.members", "initiative.team", "initiative.first_need",
+  "quest.team", "quest.needs",
+]);
+
+export function isOptional(j: Journey = ANY(), step: JourneyStep = ANY()): boolean {
+  return OPTIONAL.has(`${j.journey}.${step.key}`);
 }
 
+/**
+ * Une étape compte dans le parcours tant qu'elle n'est ni facultative ni passée (PA, 2026-12-13 : une quête sans
+ * image à proposer ne doit pas rester à l'écran ; on peut passer n'importe quelle étape et la reprendre).
+ */
+export function isRequired(j: Journey = ANY(), step: JourneyStep = ANY()): boolean {
+  return !isOptional(j, step) && !step.skipped;
+}
+
+/** La prochaine étape à faire, jamais une étape facultative ou passée. */
+export function nextStep(j: Journey): JourneyStep | undefined {
+  return j.steps.find((s) => !s.done && isRequired(j, s));
+}
+
+/** L'avancement sur les étapes obligatoires et non passées seulement. */
 export function progress(j: Journey): { done: number; total: number } {
-  return { done: j.steps.filter((s) => s.done).length, total: j.steps.length };
+  const required = j.steps.filter((s) => isRequired(j, s));
+  return { done: required.filter((s) => s.done).length, total: required.length };
 }
 
 function entitySettings(type = "", id = ""): string {
   return type === "COMPANY" ? `/companies/${id}/settings` : `/guilds/${id}/settings?tab=identity`;
+}
+
+/**
+ * La page de ce dont parle le parcours (quête, guilde, organisation), pour la consulter depuis la carte
+ * (PA, 2026-12-13 : sans elle, une carte « Votre initiative : … » arrivait sans qu'on sache où elle mène).
+ * null pour ses propres parcours (profil, brouillon).
+ */
+export function entityHref(j: Journey = ANY()): string | null {
+  const id = j.context_id;
+  if (!id) return null;
+  switch (j.context_type) {
+    case "QUEST": return `/quests/${id}`;
+    case "GUILD": return `/guilds/${id}`;
+    case "COMPANY": return `/companies/${id}`;
+    default: return null;
+  }
 }
 
 /** Le lien qui permet de faire une étape ; null quand elle attend quelqu'un d'autre. */
@@ -58,6 +103,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "network.validated": return j.ref_id ? `/integrer/${j.ref_id}` : null;
     case "network.profile": return j.context_type === "GUILD" ? entitySettings("GUILD", id) : null;
     case "network.first_needs": return j.context_type === "GUILD" ? `/guilds/${id}?tab=work` : null;
+    case "network.first_quest": return j.context_type === "GUILD" ? `/guilds/${id}/quests/new` : null;
     case "quest.team": return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed": return `/quests/${id}?tab=explore`;
     case "quest.needs": return `/quests/${id}?tab=work`;
@@ -71,11 +117,13 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "profile.territory":
     case "profile.interests": return "/me?tab=houses";
     // Votre initiative (guilde ou lieu, quête hors guilde, organisation).
+    // Présentation, image et premier besoin s'ouvrent sur la vue d'ensemble, avec une proposition à valider
+    // (« À compléter », PA 2026-12-14) : les réglages laissaient la personne sans savoir quoi faire.
     case "initiative.presentation":
-    case "initiative.picture": return j.context_type === "QUEST" ? `/quests/${id}/settings` : entitySettings(j.context_type, id);
+    case "initiative.picture":
+    case "initiative.first_need": return completionHref(j.context_type, id, step.key);
     case "initiative.members": return `/guilds/${id}/settings?tab=members`;
     case "initiative.team": return `/quests/${id}/settings?tab=register`;
-    case "initiative.first_need": return j.context_type === "QUEST" ? `/quests/${id}?tab=work` : `/guilds/${id}?tab=work`;
     default: return null;
   }
 }
@@ -83,7 +131,7 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
 /** Écarte les parcours inconnus ou terminés ; les plus récents d'abord. */
 export function sortJourneys(rows: Journey[]): Journey[] {
   return rows
-    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done))
+    .filter((j) => JOURNEY_KINDS.includes(j.journey) && Array.isArray(j.steps) && j.steps.some((s) => !s.done && isRequired(j, s)))
     .sort((a, b) => (b.started_at ?? "").localeCompare(a.started_at ?? ""));
 }
 

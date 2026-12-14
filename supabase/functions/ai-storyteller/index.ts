@@ -41,7 +41,11 @@ serve(async (req) => {
       });
     }
 
-    let systemPrompt = "You are a storytelling assistant for a collaborative impact & creative platform. Write in a warm, authentic, human voice. Never use corporate jargon. Be concise.";
+    // La langue de l'écran de la personne, et jamais de faits inventés (PA, 2026-12-13) : le texte est une proposition
+    // qu'elle relit et valide, il ne doit rien affirmer qu'elle n'a pas donné.
+    const language = String(context?.language ?? "").toLowerCase().startsWith("en") ? "English" : "French";
+    let systemPrompt = `You are a storytelling assistant for a collaborative impact & creative platform. Write in a warm, authentic, human voice. Never use corporate jargon. Be concise.
+Write in ${language}. Use only the facts given in the request: never invent figures, dates, partners, places, results, members or funding. When the facts are thin, write a shorter text rather than filling it; the person will complete it.`;
     let userPrompt = "";
 
     const sharedContext = `
@@ -163,6 +167,48 @@ Rules:
 - For quest subtasks, keep it shorter (1-3 sentences)
 
 Return ONLY valid JSON: { "text": "the improved description" }`;
+        break;
+
+      case "company_presentation":
+        userPrompt = `Write the public presentation of an organisation (60-150 words).
+Organisation name: ${context.title || "Unnamed"}
+Sector: ${context.sector || "unknown"}
+Website: ${context.website || "none"}
+Current description: "${context.currentText || "empty"}"
+
+The presentation should say what the organisation does and for whom, in plain words. If a current description exists,
+keep its facts and improve its clarity.
+
+Return ONLY valid JSON: { "text": "the presentation" }`;
+        break;
+
+      case "entity_presentation":
+        // « À compléter » (PA, 2026-12-14) : une présentation tirée du site de l'initiative, relue avant publication.
+        userPrompt = `Write the public presentation of ${context.kind === "QUEST" ? "a project" : context.kind === "COMPANY" ? "an organisation" : "a collective, network or place"} (60-150 words).
+Name: ${context.title || "Unnamed"}
+Website: ${context.website || "none"}
+What the website says about itself: "${String(context.siteDescription || "").slice(0, 600)}"
+Text found on the website: "${String(context.siteExcerpt || "").slice(0, 2500)}"
+Notes from the person: "${String(context.notes || "").slice(0, 600)}"
+Current description: "${context.currentText || "empty"}"
+
+Say what it does, for whom and where, in plain words, using only these facts. Ignore menus, cookie banners and
+navigation text. If the facts are thin, write two or three sentences only.
+
+Return ONLY valid JSON: { "text": "the presentation" }`;
+        break;
+
+      case "need_description":
+        userPrompt = `Describe a need posted by a project, so that the right person recognises they can help (40-100 words).
+Project: ${context.questTitle || "Unnamed"}
+About the project: "${String(context.questDescription || "").slice(0, 800)}"
+Need: ${context.title || "Unnamed"}
+Kind of help: ${context.category || "GENERAL"}
+Current description: "${context.currentText || "empty"}"
+
+Say what is needed and what it is for, using only the project's facts; do not invent a duration, a budget or a date.
+
+Return ONLY valid JSON: { "text": "the need description" }`;
         break;
 
       default:

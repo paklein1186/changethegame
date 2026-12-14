@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, Copy, FileText, Network } from "lucide-react";
+import { Check, Copy, ExternalLink, FileText, Network } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { supabase } from "@/integrations/supabase/client";
-import { connectorUrl, integrationInvite } from "@/lib/integration/landing";
+import { claudeNewChatUrl, connectorUrl, integrationInvite } from "@/lib/integration/landing";
 
 /**
  * /integrer : page publique pour qu'un réseau sache brancher son assistant IA et préparer son dossier
@@ -112,8 +112,20 @@ export default function IntegrateNetwork() {
       key: "ask",
       body: (
         <>
-          <CopyBlock text={prompt} label={t("integrateNetwork.steps.ask.copyLabel")} />
+          {/* Claude ouvre une nouvelle discussion avec la demande déjà écrite (rien n'est envoyé) ; le plug-in, lui, ne
+              s'active qu'à la main, d'où la consigne juste dessous. */}
+          <div className="space-y-1">
+            <Button asChild size="sm">
+              <a href={claudeNewChatUrl(prompt)} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="mr-1.5 h-3.5 w-3.5" />{t("integrateNetwork.steps.ask.newChat")}
+              </a>
+            </Button>
+            <p className="text-xs text-muted-foreground">{t("integrateNetwork.steps.ask.newChatHint")}</p>
+          </div>
+          <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-foreground">{t("integrateNetwork.steps.ask.enable")}</p>
           <p className="text-sm text-muted-foreground">{t("integrateNetwork.steps.ask.hint")}</p>
+          <p className="text-sm text-muted-foreground">{t("integrateNetwork.steps.ask.otherAssistant")}</p>
+          <CopyBlock text={prompt} label={t("integrateNetwork.steps.ask.copyLabel")} />
         </>
       ),
     },

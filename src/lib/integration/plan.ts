@@ -24,21 +24,22 @@ export const NEW_GUILD = "new";
 
 /**
  * Décide à partir des guildes trouvées et du choix de la personne : `undefined` tant qu'elle n'a rien choisi
- * (la guilde de même nom ou même site s'impose alors), `NEW_GUILD`, ou l'id d'une guilde proche qu'elle reconnaît.
- * Une guilde de même nom ou de même site ne peut pas être écartée au profit d'une nouvelle.
+ * (la guilde de même nom ou même site s'impose alors), `NEW_GUILD`, ou l'id d'une guilde qu'elle reconnaît (proche,
+ * ou cherchée par elle). `NEW_GUILD` vaut aussi « ce n'est pas la même » face à une guilde de même nom ou de même site
+ * (décision de PA du 2026-12-13 : deux structures peuvent porter le même nom).
  */
 export function decideOrganisation(matches: OrgMatch[], choice?: string): OrgDecision {
-  const same = matches.find((m) => m.same);
-  const chosen = same ?? (choice && choice !== NEW_GUILD ? matches.find((m) => m.id === choice) : undefined);
+  if (choice === NEW_GUILD) return { kind: "create" };
+  const chosen = (choice ? matches.find((m) => m.id === choice) : undefined) ?? matches.find((m) => m.same);
   if (!chosen) return { kind: "create" };
   if (chosen.i_am_admin) return { kind: "link", guild: chosen };
   if (chosen.claimable) return { kind: "claim", guild: chosen };
   return { kind: "ask_admins", guild: chosen };
 }
 
-/** Guildes proches, proposées à la personne quand aucune n'a le même nom ni le même site. */
-export function closeMatches(matches: OrgMatch[]): OrgMatch[] {
-  return matches.some((m) => m.same) ? [] : matches;
+/** Guildes proposées à la personne : celles de même nom ou de même site d'abord, puis les noms proches. */
+export function orgOptions(matches: OrgMatch[]): OrgMatch[] {
+  return [...matches.filter((m) => m.same), ...matches.filter((m) => !m.same)];
 }
 
 /** Seules la création d'une guilde et l'ajout à une guilde que la personne administre se valident ici. */
@@ -105,14 +106,19 @@ export interface ActorMatch {
   i_am_admin: boolean;
 }
 
-/** L'organisation porteuse : une organisation de même nom n'est jamais recréée. */
+/** L'organisation porteuse : une organisation de même nom n'est pas recréée, sauf si la personne dit que ce n'est pas la même. */
 export type CompanyDecision =
   | { kind: "create" }
   | { kind: "link"; company: ActorMatch }
   | { kind: "ask_admins"; company: ActorMatch };
 
-export function decideCompany(matches: ActorMatch[]): CompanyDecision {
-  const same = matches.find((m) => m.entity_type === "COMPANY");
+/** Le choix « nouvelle organisation » (ce n'est pas la même). */
+export const NEW_COMPANY = "new";
+
+export function decideCompany(matches: ActorMatch[], choice?: string): CompanyDecision {
+  if (choice === NEW_COMPANY) return { kind: "create" };
+  const companies = matches.filter((m) => m.entity_type === "COMPANY");
+  const same = (choice ? companies.find((m) => m.id === choice) : undefined) ?? companies[0];
   if (!same) return { kind: "create" };
   return same.i_am_admin ? { kind: "link", company: same } : { kind: "ask_admins", company: same };
 }
@@ -130,14 +136,14 @@ export const ACTOR_LINK_TYPE: Record<string, "funder" | "partner" | "sponsor" | 
   lieu: "place_concerned",
 };
 
-/** Le choix « à inviter » pour un acteur qui a pourtant une fiche de même nom. */
+/** Le choix « ce n'est pas la même » pour un acteur qui a pourtant une fiche de même nom : la sienne est créée. */
 export const INVITE_ACTOR = "invite";
 
 export type ActorDecision = { kind: "link"; match: ActorMatch } | { kind: "invite" };
 
 /**
- * Un acteur qui existe déjà est relié aux quêtes qu'il soutient, en attente de son accord ; un acteur absent
- * est listé « à inviter », jamais créé à son nom. Une organisation passe avant une guilde de même nom.
+ * Un acteur qui existe déjà est relié aux quêtes qu'il soutient, en attente de son accord ; un acteur absent reçoit
+ * une fiche sans gestionnaire, qu'il revendique. Une organisation passe avant une guilde de même nom.
  */
 export function decideActor(all: ActorMatch[], idx: number, choice?: string): ActorDecision {
   if (choice === INVITE_ACTOR) return { kind: "invite" };
@@ -156,4 +162,23 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 export function actorProjectIndexes(projets: string[], titles: string[]): number[] {
   const wanted = new Set(projets.map(norm).filter(Boolean));
   return titles.flatMap((title, i) => (wanted.has(norm(title)) ? [i] : []));
+}
+
+/**
+ * L'id de la fiche à créer pour un acteur sans fiche : le même pour un dossier et un acteur, d'un affichage à l'autre,
+ * pour que le texte d'invitation, copié avant la validation, mène à la fiche qui sera créée.
+ */
+export function actorCompanyId(draftId: string, actorIndex: number): string {
+  const seed = `${draftId}:acteur:${actorIndex}`;
+  const words = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b].map((h0) => {
+    let h = h0 >>> 0;
+    for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193 + h0) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+    return (Math.imul(h ^ (h >>> 13), 0xc2b2ae35) ^ (h >>> 16)) >>> 0;
+  });
+  const hex = words.map((w) => w.toString(16).padStart(8, "0")).join("").split("");
+  hex[12] = "4";
+  hex[16] = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+  const s = hex.join("");
+  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
 }

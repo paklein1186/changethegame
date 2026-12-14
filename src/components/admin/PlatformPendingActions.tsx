@@ -14,6 +14,7 @@ import { groupPending, needsDecision, PENDING_KIND_LINKS, type PendingKind, type
 
 const ICONS: Record<PendingKind, typeof Flag> = {
   claim: KeyRound,
+  company_claim: KeyRound,
   report: Flag,
   excerpt_report: Quote,
   distribution_concern: Scale,
@@ -24,13 +25,14 @@ const ICONS: Record<PendingKind, typeof Flag> = {
 
 const QUERY_KEY = ["platform-pending-actions"];
 
-function ClaimActions({ item }: { item: PlatformPendingItem }) {
+/** Fiche importée (decide_guild_claim) ou fiche d'acteur sans gestionnaire (decide_company_claim). */
+function ClaimActions({ item, kind }: { item: PlatformPendingItem; kind: "claim" | "company_claim" }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const decide = async (accept: boolean) => {
     setBusy(true);
-    const { error } = await supabase.rpc("decide_guild_claim", { p_id: item.item_id, p_accept: accept });
+    const { error } = await (supabase as any).rpc(kind === "claim" ? "decide_guild_claim" : "decide_company_claim", { p_id: item.item_id, p_accept: accept });
     setBusy(false);
     if (error) { toast.error(t("uiAdminPending.claimFailed")); return; }
     toast.success(t(accept ? "uiAdminPending.claimAccepted" : "uiAdminPending.claimRefused", { name: item.title }));
@@ -59,7 +61,7 @@ function ItemRow({ kind, item }: { kind: PendingKind; item: PlatformPendingItem 
         </p>
       </Link>
       {item.severity === "high" && <Badge variant="destructive" className="shrink-0 text-[10px]">{t("uiAdminPending.severityHigh")}</Badge>}
-      {kind === "claim" && <ClaimActions item={item} />}
+      {(kind === "claim" || kind === "company_claim") && <ClaimActions item={item} kind={kind} />}
     </li>
   );
 }

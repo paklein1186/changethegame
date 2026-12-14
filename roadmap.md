@@ -141,3 +141,46 @@
 - [x] Vérifier les objets et les droits en base ; 46 tests ciblés passent, compilation OK.
 - [x] Republication demandée pour déployer le serveur MCP sur changethegame.xyz ; fin du déploiement non confirmée.
 - [ ] Essai des outils sur l’adresse publiée avec un compte Claude : attend le contrôle de PA.
+
+## Migrations PR 181–186 (13/12)
+- [x] Confirmer 20270116090000 et 20270116100000 déjà en base, sans les rejouer.
+- [x] Confirmer les fusions #185 et #186, puis appliquer 20270116110000 et 20270116120000 telles quelles dans cet ordre.
+- [x] Vérifier la première quête du parcours réseau, l'exclusion des dossiers non validés et les règles des territoires et candidatures d'organisation.
+
+## Migrations PR 189–192 (13/12)
+- [x] Confirmer les quatre premières migrations déjà appliquées et les fusions #189, #190 et #191.
+- [x] Appliquer 20270116130000, 20270116140000 et 20270116150000 telles quelles, dans cet ordre.
+- [x] Vérifier en base la structure porteuse, les descriptions bilingues, les colonnes des domaines et les droits des fonctions.
+- [x] #192 fusionnée : appliquer 20270116160000 à l’identique ; les huit migrations sont confirmées par leurs empreintes et dans l’ordre.
+- [x] Vérifier les fonctions de revendication, leurs droits et la fermeture des traces d’origine ; 41 tests ciblés passent, compilation OK.
+- [ ] Tests SQL des domaines et essai connecté : attendent un environnement de test isolé et un compte de contrôle.
+- La revue des fiches déjà identifiées reste à Pierre-Alexandre ; aucune modification de cette revue dans cette demande.
+
+## Migrations PR 193 et 196 (13/12)
+- [x] #193 fusionnée : appliquer 20270116170000 à l’identique et vérifier les deux fonctions, leurs signatures et leurs droits ; 36 tests ciblés passent.
+- [x] #196 fusionnée à 13:48 UTC : appliquer 20270116180000 à l’identique ; lire emit_ctg_on_contribution avant et après, confirmer les comparaisons v_type, les droits fermés et les deux déclencheurs.
+- Tests SQL avec comptes fictifs et essai connecté non exécutés ; aucune republication demandée.
+
+## Migrations PR 199–202 (13/12)
+- [x] Confirmer 20270116170000 et 20270116180000 déjà appliquées à l’identique, sans les rejouer.
+- [x] Appliquer 20270116190000 puis 20270116200000 à l’identique ; vérifier la table privée des étapes passées et les droits des trois fonctions.
+- [x] #201 et #202 fusionnées : appliquer 20270116210000 à l’identique puis redéployer opportunity-engine et ai-storyteller ; colonnes et index vérifiés en base, deux appels sans jeton valide refusés (401), 14 tests ciblés passent et compilation OK.
+- [ ] Vérifier les propositions de secteurs et les textes dans les deux langues avec un compte connecté (aucun appel de génération authentifié effectué lors de ce déploiement).
+- Tests SQL avec comptes fictifs et essai connecté non exécutés : aucun environnement isolé identifié.
+
+## Mise en production PR 208–217 (14/12)
+- [x] Les dix PR fusionnées : appliquer à l’identique 20270117090000 à 20270117150000 dans l’ordre (miroirs 0143 à 0149) ; fonctions, droits et RLS des cinq nouvelles tables vérifiés, 8 domaines écartés, 444 tests passent, compilation OK.
+- [x] Redéployer opportunity-engine et send-notification-email.
+- [ ] Connecteur mcp (3.7.1, à jour avec main) : ne part qu’avec une publication du site ; publication demandée, fin à confirmer.
+- [ ] Essais connectés (pings, Pi, « Dans l’équipe », nouvelles du Fil, connecteur depuis Claude) : attendent un compte de contrôle.
+- À reprendre dans une migration ultérieure (performance, sans changer les droits) : index sur capability_sector_notes.topic_id, et (select auth.uid()) dans les règles de capability_sector_notes et capability_findings.
+
+- 2026-12-14 : migrations 20270117160000 à 190000 (#219-#224) et 20270116220000 (mode démo sans admins) appliquées ; scrape-entity et ai-storyteller redéployées ; connecteur (39 outils) part avec la publication du site. Reste : essais avec un compte connecté (PA).
+
+## Mise en production #225–#231 (14/12)
+- [x] Appliquer dans l’ordre 20270117200000, 210000, 214500, 220000, 230000, 235000 (miroirs 0155 à 0160). 230000 : la ligne de création de l’espace de stockage est sortie de la copie appliquée (refusée dans une migration) et les deux règles de dépôt/retrait de documents sont limitées aux comptes connectés (fichier de main corrigé de même).
+- [x] supabase/tests/methodologies_rls.sql : passe après trois corrections du fichier de tests (retour vide lu « ok », deux relectures par ask, nom des profils fictifs) ; transaction annulée, rien en base.
+- [x] Espace de stockage methodology-documents : privé + liens temporaires (choix de PA, 14/12) ; page adaptée. Reste : essai avec un vrai fichier déposé (aucune méthodologie en base).
+- [ ] Connecteur mcp (3.7.1, 41 outils) : part avec la publication du site ; fin à confirmer.
+- [ ] Conversion des 4 quêtes « Méthodologie » : attend la décision de PA ; rien lancé.
+- À reprendre (performance, sans changer les droits) : index sur les clés étrangères de company_merges et des tables methodolog*, (select auth.uid()) dans la règle de company_merges.

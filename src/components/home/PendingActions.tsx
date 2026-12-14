@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ChevronRight, Inbox } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { pendingHref, sortPending, type PendingAction } from "@/lib/pendingActions";
+import { pendingHref } from "@/lib/pendingActions";
+import { usePendingActions } from "@/hooks/usePendingActions";
 
 /**
  * « À traiter » : les demandes qui attendent une réponse de la personne, chacune menant à l'écran où elle répond.
@@ -11,17 +10,7 @@ import { pendingHref, sortPending, type PendingAction } from "@/lib/pendingActio
  */
 export function PendingActions({ userId }: { userId: string }) {
   const { t } = useTranslation();
-  const { data = [] } = useQuery({
-    queryKey: ["home-pending-actions", userId],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("home_pending_actions");
-      if (error) throw error;
-      return sortPending((data ?? []) as PendingAction[]);
-    },
-    // Revenir sur la home après avoir répondu doit retirer la ligne aussitôt.
-    refetchOnMount: "always",
-    staleTime: 60_000,
-  });
+  const { data = [] } = usePendingActions(userId);
 
   if (!data.length) return null;
 

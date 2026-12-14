@@ -57,9 +57,7 @@ export function ReferralsSection({ userId }: { userId: string }) {
                 <p className="font-mono text-sm">{r.code}</p>
                 <p className="text-xs text-muted-foreground">{r.used_by_user_id ? t("referrals.signedUp") : t("referrals.pending")}</p>
               </div>
-              <Badge variant={r.is_used ? "default" : "secondary"}>
-                {r.is_used ? t("referrals.earned", { xp: r.bonus_xp }) : t("referrals.waiting")}
-              </Badge>
+              {r.is_used && <Badge>{t("referrals.earned", { xp: r.bonus_xp })}</Badge>}
             </li>
           ))}
         </ul>

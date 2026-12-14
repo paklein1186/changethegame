@@ -56,7 +56,7 @@ const AdminTreasuryCtg = lazy(() => import("./pages/admin/AdminTreasuryCtg"));
 const AdminCommunications = lazy(() => import("./pages/admin/AdminCommunications"));
 const AdminLegacyRedirect = lazy(() => import("./components/admin/AdminLegacyRedirect"));
 const AdminCommunityGuilds = lazy(() => import("./pages/admin/AdminCommunityGuilds"));
-const AdminCommunityCompanies = lazy(() => import("./pages/admin/AdminCommunityCompanies"));
+const AdminOrganizations = lazy(() => import("./pages/admin/AdminOrganizations"));
 const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests"));
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
@@ -163,6 +163,8 @@ import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
 import OpportunitiesPage from "./pages/OpportunitiesPage";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
+const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
+const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
 const DemoFeveMatchmaker = lazy(() => import("./pages/DemoFeveMatchmaker"));
 
@@ -288,6 +290,8 @@ const App = () => (
                 <Route path="/companies/:id/settings" element={<RequireAuth><CompanySettings /></RequireAuth>} />
                 <Route path="/topics/:slug" element={<TopicHouse />} />
                 <Route path="/courses/:id" element={<CourseDetail />} />
+                <Route path="/methodologies" element={<Suspense fallback={null}><MethodologiesList /></Suspense>} />
+                <Route path="/methodologies/:slug" element={<Suspense fallback={null}><MethodologyDetail /></Suspense>} />
                 <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/edit" element={<RequireAuth><EventEdit /></RequireAuth>} />
                 <Route path="/events/:id/settings" element={<RequireAuth><EventSettings /></RequireAuth>} />
@@ -379,7 +383,7 @@ const App = () => (
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />
                   <Route path="community/users" element={<Suspense fallback={null}><AdminPeople /></Suspense>} />
                   <Route path="community/guilds" element={<Suspense fallback={null}><AdminCommunityGuilds /></Suspense>} />
-                  <Route path="community/companies" element={<Suspense fallback={null}><AdminCommunityCompanies /></Suspense>} />
+                  <Route path="community/companies" element={<Suspense fallback={null}><AdminOrganizations /></Suspense>} />
                   <Route path="content/quests" element={<Suspense fallback={null}><AdminContentQuests /></Suspense>} />
                   <Route path="content/territory-covers" element={<Suspense fallback={null}><AdminTerritoriesTopics /></Suspense>} />
                   <Route path="content/services" element={<Suspense fallback={null}><AdminContentServices /></Suspense>} />

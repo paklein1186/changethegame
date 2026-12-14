@@ -500,7 +500,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                         <div className="flex items-center justify-between mb-1">
                           <label className="text-sm font-medium">{t("uiGuildSettings.description")}</label>
                           <AIWriterButton
-                            type="guild_identity"
+                            type="guild_identity" label={t("aiProposals.proposePresentation")}
                             context={{ title: name, guildType: type, memberCount: guild.guild_members?.length || 0 }}
                             currentText={description}
                             onAccept={(text) => setDescription(text)}
