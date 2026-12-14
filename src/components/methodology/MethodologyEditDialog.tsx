@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
+import { Languages, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,9 @@ import { useMethodologyFacets, useMethodologyRpc, usePublishableEntities, type M
 import {
   DEFAULT_LICENSE, FACET_KINDS, facetLabel, methodologyErrorKey, parseAudiences, toggleFacet, type FacetValue,
 } from "@/lib/methodologies";
+import {
+  languageFlaggedByEdit, methodologyDescription, methodologyEditTexts, methodologyLanguage, methodologySummary, methodologyTitle,
+} from "@/lib/methodologyText";
 
 interface Props {
   open: boolean;
@@ -30,6 +33,11 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const isCreate = !methodology;
+  // On écrit toujours dans la langue de l'interface (décision de PA, 2026-12-14).
+  const lang = methodologyLanguage(i18n.language);
+  const existing = methodology ? methodologyEditTexts(methodology, lang) : null;
+  const missingHere = !!existing && !existing.exists;
+  const flagged = methodology ? languageFlaggedByEdit(methodology, lang) : null;
   const { data: topics = [] } = useTopics();
   const { data: facets = [] } = useMethodologyFacets();
   const { data: publishable = [] } = usePublishableEntities(currentUser.id, open && isCreate);
@@ -49,9 +57,11 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
 
   useEffect(() => {
     if (!open) return;
-    setTitle(methodology?.title ?? "");
-    setSummary(methodology?.summary ?? "");
-    setDescription(methodology?.description ?? "");
+    // Seulement le texte de cette langue : jamais l'autre, qu'on enregistrerait sous la mauvaise étiquette.
+    const texts = methodology ? methodologyEditTexts(methodology, lang) : null;
+    setTitle(texts?.title ?? "");
+    setSummary(texts?.summary ?? "");
+    setDescription(texts?.description ?? "");
     setCover(methodology?.cover_image_url ?? "");
     setLicense(methodology?.license ?? DEFAULT_LICENSE);
     setAudiences((methodology?.audiences ?? []).join(", "));
@@ -59,11 +69,14 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
     setSelectedFacets(methodology?.facets ?? []);
     setPublisher("none");
     setNote("");
-  }, [open, methodology]);
+  }, [open, methodology, lang]);
 
   // Une variante garde sa licence (partage dans les mêmes conditions) : la base refuse de la changer.
   const licenseLocked = !!methodology && (methodology.parent_id !== null || methodology.detached_from_id !== null);
   const busy = create.isPending || update.isPending;
+  // Une langue que la fiche n'a pas encore peut rester vide : on ne change alors que le reste (facettes, image…).
+  const leavesTextAlone = missingHere && !title.trim() && !summary.trim() && !description.trim();
+  const canSave = title.trim().length >= 2 || leavesTextAlone;
 
   const submit = async () => {
     const card = {
@@ -76,6 +89,7 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
       p_facets: selectedFacets,
       p_audiences: parseAudiences(audiences),
       p_note: note.trim() || null,
+      p_language: lang,
     };
     try {
       if (isCreate) {
@@ -107,17 +121,27 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
         </DialogHeader>
 
         <div className="space-y-4">
+          <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1">
+            <p className="flex items-center gap-1.5 font-medium text-foreground">
+              <Languages className="h-3.5 w-3.5" /> {t(`methodologies.translation.writingIn.${lang}`)}
+            </p>
+            {missingHere && <p>{t(`methodologies.translation.missingHere.${lang}`)}</p>}
+            {flagged && <p>{t(`methodologies.translation.otherFlagged.${flagged}`)}</p>}
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="methodology-title">{t("methodologies.edit.title")}</Label>
-            <Input id="methodology-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+            <Input id="methodology-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)}
+              placeholder={missingHere && methodology ? methodologyTitle(methodology, lang) : undefined} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="methodology-summary">{t("methodologies.edit.summary")}</Label>
-            <Textarea id="methodology-summary" value={summary} maxLength={600} rows={2} onChange={(e) => setSummary(e.target.value)} />
+            <Textarea id="methodology-summary" value={summary} maxLength={600} rows={2} onChange={(e) => setSummary(e.target.value)}
+              placeholder={missingHere && methodology ? methodologySummary(methodology, lang) ?? undefined : undefined} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="methodology-description">{t("methodologies.edit.description")}</Label>
-            <Textarea id="methodology-description" value={description} maxLength={20000} rows={8} onChange={(e) => setDescription(e.target.value)} />
+            <Textarea id="methodology-description" value={description} maxLength={20000} rows={8} onChange={(e) => setDescription(e.target.value)}
+              placeholder={missingHere && methodology ? methodologyDescription(methodology, lang) ?? undefined : undefined} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -192,7 +216,7 @@ export function MethodologyEditDialog({ open, onOpenChange, methodology }: Props
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
-          <Button onClick={submit} disabled={busy || title.trim().length < 2}>
+          <Button onClick={submit} disabled={busy || !canSave}>
             {busy && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
             {isCreate ? t("methodologies.edit.create") : t("methodologies.edit.save")}
           </Button>

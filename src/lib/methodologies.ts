@@ -1,5 +1,6 @@
 import { uiLanguage } from "@/lib/language";
 import { matchesSearch } from "@/lib/searchText";
+import { methodologySearchText, type TranslatableMethodology } from "@/lib/methodologyText";
 
 /**
  * Méthodologies (décisions de PA, 2026-12-14) : une entité à part, lue sans compte, écrite seulement par les fonctions
@@ -23,7 +24,8 @@ export interface FacetValue {
   code: string;
 }
 
-export interface MethodologyListItem {
+/** Textes en deux langues : afficher par `methodologyTitle` / `methodologySummary` (src/lib/methodologyText.ts). */
+export interface MethodologyListItem extends TranslatableMethodology {
   id: string;
   slug: string;
   title: string;
@@ -59,8 +61,9 @@ export interface MethodologyFilters {
 export const EMPTY_FILTERS: MethodologyFilters = { search: "", topicIds: [], facets: [], audience: "" };
 
 /**
- * Filtre la liste à l'écran (quelques centaines de fiches au plus) : texte sans casse ni accents, au moins une des
- * maisons choisies, et pour chaque sorte de facette choisie au moins une de ses valeurs (aléa ET échelle ET durée).
+ * Filtre la liste à l'écran (quelques centaines de fiches au plus) : texte sans casse ni accents (titre et résumé,
+ * dans les deux langues), au moins une des maisons choisies, et pour chaque sorte de facette choisie au moins une de
+ * ses valeurs (aléa ET échelle ET durée).
  */
 export function filterMethodologies(items: MethodologyListItem[], f: MethodologyFilters): MethodologyListItem[] {
   const byKind = new Map<FacetKind, Set<string>>();
@@ -69,7 +72,8 @@ export function filterMethodologies(items: MethodologyListItem[], f: Methodology
     byKind.get(v.kind)!.add(v.code);
   }
   return items.filter((m) => {
-    if (f.search.trim() && !matchesSearch(`${m.title} ${m.summary ?? ""} ${m.audiences.join(" ")}`, f.search)) return false;
+    // Le texte se cherche dans ses deux langues : « flood » trouve une fiche écrite en français et traduite.
+    if (f.search.trim() && !matchesSearch(`${methodologySearchText(m)} ${m.audiences.join(" ")}`, f.search)) return false;
     if (f.topicIds.length > 0 && !m.topic_ids.some((id) => f.topicIds.includes(id))) return false;
     for (const [kind, codes] of byKind) {
       if (!m.facets.some((v) => v.kind === kind && codes.has(v.code))) return false;

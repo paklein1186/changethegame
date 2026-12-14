@@ -17411,7 +17411,12 @@
     },
     "history": {
       "title": "Historique",
-      "version": "Version {{n}}"
+      "version": "Version {{n}}",
+      "editedIn": {
+        "fr": "en français",
+        "en": "en anglais",
+        "both": "dans les deux langues"
+      }
     },
     "entityBlock": {
       "title": "Méthodologies",
@@ -17423,6 +17428,26 @@
       "steward": "Gardien·ne",
       "emptyOwner": "Vous n'avez encore déclaré aucune méthodologie.",
       "browse": "Parcourir les méthodologies"
+    },
+    "translation": {
+      "writingIn": {
+        "fr": "Vous écrivez la version française de la fiche.",
+        "en": "Vous écrivez la version anglaise de la fiche."
+      },
+      "missingHere": {
+        "fr": "Cette fiche n'a pas encore de version française : écrivez-la ici (le texte existant est en exemple dans chaque champ), ou laissez ces trois champs vides pour ne changer que le reste.",
+        "en": "Cette fiche n'a pas encore de version anglaise : écrivez-la ici (le texte existant est en exemple dans chaque champ), ou laissez ces trois champs vides pour ne changer que le reste."
+      },
+      "otherFlagged": {
+        "fr": "Si vous changez le texte, la version française reste affichée mais sera signalée « traduction à revoir », jusqu'à ce qu'on l'enregistre à son tour.",
+        "en": "Si vous changez le texte, la version anglaise reste affichée mais sera signalée « traduction à revoir », jusqu'à ce qu'on l'enregistre à son tour."
+      },
+      "shownIn": {
+        "fr": "Pas encore traduite : texte en français.",
+        "en": "Pas encore traduite : texte en anglais."
+      },
+      "toReview": "Traduction à revoir",
+      "toReviewHint": "L'autre version a changé depuis : celle-ci peut être en retard."
     },
     "errors": {
       "generic": "L'action n'a pas abouti.",
@@ -17446,7 +17471,8 @@
       "methodology_unknown_user": "Cette personne n'a pas de compte.",
       "methodology_self_recognition": "Un·e autre gardien·ne doit reconnaître votre pratique.",
       "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
-      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires."
+      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires.",
+      "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
     }
   }
 }

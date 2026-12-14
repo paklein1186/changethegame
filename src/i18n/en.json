@@ -17411,7 +17411,12 @@
     },
     "history": {
       "title": "History",
-      "version": "Version {{n}}"
+      "version": "Version {{n}}",
+      "editedIn": {
+        "fr": "in French",
+        "en": "in English",
+        "both": "in both languages"
+      }
     },
     "entityBlock": {
       "title": "Methodologies",
@@ -17423,6 +17428,26 @@
       "steward": "Steward",
       "emptyOwner": "You have not declared any methodology yet.",
       "browse": "Browse methodologies"
+    },
+    "translation": {
+      "writingIn": {
+        "fr": "You are writing the French version of the card.",
+        "en": "You are writing the English version of the card."
+      },
+      "missingHere": {
+        "fr": "This card has no French version yet: write it here (the existing text is shown as an example in each field), or leave these three fields empty to change only the rest.",
+        "en": "This card has no English version yet: write it here (the existing text is shown as an example in each field), or leave these three fields empty to change only the rest."
+      },
+      "otherFlagged": {
+        "fr": "If you change the text, the French version stays visible but is marked \"translation to review\" until someone saves it in turn.",
+        "en": "If you change the text, the English version stays visible but is marked \"translation to review\" until someone saves it in turn."
+      },
+      "shownIn": {
+        "fr": "Not translated yet: text in French.",
+        "en": "Not translated yet: text in English."
+      },
+      "toReview": "Translation to review",
+      "toReviewHint": "The other version has changed since: this one may be out of date."
     },
     "errors": {
       "generic": "The action did not go through.",
@@ -17446,7 +17471,8 @@
       "methodology_unknown_user": "This person has no account.",
       "methodology_self_recognition": "Another steward must recognise your practice.",
       "methodology_not_declared": "This person has not declared practising this methodology.",
-      "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed."
+      "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed.",
+      "methodology_language_invalid": "Unknown language: French and English only."
     }
   }
 }
