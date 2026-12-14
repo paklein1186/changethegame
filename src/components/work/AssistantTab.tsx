@@ -18,7 +18,7 @@ import {
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
 import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
-import { actorAction, actorPagePath, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
+import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 
 const db = supabase as any;
 
@@ -246,6 +246,7 @@ export function AssistantTab({ userId }: { userId: string }) {
           const match = matches.get(p.id);
           const action = actorAction(match);
           const target = nameOf(targetOf(p));
+          const summary = actorSummary(p.payload.description);
           const page = action.kind === "link" ? `${window.location.origin}${actorPagePath(action.entityType, action.entityId)}` : "";
           return (
             <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-1.5 text-sm">
@@ -255,6 +256,7 @@ export function AssistantTab({ userId }: { userId: string }) {
                 <span className="text-xs text-muted-foreground">· {target}</span>
                 {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">{t("assistantTab.website")}</a>}
               </div>
+              {summary && <p className="text-sm">{summary}</p>}
               <p className="text-xs text-muted-foreground">
                 {action.kind === "link"
                   ? <>{t("assistantTab.actorFound")} <Link to={actorPagePath(action.entityType, action.entityId)} className="text-primary hover:underline">{action.name}</Link></>

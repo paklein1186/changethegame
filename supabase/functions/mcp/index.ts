@@ -1318,7 +1318,7 @@ var AUTO_KINDS = ["besoin", "ressource", "nouvelle", "tache"];
 var proposalItemSchema = z18.object({
   kind: z18.enum(["besoin", "ressource", "nouvelle", "tache", "projet", "acteur"]).describe("On a quest \u2014 besoin: something the project lacks; ressource: something it has and can share; nouvelle: news for its followers (an event, a result, funding obtained, a new partner); tache: a concrete task for the team; acteur: an organisation or collective involved (partner, funder, sponsor, place). On a guild \u2014 projet: a new project of the network, proposed as a quest; acteur: an organisation or place joining its network."),
   title: z18.string().trim().min(1).max(200).describe("Short and concrete. For a nouvelle, its headline."),
-  description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. Never filler."),
+  description: z18.string().trim().max(5e3).optional().describe("Details, in the quest's language. For a nouvelle, the text people will read. For an acteur, start with one sentence saying what the structure is and does (it is shown on its card and becomes its page's description), from the source only. Never filler."),
   category: z18.enum(["GENERAL", "SKILLS", "FUNDING", "TOOLS", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"]).optional().describe("For a besoin only."),
   resource_kind: z18.enum(["lieu", "materiel", "savoir_faire", "competence", "donnees", "financement", "reseau", "temps", "autre"]).optional().describe("For a ressource only."),
   source: z18.string().trim().max(500).optional().describe("Where it was found: page address, document name and page, e-mail subject and date, or 'conversation'."),

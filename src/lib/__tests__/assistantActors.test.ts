@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actorAction, actorsToAdd, addActorToNetwork } from "@/lib/assistantActors";
+import { actorAction, actorsToAdd, addActorToNetwork, actorSummary } from "@/lib/assistantActors";
 import { appliedHref, invitationText, type AssistantProposal } from "@/lib/assistantProposals";
 
 const proposal = (p: Partial<AssistantProposal>): AssistantProposal => ({
@@ -61,5 +61,24 @@ describe("invitation et adresse d'un acteur ajouté", () => {
     expect(appliedHref({ kind: "acteur", quest_id: null, guild_id: "g1", payload: { title: "X", entity_type: "COMPANY", entity_id: "c1" } })).toBe("/companies/c1");
     expect(appliedHref({ kind: "acteur", quest_id: null, guild_id: "g1", payload: { title: "X", entity_type: "GUILD", entity_id: "g2" } })).toBe("/guilds/g2");
     expect(appliedHref({ kind: "acteur", quest_id: "q1", payload: { title: "X" } })).toBe("/quests/q1");
+  });
+});
+
+describe("actorSummary", () => {
+  it("garde la première phrase de la description", () => {
+    expect(actorSummary("Collectif d'artistes qui anime des marches sonores à Bruxelles. Fondé en 2019, il travaille avec…"))
+      .toBe("Collectif d'artistes qui anime des marches sonores à Bruxelles.");
+  });
+  it("coupe une phrase trop longue sur un mot", () => {
+    const s = actorSummary("mot ".repeat(100), 40)!;
+    expect(s.length).toBeLessThanOrEqual(40);
+    expect(s.endsWith("mot…")).toBe(true);
+  });
+  it("n'invente rien sans description", () => {
+    expect(actorSummary(undefined)).toBeNull();
+    expect(actorSummary("   ")).toBeNull();
+  });
+  it("ne coupe pas sur un point dans un sigle ou un nombre", () => {
+    expect(actorSummary("Coopérative de 2.5 salariés en énergie solaire")).toBe("Coopérative de 2.5 salariés en énergie solaire");
   });
 });
