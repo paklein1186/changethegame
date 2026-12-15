@@ -107,24 +107,6 @@ export function useProfileData(userId: string | undefined) {
     enabled: !!userId,
   });
 
-  // Pods
-  const podsQuery = useQuery({
-    queryKey: ["profile-pods", userId],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("pod_members")
-        .select("id, role, pod_id, pods(id, name, type, is_draft, quest_id)")
-        .eq("user_id", userId!);
-      return (data ?? []).filter((m: any) => m.pods && !m.pods.is_draft).map((m: any) => ({
-        id: m.id,
-        role: m.role,
-        podId: m.pod_id,
-        pod: m.pods,
-      }));
-    },
-    enabled: !!userId,
-  });
-
   // Companies (Traditional Organizations)
   const companiesQuery = useQuery({
     queryKey: ["profile-companies", userId],
@@ -255,7 +237,6 @@ export function useProfileData(userId: string | undefined) {
     topics: topicsQuery.data ?? [],
     territories: territoriesQuery.data ?? [],
     guilds: guildsQuery.data ?? [],
-    pods: podsQuery.data ?? [],
     companies: companiesQuery.data ?? [],
     questsCreated: questsCreatedQuery.data ?? [],
     questsJoined: questsJoinedQuery.data ?? [],

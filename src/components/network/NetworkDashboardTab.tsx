@@ -41,7 +41,7 @@ function SectionShell({ icon: Icon, title, count, children, emptyMsg }: {
 
 // ─── Types ──────────────────────────────────────────────────
 interface AdminEntity {
-  entityType: "guild" | "company" | "pod";
+  entityType: "guild" | "company";
   entityId: string;
   entityName: string;
   logoUrl?: string | null;
@@ -54,7 +54,7 @@ interface PendingApp {
   answers: Array<{ question: string; answer: string }> | null;
   admin_note: string | null;
   created_at: string;
-  entityType: "guild" | "company" | "pod";
+  entityType: "guild" | "company";
   entityId: string;
   entityName: string;
   entityLogo?: string | null;
@@ -68,14 +68,12 @@ function useAdminEntities(userId: string | undefined) {
     enabled: !!userId,
     queryFn: async () => {
       const entities: AdminEntity[] = [];
-      const [guilds, companies, pods] = await Promise.all([
+      const [guilds, companies] = await Promise.all([
         supabase.from("guild_members").select("guild_id, role, guilds(id, name, logo_url)").eq("user_id", userId!).eq("role", "ADMIN"),
         supabase.from("company_members").select("company_id, role, companies(id, name, logo_url)").eq("user_id", userId!).eq("role", "ADMIN"),
-        supabase.from("pod_members").select("pod_id, role, pods(id, name, logo_url)").eq("user_id", userId!).eq("role", "HOST"),
       ]);
       guilds.data?.forEach((m: any) => entities.push({ entityType: "guild", entityId: m.guild_id, entityName: m.guilds?.name || "Guild", logoUrl: m.guilds?.logo_url }));
       companies.data?.forEach((m: any) => entities.push({ entityType: "company", entityId: m.company_id, entityName: m.companies?.name || "Organization", logoUrl: m.companies?.logo_url }));
-      pods.data?.forEach((m: any) => entities.push({ entityType: "pod", entityId: m.pod_id, entityName: m.pods?.name || "Pod", logoUrl: m.pods?.logo_url }));
       return entities;
     },
   });
@@ -89,15 +87,13 @@ function usePendingApplications(entities: AdminEntity[]) {
     queryFn: async () => {
       const guildIds = entities.filter(e => e.entityType === "guild").map(e => e.entityId);
       const companyIds = entities.filter(e => e.entityType === "company").map(e => e.entityId);
-      const podIds = entities.filter(e => e.entityType === "pod").map(e => e.entityId);
 
       const results: PendingApp[] = [];
       const entityMap = Object.fromEntries(entities.map(e => [e.entityId, e]));
 
-      const [guildApps, companyApps, podApps] = await Promise.all([
+      const [guildApps, companyApps] = await Promise.all([
         guildIds.length ? supabase.from("guild_applications").select("*").in("guild_id", guildIds).eq("status", "PENDING").order("created_at", { ascending: false }) : { data: [] },
         companyIds.length ? supabase.from("company_applications").select("*").in("company_id", companyIds).eq("status", "PENDING").order("created_at", { ascending: false }) : { data: [] },
-        podIds.length ? supabase.from("pod_applications").select("*").in("pod_id", podIds).eq("status", "PENDING").order("created_at", { ascending: false }) : { data: [] },
       ]);
 
       (guildApps.data || []).forEach((a: any) => {
@@ -107,10 +103,6 @@ function usePendingApplications(entities: AdminEntity[]) {
       (companyApps.data || []).forEach((a: any) => {
         const e = entityMap[a.company_id];
         results.push({ ...a, entityType: "company", entityId: a.company_id, entityName: e?.entityName || "Organization", entityLogo: e?.logoUrl });
-      });
-      (podApps.data || []).forEach((a: any) => {
-        const e = entityMap[a.pod_id];
-        results.push({ ...a, entityType: "pod", entityId: a.pod_id, entityName: e?.entityName || "Pod", entityLogo: e?.logoUrl });
       });
 
       // Fetch applicant profiles
@@ -325,7 +317,7 @@ export default function NetworkDashboardTab() {
         <div className="text-center py-16 space-y-3">
           <Shield className="h-10 w-10 text-muted-foreground/40 mx-auto" />
           <p className="text-muted-foreground">{t("uiNetworkDashboardTab.youReNotAnAdminOf")}</p>
-          <p className="text-xs text-muted-foreground">{t("uiNetworkDashboardTab.createOrJoinAGuildPod")}</p>
+          <p className="text-xs text-muted-foreground">{t("uiNetworkDashboardTab.createOrJoinAGuildOrOrganization")}</p>
         </div>
       </div>
     );

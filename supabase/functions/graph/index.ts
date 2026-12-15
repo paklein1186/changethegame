@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const validTypes = ["user", "guild", "quest", "territory", "org", "pod"];
+    const validTypes = ["user", "guild", "quest", "territory", "org"];
     if (!validTypes.includes(centerType)) {
       return new Response(JSON.stringify({ error: "Invalid centerType" }), {
         status: 400,
@@ -80,7 +80,9 @@ Deno.serve(async (req) => {
       return true;
     };
 
-    const filteredCenterEdges = (centerEdges || []).filter(filterVisibility);
+    // Pods masqués partout (décision de PA du 2026-12-15) : leurs liens restent en base, le graphe ne les montre plus.
+    const notPod = (e: any) => e.source_type !== "pod" && e.target_type !== "pod";
+    const filteredCenterEdges = (centerEdges || []).filter(filterVisibility).filter(notPod);
 
     // Collect neighbor IDs from center edges
     const neighborIds = new Set<string>();
@@ -103,7 +105,7 @@ Deno.serve(async (req) => {
         .limit(500);
 
       if (betweenEdges) {
-        interEdges = betweenEdges.filter(filterVisibility);
+        interEdges = betweenEdges.filter(filterVisibility).filter(notPod);
       }
     }
 
@@ -226,25 +228,6 @@ Deno.serve(async (req) => {
                 name: c.name,
                 avatarUrl: c.logo_url,
                 slug: `/companies/${c.id}`,
-              };
-            }
-          })
-      );
-    }
-
-    if (idsByType["pod"]?.length) {
-      fetchPromises.push(
-        supabase
-          .from("pods")
-          .select("id, name")
-          .in("id", idsByType["pod"])
-          .eq("is_deleted", false)
-          .then(({ data }) => {
-            for (const p of data || []) {
-              nodeData[`pod:${p.id}`] = {
-                id: p.id, type: "pod",
-                name: p.name,
-                slug: `/pods/${p.id}`,
               };
             }
           })

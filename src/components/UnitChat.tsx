@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MentionTextarea, extractAllMentions, renderMentions, type MentionedEntity } from "@/components/MentionTextarea";
 import { notifyChatMentions } from "@/lib/commentNotifications";
-import { notifyPodMessage } from "@/lib/broadcastNotifications";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -33,7 +32,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { AgentMarkdown } from "@/components/agent/AgentMarkdown";
 
-type EntityType = "GUILD" | "QUEST" | "POD" | "COMPANY" | "TERRITORY" | "COURSE" | "EVENT";
+type EntityType = "GUILD" | "QUEST" | "COMPANY" | "TERRITORY" | "COURSE" | "EVENT";
 
 interface UnitChatProps {
   entityType: EntityType;
@@ -72,7 +71,6 @@ interface StarredExcerptData {
 const AGENT_NAMES: Record<string, string> = {
   GUILD: "Guild Spirit",
   QUEST: "Quest Companion",
-  POD: "Pod Facilitator",
   COMPANY: "Company Advisor",
   TERRITORY: "Territory Steward",
   COURSE: "Course Guide",
@@ -180,7 +178,7 @@ function useStarredExcerpts(threadId: string | undefined, userId: string) {
 
 /** Agents attached to this space (and, on a quest, to its guild): offered as one-click starting points. */
 function useUnitChatAgents(entityType: string, entityId: string) {
-  const unitType = ({ GUILD: "guild", POD: "pod", QUEST: "quest" } as Record<string, string>)[entityType];
+  const unitType = ({ GUILD: "guild", QUEST: "quest" } as Record<string, string>)[entityType];
   return useQuery({
     queryKey: ["unit-chat-agents", entityType, entityId],
     enabled: !!unitType,
@@ -269,9 +267,6 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
       setInput("");
       setPendingEntityMentions([]);
       qc.invalidateQueries({ queryKey: ["unit-chat-messages", threadId] });
-
-      // Les autres membres du pod : la base relit le message et choisit les destinataires.
-      if (entityType === "POD" && inserted?.id) notifyPodMessage(inserted.id);
 
       // Mentions : lues par la base dans le message enregistré.
       if (inserted?.id && extractAllMentions(msg).length > 0) notifyChatMentions(inserted.id);

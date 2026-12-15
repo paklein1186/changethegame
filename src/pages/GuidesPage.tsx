@@ -70,11 +70,6 @@ const indepthItems = [
     get text() { return i18n.t("uiGuidesPage.xpTracksParticipationAndCreativityCredits"); },
   },
   {
-    get title() { return i18n.t("uiGuidesPage.podsAndCollaborationTools"); },
-    icon: Users,
-    get text() { return i18n.t("uiGuidesPage.podsAreSmallGroupsForCollaboration"); },
-  },
-  {
     get title() { return i18n.t("uiGuidesPage.guildGovernance"); },
     icon: ShieldCheck,
     get text() { return i18n.t("uiGuidesPage.guildsHaveAdminsCoreMembersGuests"); },

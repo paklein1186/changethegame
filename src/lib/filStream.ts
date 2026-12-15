@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isPodActivity, isPodType } from "@/lib/hiddenPods";
 
 /**
  * Le Fil (PA, 2026-12-14) : un seul fil chronologique lu par `fil_stream` (SECURITY INVOKER, une requête par page) qui
@@ -125,7 +126,7 @@ export function nextFilCursor(page: FilItem[]): { before: string; beforeKey: str
 /** Fenêtre dans laquelle deux actions de la même personne sur la même cible n'en font qu'une. */
 export const FIL_DEDUP_WINDOW_MS = 60 * 60 * 1000;
 
-const JOIN_ACTIONS = new Set(["guild_joined", "company_joined", "pod_joined", "quest_joined"]);
+const JOIN_ACTIONS = new Set(["guild_joined", "company_joined", "quest_joined"]);
 
 /** Force d'une ligne sur une cible : créer > rejoindre > suivre ; le reste n'est pas comparé. */
 function strength(item: FilItem): number {
@@ -143,14 +144,23 @@ function targetKey(item: FilItem): string | null {
 }
 
 /**
+ * Ligne liée à un pod (le rejoindre, le suivre, y publier) : les pods sont masqués partout (décision de PA du
+ * 2026-12-15) ; `fil_stream` en renvoie encore, le Fil ne les montre plus.
+ */
+export function isPodFilItem(item: Pick<FilItem, "action" | "target_type" | "place_type">): boolean {
+  return isPodActivity({ action_type: item.action, target_type: item.target_type }) || isPodType(item.place_type) || isPodType(item.action);
+}
+
+/**
  * Retire les redites que la base laisse passer d'une page à l'autre : même ligne deux fois, la même action d'une
  * personne sur la même cible dans l'heure (la plus récente reste ; chaque commentaire reste), et, pour une même
  * personne et une même cible dans l'heure, suivre derrière rejoindre et rejoindre ou suivre derrière créer.
- * Les éléments sont dans l'ordre du Fil (du plus récent au plus ancien) ; l'ordre est gardé.
+ * Les lignes de pods (`isPodFilItem`) sont retirées. Les éléments sont dans l'ordre du Fil (du plus récent au plus
+ * ancien) ; l'ordre est gardé.
  */
 export function dedupeFilItems(items: FilItem[]): FilItem[] {
   const seen = new Set<string>();
-  const unique = items.filter((item) => (seen.has(item.item_key) ? false : (seen.add(item.item_key), true)));
+  const unique = items.filter((item) => !isPodFilItem(item)).filter((item) => (seen.has(item.item_key) ? false : (seen.add(item.item_key), true)));
   const time = (item: FilItem) => new Date(item.created_at).getTime();
 
   return unique.filter((item, index) => {
@@ -217,7 +227,7 @@ export function groupFilItems(items: FilItem[]): FilEntry[] {
 // ─── Liens et textes ────────────────────────────────────────────────────────
 
 const ROUTES: Record<string, string> = {
-  guild: "/guilds", company: "/companies", quest: "/quests", pod: "/pods", course: "/courses",
+  guild: "/guilds", company: "/companies", quest: "/quests", course: "/courses",
   service: "/services", user: "/users", territory: "/territories", event: "/events",
 };
 
@@ -240,7 +250,7 @@ export function filPlaceLink(item: Pick<FilItem, "place_type" | "place_id">): st
 }
 
 const KNOWN_ACTIONS = new Set([
-  "guild_joined", "company_joined", "pod_joined", "quest_joined", "quest_highlighted", "followed",
+  "guild_joined", "company_joined", "quest_joined", "quest_highlighted", "followed",
   "post_upvoted", "comment_created", "course_enrolled", "event_registered", "quest_funded",
 ]);
 

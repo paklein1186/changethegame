@@ -318,7 +318,7 @@ export const HINTS = {
       id: "work-intro",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.yourPersonalWorkshop"); },
-      body: "Everything you're building lives here: active quests, your offer (services), your teams (guilds & pods), your calendar and bookings. It's not a to-do list — it's your entire contribution layer.",
+      body: "Everything you're building lives here: active quests, your offer (services), your teams (guilds & organisations), your calendar and bookings. It's not a to-do list — it's your entire contribution layer.",
     },
 
     network: {
@@ -377,7 +377,7 @@ export const HINTS = {
   tooltips: {
 
     exploreEntities: {
-      content: "Guilds are lasting collectives (like an NGO or studio). Pods are lighter, project-scoped teams. Companies are registered organisations.",
+      content: "Guilds are lasting collectives (like an NGO or studio). Companies are registered organisations.",
     },
     exploreQuests: {
       content: "Time-bounded actions with a goal, team, and reward. OPEN: anyone can join. CLOSED: apply. IDEA: not yet launched.",
@@ -405,7 +405,7 @@ export const HINTS = {
       content: "Quest drafts at IDEA status — in design, not yet published. Develop them before launching to contributors.",
     },
     workTeams: {
-      content: "All your guilds, pods, and companies in one view. Click one to enter its workspace.",
+      content: "All your guilds and companies in one view. Click one to enter its workspace.",
     },
     workBookings: {
       content: "Incoming requests for your services. Accept, reschedule, or mark complete here.",
@@ -502,9 +502,9 @@ export const HINTS = {
       messages: {
         IMPACT: "You haven't joined a guild yet. Guilds are where sustained action happens — find one aligned with your territory or cause.",
         CREATIVE: "No circles or studios yet. Find a collective that matches your practice, or create your own.",
-        HYBRID: "No teams yet. Browse guilds, pods, or create your own collective.",
+        HYBRID: "No teams yet. Browse guilds or create your own collective.",
         ORG_REP: "Your organisation isn't linked to any guild yet. Create a guild under your company to start gathering contributors.",
-        DEFAULT: "No teams yet. Browse guilds and pods in Explore.",
+        DEFAULT: "No teams yet. Browse guilds in Explore.",
       } as PersonaMessages,
       cta: "Find a guild",
       to: "/explore?tab=entities",

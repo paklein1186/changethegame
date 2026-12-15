@@ -83,7 +83,7 @@ interface Props {
   /** Pre-selects the entity the agent is registered on behalf of. */
   defaultOwner?: AgentOwner;
   /** Also attaches the new agent to this unit once created. */
-  attachTo?: { unitType: "guild" | "pod" | "quest"; unitId: string };
+  attachTo?: { unitType: "guild" | "quest"; unitId: string };
   onCreated?: (agentId: string) => void;
   /** Edit an existing agent instead of registering a new one. */
   editAgent?: any;

@@ -22,6 +22,8 @@ describe("tab aliases", () => {
   it("never leaves the page empty", () => {
     expect(resolveTab("guild", "human-interactions")).toEqual({ tab: "overview" });
     expect(resolveTab("quest", "nope")).toEqual({ tab: "explore" });
+    // Pods masqués (décision de PA du 2026-12-15) : l'ancien onglet Pods d'une quête mène à sa présentation.
+    expect(resolveTab("quest", "pods")).toEqual({ tab: "explore" });
     expect(resolveTab("me", null)).toEqual({ tab: "profile" });
     expect(resolveTab("work", "nope")).toEqual({ tab: "tasks" });
   });

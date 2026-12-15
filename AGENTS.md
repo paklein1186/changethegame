@@ -44,6 +44,9 @@
 
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
+- Pods (study groups included) are hidden everywhere (PA's decision, 2026-12-15): no screen, search, Explore filter, creation path, Fil row, Pi or assistant tool shows or creates one, and old `/pods/…` links redirect to the pod's quest or « Mon espace » (`PodLegacyRedirect`, `src/lib/hiddenPods.ts`). Their tables and data stay; never reintroduce them without a decision from PA.
+- Organisation admins remove members (`removeCompanyMember`, `src/lib/companyMemberRemoval.ts`, which checks the returned row); `guard_company_member_removal` refuses the contact person and an owner unless another owner removes them. Join applications notify admins only through `notify_join_request` (called by `join_entity`): the old `trg_notify_*_application` triggers were dropped in 20270119190000. Rerun `supabase/tests/company_member_removal_rls.sql` after touching them.
+
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
 
 - A guild's description shows once (« À propos ») and is readable without an account unless the guild is invite-only (`guildDescriptionIsPublic`, PA's decision, 2026-12-11), on its page and in Explorer. A guild with dues (`guildDuesMode` not `none`) has a single entry button, « Adhérer », leading to its dues card, plus « Inscrire ma structure » to `/rejoindre` for euro guilds; never add the free « Rejoindre » back next to it. Euro guilds hide credits and CTG figures on their page (`hidesInternalEconomy`). A visitor sees how many members a guild has only through `guild_member_counts` (a number per guild, nothing for invite-only guilds; PA's decision, 2026-12-11); `guild_members` stays closed to them.

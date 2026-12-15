@@ -18,6 +18,7 @@ import { renderMentions } from "@/components/MentionTextarea";
 import { renderPostContent } from "@/lib/renderPostContent";
 import { groupConsecutiveFollows } from "@/lib/followActivity";
 import { FollowedPeopleDialog } from "@/components/activity/FollowedPeopleDialog";
+import { isPodActivity, isPodType } from "@/lib/hiddenPods";
 
 interface NetworkItem {
   id: string;
@@ -41,7 +42,6 @@ interface NetworkItem {
 const ACTION_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
   guild_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
   company_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
-  pod_joined: { get label() { return i18n.t("uiFollowingActivity.joined"); }, icon: <UserPlus className="h-3 w-3 text-green-500" /> },
   quest_joined: { get label() { return i18n.t("uiFollowingActivity.joinedQuest"); }, icon: <Zap className="h-3 w-3 text-amber-500" /> },
   quest_highlighted: { get label() { return i18n.t("uiFollowingActivity.highlightedQuest"); }, icon: <Star className="h-3 w-3 text-yellow-500" /> },
   followed: { get label() { return i18n.t("uiFollowingActivity.startedFollowing"); }, icon: <UserPlus className="h-3 w-3 text-primary" /> },
@@ -58,7 +58,6 @@ const ACTION_LABELS: Record<string, { label: string; icon: React.ReactNode }> = 
 const TARGET_ROUTES: Record<string, string> = {
   guild: "/guilds/",
   company: "/companies/",
-  pod: "/pods/",
   quest: "/quests/",
   service: "/services/",
   course: "/courses/",
@@ -93,7 +92,7 @@ export function FollowingActivity() {
       if (!follows || follows.length === 0) return [];
 
       const followedUserIds = follows.filter(f => f.target_type === "USER").map(f => f.target_id);
-      const entityFollows = follows.filter(f => f.target_type !== "USER");
+      const entityFollows = follows.filter(f => f.target_type !== "USER" && !isPodType(f.target_type));
 
       // Fetch recent activity_log from followed users
       let activities: any[] = [];
@@ -105,7 +104,8 @@ export function FollowingActivity() {
           .neq("action_type", "post_created") // avoid duplication with posts
           .order("created_at", { ascending: false })
           .limit(20);
-        activities = data ?? [];
+        // Pods masqués (décision de PA du 2026-12-15) : leurs activités ne s'affichent plus.
+        activities = (data ?? []).filter((a: any) => !isPodActivity(a));
       }
 
       // Resolve quest_proposal target_ids → parent quest_id (so clicks land on the quest)
@@ -142,7 +142,7 @@ export function FollowingActivity() {
           .or(orParts.join(","))
           .order("created_at", { ascending: false })
           .limit(20);
-        posts = data ?? [];
+        posts = (data ?? []).filter((p: any) => !isPodType(p.context_type));
       }
 
       // Fetch profiles for all actors/authors
@@ -177,7 +177,6 @@ export function FollowingActivity() {
       const tableMap: Record<string, { table: string; nameCol: string }> = {
         GUILD: { table: "guilds", nameCol: "name" },
         COMPANY: { table: "companies", nameCol: "name" },
-        POD: { table: "pods", nameCol: "name" },
         QUEST: { table: "quests", nameCol: "title" },
         COURSE: { table: "courses", nameCol: "title" },
         SERVICE: { table: "services", nameCol: "title" },

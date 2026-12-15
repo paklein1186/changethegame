@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
-export type RateLimitAction = "comment" | "direct_message" | "quest_creation" | "pod_creation";
+export type RateLimitAction = "comment" | "direct_message" | "quest_creation";
 
 /**
  * Hook to check rate limits before performing an action.

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import {
-  Building2, CalendarCheck, ChevronDown, ChevronUp, CircleDot, Compass, GraduationCap, Heart, Landmark,
+  Building2, CalendarCheck, ChevronDown, ChevronUp, Compass, GraduationCap, Heart, Landmark,
   MapPin, MessageSquare, Network, Rss, Shield, Sparkles, Star, UserPlus,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,7 +15,6 @@ import { filActionKey, filEntityKey, filPlaceLink, filTargetLink, type FilItem }
 const ACTION_ICONS: Record<string, { icon: ElementType; color: string }> = {
   guild_joined: { icon: Shield, color: "text-emerald-500" },
   company_joined: { icon: Building2, color: "text-blue-500" },
-  pod_joined: { icon: CircleDot, color: "text-violet-500" },
   quest_joined: { icon: Compass, color: "text-amber-500" },
   quest_highlighted: { icon: Star, color: "text-yellow-500" },
   followed: { icon: UserPlus, color: "text-pink-500" },

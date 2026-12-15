@@ -13,7 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
-import { QuestStatus, MonetizationType, CourseLevel, PodType, GuildType } from "@/types/enums";
+import { QuestStatus, MonetizationType, CourseLevel, GuildType } from "@/types/enums";
 import { QuestNature } from "@/types/enums";
 import { QUEST_NATURE_LABELS } from "@/lib/questTypes";
 import { UniverseToggle } from "@/components/UniverseToggle";
@@ -38,8 +38,8 @@ export function applySortBy<T extends Record<string, any>>(items: T[], sortBy: E
       return sorted.sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
     case "most_active":
       return sorted.sort((a, b) => {
-        const aActivity = (a.guild_members?.length ?? a.company_members?.length ?? a.pod_members?.length ?? a.upvote_count ?? 0);
-        const bActivity = (b.guild_members?.length ?? b.company_members?.length ?? b.pod_members?.length ?? b.upvote_count ?? 0);
+        const aActivity = (a.guild_members?.length ?? a.company_members?.length ?? a.upvote_count ?? 0);
+        const bActivity = (b.guild_members?.length ?? b.company_members?.length ?? b.upvote_count ?? 0);
         if (bActivity !== aActivity) return bActivity - aActivity;
         return new Date(b.updated_at ?? b.created_at ?? 0).getTime() - new Date(a.updated_at ?? a.created_at ?? 0).getTime();
       });
@@ -55,7 +55,6 @@ export interface ExploreFilterValues {
   status: string;
   monetization: string;
   level: string;
-  podType: string;
   guildType: string;
   price: string;
   role: string;
@@ -75,7 +74,6 @@ export const defaultFilters: ExploreFilterValues = {
   status: "all",
   monetization: "all",
   level: "all",
-  podType: "all",
   guildType: "all",
   price: "all",
   role: "all",
@@ -96,7 +94,6 @@ export interface ExploreFilterConfig {
   showStatus?: boolean;
   showMonetization?: boolean;
   showLevel?: boolean;
-  showPodType?: boolean;
   showGuildType?: boolean;
   showPrice?: boolean;
   showRole?: boolean;
@@ -196,7 +193,6 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
     (filters.status !== "all" ? 1 : 0) +
     (filters.monetization !== "all" ? 1 : 0) +
     (filters.level !== "all" ? 1 : 0) +
-    (filters.podType !== "all" ? 1 : 0) +
     (filters.guildType !== "all" ? 1 : 0) +
     (filters.price !== "all" ? 1 : 0) +
     (filters.role !== "all" ? 1 : 0) +
@@ -385,19 +381,6 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
               </div>
             )}
 
-            {config.showPodType && (
-              <div>
-                <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("filters.podType")}</p>
-                <Select value={filters.podType} onValueChange={v => set({ podType: v })}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t("filters.allTypes")}</SelectItem>
-                    <SelectItem value={PodType.QUEST_POD}>{t("filters.questPod")}</SelectItem>
-                    <SelectItem value={PodType.STUDY_POD}>{t("filters.studyPod")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
 
             {config.showGuildType && (
               <div>
@@ -661,12 +644,6 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
             <Badge variant="secondary" className="text-[10px]">
               {filters.level.toLowerCase()}
               <button onClick={() => set({ level: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
-            </Badge>
-          )}
-          {filters.podType !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
-              {filters.podType.replace(/_/g, " ").toLowerCase()}
-              <button onClick={() => set({ podType: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.guildType !== "all" && (
