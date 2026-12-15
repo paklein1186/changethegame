@@ -17466,6 +17466,10 @@ export type Database = {
           title: string
         }[]
       }
+      link_dossier_actor: {
+        Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: string
+      }
       link_natural_system: {
         Args: {
           p_linked_id: string
