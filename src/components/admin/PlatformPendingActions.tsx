@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { AlertTriangle, CheckCircle2, ClipboardList, CreditCard, Flag, KeyRound, Lightbulb, Quote, Scale, UserPlus } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, CreditCard, Flag, KeyRound, Lightbulb, Quote, Scale, TreePine, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { groupPending, needsDecision, PENDING_KIND_LINKS, type PendingKind, type
 const ICONS: Record<PendingKind, typeof Flag> = {
   claim: KeyRound,
   company_claim: KeyRound,
+  territory_steward: TreePine,
   report: Flag,
   excerpt_report: Quote,
   distribution_concern: Scale,
@@ -25,14 +26,27 @@ const ICONS: Record<PendingKind, typeof Flag> = {
 
 const QUERY_KEY = ["platform-pending-actions"];
 
-/** Fiche importée (decide_guild_claim) ou fiche d'acteur sans gestionnaire (decide_company_claim). */
-function ClaimActions({ item, kind }: { item: PlatformPendingItem; kind: "claim" | "company_claim" }) {
+type DecidedKind = "claim" | "company_claim" | "territory_steward";
+
+/**
+ * Fiche importée (decide_guild_claim), fiche d'acteur sans gestionnaire (decide_company_claim) ou demande de
+ * stewardship d'un territoire sans steward (decide_territory_stewardship).
+ */
+const DECIDE: Record<DecidedKind, (id: string, accept: boolean) => [string, Record<string, unknown>]> = {
+  claim: (id, accept) => ["decide_guild_claim", { p_id: id, p_accept: accept }],
+  company_claim: (id, accept) => ["decide_company_claim", { p_id: id, p_accept: accept }],
+  territory_steward: (id, accept) => ["decide_territory_stewardship", { p_request_id: id, p_approve: accept }],
+};
+const isDecided = (kind: PendingKind): kind is DecidedKind => kind in DECIDE;
+
+function ClaimActions({ item, kind }: { item: PlatformPendingItem; kind: DecidedKind }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const decide = async (accept: boolean) => {
     setBusy(true);
-    const { error } = await (supabase as any).rpc(kind === "claim" ? "decide_guild_claim" : "decide_company_claim", { p_id: item.item_id, p_accept: accept });
+    const [fn, args] = DECIDE[kind](item.item_id, accept);
+    const { error } = await (supabase as any).rpc(fn, args);
     setBusy(false);
     if (error) { toast.error(t("uiAdminPending.claimFailed")); return; }
     toast.success(t(accept ? "uiAdminPending.claimAccepted" : "uiAdminPending.claimRefused", { name: item.title }));
@@ -61,7 +75,7 @@ function ItemRow({ kind, item }: { kind: PendingKind; item: PlatformPendingItem 
         </p>
       </Link>
       {item.severity === "high" && <Badge variant="destructive" className="shrink-0 text-[10px]">{t("uiAdminPending.severityHigh")}</Badge>}
-      {(kind === "claim" || kind === "company_claim") && <ClaimActions item={item} kind={kind} />}
+      {isDecided(kind) && <ClaimActions item={item} kind={kind} />}
     </li>
   );
 }

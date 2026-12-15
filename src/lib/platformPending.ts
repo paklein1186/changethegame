@@ -15,12 +15,13 @@ export type PlatformPendingItem = {
 };
 
 /** Ordre d'affichage : ce qui attend une décision d'abord, les nouvelles inscriptions pour finir. */
-export const PENDING_KINDS = ["claim", "company_claim", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
+export const PENDING_KINDS = ["claim", "company_claim", "territory_steward", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
 export type PendingKind = (typeof PENDING_KINDS)[number];
 
 /**
- * Page qui liste toute la sorte, quand elle existe : les revendications se décident ici ou sur la fiche, et aucun
- * écran de la plateforme ne liste les paiements en échec (ils appartiennent aux guildes, chaque ligne mène à la sienne).
+ * Page qui liste toute la sorte, quand elle existe : les revendications et les demandes de stewardship des territoires
+ * sans steward se décident ici ou sur la fiche, et aucun écran de la plateforme ne liste les paiements en échec (ils
+ * appartiennent aux guildes, chaque ligne mène à la sienne).
  */
 export const PENDING_KIND_LINKS: Partial<Record<PendingKind, string>> = {
   report: "/admin/content/reports",

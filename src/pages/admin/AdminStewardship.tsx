@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { assignTerritorySteward } from "@/lib/territoryStewardship";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -248,20 +249,9 @@ export default function AdminStewardship() {
         return;
       }
 
-      const { error } = await supabase.from("trust_edges").insert({
-        from_node_id: assignUserId,
-        from_node_type: "profile" as any,
-        to_node_id: assignTerritoryId,
-        to_node_type: "territory" as any,
-        edge_type: "stewardship" as any,
-        score: 1,
-        tags: ["admin-assigned"],
-        created_by: assignUserId,
-        status: "active" as any,
-        visibility: "public" as any,
-      });
-
-      if (error) throw error;
+      // Une nomination est une demande au nom de la personne, acceptée par l'admin : la base écrit le lien
+      // (assign_territory_steward), l'écran ne le crée plus lui-même.
+      await assignTerritorySteward(assignTerritoryId, assignUserId);
       toast({ title: t("adminStewardship.toast.stewardshipAssigned") });
       qc.invalidateQueries({ queryKey: ["admin-stewardship-edges"] });
       setShowAssign(false);

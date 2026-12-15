@@ -1,9 +1,10 @@
 /**
  * TerritoryStewardsSidebar.tsx
  * Sidebar widget displaying territory stewards with request stewardship functionality.
+ * Requests and decisions go through request_territory_stewardship / decide_territory_stewardship: the screen never
+ * writes the stewardship link itself (PA's decision, 2026-12-15: stewards are validated by a steward in place).
  */
 
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,6 +15,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { decideTerritoryStewardship, requestTerritoryStewardship } from "@/lib/territoryStewardship";
 
 interface TerritoryStewardsSidebarProps {
   territoryId: string;
@@ -64,7 +66,7 @@ export function TerritoryStewardsSidebar({
     queryFn: async () => {
       const { data } = await (supabase
         .from("stewardship_requests" as any)
-        .select("id, requester_user_id, created_at, note") as any)
+        .select("id, requester_user_id, created_at, motivation") as any)
         .eq("territory_id", territoryId)
         .eq("status", "pending");
       if (!data || data.length === 0) return [];
@@ -83,15 +85,7 @@ export function TerritoryStewardsSidebar({
   });
 
   const requestMutation = useMutation({
-    mutationFn: async () => {
-      const { error } = await (supabase
-        .from("stewardship_requests" as any)
-        .insert({
-          territory_id: territoryId,
-          requester_user_id: currentUser.id,
-        } as any) as any);
-      if (error) throw error;
-    },
+    mutationFn: () => requestTerritoryStewardship(territoryId, null),
     onSuccess: () => {
       toast({ title: t("stewardsSidebar.toast.requestSent"), description: t("stewardsSidebar.toast.requestSentDesc") });
       queryClient.invalidateQueries({ queryKey: ["stewardship-request", territoryId] });
@@ -101,59 +95,17 @@ export function TerritoryStewardsSidebar({
     },
   });
 
-  const approveMutation = useMutation({
-    mutationFn: async ({ requestId, userId }: { requestId: string; userId: string }) => {
-      // Approve: update request status
-      const { error: updateError } = await (supabase
-        .from("stewardship_requests" as any)
-        .update({
-          status: "approved",
-          reviewed_by_user_id: currentUser.id,
-          reviewed_at: new Date().toISOString(),
-        } as any) as any)
-        .eq("id", requestId);
-      if (updateError) throw updateError;
-
-      // Create stewardship trust edge
-      const { error: edgeError } = await (supabase
-        .from("trust_edges")
-        .insert({
-          from_node_id: userId,
-          from_node_type: "profile" as any,
-          to_node_id: territoryId,
-          to_node_type: "territory" as any,
-          edge_type: "stewardship" as any,
-          created_by: currentUser.id,
-          score: 1,
-          tags: ["steward-approved"],
-        }) as any);
-      if (edgeError) throw edgeError;
-    },
-    onSuccess: () => {
-      toast({ title: t("stewardsSidebar.toast.approved") });
+  // The database checks that the decider is a steward of this territory (or a platform admin) and writes the link.
+  const decideMutation = useMutation({
+    mutationFn: ({ requestId, approve }: { requestId: string; approve: boolean }) => decideTerritoryStewardship(requestId, approve),
+    onSuccess: (status) => {
+      toast({ title: t(status === "approved" ? "stewardsSidebar.toast.approved" : "stewardsSidebar.toast.rejected") });
       queryClient.invalidateQueries({ queryKey: ["stewardship-pending-requests", territoryId] });
       queryClient.invalidateQueries({ queryKey: ["territory-portal-stewards", territoryId] });
+      queryClient.invalidateQueries({ queryKey: ["home-pending-actions"] });
     },
     onError: () => {
-      toast({ title: t("stewardsSidebar.toast.approveFailed"), variant: "destructive" });
-    },
-  });
-
-  const rejectMutation = useMutation({
-    mutationFn: async (requestId: string) => {
-      const { error } = await (supabase
-        .from("stewardship_requests" as any)
-        .update({
-          status: "rejected",
-          reviewed_by_user_id: currentUser.id,
-          reviewed_at: new Date().toISOString(),
-        } as any) as any)
-        .eq("id", requestId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast({ title: t("stewardsSidebar.toast.rejected") });
-      queryClient.invalidateQueries({ queryKey: ["stewardship-pending-requests", territoryId] });
+      toast({ title: t("stewardsSidebar.toast.decideFailed"), variant: "destructive" });
     },
   });
 
@@ -226,13 +178,16 @@ export function TerritoryStewardsSidebar({
                 <AvatarImage src={req.avatar_url ?? undefined} />
                 <AvatarFallback className="text-[9px]">{req.name?.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="text-xs font-medium truncate flex-1">{req.name}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium truncate">{req.name}</p>
+                {req.motivation && <p className="text-[11px] text-muted-foreground line-clamp-2">{req.motivation}</p>}
+              </div>
               <Button
                 size="sm"
                 variant="ghost"
                 className="h-6 w-6 p-0 text-green-600 hover:text-green-700"
-                onClick={() => approveMutation.mutate({ requestId: req.id, userId: req.requester_user_id })}
-                disabled={approveMutation.isPending}
+                onClick={() => decideMutation.mutate({ requestId: req.id, approve: true })}
+                disabled={decideMutation.isPending}
               >
                 <Check className="h-3.5 w-3.5" />
               </Button>
@@ -240,8 +195,8 @@ export function TerritoryStewardsSidebar({
                 size="sm"
                 variant="ghost"
                 className="h-6 w-6 p-0 text-destructive hover:text-destructive/80"
-                onClick={() => rejectMutation.mutate(req.id)}
-                disabled={rejectMutation.isPending}
+                onClick={() => decideMutation.mutate({ requestId: req.id, approve: false })}
+                disabled={decideMutation.isPending}
               >
                 ✕
               </Button>

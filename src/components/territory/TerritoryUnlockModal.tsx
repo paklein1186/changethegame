@@ -1,13 +1,16 @@
 /**
  * TerritoryUnlockModal.tsx
  * ─────────────────────────────────────────────────────────────────────────────
- * Multi-step modal for "unlocking" (pioneering) a territory that has no steward yet.
+ * Multi-step modal for asking to pioneer a territory that has no steward yet.
  *
  * Steps:
  *  1. Welcome — explain what pioneering means (XP requirements check)
- *  2. Customize — set territory description, cover images, tags
- *  3. Commitment — territorial stewardship pledge + confirm
- *  4. Success — earn Pioneer badge, redirect to portal
+ *  2. Motivation — what the person sees for the territory, sent with the request
+ *  3. Commitment — territorial stewardship pledge + send the request
+ *  4. Sent — the request waits for a platform admin (no steward to decide yet)
+ *
+ * Nobody becomes steward here (PA's decision, 2026-12-15): the modal only files a request
+ * (request_territory_stewardship); the stewardship link is written by the database once the request is accepted.
  *
  * Checks:
  *  - User must be XP level ≥ 3 (Seedling) to pioneer a Town
@@ -18,7 +21,6 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -29,12 +31,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Sprout, Star, Shield, TreePine, Zap,
+  Sprout, Star, Shield, TreePine, Clock,
   CheckCircle2, ArrowRight, ChevronLeft, AlertCircle, Globe,
 } from "lucide-react";
+import { requestTerritoryStewardship, StewardshipRequestError } from "@/lib/territoryStewardship";
 
 /* ── XP requirements per level ── */
 const UNLOCK_REQUIREMENTS: Record<string, { minXpLevel: number }> = {
@@ -62,85 +64,33 @@ interface TerritoryUnlockModalProps {
 }
 
 /* ── Mutation ── */
-function useUnlockTerritory() {
+function useRequestPioneer() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({
-      territoryId,
-      userId,
-      summary,
-      imageUrls,
-      tags,
-    }: {
-      territoryId: string;
-      userId: string;
-      summary: string;
-      imageUrls: string[];
-      tags: string[];
-    }) => {
-      // Pre-flight: check if stewardship edge already exists
-      const { data: existing } = await (supabase.from("trust_edges") as any)
-        .select("id")
-        .eq("from_node_id", userId)
-        .eq("to_node_id", territoryId)
-        .eq("edge_type", "stewardship")
-        .maybeSingle();
-      if (existing) throw new Error(t("unlockModal.toast.alreadySteward"));
+    mutationFn: async ({ territoryId, userId, motivation }: { territoryId: string; userId: string; motivation: string }) => {
+      // The request only: the database writes the stewardship link once a platform admin accepts it.
+      await requestTerritoryStewardship(territoryId, motivation);
 
-      // 1. Update territory with summary and meta
-      const { error: terrErr } = await supabase
-        .from("territories")
-        .update({
-          summary,
-          stats: { images: imageUrls, tags },
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", territoryId);
-      if (terrErr) throw terrErr;
-
-      // 2. Upsert pioneer steward edge (safe against race conditions)
-      await (supabase.from("trust_edges") as any).insert({
-        from_node_id: userId,
-        from_node_type: "profile",
-        to_node_id: territoryId,
-        to_node_type: "territory",
-        edge_type: "stewardship",
-        score: 5,
-        tags: ["pioneer"],
-        status: "active",
-        created_by: userId,
-      } as any);
-
-      // 3. Set territory as user's primary territory
+      // Set territory as user's primary territory
       await supabase
         .from("profiles")
         .update({ territory_id: territoryId } as any)
         .eq("user_id", userId);
-
-      // 4. Award XP for pioneering
-      await (supabase.from("xp_events" as any) as any).insert({
-        user_id: userId,
-        event_type: "TERRITORY_PIONEER",
-        xp_amount: 50,
-        related_entity_id: territoryId,
-        related_entity_type: "territory",
-        description: `Pioneered territory: ${territoryId}`,
+    },
+    onSuccess: (_data, { territoryId }) => {
+      // Step 4 says the request is sent; the sidebar shows it as pending.
+      qc.invalidateQueries({ queryKey: ["stewardship-request", territoryId] });
+    },
+    onError: (e: unknown) => {
+      const reason = e instanceof StewardshipRequestError ? e.reason : "failed";
+      toast({
+        title: t("unlockModal.toast.failed"),
+        description: reason === "alreadySteward" ? t("unlockModal.toast.alreadySteward") : undefined,
+        variant: "destructive",
       });
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["territory-detail"] });
-      qc.invalidateQueries({ queryKey: ["territory-member-count"] });
-      qc.invalidateQueries({ queryKey: ["territory-portal-stewards"] });
-      qc.invalidateQueries({ queryKey: ["territory-portal-grid"] });
-      qc.invalidateQueries({ queryKey: ["territory-is-admin"] });
-      qc.invalidateQueries({ queryKey: ["territory-stewards"] });
-      toast({ title: t("unlockModal.toast.unlocked"), description: t("unlockModal.toast.unlockedDesc") });
-    },
-    onError: (e: any) => {
-      toast({ title: t("unlockModal.toast.failed"), description: e.message, variant: "destructive" });
     },
   });
 }
@@ -172,35 +122,20 @@ export function TerritoryUnlockModal({
   currentUserId,
 }: TerritoryUnlockModalProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [summary, setSummary] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [imageUrls, setImageUrls] = useState<string[]>([]);
-  const [tags, setTags] = useState("");
   const [pledgeChecked, setPledgeChecked] = useState(false);
 
   const req = UNLOCK_REQUIREMENTS[territory.level?.toUpperCase()] ?? UNLOCK_REQUIREMENTS["TOWN"];
   const canUnlock = currentUserXpLevel >= req.minXpLevel;
 
-  const unlockMutation = useUnlockTerritory();
+  const requestMutation = useRequestPioneer();
 
-  const handleAddImage = () => {
-    if (imageUrl.trim()) {
-      setImageUrls(prev => [...prev, imageUrl.trim()]);
-      setImageUrl("");
-    }
-  };
-
-  const handleUnlock = async () => {
-    await unlockMutation.mutateAsync({
-      territoryId: territory.id,
-      userId: currentUserId,
-      summary,
-      imageUrls,
-      tags: tags.split(",").map(t => t.trim()).filter(Boolean),
-    });
-    setStep(4);
+  const handleRequest = () => {
+    requestMutation.mutate(
+      { territoryId: territory.id, userId: currentUserId, motivation: summary },
+      { onSuccess: () => setStep(4) },
+    );
   };
 
   return (
@@ -288,7 +223,7 @@ export function TerritoryUnlockModal({
           </div>
         )}
 
-        {/* ── Step 2: Customize ── */}
+        {/* ── Step 2: Motivation ── */}
         {step === 2 && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
@@ -304,53 +239,9 @@ export function TerritoryUnlockModal({
                 placeholder={t("unlockModal.step2.descPlaceholder", { name: territory.name })}
                 value={summary}
                 onChange={e => setSummary(e.target.value)}
+                maxLength={1000}
                 rows={4}
                 className="resize-none text-sm"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium">
-                {t("unlockModal.step2.coverImagesLabel")} <span className="text-muted-foreground">{t("unlockModal.step2.coverImagesHint")}</span>
-              </Label>
-              <div className="flex gap-2">
-                <Input
-                  placeholder={t("unlockModal.step2.urlPlaceholder")}
-                  value={imageUrl}
-                  onChange={e => setImageUrl(e.target.value)}
-                  className="text-sm"
-                  onKeyDown={e => e.key === "Enter" && handleAddImage()}
-                />
-                <Button size="sm" variant="outline" onClick={handleAddImage}>{t("unlockModal.step2.add")}</Button>
-              </div>
-              {imageUrls.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {imageUrls.map((url, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-muted text-xs text-muted-foreground"
-                    >
-                      <span className="truncate max-w-[140px]">{url.split("/").pop()}</span>
-                      <button
-                        onClick={() => setImageUrls(prev => prev.filter((_, j) => j !== i))}
-                        className="text-muted-foreground hover:text-destructive"
-                      >×</button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ter-tags" className="text-xs font-medium">
-                {t("unlockModal.step2.tagsLabel")} <span className="text-muted-foreground">{t("unlockModal.step2.tagsHint")}</span>
-              </Label>
-              <Input
-                id="ter-tags"
-                placeholder={t("unlockModal.step2.tagsPlaceholder")}
-                value={tags}
-                onChange={e => setTags(e.target.value)}
-                className="text-sm"
               />
             </div>
 
@@ -400,11 +291,11 @@ export function TerritoryUnlockModal({
                 <ChevronLeft className="h-3.5 w-3.5" /> {t("unlockModal.step3.back")}
               </Button>
               <Button
-                onClick={handleUnlock}
-                disabled={!pledgeChecked || unlockMutation.isPending}
+                onClick={handleRequest}
+                disabled={!pledgeChecked || requestMutation.isPending}
                 className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white"
               >
-                {unlockMutation.isPending ? (
+                {requestMutation.isPending ? (
                   t("unlockModal.step3.unlocking")
                 ) : (
                   <>
@@ -416,35 +307,21 @@ export function TerritoryUnlockModal({
           </div>
         )}
 
-        {/* ── Step 4: Success ── */}
+        {/* ── Step 4: Request sent ── */}
         {step === 4 && (
           <div className="text-center py-6 space-y-5">
             <div className="h-20 w-20 rounded-full bg-primary/15 border-4 border-primary/30 flex items-center justify-center mx-auto">
-              <TreePine className="h-10 w-10 text-primary" />
+              <Clock className="h-10 w-10 text-primary" />
             </div>
             <div>
               <h3 className="text-lg font-display font-bold text-foreground">
-                {t("unlockModal.step4.alive", { name: territory.name })}
+                {t("unlockModal.step4.sent")}
               </h3>
               <p className="text-sm text-muted-foreground mt-2">
-                {t("unlockModal.step4.foundingSteward")}
+                {t("unlockModal.step4.sentDesc", { name: territory.name })}
               </p>
             </div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30">
-              <Zap className="h-4 w-4 text-amber-500" />
-              <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">{t("unlockModal.step4.xpEarned")}</span>
-              <Badge className="bg-amber-500 text-white text-[10px] border-0">{t("unlockModal.step4.pioneerBadge")}</Badge>
-            </div>
             <div className="flex justify-center gap-3 pt-2">
-              <Button
-                onClick={() => {
-                  onClose();
-                  navigate(`/territories/${territory.slug ?? territory.id}?tab=admin`);
-                }}
-                className="gap-1.5"
-              >
-                <Shield className="h-3.5 w-3.5" /> {t("unlockModal.step4.openAdminPanel")}
-              </Button>
               <Button
                 variant="outline"
                 onClick={() => {

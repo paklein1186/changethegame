@@ -475,7 +475,17 @@ export default function TerritoryPortal() {
           </TabsContent>
 
           {canAdmin && (
-            <TabsContent value="admin" className="mt-6">
+            <TabsContent value="admin" className="mt-6 space-y-6">
+              {/* The stewards sidebar (and its pending requests) only shows on wide screens: « À traiter » links here. */}
+              <div className="xl:hidden">
+                <TerritoryStewardsSidebar
+                  territoryId={resolvedId!}
+                  territoryName={territory.name}
+                  stewards={stewards}
+                  isPioneerTerritory={isPioneerTerritory}
+                  userXpLevel={xpLevel}
+                />
+              </div>
               <TerritoryAdminPanel
                 territoryId={resolvedId!}
                 territoryName={territory.name}

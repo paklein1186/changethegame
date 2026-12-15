@@ -19,7 +19,8 @@ export type PendingKind =
   | "skill_to_confirm"
   | "quest_proposal"
   | "assistant_proposal"
-  | "entity_edit";
+  | "entity_edit"
+  | "territory_steward";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -36,6 +37,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "guild_application",
   "quest_proposal",
   "entity_edit",
+  "territory_steward",
   "role_request",
   "affiliation",
   "claim",
@@ -85,6 +87,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "entity_edit":
       // Le panneau des suggestions, en haut de la fiche, pour ses responsables.
       return suggestionsHref(a.context_type, id);
+    case "territory_steward":
+      // L'onglet d'administration du territoire montre les demandes en attente, sur tous les écrans.
+      return `/territories/${id}?tab=admin`;
   }
 }
 

@@ -3413,7 +3413,8 @@
       "requestFailed": "Échec de l'envoi de la demande",
       "approved": "Stewardship approuvé !",
       "approveFailed": "Échec de l'approbation",
-      "rejected": "Demande rejetée"
+      "rejected": "Demande rejetée",
+      "decideFailed": "La décision n'a pas été enregistrée."
     }
   },
   "guestPortal": {
@@ -3610,21 +3611,18 @@
     ],
     "toast": {
       "alreadySteward": "Vous êtes déjà steward de ce territoire.",
-      "unlocked": "Territoire débloqué ! 🌱",
-      "unlockedDesc": "Vous êtes maintenant le steward fondateur.",
-      "failed": "Échec du déblocage"
+      "failed": "La demande n'a pas pu être envoyée"
     },
     "dialogTitle": "Devenir pionnier de {{name}}",
     "stepOf": "Étape {{step}} sur 3",
     "step1": {
       "whatIsPioneering": "Qu'est-ce que devenir pionnier ?",
-      "introPart1": "En tant que pionnier, vous devenez le steward fondateur de ",
-      "introPart2": ". Vous donnerez le ton, accueillerez les nouveaux membres et aiderez ce territoire à s'épanouir au sein du réseau CTG.",
+      "introPart1": "Devenir pionnier, c'est demander à être le premier steward de ",
+      "introPart2": ". Aucun steward n'y est encore en place : l'équipe de la plateforme examine votre demande. Une fois acceptée, vous donnerez le ton, accueillerez les nouveaux membres et aiderez ce territoire à s'épanouir au sein du réseau CTG.",
       "benefits": [
-        "Gagnez le badge Pionnier (+50 XP)",
-        "Apparaissez comme steward fondateur dans le portail",
-        "Accédez aux outils d'administration du territoire",
-        "Personnalisez le portail du territoire"
+        "Votre demande est lue par l'équipe de la plateforme",
+        "Acceptée, elle fait de vous le steward fondateur du portail",
+        "Vous accédez alors aux outils d'administration du territoire et personnalisez son portail"
       ],
       "meetsRequirements": "Vous remplissez les conditions",
       "levelNotMet": "Condition de niveau non remplie",
@@ -3634,17 +3632,10 @@
       "continue": "Continuer"
     },
     "step2": {
-      "giveVoice": "Donnez une voix à {{name}}. Ces informations apparaîtront sur le portail public.",
-      "descriptionLabel": "Description du territoire",
+      "giveVoice": "Dites ce que vous voyez pour {{name}} et ce que vous comptez y faire. Ce texte accompagne votre demande.",
+      "descriptionLabel": "Votre motivation",
       "optional": "(facultatif)",
-      "descPlaceholder": "Qu'est-ce qui rend {{name}} spécial ? Décrivez son écosystème, sa communauté et ses projets régénératifs...",
-      "coverImagesLabel": "URLs des images de couverture",
-      "coverImagesHint": "(une par ligne ou ajoutez via le bouton)",
-      "urlPlaceholder": "https://exemple.com/photo.jpg",
-      "add": "Ajouter",
-      "tagsLabel": "Tags",
-      "tagsHint": "(séparés par des virgules)",
-      "tagsPlaceholder": "régénératif, permaculture, agriculture urbaine...",
+      "descPlaceholder": "Qu'est-ce qui vous lie à {{name}} ? Son écosystème, sa communauté, les projets que vous voulez y porter...",
       "back": "Précédent",
       "continue": "Continuer"
     },
@@ -3652,17 +3643,14 @@
       "pledgeTitle": "Serment du steward",
       "acceptPledgePart1": "J'accepte le serment de steward pour ",
       "acceptPledgePart2": "",
-      "unlocking": "Déblocage...",
-      "pioneerThisTerritory": "Devenir pionnier de ce territoire",
+      "unlocking": "Envoi...",
+      "pioneerThisTerritory": "Envoyer ma demande",
       "back": "Précédent"
     },
     "step4": {
-      "alive": "{{name}} est maintenant vivant ! 🌱",
-      "foundingSteward": "Vous êtes le steward fondateur. Le portail est maintenant actif et visible pour le monde.",
-      "xpEarned": "+50 XP gagné",
-      "pioneerBadge": "Pionnier",
-      "openAdminPanel": "Ouvrir le panneau d'administration",
-      "backToPortal": "Retour au portail"
+      "backToPortal": "Retour au portail",
+      "sent": "Demande envoyée",
+      "sentDesc": "Aucun steward n'est encore en place sur {{name}} : l'équipe de la plateforme examine votre demande. Vous recevrez une notification dès qu'elle sera décidée ; d'ici là, vous n'êtes pas encore steward."
     }
   },
   "ecosystemTab": {
@@ -15326,7 +15314,9 @@
       "assistant_proposal_one": "{{count}} proposition de votre assistant",
       "assistant_proposal_other": "{{count}} propositions de votre assistant",
       "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
-      "entity_edit_other": "{{count}} modifications suggérées pour votre fiche"
+      "entity_edit_other": "{{count}} modifications suggérées pour votre fiche",
+      "territory_steward_one": "{{count}} demande de stewardship pour votre territoire",
+      "territory_steward_other": "{{count}} demandes de stewardship pour votre territoire"
     },
     "actions": {
       "booking": "Répondre",
@@ -15342,7 +15332,8 @@
       "skill_to_confirm": "Confirmer",
       "quest_proposal": "Décider",
       "assistant_proposal": "Publier",
-      "entity_edit": "Décider"
+      "entity_edit": "Décider",
+      "territory_steward": "Décider"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15937,6 +15928,22 @@
     "methodologyStewardAdded": {
       "title": "Vous êtes gardien·ne d'une méthodologie",
       "body": "{{actor}} vous nomme gardien·ne de « {{methodology}} »"
+    },
+    "territoryStewardRequested": {
+      "title": "Demande de stewardship pour {{territory}}",
+      "body": "{{actor}} demande à devenir steward de {{territory}} : à accepter ou refuser"
+    },
+    "territoryPioneerRequested": {
+      "title": "Territoire sans steward : {{territory}}",
+      "body": "{{actor}} demande à en devenir le premier steward : à accepter ou refuser"
+    },
+    "territoryStewardAccepted": {
+      "title": "Vous êtes steward de {{territory}}",
+      "body": "Votre demande a été acceptée : l'administration du territoire vous est ouverte"
+    },
+    "territoryStewardRefused": {
+      "title": "Demande de stewardship non retenue",
+      "body": "Votre demande pour {{territory}} n'a pas été retenue"
     }
   },
   "guildDelete": {
@@ -16065,7 +16072,8 @@
       "payment_failed": "Paiements en échec",
       "idea": "Idées nouvelles",
       "new_user": "Inscriptions des 7 derniers jours",
-      "company_claim": "Revendications de fiches d'acteurs"
+      "company_claim": "Revendications de fiches d'acteurs",
+      "territory_steward": "Territoires sans steward : demandes de stewardship"
     }
   },
   "notifSettings": {
