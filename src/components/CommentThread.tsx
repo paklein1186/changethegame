@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import { useState, useCallback, useRef } from "react";
 import { compressImage } from "@/lib/compressImage";
 import { motion, AnimatePresence } from "framer-motion";
@@ -292,7 +293,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
             </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium text-foreground">{author?.name ?? t("uiCommentThread.unknown")}</span>
+                <span className="font-medium text-foreground">{personName(author, t, t("uiCommentThread.unknown"))}</span>
                 <AdminBadge userId={comment.author_id} />
                 <span className="text-muted-foreground text-xs">{formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}</span>
               </div>

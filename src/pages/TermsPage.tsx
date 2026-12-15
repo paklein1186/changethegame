@@ -19,7 +19,7 @@ export const TERMS_SECTIONS: readonly LegalSectionSpec[] = [
   { id: "payments", links: [{ to: "/about?tab=cooperative", labelKey: "termsPage.cooperativeLink" }] },
   { id: "collectives" },
   { id: "liability" },
-  { id: "suspension", email: PRIVACY_EMAIL },
+  { id: "suspension", email: PRIVACY_EMAIL, links: [{ to: "/me?tab=account", labelKey: "privacyPage.accountLink" }] },
   { id: "changes" },
   { id: "contact", email: CONTACT_EMAIL },
 ];

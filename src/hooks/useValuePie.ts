@@ -64,7 +64,8 @@ export function useQuestValuePie(questId: string | undefined) {
           .in("user_id", userIds);
         const pMap = new Map((profiles || []).map((p) => [p.user_id, p]));
         entries.forEach((e) => {
-          e.profile = pMap.get(e.contributor_id) ?? { name: "Unknown", avatar_url: null };
+          // Sans profil : un compte supprimé, affiché « Compte supprimé » par l'écran (src/lib/deletedAccount.ts).
+          e.profile = pMap.get(e.contributor_id) as ValuePieEntry["profile"];
         });
       }
       return entries;
