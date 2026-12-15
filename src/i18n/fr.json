@@ -15269,8 +15269,22 @@
       "duplicate_recipient": "Une même personne apparaît deux fois dans la distribution.",
       "not_member": "Un bénéficiaire n'est pas membre de la quête (contributeur ou plus, ou contribution vérifiée).",
       "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
-      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution."
-    }
+      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution.",
+      "campaign_closed": "Cette campagne n'accepte plus de contributions.",
+      "not_owner": "Seule la personne qui a créé la quête, ou un·e admin de la plateforme, rembourse ses financeurs.",
+      "not_cancelled": "Annulez la quête avant de rembourser ses financeurs."
+    },
+    "contributeTitle": "Apporter des crédits à « {{title}} »",
+    "contributeButton": "Apporter {{amount}} crédits",
+    "contributeHint": "Les crédits sont débités de votre solde et vont au séquestre de la quête. Si la quête est annulée, ils vous sont rendus sur ce qui reste au séquestre.",
+    "funded": "{{amount}} crédits ajoutés au séquestre de la quête",
+    "cancelFailed": "L'annulation de la quête a échoué",
+    "refundFunders_one": "{{credits}} crédits rendus à {{count}} financeur·euse.",
+    "refundFunders_other": "{{credits}} crédits rendus à {{count}} financeur·euses.",
+    "refundCreator": "{{credits}} crédits de budget rendus à la personne qui a créé la quête.",
+    "refundNotCovered": "{{credits}} crédits n'ont pas pu être rendus : ils avaient déjà été versés depuis le séquestre.",
+    "refundEscrowLeft": "{{credits}} crédits restent au séquestre : aucun débit enregistré ne leur correspond.",
+    "refundNothing": "Rien à rembourser."
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",

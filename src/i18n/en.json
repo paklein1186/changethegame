@@ -15269,8 +15269,22 @@
       "duplicate_recipient": "The same person appears twice in the distribution.",
       "not_member": "A recipient is not a member of the quest (contributor or above, or a verified contribution).",
       "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
-      "direct_write": "The escrow only changes through funding or a distribution."
-    }
+      "direct_write": "The escrow only changes through funding or a distribution.",
+      "campaign_closed": "This campaign no longer accepts contributions.",
+      "not_owner": "Only the person who created the quest, or a platform admin, refunds its funders.",
+      "not_cancelled": "Cancel the quest before refunding its funders."
+    },
+    "contributeTitle": "Contribute credits to “{{title}}”",
+    "contributeButton": "Contribute {{amount}} credits",
+    "contributeHint": "The credits are debited from your balance and go to the quest's escrow. If the quest is cancelled, they are returned to you from what remains in the escrow.",
+    "funded": "{{amount}} credits added to the quest's escrow",
+    "cancelFailed": "Cancelling the quest failed",
+    "refundFunders_one": "{{credits}} credits returned to {{count}} funder.",
+    "refundFunders_other": "{{credits}} credits returned to {{count}} funders.",
+    "refundCreator": "{{credits}} budget credits returned to the person who created the quest.",
+    "refundNotCovered": "{{credits}} credits could not be returned: they had already been paid out from the escrow.",
+    "refundEscrowLeft": "{{credits}} credits remain in the escrow: no recorded debit matches them.",
+    "refundNothing": "Nothing to refund."
   },
   "guildQuestNeeds": {
     "title": "Quest needs ({{count}})",
