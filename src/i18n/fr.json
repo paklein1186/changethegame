@@ -4608,8 +4608,9 @@
       "participants_other": "{{count}} participants",
       "noDateYet": "Pas encore de date : planifiez la première séance"
     },
-    "needsGuest": "Les besoins et propositions de cette quête sont visibles par ses membres.",
-    "needsGuestLogin": "Se connecter pour proposer son aide"
+    "needsGuest": "Pour proposer votre aide ou voir les contributions, il faut un compte.",
+    "needsGuestLogin": "Créer un compte",
+    "offerHelpGuest": "Je peux aider"
   },
   "questHosts": {
     "hostedBy": "Porté par",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { needSignupLink } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check, Building2, Plus } from "lucide-react";
@@ -359,7 +360,7 @@ export function NeedsExplore() {
                     )
                   )}
                   {!currentUser.id && (
-                    <Button size="sm" asChild><Link to="/login">{t("needsExplore.loginToHelp")}</Link></Button>
+                    <Button size="sm" asChild><Link to={needSignupLink({ id: r.need_id, quest_id: r.quest_id })}>{t("needsExplore.loginToHelp")}</Link></Button>
                   )}
                   <Button size="sm" variant="outline" className="gap-1.5" asChild>
                     <Link to={`/quests/${r.quest_id}`}>{t("needsExplore.seeQuest")} <ArrowRight className="h-3.5 w-3.5" /></Link>
