@@ -9982,7 +9982,17 @@
     "invitationSent": "Invitation sent!",
     "emailSent": "Email sent!",
     "pleaseTryAgainLater": "Please try again later.",
-    "emailExampleCom": "email@example.com"
+    "emailExampleCom": "email@example.com",
+    "createLink": "Create an invitation link",
+    "createAnotherLink": "Create another link",
+    "copyLink": "Copy link",
+    "oneUseLinkHint": "Each link lets one person in, once, for 14 days, even when entry is by invitation only.",
+    "failedToCreateLink": "Could not create the invitation link",
+    "failedToInvite": "Could not invite this person",
+    "linkCopiedHint": "Share this link to invite people to \"{{name}}\"",
+    "userNotified": "{{name}} has been notified.",
+    "someone": "This person",
+    "emailSentTo": "Invitation sent to {{email}}"
   },
   "uiLeaderboardTab": {
     "allTime": "All time",
@@ -17562,5 +17572,28 @@
   },
   "deletedAccount": {
     "name": "Deleted account"
+  },
+  "joinEntity": {
+    "acceptInvitation": "Accept the invitation",
+    "duesHint": "You are a member. Membership with dues opens full access: see the Dues card.",
+    "onboardingInviteOnly_one": "One structure you picked is open by invitation only: you have not joined it.",
+    "onboardingInviteOnly_other": "{{count}} structures you picked are open by invitation only: you have not joined them.",
+    "outcome": {
+      "member": "You are a member",
+      "already_member": "You are already a member",
+      "applied": "Application sent",
+      "pending": "You already have a pending application"
+    },
+    "refusal": {
+      "invite_required": "Entry is by invitation only",
+      "invite_invalid": "This invitation link has expired or was already used",
+      "not_found": "Not found or removed",
+      "sign_in": "Sign in to join",
+      "failed": "Could not join"
+    },
+    "refusalHint": {
+      "invite_required": "Ask its admins for an invitation.",
+      "invite_invalid": "Ask the person who invited you for a new link."
+    }
   }
 }

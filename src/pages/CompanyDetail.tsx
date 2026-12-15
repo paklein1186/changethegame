@@ -41,6 +41,7 @@ import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
 import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { SocialLinksDisplay } from "@/components/SocialLinks";
 import { EntityJoinButton } from "@/components/EntityJoinButton";
+import { useRememberInviteRef } from "@/hooks/useInviteRef";
 import { EntityFollowersCount } from "@/components/FollowersDialog";
 import {
   useCompanyById, useQuestsForCompany, useBookingsForCompany,
@@ -71,6 +72,8 @@ export default function CompanyDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: company, isLoading } = useCompanyById(id);
+  // Lien d'invitation (?ref=invite.<jeton>) : gardé le temps de se connecter, consommé par join_entity.
+  useRememberInviteRef("company", id);
   // Fiche fusionnée dans une autre (admin_merge_companies) : sa page mène à la fiche gardée. Lue par une fonction,
   // parce que la fiche supprimée n'est plus lisible ; lancée tout de suite pour ne pas attendre l'échec de la lecture.
   const location = useLocation();
