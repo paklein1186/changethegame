@@ -1387,6 +1387,20 @@
       "when": 1797346296083,
       "tag": "0197_agent_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1797354491349,
+      "tag": "0198_profile_private_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1797354535324,
+      "tag": "0199_reward_journals_server_only",
+      "breakpoints": true
     }
   ]
 }

@@ -15818,6 +15818,7 @@ export type Database = {
         Args: { _drop: string[]; _keep: string }
         Returns: Json
       }
+      admin_profile_balances: { Args: { p_limit?: number }; Returns: Json }
       admin_quest_credit_escrows: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -16224,6 +16225,7 @@ export type Database = {
         }
         Returns: Json
       }
+      ctg_leaderboard: { Args: { p_limit?: number }; Returns: Json }
       decide_affiliation: {
         Args: { p_accept: boolean; p_id: string; p_reason?: string }
         Returns: undefined
@@ -17274,6 +17276,7 @@ export type Database = {
           topic_id: string
         }[]
       }
+      guild_members_ctg_total: { Args: { p_guild_id: string }; Returns: number }
       guild_members_only_allows: {
         Args: { _guild_id: string; _kind: string; _user_id: string }
         Returns: boolean
@@ -17801,6 +17804,7 @@ export type Database = {
         Args: { p_amount_cents: number; p_currency?: string }
         Returns: Json
       }
+      my_profile_balances: { Args: Record<PropertyKey, never>; Returns: Json }
       my_quest_access: { Args: { p_quest_id: string }; Returns: Json }
       my_quest_access_levels: {
         Args: { p_quest_ids: string[] }
