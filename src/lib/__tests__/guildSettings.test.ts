@@ -49,7 +49,7 @@ describe("rubriques des réglages de guilde", () => {
     const saved = { discussionTab: true, decisionProposerRole: "MEMBER", discussionAccess: "public" };
     expect(mergeFeatures(saved, { discussionTab: false })).toEqual({ ...saved, discussionTab: false });
     expect(mergeFeatures(null, { events: true })).toEqual({ events: true });
-    expect(TOOL_FEATURE_KEYS).not.toContain("decisionProposerRole");
+    for (const key of ["decisionProposerRole", "decisionMinLevel", "voteMinLevel"]) expect(TOOL_FEATURE_KEYS).not.toContain(key);
   });
 
   it("ne touche qu'aux territoires ajoutés ou retirés", () => {

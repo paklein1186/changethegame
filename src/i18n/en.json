@@ -4047,7 +4047,9 @@
       "statusChanged": "Decision {{status}}",
       "outcomeSaved": "Outcome saved",
       "voteChangeNotAllowed": "Vote change not allowed",
-      "voteRecorded": "Vote recorded"
+      "voteRecorded": "Vote recorded",
+      "voteRefused": "Your vote was not recorded",
+      "updateRefused": "The decision was not changed"
     },
     "form": {
       "titleLabel": "Title / Question",
@@ -4110,7 +4112,12 @@
     "noObjections": "No objections — consent achieved",
     "quorumLine": "Quorum: {{current}}/{{target}}",
     "met": "Met",
-    "notMet": "Not met"
+    "notMet": "Not met",
+    "voteLevelRequired": {
+      "2": "Only members of the guild, with dues paid if it has any, vote here.",
+      "3": "Only active members (a level 3 badge or plan) vote in this guild.",
+      "5": "Only admins vote in this guild."
+    }
   },
   "guildRituals": {
     "title": "Meetings",
@@ -14728,7 +14735,8 @@
       "proposeDecisions": "Propose decisions",
       "vote": "Vote on decisions",
       "createQuests": "Create quests in the guild",
-      "createEvents": "Create events"
+      "createEvents": "Create events",
+      "seeDecisions": "See decisions"
     },
     "options": {
       "public": "Everyone",
@@ -14736,13 +14744,18 @@
       "MEMBER": "Members",
       "ADMIN": "Admins only",
       "MEMBERS": "Members",
-      "ADHERENTS": "Members whose dues are paid"
+      "ADHERENTS": "Members whose dues are paid",
+      "2": "Members (level 2)",
+      "2dues": "Members whose dues are paid (level 2)",
+      "3": "Active members (level 3)",
+      "5": "Admins (level 5)"
     },
     "discussionOff": "The discussion is turned off in Tools → Features.",
     "save": "Save",
     "saved": "Rules saved",
     "saveFailed": "The rules could not be saved",
-    "noDues": "The guild has no dues: the \"members whose dues are paid\" rules restrict nothing until it has some."
+    "noDues": "The guild has no dues: the \"members whose dues are paid\" rules restrict nothing until it has some.",
+    "levelsHint": "Level 3: a level 3 badge or plan, set in Badges. A decision can restrict its vote to some badges, never widen it."
   },
   "guildDuesMode": {
     "title": "Dues",

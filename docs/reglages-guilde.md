@@ -12,7 +12,7 @@ un seul endroit), passe 2 (« Régler / Gérer », « Qui peut… », un seul ch
 | --- | --- | --- | --- |
 | Régler | Profil | `identity`, `documents` | Nom, visuels, description, type, lieu physique, thèmes, territoires, liens ; documents |
 | Régler | Adhésion | `membership`, `membership-contributions` | Entrée libre, sur candidature ou sur invitation, questions, candidature avant de cotiser ; choix de cotisation (aucune, euros ou Coins) puis seulement ses réglages : formules, page Rejoindre, codes solidaires, virements, ou prix en Coins ; textes de l'adhésion (`adhesions-sieges.md`) |
-| Régler | Badges et accès | `roles`, `access`, `quest-classes` | Badges (description, niveau, durée), catégories d'appartenance, modèle de la guilde et niveau des formules, attribution ; « Qui peut… » (voir et publier dans la discussion, proposer des décisions, voter) puis qui voit les quêtes ; classes de quêtes (accès par défaut de chaque classe, quête au long cours, retrait) |
+| Régler | Badges et accès | `roles`, `access`, `quest-classes` | Badges (description, niveau, durée), catégories d'appartenance, modèle de la guilde et niveau des formules, attribution ; « Qui peut… » (voir et publier dans la discussion, voir les décisions, voter et proposer par niveau) puis qui voit les quêtes ; classes de quêtes (accès par défaut de chaque classe, quête au long cours, retrait) |
 | Régler | Outils | `features`, `services`, `availability` | Outils de la page (discussion, documents, événements, services des membres, rituels) ; services de la guilde et de ses membres ; disponibilités |
 | Régler | Intégrations | `website`, `mcp`, `agent` | Site relié et visibilité web, clés d'accès, agent |
 | Régler | Économie interne | `billing`, `accounting`, `governance`, `defaults` | Coins et crédits, valeur des contributions, sorties, poids des votes, OCU par défaut des quêtes |
@@ -27,7 +27,11 @@ Les règles « adhérents à jour de cotisation » (voter, créer des quêtes, c
 à l'écran (`guildDuesGate`) comme dans la base (`guild_members_only_allows`) : case non cochée ou guilde sans
 cotisation, rien n'est restreint ; créateur, admins et super-admins passent ; sinon il faut `guild_dues_in_order`
 (formules actives, sièges compris, Coins payés). La base l'impose aux quêtes (création, ou rattachement à la guilde) et
-aux événements ; le vote n'est contrôlé qu'à l'écran.
+aux événements, et à la lecture des décisions (`members_only_voting`, sauf une décision ouverte à tout le monde).
+
+Voter et proposer une décision se règlent par niveau (`voteMinLevel`, `decisionMinLevel` dans `features_config` : 2, 3
+ou 5 ; par défaut 2 pour voter, 3 pour proposer). La base l'impose (`guild_action_allows`, 20270119380000) ; l'ancien
+`decisionProposerRole` enregistré vaut 5 (ADMIN) ou 2 (MEMBER) tant que la guilde n'a pas choisi de niveau.
 
 `features_config` est écrit par deux pages : Outils (`TOOL_FEATURE_KEYS`) et « Qui peut… ». Chacune relit la valeur
 enregistrée et n'écrit que ses clés (`patchGuildFeatures`), pour ne pas effacer celles de l'autre.

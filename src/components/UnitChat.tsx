@@ -304,7 +304,8 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
   const createPoll = async (question: string, options: string[]) => {
     try {
       const threadId = await ensureThread();
-      await supabase.from("decision_polls").insert({ entity_type: entityType, entity_id: entityId, thread_id: threadId, question, options: JSON.stringify(options), created_by: currentUser.id });
+      const { error } = await supabase.from("decision_polls").insert({ entity_type: entityType, entity_id: entityId, thread_id: threadId, question, options: JSON.stringify(options), created_by: currentUser.id });
+      if (error) throw error;
       toast({ title: t("uiUnitChat.pollCreated") });
     } catch (e: any) { toast({ title: t("uiUnitChat.error"), description: e.message, variant: "destructive" }); }
   };
