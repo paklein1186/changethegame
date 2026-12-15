@@ -57,7 +57,7 @@ export function PiDesktopPanel() {
   // Reset volets when panel opens fresh
   useEffect(() => {
     if (isOpen && !isChatActive) {
-      setConvsOpen(true);
+      setConvsOpen(false);
     }
   }, [isOpen]);
 
@@ -152,6 +152,7 @@ export function PiDesktopPanel() {
           >
             <button
               onClick={() => setConvsOpen((v) => !v)}
+              aria-expanded={convsOpen}
               className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               <span>{t("pi.recentConversations")}</span>
