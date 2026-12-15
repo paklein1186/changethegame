@@ -443,6 +443,7 @@ DROP FUNCTION IF EXISTS public.need_response_sync_conversation(uuid);
 
 -- Conversation
 DROP POLICY IF EXISTS "cp_insert_not_need_response" ON public.conversation_participants;
+DROP POLICY IF EXISTS "cp_insert_anon_refused" ON public.conversation_participants;
 DROP POLICY IF EXISTS "conv_insert_not_need_response" ON public.conversations;
 DROP FUNCTION IF EXISTS public.is_need_response_conversation(uuid);
 DROP INDEX IF EXISTS public.conversations_quest_proposal_idx;
