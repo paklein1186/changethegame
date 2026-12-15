@@ -213,6 +213,7 @@ export function useCreatePost() {
       qc.invalidateQueries({ queryKey: ["feed-posts"] });
       qc.invalidateQueries({ queryKey: ["profile-wall-feed"] });
       qc.invalidateQueries({ queryKey: ["following-feed"] });
+      qc.invalidateQueries({ queryKey: ["fil-stream"] });
       qc.invalidateQueries({ queryKey: ["territory-posts"] });
       qc.invalidateQueries({ queryKey: ["guild-discussion"] });
       qc.invalidateQueries({ queryKey: ["room-posts"] });
@@ -287,6 +288,7 @@ export function useEditPost() {
       qc.invalidateQueries({ queryKey: ["feed-posts"] });
       qc.invalidateQueries({ queryKey: ["profile-wall-feed"] });
       qc.invalidateQueries({ queryKey: ["following-feed"] });
+      qc.invalidateQueries({ queryKey: ["fil-stream"] });
       qc.invalidateQueries({ queryKey: ["territory-posts"] });
       qc.invalidateQueries({ queryKey: ["post-translation", variables.postId] });
     },
@@ -306,6 +308,7 @@ export function useDeletePost() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["feed-posts"] });
       qc.invalidateQueries({ queryKey: ["following-feed"] });
+      qc.invalidateQueries({ queryKey: ["fil-stream"] });
       qc.invalidateQueries({ queryKey: ["profile-wall-feed"] });
     },
   });

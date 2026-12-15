@@ -1091,6 +1091,99 @@
       "activity": "Activité"
     }
   },
+  "fil": {
+    "subtitle": "Publications, échanges, nouvelles quêtes et nouvelles structures, au fil du temps",
+    "someone": "Quelqu’un",
+    "aPost": "une publication",
+    "inPlace": "dans",
+    "search": "Rechercher dans le Fil…",
+    "more": "Voir plus",
+    "empty": "Rien dans le Fil pour ces filtres.",
+    "emptyFollowing": "Rien de neuf chez les personnes et structures que vous suivez.",
+    "error": "Le Fil n’a pas pu se charger. Réessayez dans un instant.",
+    "scope": {
+      "label": "Portée",
+      "all": "Partout",
+      "following": "Mes suivis"
+    },
+    "kinds": {
+      "label": "Que voir",
+      "posts": "Publications",
+      "interactions": "Interactions",
+      "quests": "Nouvelles quêtes",
+      "entities": "Nouvelles structures"
+    },
+    "filters": {
+      "where": "Où",
+      "mediaPostsOnly": "Ce filtre ne garde que les publications."
+    },
+    "place": {
+      "discussion": "Discussion",
+      "event": "Événement"
+    },
+    "action": {
+      "guild_joined": "a rejoint la guilde",
+      "company_joined": "a rejoint l’organisation",
+      "pod_joined": "a rejoint le pod",
+      "quest_joined": "a rejoint la quête",
+      "quest_highlighted": "a mis en avant la quête",
+      "followed": "suit désormais",
+      "followed_user": "suit désormais",
+      "post_upvoted": "a aimé",
+      "comment_created": "a commenté",
+      "course_enrolled": "s’est inscrit·e à la formation",
+      "event_registered": "s’est inscrit·e à l’événement",
+      "quest_funded": "a financé la quête",
+      "other": "a agi sur"
+    },
+    "newQuest": {
+      "label": "Nouvelle quête",
+      "by": "a lancé une quête"
+    },
+    "newEntity": {
+      "by": "Créée par {{name}}"
+    },
+    "entity": {
+      "guild": "Nouvelle guilde",
+      "place": "Nouveau lieu",
+      "network": "Nouveau réseau",
+      "company": "Nouvelle organisation"
+    },
+    "group": {
+      "show": "Voir les {{count}}",
+      "hide": "Replier",
+      "followed_user_one": "suit désormais {{count}} personne",
+      "followed_user_other": "suit désormais {{count}} personnes",
+      "followed_one": "suit désormais {{count}} page",
+      "followed_other": "suit désormais {{count}} pages",
+      "guild_joined_one": "a rejoint {{count}} guilde",
+      "guild_joined_other": "a rejoint {{count}} guildes",
+      "company_joined_one": "a rejoint {{count}} organisation",
+      "company_joined_other": "a rejoint {{count}} organisations",
+      "pod_joined_one": "a rejoint {{count}} pod",
+      "pod_joined_other": "a rejoint {{count}} pods",
+      "quest_joined_one": "a rejoint {{count}} quête",
+      "quest_joined_other": "a rejoint {{count}} quêtes",
+      "quest_highlighted_one": "a mis en avant {{count}} quête",
+      "quest_highlighted_other": "a mis en avant {{count}} quêtes",
+      "post_upvoted_one": "a aimé {{count}} publication",
+      "post_upvoted_other": "a aimé {{count}} publications",
+      "comment_created_one": "a écrit {{count}} commentaire",
+      "comment_created_other": "a écrit {{count}} commentaires",
+      "course_enrolled_one": "s’est inscrit·e à {{count}} formation",
+      "course_enrolled_other": "s’est inscrit·e à {{count}} formations",
+      "event_registered_one": "s’est inscrit·e à {{count}} événement",
+      "event_registered_other": "s’est inscrit·e à {{count}} événements",
+      "quest_funded_one": "a financé {{count}} quête",
+      "quest_funded_other": "a financé {{count}} quêtes",
+      "new_entity_one": "{{count}} nouvelle structure",
+      "new_entity_other": "{{count}} nouvelles structures",
+      "new_quest_one": "{{count}} nouvelle quête",
+      "new_quest_other": "{{count}} nouvelles quêtes",
+      "other_one": "{{count}} action",
+      "other_other": "{{count}} actions"
+    }
+  },
   "filters": {
     "filters": "Filtres",
     "clearAll": "Tout effacer",
