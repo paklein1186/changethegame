@@ -5236,7 +5236,8 @@
       "linkedActors_one": "{{count}} acteur déjà inscrit relié",
       "linkedActors_other": "{{count}} acteurs déjà inscrits reliés",
       "and": " et "
-    }
+    },
+    "actorDailyCap": "Vous avez créé 30 fiches d'acteurs en 24 heures, le maximum par compte. Relancez la validation demain : elle reprendra là où elle s'est arrêtée."
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
