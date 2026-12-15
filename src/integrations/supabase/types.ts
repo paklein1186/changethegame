@@ -19137,6 +19137,10 @@ export type Database = {
         Args: { p_limit?: number; p_territory_id: string }
         Returns: Json
       }
+      territory_member_count: {
+        Args: { p_territory_ids: string[] }
+        Returns: number
+      }
       territory_needs: {
         Args: {
           p_category?: string
@@ -19146,6 +19150,14 @@ export type Database = {
           p_within?: string
         }
         Returns: Json
+      }
+      territory_public_stewards: {
+        Args: { p_territory_id: string }
+        Returns: {
+          avatar_url: string
+          name: string
+          user_id: string
+        }[]
       }
       territory_stewardship_grant: {
         Args: {

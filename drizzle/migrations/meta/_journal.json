@@ -1443,6 +1443,13 @@
       "when": 1797368179577,
       "tag": "0205_quest_participant_level_default",
       "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1797369215318,
+      "tag": "0206_territory_public_people",
+      "breakpoints": true
     }
   ]
 }
