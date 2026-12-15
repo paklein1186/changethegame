@@ -18022,5 +18022,24 @@
       "public": "This part is not shown in the public preview: it cannot be read without a session here.",
       "member": "This part is not opened in the preview: it would act on your behalf."
     }
+  },
+  "questEntryMode": {
+    "title": "How people join the quest",
+    "hint": "Who becomes a member, and how. Someone joining first accepts the quest's frame, if it has one, and joins as a contributor.",
+    "modes": {
+      "default": "Based on visibility (now: {{mode}})",
+      "ouvert": "Open",
+      "sous_validation": "On request",
+      "ferme": "Closed"
+    },
+    "hints": {
+      "default": "A public quest is open; others are joined on request.",
+      "ouvert": "Anyone who sees the quest joins as soon as they accept its frame.",
+      "sous_validation": "The person sends a request; a lead accepts or declines it, right here.",
+      "ferme": "Nobody joins alone; the leads add members."
+    },
+    "save": "Save",
+    "saved": "Entry mode saved",
+    "failed": "The entry mode was not saved"
   }
 }
