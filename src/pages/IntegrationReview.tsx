@@ -34,6 +34,7 @@ import { PAGE_FIELDS, pageChanges, pagePatch, proposedPage, type PageField, type
 import { useDebounce } from "@/hooks/useDebounce";
 import { EntityPicker, type PickedEntity } from "@/components/integration/EntityPicker";
 import { PageUpdateBlock } from "@/components/integration/PageUpdateBlock";
+import { reviewSummary } from "@/lib/integration/reviewSummary";
 
 /** Éléments des lots suivants : signalés, jamais créés ici. */
 const LATER_KEYS = ["savoir_faire", "cercles", "rencontres", "lieux", "invitations"] as const;
@@ -411,18 +412,17 @@ function DraftReview({ draftId }: { draftId: string }) {
   }
 
   const chosen = (applied ?? selection).quests.filter((q) => q.on);
-  const selectedQuests = chosen.filter((q) => !q.link).length;
   const selectedLinks = chosen.filter((q) => !!q.link).length;
   const selectedNeeds = chosen.reduce((n, q) => n + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0), 0);
   const chosenActors = (applied?.actors ?? []).filter((a) => a.on);
-  const summary = t("integrationReview.summaryHolder", {
+  const summary = reviewSummary(t, {
     guilds: (withGuild && decision.kind === "create" ? 1 : 0) + chosen.filter((q) => !q.link && (q.form ?? "quete") !== "quete").length,
     companies: withCompany && companyDecision.kind === "create" ? 1 : 0,
     quests: chosen.filter((q) => !q.link && (q.form ?? "quete") === "quete").length,
     needs: selectedNeeds,
-    actors: chosenActors.filter((a) => a.link && applied && actorTargets(applied, a).length).length,
-    invite: chosenActors.filter((a) => !a.link).length,
-    created: chosenActors.filter((a) => !a.link).length,
+    actorPages: chosenActors.filter((a) => !a.link).length,
+    linkedProjects: selectedLinks,
+    linkedActors: chosenActors.filter((a) => a.link && applied && actorTargets(applied, a).length).length,
   });
   const setActor = (ai: number, patch: Partial<NonNullable<IntegrationSelection["actors"]>[number]>) =>
     setSelection((s) => s && { ...s, actors: (s.actors ?? []).map((a, i) => (i === ai ? { ...a, ...patch } : a)) });
@@ -842,7 +842,6 @@ function DraftReview({ draftId }: { draftId: string }) {
                 ? t("integrationReview.cannotValidateObjective")
                 : canValidateHolder(holder, decision, companyDecision)
                   ? [summary,
-                    selectedLinks ? t("integrationReview.summaryLinks", { quests: selectedQuests, needs: selectedNeeds, links: selectedLinks }) : "",
                     updatedFields ? t("integrationReview.update.summary", { count: updatedFields }) : ""].filter(Boolean).join(" ")
                   : t("integrationReview.cannotValidate")}
             </p>

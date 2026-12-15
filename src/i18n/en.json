@@ -5077,7 +5077,6 @@
       "lieux": "places",
       "invitations": "invitations"
     },
-    "summary": "{{quests}} quest(s) and {{needs}} need(s) will be created.",
     "cannotValidate": "This dossier cannot be validated from your account.",
     "creating": "Creating: {{done}} of {{total}}",
     "validate": "Validate and create",
@@ -5089,7 +5088,6 @@
     "deleteText": "The dossier is deleted for good. Nothing was created on changethegame.",
     "deleted": "Dossier deleted.",
     "cancel": "Cancel",
-    "summaryLinks": "{{quests}} quest(s) and {{needs}} need(s) will be created, {{links}} project(s) linked.",
     "project": {
       "title": "This project already exists on the platform",
       "linkGuild": "Link to the guild “{{name}}”",
@@ -5177,7 +5175,6 @@
     "resume": "Resume",
     "resumed": "This dossier is back in « To do ».",
     "cannotValidateObjective": "Give each ticked quest an objective, or untick it.",
-    "summaryHolder": "{{guilds}} guild(s), {{companies}} organisation(s), {{quests}} quest(s), {{needs}} need(s), {{actors}} linked actor(s), {{created}} actor page(s) created.",
     "pick": {
       "open": "Choose a page",
       "other": "Choose another page",
@@ -5218,6 +5215,27 @@
         "instagram_url": "Instagram",
         "twitter_url": "X"
       }
+    },
+    "counts": {
+      "sentence": "On validation: {{clauses}}.",
+      "separator": "; ",
+      "create": "{{list}} created",
+      "nothing": "Nothing will be created.",
+      "guilds_one": "{{count}} guild",
+      "guilds_other": "{{count}} guilds",
+      "companies_one": "{{count}} organisation",
+      "companies_other": "{{count}} organisations",
+      "quests_one": "{{count}} quest",
+      "quests_other": "{{count}} quests",
+      "needs_one": "{{count}} need",
+      "needs_other": "{{count}} needs",
+      "actorPages_one": "{{count}} actor page",
+      "actorPages_other": "{{count}} actor pages",
+      "linkedProjects_one": "{{count}} existing project linked",
+      "linkedProjects_other": "{{count}} existing projects linked",
+      "linkedActors_one": "{{count}} registered actor linked",
+      "linkedActors_other": "{{count}} registered actors linked",
+      "and": " and "
     }
   },
   "metaHome": {
