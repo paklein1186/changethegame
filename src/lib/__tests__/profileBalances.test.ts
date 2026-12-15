@@ -41,3 +41,15 @@ describe("lecture des profils", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("journaux de gains", () => {
+  it("le navigateur n'écrit ni gain, ni portefeuille, ni partage de quête (droits retirés, 20270119300000)", () => {
+    const offenders: string[] = [];
+    const tables = "credit_transactions|xp_events|ctg_transactions|guild_wallets|territory_token_flows|quest_value_pie_log|coin_transactions";
+    const re = new RegExp(`from\\(\\s*["'](${tables})["'][^)]*\\)\\s*\\)?\\s*\\.(insert|update|upsert|delete)\\(`, "g");
+    for (const file of sourceFiles("src")) {
+      for (const m of readFileSync(file, "utf8").matchAll(re)) offenders.push(`${file}: ${m[1]}.${m[2]}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+});

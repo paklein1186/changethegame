@@ -3046,8 +3046,6 @@
     "rewardsOnCompletion": "Rewards distributed on quest completion."
   },
   "contributionLog": {
-    "distributed": "Distributed ✓",
-    "previewDistribution": "Preview distribution",
     "logContribution": "Log contribution",
     "stats": {
       "contributors": "Contributors",
@@ -3123,20 +3121,6 @@
       "dash": "—",
       "dealCommission": "€{{value}} deal · {{pct}}% commission",
       "dealFindersFee": "€{{value}} deal · {{pct}}% finder's fee"
-    },
-    "previewDialog": {
-      "title": "Value Pie Preview",
-      "totalBudget": "Total budget",
-      "contributorPool": "Contributor pool",
-      "guildPct": "Guild ({{pct}}%)",
-      "territoryAndCtg": "Territory ({{territoryPct}}%) + CTG ({{ctgPct}}%)",
-      "contributorHeader": "Contributor",
-      "shareHeader": "Share %",
-      "ctgHeader": "🟡 $CTG",
-      "estimateNote": "These amounts are estimates based on current contributions.",
-      "cancel": "Cancel",
-      "distributing": "Distributing $CTG…",
-      "confirmAndDistribute": "Confirm and distribute"
     },
     "unknown": "Unknown"
   },
@@ -12751,13 +12735,6 @@
     "memoryEntryAdded": "Memory entry added",
     "memoryEntryUpdated": "Memory entry updated",
     "memoryEntryDeleted": "Memory entry deleted"
-  },
-  "uiUseValuePie": {
-    "failedToFetchContributions": "Failed to fetch contributions",
-    "noContributionsToDistribute": "No contributions to distribute",
-    "totalWeightedUnitsIsZero": "Total weighted units is zero",
-    "failedToSaveValuePie": "Failed to save value pie",
-    "valuePieDistributed": "🟩 Value Pie distributed!"
   },
   "uiUseXpCredits": {
     "creditsEarned": "Credits earned",
