@@ -21,7 +21,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { motion } from "framer-motion";
 
-import { Shield, UserCircle, Hash, Bell, Eye, EyeOff, Plug, Lock, Save, Trash2, Pencil, MapPin, Compass, Globe, ToggleLeft, ToggleRight, ExternalLink, Loader2, Package, CheckCircle, Crown, Check, ArrowRight, Download, AlertTriangle, Sparkles, TrendingDown, Languages, CalendarSync, History, Leaf } from "lucide-react";
+import { Shield, UserCircle, Hash, Bell, Eye, EyeOff, Plug, Lock, Save, Trash2, Pencil, MapPin, Compass, Globe, ToggleLeft, ToggleRight, ExternalLink, Loader2, Package, CheckCircle, Crown, Check, ArrowRight, Download, Sparkles, TrendingDown, Languages, CalendarSync, History, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -69,9 +69,7 @@ import { HOUSE_DEFINITIONS, getHouseLabel, getHouseIcon, defaultUniverseForPerso
 
 import type { AvailabilityRule, AvailabilityException } from "@/types";
 
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
-} from "@/components/ui/dialog";
+import { AccountDeletionSection } from "@/components/settings/AccountDeletionSection";
 
 import { AIWriterButton } from "@/components/AIWriterButton";
 
@@ -164,7 +162,7 @@ export default function SettingsPage() {
   const { setOpen: setEconomyOpen } = useEconomyModal();
   const currentUser = useCurrentUser();
   const { persona, updatePersona, lexiconOverride, setLexiconOverride } = usePersona();
-  const { user: authUser, updatePassword, signOut, refreshProfile } = useAuth();
+  const { user: authUser, updatePassword, refreshProfile } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -291,11 +289,42 @@ export default function SettingsPage() {
 
   // ── Data export & deletion ──
   const [exportLoading, setExportLoading] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deleteStep, setDeleteStep] = useState(0);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
   // ── Handlers ──
+  // Exporter mes données : aussi proposé juste avant de supprimer son compte.
+  const handleExport = async () => {
+    setExportLoading(true);
+    try {
+      const userId = authUser?.id;
+      if (!userId) return;
+      const [qRes, cRes, sRes, bRes] = await Promise.all([
+        supabase.from("quests").select("id, title, description, status, reward_xp").eq("created_by_user_id", userId),
+        supabase.from("comments").select("id, content, created_at, target_type, target_id").eq("author_id", userId),
+        supabase.from("services").select("id, title, description, price_amount, price_currency").eq("provider_user_id", userId).eq("is_deleted", false),
+        supabase.from("bookings").select("id, service_id, status, start_date_time, end_date_time").or(`requester_id.eq.${userId},provider_user_id.eq.${userId}`),
+      ]);
+      const exportData = {
+        user: { id: currentUser.id, name: currentUser.name, email: currentUser.email, role: currentUser.role },
+        quests: qRes.data ?? [],
+        comments: cRes.data ?? [],
+        services: sRes.data ?? [],
+        bookings: bRes.data ?? [],
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `changethegame-data-${currentUser.id}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast({ title: t("uiSettingsPage.dataExported"), description: t("uiSettingsPage.yourDataHasBeenDownloaded") });
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
   const handleChangePassword = async () => {
     if (newPw !== confirmPw) { toast({ title: t("uiSettingsPage.passwordsDonTMatch"), variant: "destructive" }); return; }
     if (newPw.length < 6) { toast({ title: t("uiSettingsPage.passwordMustBeAtLeast6"), variant: "destructive" }); return; }
@@ -560,38 +589,7 @@ export default function SettingsPage() {
 
                   <Section title={t("uiSettingsPage.exportMyData")} icon={<Download className="h-5 w-5" />}>
                     <p className="text-sm text-muted-foreground mb-3">{t("uiSettingsPage.downloadACopyOfAllYour")}</p>
-                    <Button variant="outline" size="sm" disabled={exportLoading} onClick={async () => {
-                      setExportLoading(true);
-                      try {
-                        const userId = authUser?.id;
-                        if (!userId) return;
-                        const [qRes, cRes, sRes, bRes] = await Promise.all([
-                          supabase.from("quests").select("id, title, description, status, reward_xp").eq("created_by_user_id", userId),
-                          supabase.from("comments").select("id, content, created_at, target_type, target_id").eq("author_id", userId),
-                          supabase.from("services").select("id, title, description, price_amount, price_currency").eq("provider_user_id", userId).eq("is_deleted", false),
-                          supabase.from("bookings").select("id, service_id, status, start_date_time, end_date_time").or(`requester_id.eq.${userId},provider_user_id.eq.${userId}`),
-                        ]);
-                        const exportData = {
-                          user: { id: currentUser.id, name: currentUser.name, email: currentUser.email, role: currentUser.role },
-                          quests: qRes.data ?? [],
-                          comments: cRes.data ?? [],
-                          services: sRes.data ?? [],
-                          bookings: bRes.data ?? [],
-                        };
-                        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement("a");
-                        a.href = url;
-                        a.download = `changethegame-data-${currentUser.id}.json`;
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        URL.revokeObjectURL(url);
-                        toast({ title: t("uiSettingsPage.dataExported"), description: t("uiSettingsPage.yourDataHasBeenDownloaded") });
-                      } finally {
-                        setExportLoading(false);
-                      }
-                    }}>
+                    <Button variant="outline" size="sm" disabled={exportLoading} onClick={handleExport}>
                       {exportLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />} {t("uiSettingsPage.exportMyData2")}
                     </Button>
                   </Section>
@@ -599,63 +597,7 @@ export default function SettingsPage() {
                   <Separator />
 
                   <Section title={t("uiSettingsPage.dangerZone")} icon={<Trash2 className="h-5 w-5 text-destructive" />}>
-                    <p className="text-sm text-muted-foreground mb-3">{t("uiSettingsPage.permanentlyDeleteYourAccountAndAll")}</p>
-                    <Button variant="destructive" size="sm" onClick={() => { setDeleteDialogOpen(true); setDeleteStep(0); setDeleteConfirmText(""); }}>
-                      <Trash2 className="h-4 w-4 mr-1" /> {t("uiSettingsPage.deleteMyAccount")}
-                    </Button>
-
-                    <Dialog open={deleteDialogOpen} onOpenChange={(o) => { setDeleteDialogOpen(o); if (!o) { setDeleteStep(0); setDeleteConfirmText(""); } }}>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle className="flex items-center gap-2 text-destructive">
-                            <AlertTriangle className="h-5 w-5" /> {t("uiSettingsPage.deleteAccount")}
-                          </DialogTitle>
-                          <DialogDescription>{t("uiSettingsPage.thisWillPermanentlyRemoveYourAccount")}</DialogDescription>
-                        </DialogHeader>
-
-                        {deleteStep === 0 && (
-                          <div className="space-y-4">
-                            <p className="text-sm text-muted-foreground">{t("uiSettingsPage.thisWill")}</p>
-                            <ul className="text-sm text-muted-foreground space-y-1 list-disc pl-5">
-                              <li>{t("uiSettingsPage.deleteYourProfileServicesAndBookings")}</li>
-                              <li>{t("uiSettingsPage.removeYourQuestsAndXpHistory")}</li>
-                              <li>{t("uiSettingsPage.replaceYourNameWithDeletedUser")}</li>
-                              <li>{t("uiSettingsPage.removeYouFromAllGuildsAnd")}</li>
-                            </ul>
-                            <Button variant="destructive" className="w-full" onClick={() => setDeleteStep(1)}>
-                              {t("uiSettingsPage.deleteMyData")}
-                            </Button>
-                          </div>
-                        )}
-
-                        {deleteStep === 1 && (
-                          <div className="space-y-4">
-                            <p className="text-sm text-muted-foreground">
-                              {t("uiSettingsPage.type")} <span className="font-mono font-semibold text-destructive">DELETE</span> {t("uiSettingsPage.toConfirmYouUnderstandThisIs")}
-                            </p>
-                            <Input
-                              value={deleteConfirmText}
-                              onChange={(e) => setDeleteConfirmText(e.target.value)}
-                              placeholder={t("uiSettingsPage.typeDelete")}
-                              className="font-mono"
-                            />
-                            <Button
-                              variant="destructive"
-                              className="w-full"
-                              disabled={deleteConfirmText !== "DELETE"}
-                              onClick={async () => {
-                                // Sign out and let the user know — actual deletion requires backend support
-                                setDeleteDialogOpen(false);
-                                toast({ title: t("uiSettingsPage.accountDeletionRequested"), description: t("uiSettingsPage.yourDataWillBeRemovedYou") });
-                                await signOut();
-                              }}
-                            >
-                              {t("uiSettingsPage.iUnderstandDeletePermanently")}
-                            </Button>
-                          </div>
-                        )}
-                      </DialogContent>
-                    </Dialog>
+                    <AccountDeletionSection onExport={handleExport} exportLoading={exportLoading} />
                   </Section>
                 </div>
               )}

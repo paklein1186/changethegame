@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { Link } from "react-router-dom";
 import { Trash2, ExternalLink, FileText, Download, Film, ArrowBigUp, Loader2, Globe, Compass, MessageSquare, Pencil, Check, X as XIcon, Languages, Repeat2, Send, Shield, Link2, ImagePlus, Paperclip } from "lucide-react";
@@ -184,7 +185,7 @@ function EmbeddedPost({ post }: { post: FeedPostWithAttachments }) {
           </Avatar>
         </Link>
         <Link to={`/users/${post.author_user_id}`} className="text-xs font-medium hover:underline">
-          {post.author?.name || t("uiPostCard.unknown")}
+          {personName(post.author, t, t("uiPostCard.unknown"))}
         </Link>
         <span className="text-[10px] text-muted-foreground">
           {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
@@ -510,7 +511,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
               <span className="text-sm font-medium">{(post as any).posted_as_label}</span>
             ) : (
               <Link to={`/users/${post.author_user_id}`} className="text-sm font-medium hover:underline">
-                {post.author?.name || t("uiPostCard.unknown")}
+                {personName(post.author, t, t("uiPostCard.unknown"))}
               </Link>
             )}
             <span className="text-xs text-muted-foreground">

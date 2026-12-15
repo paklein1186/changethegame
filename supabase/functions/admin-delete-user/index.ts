@@ -1,74 +1,59 @@
-// @ts-nocheck
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Suppression d'un compte par un admin de la plateforme (Admin › Personnes). Même chemin que delete-my-account
+// (_shared/account-deletion.ts) : les blocages s'appliquent aussi à l'admin, qui les voit dans la réponse 409 ;
+// sinon la base efface et anonymise, puis le compte de connexion est effacé. Avant le 2026-12-15, seul le profil
+// était effacé et tout le reste restait orphelin.
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { type AccountDeletionDb, deleteAccount } from "../_shared/account-deletion.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const log = (step: string, details?: unknown) =>
+  console.log(`[ADMIN-DELETE-USER] ${step}${details ? ` - ${JSON.stringify(details)}` : ""}`);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+    if (!authHeader) return json({ error: "Unauthorized", code: "not_authenticated" }, 401);
 
-    // Verify calling user is admin
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
+    const url = Deno.env.get("SUPABASE_URL") ?? "";
+    const callerClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
       global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false },
     });
-
     const { data: { user: caller } } = await callerClient.auth.getUser();
-    if (!caller) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+    if (!caller) return json({ error: "Unauthorized", code: "not_authenticated" }, 401);
 
-    // Check admin role via user_roles table
-    const { data: adminRoles } = await callerClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", caller.id);
-
-    const roles = (adminRoles ?? []).map((r: any) => r.role);
+    // Le rôle de l'appelant, lu avec ses propres droits (chacun lit ses rôles).
+    const { data: adminRoles } = await callerClient.from("user_roles").select("role").eq("user_id", caller.id);
+    const roles = (adminRoles ?? []).map((r: { role: string }) => r.role);
     if (!roles.includes("admin") && !roles.includes("superadmin")) {
-      return new Response(JSON.stringify({ error: "Forbidden: admin only" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return json({ error: "Forbidden: admin only", code: "forbidden" }, 403);
     }
 
-    const { userId } = await req.json();
-    if (!userId) {
-      return new Response(JSON.stringify({ error: "userId is required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // Prevent self-deletion
+    const body = await req.json().catch(() => ({}));
+    const userId = typeof body?.userId === "string" ? body.userId : "";
+    if (!UUID.test(userId)) return json({ error: "userId is required", code: "invalid_user" }, 400);
     if (userId === caller.id) {
-      return new Response(JSON.stringify({ error: "Cannot delete yourself" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return json({ error: "Cannot delete yourself here: use Settings › Account and data", code: "self" }, 400);
     }
 
-    // Use service role client to delete from auth
-    const adminClient = createClient(supabaseUrl, serviceRoleKey);
-
-    // First soft-delete related data that might block auth deletion
-    // Clean up profile
-    await adminClient.from("profiles").delete().eq("user_id", userId);
-
-    // Delete from auth.users
-    const { error: authError } = await adminClient.auth.admin.deleteUser(userId, false);
-    if (authError) {
-      console.error("Auth deletion error:", JSON.stringify(authError));
-      return new Response(JSON.stringify({ error: authError.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+    log("requested", { by: caller.id, userId });
+    const result = await deleteAccount(admin as unknown as AccountDeletionDb, userId, log);
+    return json(result.body, result.status);
   } catch (e) {
-    console.error("Error:", e);
-    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    log("error", { message: e instanceof Error ? e.message : String(e) });
+    return json({ error: e instanceof Error ? e.message : "Unexpected error", code: "unexpected" }, 500);
   }
 });
