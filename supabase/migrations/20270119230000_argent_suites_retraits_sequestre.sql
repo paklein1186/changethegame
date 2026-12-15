@@ -818,7 +818,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.settle_quest_escrow_remainders() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.settle_quest_escrow_remainders() TO service_role;
 
-CREATE EXTENSION IF NOT EXISTS pg_cron;
+-- pg_cron est déjà installé en production : CREATE EXTENSION y est refusé (2BP01, comme dans 20270115180000).
 DO $$
 BEGIN
   PERFORM cron.unschedule('quest-escrow-remainders-hourly');
