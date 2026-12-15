@@ -18000,6 +18000,10 @@ export type Database = {
         Args: { p_id: string; p_type: string }
         Returns: string
       }
+      notification_target_name: {
+        Args: { p_id: string; p_type: string }
+        Returns: string
+      }
       notification_uuid: { Args: { p: string }; Returns: string }
       notification_write: {
         Args: {
@@ -18434,6 +18438,10 @@ export type Database = {
         Returns: string
       }
       quest_admin_user_ids: { Args: { _quest_id: string }; Returns: string[] }
+      quest_affiliation_admin_ids: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: string[]
+      }
       quest_cadre: { Args: { p_quest_id: string }; Returns: Json }
       quest_cadre_check_intention: {
         Args: { p_intention: string }
@@ -18445,6 +18453,10 @@ export type Database = {
       quest_cadre_require_admin: {
         Args: { _quest_id: string }
         Returns: undefined
+      }
+      quest_carrier: {
+        Args: { p_quest: string }
+        Returns: Record<string, unknown>
       }
       quest_contract_member: {
         Args: { _quest_id: string; _user_id: string }
@@ -18507,6 +18519,10 @@ export type Database = {
       quest_escrow_amount: { Args: { p: Json }; Returns: number }
       quest_escrow_lead_ids: { Args: { p_quest_id: string }; Returns: string[] }
       quest_escrow_remainder: { Args: { p_quest_id: string }; Returns: Json }
+      quest_host_request: {
+        Args: { p_id: string; p_quest: string; p_type: string }
+        Returns: undefined
+      }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
         Args: { _quest_id: string; _user_id: string }
@@ -18933,6 +18949,10 @@ export type Database = {
       }
       set_quest_member_edit: {
         Args: { p_can_edit: boolean; p_quest_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      set_quest_primary_host: {
+        Args: { p_by: string; p_id: string; p_quest: string; p_type: string }
         Returns: undefined
       }
       set_quest_register_entry: {
