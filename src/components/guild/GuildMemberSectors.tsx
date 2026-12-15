@@ -8,9 +8,11 @@ import { useTopics } from "@/hooks/useSupabaseData";
 /**
  * Ce dont le réseau est capable (PA, 2026-12-14 : « guilde en chiffres ») : les secteurs où ses membres ont des
  * compétences confirmées, en nombre de personnes, sans noms. Rien pour une guilde sur invitation vue de dehors.
- * Les six plus représentés seulement (PA, 2026-12-14 : la liste entière, à une personne chacun, n'apprenait rien).
+ * Les six plus représentés seulement (PA, 2026-12-14 : la liste entière, à une personne chacun, n'apprenait rien),
+ * et seulement à partir de deux personnes (PA, 2026-12-15) : sans secteur partagé, le bloc n'apparaît pas.
  */
 export const GUILD_SECTORS_SHOWN = 6;
+export const GUILD_SECTOR_MIN_PEOPLE = 2;
 
 export function GuildMemberSectors({ guildId }: { guildId: string }) {
   const { t } = useTranslation();
@@ -31,7 +33,7 @@ export function GuildMemberSectors({ guildId }: { guildId: string }) {
     return topic ? translateTopicName(topic.name, t) : null;
   };
   // La base les rend du plus au moins représenté ; secteurs inconnus écartés avant de couper.
-  const shown = data.filter((s) => name(s.topic_id)).slice(0, GUILD_SECTORS_SHOWN);
+  const shown = data.filter((s) => s.people >= GUILD_SECTOR_MIN_PEOPLE && name(s.topic_id)).slice(0, GUILD_SECTORS_SHOWN);
   if (!shown.length) return null;
 
   return (
