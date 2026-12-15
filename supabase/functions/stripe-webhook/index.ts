@@ -247,33 +247,22 @@ serve(async (req) => {
 
         console.log(`[WEBHOOK] Coins top-up: user=${userId}, coins=${coinsAmount}, eur=${eurAmount}`);
 
-        if (userId && coinsAmount > 0) {
-          // Get current balance
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("coins_balance")
-            .eq("user_id", userId)
-            .single();
-
-          if (profile) {
-            const currentBalance = (profile as any).coins_balance ?? 0;
-            await supabase
-              .from("profiles")
-              .update({ coins_balance: currentBalance + coinsAmount })
-              .eq("user_id", userId);
-          }
-
-          // Record transaction
-          await supabase.from("coin_transactions").insert({
-            user_id: userId,
-            amount: coinsAmount,
-            type: "fiat_deposit",
-            source: `Coins purchased: ${coinsAmount} Coins for €${eurAmount.toFixed(2)}`,
-            fiat_backing_amount: eurAmount,
-            fiat_currency: "EUR",
+        if (session.payment_status !== "paid") {
+          console.log(`[WEBHOOK] Coins top-up not paid yet (${session.payment_status}), session=${session.id}`);
+        } else if (userId && coinsAmount > 0) {
+          // Une session ne crédite qu'une fois, même si Stripe relivre l'événement (credit_coins_topup,
+          // migration 20270119140000) : solde et grand livre dans la même transaction.
+          const { data: credited, error: creditError } = await supabase.rpc("credit_coins_topup", {
+            p_user_id: userId,
+            p_coins: coinsAmount,
+            p_eur: eurAmount,
+            p_checkout_session_id: session.id,
           });
+          if (creditError) throw new Error(`credit_coins_topup: ${creditError.message}`);
 
-          console.log(`[WEBHOOK] Coins minted: ${coinsAmount} for user ${userId}`);
+          console.log(credited?.credited
+            ? `[WEBHOOK] Coins minted: ${coinsAmount} for user ${userId}`
+            : `[WEBHOOK] Coins top-up already credited for session ${session.id}`);
         }
       } else if (metadata.type === "share_purchase") {
         // Share purchase — record shareholding after payment
