@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { AlertTriangle, CheckCircle2, ClipboardList, CreditCard, Flag, KeyRound, Lightbulb, Quote, Scale, TreePine, UserPlus } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, CheckCircle2, ClipboardList, CreditCard, Flag, KeyRound, Lightbulb, Quote, Scale, TreePine, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ const ICONS: Record<PendingKind, typeof Flag> = {
   claim: KeyRound,
   company_claim: KeyRound,
   territory_steward: TreePine,
+  coin_withdrawal: ArrowDownToLine,
   report: Flag,
   excerpt_report: Quote,
   distribution_concern: Scale,
@@ -65,7 +66,9 @@ function ItemRow({ kind, item }: { kind: PendingKind; item: PlatformPendingItem 
   const ago = formatDistanceToNow(new Date(item.created_at), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
   const detail = kind === "payment_failed"
     ? t("uiAdminPending.paymentCount", { count: Number(item.detail) || 1 })
-    : kind === "report" && item.detail ? t("uiAdminPending.target", { type: item.detail }) : item.detail;
+    : kind === "report" && item.detail ? t("uiAdminPending.target", { type: item.detail })
+    : kind === "coin_withdrawal" && item.detail ? t(`uiAdminCoinWithdrawals.status.${item.detail}`, { defaultValue: item.detail })
+    : item.detail;
   return (
     <li className="flex items-center gap-3 py-2.5">
       <Link to={item.link} className="min-w-0 flex-1 group">

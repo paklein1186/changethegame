@@ -9106,7 +9106,9 @@
     "tabTemplates": "Modèles d'e-mails",
     "tabAlerts": "Mes alertes",
     "tabOrganizations": "Organisations",
-    "tabDuplicates": "Doublons"
+    "tabDuplicates": "Doublons",
+    "tabShares": "Paiements et parts",
+    "tabWithdrawals": "Retraits de Coins"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -15067,8 +15069,22 @@
       "duplicate_recipient": "Une même personne apparaît deux fois dans la distribution.",
       "not_member": "Un bénéficiaire n'est pas membre de la quête (contributeur ou plus, ou contribution vérifiée).",
       "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
-      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution."
-    }
+      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution.",
+      "campaign_closed": "Cette campagne n'accepte plus de contributions.",
+      "not_owner": "Seule la personne qui a créé la quête, ou un·e admin de la plateforme, rembourse ses financeurs.",
+      "not_cancelled": "Annulez la quête avant de rembourser ses financeurs."
+    },
+    "contributeTitle": "Apporter des crédits à « {{title}} »",
+    "contributeButton": "Apporter {{amount}} crédits",
+    "contributeHint": "Les crédits sont débités de votre solde et vont au séquestre de la quête. Si la quête est annulée, ils vous sont rendus sur ce qui reste au séquestre.",
+    "funded": "{{amount}} crédits ajoutés au séquestre de la quête",
+    "cancelFailed": "L'annulation de la quête a échoué",
+    "refundFunders_one": "{{credits}} crédits rendus à {{count}} financeur·euse.",
+    "refundFunders_other": "{{credits}} crédits rendus à {{count}} financeur·euses.",
+    "refundCreator": "{{credits}} crédits de budget rendus à la personne qui a créé la quête.",
+    "refundNotCovered": "{{credits}} crédits n'ont pas pu être rendus : ils avaient déjà été versés depuis le séquestre.",
+    "refundEscrowLeft": "{{credits}} crédits restent au séquestre : aucun débit enregistré ne leur correspond.",
+    "refundNothing": "Rien à rembourser."
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",
@@ -15810,6 +15826,22 @@
     "territoryStewardInvitationDeclined": {
       "title": "Invitation déclinée : {{territory}}",
       "body": "{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}"
+    },
+    "coinWithdrawalApproved": {
+      "title": "Retrait validé",
+      "body": "Votre retrait de {{coins}} Coins est validé : le virement va suivre"
+    },
+    "coinWithdrawalRejected": {
+      "title": "Retrait non retenu",
+      "body": "Votre retrait de {{coins}} Coins n'a pas été retenu : les Coins restent sur votre solde. {{note}}"
+    },
+    "coinWithdrawalCompleted": {
+      "title": "Retrait versé",
+      "body": "Le virement de votre retrait de {{coins}} Coins est parti vers votre compte Stripe"
+    },
+    "coinWithdrawalFailed": {
+      "title": "Retrait non versé",
+      "body": "Le virement de votre retrait de {{coins}} Coins n'a pas pu partir : les Coins sont revenus sur votre solde"
     }
   },
   "guildDelete": {
@@ -15939,7 +15971,8 @@
       "idea": "Idées nouvelles",
       "new_user": "Inscriptions des 7 derniers jours",
       "company_claim": "Revendications de fiches d'acteurs",
-      "territory_steward": "Territoires sans steward : demandes de stewardship"
+      "territory_steward": "Territoires sans steward : demandes de stewardship",
+      "coin_withdrawal": "Retraits de Coins"
     }
   },
   "notifSettings": {
@@ -17453,6 +17486,75 @@
     "refusalHint": {
       "invite_required": "Demandez une invitation à ses admins.",
       "invite_invalid": "Demandez un nouveau lien à la personne qui vous a invité·e."
+    }
+  },
+  "uiAdminCoinWithdrawals": {
+    "title": "Retraits de Coins",
+    "intro": "Chaque demande a déjà réservé les Coins de la personne. Approuver lance aussitôt le virement vers son compte Stripe Connect, au montant calculé par la base ; refuser rend les Coins. La personne est prévenue à chaque étape.",
+    "loadFailed": "Les demandes n'ont pas pu être chargées. Rechargez la page.",
+    "openTitle": "À traiter",
+    "historyTitle": "Historique",
+    "noneOpen": "Aucune demande n'attend de décision.",
+    "noneHistory": "Aucune demande traitée pour l'instant.",
+    "colPerson": "Personne",
+    "colAmount": "Montant",
+    "colRequested": "Demandé le",
+    "colConnect": "Compte Stripe",
+    "colStatus": "Statut",
+    "colActions": "Décision",
+    "colDecision": "Décision",
+    "coinsAmount": "{{amount}} Coins",
+    "rate": "taux {{rate}} €",
+    "atCurrentRate": "{{amount}} au taux actuel",
+    "connectReady": "Prêt à recevoir",
+    "connectMissing": "Compte Stripe Connect absent ou incomplet",
+    "legacy": "Ancienne demande, rien réservé : refus seulement",
+    "processingHint": "Stripe n'a pas répondu clairement : vérifiez dans Stripe s'il existe un virement portant withdrawal_id {{id}} avant toute autre action.",
+    "approve": "Approuver et verser",
+    "reject": "Refuser",
+    "payout": "Verser",
+    "cancel": "Annuler",
+    "noteLabel": "Motif (facultatif, transmis à la personne)",
+    "notePlaceholder": "Par exemple : compte à vérifier, montant inhabituel…",
+    "decidedBy": "Décidé par {{name}}, le {{date}}",
+    "paidOn": "versé le {{date}}",
+    "approved": "{{name}} : demande approuvée.",
+    "rejected": "{{name}} : demande refusée, les Coins sont rendus.",
+    "paid": "{{name}} : virement de {{amount}} envoyé.",
+    "decisionFailed": "La décision n'a pas été enregistrée : {{reason}}",
+    "payoutFailed": "Le virement n'est pas parti : {{reason}}",
+    "status": {
+      "pending": "À décider",
+      "approved": "Validé, à verser",
+      "processing": "Virement incertain",
+      "completed": "Versé",
+      "rejected": "Refusé",
+      "failed": "Échoué, Coins rendus"
+    },
+    "confirm": {
+      "approveTitle": "Approuver et verser {{amount}} à {{name}} ?",
+      "approveBody": "{{coins}} Coins réservés. Le virement part aussitôt vers son compte Stripe Connect.",
+      "approveButton": "Approuver et verser",
+      "payoutTitle": "Verser {{amount}} à {{name}} ?",
+      "payoutBody": "La demande est déjà approuvée ({{coins}} Coins). Le virement part vers son compte Stripe Connect.",
+      "payoutButton": "Verser",
+      "rejectTitle": "Refuser le retrait de {{name}} ({{amount}}) ?",
+      "rejectBody": "Les {{coins}} Coins reviennent sur son solde.",
+      "rejectButton": "Refuser"
+    },
+    "error": {
+      "admin_required": "Réservé aux admins de la plateforme.",
+      "not_found": "Demande introuvable.",
+      "not_pending": "Cette demande a déjà été décidée.",
+      "not_reserved": "Ancienne demande sans Coins réservés : elle ne peut qu'être refusée.",
+      "not_approved": "Cette demande n'est pas approuvée, ou son versement est déjà en cours.",
+      "below_minimum": "Montant inférieur à 1 € : demande close, Coins rendus.",
+      "connect_required": "Compte Stripe Connect absent ou incomplet : demande close, Coins rendus.",
+      "payouts_disabled": "Les virements sont désactivés sur ce compte Stripe : demande close, Coins rendus.",
+      "account_unreadable": "Le compte Stripe n'a pas pu être lu : demande close, Coins rendus.",
+      "stripe_refused": "Stripe a refusé le virement : demande close, Coins rendus.",
+      "stripe_uncertain": "Stripe n'a pas répondu clairement : la demande reste à vérifier dans Stripe.",
+      "unknown": "erreur inconnue"
     }
   }
 }

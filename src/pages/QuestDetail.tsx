@@ -52,6 +52,7 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { FeedSection } from "@/components/feed/FeedSection";
 import { GuildDiscussionTab } from "@/components/guild/GuildDiscussionTab";
 import { computeLevelFromXp, XP_EVENT_TYPES, XP_REWARDS } from "@/lib/xpCreditsConfig";
+import { escrowErrorText, refundQuestFunding, refundSummaryText } from "@/lib/questEscrow";
 import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
 import { QuestSubtasks } from "@/components/guild/QuestSubtasks";
 import { CTGEstimateBlock } from "@/components/ctg/CTGIntegrationWidgets";
@@ -631,17 +632,15 @@ export default function QuestDetail() {
     // sur le solde de la personne qui clôt : le budget est passé au séquestre à la publication.
     if (isBecomingCompleted) await distributeCompletionRewards(quest as any);
 
-    // ─── Quest Cancellation: refund all credit funding ──────
-    if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
-      const { data: refundResult, error: refundError } = await supabase.rpc("refund_quest_funding" as any, {
-        _quest_id: quest.id,
-      });
-      if (refundError) {
-        console.error("Refund error:", refundError.message);
-        toast({ title: t("uiQuestDetail.refundFailed"), description: refundError.message, variant: "destructive" });
+    // ─── Quest Cancellation: refund what was really debited ──────
+    // La quête vient de passer « Annulée » : la base rend aux financeurs puis au budget ce qui a été débité, au plus
+    // le séquestre, une seule fois (refund_quest_funding).
+    if (isBecomingCancelled && Number((quest as any).escrow_credits ?? 0) > 0) {
+      const { data: refund, error: refundError } = await refundQuestFunding(quest.id);
+      if (refundError !== null) {
+        toast({ title: t("uiQuestDetail.refundFailed"), description: escrowErrorText(t, refundError), variant: "destructive" });
       } else {
-        const result = refundResult?.[0] || refundResult;
-        toast({ title: t("uiQuestDetail.creditsRefunded"), description: `${result?.refunded_total ?? 0} Credits returned to ${result?.refunded_count ?? 0} contributor(s).` });
+        toast({ title: t("uiQuestDetail.creditsRefunded"), description: refundSummaryText(t, refund) });
       }
     }
 
@@ -1062,12 +1061,23 @@ export default function QuestDetail() {
                       className="text-orange-600 focus:text-orange-600"
                       onClick={async () => {
                         if (!confirm(t("uiQuestDetail.cancelThisQuestCreditContributionsWill"))) return;
-                        if ((quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
-                          await supabase.rpc("refund_quest_funding" as any, { _quest_id: quest.id });
+                        // D'abord l'annulation : la base ne rembourse qu'une quête annulée.
+                        const { error: cancelError } = await supabase.from("quests").update({ status: "CANCELLED" } as any).eq("id", quest.id);
+                        if (cancelError) {
+                          toast({ title: t("questEscrow.cancelFailed"), description: cancelError.message, variant: "destructive" });
+                          return;
                         }
-                        await supabase.from("quests").update({ status: "CANCELLED" } as any).eq("id", quest.id);
+                        let refundText: string | undefined;
+                        if (Number((quest as any).escrow_credits ?? 0) > 0) {
+                          const { data: refund, error: refundError } = await refundQuestFunding(quest.id);
+                          if (refundError !== null) {
+                            toast({ title: t("uiQuestDetail.refundFailed"), description: escrowErrorText(t, refundError), variant: "destructive" });
+                          } else {
+                            refundText = refundSummaryText(t, refund);
+                          }
+                        }
                         qc.invalidateQueries({ queryKey: ["quest", id] });
-                        toast({ title: t("uiQuestDetail.questCancelled2") });
+                        toast({ title: t("uiQuestDetail.questCancelled2"), description: refundText });
                       }}
                     >
                       <Ban className="h-4 w-4 mr-2" /> {t("uiQuestDetail.cancelQuest")}
