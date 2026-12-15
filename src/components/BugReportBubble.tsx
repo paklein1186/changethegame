@@ -78,18 +78,6 @@ export function BugReportBubble() {
 
   return (
     <>
-      {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          // Sur mobile, petit et discret au-dessus de la barre d'onglets : rond et rouge, il recouvrait le contenu (audit du 11/12).
-          className="fixed bottom-20 left-2 md:bottom-4 md:left-4 z-40 md:z-50 flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full bg-muted/70 text-muted-foreground opacity-60 hover:opacity-100 md:opacity-100 md:bg-destructive md:text-destructive-foreground shadow md:shadow-lg hover:scale-110 transition"
-          aria-label={t("uiBugReportBubble.reportABug")}
-          title={t("uiBugReportBubble.reportABug")}
-        >
-          <Bug className="h-3.5 w-3.5 md:h-[18px] md:w-[18px]" />
-        </button>
-      )}
-
       {open && (
         <div className="fixed bottom-20 left-2 right-2 md:right-auto md:bottom-4 md:left-4 z-50 md:w-80 rounded-2xl border border-border bg-card shadow-xl p-4 space-y-3 animate-in slide-in-from-bottom-4 fade-in duration-200">
           <div className="flex items-center justify-between">
