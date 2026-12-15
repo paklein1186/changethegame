@@ -5077,7 +5077,6 @@
       "lieux": "des lieux",
       "invitations": "des invitations"
     },
-    "summary": "{{quests}} quête(s) et {{needs}} besoin(s) seront créés.",
     "cannotValidate": "Ce dossier ne peut pas être validé depuis votre compte.",
     "creating": "Création en cours : {{done}} sur {{total}}",
     "validate": "Valider et créer",
@@ -5089,7 +5088,6 @@
     "deleteText": "Le dossier est supprimé définitivement. Rien n'a été créé sur changethegame.",
     "deleted": "Dossier supprimé.",
     "cancel": "Annuler",
-    "summaryLinks": "{{quests}} quête(s) et {{needs}} besoin(s) seront créés, {{links}} projet(s) rattaché(s).",
     "project": {
       "title": "Ce projet existe déjà sur la plateforme",
       "linkGuild": "Rattacher à la guilde « {{name}} »",
@@ -5177,7 +5175,6 @@
     "resume": "Reprendre",
     "resumed": "Ce dossier revient dans « À traiter ».",
     "cannotValidateObjective": "Donnez un objectif à chaque quête cochée, ou décochez-la.",
-    "summaryHolder": "{{guilds}} guilde(s), {{companies}} organisation(s), {{quests}} quête(s), {{needs}} besoin(s), {{actors}} acteur(s) relié(s), {{created}} fiche(s) d'acteur créée(s).",
     "pick": {
       "open": "Choisir une fiche",
       "other": "Choisir une autre fiche",
@@ -5218,6 +5215,27 @@
         "instagram_url": "Instagram",
         "twitter_url": "X"
       }
+    },
+    "counts": {
+      "sentence": "En validant : {{clauses}}.",
+      "separator": " ; ",
+      "create": "création de {{list}}",
+      "nothing": "Rien ne sera créé.",
+      "guilds_one": "{{count}} guilde",
+      "guilds_other": "{{count}} guildes",
+      "companies_one": "{{count}} organisation",
+      "companies_other": "{{count}} organisations",
+      "quests_one": "{{count}} quête",
+      "quests_other": "{{count}} quêtes",
+      "needs_one": "{{count}} besoin",
+      "needs_other": "{{count}} besoins",
+      "actorPages_one": "{{count}} fiche d'acteur",
+      "actorPages_other": "{{count}} fiches d'acteurs",
+      "linkedProjects_one": "{{count}} projet déjà présent rattaché",
+      "linkedProjects_other": "{{count}} projets déjà présents rattachés",
+      "linkedActors_one": "{{count}} acteur déjà inscrit relié",
+      "linkedActors_other": "{{count}} acteurs déjà inscrits reliés",
+      "and": " et "
     }
   },
   "metaHome": {
