@@ -32,6 +32,7 @@ describe("TerritoryNeedsTab", () => {
   beforeEach(() => { rpc.mockReset(); user.id = ""; });
 
   it("liste les besoins en une requête, chacun menant à sa quête, avec la guilde et le lieu précis", async () => {
+    user.id = "u1";
     rpc.mockResolvedValue({
       data: {
         total: 2,
@@ -55,6 +56,16 @@ describe("TerritoryNeedsTab", () => {
     // Le lieu n'est pas répété quand c'est le territoire lui-même.
     expect(screen.queryByText("Yonne")).toBeNull();
     expect(screen.getByText(/territoryNeeds.budget/)).toBeTruthy();
+  });
+
+  it("sans compte, les besoins restent lisibles et « Je peux aider » passe par l'inscription, avec retour au besoin", async () => {
+    rpc.mockResolvedValue({ data: { total: 1, needs: [need("n1")], categories: [], areas: [] }, error: null });
+    renderWith(<TerritoryNeedsTab territoryId="t1" territoryName="Yonne" />);
+    await waitFor(() => expect(screen.getAllByTestId("territory-need")).toHaveLength(1));
+    expect(screen.getByText("Besoin n1")).toBeTruthy();
+    const href = screen.getByRole("link", { name: /territoryNeeds.help/ }).getAttribute("href") ?? "";
+    expect(href.startsWith("/signup?")).toBe(true);
+    expect(new URLSearchParams(href.split("?")[1]).get("redirect")).toBe("/quests/q-n1#need-n1");
   });
 
   it("filtre par catégorie côté base", async () => {

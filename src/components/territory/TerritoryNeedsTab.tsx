@@ -1,7 +1,8 @@
 /**
  * Besoins d'un territoire (PA, 2026-12-15) : ce que les quêtes du territoire et de tout ce qu'il contient demandent,
  * pour qu'un acteur du lieu voie d'un coup d'œil où il peut aider. Une seule requête (`territory_needs`), lue avec
- * les droits de la personne ; chaque besoin mène à sa quête, là où l'on propose son aide.
+ * les droits de la personne ; chaque besoin mène à sa quête, là où l'on propose son aide (un visiteur sans compte
+ * passe d'abord par l'inscription, puis revient au besoin).
  *  - TerritoryNeedsTab : l'onglet (`?tab=needs`), filtres par catégorie et sous-territoire, plus récents d'abord ;
  *  - TerritoryNeedsPreview : l'aperçu du Résumé (3 au plus), caché quand il n'y a rien.
  */
@@ -22,7 +23,7 @@ import { territoryName } from "@/lib/territoryName";
 import { highlightExcerpt } from "@/lib/territoryHighlights";
 import {
   TERRITORY_NEEDS_PAGE, TERRITORY_NEEDS_PREVIEW, TERRITORY_NEEDS_TAB,
-  missionBudgetLabel, normalizeTerritoryNeeds, territoryNeedLink, territoryNeedsArgs,
+  missionBudgetLabel, needHelpLink, normalizeTerritoryNeeds, territoryNeedsArgs,
   type TerritoryNeed, type TerritoryNeedsFilters,
 } from "@/lib/territoryNeeds";
 
@@ -35,6 +36,7 @@ async function fetchTerritoryNeeds(territoryId: string, filters: TerritoryNeedsF
 /* ── Une carte de besoin ── */
 function NeedCard({ need, territoryId, compact = false }: { need: TerritoryNeed; territoryId: string; compact?: boolean }) {
   const { t, i18n } = useTranslation();
+  const currentUser = useCurrentUser();
   const lang = i18n.language?.startsWith("fr") ? "fr" : "en";
   const place = need.territory_id && need.territory_id !== territoryId
     ? territoryName({ name: need.territory_name, name_i18n: need.territory_name_i18n }, i18n.language)
@@ -66,7 +68,7 @@ function NeedCard({ need, territoryId, compact = false }: { need: TerritoryNeed;
           {ago && <span>{t("territoryNeeds.postedAgo", { ago })}</span>}
         </span>
         <Button asChild size="sm" variant="outline" className="h-8 gap-1">
-          <Link to={territoryNeedLink(need)}>
+          <Link to={needHelpLink(need, !!currentUser.id)}>
             <HandHeart className="h-3.5 w-3.5" /> {t("territoryNeeds.help")}
           </Link>
         </Button>

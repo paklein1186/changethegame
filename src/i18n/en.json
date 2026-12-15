@@ -4608,8 +4608,9 @@
       "participants_other": "{{count}} participants",
       "noDateYet": "No date yet: schedule the first session"
     },
-    "needsGuest": "This quest's needs and proposals are visible to its members.",
-    "needsGuestLogin": "Sign in to offer help"
+    "needsGuest": "You need an account to offer help or see contributions.",
+    "needsGuestLogin": "Create an account",
+    "offerHelpGuest": "I can help"
   },
   "questHosts": {
     "hostedBy": "Hosted by",

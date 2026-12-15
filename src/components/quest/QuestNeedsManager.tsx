@@ -1,12 +1,14 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { needAnchor } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
+import { needSignupLink } from "@/lib/territoryNeeds";
+import { HandHeart } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -86,7 +88,8 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
   });
   // Responsables de la quête (lead du registre compris), comme la base les reconnaît.
   const { data: myAccess } = useMyQuestAccess(questId, currentUser.id);
-  const canEdit = isOwner || participantRole === "ADMIN" || !!myAccess?.is_admin;
+  // Un visiteur sans compte ne modifie jamais rien (PA, 2026-12-15 : il lit les besoins que la base lui montre).
+  const canEdit = !!currentUser.id && (isOwner || participantRole === "ADMIN" || !!myAccess?.is_admin);
 
   // Le titre et la présentation de la quête nourrissent la description proposée d'un besoin (rien n'est inventé).
   const { data: questInfo } = useQuery({
@@ -243,6 +246,14 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </div>
+                )}
+                {/* Sans compte : aller plus loin lance l'inscription, qui ramène ici (PA, 2026-12-15). */}
+                {!currentUser.id && need.status !== "MET" && (
+                  <Button asChild size="sm" variant="outline" className="h-8 shrink-0 gap-1">
+                    <Link to={needSignupLink({ id: need.id, quest_id: questId })}>
+                      <HandHeart className="h-3.5 w-3.5" /> {t("questActivity.offerHelpGuest")}
+                    </Link>
+                  </Button>
                 )}
               </div>
             );
