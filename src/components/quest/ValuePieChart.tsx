@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import { useQuestValuePie, type ValuePieEntry } from "@/hooks/useValuePie";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,7 @@ export function ValuePieChart({ questId }: Props) {
   const totalTokens = entries.reduce((s, e) => s + e.coins_awarded, 0);
 
   const chartData = entries.map((e, i) => ({
-    name: e.profile?.name || "Unknown",
+    name: personName(e.profile, t),
     value: e.coins_awarded,
     percent: e.share_percent * 100,
     fill: COLORS[i % COLORS.length],
@@ -90,7 +91,7 @@ export function ValuePieChart({ questId }: Props) {
                     <AvatarImage src={e.profile?.avatar_url ?? undefined} />
                     <AvatarFallback className="text-[8px]">{e.profile?.name?.[0]}</AvatarFallback>
                   </Avatar>
-                  <span className="truncate">{e.profile?.name}</span>
+                  <span className="truncate">{personName(e.profile, t)}</span>
                 </div>
                 <span className="text-right text-muted-foreground">{e.weighted_units}</span>
                 <Badge variant="outline" className="text-[10px] justify-end">{(e.share_percent * 100).toFixed(1)}%</Badge>
