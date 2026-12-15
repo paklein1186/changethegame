@@ -5550,7 +5550,9 @@
     "untilLabel": "Until (optional)",
     "n3Title": "Guild level N3",
     "n3Hint": "The roles and plans that make up level N3 (membranes). Every quest set to N3 follows this table.",
-    "saveN3": "Save level N3"
+    "saveN3": "Save level N3",
+    "joined": "Request accepted: the person is registered as a contributor.",
+    "joinRequestHint": "Request made with the quest's framework: accepting it adds them to the register."
   },
   "guildMcp": {
     "title": "MCP Agents",
@@ -5825,6 +5827,9 @@
     "resources": "Resources"
   },
   "uiQuestNeedsManager": {
+    "hiddenQuestTitle": "This quest is hidden: only its team sees its needs",
+    "hiddenQuestBody": "No one else can read them, answer them or be matched to them by their skills or resources. To get help, choose at least 'Guild members' or 'Fully transparent' access and keep these needs public: only the overview and public needs become visible.",
+    "hiddenQuestLink": "Set the quest's access",
     "errorSaving": "Error saving",
     "needUpdated": "Need updated",
     "needAdded": "Need added",
@@ -15170,6 +15175,8 @@
       "skill_to_confirm_other": "{{count}} guessed skills to confirm",
       "quest_proposal_one": "{{count}} proposed quest to activate or decline",
       "quest_proposal_other": "{{count}} proposed quests to activate or decline",
+      "need_response_one": "{{count}} response to a need to accept or decline",
+      "need_response_other": "{{count}} responses to needs to accept or decline",
       "assistant_proposal_one": "{{count}} proposal from your assistant",
       "assistant_proposal_other": "{{count}} proposals from your assistant",
       "entity_edit_one": "{{count}} change suggested for your page",
@@ -15177,7 +15184,9 @@
       "territory_steward_one": "{{count}} stewardship request for your territory",
       "territory_steward_other": "{{count}} stewardship requests for your territory",
       "territory_steward_invitation_one": "{{count}} invitation to join a territory's stewards",
-      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards"
+      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards",
+      "need_response_invitation_one": "{{count}} invitation to respond to a need together",
+      "need_response_invitation_other": "{{count}} invitations to respond to needs together"
     },
     "actions": {
       "booking": "Answer",
@@ -15192,10 +15201,12 @@
       "free_seat": "Assign",
       "skill_to_confirm": "Confirm",
       "quest_proposal": "Decide",
+      "need_response": "Decide",
       "assistant_proposal": "Publish",
       "entity_edit": "Decide",
       "territory_steward": "Decide",
-      "territory_steward_invitation": "Answer"
+      "territory_steward_invitation": "Answer",
+      "need_response_invitation": "Answer"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -15834,6 +15845,34 @@
     "coinWithdrawalFailed": {
       "title": "Withdrawal not paid",
       "body": "The transfer for your withdrawal of {{coins}} Coins could not go out: the Coins are back in your balance"
+    },
+    "needResponseReceived": {
+      "title": "Response to your need “{{need}}”",
+      "body": "{{actor}} offers to help with “{{quest}}”: “{{proposal}}”"
+    },
+    "needResponseRelayed": {
+      "title": "Help offered on a quest with no members",
+      "body": "{{actor}} offers to help with “{{need}}” ({{quest}}): nobody can be reached on this quest, to pass on to the place"
+    },
+    "needResponseInvited": {
+      "title": "Invitation to respond together",
+      "body": "{{actor}} invites you to respond with their team to the need “{{need}}” ({{quest}}): accept or decline"
+    },
+    "needResponseAccepted": {
+      "title": "Response accepted: “{{need}}”",
+      "body": "Your joint response for “{{quest}}” is accepted: you are now a contributor to the quest"
+    },
+    "needResponseRejected": {
+      "title": "Response not selected: “{{need}}”",
+      "body": "The joint response for “{{quest}}” was not selected this time"
+    },
+    "needCallScheduled": {
+      "title": "Discovery call on {{date}}",
+      "body": "Video call planned for “{{need}}” ({{quest}}): the link is on the contribution record"
+    },
+    "questNeedMet": {
+      "title": "Need met: “{{need}}”",
+      "body": "{{actor}} says this need of “{{quest}}” is met. Thank you for your contribution"
     }
   },
   "guildDelete": {
@@ -17620,5 +17659,134 @@
     "payout": "Payout",
     "floorApplied": "floor",
     "tierDetail": "{{rate}} (tier {{min}} – {{max}})"
+  },
+  "needResponse": {
+    "kicker": "Contribution record",
+    "stepsLabel": "Where the response stands",
+    "steps": {
+      "proposed": "Proposed",
+      "talking": "Talking",
+      "accepted": "Accepted",
+      "delivered": "Done",
+      "recognized": "Recognised",
+      "rejected": "Not selected",
+      "withdrawn": "Withdrawn"
+    },
+    "status": {
+      "invited": "Invited",
+      "accepted": "On board",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "expired": "Invitation expired"
+    },
+    "signIn": "Sign in to see this contribution record.",
+    "notFound": "This contribution record does not exist or you are not part of it.",
+    "actionFailed": "Action not possible",
+    "invitationText": "{{name}} invites you to respond to this need with their team.",
+    "invitationHint": "Nothing commits you until you accept. If the response is accepted, you will become a contributor to the quest.",
+    "joinAction": "Join the response",
+    "declineAction": "Decline",
+    "joined": "You are part of the response",
+    "declinedDone": "Invitation declined",
+    "credits": "{{count}} credits requested",
+    "euros": "€{{amount}} requested",
+    "volunteer": "Volunteer",
+    "teamTitle": "The responding team",
+    "soloTitle": "Who responds",
+    "porteuse": "Lead responder",
+    "leave": "Leave",
+    "remove": "Remove",
+    "leftDone": "You left the response",
+    "removedDone": "Person removed from the response",
+    "addCoResponders": "Respond with others",
+    "addCoRespondersHint": "Add people (from an organisation or freelance): each receives an invitation to accept or decline.",
+    "searchPerson": "Search a person by name",
+    "noPersonFound": "Nobody found",
+    "addPerson": "Invite",
+    "removePerson": "Remove {{name}}",
+    "invited": "{{name}} is invited",
+    "inviteFailed": "{{name}} could not be invited",
+    "teamInvited_one": "{{count}} invitation sent",
+    "teamInvited_other": "{{count}} invitations sent",
+    "together": "Respond with others (optional)",
+    "togetherHint": "Each person added receives an invitation and decides for themselves. You remain the lead responder.",
+    "sharesTitle": "Everyone's share",
+    "sharesHint": "Optional. Propose each person's share (100% in total): the requested credits will be split by these shares on acceptance. Each co-responder accepts their share; if shares change, everyone accepts again.",
+    "shareOf": "Share of {{name}}",
+    "sharesEven": "Equal shares",
+    "sharesSave": "Save the split",
+    "sharesClear": "Clear the split",
+    "sharesSaved": "Split saved",
+    "sharesCleared": "Split cleared",
+    "talkTitle": "Talk",
+    "talkConversationHint": "A private group message brings together the people responding and the quest's leads.",
+    "talkRoomHint": "The person who posted the need chose to discuss it in a quest room.",
+    "openConversation": "Open the conversation",
+    "openRoom": "Open the room",
+    "callTitle": "Discovery call",
+    "callRequired": "The person who posted the need asks for a video call before deciding.",
+    "callOptional": "Optional: a video call to get to know each other before the decision.",
+    "callDate": "Call date",
+    "scheduleCall": "Schedule the call",
+    "moveCall": "Move the call",
+    "callScheduled": "Call scheduled",
+    "joinCall": "Join the call",
+    "decideTitle": "Decide",
+    "decideHint": "Only the quest's leads decide. Accepting registers each responding person as a contributor to the quest.",
+    "accept": "Accept",
+    "reject": "Do not select",
+    "acceptedDone": "Response accepted",
+    "rejectedDone": "Response not selected",
+    "waitingDecision": "The quest's leads will decide. You will be notified.",
+    "acceptedTitle": "Response accepted",
+    "registerHint": "You are a contributor to the quest. Accept its framework on its page before writing there.",
+    "openQuest": "Open the quest",
+    "markDelivered": "Mark as done",
+    "deliveredDone": "Contribution marked as done",
+    "deliveredOn": "Done on {{date}}",
+    "recognize": "Recognise the contribution",
+    "recognizedDone": "Contribution recognised",
+    "recognizedOn": "Recognised on {{date}}",
+    "needMet": "Need met",
+    "metTitle": "Is the need met?",
+    "metHint": "Mark the need as met when it no longer needs help: the people involved are notified.",
+    "markMet": "Mark the need as met",
+    "metDone": "Need marked as met",
+    "openRecord": "See the contribution record",
+    "settings": {
+      "title": "Responses to this need",
+      "discoveryCall": "Require a discovery call",
+      "discoveryCallHint": "A video call must have taken place before a response is accepted.",
+      "channel": "Where to discuss responses",
+      "channelConversation": "Private group message",
+      "channelRoom": "A quest room",
+      "noRoom": "The quest has no room yet.",
+      "room": "Room",
+      "roomPlaceholder": "Choose a room"
+    },
+    "errors": {
+      "invitationsPending": "Some invited people have not answered yet.",
+      "sharesIncomplete": "The declared split is not complete (100% in total, one share per person on board).",
+      "sharesTotal": "Shares must add up to 100%.",
+      "sharesInvalid": "Each share is between 0 and 100%, for people in the response only.",
+      "discoveryCallRequired": "The person who posted the need asks for a discovery call before the decision.",
+      "hiddenQuest": "This quest is reserved for its team: this person has no access to it.",
+      "alreadyDeclined": "This person already declined the invitation.",
+      "tooMany": "Ten co-responders at most.",
+      "invalidPerson": "This account cannot be invited.",
+      "closed": "This response is no longer pending.",
+      "alreadyAnswered": "This invitation has already been answered.",
+      "callDateInvalid": "Choose an upcoming date (within a year).",
+      "notAccepted": "The response is not accepted yet.",
+      "notParty": "You are not part of this response.",
+      "porteuseOnly": "Only the lead responder can do this.",
+      "managersOnly": "Only the quest's leads can do this.",
+      "roomNotInQuest": "This room does not belong to the quest.",
+      "escrowInsufficient": "The quest's escrow does not cover the requested credits.",
+      "selfAccept": "Nobody accepts their own response."
+    },
+    "myShare": "Your proposed share: {{share}}% of the requested credits",
+    "sharesReconfirm_one": "{{count}} co-responder must accept their new share again",
+    "sharesReconfirm_other": "{{count}} co-responders must accept their new share again"
   }
 }

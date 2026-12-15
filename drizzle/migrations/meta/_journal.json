@@ -1275,6 +1275,76 @@
       "when": 1797331637619,
       "tag": "0181_fil_stream",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1797332401085,
+      "tag": "0182_account_deletion",
+      "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1797332474832,
+      "tag": "0183_xp_credit_grants_caller",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1797332499318,
+      "tag": "0184_coins_withdrawal_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1797332523566,
+      "tag": "0185_join_server_side",
+      "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1797332546105,
+      "tag": "0186_territory_stewards_validated",
+      "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1797332568679,
+      "tag": "0187_admin_coin_withdrawals",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1797332590720,
+      "tag": "0188_quest_credit_escrow_funding",
+      "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1797332615652,
+      "tag": "0189_company_member_removal",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1797332629936,
+      "tag": "0190_platform_commission",
+      "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1797332649760,
+      "tag": "0191_territory_needs",
+      "breakpoints": true
     }
   ]
 }

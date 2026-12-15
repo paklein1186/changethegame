@@ -5550,7 +5550,9 @@
     "untilLabel": "Jusqu'au (facultatif)",
     "n3Title": "Niveau N3 de la guilde",
     "n3Hint": "Les rôles et formules qui forment le niveau N3 (membranes). Toutes les quêtes réglées sur N3 suivent cette table.",
-    "saveN3": "Enregistrer le niveau N3"
+    "saveN3": "Enregistrer le niveau N3",
+    "joined": "Demande acceptée : la personne est inscrite comme contributrice.",
+    "joinRequestHint": "Demande faite avec le cadre de la quête : l'accepter l'inscrit au registre."
   },
   "guildMcp": {
     "title": "Agents MCP",
@@ -5825,6 +5827,9 @@
     "resources": "Ressources"
   },
   "uiQuestNeedsManager": {
+    "hiddenQuestTitle": "Cette quête est cachée : ses besoins ne sont vus que par son équipe",
+    "hiddenQuestBody": "Personne d'autre ne peut les lire, y répondre, ni être rapproché d'eux par ses compétences ou ses ressources. Pour qu'on puisse vous aider, choisissez au minimum un accès « Membres de la guilde » ou « Transparence complète » et laissez ces besoins publics : seule la présentation et les besoins publics deviennent visibles.",
+    "hiddenQuestLink": "Régler l'accès de la quête",
     "errorSaving": "Erreur lors de l'enregistrement",
     "needUpdated": "Besoin mis à jour",
     "needAdded": "Besoin ajouté",
@@ -15170,6 +15175,8 @@
       "skill_to_confirm_other": "{{count}} compétences devinées à confirmer",
       "quest_proposal_one": "{{count}} quête proposée à activer ou refuser",
       "quest_proposal_other": "{{count}} quêtes proposées à activer ou refuser",
+      "need_response_one": "{{count}} réponse à un besoin à accepter ou refuser",
+      "need_response_other": "{{count}} réponses à des besoins à accepter ou refuser",
       "assistant_proposal_one": "{{count}} proposition de votre assistant",
       "assistant_proposal_other": "{{count}} propositions de votre assistant",
       "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
@@ -15177,7 +15184,9 @@
       "territory_steward_one": "{{count}} demande de stewardship pour votre territoire",
       "territory_steward_other": "{{count}} demandes de stewardship pour votre territoire",
       "territory_steward_invitation_one": "{{count}} invitation à rejoindre les stewards d'un territoire",
-      "territory_steward_invitation_other": "{{count}} invitations à rejoindre les stewards d'un territoire"
+      "territory_steward_invitation_other": "{{count}} invitations à rejoindre les stewards d'un territoire",
+      "need_response_invitation_one": "{{count}} invitation à répondre ensemble à un besoin",
+      "need_response_invitation_other": "{{count}} invitations à répondre ensemble à des besoins"
     },
     "actions": {
       "booking": "Répondre",
@@ -15192,10 +15201,12 @@
       "free_seat": "Attribuer",
       "skill_to_confirm": "Confirmer",
       "quest_proposal": "Décider",
+      "need_response": "Décider",
       "assistant_proposal": "Publier",
       "entity_edit": "Décider",
       "territory_steward": "Décider",
-      "territory_steward_invitation": "Répondre"
+      "territory_steward_invitation": "Répondre",
+      "need_response_invitation": "Répondre"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15834,6 +15845,34 @@
     "coinWithdrawalFailed": {
       "title": "Retrait non versé",
       "body": "Le virement de votre retrait de {{coins}} Coins n'a pas pu partir : les Coins sont revenus sur votre solde"
+    },
+    "needResponseReceived": {
+      "title": "Réponse à votre besoin « {{need}} »",
+      "body": "{{actor}} propose son aide pour « {{quest}} » : « {{proposal}} »"
+    },
+    "needResponseRelayed": {
+      "title": "Aide proposée sur une quête sans membre",
+      "body": "{{actor}} propose son aide pour « {{need}} » ({{quest}}) : personne n'est joignable sur cette quête, à relayer au lieu"
+    },
+    "needResponseInvited": {
+      "title": "Invitation à répondre ensemble",
+      "body": "{{actor}} vous invite à répondre avec son équipe au besoin « {{need}} » ({{quest}}) : à accepter ou refuser"
+    },
+    "needResponseAccepted": {
+      "title": "Réponse acceptée : « {{need}} »",
+      "body": "Votre réponse commune pour « {{quest}} » est acceptée : vous voilà contributeur·ice de la quête"
+    },
+    "needResponseRejected": {
+      "title": "Réponse non retenue : « {{need}} »",
+      "body": "La réponse commune pour « {{quest}} » n'a pas été retenue cette fois-ci"
+    },
+    "needCallScheduled": {
+      "title": "Échange découverte le {{date}}",
+      "body": "Visio prévue pour « {{need}} » ({{quest}}) : le lien est sur la fiche de l'apport"
+    },
+    "questNeedMet": {
+      "title": "Besoin pourvu : « {{need}} »",
+      "body": "{{actor}} indique que ce besoin de « {{quest}} » est pourvu. Merci pour votre apport"
     }
   },
   "guildDelete": {
@@ -17620,5 +17659,134 @@
     "payout": "Versement",
     "floorApplied": "plancher",
     "tierDetail": "{{rate}} (palier {{min}} – {{max}})"
+  },
+  "needResponse": {
+    "kicker": "Fiche d'apport",
+    "stepsLabel": "Où en est la réponse",
+    "steps": {
+      "proposed": "Proposé",
+      "talking": "On se parle",
+      "accepted": "Accepté",
+      "delivered": "Réalisé",
+      "recognized": "Reconnu",
+      "rejected": "Non retenu",
+      "withdrawn": "Retiré"
+    },
+    "status": {
+      "invited": "Invité·e",
+      "accepted": "Engagé·e",
+      "declined": "A décliné",
+      "withdrawn": "Retiré·e",
+      "expired": "Invitation expirée"
+    },
+    "signIn": "Connectez-vous pour voir cette fiche d'apport.",
+    "notFound": "Cette fiche d'apport n'existe pas ou vous n'en faites pas partie.",
+    "actionFailed": "Action impossible",
+    "invitationText": "{{name}} vous invite à répondre avec son équipe à ce besoin.",
+    "invitationHint": "Rien ne vous engage tant que vous n'avez pas accepté. Si la réponse est acceptée, vous deviendrez contributeur·ice de la quête.",
+    "joinAction": "Rejoindre la réponse",
+    "declineAction": "Décliner",
+    "joined": "Vous faites partie de la réponse",
+    "declinedDone": "Invitation déclinée",
+    "credits": "{{count}} crédits demandés",
+    "euros": "{{amount}} € demandés",
+    "volunteer": "Bénévole",
+    "teamTitle": "L'équipe qui répond",
+    "soloTitle": "Qui répond",
+    "porteuse": "Porteuse de la réponse",
+    "leave": "Me retirer",
+    "remove": "Retirer",
+    "leftDone": "Vous vous êtes retiré·e de la réponse",
+    "removedDone": "Personne retirée de la réponse",
+    "addCoResponders": "Répondre à plusieurs",
+    "addCoRespondersHint": "Ajoutez des personnes (d'une structure ou indépendantes) : chacune reçoit une invitation qu'elle accepte ou refuse.",
+    "searchPerson": "Chercher une personne par son nom",
+    "noPersonFound": "Personne trouvée",
+    "addPerson": "Inviter",
+    "removePerson": "Retirer {{name}}",
+    "invited": "{{name}} est invité·e",
+    "inviteFailed": "{{name}} n'a pas pu être invité·e",
+    "teamInvited_one": "{{count}} invitation envoyée",
+    "teamInvited_other": "{{count}} invitations envoyées",
+    "together": "Répondre avec d'autres (facultatif)",
+    "togetherHint": "Chaque personne ajoutée reçoit une invitation et décide elle-même. Vous restez la porteuse de la réponse.",
+    "sharesTitle": "Parts de chacun·e",
+    "sharesHint": "Facultatif. Proposez la part de chacun·e (total 100 %) : les crédits demandés seront répartis selon ces parts à l'acceptation. Chaque co-répondant accepte sa part ; si les parts changent, chacun réaccepte.",
+    "shareOf": "Part de {{name}}",
+    "sharesEven": "Parts égales",
+    "sharesSave": "Enregistrer la répartition",
+    "sharesClear": "Effacer la répartition",
+    "sharesSaved": "Répartition enregistrée",
+    "sharesCleared": "Répartition effacée",
+    "talkTitle": "Se parler",
+    "talkConversationHint": "Un message de groupe privé réunit les personnes qui répondent et les responsables de la quête.",
+    "talkRoomHint": "Le commanditaire a choisi d'en parler dans un salon de la quête.",
+    "openConversation": "Ouvrir la conversation",
+    "openRoom": "Ouvrir le salon",
+    "callTitle": "Échange découverte",
+    "callRequired": "Le commanditaire demande une visio avant de décider.",
+    "callOptional": "Facultatif : une visio pour faire connaissance avant la décision.",
+    "callDate": "Date de la visio",
+    "scheduleCall": "Programmer la visio",
+    "moveCall": "Déplacer la visio",
+    "callScheduled": "Visio programmée",
+    "joinCall": "Rejoindre la visio",
+    "decideTitle": "Décider",
+    "decideHint": "Seuls les responsables de la quête décident. Accepter inscrit chaque personne qui répond comme contributrice de la quête.",
+    "accept": "Accepter",
+    "reject": "Ne pas retenir",
+    "acceptedDone": "Réponse acceptée",
+    "rejectedDone": "Réponse non retenue",
+    "waitingDecision": "Les responsables de la quête décideront. Vous serez prévenu·e.",
+    "acceptedTitle": "Réponse acceptée",
+    "registerHint": "Vous êtes contributeur·ice de la quête. Acceptez son cadre sur sa page avant d'y écrire.",
+    "openQuest": "Ouvrir la quête",
+    "markDelivered": "Indiquer que c'est réalisé",
+    "deliveredDone": "Apport indiqué comme réalisé",
+    "deliveredOn": "Réalisé le {{date}}",
+    "recognize": "Reconnaître l'apport",
+    "recognizedDone": "Apport reconnu",
+    "recognizedOn": "Reconnu le {{date}}",
+    "needMet": "Besoin pourvu",
+    "metTitle": "Le besoin est-il pourvu ?",
+    "metHint": "Marquez le besoin pourvu quand il ne demande plus d'aide : les personnes engagées sont prévenues.",
+    "markMet": "Marquer le besoin pourvu",
+    "metDone": "Besoin marqué pourvu",
+    "openRecord": "Voir la fiche de l'apport",
+    "settings": {
+      "title": "Réponses à ce besoin",
+      "discoveryCall": "Exiger un échange découverte",
+      "discoveryCallHint": "Une visio doit avoir eu lieu avant d'accepter une réponse.",
+      "channel": "Où parler des réponses",
+      "channelConversation": "Message de groupe privé",
+      "channelRoom": "Un salon de la quête",
+      "noRoom": "La quête n'a pas encore de salon.",
+      "room": "Salon",
+      "roomPlaceholder": "Choisir un salon"
+    },
+    "errors": {
+      "invitationsPending": "Des personnes invitées n'ont pas encore répondu.",
+      "sharesIncomplete": "La répartition déclarée n'est pas complète (total 100 %, une part par personne engagée).",
+      "sharesTotal": "Les parts doivent faire 100 % au total.",
+      "sharesInvalid": "Chaque part va de 0 à 100 %, pour les personnes de la réponse seulement.",
+      "discoveryCallRequired": "Le commanditaire demande un échange découverte avant la décision.",
+      "hiddenQuest": "Cette quête est réservée à son équipe : la personne n'y a pas accès.",
+      "alreadyDeclined": "Cette personne a déjà décliné l'invitation.",
+      "tooMany": "Dix co-répondants au plus.",
+      "invalidPerson": "Ce compte ne peut pas être invité.",
+      "closed": "Cette réponse n'est plus en attente.",
+      "alreadyAnswered": "Cette invitation a déjà reçu une réponse.",
+      "callDateInvalid": "Choisissez une date à venir (dans l'année).",
+      "notAccepted": "La réponse n'est pas encore acceptée.",
+      "notParty": "Vous ne faites pas partie de cette réponse.",
+      "porteuseOnly": "Seule la porteuse de la réponse peut le faire.",
+      "managersOnly": "Seuls les responsables de la quête peuvent le faire.",
+      "roomNotInQuest": "Ce salon n'appartient pas à la quête.",
+      "escrowInsufficient": "Le séquestre de la quête ne couvre pas les crédits demandés.",
+      "selfAccept": "Personne n'accepte sa propre réponse."
+    },
+    "myShare": "Votre part proposée : {{share}} % des crédits demandés",
+    "sharesReconfirm_one": "{{count}} co-répondant doit réaccepter sa nouvelle part",
+    "sharesReconfirm_other": "{{count}} co-répondants doivent réaccepter leur nouvelle part"
   }
 }

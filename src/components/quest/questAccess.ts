@@ -76,3 +76,12 @@ export function useGuildN3(guildId: string | null | undefined) {
     membranes,
   };
 }
+
+/**
+ * Une demande faite par le formulaire pour rejoindre (join_quest : intention, cadre validé) s'accepte par
+ * decide_quest_join, qui inscrit la personne au registre (contributeur) avec ce qu'elle a écrit et accepté ;
+ * une ancienne demande d'accès, par une permission personnelle (grant_quest_access).
+ */
+export function isJoinRequest(r: { intention?: string | null; cadre_version?: number | null }): boolean {
+  return Boolean(r.intention) || (r.cadre_version !== null && r.cadre_version !== undefined);
+}
