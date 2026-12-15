@@ -4872,6 +4872,26 @@
     }
   },
   "capabilities": {
+    "entity": {
+      "titleOwn": "Ce que la guilde peut offrir",
+      "subtitle": "Visible par les admins seulement. Déduit des quêtes, services et cours de la guilde : confirmez ce qui est juste, pour que la guilde soit proposée sur les besoins qui y correspondent ; ce qui n'est pas confirmé reste « à vérifier ».",
+      "analyse": "Analyser l'activité de la guilde",
+      "confirmed": "Compétence confirmée : la guilde sera proposée sur les besoins qui y correspondent.",
+      "sectorNotes": {
+        "label": "Ce que la guilde propose dans ce secteur",
+        "placeholder": "Une phrase : ce que la guilde fait concrètement dans ce secteur, pour qui.",
+        "proposed": "Proposée par l'assistant, à valider",
+        "write": "Dire ce que la guilde propose ici"
+      },
+      "sectors": {
+        "proposedHint_one": "L'assistant a proposé un secteur pour les compétences de la guilde : vérifiez-le, puis validez.",
+        "proposedHint_other": "L'assistant a proposé {{count}} secteurs pour ranger les compétences de la guilde : vérifiez-les, changez ce qui ne va pas (menu ⋯ d'une compétence), puis validez."
+      },
+      "merge": {
+        "title": "Regrouper les compétences de la guilde",
+        "services": "Fusionner retire les autres libellés. Ranger dans un domaine garde chaque compétence."
+      }
+    },
     "suggestedByPlatform": "Suggéré par la plateforme d'après son activité (pas encore confirmé)",
     "seeService": "Voir le service",
     "makeService": "En faire un service",
