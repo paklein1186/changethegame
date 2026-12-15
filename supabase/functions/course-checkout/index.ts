@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { platformCommission } from "../_shared/platform-commission.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -74,6 +75,7 @@ serve(async (req) => {
     // Look up course owner's Stripe Connect account
     let transferData: { destination: string } | undefined;
     let applicationFee: number | undefined;
+    let feeRate: number | undefined;
     const ownerUserId = course.owner_user_id;
 
     if (ownerUserId) {
@@ -85,7 +87,10 @@ serve(async (req) => {
 
       if (ownerProfile?.stripe_account_id && ownerProfile?.stripe_onboarding_complete) {
         transferData = { destination: ownerProfile.stripe_account_id };
-        applicationFee = Math.round(priceInCents * 0.10); // 10% platform fee
+        // Commission calculée par la base (platform_commission), jamais un taux écrit ici.
+        const commission = await platformCommission(supabaseAdmin, ownerUserId, priceInCents, course.price_currency || "EUR");
+        applicationFee = commission.feeCents;
+        feeRate = commission.rate;
         console.log(`[COURSE-CHECKOUT] Routing payout to Connect account ${ownerProfile.stripe_account_id}`);
       }
     }
@@ -128,6 +133,8 @@ serve(async (req) => {
       currency: course.price_currency,
       status: "PENDING",
       stripe_payment_intent_id: session.id,
+      platform_fee_cents: applicationFee ?? null,
+      platform_fee_rate: feeRate ?? null,
     });
 
     console.log(`[COURSE-CHECKOUT] Created checkout for course ${courseId}, user ${user.id}`);
