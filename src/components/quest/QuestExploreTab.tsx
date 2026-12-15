@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { QuestProposals } from "@/components/quest/QuestProposals";
+import { QuestNeedsManager } from "@/components/quest/QuestNeedsManager";
 
 import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/QuestCoHosts";
 import { TopTrustedMembers } from "@/components/trust/TopTrustedMembers";
@@ -299,11 +300,16 @@ export function QuestExploreTab({
               )}
             </div>
 
+            {/* Sans compte : les besoins que la base lui laisse lire, en lecture seule ; aller plus loin lance
+                l'inscription, qui ramène à la quête (PA, 2026-12-15). */}
             {!isLoggedIn && (
-              <p className="text-sm text-muted-foreground">
-                {t("questActivity.needsGuest")}{" "}
-                <Link to={`/login?redirect=${encodeURIComponent(`/quests/${quest.id}`)}`} className="text-primary hover:underline">{t("questActivity.needsGuestLogin")}</Link>
-              </p>
+              <div className="space-y-3">
+                <QuestNeedsManager questId={quest.id} questOwnerId={quest.created_by_user_id} readOnly />
+                <p className="text-sm text-muted-foreground">
+                  {t("questActivity.needsGuest")}{" "}
+                  <Link to={`/signup?redirect=${encodeURIComponent(`/quests/${quest.id}`)}`} className="text-primary hover:underline">{t("questActivity.needsGuestLogin")}</Link>
+                </p>
+              </div>
             )}
             {isLoggedIn && (
               <QuestProposals

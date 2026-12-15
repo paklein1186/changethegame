@@ -73,6 +73,19 @@ export function territoryNeedLink(need: Pick<TerritoryNeed, "id" | "quest_id">):
   return `/quests/${need.quest_id}#${needAnchor(need.id)}`;
 }
 
+/**
+ * Le même besoin pour un visiteur sans compte (PA, 2026-12-15) : l'inscription d'abord, puis retour à l'endroit du
+ * besoin. `/signup?redirect=` garde le retour dans `postAuthRedirect`, comme les autres liens « se connecter ».
+ */
+export function needSignupLink(need: Pick<TerritoryNeed, "id" | "quest_id">): string {
+  return `/signup?redirect=${encodeURIComponent(territoryNeedLink(need))}`;
+}
+
+/** « Je peux aider » : la quête pour une personne connectée, l'inscription (avec retour) pour un visiteur. */
+export function needHelpLink(need: Pick<TerritoryNeed, "id" | "quest_id">, signedIn: boolean): string {
+  return signedIn ? territoryNeedLink(need) : needSignupLink(need);
+}
+
 /** Arguments de l'appel, filtres vides omis (une catégorie « toutes » n'est pas un filtre). */
 export function territoryNeedsArgs(territoryId: string, filters: TerritoryNeedsFilters = {}, limit = TERRITORY_NEEDS_PAGE, offset = 0) {
   const args: Record<string, unknown> = { p_territory_id: territoryId, p_limit: limit, p_offset: offset };

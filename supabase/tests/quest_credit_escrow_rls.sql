@@ -1,5 +1,5 @@
 -- Séquestre en crédits : financement par un vrai débit, remboursement de ce qui a été débité, une fois
--- (20270119180000_quest_credit_escrow_funding.sql).
+-- (20270119180000_quest_credit_escrow_funding.sql ; remboursement au prorata depuis 20270119230000).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/quest_credit_escrow_rls.sql
 -- À lancer sur une base locale ou de préproduction à jour des migrations. Transaction annulée à la fin : rien n'est
 -- écrit. S'arrête sur « ÉCHEC … ».
@@ -153,16 +153,19 @@ SELECT pg_temp.expect('quête annulée : plus de financement', left(pg_temp.fund
 
 -- Une partie du séquestre a déjà payé des tâches (simulé ici par le propriétaire de la base) : 11 → 8.
 UPDATE public.quests SET escrow_credits = 8 WHERE id = 'f9c20000-0000-4000-8000-0000000000a1';
-SELECT pg_temp.expect('remboursement : financeuses d''abord, puis le budget, au plus le séquestre', (SELECT
+-- Au prorata (20270119230000) : 11 dus (5 de la financeuse, 2 de la créatrice, 4 de budget), 8 au séquestre :
+-- 5 × 8 / 11 = 3,6 → 3 ; 2 × 8 / 11 = 1,5 → 1 ; 4 × 8 / 11 = 2,9 → 2 ; les deux crédits restants aux plus forts restes
+-- (budget, financeuse) : 4 / 1 / 3.
+SELECT pg_temp.expect('remboursement au prorata entre financeuses et budget, au plus le séquestre', (SELECT
   r->>'refunded_count' || '/' || (r->>'refunded_total') || '/' || (r->>'creator_refunded') || '/' || (r->>'not_covered') || '/' || (r->>'escrow_left')
   FROM (SELECT pg_temp.ask(1, $q$SELECT public.refund_quest_funding('f9c20000-0000-4000-8000-0000000000a1')::text$q$)::jsonb r) x),
-  '2/7/1/3/0');
-SELECT pg_temp.expect('la financeuse retrouve ses 5 crédits', pg_temp.balance(2), '20');
-SELECT pg_temp.expect('la créatrice retrouve ses 2 crédits apportés et 1 crédit de budget (3 non couverts)', pg_temp.balance(1), '17');
+  '2/5/3/3/0');
+SELECT pg_temp.expect('la financeuse retrouve 4 de ses 5 crédits', pg_temp.balance(2), '19');
+SELECT pg_temp.expect('la créatrice retrouve 1 de ses 2 crédits apportés et 3 crédits de budget (3 non couverts)', pg_temp.balance(1), '18');
 SELECT pg_temp.expect('le séquestre ne baisse que de ce qui est rendu', pg_temp.escrow(), '0');
 SELECT pg_temp.expect('second appel : rien de plus', (pg_temp.ask(1,
   $q$SELECT public.refund_quest_funding('f9c20000-0000-4000-8000-0000000000a1')::text$q$))::jsonb->>'already_done', 'true');
-SELECT pg_temp.expect('aucun second remboursement', pg_temp.balance(2) || '/' || pg_temp.balance(1), '20/17');
+SELECT pg_temp.expect('aucun second remboursement', pg_temp.balance(2) || '/' || pg_temp.balance(1), '19/18');
 
 -- Quête B : un financement sans débit inscrit n'est pas remboursé, et le séquestre non adossé reste.
 SELECT pg_temp.expect('séquestre sans débit inscrit : rien n''est rendu', (SELECT

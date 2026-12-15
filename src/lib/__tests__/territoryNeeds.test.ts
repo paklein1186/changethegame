@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  missionBudgetLabel, needAnchor, normalizeTerritoryNeeds, territoryNeedLink, territoryNeedsArgs,
+  missionBudgetLabel, needAnchor, needHelpLink, needSignupLink, normalizeTerritoryNeeds, territoryNeedLink, territoryNeedsArgs,
 } from "@/lib/territoryNeeds";
 
 describe("territoryNeeds", () => {
@@ -27,6 +27,14 @@ describe("territoryNeeds", () => {
   it("mène à la page de la quête, à l'endroit du besoin", () => {
     expect(needAnchor("n1")).toBe("need-n1");
     expect(territoryNeedLink({ id: "n1", quest_id: "q1" })).toBe("/quests/q1#need-n1");
+  });
+
+  it("sans compte, passe par l'inscription et revient à l'endroit du besoin", () => {
+    const href = needSignupLink({ id: "n1", quest_id: "q1" });
+    expect(href).toBe("/signup?redirect=%2Fquests%2Fq1%23need-n1");
+    expect(new URLSearchParams(href.split("?")[1]).get("redirect")).toBe("/quests/q1#need-n1");
+    expect(needHelpLink({ id: "n1", quest_id: "q1" }, false)).toBe(href);
+    expect(needHelpLink({ id: "n1", quest_id: "q1" }, true)).toBe("/quests/q1#need-n1");
   });
 
   it("n'envoie que les filtres choisis", () => {

@@ -4608,8 +4608,9 @@
       "participants_other": "{{count}} participants",
       "noDateYet": "Pas encore de date : planifiez la première séance"
     },
-    "needsGuest": "Les besoins et propositions de cette quête sont visibles par ses membres.",
-    "needsGuestLogin": "Se connecter pour proposer son aide"
+    "needsGuest": "Pour proposer votre aide ou voir les contributions, il faut un compte.",
+    "needsGuestLogin": "Créer un compte",
+    "offerHelpGuest": "Je peux aider"
   },
   "questHosts": {
     "hostedBy": "Porté par",
@@ -9112,7 +9113,8 @@
     "tabShares": "Paiements et parts",
     "tabWithdrawals": "Retraits de Coins",
     "tabCommissionSettings": "Réglage",
-    "tabCommissionRules": "Barème"
+    "tabCommissionRules": "Barème",
+    "tabEscrows": "Séquestres"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Fil d'activité",
@@ -15067,12 +15069,16 @@
       "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
       "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution.",
       "campaign_closed": "Cette campagne n'accepte plus de contributions.",
-      "not_owner": "Seule la personne qui a créé la quête, ou un·e admin de la plateforme, rembourse ses financeurs.",
-      "not_cancelled": "Annulez la quête avant de rembourser ses financeurs."
+      "not_owner": "Seuls les responsables de la quête, ou un·e admin de la plateforme, remboursent ses financeurs.",
+      "not_cancelled": "Annulez la quête avant de rembourser ses financeurs.",
+      "no_remainder": "Cette quête n'a pas de reste de séquestre à décider.",
+      "remainder_decided": "Le reste du séquestre a déjà été distribué ou rendu.",
+      "not_closed": "La quête doit être terminée pour décider du reste de son séquestre.",
+      "self_recipient": "Vous ne pouvez pas vous verser à vous-même des crédits du séquestre."
     },
     "contributeTitle": "Apporter des crédits à « {{title}} »",
     "contributeButton": "Apporter {{amount}} crédits",
-    "contributeHint": "Les crédits sont débités de votre solde et vont au séquestre de la quête. Si la quête est annulée, ils vous sont rendus sur ce qui reste au séquestre.",
+    "contributeHint": "Les crédits sont débités de votre solde et vont au séquestre de la quête. Si la quête est annulée, ou si un reste n'est pas distribué à sa clôture, ils vous sont rendus au prorata de ce qui reste au séquestre.",
     "funded": "{{amount}} crédits ajoutés au séquestre de la quête",
     "cancelFailed": "L'annulation de la quête a échoué",
     "refundFunders_one": "{{credits}} crédits rendus à {{count}} financeur·euse.",
@@ -15080,7 +15086,34 @@
     "refundCreator": "{{credits}} crédits de budget rendus à la personne qui a créé la quête.",
     "refundNotCovered": "{{credits}} crédits n'ont pas pu être rendus : ils avaient déjà été versés depuis le séquestre.",
     "refundEscrowLeft": "{{credits}} crédits restent au séquestre : aucun débit enregistré ne leur correspond.",
-    "refundNothing": "Rien à rembourser."
+    "refundNothing": "Rien à rembourser.",
+    "remainder": {
+      "title": "Reste du séquestre : {{credits}} crédits",
+      "body_one": "À distribuer aux contributeur·ices ou à rendre avant le {{date}} (encore {{count}} jour). Sans choix, ils seront rendus aux financeurs et au budget du créateur, au prorata.",
+      "body_other": "À distribuer aux contributeur·ices ou à rendre avant le {{date}} (encore {{count}} jours). Sans choix, ils seront rendus aux financeurs et au budget du créateur, au prorata.",
+      "unbacked": "{{credits}} de ces crédits n'ont aucun débit enregistré : ils peuvent payer les contributeur·ices mais ne se rendent pas.",
+      "otherCurrencies": "Il reste aussi {{coins}} Coins et {{ctg}} $CTG au séquestre : ils se distribuent depuis l'onglet Distribution.",
+      "distribute": "Distribuer aux contributeur·ices",
+      "return": "Rendre aux financeurs",
+      "noRecipients": "Aucun·e contributeur·ice ne peut recevoir de crédits (contributeur ou plus, ou contribution vérifiée).",
+      "readOnly": "Les responsables de la quête décident.",
+      "returnTitle": "Rendre le reste du séquestre ?",
+      "returnBody": "{{credits}} crédits reviennent aux financeurs et au budget du créateur, au prorata de ce que chacun a apporté. Ce choix est définitif.",
+      "returnConfirm": "Rendre",
+      "distributeTitle": "Distribuer le reste du séquestre",
+      "distributeBody": "{{credits}} crédits au séquestre. Indiquez un nombre entier par personne ; ce que vous ne distribuez pas est rendu aux financeurs, au prorata. Ce choix est définitif.",
+      "splitEqually": "Répartir à parts égales",
+      "amountFor": "Crédits pour {{name}}",
+      "wholeCredits": "Indiquez des nombres entiers de crédits.",
+      "totals": "{{total}} distribués sur {{escrow}} ; {{rest}} rendus aux financeurs.",
+      "distributeConfirm": "Distribuer",
+      "cancel": "Annuler",
+      "failed": "Le reste du séquestre n'a pas été traité",
+      "distributedTitle": "Reste du séquestre distribué",
+      "returnedTitle": "Reste du séquestre rendu",
+      "distributedLine_one": "{{credits}} crédits versés à {{count}} contributeur·ice.",
+      "distributedLine_other": "{{credits}} crédits versés à {{count}} contributeur·ices."
+    }
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",
@@ -15185,7 +15218,9 @@
       "territory_steward_invitation_one": "{{count}} invitation à rejoindre les stewards d'un territoire",
       "territory_steward_invitation_other": "{{count}} invitations à rejoindre les stewards d'un territoire",
       "need_response_invitation_one": "{{count}} invitation à répondre ensemble à un besoin",
-      "need_response_invitation_other": "{{count}} invitations à répondre ensemble à des besoins"
+      "need_response_invitation_other": "{{count}} invitations à répondre ensemble à des besoins",
+      "quest_escrow_remainder_one": "{{count}} reste de séquestre à distribuer ou rendre",
+      "quest_escrow_remainder_other": "{{count}} restes de séquestre à distribuer ou rendre"
     },
     "actions": {
       "booking": "Répondre",
@@ -15205,7 +15240,8 @@
       "entity_edit": "Décider",
       "territory_steward": "Décider",
       "territory_steward_invitation": "Répondre",
-      "need_response_invitation": "Répondre"
+      "need_response_invitation": "Répondre",
+      "quest_escrow_remainder": "Décider"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15872,6 +15908,26 @@
     "questNeedMet": {
       "title": "Besoin pourvu : « {{need}} »",
       "body": "{{actor}} indique que ce besoin de « {{quest}} » est pourvu. Merci pour votre apport"
+    },
+    "coinWithdrawalRequested": {
+      "title": "Retrait de Coins à décider",
+      "body": "{{name}} demande un retrait de Coins : à approuver ou refuser"
+    },
+    "questEscrowRemainderOpen": {
+      "title": "Reste du séquestre de « {{quest}} »",
+      "body": "{{credits}} crédits restent au séquestre : distribuez-les aux contributeur·ices ou rendez-les avant le {{date}}. Sans choix, ils seront rendus aux financeurs."
+    },
+    "questEscrowRemainderReminder": {
+      "title": "Plus que 5 jours pour le séquestre de « {{quest}} »",
+      "body": "{{credits}} crédits restent au séquestre : sans choix avant le {{date}}, ils seront rendus aux financeurs."
+    },
+    "questEscrowRefunded": {
+      "title": "Crédits rendus",
+      "body": "« {{quest}} » : {{credits}} crédits vous sont rendus depuis le séquestre de la quête"
+    },
+    "questEscrowCreditsDistributed": {
+      "title": "Crédits reçus",
+      "body": "« {{quest}} » : {{credits}} crédits vous sont versés depuis le séquestre de la quête"
     }
   },
   "guildDelete": {
@@ -17570,7 +17626,13 @@
       "payoutButton": "Verser",
       "rejectTitle": "Refuser le retrait de {{name}} ({{amount}}) ?",
       "rejectBody": "Les {{coins}} Coins reviennent sur son solde.",
-      "rejectButton": "Refuser"
+      "rejectButton": "Refuser",
+      "mark_paidTitle": "Marquer versé le retrait de {{name}} ({{amount}}) ?",
+      "mark_paidBody": "Seulement si le virement existe dans Stripe. Les {{coins}} Coins restent débités et la personne est prévenue.",
+      "mark_paidButton": "Marquer versé",
+      "mark_failedTitle": "Marquer échoué le retrait de {{name}} ({{amount}}) ?",
+      "mark_failedBody": "Seulement si aucun virement n'existe dans Stripe. Les {{coins}} Coins reviennent sur son solde et la personne est prévenue.",
+      "mark_failedButton": "Marquer échoué"
     },
     "error": {
       "admin_required": "Réservé aux admins de la plateforme.",
@@ -17584,8 +17646,25 @@
       "account_unreadable": "Le compte Stripe n'a pas pu être lu : demande close, Coins rendus.",
       "stripe_refused": "Stripe a refusé le virement : demande close, Coins rendus.",
       "stripe_uncertain": "Stripe n'a pas répondu clairement : la demande reste à vérifier dans Stripe.",
-      "unknown": "erreur inconnue"
-    }
+      "unknown": "erreur inconnue",
+      "own_request": "Personne ne décide de sa propre demande de retrait.",
+      "superadmin_required": "Réservé aux superadmins.",
+      "note_required": "Dites ce que vous avez vérifié dans Stripe (10 caractères au moins).",
+      "invalid_transfer": "Identifiant de virement invalide : lettres, chiffres, « _ » ou « - ».",
+      "not_processing": "Cette demande n'attend plus de vérification."
+    },
+    "ownRequest": "Votre propre demande : un·e autre admin la décide.",
+    "superadminOnly": "Seul·e un·e superadmin peut la clore à la main, après vérification dans Stripe.",
+    "markPaid": "Marquer versé",
+    "markFailed": "Marquer échoué (rendre les Coins)",
+    "markedPaid": "{{name}} : demande close comme versée.",
+    "markedFailed": "{{name}} : demande close comme échouée, les Coins sont rendus.",
+    "manuallyResolved": "close à la main après vérification dans Stripe",
+    "checkNoteLabel": "Ce que vous avez vérifié dans Stripe (obligatoire)",
+    "checkNotePlaceholder": "Par exemple : virement trouvé dans Stripe le 15/12, statut payé",
+    "checkNoteHint": "10 caractères au moins. La note reste dans l'historique ; les identifiants Stripe y sont masqués.",
+    "transferLabel": "Identifiant du virement (facultatif)",
+    "transferHint": "Gardé en base pour le rapprochement, jamais réaffiché."
   },
   "territoryNeeds": {
     "title": "Où aider à {{name}}",
@@ -17919,6 +17998,31 @@
       "no_seat_left": "Tous les sièges sont attribués.",
       "already_subscribed": "Cette personne a déjà un plan payant.",
       "subscription_inactive": "L'abonnement de la structure n'est plus actif."
+    }
+  },
+  "uiAdminEscrows": {
+    "title": "Séquestres en crédits des quêtes",
+    "intro": "Lecture seule. La part adossée correspond à des débits inscrits (financements et budgets de publication) ; elle se rend aux financeurs à l'annulation ou à la clôture. La part non adossée a été remplie avant le 15/12/2026 sans débit : elle reste au séquestre, ne paie que le travail de la quête et ne se rembourse pas.",
+    "loadFailed": "Les séquestres n'ont pas pu être chargés. Rechargez la page.",
+    "none": "Aucune quête n'a de crédits au séquestre.",
+    "totals_one": "{{count}} quête : {{escrow}} crédits au séquestre, dont {{backed}} adossés et {{unbacked}} non adossés.",
+    "totals_other": "{{count}} quêtes : {{escrow}} crédits au séquestre, dont {{backed}} adossés et {{unbacked}} non adossés.",
+    "colQuest": "Quête",
+    "colStatus": "Statut",
+    "colEscrow": "Séquestre",
+    "colBacked": "Adossé",
+    "colUnbacked": "Non adossé",
+    "colRemainder": "Reste à la clôture",
+    "deleted": "supprimée",
+    "questStatus": {
+      "COMPLETED": "Terminée",
+      "CANCELLED": "Annulée"
+    },
+    "remainder": {
+      "pending": "à décider avant le {{date}}",
+      "distributed": "distribué",
+      "returned": "rendu",
+      "auto_returned": "rendu à l'échéance"
     }
   }
 }

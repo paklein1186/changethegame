@@ -11,22 +11,27 @@ import { callFunction } from "@/lib/callFunction";
 import {
   adminWithdrawalErrorKey,
   decideWithdrawal,
+  manualNoteOk,
+  markWithdrawal,
   normalizeWithdrawal,
   payoutWithdrawal,
   splitWithdrawals,
+  transferIdOk,
   withdrawalActions,
+  withdrawalBlockedReason,
   type AdminCoinWithdrawal,
 } from "@/lib/coinWithdrawalAdmin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 
 const ADMIN_WITHDRAWALS_KEY = ["admin-coin-withdrawals"];
 
-/** admin_coin_withdrawals et decide_coin_withdrawal ne sont pas encore dans les types générés. */
+/** admin_coin_withdrawals, decide_coin_withdrawal et mark_coin_withdrawal_* ne sont pas encore dans les types générés. */
 type Rpc = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 const db = supabase as unknown as Rpc;
 
@@ -39,12 +44,14 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
   failed: "outline",
 };
 
-type Pending = { action: "approve" | "payout" | "reject"; row: AdminCoinWithdrawal } | null;
+type Pending = { action: "approve" | "payout" | "reject" | "mark_paid" | "mark_failed"; row: AdminCoinWithdrawal } | null;
 
 /**
  * Admin › Paiements › Retraits : les demandes de retrait de Coins en euros. Approuver lance aussitôt le virement
- * (process-gameb-withdrawal) ; refuser rend les Coins, avec un motif facultatif transmis à la personne. La base décide
- * de tout (decide_coin_withdrawal, montant relu par le serveur) ; aucun identifiant Stripe n'arrive à l'écran.
+ * (process-gameb-withdrawal) ; refuser rend les Coins, avec un motif facultatif transmis à la personne. Personne ne
+ * décide de sa propre demande. Une demande au virement incertain se clôt à la main par un·e superadmin, après
+ * vérification dans Stripe, avec une note. La base décide de tout (decide_coin_withdrawal, mark_coin_withdrawal_*,
+ * montant relu par le serveur) ; aucun identifiant Stripe n'arrive à l'écran.
  */
 export default function AdminCoinWithdrawals() {
   const { t, i18n } = useTranslation();
@@ -52,6 +59,7 @@ export default function AdminCoinWithdrawals() {
   const locale = i18n.language.startsWith("fr") ? fr : enUS;
   const [pending, setPending] = useState<Pending>(null);
   const [note, setNote] = useState("");
+  const [transferId, setTransferId] = useState("");
   const [busy, setBusy] = useState(false);
 
   const { data: rows = [], isLoading, isError } = useQuery({
@@ -79,7 +87,9 @@ export default function AdminCoinWithdrawals() {
     qc.invalidateQueries({ queryKey: ["platform-pending-actions"] });
   };
 
-  const close = () => { if (!busy) { setPending(null); setNote(""); } };
+  const close = () => { if (!busy) { setPending(null); setNote(""); setTransferId(""); } };
+  const isMark = pending?.action === "mark_paid" || pending?.action === "mark_failed";
+  const confirmDisabled = busy || (isMark && (!manualNoteOk(note) || (pending?.action === "mark_paid" && !transferIdOk(transferId))));
 
   const payout = async (row: AdminCoinWithdrawal) => {
     const paid = await payoutWithdrawal(callFunction, row.id);
@@ -94,6 +104,10 @@ export default function AdminCoinWithdrawals() {
     try {
       if (action === "payout") {
         await payout(row);
+      } else if (action === "mark_paid" || action === "mark_failed") {
+        const marked = await markWithdrawal(db, row.id, action === "mark_paid" ? "paid" : "failed", note, action === "mark_paid" ? transferId : null);
+        if (!marked.ok) toast.error(t("uiAdminCoinWithdrawals.decisionFailed", { reason: errorText(marked.message ?? "") }));
+        else toast.success(t(action === "mark_paid" ? "uiAdminCoinWithdrawals.markedPaid" : "uiAdminCoinWithdrawals.markedFailed", { name: row.user_name }));
       } else {
         const decided = await decideWithdrawal(db, row.id, action === "approve", action === "reject" ? note : null);
         if (!decided.ok) {
@@ -109,6 +123,7 @@ export default function AdminCoinWithdrawals() {
       setBusy(false);
       setPending(null);
       setNote("");
+      setTransferId("");
       refresh();
     }
   };
@@ -139,21 +154,43 @@ export default function AdminCoinWithdrawals() {
 
   const actionsFor = (row: AdminCoinWithdrawal) => {
     const actions = withdrawalActions(row);
+    const blocked = withdrawalBlockedReason(row);
     if (row.status === "processing") {
-      return <p className="max-w-xs text-xs text-destructive">{t("uiAdminCoinWithdrawals.processingHint", { id: row.id })}</p>;
+      return (
+        <div className="flex flex-col items-end gap-1.5">
+          <p className="max-w-xs text-xs text-destructive">{t("uiAdminCoinWithdrawals.processingHint", { id: row.id })}</p>
+          {actions.includes("mark_paid") ? (
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setPending({ action: "mark_failed", row })}>
+                {t("uiAdminCoinWithdrawals.markFailed")}
+              </Button>
+              <Button size="sm" className="h-7 px-2 text-xs" onClick={() => setPending({ action: "mark_paid", row })}>
+                {t("uiAdminCoinWithdrawals.markPaid")}
+              </Button>
+            </div>
+          ) : (
+            <p className="max-w-xs text-xs text-muted-foreground">
+              {t(row.own_request ? "uiAdminCoinWithdrawals.ownRequest" : "uiAdminCoinWithdrawals.superadminOnly")}
+            </p>
+          )}
+        </div>
+      );
     }
     return (
       <div className="flex flex-wrap justify-end gap-1.5">
+        {blocked && <span className="self-center text-xs text-muted-foreground">{t(blocked)}</span>}
         {!row.reserved && row.status === "pending" && (
           <span className="self-center text-xs text-muted-foreground">{t("uiAdminCoinWithdrawals.legacy")}</span>
         )}
         {actions.includes("reject") && (
-          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => setPending({ action: "reject", row })}>
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!!blocked} title={blocked ? t(blocked) : undefined}
+            onClick={() => setPending({ action: "reject", row })}>
             {t("uiAdminCoinWithdrawals.reject")}
           </Button>
         )}
         {actions.includes("approve") && (
-          <Button size="sm" className="h-7 px-2 text-xs" disabled={!row.connect_ready} title={row.connect_ready ? undefined : t("uiAdminCoinWithdrawals.connectMissing")}
+          <Button size="sm" className="h-7 px-2 text-xs" disabled={!!blocked || !row.connect_ready}
+            title={blocked ? t(blocked) : row.connect_ready ? undefined : t("uiAdminCoinWithdrawals.connectMissing")}
             onClick={() => setPending({ action: "approve", row })}>
             {t("uiAdminCoinWithdrawals.approve")}
           </Button>
@@ -254,6 +291,7 @@ export default function AdminCoinWithdrawals() {
                         <TableCell className="max-w-sm text-xs text-muted-foreground">
                           {[row.reviewer_name && t("uiAdminCoinWithdrawals.decidedBy", { name: row.reviewer_name, date: date(row.reviewed_at) }),
                             row.status === "completed" && t("uiAdminCoinWithdrawals.paidOn", { date: date(row.completed_at) }),
+                            row.manually_resolved && t("uiAdminCoinWithdrawals.manuallyResolved"),
                             row.admin_note].filter(Boolean).join(" · ") || "—"}
                         </TableCell>
                       </TableRow>
@@ -287,9 +325,27 @@ export default function AdminCoinWithdrawals() {
                     placeholder={t("uiAdminCoinWithdrawals.notePlaceholder")} />
                 </div>
               )}
+              {(pending.action === "mark_paid" || pending.action === "mark_failed") && (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="withdrawal-check-note">{t("uiAdminCoinWithdrawals.checkNoteLabel")}</Label>
+                    <Textarea id="withdrawal-check-note" value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)}
+                      placeholder={t("uiAdminCoinWithdrawals.checkNotePlaceholder")} />
+                    <p className="text-xs text-muted-foreground">{t("uiAdminCoinWithdrawals.checkNoteHint")}</p>
+                  </div>
+                  {pending.action === "mark_paid" && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="withdrawal-transfer">{t("uiAdminCoinWithdrawals.transferLabel")}</Label>
+                      <Input id="withdrawal-transfer" value={transferId} maxLength={255} autoComplete="off"
+                        onChange={(e) => setTransferId(e.target.value)} aria-invalid={!transferIdOk(transferId)} />
+                      <p className="text-xs text-muted-foreground">{t("uiAdminCoinWithdrawals.transferHint")}</p>
+                    </div>
+                  )}
+                </div>
+              )}
               <DialogFooter>
                 <Button variant="outline" onClick={close} disabled={busy}>{t("uiAdminCoinWithdrawals.cancel")}</Button>
-                <Button variant={pending.action === "reject" ? "destructive" : "default"} onClick={confirm} disabled={busy}>
+                <Button variant={pending.action === "reject" || pending.action === "mark_failed" ? "destructive" : "default"} onClick={confirm} disabled={confirmDisabled}>
                   {busy && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                   {t(`uiAdminCoinWithdrawals.confirm.${pending.action}Button`)}
                 </Button>

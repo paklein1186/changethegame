@@ -30,7 +30,8 @@ const fn = (sql: string, name: string) => {
 const row = (over: Partial<AdminCoinWithdrawal>): AdminCoinWithdrawal => ({
   id: "w", user_id: "u", user_name: "Personne", avatar_url: null, amount_tokens: 40, amount_fiat: 20, currency: "EUR",
   current_rate: 0.5, status: "pending", created_at: "2026-12-15T10:00:00Z", reviewed_at: null, reviewer_name: null,
-  admin_note: null, processed_at: null, completed_at: null, reserved: true, refunded: false, connect_ready: true, ...over,
+  admin_note: null, processed_at: null, completed_at: null, reserved: true, refunded: false, connect_ready: true,
+  own_request: false, can_mark: false, manually_resolved: false, ...over,
 });
 
 describe("retraits de Coins côté administration", () => {
