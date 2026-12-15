@@ -1345,6 +1345,13 @@
       "when": 1797332649760,
       "tag": "0191_territory_needs",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1797338879121,
+      "tag": "0192_quest_need_loop",
+      "breakpoints": true
     }
   ]
 }

@@ -3356,6 +3356,7 @@ export type Database = {
           guild_inbox_id: string | null
           id: string
           is_group: boolean
+          quest_proposal_id: string | null
           sender_entity_id: string | null
           sender_entity_type: string | null
           sender_label: string | null
@@ -3369,6 +3370,7 @@ export type Database = {
           guild_inbox_id?: string | null
           id?: string
           is_group?: boolean
+          quest_proposal_id?: string | null
           sender_entity_id?: string | null
           sender_entity_type?: string | null
           sender_label?: string | null
@@ -3381,6 +3383,7 @@ export type Database = {
           guild_inbox_id?: string | null
           id?: string
           is_group?: boolean
+          quest_proposal_id?: string | null
           sender_entity_id?: string | null
           sender_entity_type?: string | null
           sender_label?: string | null
@@ -3393,6 +3396,13 @@ export type Database = {
             columns: ["guild_inbox_id"]
             isOneToOne: false
             referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_quest_proposal_id_fkey"
+            columns: ["quest_proposal_id"]
+            isOneToOne: false
+            referencedRelation: "quest_proposals"
             referencedColumns: ["id"]
           },
         ]
@@ -11247,6 +11257,42 @@ export type Database = {
           },
         ]
       }
+      quest_need_calls: {
+        Row: {
+          call_url: string
+          created_at: string
+          proposal_id: string
+          scheduled_at: string
+          scheduled_by: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_url: string
+          created_at?: string
+          proposal_id: string
+          scheduled_at: string
+          scheduled_by: string
+          updated_at?: string
+        }
+        Update: {
+          call_url?: string
+          created_at?: string
+          proposal_id?: string
+          scheduled_at?: string
+          scheduled_by?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_need_calls_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: true
+            referencedRelation: "quest_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_need_external_links: {
         Row: {
           created_at: string
@@ -11285,7 +11331,13 @@ export type Database = {
           description: string | null
           id: string
           is_public: boolean
+          met_at: string | null
+          met_by: string | null
+          met_proposal_id: string | null
           quest_id: string
+          requires_discovery_call: boolean
+          response_channel: string
+          response_room_id: string | null
           status: string | null
           title: string
           updated_at: string
@@ -11298,7 +11350,13 @@ export type Database = {
           description?: string | null
           id?: string
           is_public?: boolean
+          met_at?: string | null
+          met_by?: string | null
+          met_proposal_id?: string | null
           quest_id: string
+          requires_discovery_call?: boolean
+          response_channel?: string
+          response_room_id?: string | null
           status?: string | null
           title: string
           updated_at?: string
@@ -11310,17 +11368,37 @@ export type Database = {
           description?: string | null
           id?: string
           is_public?: boolean
+          met_at?: string | null
+          met_by?: string | null
+          met_proposal_id?: string | null
           quest_id?: string
+          requires_discovery_call?: boolean
+          response_channel?: string
+          response_room_id?: string | null
           status?: string | null
           title?: string
           updated_at?: string
         }
         Relationships: [
           {
+            foreignKeyName: "quest_needs_met_proposal_id_fkey"
+            columns: ["met_proposal_id"]
+            isOneToOne: false
+            referencedRelation: "quest_proposals"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "quest_needs_quest_id_fkey"
             columns: ["quest_id"]
             isOneToOne: false
             referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_needs_response_room_id_fkey"
+            columns: ["response_room_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_rooms"
             referencedColumns: ["id"]
           },
         ]
@@ -11382,6 +11460,61 @@ export type Database = {
           },
         ]
       }
+      quest_proposal_responders: {
+        Row: {
+          created_at: string
+          id: string
+          invited_by: string | null
+          proposal_id: string
+          quest_id: string
+          responded_at: string | null
+          role: string
+          share_pct: number | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          proposal_id: string
+          quest_id: string
+          responded_at?: string | null
+          role?: string
+          share_pct?: number | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          proposal_id?: string
+          quest_id?: string
+          responded_at?: string | null
+          role?: string
+          share_pct?: number | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_proposal_responders_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "quest_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_proposal_responders_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_proposal_upvotes: {
         Row: {
           created_at: string
@@ -11415,12 +11548,16 @@ export type Database = {
       quest_proposals: {
         Row: {
           created_at: string
+          delivered_at: string | null
+          delivered_by: string | null
           description: string | null
           id: string
           need_id: string | null
           proposer_id: string
           proposer_type: string
           quest_id: string
+          recognized_at: string | null
+          recognized_by: string | null
           requested_credits: number
           requested_currency: string | null
           requested_fiat: number | null
@@ -11432,12 +11569,16 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
           description?: string | null
           id?: string
           need_id?: string | null
           proposer_id: string
           proposer_type?: string
           quest_id: string
+          recognized_at?: string | null
+          recognized_by?: string | null
           requested_credits?: number
           requested_currency?: string | null
           requested_fiat?: number | null
@@ -11448,12 +11589,16 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          delivered_at?: string | null
+          delivered_by?: string | null
           description?: string | null
           id?: string
           need_id?: string | null
           proposer_id?: string
           proposer_type?: string
           quest_id?: string
+          recognized_at?: string | null
+          recognized_by?: string | null
           requested_credits?: number
           requested_currency?: string | null
           requested_fiat?: number | null
@@ -15471,6 +15616,10 @@ export type Database = {
         Returns: Json
       }
       affiliation_pending_since: { Args: { p_id: string }; Returns: string }
+      answer_need_coresponder_invitation: {
+        Args: { p_accept: boolean; p_responder_id: string }
+        Returns: string
+      }
       apply_company_site_reading: {
         Args: {
           p_company_id: string
@@ -16950,6 +17099,10 @@ export type Database = {
         }[]
       }
       integration_uuid: { Args: { p: string }; Returns: string }
+      invite_need_coresponder: {
+        Args: { p_proposal_id: string; p_user_id: string }
+        Returns: string
+      }
       invite_territory_steward: {
         Args: { p_territory_id: string; p_user_id: string }
         Returns: string
@@ -16984,6 +17137,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: boolean
       }
+      is_need_response_conversation: {
+        Args: { p_conversation_id: string }
+        Returns: boolean
+      }
       is_platform_superadmin: { Args: { _user_id: string }; Returns: boolean }
       is_pod_host: {
         Args: { _pod_id: string; _user_id: string }
@@ -17013,6 +17170,7 @@ export type Database = {
         Args: { p_territory: string; p_user: string }
         Returns: boolean
       }
+      jitsi_room_url: { Args: Record<PropertyKey, never>; Returns: string }
       join_entity: {
         Args: {
           p_answers?: Json
@@ -17078,9 +17236,17 @@ export type Database = {
           eco_region_scheme: string
         }[]
       }
+      mark_need_contribution_delivered: {
+        Args: { p_proposal_id: string }
+        Returns: undefined
+      }
       mark_opportunity_done: {
         Args: { p_match_id: string; p_note?: string }
         Returns: string
+      }
+      mark_quest_need_met: {
+        Args: { p_need_id: string; p_proposal_id?: string }
+        Returns: undefined
       }
       match_capabilities: {
         Args: { p_count?: number; p_embedding: string }
@@ -17371,6 +17537,35 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
         Returns: string
       }
+      need_response_detail: { Args: { p_proposal_id: string }; Returns: Json }
+      need_response_engaged: {
+        Args: { _proposal_id: string }
+        Returns: string[]
+      }
+      need_response_is_manager: {
+        Args: { _proposal_id: string; _uid: string }
+        Returns: boolean
+      }
+      need_response_managers: {
+        Args: { _proposal_id: string }
+        Returns: string[]
+      }
+      need_response_porteuse: {
+        Args: { _proposal_id: string }
+        Returns: string
+      }
+      need_response_register: {
+        Args: { _quest_id: string; _user_id: string }
+        Returns: undefined
+      }
+      need_response_role: {
+        Args: { _proposal_id: string; _uid: string }
+        Returns: string
+      }
+      need_response_sync_conversation: {
+        Args: { _proposal_id: string }
+        Returns: string
+      }
       network_news: {
         Args: {
           p_before?: string
@@ -17562,6 +17757,19 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: Json
       }
+      notify_need_call_scheduled: {
+        Args: { p_proposal_id: string }
+        Returns: Json
+      }
+      notify_need_response: { Args: { p_proposal_id: string }; Returns: Json }
+      notify_need_response_decided: {
+        Args: { p_proposal_id: string }
+        Returns: Json
+      }
+      notify_need_response_invitation: {
+        Args: { p_responder_id: string }
+        Returns: Json
+      }
       notify_new_follower: { Args: { p_target_user_id: string }; Returns: Json }
       notify_opportunity_matches: {
         Args: Record<PropertyKey, never>
@@ -17601,6 +17809,7 @@ export type Database = {
         Returns: Json
       }
       notify_quest_funded: { Args: { p_funding_id: string }; Returns: Json }
+      notify_quest_need_met: { Args: { p_need_id: string }; Returns: Json }
       notify_quest_proposal: { Args: { p_proposal_id: string }; Returns: Json }
       notify_quest_update: { Args: { p_update_id: string }; Returns: Json }
       notify_role_assigned: {
@@ -17620,6 +17829,10 @@ export type Database = {
         Args: { p_items: Json; p_quest_id: string }
         Returns: Json
       }
+      open_need_response_conversation: {
+        Args: { p_proposal_id: string }
+        Returns: Json
+      }
       opportunity_ping_candidates: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -17634,6 +17847,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      opportunity_quest_need: { Args: { p_match_id: string }; Returns: string }
       org_type_of_kind: { Args: { _kind: string }; Returns: string }
       oversees_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
@@ -17878,6 +18092,10 @@ export type Database = {
         Args: { _guild_id: string; _owner_id: string; _owner_type: string }
         Returns: string
       }
+      quest_proposal_decider: {
+        Args: { _quest_id: string; _uid: string }
+        Returns: boolean
+      }
       quest_register_level: {
         Args: { _quest_id: string; _user_id: string }
         Returns: number
@@ -17907,6 +18125,10 @@ export type Database = {
           p_recognised?: boolean
           p_user_id: string
         }
+        Returns: undefined
+      }
+      recognize_need_contribution: {
+        Args: { p_proposal_id: string }
         Returns: undefined
       }
       recompute_all_indicators: {
@@ -18060,6 +18282,10 @@ export type Database = {
         Args: { p_assistant?: string; p_payload: Json }
         Returns: string
       }
+      schedule_need_discovery_call: {
+        Args: { p_at: string; p_proposal_id: string }
+        Returns: Json
+      }
       search_index_keyword: {
         Args: {
           p_allowed_keys?: string[]
@@ -18174,6 +18400,10 @@ export type Database = {
       set_methodology_steward: {
         Args: { p_add?: boolean; p_methodology_id: string; p_user_id: string }
         Returns: undefined
+      }
+      set_need_response_shares: {
+        Args: { p_proposal_id: string; p_shares: Json }
+        Returns: Json
       }
       set_opportunity_feedback: {
         Args: { p_match_id: string; p_verdict: string }
@@ -18495,6 +18725,10 @@ export type Database = {
           reason: string
           use_id: string
         }[]
+      }
+      withdraw_need_coresponder: {
+        Args: { p_responder_id: string }
+        Returns: undefined
       }
       withdraw_practice: {
         Args: { p_methodology_id: string }
