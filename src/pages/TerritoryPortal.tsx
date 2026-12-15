@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Loader2, Globe, Leaf, Compass, BookOpen, Settings, Network, Swords, Brain, MessageSquarePlus, Sparkles } from "lucide-react";
+import { Loader2, Globe, Leaf, Compass, BookOpen, Settings, Network, Swords, Brain, MessageSquarePlus, Sparkles, HandHeart } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { TerritoryPortalHero } from "@/components/territory/TerritoryPortalHero";
@@ -23,6 +23,8 @@ import { TerritoryStewardsSidebar } from "@/components/territory/TerritoryStewar
 import { TerritoryStewardInvitation } from "@/components/territory/TerritoryStewardInvitation";
 
 import { TerritoryEcosystemTab } from "@/components/territory/TerritoryEcosystemTab";
+import { TerritoryNeedsTab } from "@/components/territory/TerritoryNeedsTab";
+import { TERRITORY_NEEDS_TAB } from "@/lib/territoryNeeds";
 import { TerritoryLibraryTab } from "@/components/territory/TerritoryLibraryTab";
 import { TerritoryLivingDashboard } from "@/components/territory/TerritoryLivingDashboard";
 import { TerritoryMemoryTab } from "@/components/territory/TerritoryMemoryTab";
@@ -305,6 +307,7 @@ export default function TerritoryPortal() {
     posts: "portal",
     library: "intelligence",
     contribute: "intelligence",
+    besoins: TERRITORY_NEEDS_TAB,
   };
   useEffect(() => {
     if (LEGACY_TABS[tab]) {
@@ -413,6 +416,9 @@ export default function TerritoryPortal() {
             <TabsTrigger value="quests" className="gap-1.5">
               <Swords className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.quests")}
             </TabsTrigger>
+            <TabsTrigger value={TERRITORY_NEEDS_TAB} className="gap-1.5">
+              <HandHeart className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.needs")}
+            </TabsTrigger>
             <TabsTrigger value="living" className="gap-1.5">
               <Leaf className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.living")}
             </TabsTrigger>
@@ -461,6 +467,10 @@ export default function TerritoryPortal() {
               territoryName={territory.name}
               canCreateQuest={canCreateQuest}
             />
+          </TabsContent>
+
+          <TabsContent value={TERRITORY_NEEDS_TAB} className="mt-6">
+            <TerritoryNeedsTab territoryId={resolvedId!} territoryName={territory.name} />
           </TabsContent>
 
           <TabsContent value="living" className="mt-6">

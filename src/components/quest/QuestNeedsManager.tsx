@@ -1,6 +1,8 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { needAnchor } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -130,6 +132,15 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
     },
   });
 
+  // Un besoin ouvert depuis ailleurs (onglet « Besoins » d'un territoire) : on l'amène à l'écran et on le marque.
+  const { hash } = useLocation();
+  const targetNeed = hash.startsWith("#need-") ? hash.slice(1) : null;
+  useEffect(() => {
+    if (!targetNeed || needs.length === 0) return;
+    const frame = requestAnimationFrame(() => document.getElementById(targetNeed)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    return () => cancelAnimationFrame(frame);
+  }, [targetNeed, needs.length]);
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<NeedForm>(emptyForm);
@@ -230,7 +241,8 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
             return (
               <div
                 key={need.id}
-                className="rounded-lg border border-border bg-card p-3 flex items-start gap-3"
+                id={needAnchor(need.id)}
+                className={`rounded-lg border bg-card p-3 flex items-start gap-3 scroll-mt-24 ${targetNeed === needAnchor(need.id) ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
               >
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
