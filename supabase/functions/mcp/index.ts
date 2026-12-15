@@ -2952,221 +2952,56 @@ var set_quest_status_default = defineTool37({
 import { defineTool as defineTool38 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z33 } from "npm:zod@^3.25.76";
 
-// src/lib/xpRewards.ts
-var XP_EVENT_TYPES = {
-  // Quests
-  QUEST_CREATED: "QUEST_CREATED",
-  QUEST_PUBLISHED: "QUEST_PUBLISHED",
-  QUEST_COMPLETED_USER: "QUEST_COMPLETED_USER",
-  QUEST_COMPLETED_CREATOR: "QUEST_COMPLETED_CREATOR",
-  // Pods
-  POD_HOSTED: "POD_HOSTED",
-  POD_PARTICIPATED: "POD_PARTICIPATED",
-  // Services
-  SERVICE_DELIVERED: "SERVICE_DELIVERED",
-  SERVICE_RATED_5: "SERVICE_RATED_5",
-  // Courses
-  COURSE_COMPLETED_LEARNER: "COURSE_COMPLETED_LEARNER",
-  COURSE_TEACHER_COMPLETED: "COURSE_TEACHER_COMPLETED",
-  // Social
-  ENDORSEMENT_RECEIVED: "ENDORSEMENT_RECEIVED",
-  COMMENT_UPVOTED: "COMMENT_UPVOTED",
-  // Stewardship
-  STEWARDSHIP_HOUSE_MONTH: "STEWARDSHIP_HOUSE_MONTH",
-  STEWARDSHIP_TERRITORY_MONTH: "STEWARDSHIP_TERRITORY_MONTH",
-  MODERATION_RESOLVED: "MODERATION_RESOLVED",
-  // Legacy (kept for backward compat)
-  QUEST_UPDATE_CREATED: "QUEST_UPDATE_CREATED",
-  ACHIEVEMENT_RECEIVED: "ACHIEVEMENT_RECEIVED",
-  BOOKING_COMPLETED_PAID: "BOOKING_COMPLETED_PAID",
-  BOOKING_COMPLETED_FREE: "BOOKING_COMPLETED_FREE",
-  BOOKING_ATTENDED: "BOOKING_ATTENDED",
-  REFERRAL_REWARD: "REFERRAL_REWARD",
-  // Proposals
-  PROPOSAL_SUBMITTED: "PROPOSAL_SUBMITTED",
-  PROPOSAL_ACCEPTED: "PROPOSAL_ACCEPTED",
-  // Territory Memory
-  TERRITORY_MEMORY_CONTRIBUTED: "TERRITORY_MEMORY_CONTRIBUTED",
-  TERRITORY_EXCERPT_UPVOTE_AUTHOR: "TERRITORY_EXCERPT_UPVOTE_AUTHOR",
-  TERRITORY_EXCERPT_UPVOTE_CURATOR: "TERRITORY_EXCERPT_UPVOTE_CURATOR",
-  TERRITORY_EXCERPT_CREATED: "TERRITORY_EXCERPT_CREATED",
-  TERRITORY_CHAT_KNOWLEDGE: "TERRITORY_CHAT_KNOWLEDGE",
-  // Rituals
-  RITUAL_ATTENDED: "RITUAL_ATTENDED",
-  RITUAL_FACILITATED: "RITUAL_FACILITATED",
-  // Content creation
-  POST_CREATED: "POST_CREATED",
-  SERVICE_CREATED: "SERVICE_CREATED",
-  COURSE_CREATED: "COURSE_CREATED",
-  EVENT_CREATED: "EVENT_CREATED",
-  // Joining units
-  GUILD_JOINED: "GUILD_JOINED",
-  COMPANY_JOINED: "COMPANY_JOINED",
-  POD_JOINED: "POD_JOINED",
-  // Enrollment / registration
-  EVENT_REGISTERED: "EVENT_REGISTERED",
-  COURSE_ENROLLED: "COURSE_ENROLLED",
-  // Subtask / contribution
-  SUBTASK_COMPLETED: "SUBTASK_COMPLETED",
-  CONTRIBUTION_LOGGED: "CONTRIBUTION_LOGGED",
-  // Governance & review
-  GOVERNANCE_VOTE_CAST: "GOVERNANCE_VOTE_CAST",
-  REVIEW_GIVEN: "REVIEW_GIVEN",
-  DOCUMENTATION_WRITTEN: "DOCUMENTATION_WRITTEN",
-  ECOLOGICAL_ANNOTATION: "ECOLOGICAL_ANNOTATION",
-  // Admin
-  ADJUSTMENT: "ADJUSTMENT"
-};
-var XP_REWARDS = {
-  [XP_EVENT_TYPES.QUEST_CREATED]: 5,
-  [XP_EVENT_TYPES.QUEST_PUBLISHED]: 5,
-  [XP_EVENT_TYPES.QUEST_COMPLETED_USER]: 30,
-  [XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]: 40,
-  [XP_EVENT_TYPES.POD_HOSTED]: 20,
-  [XP_EVENT_TYPES.POD_PARTICIPATED]: 10,
-  [XP_EVENT_TYPES.SERVICE_DELIVERED]: 15,
-  [XP_EVENT_TYPES.SERVICE_RATED_5]: 5,
-  [XP_EVENT_TYPES.COURSE_COMPLETED_LEARNER]: 10,
-  [XP_EVENT_TYPES.COURSE_TEACHER_COMPLETED]: 25,
-  [XP_EVENT_TYPES.ENDORSEMENT_RECEIVED]: 3,
-  [XP_EVENT_TYPES.COMMENT_UPVOTED]: 1,
-  [XP_EVENT_TYPES.STEWARDSHIP_HOUSE_MONTH]: 25,
-  [XP_EVENT_TYPES.STEWARDSHIP_TERRITORY_MONTH]: 15,
-  [XP_EVENT_TYPES.MODERATION_RESOLVED]: 10,
-  [XP_EVENT_TYPES.QUEST_UPDATE_CREATED]: 5,
-  [XP_EVENT_TYPES.ACHIEVEMENT_RECEIVED]: 20,
-  [XP_EVENT_TYPES.BOOKING_COMPLETED_PAID]: 15,
-  [XP_EVENT_TYPES.BOOKING_COMPLETED_FREE]: 10,
-  [XP_EVENT_TYPES.BOOKING_ATTENDED]: 2,
-  [XP_EVENT_TYPES.REFERRAL_REWARD]: 50,
-  [XP_EVENT_TYPES.PROPOSAL_SUBMITTED]: 3,
-  [XP_EVENT_TYPES.PROPOSAL_ACCEPTED]: 20,
-  [XP_EVENT_TYPES.TERRITORY_MEMORY_CONTRIBUTED]: 3,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_AUTHOR]: 5,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_CURATOR]: 1,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_CREATED]: 3,
-  [XP_EVENT_TYPES.TERRITORY_CHAT_KNOWLEDGE]: 10,
-  [XP_EVENT_TYPES.RITUAL_ATTENDED]: 5,
-  [XP_EVENT_TYPES.RITUAL_FACILITATED]: 15,
-  // Content creation
-  [XP_EVENT_TYPES.POST_CREATED]: 2,
-  [XP_EVENT_TYPES.SERVICE_CREATED]: 5,
-  [XP_EVENT_TYPES.COURSE_CREATED]: 8,
-  [XP_EVENT_TYPES.EVENT_CREATED]: 5,
-  // Joining units
-  [XP_EVENT_TYPES.GUILD_JOINED]: 2,
-  [XP_EVENT_TYPES.COMPANY_JOINED]: 2,
-  [XP_EVENT_TYPES.POD_JOINED]: 2,
-  // Enrollment / registration
-  [XP_EVENT_TYPES.EVENT_REGISTERED]: 1,
-  [XP_EVENT_TYPES.COURSE_ENROLLED]: 2,
-  // Subtask / contribution
-  [XP_EVENT_TYPES.SUBTASK_COMPLETED]: 5,
-  [XP_EVENT_TYPES.CONTRIBUTION_LOGGED]: 2,
-  // Governance & review
-  [XP_EVENT_TYPES.GOVERNANCE_VOTE_CAST]: 3,
-  [XP_EVENT_TYPES.REVIEW_GIVEN]: 3,
-  [XP_EVENT_TYPES.DOCUMENTATION_WRITTEN]: 5,
-  [XP_EVENT_TYPES.ECOLOGICAL_ANNOTATION]: 3
-};
-var CREDIT_TX_TYPES = {
-  INITIAL_GRANT: "INITIAL_GRANT",
-  EARNED_ACTION: "EARNED_ACTION",
-  PURCHASED: "PURCHASED",
-  SPENT_FEATURE: "SPENT_FEATURE",
-  QUEST_BUDGET_SPENT: "QUEST_BUDGET_SPENT",
-  QUEST_REWARD_EARNED: "QUEST_REWARD_EARNED",
-  TOP_UP_PURCHASE: "TOP_UP_PURCHASE",
-  SUBSCRIPTION_MONTHLY_CREDIT: "SUBSCRIPTION_MONTHLY_CREDIT",
-  ADJUSTMENT: "ADJUSTMENT",
-  GIFT_RECEIVED: "GIFT_RECEIVED",
-  GIFT_SENT: "GIFT_SENT",
-  MONTHLY_INCLUDED: "MONTHLY_INCLUDED",
-  DEMURRAGE_FADE: "DEMURRAGE_FADE",
-  TREASURY_DEMURRAGE_RECEIVED: "TREASURY_DEMURRAGE_RECEIVED",
-  QUEST_FUNDING_REFUND: "QUEST_FUNDING_REFUND",
-  GUILD_MEMBERSHIP: "GUILD_MEMBERSHIP"
-};
-
 // src/lib/questClosingRewards.ts
 var ANY12 = () => JSON.parse("null");
 function validatedTaskRewards(validated = ANY12()) {
   const ops = [];
-  for (const task of validated ?? []) {
-    for (const person of task.people ?? []) {
-      ops.push({
-        op: "xp",
-        userId: person,
-        type: XP_EVENT_TYPES.SUBTASK_COMPLETED,
-        amount: XP_REWARDS[XP_EVENT_TYPES.SUBTASK_COMPLETED] ?? 0,
-        relatedEntityType: "quest_subtask",
-        relatedEntityId: task.id
-      });
-      if (Number(task.credit_reward) > 0) {
-        ops.push({
-          op: "credits",
-          userId: person,
-          type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-          amount: Number(task.credit_reward),
-          source: `Subtask: ${task.title}`,
-          relatedEntityType: "quest_subtask",
-          relatedEntityId: task.id
-        });
-      }
-    }
-  }
+  for (const task of validated ?? []) ops.push({ op: "claim", kind: "subtask_completed", entityId: task.id });
   return ops;
 }
-function questCompletionRewards(quest = ANY12(), participants = ANY12(), closerId = ANY12()) {
+function questCompletionRewards(quest = ANY12()) {
   const ops = [];
-  ops.push({
-    op: "xp",
-    userId: quest.created_by_user_id,
-    type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-    amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR] ?? 0,
-    relatedEntityType: "quest",
-    relatedEntityId: quest.id
-  });
-  const accepted = [];
-  for (const p of participants ?? []) if (p.status === "ACCEPTED") accepted.push(p);
-  for (const p of accepted) {
-    if (p.user_id === quest.created_by_user_id) continue;
-    ops.push({
-      op: "xp",
-      userId: p.user_id,
-      type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-      amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER] ?? 0,
-      relatedEntityType: "quest",
-      relatedEntityId: quest.id
-    });
+  ops.push({ op: "claim", kind: "quest_completed", entityId: quest.id });
+  return ops;
+}
+
+// src/lib/xpRewardClaims.ts
+var ANY13 = () => JSON.parse("null");
+function claimXpRewardArgs(kind = ANY13(), entityId = ANY13()) {
+  return { p_kind: kind, p_entity_id: entityId };
+}
+function readXpRewardClaim(data = ANY13()) {
+  const raw = Object(data ?? {});
+  const lines = [];
+  for (const l of Array.isArray(raw.lines) ? raw.lines : []) {
+    const line = Object(l);
+    lines.push({ user_id: String(line.user_id ?? ""), type: String(line.type ?? ""), xp: Number(line.xp) || 0, credits: Number(line.credits) || 0 });
   }
-  const perUser = Number(quest.credit_reward) || 0;
-  if (perUser > 0) {
-    for (const p of accepted) {
-      ops.push({
-        op: "credits",
-        userId: p.user_id,
-        type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-        amount: perUser,
-        source: `Quest completed: ${quest.title}`,
-        relatedEntityType: "quest",
-        relatedEntityId: quest.id
-      });
+  const unpaid = [];
+  for (const u of Array.isArray(raw.unpaid) ? raw.unpaid : []) {
+    const item = Object(u);
+    const credits = Number(item.credits) || 0;
+    if (credits > 0) unpaid.push({ user_id: String(item.user_id ?? ""), type: String(item.type ?? ""), credits });
+  }
+  return {
+    kind: String(raw.kind ?? ""),
+    lines,
+    xp: Number(raw.xp) || 0,
+    credits: Number(raw.credits) || 0,
+    unpaid,
+    unpaidCredits: unpaid.reduce((sum, u) => sum + u.credits, 0)
+  };
+}
+function unpaidCredits(claims = ANY13()) {
+  const people = /* @__PURE__ */ new Set();
+  let credits = 0;
+  for (const claim of claims ?? []) {
+    for (const u of claim?.unpaid ?? []) {
+      credits += u.credits;
+      people.add(u.user_id);
     }
   }
-  const budget = Number(quest.credit_budget) || 0;
-  if (budget > 0 && closerId) {
-    ops.push({
-      op: "spend",
-      userId: closerId,
-      type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
-      amount: budget,
-      source: `Quest budget: ${quest.title}`,
-      relatedEntityType: "quest",
-      relatedEntityId: quest.id
-    });
-  }
-  return ops;
+  return { credits, people: people.size };
 }
 
 // src/lib/mcp/tools/close-quest.ts
@@ -3185,7 +3020,7 @@ var close_quest_default = defineTool38({
     const userId = ctx.getUserId();
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
-    const { data: quest, error: readError } = await client.from("quests").select("id, title, status, closed_at, is_deleted, created_by_user_id, credit_reward, credit_budget").eq("id", quest_id).maybeSingle();
+    const { data: quest, error: readError } = await client.from("quests").select("id, title, status, closed_at, is_deleted, created_by_user_id, credit_reward").eq("id", quest_id).maybeSingle();
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     if (!quest || quest.is_deleted) return { content: [{ type: "text", text: "Quest not found or not visible to this user." }], isError: true };
     const url = `${SITE16}/quests/${quest_id}`;
@@ -3212,35 +3047,16 @@ var close_quest_default = defineTool38({
     if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
     const res = Object(data ?? {});
     const validated = Array.isArray(res.validated) ? res.validated : [];
-    const { data: participants } = await client.from("quest_participants").select("user_id, status").eq("quest_id", quest_id);
-    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants ?? [], userId)];
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest)];
     let rewardErrors = 0;
-    for (const op of ops) {
-      const call = op.op === "xp" ? client.rpc("grant_user_xp", {
-        _target_user_id: op.userId,
-        _type: op.type,
-        _amount: op.amount,
-        _topic_id: null,
-        _territory_id: null,
-        _related_entity_type: op.relatedEntityType,
-        _related_entity_id: op.relatedEntityId
-      }) : op.op === "credits" ? client.rpc("grant_user_credits", {
-        _target_user_id: op.userId,
-        _amount: op.amount,
-        _type: op.type,
-        _source: op.source,
-        _related_entity_type: op.relatedEntityType,
-        _related_entity_id: op.relatedEntityId
-      }) : client.rpc("spend_user_credits", {
-        _amount: op.amount,
-        _type: op.type,
-        _source: op.source,
-        _related_entity_type: op.relatedEntityType,
-        _related_entity_id: op.relatedEntityId
-      });
-      const { error: rewardError } = await call;
+    const claims = [];
+    for (const each of ops) {
+      const op = Object(each);
+      const { data: claimed, error: rewardError } = await client.rpc("claim_xp_reward", claimXpRewardArgs(op.kind, op.entityId));
       if (rewardError) rewardErrors += 1;
+      else claims.push(readXpRewardClaim(claimed));
     }
+    const unpaid = unpaidCredits(claims);
     const payload = {
       quest_id,
       title: preview.title,
@@ -3251,7 +3067,10 @@ var close_quest_default = defineTool38({
       subtasks_blocked: Number(res.blocked ?? 0),
       contributions: Number(res.contributions ?? 0),
       rewards: ops.length,
-      rewards_failed: rewardErrors
+      rewards_failed: rewardErrors,
+      credits_not_paid: unpaid.credits,
+      people_not_paid: unpaid.people,
+      ...unpaid.credits > 0 ? { escrow_note: "The quest's credit escrow did not cover every credit reward: those people were not paid. Tell the user." } : {}
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   }

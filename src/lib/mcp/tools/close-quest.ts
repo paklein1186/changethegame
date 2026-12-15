@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseForToken } from "../supabase";
 import { CLOSE_WORD, closePreview, isCloseConfirmed } from "../myWork";
 import { questCompletionRewards, validatedTaskRewards } from "../../questClosingRewards";
+import { claimXpRewardArgs, readXpRewardClaim, unpaidCredits } from "../../xpRewardClaims";
 
 const SITE = "https://changethegame.xyz";
 
@@ -22,7 +23,7 @@ export default defineTool({
     if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
     const client = supabaseForToken(ctx.getToken() ?? "");
     const { data: quest, error: readError } = await client.from("quests")
-      .select("id, title, status, closed_at, is_deleted, created_by_user_id, credit_reward, credit_budget").eq("id", quest_id).maybeSingle();
+      .select("id, title, status, closed_at, is_deleted, created_by_user_id, credit_reward").eq("id", quest_id).maybeSingle();
     if (readError) return { content: [{ type: "text", text: readError.message }], isError: true };
     if (!quest || quest.is_deleted) return { content: [{ type: "text", text: "Quest not found or not visible to this user." }], isError: true };
     const url = `${SITE}/quests/${quest_id}`;
@@ -50,27 +51,28 @@ export default defineTool({
     const res = Object(data ?? {});
     const validated = Array.isArray(res.validated) ? res.validated : [];
 
-    // Mêmes récompenses que « Clôturer la quête » (src/lib/questClosingRewards.ts), avec les droits de la personne.
-    const { data: participants } = await client.from("quest_participants").select("user_id, status").eq("quest_id", quest_id);
-    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants ?? [], userId)];
+    // Mêmes récompenses que « Clôturer la quête » (src/lib/questClosingRewards.ts) : la base vérifie chaque fait, fixe les
+    // montants, prend les crédits sur le séquestre de la quête et ne paie qu'une fois (claim_xp_reward). Rien ne se
+    // dépense sur le solde de la personne : le budget est passé au séquestre à la publication de la quête.
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest)];
     let rewardErrors = 0;
-    for (const op of ops) {
-      const call = op.op === "xp"
-        ? client.rpc("grant_user_xp", { _target_user_id: op.userId, _type: op.type, _amount: op.amount, _topic_id: null, _territory_id: null,
-          _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId })
-        : op.op === "credits"
-          ? client.rpc("grant_user_credits", { _target_user_id: op.userId, _amount: op.amount, _type: op.type, _source: op.source,
-            _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId })
-          : client.rpc("spend_user_credits", { _amount: op.amount, _type: op.type, _source: op.source,
-            _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId });
-      const { error: rewardError } = await call;
+    const claims = [];
+    for (const each of ops) {
+      const op = Object(each);
+      const { data: claimed, error: rewardError } = await client.rpc("claim_xp_reward", claimXpRewardArgs(op.kind, op.entityId));
       if (rewardError) rewardErrors += 1;
+      else claims.push(readXpRewardClaim(claimed));
     }
+    const unpaid = unpaidCredits(claims);
 
     const payload = {
       quest_id, title: preview.title, closed: true, status: "COMPLETED", url,
       subtasks_validated: validated.length, subtasks_blocked: Number(res.blocked ?? 0), contributions: Number(res.contributions ?? 0),
       rewards: ops.length, rewards_failed: rewardErrors,
+      credits_not_paid: unpaid.credits, people_not_paid: unpaid.people,
+      ...(unpaid.credits > 0
+        ? { escrow_note: "The quest's credit escrow did not cover every credit reward: those people were not paid. Tell the user." }
+        : {}),
     };
     return { content: [{ type: "text", text: JSON.stringify(payload, null, 2) }], structuredContent: { ...payload } };
   },

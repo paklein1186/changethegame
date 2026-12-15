@@ -5926,7 +5926,11 @@
     "fiatOnly": "Euros (€) seulement",
     "ctgFiat": "$CTG + euros (€)",
     "user": "Utilisateur",
-    "discuss": "Discuter"
+    "discuss": "Discuter",
+    "selfAcceptRefused": "Vous ne pouvez pas accepter votre propre proposition : une autre personne qui décide sur cette quête doit le faire.",
+    "escrowInsufficient": "Le séquestre de la quête ne couvre pas les crédits demandés. La proposition reste en attente.",
+    "creditsPaidFromEscrow": "{{credits}} crédits versés depuis le séquestre de la quête.",
+    "fiatToSettle": "{{amount}} € à régler directement avec la personne."
   },
   "uiQuestWorkTab": {
     "coins": "Coins"
@@ -15246,6 +15250,25 @@
     "blockedHint": "Pas faite à la clôture de la quête.",
     "onlyLeads": "Seuls les responsables de la quête peuvent la clôturer",
     "alreadyClosed": "Cette quête est déjà close"
+  },
+  "questEscrow": {
+    "creditsNotPaidTitle": "Crédits non versés",
+    "creditsNotPaid_one": "{{credits}} crédits n'ont pas été versés à {{count}} personne : le séquestre de la quête ne les couvre pas.",
+    "creditsNotPaid_other": "{{credits}} crédits n'ont pas été versés à {{count}} personnes : le séquestre de la quête ne les couvre pas.",
+    "creditsPaid_one": "{{credits}} crédits versés à {{count}} participant·e, depuis le séquestre de la quête",
+    "creditsPaid_other": "{{credits}} crédits versés à chacun·e des {{count}} participant·es, depuis le séquestre de la quête",
+    "errors": {
+      "sign_in": "Connectez-vous pour continuer.",
+      "invalid_request": "Demande incomplète : rechargez la page et recommencez.",
+      "invalid_amount": "Montant invalide : un nombre positif, au centime près, dans la monnaie choisie.",
+      "not_lead": "Seuls les responsables de la quête gèrent son séquestre.",
+      "balance_insufficient": "Votre solde ne suffit pas pour ce montant.",
+      "invalid_recipients": "Liste de bénéficiaires invalide.",
+      "duplicate_recipient": "Une même personne apparaît deux fois dans la distribution.",
+      "not_member": "Un bénéficiaire n'est pas membre de la quête (contributeur ou plus, ou contribution vérifiée).",
+      "escrow_insufficient": "Le séquestre de la quête ne suffit pas pour ces montants.",
+      "direct_write": "Le séquestre change seulement par une mise en séquestre ou une distribution."
+    }
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",

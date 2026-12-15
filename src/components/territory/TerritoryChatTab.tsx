@@ -14,7 +14,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useInsertChatMessage, useCreateExcerpt, type TerritoryChatMessage } from "@/hooks/useTerritoryDetail";
 import { useAddTerritoryMemory } from "@/hooks/useTerritoryMemory";
 import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ImageLightbox from "@/components/ImageLightbox";
@@ -65,7 +64,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
   const insertChat = useInsertChatMessage();
   const addMemory = useAddTerritoryMemory();
   const createExcerpt = useCreateExcerpt();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -167,11 +166,8 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
         });
         memoryEntryId = (memResult as any)?.id;
         try {
-          await grantXp(userId, {
-            type: XP_EVENT_TYPES.TERRITORY_CHAT_KNOWLEDGE as any,
-            relatedEntityId: memoryEntryId,
-            territoryId,
-          });
+          // La base relit l'entrée et le message « connaissance » avant de verser l'XP.
+          await claimReward("territory_chat_knowledge", memoryEntryId);
         } catch { // ignored
         }
       }
