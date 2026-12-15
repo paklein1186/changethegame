@@ -18030,5 +18030,33 @@
       "returned": "returned",
       "auto_returned": "returned at the deadline"
     }
+  },
+  "viewAs": {
+    "label": "View as",
+    "options": {
+      "admin": "Admin",
+      "membre": "Member",
+      "public": "Public"
+    },
+    "banner": {
+      "membre": "Preview: what a member sees",
+      "public": "Preview: what a visitor without an account sees"
+    },
+    "hint": {
+      "membre": {
+        "guild": "Simulated from the page's rules: an ordinary member (level 2), with dues paid if the guild has dues. Data is still read with your rights, so what the database keeps for some roles may still show. Nothing can be changed here.",
+        "quest": "Simulated from the page's rules: a contributor to the quest, with no team or lead role. Tasks internal to the team are hidden, but data is still read with your rights. Nothing can be changed here."
+      },
+      "public": {
+        "guild": "Read without a session, under the real rules for a visitor without an account. Parts that cannot be read this way are hidden, never shown in addition. Nothing can be changed here.",
+        "quest": "Read without a session, under the real rules for a visitor without an account. Parts that cannot be read this way are hidden, never shown in addition. Nothing can be changed here."
+      }
+    },
+    "back": "Back to my view",
+    "guestBlocked": "A visitor without an account must sign in to open this tab.",
+    "omitted": {
+      "public": "This part is not shown in the public preview: it cannot be read without a session here.",
+      "member": "This part is not opened in the preview: it would act on your behalf."
+    }
   }
 }

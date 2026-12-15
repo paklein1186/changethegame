@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
+import { useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
 import { needSignupLink } from "@/lib/territoryNeeds";
 import { HandHeart } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -73,7 +74,11 @@ interface QuestNeedsManagerProps {
   readOnly?: boolean;
 }
 
-export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: QuestNeedsManagerProps) {
+export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyProp = false }: QuestNeedsManagerProps) {
+  // En aperçu (« Voir en tant que »), aucune commande de modification ; en aperçu public, la lecture se fait sans session.
+  const { readOnly: previewReadOnly } = useViewAs();
+  const readOnly = readOnlyProp || previewReadOnly;
+  const { client, key } = useDataClient();
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { toast } = useToast();
@@ -111,9 +116,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
   });
 
   const { data: needs = [], isLoading } = useQuery({
-    queryKey: ["quest-needs", questId],
+    queryKey: key(["quest-needs", questId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quest_needs" as any)
         .select("*")
         .eq("quest_id", questId)

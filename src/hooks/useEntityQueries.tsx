@@ -1,12 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useDataClient } from "@/components/viewAs/ViewAsContext";
 
 // Helper: enrich quests with subtask counts
-async function enrichWithSubtaskCounts(quests: any[]) {
+async function enrichWithSubtaskCounts(quests: any[], client: typeof supabase = supabase) {
   const ids = quests.map(q => q.id);
   if (ids.length === 0) return quests;
-  const { data: subtasks } = await supabase
+  const { data: subtasks } = await client
     .from("quest_subtasks" as any)
     .select("quest_id, status")
     .in("quest_id", ids);
@@ -21,10 +22,12 @@ async function enrichWithSubtaskCounts(quests: any[]) {
 
 // ─── Guild by ID ─────────────────────────────────────────────
 export function useGuildById(id: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["guild", id],
+    queryKey: key(["guild", id]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("guilds")
         .select("*, guild_topics(topic_id, topics(id, name, slug)), guild_territories(territory_id, territories(id, name, level)), guild_members(id, user_id, role, joined_at)")
         .eq("id", id!)
@@ -38,10 +41,12 @@ export function useGuildById(id: string | undefined) {
 
 // ─── Quest by ID ─────────────────────────────────────────────
 export function useQuestById(id: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["quest", id],
+    queryKey: key(["quest", id]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quests")
         .select("*, quest_topics(topic_id, topics(id, name, slug)), quest_territories(territory_id, territories(id, name)), guilds(id, name, logo_url), companies(id, name, logo_url)")
         .eq("id", id!)
@@ -55,10 +60,12 @@ export function useQuestById(id: string | undefined) {
 
 // ─── Quest participants ──────────────────────────────────────
 export function useQuestParticipants(questId: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["quest-participants", questId],
+    queryKey: key(["quest-participants", questId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quest_participants")
         .select("*")
         .eq("quest_id", questId!);
@@ -66,7 +73,7 @@ export function useQuestParticipants(questId: string | undefined) {
       // Fetch profiles for participants
       const userIds = data.map(p => p.user_id);
       if (userIds.length === 0) return [];
-      const { data: profiles } = await supabase
+      const { data: profiles } = await client
         .from("profiles_public")
         .select("user_id, name, avatar_url")
         .in("user_id", userIds);
@@ -81,10 +88,12 @@ export function useQuestParticipants(questId: string | undefined) {
 
 // ─── Quest updates ───────────────────────────────────────────
 export function useQuestUpdates(questId: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["quest-updates", questId],
+    queryKey: key(["quest-updates", questId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quest_updates")
         .select("*")
         .eq("quest_id", questId!)
@@ -96,7 +105,7 @@ export function useQuestUpdates(questId: string | undefined) {
       // Resolve author profiles
       const authorIds = [...new Set((data ?? []).map((u: any) => u.author_id))];
       if (authorIds.length === 0) return [];
-      const { data: profiles } = await supabase
+      const { data: profiles } = await client
         .from("profiles_public")
         .select("user_id, name, avatar_url")
         .in("user_id", authorIds);
@@ -460,11 +469,13 @@ export function useBookingsForCompany(companyId: string | undefined) {
 //  b) have no topics assigned (treated as uncategorized → always visible)
 // Deduplicated by service id.
 export function useServicesForGuild(guildId: string | undefined, showMemberServices = true) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["services-for-guild", guildId, showMemberServices],
+    queryKey: key(["services-for-guild", guildId, showMemberServices]),
     queryFn: async () => {
       // 1. Guild-owned services (owner or legacy provider)
-      const { data: guildOwned, error: ownedErr } = await supabase
+      const { data: guildOwned, error: ownedErr } = await client
         .from("services")
         .select("*")
         .or(`and(owner_type.eq.GUILD,owner_id.eq.${guildId}),provider_guild_id.eq.${guildId}`)
@@ -475,7 +486,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
       if (!showMemberServices) return (guildOwned ?? []).map((s) => ({ ...s, _provider_name: null as string | null }));
 
       // 2. Get accepted member user ids
-      const { data: membersRows } = await supabase
+      const { data: membersRows } = await client
         .from("guild_members")
         .select("user_id")
         .eq("guild_id", guildId!);
@@ -484,7 +495,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
       if (memberUserIds.length === 0) return (guildOwned ?? []).map((s) => ({ ...s, _provider_name: null as string | null }));
 
       // 3. Get ALL active, non-draft services from members
-      const { data: allMemberServices } = await supabase
+      const { data: allMemberServices } = await client
         .from("services")
         .select("*")
         .in("provider_user_id", memberUserIds)
@@ -494,7 +505,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
       if (!allMemberServices || allMemberServices.length === 0) return (guildOwned ?? []).map((s) => ({ ...s, _provider_name: null as string | null }));
 
       // 4. Get guild topic ids
-      const { data: guildTopics } = await supabase
+      const { data: guildTopics } = await client
         .from("guild_topics")
         .select("topic_id")
         .eq("guild_id", guildId!);
@@ -502,7 +513,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
 
       // 5. Get service topic assignments for all member services
       const memberServiceIds = allMemberServices.map((s) => s.id);
-      const { data: serviceTopicRows } = await supabase
+      const { data: serviceTopicRows } = await client
         .from("service_topics")
         .select("service_id, topic_id")
         .in("service_id", memberServiceIds);
@@ -529,7 +540,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
       const uniqueProviderIds = [...new Set(matchingMemberServices.map((s) => s.provider_user_id).filter(Boolean))];
       const profileMap = new Map<string, string>();
       if (uniqueProviderIds.length > 0) {
-        const { data: profiles } = await supabase
+        const { data: profiles } = await client
           .from("profiles")
           .select("user_id, name")
           .in("user_id", uniqueProviderIds as string[]);
@@ -539,7 +550,7 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
       }
 
       // 8. Apply per-service visibility overrides
-      const { data: visibilityRows } = await supabase
+      const { data: visibilityRows } = await client
         .from("guild_service_visibility")
         .select("service_id, is_visible")
         .eq("guild_id", guildId!);
@@ -562,14 +573,16 @@ export function useServicesForGuild(guildId: string | undefined, showMemberServi
 
 // ─── Quests for guild ────────────────────────────────────────
 export function useQuestsForGuild(guildId: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["quests-for-guild", guildId],
+    queryKey: key(["quests-for-guild", guildId]),
     queryFn: async () => {
       // Get quests directly owned + quests where this guild is a host/co-host + approved affiliations
       const [directRes, hostRes, affRes] = await Promise.all([
-        supabase.from("quests").select("*").eq("guild_id", guildId!).eq("is_deleted", false),
-        supabase.from("quest_hosts").select("quest_id").eq("entity_type", "GUILD").eq("entity_id", guildId!),
-        supabase.from("quest_affiliations" as any).select("quest_id").eq("entity_type", "GUILD").eq("entity_id", guildId!).eq("status", "APPROVED"),
+        client.from("quests").select("*").eq("guild_id", guildId!).eq("is_deleted", false),
+        client.from("quest_hosts").select("quest_id").eq("entity_type", "GUILD").eq("entity_id", guildId!),
+        client.from("quest_affiliations" as any).select("quest_id").eq("entity_type", "GUILD").eq("entity_id", guildId!).eq("status", "APPROVED"),
       ]);
       if (directRes.error) throw directRes.error;
       if (hostRes.error) throw hostRes.error;
@@ -580,12 +593,12 @@ export function useQuestsForGuild(guildId: string | undefined) {
       const coHostedIds = [...new Set([...hostIds, ...affIds])].filter(id => !directIds.has(id));
 
       if (coHostedIds.length === 0) {
-        return await enrichWithSubtaskCounts(directRes.data ?? []);
+        return await enrichWithSubtaskCounts(directRes.data ?? [], client);
       }
 
-      const { data: coHosted, error } = await supabase.from("quests").select("*").in("id", coHostedIds).eq("is_deleted", false);
+      const { data: coHosted, error } = await client.from("quests").select("*").in("id", coHostedIds).eq("is_deleted", false);
       if (error) throw error;
-      return await enrichWithSubtaskCounts([...(directRes.data ?? []), ...(coHosted ?? [])]);
+      return await enrichWithSubtaskCounts([...(directRes.data ?? []), ...(coHosted ?? [])], client);
     },
     enabled: !!guildId,
   });
@@ -726,10 +739,12 @@ export function useGuildsForTopic(topicId: string | undefined) {
 
 // ─── Profile by user ID ─────────────────────────────────────
 export function usePublicProfile(userId: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["public-profile", userId],
+    queryKey: key(["public-profile", userId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("profiles_public")
         .select("*")
         .eq("user_id", userId!)
@@ -973,17 +988,19 @@ export function useProfileSocialLinks(userId: string | undefined) {
 
 // ─── Guild members with profiles ─────────────────────────────
 export function useGuildMembersWithProfiles(guildId: string | undefined) {
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   return useQuery({
-    queryKey: ["guild-members-profiles", guildId],
+    queryKey: key(["guild-members-profiles", guildId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("guild_members")
         .select("*")
         .eq("guild_id", guildId!);
       if (error) throw error;
       const userIds = data.map(m => m.user_id);
       if (userIds.length > 0) {
-        const { data: profiles } = await supabase
+        const { data: profiles } = await client
           .from("profiles_public")
           .select("user_id, name, avatar_url")
           .in("user_id", userIds);

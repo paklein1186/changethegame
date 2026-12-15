@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
+import { simulateQuestAccess } from "@/lib/viewAs";
 
 /** Réglage d'accès d'une quête (« inherit » = comme sa guilde) ou par défaut d'une guilde. */
 export type AccessMode = "inherit" | "public" | "members" | "hidden";
@@ -25,13 +27,19 @@ export interface MyQuestAccess {
   quest_level?: number;
 }
 
-/** Ce que la personne connectée peut voir et faire sur une quête (calculé par la base). */
+/**
+ * Ce que la personne connectée peut voir et faire sur une quête (calculé par la base). En aperçu « Public », la base
+ * répond pour un visiteur sans compte (client sans session) ; en aperçu « Membre », la réponse est celle d'un
+ * contributeur (simulateQuestAccess, src/lib/viewAs.ts).
+ */
 export function useMyQuestAccess(questId: string | undefined, userId: string | null | undefined) {
-  return useQuery({
-    queryKey: ["my-quest-access", questId, userId ?? null],
+  const { client, key } = useDataClient();
+  const { mode } = useViewAs();
+  const query = useQuery({
+    queryKey: key(["my-quest-access", questId, userId ?? null]),
     enabled: !!questId,
     queryFn: async (): Promise<MyQuestAccess | null> => {
-      const { data, error } = await (supabase as any).rpc("my_quest_access", { p_quest_id: questId });
+      const { data, error } = await (client as any).rpc("my_quest_access", { p_quest_id: questId });
       if (error) throw error;
       return (data ?? null) as MyQuestAccess | null;
     },
@@ -40,6 +48,7 @@ export function useMyQuestAccess(questId: string | undefined, userId: string | n
     // comme la base la livre : la base reste seule juge de ce qui est lisible).
     retry: false,
   });
+  return mode === "membre" ? { ...query, data: simulateQuestAccess(query.data, mode) } : query;
 }
 
 /** Formules d'adhésion et rôles à code d'une guilde : ce qui peut composer son niveau N3. */

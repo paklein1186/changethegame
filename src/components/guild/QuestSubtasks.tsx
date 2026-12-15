@@ -22,6 +22,8 @@ import { AIWriterButton } from "@/components/AIWriterButton";
 import { unconfirmedStatus, withLocalStatus } from "@/lib/subtaskStatus";
 import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
 import { isSubtaskBlocked } from "@/lib/questClosing";
+import { useViewAs } from "@/components/viewAs/ViewAsContext";
+import { contributorCanReadTask } from "@/lib/viewAs";
 
 interface QuestSubtasksProps {
   questId: string;
@@ -89,7 +91,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     },
   });
 
-  const subtasks = withLocalStatus(serverSubtasks as any[], localStatus);
+  // Vue Membre (« Voir en tant que ») : un contributeur ne lit pas les tâches internes à l'équipe (can_read_quest_task).
+  const { mode: previewMode } = useViewAs();
+  const readableSubtasks = previewMode === "membre"
+    ? (serverSubtasks as any[]).filter((s: any) => contributorCanReadTask(s.visibility))
+    : (serverSubtasks as any[]);
+  const subtasks = withLocalStatus(readableSubtasks, localStatus);
   useEffect(() => {
     setLocalStatus((prev) => {
       if (prev.size === 0) return prev;

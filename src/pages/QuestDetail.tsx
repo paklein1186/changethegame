@@ -107,6 +107,11 @@ import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
 import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
+import { ViewAsBar } from "@/components/viewAs/ViewAsBar";
+import { PreviewGuard } from "@/components/viewAs/PreviewGuard";
+import { PreviewOmitted } from "@/components/viewAs/PreviewOmitted";
+import { ViewAsProvider, useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
+import { VIEW_AS_PARAM, contributorCanReadTask, previewModeFor, questMainTabs, questMoreItems, questViewer } from "@/lib/viewAs";
 
 const updateIcons: Record<string, typeof Sparkles> = {
   MILESTONE: Sparkles,
@@ -227,11 +232,42 @@ function QuestFollowersSection({ questId, participantUserIds }: { questId: strin
   );
 }
 
+/**
+ * Page de quête. Ses responsables (canAdministerQuest) peuvent la regarder comme un contributeur ou comme un visiteur
+ * sans compte (?vue=membre|public, src/lib/viewAs.ts) : Public lit sans session, Membre simule les règles de la
+ * page, et l'aperçu n'écrit rien, pas même la visite. Pour toute autre personne, ?vue= n'a aucun effet.
+ */
 export default function QuestDetail() {
+  const { id } = useParams<{ id: string }>();
+  const [params] = useSearchParams();
+  const currentUser = useCurrentUser();
+  const { data: quest } = useQuestById(id);
+  const { data: myAccess } = useMyQuestAccess(id, currentUser.id);
+  // Même règle que la page : créateur, responsables du registre, admins de la plateforme.
+  const canAdminister = !!currentUser.id && !!quest
+    && (currentUser.id === quest.created_by_user_id || !!myAccess?.is_admin || checkIsGlobalAdmin(currentUser.email));
+  const mode = previewModeFor(params.get(VIEW_AS_PARAM), canAdminister);
+  return (
+    <PageShell>
+      <ViewAsBar canAdminister={canAdminister} mode={mode} entity="quest" />
+      <ViewAsProvider key={mode ?? "self"} mode={mode}>
+        <PreviewGuard active={mode !== null}>
+          <QuestDetailView />
+        </PreviewGuard>
+      </ViewAsProvider>
+    </PageShell>
+  );
+}
+
+function QuestDetailView() {
   const { t } = useTranslation();
   const territoryLabel = useTerritoryLabel();
   const { id } = useParams<{ id: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Aperçu en cours (null hors aperçu) : Public lit sans session, Membre simule, rien ne s'écrit.
+  const { mode, readOnly } = useViewAs();
+  const publicPreview = mode === "public";
+  const { client: dataClient, key: dataKey } = useDataClient();
   const { data: quest, isLoading } = useQuestById(id);
   const currentUserForAccess = useCurrentUser();
   const { data: myAccess, isLoading: accessLoading } = useMyQuestAccess(id, currentUserForAccess.id);
@@ -263,9 +299,9 @@ export default function QuestDetail() {
 
   // Fetch multi-affiliations
   const { data: questAffiliations = [] } = useQuery({
-    queryKey: ["quest-affiliations-overview", id],
+    queryKey: dataKey(["quest-affiliations-overview", id]),
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await dataClient
         .from("quest_affiliations" as any)
         .select("id, entity_type, entity_id")
         .eq("quest_id", id!);
@@ -273,10 +309,10 @@ export default function QuestDetail() {
       const results: { id: string; entity_type: string; entity_id: string; name: string; logo_url: string | null; link: string }[] = [];
       for (const row of rows) {
         if (row.entity_type === "GUILD") {
-          const { data: g } = await supabase.from("guilds").select("id, name, logo_url").eq("id", row.entity_id).maybeSingle();
+          const { data: g } = await dataClient.from("guilds").select("id, name, logo_url").eq("id", row.entity_id).maybeSingle();
           if (g) results.push({ id: row.id, entity_type: "GUILD", entity_id: g.id, name: g.name, logo_url: g.logo_url, link: `/guilds/${g.id}` });
         } else {
-          const { data: c } = await supabase.from("companies").select("id, name, logo_url").eq("id", row.entity_id).maybeSingle();
+          const { data: c } = await dataClient.from("companies").select("id, name, logo_url").eq("id", row.entity_id).maybeSingle();
           if (c) results.push({ id: row.id, entity_type: "COMPANY", entity_id: c.id, name: c.name, logo_url: c.logo_url, link: `/companies/${c.id}` });
         }
       }
@@ -310,14 +346,15 @@ export default function QuestDetail() {
 
   // Subtask counts for tab label
   const { data: subtaskCounts } = useQuery({
-    queryKey: ["quest-subtask-counts", id],
+    queryKey: dataKey(["quest-subtask-counts", id, mode]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await dataClient
         .from("quest_subtasks" as any)
-        .select("status")
+        .select("status, visibility")
         .eq("quest_id", id!);
       if (error) throw error;
-      const all = data || [];
+      // Vue Membre : un contributeur ne compte pas les tâches internes à l'équipe.
+      const all = ((data || []) as any[]).filter((s) => mode !== "membre" || contributorCanReadTask(s.visibility));
       const open = all.filter((s: any) => s.status !== "DONE").length;
       return { open, total: all.length };
     },
@@ -326,9 +363,9 @@ export default function QuestDetail() {
 
   // Activity timeline for quest
   const { data: questTimeline = [] } = useQuery({
-    queryKey: ["quest-timeline", id],
+    queryKey: dataKey(["quest-timeline", id]),
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await dataClient
         .from("activity_log")
         .select("*")
         .eq("target_id", id!)
@@ -443,7 +480,7 @@ export default function QuestDetail() {
   // « Clôturer la quête » ; sinon la page dit pourquoi. Le paramètre part ensuite, pour ne pas rouvrir le dialogue.
   const closeRequested = searchParams.get(CLOSE_QUEST_PARAM) === "1";
   useEffect(() => {
-    if (!closeRequested || isLoading || accessLoading || !quest) return;
+    if (!closeRequested || readOnly || isLoading || accessLoading || !quest) return;
     const canClose = (!!currentUser.id && currentUser.id === quest.created_by_user_id) || !!myAccess?.is_admin;
     const outcome = closeRequestOutcome(canClose, quest as { status?: string | null; closed_at?: string | null });
     if (outcome === "open") setCloseOpen(true);
@@ -453,40 +490,50 @@ export default function QuestDetail() {
       next.delete(CLOSE_QUEST_PARAM);
       return next;
     }, { replace: true });
-  }, [closeRequested, isLoading, accessLoading, quest, myAccess, currentUser.id, setSearchParams, toast, t]);
+  }, [closeRequested, readOnly, isLoading, accessLoading, quest, myAccess, currentUser.id, setSearchParams, toast, t]);
 
-  if (isLoading || accessLoading) return <PageShell><p>{t("uiQuestDetail.loading")}</p></PageShell>;
+  // En aperçu, ni le statut d'admin de la plateforme ni celui de créateur ne s'appliquent : on regarde comme un autre.
+  const isGlobalAdminView = !mode && checkIsGlobalAdmin(currentUser.email);
+  if (isLoading || accessLoading) return <p>{t("uiQuestDetail.loading")}</p>;
   if (!quest) return (
-    <PageShell>
-      <div className="max-w-md mx-auto mt-16 text-center space-y-3">
-        <p>{t("questAccess.notFound")}</p>
-        {!currentUser.id && <Button asChild size="sm"><Link to="/login">{t("questAccess.login")}</Link></Button>}
-      </div>
-    </PageShell>
+    <div className="max-w-md mx-auto mt-16 text-center space-y-3">
+      <p>{t("questAccess.notFound")}</p>
+      {!currentUser.id && !readOnly && <Button asChild size="sm"><Link to="/login">{t("questAccess.login")}</Link></Button>}
+    </div>
   );
   // Quête réservée à d'autres membranes : la fiche et la demande d'accès seulement.
-  if (myAccess?.level === "teaser") return <PageShell><QuestTeaser quest={quest} access={myAccess} /></PageShell>;
-  if (quest.is_deleted && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("uiQuestDetail.thisQuestHasBeenRemoved")}</p></PageShell>;
+  if (myAccess?.level === "teaser") return <QuestTeaser quest={quest} access={myAccess} />;
+  if (quest.is_deleted && !isGlobalAdminView) return <p>{t("uiQuestDetail.thisQuestHasBeenRemoved")}</p>;
 
   const isCancelled = quest.status === "CANCELLED";
-  if (quest.is_draft && quest.created_by_user_id !== currentUser.id && !checkIsGlobalAdmin(currentUser.email)) return <PageShell><p>{t("uiQuestDetail.questNotFound")}</p></PageShell>;
+  if (quest.is_draft && (mode || quest.created_by_user_id !== currentUser.id) && !isGlobalAdminView) return <p>{t("uiQuestDetail.questNotFound")}</p>;
 
-  const isLoggedIn = !!currentUser.id;
   const guild = quest.guilds;
   const topics = (quest.quest_topics || []).map((qt: any) => qt.topics).filter(Boolean);
   const territories = (quest.quest_territories || []).map((qt: any) => qt.territories).filter(Boolean);
-  const isOwner = isLoggedIn && currentUser.id === quest.created_by_user_id;
+  const realLoggedIn = !!currentUser.id;
+  const realOwner = realLoggedIn && currentUser.id === quest.created_by_user_id;
   // Les responsables (registre) et les admins de la plateforme administrent aussi : réglages, outils, annulation et
   // suppression ne restent pas réservés à la personne qui a créé la quête (audit du 11/12).
-  const isGlobalAdmin = checkIsGlobalAdmin(currentUser.email);
-  const canAdministerQuest = isOwner || !!myAccess?.is_admin || isGlobalAdmin;
-  const isParticipant = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id);
+  const realGlobalAdmin = checkIsGlobalAdmin(currentUser.email);
+  // Les droits que la page applique : ceux de la personne, ou ceux d'un contributeur / d'un visiteur en aperçu.
+  const viewer = questViewer(mode, {
+    isLoggedIn: realLoggedIn,
+    isOwner: realOwner,
+    isParticipant: realLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id),
+    isCollaborator: realLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR")),
+    canAdminister: realOwner || !!myAccess?.is_admin || realGlobalAdmin,
+    isLead: !!myAccess?.is_admin,
+    isGuildAdmin: !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role),
+    isCompanyAdmin: !!companyMembership && ["admin", "moderator", "owner", "source"].includes((companyMembership as any).role),
+    isGlobalAdmin: realGlobalAdmin,
+  });
+  const { isLoggedIn, isOwner, isParticipant, isCollaborator, isGuildAdmin, isCompanyAdmin, isLead } = viewer;
+  const canAdministerQuest = viewer.canAdminister;
+  const mainTabs = questMainTabs(viewer);
+  const moreItems = questMoreItems(viewer, { completed: quest.status === "COMPLETED", cancelled: quest.status === "CANCELLED" });
   const activeTab = availableTab("quest", requestedTab.tab, (tab) =>
     tab === "agents" ? isParticipant : tab === "trust" ? quest.status === "COMPLETED" : ["memory", "fundraising-ai"].includes(tab) ? canAdministerQuest : true);
-  const isCollaborator = isLoggedIn && (participants || []).some((qp: any) => qp.user_id === currentUser.id && (qp.role === "OWNER" || qp.role === "COLLABORATOR"));
-
-  const isGuildAdmin = !!guildMembership && ["admin", "moderator", "owner"].includes(guildMembership.role);
-  const isCompanyAdmin = !!companyMembership && ["admin", "moderator", "owner", "source"].includes((companyMembership as any).role);
 
   // Check if user is admin of a host or co-host entity
   const isHostAdmin = (() => {
@@ -650,15 +697,16 @@ export default function QuestDetail() {
   };
 
   return (
-    <PageShell>
-      {quest.is_deleted && <DeletedEntityBanner table="quests" id={quest.id} queryKey={["quest", quest.id]} />}
-      <SectionBanner {...HINTS.banners.questFirst} />
-      <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
+    <>
+      {quest.is_deleted && !readOnly && <DeletedEntityBanner table="quests" id={quest.id} queryKey={["quest", quest.id]} />}
+      {!readOnly && <SectionBanner {...HINTS.banners.questFirst} />}
+      <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4" data-preview-allowed="">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiQuestDetail.back")}
       </Button>
       {quest.is_draft && <DraftBanner />}
-      <IntegrationOrigin entityType="QUEST" entityId={quest.id} />
-      <EntityEditSuggestions entityType="QUEST" entityId={quest.id} current={quest as Record<string, unknown>} canDecide={canAdministerQuest} entityQueryKey={["quest", id]} />
+      {/* Ces bandeaux lisent avec la session de la personne : pas en aperçu public. */}
+      {!publicPreview && <IntegrationOrigin entityType="QUEST" entityId={quest.id} />}
+      {!publicPreview && <EntityEditSuggestions entityType="QUEST" entityId={quest.id} current={quest as Record<string, unknown>} canDecide={canAdministerQuest} entityQueryKey={["quest", id]} />}
 
       {/* Cancelled Quest Banner + Timeline */}
       {isCancelled && (
@@ -777,7 +825,7 @@ export default function QuestDetail() {
                 <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.perParticipantOnCompletion")}</p>
               </div>
             )}
-            <CTGEstimateBlock subtaskCount={subtaskCounts?.total ?? 0} />
+            {!publicPreview && <CTGEstimateBlock subtaskCount={subtaskCounts?.total ?? 0} />}
             {Number((quest as any).coins_budget ?? 0) > 0 && (
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.coinsPool")}</p>
@@ -808,7 +856,8 @@ export default function QuestDetail() {
         )}
 
         {/* Commission Preview for quest with budget */}
-        {((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
+        {/* La commission dépend du compte qui regarde : pas en aperçu public. */}
+        {!publicPreview && ((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
           <div className="mb-4">
             <CommissionEstimator
               budgetMin={String((quest as any).mission_budget_min ?? 0)}
@@ -869,12 +918,13 @@ export default function QuestDetail() {
           {territories.map((t: any) => <Link key={t.id} to={`/territories/${t.id}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Badge variant="outline" className="cursor-pointer hover:bg-accent hover:text-accent-foreground">{territoryLabel(t)}</Badge></Link>)}
         </div>
 
-        {isLoggedIn && (
+        {isLoggedIn && !readOnly && (
           <QuestJoinDialog questId={quest.id} questTitle={quest.title} userId={currentUser.id} open={joinOpen} onOpenChange={setJoinOpen} />
         )}
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
 
-        <div className="flex items-center gap-3 mt-4 flex-wrap">
+        {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
+        {!readOnly && <div className="flex items-center gap-3 mt-4 flex-wrap">
             {!isCancelled && (
               <Button size="sm" variant={isFollowing ? "outline" : "default"} onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("follow this quest"); setAuthPromptOpen(true); return; }
@@ -892,7 +942,7 @@ export default function QuestDetail() {
                 {isPaidQuest ? <><Lock className="h-4 w-4 mr-1" /> {t("uiQuestDetail.payJoin")} {toCoins(quest.price_fiat / 100).toLocaleString()} {t("uiQuestDetail.coins")}</> : <><UserPlus className="h-4 w-4 mr-1" /> {t("uiQuestDetail.joinQuest")}</>}
               </Button>
             )}
-            {(isOwner || !!myAccess?.is_admin) && !isQuestClosed(quest as any) && (
+            {(isOwner || isLead) && !isQuestClosed(quest as any) && (
               <>
                 <Button size="sm" variant="outline" onClick={() => setCloseOpen(true)}><Flag className="h-4 w-4 mr-1" />{t("questClosing.action")}</Button>
                 <CloseQuestDialog quest={quest as any} open={closeOpen} onOpenChange={setCloseOpen} />
@@ -1001,55 +1051,62 @@ export default function QuestDetail() {
                 </DialogContent>
               </Dialog>
             )}
-          </div>
+          </div>}
 
       </motion.div>
 
-      <Tabs value={activeTab} onValueChange={(v) => { if (!isLoggedIn && v !== "explore") { setAuthPromptAction("explore this quest"); setAuthPromptOpen(true); return; } setActiveTab(v); }}>
+      <Tabs value={activeTab} onValueChange={(v) => {
+        if (!isLoggedIn && v !== "explore") {
+          // En aperçu public, on dit ce qu'il se passerait (un visiteur doit se connecter), sans ouvrir l'inscription.
+          if (publicPreview) { toast({ title: t("viewAs.guestBlocked") }); return; }
+          setAuthPromptAction("explore this quest"); setAuthPromptOpen(true); return;
+        }
+        setActiveTab(v);
+      }}>
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="explore">{t("uiQuestDetail.explore")}</TabsTrigger>
-            {isLoggedIn && <TabsTrigger value="work"><ListChecks className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.work")}</TabsTrigger>}
+            {mainTabs.includes("work") && <TabsTrigger value="work"><ListChecks className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.work")}</TabsTrigger>}
             <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.activity")}</TabsTrigger>
           </TabsList>
 
-          {/* ─── Contextual More Menu ─── */}
+          {/* ─── Contextual More Menu (ses entrées d'administration n'existent pas en aperçu) ─── */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-9 px-2.5">
+              <Button variant="ghost" size="sm" className="h-9 px-2.5" data-preview-allowed="">
                 <MoreHorizontal className="h-4 w-4" />
                 <span className="ml-1 text-sm">{t("uiQuestDetail.more")}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {/* Living — show if quest has territory links or always for owners */}
-              <DropdownMenuItem onClick={() => setActiveTab("living")}>
+              <DropdownMenuItem onClick={() => setActiveTab("living")} data-preview-allowed="">
                 <Leaf className="h-4 w-4 mr-2" /> {t("uiQuestDetail.living")}
               </DropdownMenuItem>
 
               {/* Agents — show for participants */}
-              {isLoggedIn && isParticipant && (
-                <DropdownMenuItem onClick={() => setActiveTab("agents")}>
+              {moreItems.includes("agents") && (
+                <DropdownMenuItem onClick={() => setActiveTab("agents")} data-preview-allowed="">
                   <Bot className="h-4 w-4 mr-2" /> {t("uiQuestDetail.agents")}
                 </DropdownMenuItem>
               )}
 
               {/* Chat & AI */}
-              {isLoggedIn && (
-                <DropdownMenuItem onClick={() => setActiveTab("ai-chat")}>
+              {moreItems.includes("ai-chat") && (
+                <DropdownMenuItem onClick={() => setActiveTab("ai-chat")} data-preview-allowed="">
                   <Bot className="h-4 w-4 mr-2" /> {t("uiQuestDetail.chatAi")}
                 </DropdownMenuItem>
               )}
 
               {/* Trust — only when completed */}
-              {quest.status === "COMPLETED" && (
-                <DropdownMenuItem onClick={() => setActiveTab("trust")}>
+              {moreItems.includes("trust") && (
+                <DropdownMenuItem onClick={() => setActiveTab("trust")} data-preview-allowed="">
                   <Shield className="h-4 w-4 mr-2" /> {t("uiQuestDetail.trust")}
                 </DropdownMenuItem>
               )}
 
               {/* Outils d'administration */}
-              {canAdministerQuest && (
+              {moreItems.includes("settings") && (
                 <>
                   <DropdownMenuItem onClick={() => setActiveTab("memory")}>
                     <Brain className="h-4 w-4 mr-2" /> {t("uiQuestDetail.memory")}
@@ -1060,7 +1117,7 @@ export default function QuestDetail() {
                   <DropdownMenuItem asChild>
                     <Link to={`/quests/${quest.id}/settings`}><Puzzle className="h-4 w-4 mr-2" /> {t("uiQuestDetail.settings")}</Link>
                   </DropdownMenuItem>
-                  {!isCancelled && (
+                  {moreItems.includes("cancel") && (
                     <DropdownMenuItem
                       className="text-orange-600 focus:text-orange-600"
                       onClick={async () => {
@@ -1128,13 +1185,13 @@ export default function QuestDetail() {
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />
-          <QuestLinkedEntities questId={quest.id} />
+          {!publicPreview && <QuestLinkedEntities questId={quest.id} />}
           {(isParticipant || isOwner || isCollaborator) && <OpportunitiesPanel id={QUEST_OPPORTUNITIES_ANCHOR} questId={quest.id} className="mt-4" />}
         </TabsContent>
 
         {/* ═══════════ WORK TAB ═══════════ */}
         <TabsContent value="work">
-          <QuestWorkTab
+          {publicPreview ? <div className="mt-6"><PreviewOmitted /></div> : <QuestWorkTab
             quest={quest}
             participants={participants || []}
             territories={territories}
@@ -1144,12 +1201,12 @@ export default function QuestDetail() {
             isCollaborator={isCollaborator}
             isGuildAdmin={isGuildAdmin}
             initialSection={requestedTab.section}
-          />
+          />}
         </TabsContent>
 
         {/* ═══════════ ACTIVITY TAB ═══════════ */}
         <TabsContent value="activity">
-          <QuestActivityTab
+          {publicPreview ? <div className="mt-6"><PreviewOmitted /></div> : <QuestActivityTab
             quest={quest}
             updates={updates || []}
             participants={participants || []}
@@ -1157,7 +1214,7 @@ export default function QuestDetail() {
             territories={territories}
             currentUser={currentUser}
             isOwner={isOwner}
-            canManageMeetings={isOwner || !!myAccess?.is_admin}
+            canManageMeetings={isOwner || isLead}
             canAdminister={canAdministerQuest}
             isParticipant={isParticipant}
             canPostUpdate={canPostUpdate}
@@ -1177,17 +1234,17 @@ export default function QuestDetail() {
                 {isOwner && <div className="mt-4"><AttachmentUpload targetType={AttachmentTargetType.QUEST} targetId={quest.id} /></div>}
               </div>
             )}
-          />
+          />}
         </TabsContent>
 
         {/* ═══════════ MORE MENU PAGES ═══════════ */}
         <TabsContent value="living" className="mt-6">
-          <QuestLivingTab
+          {publicPreview ? <PreviewOmitted /> : <QuestLivingTab
             linkedType="quest"
             linkedId={quest.id}
             defaultTerritoryId={territories?.[0]?.id}
             isOwner={isOwner}
-          />
+          />}
         </TabsContent>
 
         {isParticipant && (
@@ -1197,12 +1254,13 @@ export default function QuestDetail() {
         )}
 
         <TabsContent value="ai-chat" className="mt-6">
-          <PiQuestChatLauncher questId={quest.id} questName={quest.title} />
+          {/* En aperçu, l'assistant n'est pas ouvert : il converse et écrit au nom de la personne. */}
+          {readOnly ? <PreviewOmitted /> : <PiQuestChatLauncher questId={quest.id} questName={quest.title} />}
         </TabsContent>
 
         {quest.status === "COMPLETED" && (
           <TabsContent value="trust" className="mt-6">
-            <TrustTab nodeType={TrustNodeType.QUEST} nodeId={quest.id} />
+            {publicPreview ? <PreviewOmitted /> : <TrustTab nodeType={TrustNodeType.QUEST} nodeId={quest.id} />}
           </TabsContent>
         )}
 
@@ -1232,6 +1290,6 @@ export default function QuestDetail() {
         )}
       </Tabs>
       <PiContextSetter contextType="quest" contextId={id} />
-    </PageShell>
+    </>
   );
 }

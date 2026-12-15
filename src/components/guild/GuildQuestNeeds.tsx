@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { HandHeart, ArrowRight, CalendarCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useDataClient } from "@/components/viewAs/ViewAsContext";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,13 +22,15 @@ export function GuildQuestNeeds({ guildId, quests }: { guildId: string; quests: 
   const [expanded, setExpanded] = useState(false);
   const live = useMemo(() => quests.filter((q) => !["COMPLETED", "CANCELLED", "DRAFT"].includes(String(q.status ?? "").toUpperCase())), [quests]);
   const questIds = useMemo(() => live.map((q) => q.id).sort(), [live]);
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
 
   const { data: needs = [] } = useQuery({
-    queryKey: ["guild-quest-needs", guildId, questIds],
+    queryKey: key(["guild-quest-needs", guildId, questIds]),
     enabled: questIds.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("quest_needs")
+      const { data, error } = await client.from("quest_needs")
         .select("id, quest_id, title, description, category, status, created_at")
         .in("quest_id", questIds);
       if (error) throw error;

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useSpokenLanguages } from "@/hooks/useSpokenLanguages";
+import { useDataClient } from "@/components/viewAs/ViewAsContext";
 
 /** Entity names (guilds, companies, pods…) are proper nouns: never machine-translated. Titles (quests…) are. */
 export const NEVER_TRANSLATED = new Set(["name"]);
@@ -130,11 +131,13 @@ export function useContentTranslations(
   const lang = i18n.language;
   const { spokenCodes } = useSpokenLanguages();
 
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
   const { data: translations = [], isLoading } = useQuery({
-    queryKey: ["content-translations-batch", entityType, entityId, lang],
+    queryKey: key(["content-translations-batch", entityType, entityId, lang]),
     queryFn: async () => {
       if (!entityId) return [];
-      const { data } = await supabase
+      const { data } = await client
         .from("content_translations")
         .select("field_name, translated_text, auto_generated, language_code")
         .eq("entity_type", entityType)

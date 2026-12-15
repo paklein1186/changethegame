@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useDataClient } from "@/components/viewAs/ViewAsContext";
 
 type EntityType = "GUILD" | "COMPANY";
 
@@ -21,10 +22,11 @@ export interface ResolvedHost extends QuestHost {
 
 /** Fetch all hosts for a quest */
 export function useQuestHosts(questId: string | undefined) {
+  const { client, key: scoped } = useDataClient();
   return useQuery({
-    queryKey: ["quest-hosts", questId],
+    queryKey: scoped(["quest-hosts", questId]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quest_hosts")
         .select("*")
         .eq("quest_id", questId!)
@@ -40,8 +42,9 @@ export function useQuestHosts(questId: string | undefined) {
 export function useResolvedQuestHosts(questId: string | undefined) {
   const { data: hosts, isLoading } = useQuestHosts(questId);
 
+  const { client, key: scoped } = useDataClient();
   return useQuery({
-    queryKey: ["quest-hosts-resolved", questId, hosts?.map(h => h.id).join(",")],
+    queryKey: scoped(["quest-hosts-resolved", questId, hosts?.map(h => h.id).join(",")]),
     queryFn: async () => {
       if (!hosts || hosts.length === 0) return [];
 
@@ -51,11 +54,11 @@ export function useResolvedQuestHosts(questId: string | undefined) {
       const nameMap: Record<string, { name: string; logo_url: string | null }> = {};
 
       if (guildIds.length > 0) {
-        const { data } = await supabase.from("guilds").select("id, name, logo_url").in("id", guildIds);
+        const { data } = await client.from("guilds").select("id, name, logo_url").in("id", guildIds);
         (data ?? []).forEach(g => { nameMap[`GUILD:${g.id}`] = { name: g.name, logo_url: g.logo_url }; });
       }
       if (companyIds.length > 0) {
-        const { data } = await supabase.from("companies").select("id, name, logo_url").in("id", companyIds);
+        const { data } = await client.from("companies").select("id, name, logo_url").in("id", companyIds);
         (data ?? []).forEach(c => { nameMap[`COMPANY:${c.id}`] = { name: c.name, logo_url: c.logo_url }; });
       }
 
@@ -158,22 +161,23 @@ export function useRemoveQuestHost() {
 /** Hosts of many quests in one go (cards in lists), resolved to names and logos. */
 export function useQuestHostsBatch(questIds: string[]) {
   const key = [...new Set(questIds)].sort();
+  const { client, key: scoped } = useDataClient();
   return useQuery({
-    queryKey: ["quest-hosts-batch", key.join(",")],
+    queryKey: scoped(["quest-hosts-batch", key.join(",")]),
     enabled: key.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data: rows } = await supabase.from("quest_hosts").select("*").in("quest_id", key);
+      const { data: rows } = await client.from("quest_hosts").select("*").in("quest_id", key);
       const hosts = (rows ?? []) as QuestHost[];
       const guildIds = [...new Set(hosts.filter(h => h.entity_type === "GUILD").map(h => h.entity_id))];
       const companyIds = [...new Set(hosts.filter(h => h.entity_type === "COMPANY").map(h => h.entity_id))];
       const names: Record<string, { name: string; logo_url: string | null }> = {};
       if (guildIds.length) {
-        const { data } = await supabase.from("guilds").select("id, name, logo_url").in("id", guildIds);
+        const { data } = await client.from("guilds").select("id, name, logo_url").in("id", guildIds);
         (data ?? []).forEach(g => { names[`GUILD:${g.id}`] = { name: g.name, logo_url: g.logo_url }; });
       }
       if (companyIds.length) {
-        const { data } = await supabase.from("companies").select("id, name, logo_url").in("id", companyIds);
+        const { data } = await client.from("companies").select("id, name, logo_url").in("id", companyIds);
         (data ?? []).forEach(c => { names[`COMPANY:${c.id}`] = { name: c.name, logo_url: c.logo_url }; });
       }
       const byQuest: Record<string, ResolvedHost[]> = {};
