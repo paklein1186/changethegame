@@ -3348,13 +3348,15 @@
       "onlyYouForNow": "Only you for now.",
       "pioneer": "Pioneer",
       "coSteward": "Co-steward",
-      "delegateLabel": "Delegate a co-steward (by email)",
+      "delegateLabel": "Invite a co-steward (by email)",
       "emailPlaceholder": "member@example.com",
       "unknown": "Unknown",
       "toast": {
         "invitationSent": "Invitation sent",
-        "invitationSentDesc": "If an account with that email exists, they have been added as co-steward.",
-        "failed": "Failed"
+        "invitationSentDesc": "If an account exists with this email, the person is invited: they become a co-steward once they accept.",
+        "failed": "Failed",
+        "notAllowed": "Only the territory's stewards and platform admins can invite.",
+        "tooMany": "Too many invitations today: try again tomorrow."
       }
     },
     "economyTools": {
@@ -3413,7 +3415,23 @@
       "requestFailed": "Failed to send request",
       "approved": "Stewardship approved!",
       "approveFailed": "Failed to approve",
-      "rejected": "Request rejected"
+      "rejected": "Request rejected",
+      "decideFailed": "The decision was not saved."
+    }
+  },
+  "stewardInvitation": {
+    "title": "Invitation to join the stewards of {{territory}}",
+    "byPerson": "{{name}} invites you.",
+    "byUnknown": "A steward invites you.",
+    "explain": "Stewards look after the territory's page and decide on new requests.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "toast": {
+      "accepted": "You are a steward of {{territory}}",
+      "declined": "Invitation declined",
+      "withdrawn": "This invitation is no longer valid: the person who invited you is no longer a steward",
+      "alreadyAnswered": "You have already answered this invitation",
+      "failed": "Your answer was not saved"
     }
   },
   "guestPortal": {
@@ -3610,21 +3628,19 @@
     ],
     "toast": {
       "alreadySteward": "You are already a steward of this territory.",
-      "unlocked": "Territory unlocked! 🌱",
-      "unlockedDesc": "You are now the founding steward.",
-      "failed": "Failed to unlock"
+      "failed": "The request could not be sent",
+      "invitationPending": "An invitation to join the stewards is waiting for you: answer it at the top of the page."
     },
     "dialogTitle": "Pioneer {{name}}",
     "stepOf": "Step {{step}} of 3",
     "step1": {
       "whatIsPioneering": "What is pioneering?",
-      "introPart1": "As a pioneer, you become the founding steward of ",
-      "introPart2": ". You'll set the tone, welcome new members, and help this territory thrive within the CTG network.",
+      "introPart1": "Pioneering means asking to be the first steward of ",
+      "introPart2": ". It has no steward yet, so the platform team reviews your request. Once it is accepted, you'll set the tone, welcome new members, and help this territory thrive within the CTG network.",
       "benefits": [
-        "Earn the Pioneer badge (+50 XP)",
-        "Appear as founding steward in the portal",
-        "Access territory admin tools",
-        "Customize the territory's portal"
+        "Your request is read by the platform team",
+        "Once accepted, it makes you the founding steward of the portal",
+        "You then get the territory's admin tools and can customize its portal"
       ],
       "meetsRequirements": "You meet the requirements",
       "levelNotMet": "Level requirement not met",
@@ -3634,17 +3650,10 @@
       "continue": "Continue"
     },
     "step2": {
-      "giveVoice": "Give {{name}} a voice. These details will appear on the public portal.",
-      "descriptionLabel": "Territory description",
+      "giveVoice": "Tell us what you see for {{name}} and what you intend to do there. This text goes with your request.",
+      "descriptionLabel": "Your motivation",
       "optional": "(optional)",
-      "descPlaceholder": "What makes {{name}} special? Describe its ecosystem, community, and regenerative projects...",
-      "coverImagesLabel": "Cover image URLs",
-      "coverImagesHint": "(one per line or add via button)",
-      "urlPlaceholder": "https://example.com/photo.jpg",
-      "add": "Add",
-      "tagsLabel": "Tags",
-      "tagsHint": "(comma-separated)",
-      "tagsPlaceholder": "regenerative, permaculture, urban farming...",
+      "descPlaceholder": "What ties you to {{name}}? Its ecosystem, its community, the projects you want to carry there...",
       "back": "Back",
       "continue": "Continue"
     },
@@ -3652,17 +3661,14 @@
       "pledgeTitle": "Steward's Pledge",
       "acceptPledgePart1": "I accept the steward's pledge for ",
       "acceptPledgePart2": "",
-      "unlocking": "Unlocking...",
-      "pioneerThisTerritory": "Pioneer this Territory",
+      "unlocking": "Sending...",
+      "pioneerThisTerritory": "Send my request",
       "back": "Back"
     },
     "step4": {
-      "alive": "{{name}} is now alive! 🌱",
-      "foundingSteward": "You are the founding steward. The portal is now active and visible to the world.",
-      "xpEarned": "+50 XP earned",
-      "pioneerBadge": "Pioneer",
-      "openAdminPanel": "Open Admin Panel",
-      "backToPortal": "Back to Portal"
+      "backToPortal": "Back to Portal",
+      "sent": "Request sent",
+      "sentDesc": "{{name}} has no steward yet, so the platform team reviews your request. You will get a notification as soon as it is decided; until then, you are not a steward yet."
     }
   },
   "ecosystemTab": {
@@ -15359,7 +15365,11 @@
       "assistant_proposal_one": "{{count}} proposal from your assistant",
       "assistant_proposal_other": "{{count}} proposals from your assistant",
       "entity_edit_one": "{{count}} change suggested for your page",
-      "entity_edit_other": "{{count}} changes suggested for your page"
+      "entity_edit_other": "{{count}} changes suggested for your page",
+      "territory_steward_one": "{{count}} stewardship request for your territory",
+      "territory_steward_other": "{{count}} stewardship requests for your territory",
+      "territory_steward_invitation_one": "{{count}} invitation to join a territory's stewards",
+      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards"
     },
     "actions": {
       "booking": "Answer",
@@ -15375,7 +15385,9 @@
       "skill_to_confirm": "Confirm",
       "quest_proposal": "Decide",
       "assistant_proposal": "Publish",
-      "entity_edit": "Decide"
+      "entity_edit": "Decide",
+      "territory_steward": "Decide",
+      "territory_steward_invitation": "Answer"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -15970,6 +15982,34 @@
     "methodologyStewardAdded": {
       "title": "You steward a methodology",
       "body": "{{actor}} made you a steward of “{{methodology}}”"
+    },
+    "territoryStewardRequested": {
+      "title": "Stewardship request for {{territory}}",
+      "body": "{{actor}} asks to become a steward of {{territory}}: accept or decline"
+    },
+    "territoryPioneerRequested": {
+      "title": "Territory without a steward: {{territory}}",
+      "body": "{{actor}} asks to become its first steward: accept or decline"
+    },
+    "territoryStewardAccepted": {
+      "title": "You are a steward of {{territory}}",
+      "body": "Your request was accepted: the territory admin tools are open to you"
+    },
+    "territoryStewardRefused": {
+      "title": "Stewardship request not accepted",
+      "body": "Your request for {{territory}} was not accepted"
+    },
+    "territoryStewardInvited": {
+      "title": "Invitation to become a steward of {{territory}}",
+      "body": "{{actor}} invites you to join the stewards of {{territory}}: accept or decline"
+    },
+    "territoryStewardInvitationAccepted": {
+      "title": "Invitation accepted: {{territory}}",
+      "body": "{{actor}} joined the stewards of {{territory}}"
+    },
+    "territoryStewardInvitationDeclined": {
+      "title": "Invitation declined: {{territory}}",
+      "body": "{{actor}} declined your invitation to join the stewards of {{territory}}"
     }
   },
   "guildDelete": {
@@ -16098,7 +16138,8 @@
       "payment_failed": "Failed payments",
       "idea": "New ideas",
       "new_user": "Sign-ups in the last 7 days",
-      "company_claim": "Actor page claims"
+      "company_claim": "Actor page claims",
+      "territory_steward": "Territories without a steward: stewardship requests"
     }
   },
   "notifSettings": {

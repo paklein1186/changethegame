@@ -20,6 +20,7 @@ import { TerritoryGuestPortal } from "@/components/territory/TerritoryGuestPorta
 import { TerritoryUnlockModal } from "@/components/territory/TerritoryUnlockModal";
 import { TerritoryAdminPanel } from "@/components/territory/TerritoryAdminPanel";
 import { TerritoryStewardsSidebar } from "@/components/territory/TerritoryStewardsSidebar";
+import { TerritoryStewardInvitation } from "@/components/territory/TerritoryStewardInvitation";
 
 import { TerritoryEcosystemTab } from "@/components/territory/TerritoryEcosystemTab";
 import { TerritoryLibraryTab } from "@/components/territory/TerritoryLibraryTab";
@@ -396,6 +397,11 @@ export default function TerritoryPortal() {
           }}
         />
 
+        {/* An invitation to join the stewards, answered here on every tab: « À traiter » links to this page. */}
+        {isAuthenticated && (
+          <TerritoryStewardInvitation territoryId={resolvedId!} territoryName={territory.name} userId={currentUser.id} />
+        )}
+
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <TabsList className={cn("w-full justify-start overflow-x-auto", "scrollbar-none")}>
             <TabsTrigger value="portal" className="gap-1.5">
@@ -475,7 +481,17 @@ export default function TerritoryPortal() {
           </TabsContent>
 
           {canAdmin && (
-            <TabsContent value="admin" className="mt-6">
+            <TabsContent value="admin" className="mt-6 space-y-6">
+              {/* The stewards sidebar (and its pending requests) only shows on wide screens: « À traiter » links here. */}
+              <div className="xl:hidden">
+                <TerritoryStewardsSidebar
+                  territoryId={resolvedId!}
+                  territoryName={territory.name}
+                  stewards={stewards}
+                  isPioneerTerritory={isPioneerTerritory}
+                  userXpLevel={xpLevel}
+                />
+              </div>
               <TerritoryAdminPanel
                 territoryId={resolvedId!}
                 territoryName={territory.name}

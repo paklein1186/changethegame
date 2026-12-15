@@ -41,12 +41,14 @@ export function TrustRenewalWidget() {
       const twelveMonthsAgo = new Date();
       twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
 
-      // Fetch edges needing renewal (active, last_confirmed > 12 months ago)
+      // Fetch edges needing renewal (active, last_confirmed > 12 months ago). Stewardships never expire and are never
+      // renewed (PA's decision, 2026-12-15): trust-renewal-cron leaves them alone, so this list does too.
       const { data: renewalEdges } = await supabase
         .from("trust_edges")
         .select("id, to_node_type, to_node_id, edge_type, score, tags, last_confirmed_at, renewal_notified_at, status, created_at")
         .eq("created_by", currentUser.id)
         .eq("status", "active")
+        .neq("edge_type", "stewardship")
         .lt("last_confirmed_at", twelveMonthsAgo.toISOString())
         .order("last_confirmed_at", { ascending: true })
         .limit(50);
@@ -57,6 +59,7 @@ export function TrustRenewalWidget() {
         .select("id, to_node_type, to_node_id, edge_type, score, tags, last_confirmed_at, renewal_notified_at, status, created_at")
         .eq("created_by", currentUser.id)
         .eq("status", "outdated")
+        .neq("edge_type", "stewardship")
         .order("updated_at", { ascending: false })
         .limit(20);
 

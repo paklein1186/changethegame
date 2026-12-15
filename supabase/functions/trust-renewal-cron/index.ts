@@ -25,7 +25,10 @@ Deno.serve(async (req) => {
 
   try {
     // 1. Find active trust edges where last_confirmed_at is older than 12 months
-    //    and renewal_notified_at is null (haven't been notified yet)
+    //    and renewal_notified_at is null (haven't been notified yet).
+    //    Stewardships never expire (PA's decision, 2026-12-15): a territory's steward stays one until they resign or
+    //    an admin withdraws them, and a stewardship cannot be reactivated by hand, so it is neither renewed nor
+    //    marked outdated here.
     const twelveMonthsAgo = new Date();
     twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
 
@@ -33,6 +36,7 @@ Deno.serve(async (req) => {
       .from("trust_edges")
       .select("id, created_by, to_node_type, to_node_id, last_confirmed_at, tags")
       .eq("status", "active")
+      .neq("edge_type", "stewardship")
       .is("renewal_notified_at", null)
       .lt("last_confirmed_at", twelveMonthsAgo.toISOString())
       .limit(200);
@@ -80,7 +84,7 @@ Deno.serve(async (req) => {
       notifiedCount++;
     }
 
-    // 2. Mark edges as "outdated" if notified 6+ months ago and still not renewed
+    // 2. Mark edges as "outdated" if notified 6+ months ago and still not renewed (never a stewardship, see above)
     const sixMonthsAgo = new Date();
     sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
@@ -88,6 +92,7 @@ Deno.serve(async (req) => {
       .from("trust_edges")
       .select("id, created_by, to_node_type, to_node_id")
       .eq("status", "active")
+      .neq("edge_type", "stewardship")
       .not("renewal_notified_at", "is", null)
       .lt("renewal_notified_at", sixMonthsAgo.toISOString())
       .limit(200);

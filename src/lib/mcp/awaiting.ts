@@ -18,6 +18,8 @@ export const PENDING_LABELS: Record<string, string> = {
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
   entity_edit: "changes suggested to a page the user manages, to accept or decline",
+  territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
+  territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",

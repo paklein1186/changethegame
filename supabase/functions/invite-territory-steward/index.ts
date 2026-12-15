@@ -1,4 +1,9 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Inviter quelqu'un à rejoindre les stewards d'un territoire par son e-mail (onglet d'administration du territoire).
+// Décisions de PA du 2026-12-15 : une invitation n'est plus une nomination. La clé de service ne sert qu'à retrouver
+// le compte par son e-mail ; l'invitation est écrite par invite_territory_steward avec les droits de l'appelant, et la
+// personne invitée accepte ou refuse. Logique et réponses : _shared/territory-steward-invite.ts.
+import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { inviteTerritorySteward } from "../_shared/territory-steward-invite.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,97 +12,35 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  // Authenticate caller
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
   const authHeader = req.headers.get("Authorization") ?? "";
-  const anonClient = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-    { global: { headers: { Authorization: authHeader } } }
-  );
+  const caller = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+  const { data: userData, error: authErr } = await caller.auth.getUser(authHeader.replace(/^Bearer\s+/i, ""));
+  if (authErr || !userData?.user) return json({ error: "Unauthorized", code: "unauthorized" }, 401);
 
-  const token = authHeader.replace("Bearer ", "");
-  const { data: claimsData, error: authErr } =
-    await anonClient.auth.getClaims(token);
-  if (authErr || !claimsData?.claims) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: corsHeaders,
-    });
+  let input: { email?: unknown; territory_id?: unknown } = {};
+  try {
+    input = await req.json();
+  } catch {
+    return json({ error: "Missing fields", code: "missing_fields" }, 400);
   }
 
-  const callerId = claimsData.claims.sub;
-
-  const { email, territory_id, territory_name } = await req.json();
-  if (!email || !territory_id) {
-    return new Response(JSON.stringify({ error: "Missing fields" }), {
-      status: 400,
-      headers: corsHeaders,
-    });
+  const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+  try {
+    const result = await inviteTerritorySteward({ service, caller }, userData.user.id, input);
+    if (result.status >= 500) console.error("[INVITE-TERRITORY-STEWARD]", result.body);
+    return json(result.body, result.status);
+  } catch (err) {
+    console.error("[INVITE-TERRITORY-STEWARD]", err instanceof Error ? err.message : err);
+    return json({ error: "Invitation failed", code: "failed" }, 500);
   }
-
-  // Service-role client for privileged operations
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-  );
-
-  // Verify caller is a steward of this territory (or admin)
-  const { data: callerSteward } = await supabase
-    .from("trust_edges")
-    .select("id")
-    .eq("from_node_id", callerId)
-    .eq("to_node_id", territory_id)
-    .eq("edge_type", "stewardship")
-    .eq("status", "active")
-    .maybeSingle();
-
-  if (!callerSteward) {
-    const { data: role } = await supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", callerId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!role) {
-      return new Response(
-        JSON.stringify({ error: "Not authorized as steward" }),
-        { status: 403, headers: corsHeaders }
-      );
-    }
-  }
-
-  // Silent lookup — no error if not found
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("user_id, name")
-    .eq("email", email.toLowerCase())
-    .maybeSingle();
-
-  if (profile) {
-    await supabase.from("trust_edges").insert({
-      from_node_id: profile.user_id,
-      from_node_type: "user",
-      to_node_id: territory_id,
-      to_node_type: "territory",
-      edge_type: "stewardship",
-      score: 1,
-      tags: ["co-steward"],
-      status: "active",
-      created_by: callerId,
-    });
-  }
-
-  // Always return the same response whether user exists or not
-  return new Response(
-    JSON.stringify({
-      ok: true,
-      message:
-        "If a matching account exists, the invitation has been sent.",
-    }),
-    { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-  );
 });

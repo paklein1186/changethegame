@@ -1889,6 +1889,8 @@ var PENDING_ORDER = [
   "guild_application",
   "quest_proposal",
   "entity_edit",
+  "territory_steward",
+  "territory_steward_invitation",
   "role_request",
   "affiliation",
   "claim",
@@ -1933,6 +1935,10 @@ function pendingHref(a = ANY7()) {
       return "/work?tab=assistant";
     case "entity_edit":
       return suggestionsHref(a.context_type, id);
+    case "territory_steward":
+      return `/territories/${id}?tab=admin`;
+    case "territory_steward_invitation":
+      return `/territories/${id}`;
   }
 }
 
@@ -2047,6 +2053,8 @@ var PENDING_LABELS = {
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
   entity_edit: "changes suggested to a page the user manages, to accept or decline",
+  territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
+  territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",
