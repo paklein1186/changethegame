@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUserRoles } from "@/lib/admin";
 import { CREDIT_COSTS } from "@/lib/xpCreditsConfig";
 import { kindState, type PlanExtraKind, type PlanUsage } from "@/lib/subscriptionPlans";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 // Le coût d'une création au-delà du plan vient de la base (my_plan_usage) ; ces valeurs ne servent qu'avant sa réponse.
 export const EXTRA_QUEST_CREDIT_COST = CREDIT_COSTS.EXTRA_QUEST_CREATION;
@@ -151,22 +152,21 @@ export function usePlanLimits({ enabled = true }: { enabled?: boolean } = {}) {
     }
 
     try {
-      const [{ data: profile }, { data: planUsage }] = await Promise.all([
+      const [{ data: profile }, { data: planUsage }, balances] = await Promise.all([
         supabase
           .from("profiles")
-          .select("xp, xp_level, credits_balance, ctg_balance")
+          .select("xp, xp_level")
           .eq("user_id", userId)
           .maybeSingle(),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (supabase.rpc as any)("my_plan_usage"),
+        fetchBalancesIfMine(userId),
       ]);
 
       if (profile) {
         setUserXp(profile.xp ?? 0);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setUserCredits((profile as any).credits_balance ?? 0);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setUserCtgBalance(Number((profile as any).ctg_balance ?? 0));
+        setUserCredits(balances?.credits_balance ?? 0);
+        setUserCtgBalance(balances?.ctg_balance ?? 0);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         setUserLevel((profile as any).xp_level ?? 1);
       }

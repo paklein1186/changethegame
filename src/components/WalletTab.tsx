@@ -35,6 +35,7 @@ import { BountyBoard } from "@/components/ctg/BountyBoard";
 import { SectionBanner, HintTooltip, HINTS } from "@/components/onboarding/ContextualHint";
 import { EconomyModal, useEconomyModal } from "@/components/onboarding/EconomyOnboarding";
 import { usePersona } from "@/hooks/usePersona";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 const TX_TYPE_LABELS: Record<string, string> = {
   INITIAL_GRANT: "Welcome bonus",
@@ -121,12 +122,11 @@ export function WalletTab() {
     queryKey: ["coins-balance", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("coins_balance, stripe_onboarding_complete")
-        .eq("user_id", userId!)
-        .single();
-      return data as any;
+      const [{ data }, balances] = await Promise.all([
+        supabase.from("profiles").select("stripe_onboarding_complete").eq("user_id", userId!).single(),
+        fetchBalancesIfMine(userId),
+      ]);
+      return { ...(data as any), coins_balance: balances?.coins_balance ?? 0 } as any;
     },
   });
 
@@ -164,12 +164,15 @@ export function WalletTab() {
     queryKey: ["wallet-shares", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("total_shares_a, total_shares_b, governance_weight, is_cooperative_member, ctg_balance")
-        .eq("user_id", userId!)
-        .single();
-      return data;
+      const [{ data }, balances] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("total_shares_a, total_shares_b, governance_weight, is_cooperative_member")
+          .eq("user_id", userId!)
+          .single(),
+        fetchBalancesIfMine(userId),
+      ]);
+      return { ...(data as any), ctg_balance: balances?.ctg_balance ?? 0 };
     },
   });
   const ctgBal = Number((profileShares as any)?.ctg_balance ?? 0);

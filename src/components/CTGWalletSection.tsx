@@ -31,6 +31,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "react-router-dom";
 import { searchPattern } from "@/lib/searchText";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 // ── Type icons & labels ──
 const TX_META: Record<string, { icon: string; label: string }> = {
@@ -455,12 +456,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean; onOpe
     queryKey: ["ctg-own-balance-modal", session?.user?.id],
     enabled: !!session?.user?.id && open,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("ctg_balance")
-        .eq("user_id", session!.user.id)
-        .maybeSingle();
-      return Number((data as any)?.ctg_balance ?? 0);
+      return (await fetchMyBalances()).ctg_balance;
     },
   });
 

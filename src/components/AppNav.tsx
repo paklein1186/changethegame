@@ -29,6 +29,7 @@ import {
   Sheet, SheetContent, SheetTrigger, SheetClose,
 } from "@/components/ui/sheet";
 import { useTheme } from "next-themes";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 const LANGUAGES = [
   { code: "en", get label() { return i18n.t("uiAppNav.english"); }, flag: "🇬🇧" },
@@ -106,16 +107,15 @@ export function AppNav() {
     queryKey: ["nav-balances", session?.user?.id],
     enabled: !!session?.user?.id,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("credits_balance, ctg_balance, xp, coins_balance")
-        .eq("user_id", session!.user.id)
-        .maybeSingle();
+      const [{ data }, balances] = await Promise.all([
+        supabase.from("profiles").select("xp").eq("user_id", session!.user.id).maybeSingle(),
+        fetchMyBalances(),
+      ]);
       return {
-        credits: (data as any)?.credits_balance ?? 0,
-        ctg: (data as any)?.ctg_balance ?? 0,
+        credits: balances.credits_balance,
+        ctg: balances.ctg_balance,
         xp: (data as any)?.xp ?? 0,
-        coins: (data as any)?.coins_balance ?? 0,
+        coins: balances.coins_balance,
       };
     },
     refetchInterval: 60_000,

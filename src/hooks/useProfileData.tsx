@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { PersonaType } from "@/lib/personaLabels";
+import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
 export interface ProfileData {
   userId: string;
@@ -47,12 +48,21 @@ export function useProfileData(userId: string | undefined) {
   const privateQuery = useQuery({
     queryKey: ["profile-private", userId],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("credits_balance, ctg_balance, website_url, twitter_url, linkedin_url, instagram_url, has_completed_onboarding, persona_type, persona_confidence")
-        .eq("user_id", userId!)
-        .single();
-      return data;
+      // Les soldes ne se lisent que sur son propre profil (fetchBalancesIfMine renvoie null sinon).
+      const [{ data }, balances] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("website_url, twitter_url, linkedin_url, instagram_url, has_completed_onboarding, persona_type, persona_confidence")
+          .eq("user_id", userId!)
+          .single(),
+        fetchBalancesIfMine(userId),
+      ]);
+      if (!data) return data;
+      return {
+        ...data,
+        credits_balance: balances?.credits_balance ?? null,
+        ctg_balance: balances?.ctg_balance ?? null,
+      };
     },
     enabled: !!userId,
   });
