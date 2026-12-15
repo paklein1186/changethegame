@@ -639,14 +639,12 @@ async function executeToolCall(
     }
 
     case "join_guild": {
-      const { error } = await sb.from("guild_members").insert({
-        guild_id: params.guild_id,
-        user_id: userId,
-        role: "MEMBER",
-        status: "PENDING",
-      });
-      if (error) return { error: error.message };
-      return { success: true, guild_id: params.guild_id, status: "pending" };
+      // Avec les droits de la personne, jamais la clé de service : join_entity applique la règle d'entrée de la
+      // guilde (membre, candidature, refus sur invitation) et prévient ses admins d'une candidature.
+      const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader ?? "" } } });
+      const { data, error } = await asUser.rpc("join_entity", { p_entity_type: "guild", p_entity_id: params.guild_id });
+      if (error) return { error: error.message === "invite_required" ? "this guild is open by invitation only" : error.message };
+      return { success: true, guild_id: params.guild_id, status: (data as { status?: string } | null)?.status ?? "applied" };
     }
 
     case "navigate_to": {
@@ -1853,6 +1851,9 @@ function directCardMessage(tool: string, result: any, fr: boolean): string {
     case "accept_quest":
       return fr ? `C'est fait : tu participes maintenant à [la quête](/quests/${result.quest_id}).` : `Done: you now take part in [the quest](/quests/${result.quest_id}).`;
     case "join_guild":
+      if (result.status === "member" || result.status === "already_member") {
+        return fr ? `C'est fait : tu es membre de [la guilde](/guilds/${result.guild_id}).` : `Done: you are a member of [the guild](/guilds/${result.guild_id}).`;
+      }
       return fr ? `Demande envoyée à [la guilde](/guilds/${result.guild_id}) : elle attend la validation d'un admin.` : `Request sent to [the guild](/guilds/${result.guild_id}): it is waiting for an admin to approve it.`;
     default:
       return fr ? "C'est fait." : "Done.";
