@@ -234,7 +234,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
     }
 
     // Quest Completion: award XP & credits (même règle que « Clôturer la quête »)
-    if (isBecomingCompleted) await distributeCompletionRewards(quest as any, currentUser.id);
+    if (isBecomingCompleted) await distributeCompletionRewards(quest as any);
 
     if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
       const { error: refundError } = await supabase.rpc("refund_quest_funding" as any, { _quest_id: questId });

@@ -52,9 +52,8 @@ import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { FeedSection } from "@/components/feed/FeedSection";
 import { GuildDiscussionTab } from "@/components/guild/GuildDiscussionTab";
-import { computeLevelFromXp, XP_EVENT_TYPES, XP_REWARDS, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
-import { useXpCredits } from "@/hooks/useXpCredits";
-import { creditedPeople } from "@/lib/xpRewardClaims";
+import { computeLevelFromXp, XP_EVENT_TYPES, XP_REWARDS } from "@/lib/xpCreditsConfig";
+import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
 import { QuestSubtasks } from "@/components/guild/QuestSubtasks";
 import { CTGEstimateBlock } from "@/components/ctg/CTGIntegrationWidgets";
 import { SectionBanner, HintTooltip, HINTS } from "@/components/onboarding/ContextualHint";
@@ -243,7 +242,7 @@ export default function QuestDetail() {
   useDocumentTitle(quest?.title);
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { claimReward, spendCredits } = useXpCredits();
+  const distributeCompletionRewards = useQuestCompletionRewards();
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.QUEST, id!);
   const { toCoins, rate: coinsRate } = useCoinsRate();
   const navigate = useNavigate();
@@ -646,30 +645,10 @@ export default function QuestDetail() {
     }
 
     // ─── Quest Completion: award XP & credits ───────────────
-    if (isBecomingCompleted) {
-      // XP de la personne qui a créé la quête et des participants acceptés, crédits par participant : la base relit la
-      // quête close, fixe les montants et ne paie qu'une fois (claim_xp_reward).
-      const completion = await claimReward("quest_completed", quest.id, [XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]);
-      const creditRewardPerUser = quest.credit_reward;
-      const credited = completion ? creditedPeople(completion) : 0;
-      if (creditRewardPerUser > 0 && credited > 0) {
-        toast({ title: `${creditRewardPerUser} credits awarded to ${credited} participant(s)` });
-      }
-
-      // Deduct credit budget from creator if set
-      const creditBudget = Number((quest as any).credit_budget) || 0;
-      if (creditBudget > 0 && currentUser.id) {
-        await spendCredits(currentUser.id, {
-          type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
-          amount: creditBudget,
-          source: `Quest budget: ${quest.title}`,
-          relatedEntityType: "quest",
-          relatedEntityId: quest.id,
-        });
-      }
-
-      toast({ title: t("uiQuestDetail.questCompleted"), description: t("uiQuestDetail.xpAndRewardsHaveBeenDistributed") });
-    }
+    // Même règle que « Clôturer la quête » et les réglages (useQuestCompletionRewards) : la base relit la quête close,
+    // fixe les montants, prend les crédits sur le séquestre de la quête et ne paie qu'une fois. Rien n'est plus dépensé
+    // sur le solde de la personne qui clôt : le budget est passé au séquestre à la publication.
+    if (isBecomingCompleted) await distributeCompletionRewards(quest as any);
 
     // ─── Quest Cancellation: refund all credit funding ──────
     if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {

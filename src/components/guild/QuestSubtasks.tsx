@@ -6,6 +6,7 @@ import { notifyContributionLogged } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
+import { useUnpaidCreditsNotice } from "@/hooks/useQuestCompletionRewards";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +51,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
   const { i18n } = useTranslation();
   const lang = i18n.language;
   const { claimReward } = useXpCredits();
+  const noticeUnpaid = useUnpaidCreditsNotice();
   const qc = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -192,8 +194,9 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     // Persist to DB (the status shows DONE at once, and stays so until the database confirms it)
     if (!(await updateStatus(subtaskId, "DONE"))) return;
 
-    // XP et crédits des porteurs : la base relit la tâche faite, fixe les montants et ne paie qu'une fois.
-    claimReward("subtask_completed", subtaskId, false);
+    // XP et crédits des porteurs : la base relit la tâche faite, fixe les montants, prend les crédits sur le séquestre
+    // de la quête et ne paie qu'une fois ; ce que le séquestre ne couvre pas est signalé.
+    claimReward("subtask_completed", subtaskId, false).then((claim) => noticeUnpaid([claim]));
 
     // Log contributions for all assignees
     const subtask = subtasks.find((s: any) => s.id === subtaskId);
@@ -263,7 +266,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     if (allOtherDone && subtasks.length > 0 && questCoinBudget > 0 && !valuePieCalculated) {
       toast({ title: t("uiQuestSubtasks.allTasksCompleteTheValuePie") });
     }
-  }, [questId, subtasks, currentUser.id, claimReward, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
+  }, [questId, subtasks, currentUser.id, claimReward, noticeUnpaid, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
 
   // Le minuteur appelle toujours la version à jour : celle du clic ne voyait pas les tâches cochées entre-temps.
   const commitRef = useRef(commitSubtaskDone);

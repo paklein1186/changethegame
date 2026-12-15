@@ -8,6 +8,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
+import { isOwnProposal, proposalDecisionRefusal } from "@/lib/questProposalDecision";
 import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -218,14 +219,20 @@ export function QuestProposals({
 
   // ── Accept / decline proposal ─────────────────────────
   // Une seule fonction de la base (decide_quest_proposal), la même que pour les sites partenaires : statut, crédits
-  // demandés, XP et notification d'un bloc. Les euros demandés se règlent à part (la personne en est prévenue).
+  // demandés (pris sur le séquestre de la quête), XP et notification d'un bloc. Les euros demandés se règlent à part
+  // (la personne en est prévenue). Refus connus : sa propre proposition, séquestre insuffisant (src/lib/questProposalDecision.ts).
   const decideProposal = async (proposal: any, decision: "accept" | "reject") => {
     const { data, error } = await (supabase.rpc as any)("decide_quest_proposal", {
       p_proposal_id: proposal.id, p_decision: decision,
     });
     qc.invalidateQueries({ queryKey: ["quest-proposals", questId] });
     if (error) {
-      toast({ title: t("uiQuestProposals.actionImpossible"), description: error.message, variant: "destructive" });
+      const refusal = proposalDecisionRefusal(error.message);
+      toast({
+        title: t("uiQuestProposals.actionImpossible"),
+        description: refusal ? t("uiQuestProposals." + refusal) : error.message,
+        variant: "destructive",
+      });
       return;
     }
     qc.invalidateQueries({ queryKey: ["quest", questId] });
@@ -234,8 +241,10 @@ export function QuestProposals({
     const fiat = Number((data as any)?.fiat_to_follow ?? 0);
     toast({
       title: t("uiQuestProposals.proposalAccepted"),
-      description: [credits > 0 ? `${credits} $CTG transferred.` : "", fiat > 0 ? `€${fiat} to settle directly with the contributor.` : ""]
-        .filter(Boolean).join(" ") || undefined,
+      description: [
+        credits > 0 ? t("uiQuestProposals.creditsPaidFromEscrow", { credits }) : "",
+        fiat > 0 ? t("uiQuestProposals.fiatToSettle", { amount: fiat }) : "",
+      ].filter(Boolean).join(" ") || undefined,
     });
   };
   const acceptProposal = (proposal: any) => decideProposal(proposal, "accept");
@@ -542,15 +551,17 @@ export function QuestProposals({
                 </div>
                 {isOwner && isPending && (
                   <div className="flex gap-1 shrink-0">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-emerald-600 hover:bg-emerald-500/10"
-                      onClick={() => acceptProposal(proposal)}
-                      title={t("uiQuestProposals.acceptProposal")}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                    </Button>
+                    {!isOwnProposal(proposal, currentUser.id) && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-emerald-600 hover:bg-emerald-500/10"
+                        onClick={() => acceptProposal(proposal)}
+                        title={t("uiQuestProposals.acceptProposal")}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="outline"

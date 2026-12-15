@@ -2,11 +2,17 @@
 -- grant_user_xp / grant_user_credits directement) : ce retour arrière ROUVRE les failles de l'audit du 2026-12-15
 -- (visiteur qui crédite n'importe qui, compte qui se crédite ou donne de l'XP, renouvellement de confiance en boucle).
 -- Le registre xp_reward_claims et le barème sont supprimés avec leur contenu.
+-- Il rouvre aussi le séquestre en crédits des quêtes à l'écriture directe par leurs responsables, la mise en séquestre
+-- du budget sans débit quand la personne qui a créé la quête publie, et l'acceptation de sa propre proposition, payée
+-- sans séquestre. Les crédits déjà débités des séquestres n'y retournent pas.
 
 DROP TRIGGER IF EXISTS trg_guard_trust_edge_bookkeeping ON public.trust_edges;
 DROP FUNCTION IF EXISTS public.guard_trust_edge_bookkeeping();
 DROP FUNCTION IF EXISTS public.claim_xp_reward(text, uuid);
 DROP FUNCTION IF EXISTS public.pay_xp_reward(text, text, uuid, uuid, uuid, text, text, integer, text, text, uuid, text, boolean);
+DROP FUNCTION IF EXISTS public.pay_xp_reward(text, text, uuid, uuid, uuid, text, text, integer, text, text, uuid, text, boolean, uuid);
+DROP TRIGGER IF EXISTS trg_guard_quest_escrow_credits ON public.quests;
+DROP FUNCTION IF EXISTS public.guard_quest_escrow_credits();
 DROP TABLE IF EXISTS public.xp_reward_claims;
 DROP TABLE IF EXISTS public.xp_reward_scale;
 
@@ -210,6 +216,165 @@ BEGIN
   RETURN jsonb_build_object('success', true, 'target_name', COALESCE(_target_name, 'Unknown'));
 END;
 $function$;
+
+-- validate_quest_credit_budget : version du 2026-02-25 (20260225222715).
+CREATE OR REPLACE FUNCTION public.validate_quest_credit_budget()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+DECLARE
+  _creator_balance integer;
+BEGIN
+  -- Only check when a quest is published (draft -> non-draft transition)
+  IF COALESCE(OLD.is_draft, true) = true AND COALESCE(NEW.is_draft, false) = false THEN
+    -- Only enforce for credit-funded quests with a budget > 0
+    IF NEW.funding_type = 'CREDITS' AND COALESCE(NEW.credit_budget, 0) > 0 THEN
+      SELECT COALESCE(credits_balance, 0)
+      INTO _creator_balance
+      FROM profiles
+      WHERE user_id = NEW.created_by_user_id;
+
+      IF _creator_balance < COALESCE(NEW.credit_budget, 0) THEN
+        RAISE EXCEPTION 'Insufficient credits to fund this quest. You have % credits but need %.', _creator_balance, NEW.credit_budget;
+      END IF;
+
+      -- Escrow the credits
+      UPDATE profiles
+      SET credits_balance = credits_balance - NEW.credit_budget
+      WHERE user_id = NEW.created_by_user_id;
+
+      INSERT INTO credit_transactions (user_id, type, amount, source, related_entity_type, related_entity_id)
+      VALUES (NEW.created_by_user_id, 'QUEST_BUDGET_SPENT', -NEW.credit_budget, 'Quest budget escrowed', 'quest', NEW.id::text);
+
+      NEW.escrow_credits := COALESCE(NEW.escrow_credits, 0) + NEW.credit_budget;
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+-- protect_profile_sensitive_fields : version du 2026-12-14 (20270118160000).
+CREATE OR REPLACE FUNCTION public.protect_profile_sensitive_fields()
+  RETURNS trigger
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path TO 'public'
+AS $$
+BEGIN
+  IF auth.uid() IS NOT NULL AND auth.uid() = NEW.user_id THEN
+    NEW.credits_balance := OLD.credits_balance;
+    NEW.xp := OLD.xp;
+    NEW.xp_level := OLD.xp_level;
+    NEW.xp_recent_12m := OLD.xp_recent_12m;
+    NEW.contribution_index := OLD.contribution_index;
+    IF coalesce(current_setting('ctg.governance_weight_sync', true), '') <> 'on' THEN
+      NEW.total_shares_a := OLD.total_shares_a;
+      NEW.total_shares_b := OLD.total_shares_b;
+      NEW.governance_weight := OLD.governance_weight;
+      NEW.is_cooperative_member := OLD.is_cooperative_member;
+    END IF;
+    NEW.lifetime_credits_earned := OLD.lifetime_credits_earned;
+    NEW.lifetime_credits_spent := OLD.lifetime_credits_spent;
+    NEW.lifetime_credits_faded := OLD.lifetime_credits_faded;
+    NEW.demurrage_exempt := OLD.demurrage_exempt;
+    NEW.last_demurrage_at := OLD.last_demurrage_at;
+    -- Trust XP fields
+    NEW.stewardship_xp := OLD.stewardship_xp;
+    NEW.maker_xp := OLD.maker_xp;
+    NEW.resource_catalyst_xp := OLD.resource_catalyst_xp;
+    NEW.community_xp := OLD.community_xp;
+    NEW.tech_commons_xp := OLD.tech_commons_xp;
+    NEW.xp_pending := OLD.xp_pending;
+    NEW.trust_xp_granted_this_month := OLD.trust_xp_granted_this_month;
+    NEW.trust_xp_month_key := OLD.trust_xp_month_key;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+-- decide_quest_proposal : version du 2026-11-28 (20261128160000), droits compris.
+CREATE OR REPLACE FUNCTION public.decide_quest_proposal(p_proposal_id uuid, p_decision text, p_actor uuid DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_server boolean := auth.uid() IS NULL AND coalesce(auth.role(), '') = 'service_role';
+  v_actor uuid;
+  p record;
+  q record;
+  v_guild uuid;
+  v_credits integer := 0;
+  v_euros numeric := 0;
+  v_claims text;
+BEGIN
+  IF p_decision NOT IN ('accept', 'reject') THEN RAISE EXCEPTION 'Invalid decision' USING ERRCODE = '22023'; END IF;
+  IF v_uid IS NULL AND NOT v_server THEN RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501'; END IF;
+
+  SELECT * INTO p FROM quest_proposals WHERE id = p_proposal_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Proposal not found' USING ERRCODE = 'P0002'; END IF;
+  SELECT id, title, created_by_user_id, guild_id INTO q FROM quests WHERE id = p.quest_id;
+  v_guild := coalesce(q.guild_id, (SELECT h.entity_id FROM quest_hosts h
+                                   WHERE h.quest_id = q.id AND upper(h.entity_type::text) = 'GUILD' LIMIT 1));
+
+  IF v_server THEN
+    v_actor := p_actor;
+  ELSE
+    v_actor := v_uid;
+    IF NOT (q.created_by_user_id = v_uid OR public.has_role(v_uid, 'admin')
+            OR EXISTS (SELECT 1 FROM guild_members gm WHERE gm.guild_id = v_guild AND gm.user_id = v_uid
+                       AND upper(gm.role::text) = 'ADMIN')) THEN
+      RAISE EXCEPTION 'Only the quest owner or a guild admin can decide' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  IF p.status <> 'PENDING' THEN RAISE EXCEPTION 'Proposal already decided' USING ERRCODE = 'P0001'; END IF;
+
+  UPDATE quest_proposals SET status = CASE WHEN p_decision = 'accept' THEN 'ACCEPTED' ELSE 'REJECTED' END, updated_at = now()
+  WHERE id = p.id;
+
+  IF p.proposer_type = 'USER' AND p.proposer_id ~* '^[0-9a-f-]{36}$' THEN
+    IF p_decision = 'accept' THEN
+      v_credits := greatest(coalesce(p.requested_credits, 0), 0);
+      v_euros := greatest(coalesce(p.requested_fiat, 0), 0);
+      IF v_credits > 0 THEN
+        INSERT INTO credit_transactions (user_id, type, amount, source, related_entity_type, related_entity_id)
+        VALUES (p.proposer_id::uuid, 'QUEST_REWARD', v_credits, 'QUEST_PROPOSAL_ACCEPTED', 'quest', q.id::text);
+        UPDATE profiles SET credits_balance = coalesce(credits_balance, 0) + v_credits WHERE user_id = p.proposer_id::uuid;
+      END IF;
+      -- XP de la personne aidante (20, PROPOSAL_ACCEPTED), comme l'écran. grant_user_xp exige une personne connectée :
+      -- pour un appel du serveur, on agit au nom de p_actor le temps de l'appel.
+      IF v_actor IS NOT NULL THEN
+        IF v_server THEN
+          v_claims := current_setting('request.jwt.claims', true);
+          PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v_actor, 'role', 'authenticated')::text, true);
+        END IF;
+        BEGIN
+          PERFORM public.grant_user_xp(p.proposer_id::uuid, 'PROPOSAL_ACCEPTED', 20, NULL, NULL, 'Quest', q.id::text);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE WARNING 'decide_quest_proposal: XP non attribuée (%)', SQLERRM;
+        END;
+        IF v_server THEN PERFORM set_config('request.jwt.claims', coalesce(v_claims, ''), true); END IF;
+      END IF;
+    END IF;
+    INSERT INTO notifications (user_id, type, title, body, related_entity_type, related_entity_id, deep_link_url)
+    VALUES (p.proposer_id::uuid,
+            CASE WHEN p_decision = 'accept' THEN 'QUEST_PROPOSAL_ACCEPTED' ELSE 'QUEST_PROPOSAL_REJECTED' END,
+            CASE WHEN p_decision = 'accept' THEN 'Proposition acceptée' ELSE 'Proposition non retenue' END,
+            '« ' || p.title || ' » (' || q.title || ') '
+              || CASE WHEN p_decision = 'accept' THEN 'a été acceptée.' ELSE 'n''a pas été retenue cette fois-ci.' END
+              || CASE WHEN v_credits > 0 THEN ' ' || v_credits || ' crédits vous ont été versés.' ELSE '' END
+              || CASE WHEN v_euros > 0 THEN ' Les ' || v_euros || ' € demandés se règlent directement avec l''équipe.' ELSE '' END,
+            'QUEST', q.id, '/quests/' || q.id::text);
+  END IF;
+
+  RETURN jsonb_build_object('proposal_id', p.id, 'status', CASE WHEN p_decision = 'accept' THEN 'ACCEPTED' ELSE 'REJECTED' END,
+                            'credits_granted', v_credits, 'fiat_to_follow', v_euros);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.decide_quest_proposal(uuid, text, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.decide_quest_proposal(uuid, text, uuid) TO authenticated, service_role;
 
 -- Droits d'avant : exécutables par tous (aucune révocation n'existait).
 GRANT EXECUTE ON FUNCTION public.grant_user_xp(uuid, text, integer, uuid, uuid, text, text) TO PUBLIC, anon, authenticated, service_role;

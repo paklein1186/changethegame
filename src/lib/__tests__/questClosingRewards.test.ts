@@ -5,11 +5,9 @@ import { isCloseConfirmed, closePreview } from "@/lib/mcp/myWork";
 const quest = { id: "q1", title: "Jardin", created_by_user_id: "c", credit_reward: 5, credit_budget: 20 };
 
 describe("récompenses de clôture", () => {
-  it("fait valoir la clôture auprès de la base, sans montant ni bénéficiaire, puis dépense le budget", () => {
-    const ops = questCompletionRewards(quest, "lead");
-    expect(ops[0]).toEqual({ op: "claim", kind: "quest_completed", entityId: "q1" });
-    expect(ops.filter((o) => o.op === "spend")).toEqual([expect.objectContaining({ userId: "lead", amount: 20 })]);
-    expect(questCompletionRewards({ ...quest, credit_budget: 0 }, "lead")).toHaveLength(1);
+  it("fait valoir la clôture auprès de la base, sans montant ni bénéficiaire, et ne dépense rien sur le solde de qui clôt", () => {
+    // Le budget est passé au séquestre à la publication ; les crédits de clôture s'y prennent (décision de PA du 2026-12-15).
+    expect(questCompletionRewards(quest)).toEqual([{ op: "claim", kind: "quest_completed", entityId: "q1" }]);
   });
 
   it("fait valoir chaque tâche validée comme une tâche cochée, sans montant", () => {

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  XP_REWARD_KINDS, claimXpRewardArgs, creditedPeople, readXpRewardClaim, xpLinesToAnnounce,
+  XP_REWARD_KINDS, claimXpRewardArgs, creditedPeople, readXpRewardClaim, unpaidCredits, xpLinesToAnnounce,
 } from "@/lib/xpRewardClaims";
 
 const claim = readXpRewardClaim({
@@ -24,9 +24,18 @@ describe("gains demandés à la base", () => {
   });
 
   it("relit la réponse, même vide ou mal formée", () => {
-    expect(readXpRewardClaim(null)).toEqual({ kind: "", lines: [], xp: 0, credits: 0 });
+    expect(readXpRewardClaim(null)).toEqual({ kind: "", lines: [], xp: 0, credits: 0, unpaid: [], unpaidCredits: 0 });
     expect(claim.lines).toHaveLength(4);
     expect(claim.xp).toBe(30);
+  });
+
+  it("relit les crédits que le séquestre de la quête n'a pas couverts, et les additionne sur plusieurs réponses", () => {
+    const task = readXpRewardClaim({ kind: "subtask_completed", lines: [], unpaid: [{ user_id: "a", type: "QUEST_REWARD_EARNED", credits: 4 }, { user_id: "z", credits: 0 }] });
+    const closing = readXpRewardClaim({ kind: "quest_completed", lines: [], unpaid: [{ user_id: "a", credits: 6 }, { user_id: "b", credits: 6 }] });
+    expect(task.unpaid).toEqual([{ user_id: "a", type: "QUEST_REWARD_EARNED", credits: 4 }]);
+    expect(closing.unpaidCredits).toBe(12);
+    expect(unpaidCredits([task, closing, null])).toEqual({ credits: 16, people: 2 });
+    expect(unpaidCredits([claim])).toEqual({ credits: 0, people: 0 });
   });
 
   it("annonce toutes les lignes d'XP, aucune, ou seulement les types demandés", () => {

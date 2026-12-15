@@ -5920,7 +5920,11 @@
     "fiatOnly": "Euros (€) seulement",
     "ctgFiat": "$CTG + euros (€)",
     "user": "Utilisateur",
-    "discuss": "Discuter"
+    "discuss": "Discuter",
+    "selfAcceptRefused": "Vous ne pouvez pas accepter votre propre proposition : une autre personne qui décide sur cette quête doit le faire.",
+    "escrowInsufficient": "Le séquestre de la quête ne couvre pas les crédits demandés. La proposition reste en attente.",
+    "creditsPaidFromEscrow": "{{credits}} crédits versés depuis le séquestre de la quête.",
+    "fiatToSettle": "{{amount}} € à régler directement avec la personne."
   },
   "uiQuestWorkTab": {
     "coins": "Coins"
@@ -15214,6 +15218,13 @@
     "blockedHint": "Pas faite à la clôture de la quête.",
     "onlyLeads": "Seuls les responsables de la quête peuvent la clôturer",
     "alreadyClosed": "Cette quête est déjà close"
+  },
+  "questEscrow": {
+    "creditsNotPaidTitle": "Crédits non versés",
+    "creditsNotPaid_one": "{{credits}} crédits n'ont pas été versés à {{count}} personne : le séquestre de la quête ne les couvre pas.",
+    "creditsNotPaid_other": "{{credits}} crédits n'ont pas été versés à {{count}} personnes : le séquestre de la quête ne les couvre pas.",
+    "creditsPaid_one": "{{credits}} crédits versés à {{count}} participant·e, depuis le séquestre de la quête",
+    "creditsPaid_other": "{{credits}} crédits versés à chacun·e des {{count}} participant·es, depuis le séquestre de la quête"
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",

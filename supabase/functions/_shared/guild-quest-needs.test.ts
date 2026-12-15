@@ -79,3 +79,11 @@ Deno.test("propositions : lues en direct, nom sans e-mail ; décision par la fon
   await assertRejects(() => decideProposal(a, G, P, Q, "11111111-0000-0000-0000-000000000003", "accept", U));
   assertEquals((await listNeeds(a, G, P, Q)).besoins[0].propositions_en_attente, 0);
 });
+
+Deno.test("propositions : séquestre insuffisant, refus clair (409) et proposition toujours en attente", async () => {
+  const a: any = base();
+  a.rpc = async () => ({ data: null, error: { code: "22023", message: "quest_escrow.credits_insufficient" } });
+  const err: any = await assertRejects(() => decideProposal(a, G, P, Q, "11111111-0000-0000-0000-000000000002", "accept", U));
+  assertEquals([err.code, err.status], ["escrow_insufficient", 409]);
+  assertEquals(a.tables.quest_proposals.find((x: any) => x.id === "11111111-0000-0000-0000-000000000002").status, "PENDING");
+});

@@ -23,8 +23,18 @@ export type XpRewardKind = (typeof XP_REWARD_KINDS)[number];
 /** Une ligne versée : à qui, sous quel type, combien d'XP ou de crédits. */
 export interface XpRewardLine { user_id: string; type: string; xp: number; credits: number }
 
-/** Ce que rend claim_xp_reward : seulement ce qui vient d'être versé ; xp et credits sont la part de l'appelant. */
-export interface XpRewardClaim { kind: string; lines: XpRewardLine[]; xp: number; credits: number }
+/** Des crédits dus que le séquestre de la quête n'a pas couverts : à qui, sous quel type, combien. */
+export interface XpRewardUnpaid { user_id: string; type: string; credits: number }
+
+/**
+ * Ce que rend claim_xp_reward : lines ne contient que ce qui vient d'être versé ; xp et credits sont la part de
+ * l'appelant ; unpaid les crédits que le séquestre de la quête (escrow_credits) n'a pas couverts, unpaidCredits leur
+ * total (décision de PA du 2026-12-15 : les crédits d'une tâche ou d'une clôture se prennent sur le séquestre).
+ */
+export interface XpRewardClaim {
+  kind: string; lines: XpRewardLine[]; xp: number; credits: number;
+  unpaid: XpRewardUnpaid[]; unpaidCredits: number;
+}
 
 // Le connecteur MCP est construit par esbuild, qui efface les annotations : chaque paramètre garde une valeur par défaut typée.
 const ANY = (): any => JSON.parse("null");
@@ -42,7 +52,16 @@ export function readXpRewardClaim(data: unknown = ANY()): XpRewardClaim {
     const line = Object(l);
     lines.push({ user_id: String(line.user_id ?? ""), type: String(line.type ?? ""), xp: Number(line.xp) || 0, credits: Number(line.credits) || 0 });
   }
-  return { kind: String(raw.kind ?? ""), lines, xp: Number(raw.xp) || 0, credits: Number(raw.credits) || 0 };
+  const unpaid: XpRewardUnpaid[] = [];
+  for (const u of Array.isArray(raw.unpaid) ? raw.unpaid : []) {
+    const item = Object(u);
+    const credits = Number(item.credits) || 0;
+    if (credits > 0) unpaid.push({ user_id: String(item.user_id ?? ""), type: String(item.type ?? ""), credits });
+  }
+  return {
+    kind: String(raw.kind ?? ""), lines, xp: Number(raw.xp) || 0, credits: Number(raw.credits) || 0,
+    unpaid, unpaidCredits: unpaid.reduce((sum, u) => sum + u.credits, 0),
+  };
 }
 
 /** Les lignes d'XP à annoncer : toutes (true), aucune (false) ou celles des types donnés. */
@@ -61,4 +80,20 @@ export function creditedPeople(claim: XpRewardClaim = ANY()): number {
   const people = new Set<string>();
   for (const line of claim.lines) if (line.credits > 0) people.add(line.user_id);
   return people.size;
+}
+
+/**
+ * Ce que le séquestre n'a pas couvert, sur une ou plusieurs réponses (les tâches validées puis la clôture) : le total
+ * des crédits non versés et le nombre de personnes concernées, pour que l'écran le dise.
+ */
+export function unpaidCredits(claims: (XpRewardClaim | null | undefined)[] = ANY()): { credits: number; people: number } {
+  const people = new Set<string>();
+  let credits = 0;
+  for (const claim of claims ?? []) {
+    for (const u of claim?.unpaid ?? []) {
+      credits += u.credits;
+      people.add(u.user_id);
+    }
+  }
+  return { credits, people: people.size };
 }

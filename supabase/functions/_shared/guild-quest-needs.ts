@@ -144,6 +144,10 @@ export async function decideProposal(admin: any, guildId: string, projetId: stri
   const { data, error } = await admin.rpc("decide_quest_proposal", { p_proposal_id: proposalId, p_decision: decision, p_actor: par });
   if (error) {
     if (error.code === "P0001") throw new SyncError("already_decided", "proposition déjà traitée", 409);
+    // Les crédits demandés se prennent sur le séquestre de la quête (20270119130000) : la proposition reste en attente.
+    if (String(error.message ?? "").includes("quest_escrow.credits_insufficient")) {
+      throw new SyncError("escrow_insufficient", "le séquestre de la quête ne couvre pas les crédits demandés", 409);
+    }
     throw new SyncError("db", error.message ?? "decision failed", 500);
   }
   return {
