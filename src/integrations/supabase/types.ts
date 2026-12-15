@@ -756,6 +756,7 @@ export type Database = {
           cost_per_use: number
           created_at: string
           creator_user_id: string
+          deep_price: number | null
           description: string | null
           external_llm_config: Json | null
           external_webhook_url: string | null
@@ -797,6 +798,7 @@ export type Database = {
           cost_per_use?: number
           created_at?: string
           creator_user_id: string
+          deep_price?: number | null
           description?: string | null
           external_llm_config?: Json | null
           external_webhook_url?: string | null
@@ -837,6 +839,7 @@ export type Database = {
           cost_per_use?: number
           created_at?: string
           creator_user_id?: string
+          deep_price?: number | null
           description?: string | null
           external_llm_config?: Json | null
           external_webhook_url?: string | null
@@ -18164,6 +18167,15 @@ export type Database = {
       oversees_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
+      }
+      pay_agent: {
+        Args: {
+          p_agent_id: string
+          p_deep?: boolean
+          p_kind: string
+          p_unit_agent_id?: string
+        }
+        Returns: Json
       }
       pay_xp_reward: {
         Args: {
