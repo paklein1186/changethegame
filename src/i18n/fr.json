@@ -9982,7 +9982,17 @@
     "invitationSent": "Invitation envoyée !",
     "emailSent": "E-mail envoyé !",
     "pleaseTryAgainLater": "Réessayez plus tard.",
-    "emailExampleCom": "email@exemple.com"
+    "emailExampleCom": "email@exemple.com",
+    "createLink": "Créer un lien d'invitation",
+    "createAnotherLink": "Créer un autre lien",
+    "copyLink": "Copier le lien",
+    "oneUseLinkHint": "Chaque lien fait entrer une personne, une seule fois, pendant 14 jours, même si l'entrée se fait sur invitation.",
+    "failedToCreateLink": "Impossible de créer le lien d'invitation",
+    "failedToInvite": "Impossible d'inviter cette personne",
+    "linkCopiedHint": "Partagez ce lien pour inviter dans « {{name}} »",
+    "userNotified": "{{name}} est prévenu·e.",
+    "someone": "Cette personne",
+    "emailSentTo": "Invitation envoyée à {{email}}"
   },
   "uiLeaderboardTab": {
     "allTime": "Depuis le début",
@@ -17546,5 +17556,28 @@
   },
   "deletedAccount": {
     "name": "Compte supprimé"
+  },
+  "joinEntity": {
+    "acceptInvitation": "Accepter l'invitation",
+    "duesHint": "Vous êtes membre. L'adhésion avec cotisation ouvre l'accès complet : voir la carte Cotisation.",
+    "onboardingInviteOnly_one": "Une structure choisie s'ouvre seulement sur invitation : vous ne l'avez pas rejointe.",
+    "onboardingInviteOnly_other": "{{count}} structures choisies s'ouvrent seulement sur invitation : vous ne les avez pas rejointes.",
+    "outcome": {
+      "member": "Vous êtes membre",
+      "already_member": "Vous êtes déjà membre",
+      "applied": "Candidature envoyée",
+      "pending": "Vous avez déjà une candidature en attente"
+    },
+    "refusal": {
+      "invite_required": "On entre seulement sur invitation",
+      "invite_invalid": "Ce lien d'invitation a expiré ou a déjà servi",
+      "not_found": "Introuvable ou supprimé",
+      "sign_in": "Connectez-vous pour rejoindre",
+      "failed": "Impossible de rejoindre"
+    },
+    "refusalHint": {
+      "invite_required": "Demandez une invitation à ses admins.",
+      "invite_invalid": "Demandez un nouveau lien à la personne qui vous a invité·e."
+    }
   }
 }

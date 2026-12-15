@@ -94,10 +94,12 @@ export function getShareUrl(type: ShareEntityType, id: string): string {
 }
 
 /**
- * Returns an invite link with a ?ref=invite marker.
+ * Returns an invite link. With a token (create_entity_invitation), `?ref=invite.<token>`: og-share passes `ref`
+ * through to the page, which lets the person join once (inviteToken.ts). Without one, a plain `?ref=invite` marker.
  */
-export function getInviteUrl(type: ShareEntityType, id: string): string {
-  return `${SHARE_DOMAIN}/${encodeURIComponent(type)}/${encodeURIComponent(id)}?ref=invite`;
+export function getInviteUrl(type: ShareEntityType, id: string, token?: string | null): string {
+  const ref = token ? `invite.${token}` : "invite";
+  return `${SHARE_DOMAIN}/${encodeURIComponent(type)}/${encodeURIComponent(id)}?ref=${encodeURIComponent(ref)}`;
 }
 
 

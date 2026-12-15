@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { formatPlanPrice, groupPlansByProfile } from "@/lib/portal";
+import { joinEntity, joinMessageKey } from "@/lib/joinEntity";
 import { cn } from "@/lib/utils";
 
 export interface PortalGuild {
@@ -114,16 +115,13 @@ export function PortalWelcome({ guild, site, clientName, userId, onDone, onJoin 
         await supabase.from("profiles").update({ name: name.trim() }).eq("user_id", userId);
       }
       if (choice !== "later" && !data?.isMember) {
-        // Rejoindre selon la règle de la guilde ; dans tous les cas, la personne la suit.
-        if (guild.join_policy === "OPEN") {
-          const { error: err } = await supabase.from("guild_members").insert({ guild_id: guild.id, user_id: userId, role: "MEMBER" });
-          if (err && err.code !== "23505") throw err;
-        } else if (needsApplication) {
-          const { error: err } = await supabase.from("guild_applications").insert({
-            guild_id: guild.id, applicant_user_id: userId, status: "PENDING",
-            answers: questions.map((question, i) => ({ question, answer: answers[i] ?? "" })),
+        // Rejoindre selon la règle de la guilde, décidée par la base (join_entity) ; sur invitation, la personne
+        // la suit seulement. Dans tous les cas, elle la suit.
+        if (guild.join_policy === "OPEN" || needsApplication) {
+          const result = await joinEntity("guild", guild.id, {
+            answers: needsApplication ? questions.map((question, i) => ({ question, answer: answers[i] ?? "" })) : undefined,
           });
-          if (err && err.code !== "23505") throw err;
+          if (!result.ok) throw new Error(t(joinMessageKey(result)));
         }
         await autoFollowEntity(userId, "GUILD", guild.id);
       }
