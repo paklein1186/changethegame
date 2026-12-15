@@ -30,9 +30,9 @@
 --      bénéficiaires que distribute_quest_escrow, jamais soi-même) ou rendre ; ce qui n'est pas distribué est rendu au
 --      prorata. Sans choix au bout de 30 jours, settle_quest_escrow_remainders (pg_cron, toutes les heures) le rend au
 --      prorata. Les responsables sont prévenus à J+0 et J+25, les personnes remboursées ou payées à chaque fois.
---      « À traiter » (home_pending_actions, reprise entière de 20270119160000) : une sorte quest_escrow_remainder.
+--      « À traiter » (home_pending_actions, reprise entière de 20270119200000) : une sorte quest_escrow_remainder.
 --      Seules les quêtes closes après cette migration entrent dans ce mécanisme : aucune donnée existante ne bouge.
--- notification_fr_text est reprise en entier de 20270119170000, cinq clés ajoutées à la fin.
+-- notification_fr_text est reprise en entier de 20270119200000, cinq clés ajoutées à la fin.
 -- Retour arrière : supabase/rollbacks/20270119230000_argent_suites_retraits_sequestre.sql.
 -- Test : supabase/tests/argent_suites_rls.sql (et supabase/tests/quest_credit_escrow_rls.sql, mis au prorata).
 
@@ -856,7 +856,7 @@ REVOKE ALL ON FUNCTION public.admin_quest_credit_escrows() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_quest_credit_escrows() TO authenticated;
 
 -- ═══ 6. « À traiter » ════════════════════════════════════════════════════════════════════════════════════════════
--- home_pending_actions repris de 20270119160000, une branche quest_escrow_remainder ajoutée à la fin.
+-- home_pending_actions repris de 20270119200000, une branche quest_escrow_remainder ajoutée à la fin.
 CREATE OR REPLACE FUNCTION public.home_pending_actions()
 RETURNS TABLE (kind text, context_type text, context_id uuid, context_name text, total integer, first_id uuid)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
@@ -964,6 +964,21 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
     WHERE sr.status = 'pending' AND sr.kind = 'invitation' AND sr.requester_user_id = me.uid
       AND public.can_manage_territory_stewards(sr.territory_id, sr.invited_by_user_id)
 
+    -- Invitations à répondre à plusieurs au besoin d'une quête (20270119200000), pour la personne invitée : elle
+    -- accepte ou refuse sur la fiche de l'apport (/apports/<proposition>). Une décision ou un retrait les ferme.
+    UNION ALL
+    SELECT 'need_response_invitation', 'QUEST', r.quest_id, r.proposal_id, r.created_at
+    FROM quest_proposal_responders r, me
+    WHERE r.user_id = me.uid AND r.role = 'co' AND r.status = 'invited'
+
+    -- Réponses aux besoins à accepter ou refuser (20270119200000), pour qui peut en décider (la règle de
+    -- decide_quest_proposal, lue par quest_proposal_decider). Personne ne décide de la sienne.
+    UNION ALL
+    SELECT 'need_response', 'QUEST', p.quest_id, p.id, p.created_at
+    FROM quest_proposals p, me
+    WHERE p.status = 'PENDING' AND p.need_id IS NOT NULL AND p.proposer_id <> me.uid::text
+      AND public.quest_proposal_decider(p.quest_id, me.uid)
+
     -- Reste du séquestre en crédits d'une quête close, à distribuer ou rendre avant l'échéance, pour ses responsables
     -- (20270119230000). Ils décident sur la page de la quête.
     UNION ALL
@@ -992,7 +1007,7 @@ REVOKE ALL ON FUNCTION public.home_pending_actions() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.home_pending_actions() TO authenticated;
 
 -- ═══ 7. Textes des notifications (repli français, en phase avec src/i18n/fr.json) ═══════════════════════════════
--- Repris tel quel de 20270119170000 ; cinq clés ajoutées à la fin.
+-- Repris tel quel de 20270119200000 ; cinq clés ajoutées à la fin.
 CREATE OR REPLACE FUNCTION public.notification_fr_text(p_key text, p_params jsonb, OUT title text, OUT body text)
 LANGUAGE plpgsql IMMUTABLE AS $$
 DECLARE kv record;
@@ -1078,7 +1093,14 @@ BEGIN
     ('coinWithdrawalRejected', 'Retrait non retenu', 'Votre retrait de {{coins}} Coins n''a pas été retenu : les Coins restent sur votre solde. {{note}}'),
     ('coinWithdrawalCompleted', 'Retrait versé', 'Le virement de votre retrait de {{coins}} Coins est parti vers votre compte Stripe'),
     ('coinWithdrawalFailed', 'Retrait non versé', 'Le virement de votre retrait de {{coins}} Coins n''a pas pu partir : les Coins sont revenus sur votre solde'),
-    -- suites des retraits et du séquestre (20270119230000)
+    -- boucle du besoin (20270119200000)
+    ('needResponseReceived', 'Réponse à votre besoin « {{need}} »', '{{actor}} propose son aide pour « {{quest}} » : « {{proposal}} »'),
+    ('needResponseRelayed', 'Aide proposée sur une quête sans membre', '{{actor}} propose son aide pour « {{need}} » ({{quest}}) : personne n''est joignable sur cette quête, à relayer au lieu'),
+    ('needResponseInvited', 'Invitation à répondre ensemble', '{{actor}} vous invite à répondre avec son équipe au besoin « {{need}} » ({{quest}}) : à accepter ou refuser'),
+    ('needResponseAccepted', 'Réponse acceptée : « {{need}} »', 'Votre réponse commune pour « {{quest}} » est acceptée : vous voilà contributeur·ice de la quête'),
+    ('needResponseRejected', 'Réponse non retenue : « {{need}} »', 'La réponse commune pour « {{quest}} » n''a pas été retenue cette fois-ci'),
+    ('needCallScheduled', 'Échange découverte le {{date}}', 'Visio prévue pour « {{need}} » ({{quest}}) : le lien est sur la fiche de l''apport'),
+    ('questNeedMet', 'Besoin pourvu : « {{need}} »', '{{actor}} indique que ce besoin de « {{quest}} » est pourvu. Merci pour votre apport'),
     ('coinWithdrawalRequested', 'Retrait de Coins à décider', '{{name}} demande un retrait de Coins : à approuver ou refuser'),
     ('questEscrowRemainderOpen', 'Reste du séquestre de « {{quest}} »', '{{credits}} crédits restent au séquestre : distribuez-les aux contributeur·ices ou rendez-les avant le {{date}}. Sans choix, ils seront rendus aux financeurs.'),
     ('questEscrowRemainderReminder', 'Plus que 5 jours pour le séquestre de « {{quest}} »', '{{credits}} crédits restent au séquestre : sans choix avant le {{date}}, ils seront rendus aux financeurs.'),

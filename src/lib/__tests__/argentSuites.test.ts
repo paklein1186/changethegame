@@ -26,7 +26,9 @@ const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 const SQL = read("supabase/migrations/20270119230000_argent_suites_retraits_sequestre.sql");
 const ROLLBACK = read("supabase/rollbacks/20270119230000_argent_suites_retraits_sequestre.sql");
 const WITHDRAWALS = read("supabase/migrations/20270119170000_admin_coin_withdrawals.sql");
-const HOME_BEFORE = read("supabase/migrations/20270119160000_territory_stewards_validated.sql");
+// home_pending_actions et notification_fr_text : dernière version, 20270119200000 (boucle du besoin).
+const NEED_LOOP = read("supabase/migrations/20270119200000_quest_need_loop.sql");
+const HOME_BEFORE = NEED_LOOP;
 const ESCROW_BEFORE = read("supabase/migrations/20270119180000_quest_credit_escrow_funding.sql");
 const ALERTS_BEFORE = read("supabase/migrations/20270112160000_admin_security.sql");
 
@@ -225,7 +227,7 @@ describe("migration 20270119230000", () => {
   it("notification_fr_text garde tous les textes d'avant ; les cinq nouveaux suivent fr.json", () => {
     const keys = (sql: string) => [...fn(sql, "notification_fr_text").matchAll(/^\s+\('([A-Za-z.]+)', '/gm)].map((m) => m[1]);
     const added = ["coinWithdrawalRequested", "questEscrowRemainderOpen", "questEscrowRemainderReminder", "questEscrowRefunded", "questEscrowCreditsDistributed"];
-    expect(keys(SQL)).toEqual([...keys(WITHDRAWALS), ...added]);
+    expect(keys(SQL)).toEqual([...keys(NEED_LOOP), ...added]);
     const notifFr = fr.notif as unknown as Record<string, { title: string; body: string }>;
     const notifEn = en.notif as unknown as Record<string, { title: string; body: string }>;
     for (const key of added) {
@@ -240,7 +242,7 @@ describe("migration 20270119230000", () => {
     expect(ROLLBACK).toContain("DROP TABLE IF EXISTS public.quest_escrow_remainders;");
     expect(fn(ROLLBACK, "decide_coin_withdrawal")).toBe(fn(WITHDRAWALS, "decide_coin_withdrawal"));
     expect(fn(ROLLBACK, "home_pending_actions")).toBe(fn(HOME_BEFORE, "home_pending_actions"));
-    expect(fn(ROLLBACK, "notification_fr_text")).toBe(fn(WITHDRAWALS, "notification_fr_text"));
+    expect(fn(ROLLBACK, "notification_fr_text")).toBe(fn(NEED_LOOP, "notification_fr_text"));
     expect(fn(ROLLBACK, "notify_platform_admins")).toBe(fn(ALERTS_BEFORE, "notify_platform_admins"));
     expect(fn(ROLLBACK, "refund_quest_funding")).toBe(fn(ESCROW_BEFORE, "refund_quest_funding", "CREATE FUNCTION").replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION"));
   });

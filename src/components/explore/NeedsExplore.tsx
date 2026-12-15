@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check, Building2, Plus } from "lucide-react";
@@ -18,6 +18,8 @@ import { needsScope, paramsForScope, type NeedsScope } from "@/lib/needsForMe";
 import { NeedsForMe } from "@/components/explore/NeedsForMe";
 import { AddJobDialog } from "@/components/AddJobDialog";
 import { contractLabelKey, isMissingFunction, structureNeedBearer, structureNeedPath } from "@/lib/structureNeeds";
+import { CoResponderPicker, type PickedPerson } from "@/components/needs/CoResponderPicker";
+import { needResponseErrorKey, needResponseHref, notifyNeedResponseInvitation } from "@/lib/needResponse";
 
 /** Catégories des besoins de quête (mêmes valeurs que QuestNeedsManager). */
 const CATEGORIES = ["SKILLS", "RESOURCES", "FUNDING", "TOOLS", "PLACE", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER", "GENERAL"];
@@ -433,11 +435,15 @@ function StructureNeedCard({ row }: { row: NeedRow }) {
 }
 
 /**
- * « Proposer mon aide » : crée une contribution liée au besoin (comme « Submit Contribution » sur la quête)
- * et prévient la personne qui a créé le besoin, le porteur de la quête et les admins de sa guilde.
+ * « Proposer mon aide » : crée la fiche d'apport liée au besoin (une contribution de la quête, propose_need_contribution)
+ * et prévient le commanditaire et les responsables de la quête. On peut répondre à plusieurs : chaque co-répondant
+ * choisi reçoit une invitation qu'il accepte ou refuse (décision de PA du 2026-12-15). La suite se passe sur la fiche
+ * (/apports/:id) : conversation, échange découverte, décision, réalisation.
  */
 function OfferHelpDialog({ need, onClose, onSent }: { need: NeedRow | null; onClose: () => void; onSent: () => void }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [team, setTeam] = useState<PickedPerson[]>([]);
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [terms, setTerms] = useState<"free" | "CREDITS" | "FIAT">("free");
@@ -458,6 +464,7 @@ function OfferHelpDialog({ need, onClose, onSent }: { need: NeedRow | null; onCl
     setMessage((draft.message ?? "").slice(0, 2000));
     setTerms(draftTerms);
     setAmount(draftTerms !== "free" && Number(draft.amount) > 0 ? String(draft.amount) : "");
+    setTeam([]);
   }, [need, t]);
 
   const send = async () => {
@@ -472,16 +479,33 @@ function OfferHelpDialog({ need, onClose, onSent }: { need: NeedRow | null; onCl
       p_requested_credits: terms === "CREDITS" ? value : 0,
       p_requested_fiat: terms === "FIAT" ? value : 0,
     });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast.error(t("needsExplore.offerFailed"), { description: error.message });
       return;
     }
+    // Les co-répondants : une invitation chacun (la base vérifie que c'est bien la porteuse qui invite).
+    let invited = 0;
+    for (const person of team) {
+      const { data: responderId, error: inviteError } = await (supabase as any).rpc("invite_need_coresponder", {
+        p_proposal_id: data?.proposal_id, p_user_id: person.user_id,
+      });
+      if (inviteError) {
+        const key = needResponseErrorKey(inviteError.message);
+        toast.error(t("needResponse.inviteFailed", { name: person.name ?? "" }), { description: key ? t(`needResponse.errors.${key}`) : inviteError.message });
+        continue;
+      }
+      invited += 1;
+      if (typeof responderId === "string") notifyNeedResponseInvitation(responderId);
+    }
+    setBusy(false);
     if (data?.updated) toast.success(t("needsExplore.offerUpdated"));
     else if (data?.relayed_to_platform) toast.success(t("needsExplore.offerRelayed"));
     else toast.success(t("needsExplore.offerDone", { count: data?.notified ?? 0 }));
+    if (invited > 0) toast.success(t("needResponse.teamInvited", { count: invited }));
     onSent();
     onClose();
+    if (data?.proposal_id) navigate(needResponseHref(data.proposal_id));
   };
 
   return (
@@ -516,6 +540,13 @@ function OfferHelpDialog({ need, onClose, onSent }: { need: NeedRow | null; onCl
               <Input type="number" min={0} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
                 placeholder={terms === "FIAT" ? t("needsExplore.amountEur") : t("needsExplore.amountCtg")} className="mt-2 w-48" />
             )}
+          </div>
+          <div className="space-y-1.5">
+            <Label>{t("needResponse.together")}</Label>
+            <p className="text-xs text-muted-foreground">{t("needResponse.togetherHint")}</p>
+            <CoResponderPicker selected={team} disabled={busy}
+              onAdd={(p) => setTeam((list) => (list.some((x) => x.user_id === p.user_id) || list.length >= 10 ? list : [...list, p]))}
+              onRemove={(id) => setTeam((list) => list.filter((x) => x.user_id !== id))} />
           </div>
           <p className="text-xs text-muted-foreground">{t("needsExplore.offerWho")}</p>
         </div>

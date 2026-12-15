@@ -5,10 +5,10 @@ import { announce } from "@/lib/notifyRpc";
  *
  * Chaque fonction est appelée après l'écriture de l'action (candidature, décision, ajout, rôle,
  * badge) et nomme seulement ce qui a changé : la base vérifie que l'appelant en a le droit
- * (candidat, admin ou hôte, membre pour inviter), lit le rôle ou le badge dans ses lignes, choisit
+ * (candidat, admin, membre pour inviter), lit le rôle ou le badge dans ses lignes, choisit
  * les destinataires et écrit les textes (clés notif.* traduites à l'affichage).
  */
-export type UnitType = "guild" | "company" | "pod" | "quest";
+export type UnitType = "guild" | "company" | "quest";
 
 // Candidature déposée et candidature décidée : notify_join_request et notify_application_decision sont appelées par
 // la base elle-même, dans join_entity et decide_join_application (src/lib/joinEntity.ts), plus par les écrans.
@@ -17,7 +17,7 @@ export type UnitType = "guild" | "company" | "pod" | "quest";
 export const notifyUnitInvite = (entityType: UnitType, entityId: string, userId: string) =>
   announce("notify_unit_invite", { p_entity_type: entityType, p_entity_id: entityId, p_user_id: userId });
 
-/** Un rôle qu'on vient de changer (admin/membre, hôte de pod) : la base lit le nouveau rôle. */
+/** Un rôle qu'on vient de changer (admin/membre) : la base lit le nouveau rôle. */
 export const notifyRoleChanged = (entityType: UnitType, entityId: string, userId: string) =>
   announce("notify_role_changed", { p_entity_type: entityType, p_entity_id: entityId, p_user_id: userId });
 

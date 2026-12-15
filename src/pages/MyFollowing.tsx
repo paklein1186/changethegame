@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, UserRound, Shield, Building2, Compass, CircleDot, BookOpen, MapPin, Wrench, X } from "lucide-react";
+import { Loader2, UserRound, Shield, Building2, Compass, BookOpen, MapPin, Wrench, X } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -16,13 +16,13 @@ const TYPE_META: Record<string, { label: string; icon: React.ElementType; linkPr
   GUILD: { get label() { return i18n.t("uiMyFollowing.guildsCollectives"); }, icon: Shield, linkPrefix: "/guilds" },
   COMPANY: { get label() { return i18n.t("uiMyFollowing.companies"); }, icon: Building2, linkPrefix: "/companies" },
   QUEST: { get label() { return i18n.t("uiMyFollowing.quests"); }, icon: Compass, linkPrefix: "/quests" },
-  POD: { get label() { return i18n.t("uiMyFollowing.pods"); }, icon: CircleDot, linkPrefix: "/pods" },
   SERVICE: { get label() { return i18n.t("uiMyFollowing.services"); }, icon: Wrench, linkPrefix: "/services" },
   COURSE: { get label() { return i18n.t("uiMyFollowing.courses"); }, icon: BookOpen, linkPrefix: "/courses" },
   TERRITORY: { get label() { return i18n.t("uiMyFollowing.territories"); }, icon: MapPin, linkPrefix: "/territories" },
 };
 
-const TYPE_ORDER = ["USER", "GUILD", "COMPANY", "QUEST", "POD", "SERVICE", "COURSE", "TERRITORY"];
+// Pas de pods : ils sont masqués (décision de PA du 2026-12-15), leurs suivis restent en base.
+const TYPE_ORDER = ["USER", "GUILD", "COMPANY", "QUEST", "SERVICE", "COURSE", "TERRITORY"];
 
 interface FollowRow {
   id: string;
@@ -75,7 +75,6 @@ export default function MyFollowing() {
       if (byType.GUILD) promises.push(fetchNames("guilds", byType.GUILD));
       if (byType.COMPANY) promises.push(fetchNames("companies", byType.COMPANY));
       if (byType.QUEST) promises.push(fetchNames("quests", byType.QUEST, "title"));
-      if (byType.POD) promises.push(fetchNames("pods", byType.POD));
       if (byType.SERVICE) promises.push(fetchNames("services", byType.SERVICE, "title"));
       if (byType.COURSE) promises.push(fetchNames("courses", byType.COURSE, "title"));
       if (byType.TERRITORY) promises.push(fetchNames("territories", byType.TERRITORY));

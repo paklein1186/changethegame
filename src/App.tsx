@@ -60,7 +60,7 @@ const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests")
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
 const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
-const AdminEconomyCommissions = lazy(() => import("./pages/admin/AdminEconomyCommissions"));
+const AdminCommissions = lazy(() => import("./pages/admin/AdminCommissions"));
 const AdminEconomyXp = lazy(() => import("./pages/admin/AdminEconomyXp"));
 const AdminEconomyAgentBilling = lazy(() => import("./pages/admin/AdminEconomyAgentBilling"));
 const AdminSystemGovernance = lazy(() => import("./pages/admin/AdminSystemGovernance"));
@@ -71,10 +71,10 @@ const AdminSuperMode = lazy(() => import("./pages/admin/AdminSuperMode"));
 const AdminFeatureSuggestions = lazy(() => import("./pages/admin/AdminFeatureSuggestions"));
 const AdminDistributionConcerns = lazy(() => import("./pages/admin/AdminDistributionConcerns"));
 import AchievementDetail from "./pages/AchievementDetail";
-import PodDetail from "./pages/PodDetail";
-import PodSettings from "./pages/PodSettings";
+import PodLegacyRedirect from "./components/PodLegacyRedirect";
 import ServiceDetail from "./pages/ServiceDetail";
 import BookingDetail from "./pages/BookingDetail";
+import NeedResponse from "./pages/NeedResponse";
 import CallRoom from "./pages/CallRoom";
 import RitualCallRoom from "./pages/RitualCallRoom";
 import CompanyDetail from "./pages/CompanyDetail";
@@ -294,12 +294,13 @@ const App = () => (
                 <Route path="/quests/:id" element={<QuestDetail />} />
                 <Route path="/users/:id" element={<UserProfile />} />
                 <Route path="/achievements/:id" element={<AchievementDetail />} />
-                <Route path="/pods/:id" element={<PodDetail />} />
-                <Route path="/pods/:id/settings" element={<RequireAuth><PodSettings /></RequireAuth>} />
+                {/* Pods masqués (décision de PA du 2026-12-15) : les anciennes adresses mènent à la quête du pod ou à Mon espace. */}
+                <Route path="/pods/*" element={<PodLegacyRedirect />} />
                 <Route path="/services/new" element={<RequireAuth><ServiceCreate /></RequireAuth>} />
                 <Route path="/services/:id/edit" element={<RequireAuth><ServiceCreate /></RequireAuth>} />
                 <Route path="/services/:id" element={<ServiceDetail />} />
                 <Route path="/bookings/:id" element={<RequireAuth><BookingDetail /></RequireAuth>} />
+                <Route path="/apports/:id" element={<RequireAuth><NeedResponse /></RequireAuth>} />
                 <Route path="/call/:bookingId" element={<RequireAuth><CallRoom /></RequireAuth>} />
                 <Route path="/ritual-call/:occurrenceId" element={<RequireAuth><RitualCallRoom /></RequireAuth>} />
                 <Route path="/companies/:id" element={<CompanyDetail />} />
@@ -412,7 +413,7 @@ const App = () => (
                   <Route path="content/reports" element={<Suspense fallback={null}><AdminModeration /></Suspense>} />
                   <Route path="economy/bookings" element={<Suspense fallback={null}><AdminEconomyBookings /></Suspense>} />
                   <Route path="economy/payments" element={<Suspense fallback={null}><AdminPayments /></Suspense>} />
-                  <Route path="economy/commissions" element={<Suspense fallback={null}><AdminEconomyCommissions /></Suspense>} />
+                  <Route path="economy/commissions" element={<Suspense fallback={null}><AdminCommissions /></Suspense>} />
                   <Route path="economy/xp" element={<Suspense fallback={null}><AdminEconomyXp /></Suspense>} />
                   <Route path="economy/notifications" element={<Suspense fallback={null}><AdminCommunications /></Suspense>} />
                   <Route path="economy/treasury" element={<Suspense fallback={null}><AdminTreasuryCtg /></Suspense>} />

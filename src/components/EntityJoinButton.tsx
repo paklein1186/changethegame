@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { joinEntity, joinMessageKey, type JoinResult } from "@/lib/joinEntity";
 import { forgetInvite, inviteTokenFromRef, pendingInvite } from "@/lib/inviteToken";
 
-type EntityType = "guild" | "pod" | "company";
+type EntityType = "guild" | "company";
 
 interface EntityJoinButtonProps {
   entityType: EntityType;
@@ -32,15 +32,14 @@ interface EntityJoinButtonProps {
 
 const APPLICATIONS = {
   guild: { table: "guild_applications", idCol: "guild_id" },
-  pod: { table: "pod_applications", idCol: "pod_id" },
   company: { table: "company_applications", idCol: "company_id" },
 } as const;
 
 // Clés de traduction par type : « Rejoindre la guilde », « Rejoindre l'organisation »… (le genre change en français).
-const KEY_SUFFIX = { guild: "Guild", pod: "Pod", company: "Company" } as const;
+const KEY_SUFFIX = { guild: "Guild", company: "Company" } as const;
 
 /**
- * Rejoindre une guilde, un pod ou une organisation : un seul appel, join_entity, qui décide selon la règle d'entrée
+ * Rejoindre une guilde ou une organisation : un seul appel, join_entity, qui décide selon la règle d'entrée
  * et l'invitation éventuelle (lien à jeton ou invitation nominative). Le message suit ce que la base a fait.
  */
 export function EntityJoinButton({

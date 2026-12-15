@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, Rocket, Star, Sparkles, ShieldCheck, Eye,
-  Megaphone, GraduationCap, Store, Percent, Bot, Zap, ArrowRight,
+  Megaphone, GraduationCap, Percent, Bot, Zap, ArrowRight,
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Badge } from "@/components/ui/badge";
@@ -28,13 +28,6 @@ const SHOP_ITEMS: ShopItem[] = [
     cost: CREDIT_COSTS.EXTRA_QUEST_CREATION,
     get description() { return i18n.t("uiCreditShopPage.exceedYourPlanSQuestLimit"); },
     icon: <Rocket className="h-5 w-5" />,
-    category: "capacity",
-  },
-  {
-    get label() { return i18n.t("uiCreditShopPage.openAnExtraPod"); },
-    cost: CREDIT_COSTS.EXTRA_POD_CREATION,
-    get description() { return i18n.t("uiCreditShopPage.spinUpAnAdditionalPodBeyond"); },
-    icon: <Store className="h-5 w-5" />,
     category: "capacity",
   },
   {

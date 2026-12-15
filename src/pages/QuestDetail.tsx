@@ -16,9 +16,8 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestTeaser } from "@/components/quest/QuestTeaser";
-import { autoFollowEntity } from "@/hooks/useFollow";
 import { motion } from "framer-motion";
-import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, CircleDot, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
+import { ArrowLeft, Zap, Users, Sparkles, Megaphone, BookOpen, MessageCircle, Trophy, Plus, Heart, Building2, UserPlus, Pencil, Send, CreditCard, Lock, ListChecks, Bot, Brain, MoreHorizontal, TrendingDown, Handshake, Trash2, Hash, MapPin, Star, Mail, Loader2, Ban, Clock, AlertTriangle, Calendar, Puzzle, Save, Settings, Globe, Lightbulb, Shield, PieChart, LogOut, Flag } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 
@@ -46,7 +45,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuestById, useQuestParticipants, useQuestUpdates, usePodsForQuest, usePublicProfile } from "@/hooks/useEntityQueries";
+import { useQuestById, useQuestParticipants, useQuestUpdates, usePublicProfile } from "@/hooks/useEntityQueries";
 import { formatDistanceToNow } from "date-fns";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { XpLevelBadge } from "@/components/XpLevelBadge";
@@ -238,7 +237,6 @@ export default function QuestDetail() {
   const { data: myAccess, isLoading: accessLoading } = useMyQuestAccess(id, currentUserForAccess.id);
   const { data: participants } = useQuestParticipants(id);
   const { data: updates } = useQuestUpdates(id);
-  const { data: questPods } = usePodsForQuest(id);
   const currentUser = useCurrentUser();
   useRecordQuestVisit(id, currentUser.id, !!quest);
   useDocumentTitle(quest?.title);
@@ -380,12 +378,6 @@ export default function QuestDetail() {
   }, { replace: true });
   const [editingUpdateId, setEditingUpdateId] = useState<string | null>(null);
 
-  const [podOpen, setPodOpen] = useState(false);
-  const [podName, setPodName] = useState("");
-  const [podDesc, setPodDesc] = useState("");
-  const [podStart, setPodStart] = useState("");
-  const [podEnd, setPodEnd] = useState("");
-  const [podImageUrl, setPodImageUrl] = useState<string | undefined>();
 
   const [editOpen, setEditOpen] = useState(false);
   const [editTitle, setEditTitle] = useState("");
@@ -575,17 +567,6 @@ export default function QuestDetail() {
     await supabase.from("quest_updates").update({ pinned: !currentPinned } as any).eq("id", updateId);
     qc.invalidateQueries({ queryKey: ["quest-updates", id] });
     toast({ title: currentPinned ? t("uiQuestDetail.unpinned") : t("uiQuestDetail.pinned") });
-  };
-
-  const createPod = async () => {
-    if (!podName.trim()) return;
-    const { data: pod, error } = await supabase.from("pods").insert({ name: podName.trim(), description: podDesc.trim() || null, image_url: podImageUrl || null, type: "QUEST_POD" as any, quest_id: quest.id, creator_id: currentUser.id, start_date: podStart || null, end_date: podEnd || null }).select().single();
-    if (error) { toast({ title: t("uiQuestDetail.failedToCreatePod"), variant: "destructive" }); return; }
-    await supabase.from("pod_members").insert({ pod_id: pod.id, user_id: currentUser.id, role: "HOST" as any });
-    autoFollowEntity(currentUser.id, "POD", pod.id);
-    qc.invalidateQueries({ queryKey: ["pods-for-quest", id] });
-    setPodOpen(false); setPodName(""); setPodDesc(""); setPodStart(""); setPodEnd(""); setPodImageUrl(undefined);
-    toast({ title: t("uiQuestDetail.podCreated") });
   };
 
   const openEditQuest = () => {
@@ -1020,22 +1001,6 @@ export default function QuestDetail() {
                 </DialogContent>
               </Dialog>
             )}
-            <Dialog open={podOpen} onOpenChange={setPodOpen}>
-              <DialogTrigger asChild><Button size="sm" variant="outline"><CircleDot className="h-4 w-4 mr-1" /> {t("uiQuestDetail.createPod")}</Button></DialogTrigger>
-              <DialogContent>
-                <DialogHeader><DialogTitle>{t("uiQuestDetail.createPod")}</DialogTitle></DialogHeader>
-                <div className="space-y-4 mt-2">
-                  <div><label className="text-sm font-medium mb-1 block">{t("uiQuestDetail.podName")}</label><Input value={podName} onChange={e => setPodName(e.target.value)} maxLength={100} /></div>
-                  <div><label className="text-sm font-medium mb-1 block">{t("uiQuestDetail.description")}</label><Textarea value={podDesc} onChange={e => setPodDesc(e.target.value)} maxLength={500} className="resize-none" /></div>
-                  <ImageUpload label={t("uiQuestDetail.podImageOptional")} currentImageUrl={podImageUrl} onChange={setPodImageUrl} aspectRatio="16/9" />
-                  <div className="grid grid-cols-2 gap-3">
-                    <div><label className="text-sm font-medium mb-1 block">{t("uiQuestDetail.startDate")}</label><Input type="date" value={podStart} onChange={e => setPodStart(e.target.value)} /></div>
-                    <div><label className="text-sm font-medium mb-1 block">{t("uiQuestDetail.endDate")}</label><Input type="date" value={podEnd} onChange={e => setPodEnd(e.target.value)} /></div>
-                  </div>
-                  <Button onClick={createPod} disabled={!podName.trim()} className="w-full">{t("uiQuestDetail.createPod")}</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
           </div>
 
       </motion.div>
@@ -1080,13 +1045,6 @@ export default function QuestDetail() {
               {quest.status === "COMPLETED" && (
                 <DropdownMenuItem onClick={() => setActiveTab("trust")}>
                   <Shield className="h-4 w-4 mr-2" /> {t("uiQuestDetail.trust")}
-                </DropdownMenuItem>
-              )}
-
-              {/* Pods — show if any exist or for owners */}
-              {((questPods || []).length > 0 || isOwner) && (
-                <DropdownMenuItem onClick={() => setActiveTab("pods")}>
-                  <CircleDot className="h-4 w-4 mr-2" /> {t("uiQuestDetail.pods")}{(questPods || []).length})
                 </DropdownMenuItem>
               )}
 
@@ -1248,21 +1206,6 @@ export default function QuestDetail() {
           </TabsContent>
         )}
 
-        <TabsContent value="pods" className="mt-6 space-y-3">
-          {(questPods || []).length === 0 && <p className="text-muted-foreground">{t("uiQuestDetail.noPodsYetCreateOneAbove")}</p>}
-          {(questPods || []).map((pod: any) => {
-            const memberCount = (pod.pod_members || []).length;
-            return (
-              <Link key={pod.id} to={`/pods/${pod.id}`} className="block rounded-lg border border-border bg-card hover:border-primary/30 transition-all overflow-hidden">
-                {pod.image_url && <div className="h-28 w-full"><img src={pod.image_url} alt="" className="w-full h-full object-cover" /></div>}
-                <div className="p-4">
-                  <div className="flex items-center justify-between"><h4 className="font-display font-semibold">{pod.name}</h4><span className="text-xs text-muted-foreground flex items-center gap-1"><Users className="h-3 w-3" /> {memberCount}</span></div>
-                  <p className="text-sm text-muted-foreground line-clamp-1 mt-1">{pod.description}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </TabsContent>
 
 
         {isOwner && (

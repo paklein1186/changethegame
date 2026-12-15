@@ -23,7 +23,6 @@ interface PlanRow {
   monthly_price_currency: string;
   free_quests_per_week: number;
   max_guild_memberships: number | null;
-  max_pods: number | null;
   max_services_active: number | null;
   max_courses: number | null;
   xp_multiplier: number;
@@ -222,7 +221,6 @@ export default function PlansPage() {
                     <PlanFeature icon={<CurrencyIcon currency="credits" className="h-3 w-3" />} label={`${plan.monthly_included_credits} credits/mo`} />
                     <PlanFeature label={`${plan.free_quests_per_week >= 30 ? "∞" : plan.free_quests_per_week} quests/week`} />
                     <PlanFeature label={plan.max_guild_memberships === null ? t("uiPlansPage.guilds") : `${plan.max_guild_memberships} guilds`} />
-                    <PlanFeature label={plan.max_pods === null ? t("uiPlansPage.pods") : `${plan.max_pods} pods`} />
                     <PlanFeature label={plan.max_services_active === null ? t("uiPlansPage.services") : `${plan.max_services_active} services`} />
                     <PlanFeature label={plan.max_courses === null ? t("uiPlansPage.courses") : `${plan.max_courses} courses`} />
                     <PlanFeature label={plan.max_territories === null ? t("uiPlansPage.territories") : `${plan.max_territories} territories`} />

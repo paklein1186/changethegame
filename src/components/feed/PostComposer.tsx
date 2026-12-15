@@ -64,7 +64,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
 
   // Derive entity context for @members/@followers in the mention dropdown
   const entityContext = (() => {
-    const entityTypes = ["GUILD", "GUILD_DISCUSSION", "QUEST", "COMPANY", "POD"];
+    const entityTypes = ["GUILD", "GUILD_DISCUSSION", "QUEST", "COMPANY"];
     if (entityTypes.includes(contextType) && contextId) {
       return { entityType: contextType.replace("_DISCUSSION", ""), entityId: contextId };
     }

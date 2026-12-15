@@ -10,8 +10,9 @@ import { useState } from "react";
  *  2. Guilds, organisations, quests and natural systems: the active ones first, then those that already
  *     present themselves (description or picture) without activity yet, unclaimed pages labelled
  *     — one query, territory_highlights, over the territory and everything it contains
- *  3. Map, sub-territories to explore
- *  4. Join CTA
+ *  3. Open needs of those quests (3 at most, territory_needs), hidden when there are none
+ *  4. Map, sub-territories to explore
+ *  5. Join CTA
  * People attached to the territory are not shown to visitors (PA's decision).
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -36,6 +37,7 @@ import {
   allActive, highlightChip, highlightExcerpt, highlightImage, normalizeHighlights,
   type HighlightChip, type HighlightGuild, type HighlightQuest, type HighlightSystem,
 } from "@/lib/territoryHighlights";
+import { TerritoryNeedsPreview } from "@/components/territory/TerritoryNeedsTab";
 
 /* ── Types ── */
 interface TerritoryGuestPortalProps {
@@ -315,6 +317,9 @@ export function TerritoryGuestPortal({
             </GuestContentGate>
           </section>
       )}
+
+      {/* ── Open needs: where to help, readable without an account for public quests ── */}
+      <TerritoryNeedsPreview territoryId={territory.id} territoryName={territory.name} />
 
       {/* ── Natural systems: most mobilised first, then those already described ── */}
       {systems.length > 0 && (

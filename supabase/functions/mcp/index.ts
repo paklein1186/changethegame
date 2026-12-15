@@ -1888,10 +1888,12 @@ var PENDING_ORDER = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "need_response",
   "quest_escrow_remainder",
   "entity_edit",
   "territory_steward",
   "territory_steward_invitation",
+  "need_response_invitation",
   "role_request",
   "affiliation",
   "claim",
@@ -1940,6 +1942,10 @@ function pendingHref(a = ANY7()) {
       return `/territories/${id}?tab=admin`;
     case "territory_steward_invitation":
       return `/territories/${id}`;
+    case "need_response":
+      return a.total === 1 ? `/apports/${a.first_id}` : `/quests/${id}?tab=explore`;
+    case "need_response_invitation":
+      return `/apports/${a.first_id}`;
     case "quest_escrow_remainder":
       return `/quests/${id}#escrow-remainder`;
   }
@@ -2055,10 +2061,12 @@ var PENDING_LABELS = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  need_response: "responses to a quest's needs, to accept or decline",
   quest_escrow_remainder: "credits left in the escrow of a closed quest, to distribute to contributors or return before the deadline",
   entity_edit: "changes suggested to a page the user manages, to accept or decline",
   territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
   territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",
+  need_response_invitation: "invitations to answer a quest's need together, for the user to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",

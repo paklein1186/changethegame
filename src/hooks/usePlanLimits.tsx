@@ -7,19 +7,16 @@ import { CREDIT_COSTS, GRACE_PERIOD_DAYS } from "@/lib/xpCreditsConfig";
 // Credit costs for exceeding plan limits
 export const EXTRA_QUEST_CREDIT_COST = CREDIT_COSTS.EXTRA_QUEST_CREATION;
 export const EXTRA_GUILD_CREDIT_COST = 5;
-export const EXTRA_POD_CREDIT_COST = CREDIT_COSTS.EXTRA_POD_CREATION;
 export const EXTRA_SERVICE_CREDIT_COST = 5;
 export const EXTRA_COURSE_CREDIT_COST = 8;
 
 // Legacy aliases
 export const EXTRA_QUEST_XP_COST = EXTRA_QUEST_CREDIT_COST;
 export const EXTRA_GUILD_XP_COST = EXTRA_GUILD_CREDIT_COST;
-export const EXTRA_POD_XP_COST = EXTRA_POD_CREDIT_COST;
 
 interface PlanLimits {
   freeQuestsPerWeek: number;
   maxGuildMemberships: number | null;
-  maxPods: number | null;
   maxServicesActive: number | null;
   maxCourses: number | null;
   xpMultiplier: number;
@@ -45,7 +42,6 @@ interface PlanLimits {
 const DEFAULT_PLAN: PlanLimits = {
   freeQuestsPerWeek: 2,
   maxGuildMemberships: 3,
-  maxPods: 1,
   maxServicesActive: 1,
   maxCourses: 1,
   xpMultiplier: 1.0,
@@ -71,7 +67,6 @@ const DEFAULT_PLAN: PlanLimits = {
 const SUPERADMIN_PLAN: PlanLimits = {
   freeQuestsPerWeek: Infinity,
   maxGuildMemberships: null,
-  maxPods: null,
   maxServicesActive: null,
   maxCourses: null,
   xpMultiplier: 2.0,
@@ -114,7 +109,6 @@ export function usePlanLimits() {
   const [userCtgBalance, setUserCtgBalance] = useState(0);
   const [userLevel, setUserLevel] = useState(1);
   const [guildCount, setGuildCount] = useState(0);
-  const [podCount, setPodCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [inGracePeriod, setInGracePeriod] = useState(false);
   const [gracePeriodDaysLeft, setGracePeriodDaysLeft] = useState(0);
@@ -162,7 +156,6 @@ export function usePlanLimits() {
         setPlan({
           freeQuestsPerWeek: p.free_quests_per_week ?? 2,
           maxGuildMemberships: p.max_guild_memberships,
-          maxPods: p.max_pods,
           maxServicesActive: p.max_services_active ?? null,
           maxCourses: p.max_courses ?? null,
           xpMultiplier: Number(p.xp_multiplier) || 1.0,
@@ -218,9 +211,6 @@ export function usePlanLimits() {
 
   const guildLimitReached = bypassLimits ? false : (effectivePlan.maxGuildMemberships !== null && guildCount >= effectivePlan.maxGuildMemberships);
   const canAffordExtraGuild = bypassLimits || userCredits >= EXTRA_GUILD_CREDIT_COST;
-
-  const podLimitReached = bypassLimits ? false : (effectivePlan.maxPods !== null && podCount >= effectivePlan.maxPods);
-  const canAffordExtraPod = bypassLimits || userCredits >= EXTRA_POD_CREDIT_COST;
 
   // Increment weekly usage after quest creation
   const recordQuestCreation = useCallback(async () => {
@@ -304,11 +294,6 @@ export function usePlanLimits() {
     setGuildCount,
     guildLimitReached,
     canAffordExtraGuild,
-    // Pod limits
-    podCount,
-    setPodCount,
-    podLimitReached,
-    canAffordExtraPod,
     // Actions
     spendCredits,
     spendXp, // legacy alias

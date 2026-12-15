@@ -265,10 +265,10 @@ export default function OrganizationOnboarding() {
               <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-4">
                 <p className="text-sm font-medium mb-2">{t("uiOrganizationOnboarding.notATraditionalOrganization")}</p>
                 <p className="text-xs text-muted-foreground mb-3">
-                  {t("uiOrganizationOnboarding.createA")} <strong>{t("uiOrganizationOnboarding.guild")}</strong> {t("uiOrganizationOnboarding.communityCollectiveDaoOrA")} <strong>{t("uiOrganizationOnboarding.pod")}</strong> {t("uiOrganizationOnboarding.microTeamStudyGroupInstead")}
+                  {t("uiOrganizationOnboarding.createA")} <strong>{t("uiOrganizationOnboarding.guild")}</strong> {t("uiOrganizationOnboarding.communityCollectiveDaoInstead")}
                 </p>
                 <Button variant="outline" size="sm" onClick={() => setShowEntityWizard(true)} className="gap-1.5">
-                  <Plus className="h-3.5 w-3.5" /> {t("uiOrganizationOnboarding.createAGuildOrPod")}
+                  <Plus className="h-3.5 w-3.5" /> {t("uiOrganizationOnboarding.createAGuild")}
                 </Button>
               </div>
 

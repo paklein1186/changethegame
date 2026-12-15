@@ -22,7 +22,6 @@ import { ExploreFilters, ExploreFilterValues, defaultFilters } from "@/component
 import { useHouseFilter } from "@/hooks/useHouseFilter";
 import GuildsList from "./GuildsList";
 import QuestsMarketplace from "./QuestsMarketplace";
-import PodsList from "./PodsList";
 import ServicesMarketplace from "./ServicesMarketplace";
 import CompaniesList from "./CompaniesList";
 import CoursesExplore from "./CoursesExplore";
@@ -38,7 +37,8 @@ const VALID_TABS_AUTH = ["entities", "quests", "needs", "services", "agents", "c
 const VALID_TABS_AUTH_CREATIVE = ["entities", "quests", "needs", "services", "agents", "courses", "methodologies", "users", "houses", "territories", "matchmaker"];
 const VALID_TABS_GUEST = ["entities", "quests", "needs", "houses", "courses", "methodologies", "agents", "territories"];
 const VALID_TABS_GUEST_CREATIVE = ["entities", "quests", "needs", "houses", "courses", "methodologies", "agents", "territories"];
-const ENTITY_SUB = ["all", "guilds", "pods", "companies"] as const;
+// Pas de pods (masqués, décision de PA du 2026-12-15) : l'ancien `?tab=pods` mène à « Tout ».
+const ENTITY_SUB = ["all", "guilds", "companies"] as const;
 type EntitySub = typeof ENTITY_SUB[number];
 
 // Context to share grid density across explore subtabs
@@ -64,16 +64,15 @@ export default function ExploreHub() {
   const rawTab = searchParams.get("tab") || "";
   const isLegacyEntity = ["guilds", "pods", "companies"].includes(rawTab);
   const initialTab = validTabs.includes(rawTab) ? rawTab : isLegacyEntity ? "entities" : "entities";
-  const initialSub: EntitySub = isLegacyEntity ? (rawTab as EntitySub) : "all";
-
-  const createParam = searchParams.get("create") as "guild" | "pod" | "company" | null;
+  
+  const createParam = searchParams.get("create") as "guild" | "company" | null;
 
   const tab = validTabs.includes(rawTab) ? rawTab : isLegacyEntity ? "entities" : "entities";
-  const entitySubFromUrl = isLegacyEntity ? (rawTab as EntitySub) : "all";
+  const entitySubFromUrl: EntitySub = (ENTITY_SUB as readonly string[]).includes(rawTab) ? (rawTab as EntitySub) : "all";
   const [entitySub, setEntitySub] = useState<EntitySub>(entitySubFromUrl);
   const [entityFilters, setEntityFilters] = useState<ExploreFilterValues>(defaultFilters);
   const [wizardOpen, setWizardOpen] = useState(!!createParam);
-  const [wizardKind] = useState<"guild" | "pod" | "company" | undefined>(createParam || undefined);
+  const [wizardKind] = useState<"guild" | "company" | undefined>(createParam === "guild" || createParam === "company" ? createParam : undefined);
   const entityHf = useHouseFilter();
   const gridDensity = useGridDensity();
 
@@ -107,7 +106,6 @@ export default function ExploreHub() {
             {([
               ["all", t("common.all")],
               ["guilds", t("explore.guilds")],
-              ["pods", t("network.pods")],
               ["companies", t("explore.companies")],
             ] as [EntitySub, string][]).map(([key, lbl]) => (
               <Button
@@ -136,7 +134,6 @@ export default function ExploreHub() {
                 showTopics: true,
                 showTerritories: true,
                 showGuildType: entitySub === "all" || entitySub === "guilds",
-                showPodType: entitySub === "all" || entitySub === "pods",
               }}
               houseFilter={{
                 active: entityHf.houseFilterActive,
@@ -155,12 +152,6 @@ export default function ExploreHub() {
             <div className={entitySub === "all" ? "mb-8" : ""}>
               {entitySub === "all" && <h3 className="font-display font-semibold text-base mb-3">{t("explore.guilds")}</h3>}
               <GuildsList bare hideFilters externalFilters={entityFilters} externalHouseFilter={entityHf} />
-            </div>
-          )}
-          {(entitySub === "all" || entitySub === "pods") && (
-            <div className={entitySub === "all" ? "mb-8" : ""}>
-              {entitySub === "all" && <h3 className="font-display font-semibold text-base mb-3">{t("network.pods")}</h3>}
-              <PodsList bare hideFilters externalFilters={entityFilters} externalHouseFilter={entityHf} />
             </div>
           )}
           {(entitySub === "all" || entitySub === "companies") && (

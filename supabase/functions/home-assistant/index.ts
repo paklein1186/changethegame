@@ -14,14 +14,13 @@ function unauthorizedResponse() {
   });
 }
 
-const SYSTEM_PROMPT = `You are the Quest Hub AI Assistant — a friendly, action-oriented guide for a community platform where "Gamechangers" collaborate through Quests, Guilds, Pods, Services, and Courses.
+const SYSTEM_PROMPT = `You are the Quest Hub AI Assistant — a friendly, action-oriented guide for a community platform where "Gamechangers" collaborate through Quests, Guilds, Services, and Courses.
 
 Your job is to understand what the user wants to accomplish and suggest CONCRETE platform actions. Always respond with a short, inspiring message AND a JSON object with suggested actions, recommended items, and an optional microcopy line.
 
 Available action types:
 - create_quest: User wants to create a new quest/project
 - create_guild: User wants to create a guild/circle/collective
-- create_pod: User wants to create a pod/team/ensemble
 - create_company: User wants to create/register a company or organization
 - create_course: User wants to create a course
 - create_event: User wants to create an event in a guild
@@ -30,7 +29,6 @@ Available action types:
 - join_quest: User wants to join an existing quest
 - submit_proposal: User wants to submit a proposal on a quest
 - find_guild: User wants to discover or join a guild
-- join_pod: User wants to join an existing pod
 - start_course: User wants to learn something via a course
 - find_service: User wants to book a service/session
 - explore_houses: User wants to browse topics/houses
@@ -69,7 +67,6 @@ ALWAYS respond in this exact JSON format:
 Route patterns (ALWAYS use these exact patterns — never invent routes):
 - Quest: /quests/{id}
 - Guild: /guilds/{id}
-- Pod: /pods/{id}
 - Company: /companies/{id}
 - Event: /events/{id}
 - Service: /services/{id}
@@ -79,7 +76,6 @@ Route patterns (ALWAYS use these exact patterns — never invent routes):
 - Territory: /territories/{id}
 - Create quest: /quests/new
 - Create guild: /explore?tab=entities&create=guild
-- Create pod: /explore?tab=entities&create=pod
 - Create company: /create/company-info
 - Create course: /courses/new
 - Create service: /services/new
@@ -235,7 +231,6 @@ serve(async (req) => {
       if (userContext.recentQuests?.length) parts.push(`Recent quests: ${userContext.recentQuests.join(", ")}`);
       if (userContext.recentGuilds?.length) parts.push(`Member of guilds: ${userContext.recentGuilds.join(", ")}`);
       if (userContext.recentServices?.length) parts.push(`Offers services: ${userContext.recentServices.join(", ")}`);
-      if (userContext.recentPods?.length) parts.push(`Active pods: ${userContext.recentPods.join(", ")}`);
       contextNote = `\n\nUser context: ${parts.join(", ")}`;
     }
 

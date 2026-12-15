@@ -77,7 +77,6 @@ export const CREDIT_EARN_RULES: Record<string, number> = {
 // ─── Credit Spending Costs ──────────────────────────────────
 export const CREDIT_COSTS = {
   EXTRA_QUEST_CREATION: 10,
-  EXTRA_POD_CREATION: 5,
   BOOST_QUEST_VISIBILITY: 15,
   BOOST_SERVICE_VISIBILITY: 15,
   FEATURE_QUEST_7D: 40,

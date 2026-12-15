@@ -28,7 +28,7 @@ DROP FUNCTION IF EXISTS public.mark_coin_withdrawal_paid(uuid, text, text);
 DROP FUNCTION IF EXISTS public.mark_coin_withdrawal_failed(uuid, text);
 DROP FUNCTION IF EXISTS public.coin_withdrawal_manual_check(uuid, text);
 
--- home_pending_actions : version de 20270119160000 (avant la suppression de la table qu'elle lit).
+-- home_pending_actions : version de 20270119200000 (avant la suppression de la table qu'elle lit).
 CREATE OR REPLACE FUNCTION public.home_pending_actions()
 RETURNS TABLE (kind text, context_type text, context_id uuid, context_name text, total integer, first_id uuid)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
@@ -135,6 +135,21 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
     FROM stewardship_requests sr, me
     WHERE sr.status = 'pending' AND sr.kind = 'invitation' AND sr.requester_user_id = me.uid
       AND public.can_manage_territory_stewards(sr.territory_id, sr.invited_by_user_id)
+
+    -- Invitations à répondre à plusieurs au besoin d'une quête (20270119200000), pour la personne invitée : elle
+    -- accepte ou refuse sur la fiche de l'apport (/apports/<proposition>). Une décision ou un retrait les ferme.
+    UNION ALL
+    SELECT 'need_response_invitation', 'QUEST', r.quest_id, r.proposal_id, r.created_at
+    FROM quest_proposal_responders r, me
+    WHERE r.user_id = me.uid AND r.role = 'co' AND r.status = 'invited'
+
+    -- Réponses aux besoins à accepter ou refuser (20270119200000), pour qui peut en décider (la règle de
+    -- decide_quest_proposal, lue par quest_proposal_decider). Personne ne décide de la sienne.
+    UNION ALL
+    SELECT 'need_response', 'QUEST', p.quest_id, p.id, p.created_at
+    FROM quest_proposals p, me
+    WHERE p.status = 'PENDING' AND p.need_id IS NOT NULL AND p.proposer_id <> me.uid::text
+      AND public.quest_proposal_decider(p.quest_id, me.uid)
   )
   SELECT i.kind, i.ctype, i.cid,
     CASE i.ctype
@@ -400,7 +415,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.notify_platform_admins(text, text, text, text, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.notify_platform_admins(text, text, text, text, text, text) TO authenticated;
 
--- notification_fr_text : version de 20270119170000.
+-- notification_fr_text : version de 20270119200000.
 CREATE OR REPLACE FUNCTION public.notification_fr_text(p_key text, p_params jsonb, OUT title text, OUT body text)
 LANGUAGE plpgsql IMMUTABLE AS $$
 DECLARE kv record;
@@ -485,7 +500,15 @@ BEGIN
     ('coinWithdrawalApproved', 'Retrait validé', 'Votre retrait de {{coins}} Coins est validé : le virement va suivre'),
     ('coinWithdrawalRejected', 'Retrait non retenu', 'Votre retrait de {{coins}} Coins n''a pas été retenu : les Coins restent sur votre solde. {{note}}'),
     ('coinWithdrawalCompleted', 'Retrait versé', 'Le virement de votre retrait de {{coins}} Coins est parti vers votre compte Stripe'),
-    ('coinWithdrawalFailed', 'Retrait non versé', 'Le virement de votre retrait de {{coins}} Coins n''a pas pu partir : les Coins sont revenus sur votre solde')
+    ('coinWithdrawalFailed', 'Retrait non versé', 'Le virement de votre retrait de {{coins}} Coins n''a pas pu partir : les Coins sont revenus sur votre solde'),
+    -- boucle du besoin (20270119200000)
+    ('needResponseReceived', 'Réponse à votre besoin « {{need}} »', '{{actor}} propose son aide pour « {{quest}} » : « {{proposal}} »'),
+    ('needResponseRelayed', 'Aide proposée sur une quête sans membre', '{{actor}} propose son aide pour « {{need}} » ({{quest}}) : personne n''est joignable sur cette quête, à relayer au lieu'),
+    ('needResponseInvited', 'Invitation à répondre ensemble', '{{actor}} vous invite à répondre avec son équipe au besoin « {{need}} » ({{quest}}) : à accepter ou refuser'),
+    ('needResponseAccepted', 'Réponse acceptée : « {{need}} »', 'Votre réponse commune pour « {{quest}} » est acceptée : vous voilà contributeur·ice de la quête'),
+    ('needResponseRejected', 'Réponse non retenue : « {{need}} »', 'La réponse commune pour « {{quest}} » n''a pas été retenue cette fois-ci'),
+    ('needCallScheduled', 'Échange découverte le {{date}}', 'Visio prévue pour « {{need}} » ({{quest}}) : le lien est sur la fiche de l''apport'),
+    ('questNeedMet', 'Besoin pourvu : « {{need}} »', '{{actor}} indique que ce besoin de « {{quest}} » est pourvu. Merci pour votre apport')
   ) AS v(k, ti, bo) WHERE v.k = p_key;
   IF title IS NULL THEN RAISE EXCEPTION 'Unknown notification text %', p_key; END IF;
   FOR kv IN SELECT e.key, e.value FROM jsonb_each_text(coalesce(p_params, '{}'::jsonb)) e LOOP

@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { X, Search, EyeOff, Shield, CircleDot, Building2, Users, Compass } from "lucide-react";
+import { X, Search, EyeOff, Shield, Building2, Users, Compass } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { searchPattern } from "@/lib/searchText";
 
@@ -19,7 +19,6 @@ interface MaskedItem {
 
 const TYPE_ICONS: Record<string, any> = {
   GUILD: Shield,
-  POD: CircleDot,
   COMPANY: Building2,
   USER: Users,
   QUEST: Compass,
@@ -27,7 +26,6 @@ const TYPE_ICONS: Record<string, any> = {
 
 const TYPE_LABELS: Record<string, string> = {
   GUILD: "Guild",
-  POD: "Pod",
   COMPANY: "Organization",
   USER: "User",
   QUEST: "Quest",
@@ -51,7 +49,8 @@ export function ProfileMaskingSettings() {
         .select("id, target_id, target_type, target_name")
         .eq("user_id", userId!)
         .order("created_at", { ascending: false });
-      return (data ?? []) as MaskedItem[];
+      // Les pods sont masqués partout (décision de PA du 2026-12-15) : un ancien masquage de pod ne sert plus à rien.
+      return ((data ?? []) as MaskedItem[]).filter((m) => m.target_type !== "POD");
     },
     enabled: !!userId,
   });
@@ -61,9 +60,8 @@ export function ProfileMaskingSettings() {
     setSearching(true);
     const term = searchPattern(search.trim());
 
-    const [guilds, pods, companies, users, quests] = await Promise.all([
+    const [guilds, companies, users, quests] = await Promise.all([
       supabase.from("guilds").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
-      supabase.from("pods").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
       supabase.from("companies").select("id, name").filter("name", "imatch", term).eq("is_deleted", false).limit(5),
       supabase.from("profiles_public").select("user_id, name").filter("name", "imatch", term).neq("user_id", userId!).limit(5),
       supabase.from("quests").select("id, title").filter("title", "imatch", term).eq("is_deleted", false).limit(5),
@@ -71,7 +69,6 @@ export function ProfileMaskingSettings() {
 
     const merged: { id: string; type: string; name: string }[] = [];
     (guilds.data ?? []).forEach((g) => merged.push({ id: g.id, type: "GUILD", name: g.name }));
-    (pods.data ?? []).forEach((p) => merged.push({ id: p.id, type: "POD", name: p.name }));
     (companies.data ?? []).forEach((c) => merged.push({ id: c.id, type: "COMPANY", name: c.name }));
     (users.data ?? []).forEach((u: any) => merged.push({ id: u.user_id, type: "USER", name: u.name }));
     (quests.data ?? []).forEach((q: any) => merged.push({ id: q.id, type: "QUEST", name: q.title }));
@@ -108,7 +105,7 @@ export function ProfileMaskingSettings() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {t("uiProfileMaskingSettings.searchForGuildsPodsOrganizationsQuests")}
+        {t("uiProfileMaskingSettings.searchForGuildsOrganizationsQuests")}
       </p>
 
       {/* Search bar */}

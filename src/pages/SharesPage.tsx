@@ -77,7 +77,6 @@ export default function SharesPage() {
   const guildLabel = getLabel("guild.label", effectiveMode);
   const guildSingular = getLabel("guild.label_singular", effectiveMode);
   const questLabel = getLabel("quest.label", effectiveMode);
-  const podLabel = getLabel("pod.label", effectiveMode);
   const serviceLabel = getLabel("service.label", effectiveMode);
 
   // Le prix est décidé par create-checkout (serveur) : le navigateur n'envoie que la classe et le nombre de parts,
@@ -142,7 +141,7 @@ export default function SharesPage() {
               <span className="text-foreground font-medium">changethegame</span> {t("uiSharesPage.isFirstAndForemostACollaborative")}
             </p>
             <p>
-              {t("uiSharesPage.youCanJoin")} {guildLabel.toLowerCase()}{t("uiSharesPage.takePartIn")} {questLabel.toLowerCase()}{t("uiSharesPage.coCreateMissionsStart")} {podLabel.toLowerCase()}{t("uiSharesPage.share")} {serviceLabel.toLowerCase()}{t("uiSharesPage.andInteractWithOtherBuildersAnd")}
+              {t("uiSharesPage.youCanJoin")} {guildLabel.toLowerCase()}{t("uiSharesPage.takePartIn")} {questLabel.toLowerCase()}{t("uiSharesPage.coCreateMissions")}{t("uiSharesPage.share")} {serviceLabel.toLowerCase()}{t("uiSharesPage.andInteractWithOtherBuildersAnd")}
             </p>
             <p>
               {t("uiSharesPage.becomingAShareholderIs")} <strong>optional</strong>.
