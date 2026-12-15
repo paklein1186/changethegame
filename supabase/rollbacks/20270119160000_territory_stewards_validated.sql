@@ -399,3 +399,57 @@ DROP FUNCTION IF EXISTS public.territory_has_steward(uuid);
 DROP FUNCTION IF EXISTS public.is_territory_steward(uuid, uuid);
 
 NOTIFY pgrst, 'reload schema';
+
+-- Remet process_trust_renewal de 20270119130000.
+CREATE OR REPLACE FUNCTION public.process_trust_renewal(p_edge_id uuid, p_user_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+DECLARE
+  _edge RECORD;
+  _target_name TEXT;
+BEGIN
+  IF coalesce(auth.role(), '') <> 'service_role' AND (auth.uid() IS NULL OR p_user_id IS DISTINCT FROM auth.uid()) THEN
+    RAISE EXCEPTION 'Not allowed' USING ERRCODE = '42501';
+  END IF;
+  -- Verify the edge belongs to the user (row locked: two renewals at once wait for each other)
+  SELECT * INTO _edge FROM trust_edges WHERE id = p_edge_id AND created_by = p_user_id AND status = 'active' FOR UPDATE;
+  IF _edge IS NULL THEN
+    RETURN jsonb_build_object('error', 'Edge not found or not owned by you');
+  END IF;
+  IF _edge.last_confirmed_at IS NOT NULL AND _edge.last_confirmed_at > now() - interval '12 months' THEN
+    RAISE EXCEPTION 'Une attestation se renouvelle 12 mois après sa dernière confirmation' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE trust_edges
+  SET last_confirmed_at = now(),
+      updated_at = now(),
+      renewal_notified_at = NULL,
+      renewal_credit_granted = true
+  WHERE id = p_edge_id;
+
+  -- Grant +2 credits for renewal, once per attestation
+  IF NOT coalesce(_edge.renewal_credit_granted, false) THEN
+    INSERT INTO credit_transactions (user_id, amount, type, source, related_entity_type, related_entity_id)
+    VALUES (p_user_id, 2, 'TRUST_RENEWAL', 'Trust attestation renewed', 'trust_edge', p_edge_id::text);
+
+    UPDATE profiles SET credits_balance = credits_balance + 2 WHERE user_id = p_user_id;
+  END IF;
+
+  IF _edge.to_node_type = 'profile' THEN
+    SELECT name INTO _target_name FROM profiles WHERE user_id = _edge.to_node_id::uuid;
+  ELSIF _edge.to_node_type = 'guild' THEN
+    SELECT name INTO _target_name FROM guilds WHERE id = _edge.to_node_id::uuid;
+  ELSIF _edge.to_node_type = 'quest' THEN
+    SELECT title INTO _target_name FROM quests WHERE id = _edge.to_node_id::uuid;
+  ELSIF _edge.to_node_type = 'service' THEN
+    SELECT title INTO _target_name FROM services WHERE id = _edge.to_node_id::uuid;
+  ELSIF _edge.to_node_type = 'partner_entity' THEN
+    SELECT name INTO _target_name FROM companies WHERE id = _edge.to_node_id::uuid;
+  END IF;
+
+  RETURN jsonb_build_object('success', true, 'target_name', COALESCE(_target_name, 'Unknown'));
+END;
+$function$;
