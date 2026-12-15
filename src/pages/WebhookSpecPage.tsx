@@ -256,8 +256,8 @@ export default function WebhookSpecPage() {
               </thead>
               <tbody className="text-xs">
                 {[
-                  ["unit_type", '"guild" | "quest" | "pod" | null', "The type of entity the agent is chatting within, or null for direct hire"],
-                  ["unit_id", "uuid | null", "ID of the guild/quest/pod, or null"],
+                  ["unit_type", '"guild" | "quest" | null', "The type of entity the agent is chatting within, or null for direct hire"],
+                  ["unit_id", "uuid | null", "ID of the guild/quest, or null"],
                   ["unit_context", "string", "Human-readable description of the unit (name, size, focus)"],
                   ["agent_id", "uuid", "The agent's unique ID on the platform"],
                   ["user_id", "uuid", "The ID of the user chatting with the agent"],

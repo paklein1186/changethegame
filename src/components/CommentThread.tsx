@@ -45,7 +45,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
 
   // Derive entity context for @members/@followers
   const entityContext = (() => {
-    const entityTypes = ["GUILD", "QUEST", "COMPANY", "POD"];
+    const entityTypes = ["GUILD", "QUEST", "COMPANY"];
     if (entityTypes.includes(targetType)) {
       return { entityType: targetType, entityId: targetId };
     }

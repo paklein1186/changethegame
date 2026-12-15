@@ -33,7 +33,7 @@ const STEPS = [
   { step: "01", get title() { return i18n.t("uiOrganizationsLanding.createYourProfile"); }, get desc() { return i18n.t("uiOrganizationsLanding.addYourOrganizationDetailsOrLet"); } },
   { step: "02", get title() { return i18n.t("uiOrganizationsLanding.aiMapsYourMission"); }, get desc() { return i18n.t("uiOrganizationsLanding.weMatchYourTopicsTerritoriesAnd"); } },
   { step: "03", get title() { return i18n.t("uiOrganizationsLanding.launchOpportunities"); }, get desc() { return i18n.t("uiOrganizationsLanding.postQuestsJobsOrCallsFor"); } },
-  { step: "04", get title() { return i18n.t("uiOrganizationsLanding.matchWithBuilders"); }, get desc() { return i18n.t("uiOrganizationsLanding.discoverGuildsUsersAndPodsAligned"); } },
+  { step: "04", get title() { return i18n.t("uiOrganizationsLanding.matchWithBuilders"); }, get desc() { return i18n.t("uiOrganizationsLanding.discoverGuildsAndUsersAligned"); } },
 ];
 
 const WHY_JOIN = [

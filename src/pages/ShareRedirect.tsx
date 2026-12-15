@@ -10,6 +10,7 @@ const ROUTE_MAP: Record<string, string> = {
   course: "/courses",
   profile: "/users",
   territory: "/territories",
+  // Anciens liens de partage de pods (masqués depuis le 2026-12-15) : `/pods/…` mène à la quête du pod.
   pod: "/pods",
   topic: "/topics",
 };

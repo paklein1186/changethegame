@@ -168,58 +168,6 @@ export function useServices() {
   });
 }
 
-// ─── Pods ────────────────────────────────────────────────────
-export function usePods() {
-  return useQuery({
-    queryKey: ["pods"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pods")
-        .select("*, pod_members(id, user_id, role), quests(id, title), topics(id, name)")
-        .eq("is_deleted", false)
-        .order("updated_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-  });
-}
-
-export function useCreatePod() {
-  const qc = useQueryClient();
-  const user = useCurrentUser();
-  return useMutation({
-    mutationFn: async (input: {
-      name: string; description?: string; type: string;
-      questId?: string; topicId?: string;
-      startDate?: string; endDate?: string; isDraft: boolean;
-    }) => {
-      const { data: pod, error } = await supabase
-        .from("pods")
-        .insert({
-          name: input.name.trim(),
-          description: input.description?.trim() || null,
-          type: input.type as any,
-          quest_id: input.questId || null,
-          topic_id: input.topicId || null,
-          start_date: input.startDate || null,
-          end_date: input.endDate || null,
-          is_draft: input.isDraft,
-          creator_id: user.id,
-        })
-        .select()
-        .single();
-      if (error) throw error;
-      const { error: memErr } = await supabase
-        .from("pod_members")
-        .insert({ pod_id: pod.id, user_id: user.id, role: "HOST" as any });
-      if (memErr) throw memErr;
-      await autoFollowEntity(user.id, "POD", pod.id);
-      return pod;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pods"] }),
-  });
-}
-
 // ─── Courses ─────────────────────────────────────────────────
 export function useCourses() {
   return useQuery({

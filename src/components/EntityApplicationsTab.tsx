@@ -17,12 +17,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { decideJoinApplication } from "@/lib/joinEntity";
 
-type EntityType = "guild" | "pod" | "company";
+type EntityType = "guild" | "company";
 
 // Lecture des candidatures seulement : la décision passe par decide_join_application.
 const TABLE_MAP = {
   guild: { applications: "guild_applications", idCol: "guild_id" },
-  pod: { applications: "pod_applications", idCol: "pod_id" },
   company: { applications: "company_applications", idCol: "company_id" },
 } as const;
 
@@ -108,7 +107,7 @@ export function EntityApplicationsTab({ entityType, entityId, entityName, curren
   const handleAction = async (app: ApplicationRow, action: "APPROVED" | "REJECTED") => {
     setActing(true);
 
-    // La base vérifie que l'appelant décide (admin, hôte pour un pod), note la décision, inscrit la personne
+    // La base vérifie que l'appelant décide (admin), note la décision, inscrit la personne
     // acceptée et la prévient (decide_join_application).
     const { error } = await decideJoinApplication(entityType, app.id, action === "APPROVED", adminNote);
 

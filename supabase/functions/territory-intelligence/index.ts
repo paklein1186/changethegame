@@ -53,11 +53,10 @@ async function fetchPosts(s: any, territoryId: string) {
 async function territoryContext(territoryId: string) {
   const s = sb();
 
-  const [territory, quests, guilds, pods, users, companies, services, courses, children, memory, posts] = await Promise.all([
+  const [territory, quests, guilds, users, companies, services, courses, children, memory, posts] = await Promise.all([
     s.from("territories").select("id,name,level,slug,parent_id").eq("id", territoryId).single(),
     s.from("quest_territories").select("quest_id, quests(id,title,status,description,reward_xp,credit_budget,escrow_credits,quest_topics(topics(name)))").eq("territory_id", territoryId).limit(30),
     s.from("guild_territories").select("guild_id, guilds(id,name,description,type,guild_topics(topics(name)))").eq("territory_id", territoryId).limit(30),
-    s.from("pod_territories").select("pod_id, pods(id,name,description,type,topic_id,topics(name))").eq("territory_id", territoryId).limit(20),
     s.from("user_territories").select("user_id, profiles:user_id(name,persona_type,xp,xp_level,headline,bio)").eq("territory_id", territoryId).limit(50),
     s.from("company_territories").select("company_id, companies(id,name,sector,description)").eq("territory_id", territoryId).limit(20),
     s.from("service_territories").select("service_id, services(id,title,description,price_amount,price_currency)").eq("territory_id", territoryId).limit(20),
@@ -113,7 +112,6 @@ async function territoryContext(territoryId: string) {
     childTerritories: children.data ?? [],
     quests: (quests.data ?? []).map((q: any) => q.quests).filter(Boolean),
     guilds: (guilds.data ?? []).map((g: any) => g.guilds).filter(Boolean),
-    pods: (pods.data ?? []).map((p: any) => p.pods).filter(Boolean),
     users: (users.data ?? []).map((u: any) => u.profiles).filter(Boolean),
     companies: (companies.data ?? []).map((c: any) => c.companies).filter(Boolean),
     services: (services.data ?? []).map((sv: any) => sv.services).filter(Boolean),
@@ -142,7 +140,7 @@ You have access to the territory's AI Memory — structured knowledge entries co
 
 If fractalContext is provided, it means this territory has sparse data and you should use data from parent/neighboring territories as contextual hints. When you extrapolate from neighboring data, indicate uncertainty qualitatively, but still provide a coherent synthesis.
 
-Given context about a territory (its quests, guilds, users, companies, services, courses, pods, and memory entries), produce a JSON object with this exact structure:
+Given context about a territory (its quests, guilds, users, companies, services, courses, and memory entries), produce a JSON object with this exact structure:
 
 {
   "summary": "2-3 sentence executive summary of the territory's current state and dynamics",

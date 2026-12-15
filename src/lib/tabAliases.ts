@@ -36,7 +36,7 @@ export const PAGE_TABS = {
     },
   },
   quest: {
-    tabs: ["explore", "work", "activity", "living", "agents", "ai-chat", "trust", "pods", "memory", "fundraising-ai"],
+    tabs: ["explore", "work", "activity", "living", "agents", "ai-chat", "trust", "memory", "fundraising-ai"],
     fallback: "explore",
     aliases: {
       // Les documents vivent dans Activité ; l'entrée « Documents » du menu Plus était un doublon (audit du 11/12).

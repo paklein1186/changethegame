@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
  * Currently: profiles, xp_transactions, subscription_plans, user_subscriptions.
  *
  * Entities WITHOUT DB tables (still mocked elsewhere):
- * - Quests, Guilds, Pods, Bookings, Services, Courses, Lessons
+ * - Quests, Guilds, Bookings, Services, Courses, Lessons
  * - Topics, Territories, Comments, Achievements, Notifications
  * - Companies, Follows, Attachments, Reports
  */

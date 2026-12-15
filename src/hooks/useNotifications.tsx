@@ -83,6 +83,7 @@ export function linkForNotification(n: Notification): string {
       return data.guildId ? `/guilds/${data.guildId as string}` : (n.relatedEntityId ? buildNotifDeepLink(n.relatedEntityType || "GUILD", n.relatedEntityId) : "/");
     case NotificationType.UNIT_NEW_GUILD_JOIN_REQUEST:
       return n.relatedEntityId ? `/guilds/${n.relatedEntityId}/settings?tab=applications` : "/";
+    // Anciennes notifications de pods (masqués depuis le 2026-12-15) : `/pods/…` mène à la quête du pod ou à Mon espace.
     case NotificationType.POD_CREATED:
     case NotificationType.POD_MESSAGE:
       return `/pods/${(data.podId as string) || n.relatedEntityId || ""}`;
