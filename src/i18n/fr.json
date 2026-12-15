@@ -3298,6 +3298,7 @@
       "portal": "Résumé",
       "ecosystem": "Écosystème",
       "quests": "Quêtes",
+      "needs": "Besoins",
       "living": "Vivant",
       "intelligence": "Intelligence",
       "graph": "Graphe",
@@ -17747,5 +17748,29 @@
       "stripe_uncertain": "Stripe n'a pas répondu clairement : la demande reste à vérifier dans Stripe.",
       "unknown": "erreur inconnue"
     }
+  },
+  "territoryNeeds": {
+    "title": "Où aider à {{name}}",
+    "hint": "Les besoins ouverts des quêtes de ce territoire et de tout ce qu'il contient, les plus récents d'abord.",
+    "previewTitle": "Besoins ouverts",
+    "previewHint": "Ce que les quêtes de {{name}} cherchent en ce moment.",
+    "seeAll_one": "Voir le besoin",
+    "seeAll_other": "Voir les {{count}} besoins",
+    "forQuest": "Quête : {{quest}}",
+    "help": "Je peux aider",
+    "postedAgo": "publié {{ago}}",
+    "budget": "Mission rémunérée : {{amount}}",
+    "filterCategory": "Filtrer par catégorie",
+    "filterArea": "Filtrer par lieu",
+    "allCategories": "Toutes",
+    "allAreas": "Tout {{name}}",
+    "count_one": "{{count}} besoin",
+    "count_other": "{{count}} besoins",
+    "empty": "Aucun besoin ouvert sur ce territoire pour l'instant.",
+    "emptyFiltered": "Aucun besoin ne correspond à ces filtres.",
+    "clearFilters": "Voir tous les besoins",
+    "publishHint": "Vous portez une quête ici ? Publiez ce qui lui manque depuis sa page.",
+    "publishLink": "Mes quêtes",
+    "more": "Voir plus de besoins"
   }
 }
