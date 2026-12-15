@@ -21,11 +21,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { matchesSearch } from "@/lib/searchText";
 import { UseCaseCoverageCard } from "@/components/admin/UseCaseCoverageCard";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AccountDeletionBlockerList } from "@/components/settings/AccountDeletionSection";
+import type { AccountDeletionBlocker } from "@/lib/accountDeletion";
+import { callFunction } from "@/lib/callFunction";
 
 export default function AdminCommunityUsers() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<{ name: string; blockers: AccountDeletionBlocker[] } | null>(null);
   const { toast } = useToast();
   const qc = useQueryClient();
   // Écrire au nom de la plateforme est réservé aux superadmins (la base refuse les autres).
@@ -52,18 +57,26 @@ export default function AdminCommunityUsers() {
 
   const { sorted, sort, toggle } = useTableSort(filtered);
 
+  // Même chemin que « Supprimer mon compte » (admin-delete-user → _shared/account-deletion.ts) : s'il reste quelque
+  // chose à régler, la fonction répond 409 avec la liste, affichée ici.
   const handleDeleteUser = async (userId: string, userName: string) => {
     setDeletingId(userId);
     try {
-      const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { userId },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      toast({ title: `User "${userName}" deleted successfully` });
-      qc.invalidateQueries({ queryKey: ["admin-community-users"] });
-    } catch (e: any) {
-      toast({ title: t("uiAdminCommunityUsers.failedToDeleteUser"), description: e.message, variant: "destructive" });
+      const result = await callFunction<{ success: boolean }>("admin-delete-user", { userId });
+      if (!result.error) {
+        toast({ title: `User "${userName}" deleted successfully` });
+        qc.invalidateQueries({ queryKey: ["admin-community-users"] });
+        return;
+      }
+      const raw = (result.error.body as { blockers?: unknown } | null)?.blockers;
+      if (result.error.code === "blocked" && Array.isArray(raw)) {
+        setBlocked({ name: userName, blockers: raw as AccountDeletionBlocker[] });
+        return;
+      }
+      const description = result.error.code === "auth_delete_failed"
+        ? t("accountDeletion.authFailed")
+        : result.error.message ?? undefined;
+      toast({ title: t("uiAdminCommunityUsers.failedToDeleteUser"), description, variant: "destructive" });
     } finally {
       setDeletingId(null);
     }
@@ -159,6 +172,17 @@ export default function AdminCommunityUsers() {
           </TableBody>
         </Table>
       </div>
+
+      <Dialog open={!!blocked} onOpenChange={(o) => { if (!o) setBlocked(null); }}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("accountDeletion.adminBlockedTitle")}</DialogTitle>
+            <DialogDescription>{blocked?.name} — {t("accountDeletion.adminBlockedIntro")}</DialogDescription>
+          </DialogHeader>
+          {blocked && <AccountDeletionBlockerList blockers={blocked.blockers} />}
+          <Button variant="outline" onClick={() => setBlocked(null)}>{t("accountDeletion.close")}</Button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

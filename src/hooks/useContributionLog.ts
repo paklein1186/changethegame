@@ -73,7 +73,8 @@ export function useQuestContributions(questId: string | undefined) {
 
       return (data || []).map((d: any) => ({
         ...d,
-        profile: profileMap.get(d.user_id) ?? { name: "Unknown", avatar_url: null },
+        // Sans profil : un compte supprimé, affiché « Compte supprimé » par l'écran (src/lib/deletedAccount.ts).
+        profile: profileMap.get(d.user_id),
       })) as unknown as ContributionLog[];
     },
   });
