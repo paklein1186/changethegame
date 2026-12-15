@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { GuildType } from "@/types/enums";
 import { useGuilds, useCreateGuild } from "@/hooks/useSupabaseData";
+import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { ExploreFilters, ExploreFilterValues, defaultFilters, applySortBy } from "@/components/ExploreFilters";
 import { useHouseFilter } from "@/hooks/useHouseFilter";
@@ -50,6 +51,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
   const isAdm = checkIsGlobalAdmin(currentUser.email);
   const { data: guildsData, isLoading } = useGuilds();
   const createGuildMut = useCreateGuild();
+  const guildGate = usePlanExtraGate("guild", { lazy: true });
   const ownHf = useHouseFilter();
   const hf = externalHouseFilter ?? ownHf;
 
@@ -79,6 +81,8 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
       setGName(""); setGDesc(""); setGType(GuildType.GUILD); setGDraft(false);
       toast({ title: t("uiGuildsList.guildCreated"), description: `${gName} is now live.` });
     } catch (err: any) {
+      // Au-delà des guildes incluses dans le plan, la base refuse : on propose de payer en crédits puis de recommencer.
+      if (guildGate.handleError(err, handleCreate)) return;
       toast({ title: t("uiGuildsList.error"), description: err.message, variant: "destructive" });
     }
   };
@@ -122,6 +126,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
           </Button>
         </div>
       </DialogContent>
+      {guildGate.dialog}
     </Dialog>
   );
 

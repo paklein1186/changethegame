@@ -139,7 +139,7 @@ export default function PodDetail() {
         actionLabel="join one more pod"
         limitLabel="pod memberships for your plan"
         ctgBalance={limits.userCtgBalance}
-        onConfirm={async () => { const ok = await limits.spendCredits(EXTRA_POD_CREDIT_COST, `Extra pod membership: ${pod.name}`, "POD", pod.id); if (ok) doJoinPod(); else toast({ title: t("uiPodDetail.notEnoughCredits"), variant: "destructive" }); }}
+        onConfirm={async () => { const ok = await limits.spendCredits(EXTRA_POD_CREDIT_COST, "EXTRA_POD_CREATION", `Extra pod membership: ${pod.name}`, "POD", pod.id); if (ok) doJoinPod(); else toast({ title: t("uiPodDetail.notEnoughCredits"), variant: "destructive" }); }}
       />
 
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">

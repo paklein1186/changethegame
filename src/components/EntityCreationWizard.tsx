@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics, useTerritories, useCreateGuild, useCreatePod, useQuests } from "@/hooks/useSupabaseData";
+import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchableTagPicker } from "@/components/SearchableTagPicker";
 import { AddTerritoryDialog } from "@/components/AddTerritoryDialog";
@@ -68,6 +69,7 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
   const { data: territoriesData } = useTerritories();
   const { data: questsData } = useQuests();
   const createGuildMut = useCreateGuild();
+  const guildGate = usePlanExtraGate("guild", { lazy: true });
   const createPodMut = useCreatePod();
 
   const topics = topicsData ?? [];
@@ -400,6 +402,8 @@ Respond ONLY in this exact JSON format, no markdown:
         navigate(`/companies/${newCompany.id}`);
       }
     } catch (err: any) {
+      // Au-delà des guildes incluses dans le plan, la base refuse : on propose de payer en crédits puis de recommencer.
+      if (kind === "guild" && guildGate.handleError(err, handleSubmit)) return;
       toast({ title: t("uiEntityCreationWizard.error"), description: err.message, variant: "destructive" });
     } finally {
       setIsSubmitting(false);
@@ -797,6 +801,8 @@ Respond ONLY in this exact JSON format, no markdown:
   };
 
   return (
+    <>
+    {guildGate.dialog}
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
@@ -870,5 +876,6 @@ Respond ONLY in this exact JSON format, no markdown:
         )}
       </DialogContent>
     </Dialog>
+    </>
   );
 }

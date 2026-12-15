@@ -17799,5 +17799,138 @@
     "payout": "Payout",
     "floorApplied": "floor",
     "tierDetail": "{{rate}} (tier {{min}} – {{max}})"
+  },
+  "planExtra": {
+    "title": "Beyond your plan",
+    "limit": {
+      "quest": "Your plan includes a number of quests created per week, and you have reached it.",
+      "guild": "Your plan includes a number of guilds created, and you have reached it.",
+      "course": "Your plan includes a number of courses created, and you have reached it."
+    },
+    "cost_one": "This one costs {{count}} credit.",
+    "cost_other": "This one costs {{count}} credits.",
+    "balance_one": "Your balance: {{count}} credit.",
+    "balance_other": "Your balance: {{count}} credits.",
+    "notEnough": "Your balance is not enough. You can buy credits or move to a plan that includes it.",
+    "failed": "The credit payment did not go through. Please try again in a moment.",
+    "seePlans": "See plans",
+    "buyCredits": "Buy credits",
+    "pay_one": "Pay {{count}} credit and continue",
+    "pay_other": "Pay {{count}} credits and continue"
+  },
+  "plansOffer": {
+    "back": "My space",
+    "title": "Plans",
+    "subtitle": "The base is free and stays free. Paid plans give more capacity to a person, an organisation or a territory.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "freeMonths_one": "{{count}} month free",
+    "freeMonths_other": "{{count}} months free",
+    "memberNote": "You are a co-op member: your subscriptions get the member discount.",
+    "viaSeat": "Your plan comes from a seat of {{name}}.",
+    "yourPlan": "Your plan",
+    "names": {
+      "FREE": "Free base",
+      "PRO": "Pro",
+      "STRUCTURE": "Structure",
+      "TERRITORY_BUILDER": "Territory"
+    },
+    "pitch": {
+      "FREE": "To get started and contribute, with no time limit.",
+      "PRO": "For a person who leads projects.",
+      "STRUCTURE": "For an organisation or a guild: Pro for each seat.",
+      "TERRITORY_BUILDER": "To run a territory."
+    },
+    "legacy": "Former plan, kept until {{date}}.",
+    "free": "Free",
+    "per": {
+      "month": " / month",
+      "year": " / year"
+    },
+    "perSeat": {
+      "month": " / seat / month",
+      "year": " / seat / year"
+    },
+    "periodWord": {
+      "month": "per month",
+      "year": "per year"
+    },
+    "memberPrice": "Member price (−{{percent}}%)",
+    "memberPriceShort": "Member price",
+    "structureTotal_one": "{{count}} seat: {{total}} {{period}}",
+    "structureTotal_other": "{{count}} seats: {{total}} {{period}}",
+    "features": {
+      "servicesUnlimited": "Unlimited services: every confirmed skill becomes a service",
+      "guildsJoinedUnlimited": "Unlimited guilds joined",
+      "questsPerWeek_one": "{{count}} quest created per week",
+      "questsPerWeek_other": "{{count}} quests created per week",
+      "guildsCreated_one": "{{count}} guild created",
+      "guildsCreated_other": "{{count}} guilds created",
+      "coursesCreated_one": "{{count}} course created",
+      "coursesCreated_other": "{{count}} courses created",
+      "beyondInCredits": "Beyond that, in credits",
+      "creditsPerMonth_one": "{{count}} credit per month",
+      "creditsPerMonth_other": "{{count}} credits per month",
+      "proForEachSeat": "Pro benefits for each seat",
+      "broadcast": "Broadcast tools",
+      "agents": "Agents",
+      "memory": "Memory",
+      "analytics": "Analytics",
+      "minSeats_one": "At least {{count}} seat",
+      "minSeats_other": "At least {{count}} seats",
+      "creationsUnlimited": "Unlimited guilds and courses created",
+      "commissionDiscount": "Commission reduced by {{percent}}%",
+      "agentInteractions_one": "{{count}} agent exchange per month",
+      "agentInteractions_other": "{{count}} agent exchanges per month",
+      "territoryTools": "Territory tools: territorial intelligence, governance, analytics"
+    },
+    "noPayer": "To subscribe to Structure, administer an organisation or a guild you belong to.",
+    "payer": "Paying organisation",
+    "entityType": {
+      "company": "organisation",
+      "guild": "guild"
+    },
+    "seats": "Number of seats",
+    "currentPlan": "Current plan",
+    "included": "Included for everyone",
+    "manage": "Manage my subscription",
+    "changeViaPortal": "Change from my subscription",
+    "subscribe": "Choose this plan",
+    "subscribeStructure": "Subscribe the organisation",
+    "seatsTitle": "Seats of my organisations",
+    "seatsUsed_one": "{{used}} of {{count}} seat assigned",
+    "seatsUsed_other": "{{used}} of {{count}} seats assigned",
+    "until": "until {{date}}",
+    "unnamed": "No name",
+    "assignSeat": "Give a seat",
+    "releaseSeat": "Remove the seat",
+    "hasOwnPlan": "Already has a paid plan",
+    "seatsHint": "A seat goes to a member of the organisation who is on the free base. They keep Pro while the seat is theirs.",
+    "extrasNote": "On the free base, one more quest, guild or course is paid in credits when you create it.",
+    "needCredits": "Need credits?",
+    "buyCredits": "Buy credits",
+    "noMemberDiscountOnCredits": "The member discount applies to subscriptions, not to credit packs.",
+    "updated": "Plan updated",
+    "updatedLong": "Your subscription is recorded. It shows here as soon as the payment is confirmed.",
+    "error": "Error",
+    "errors": {
+      "unknown": "The payment could not be prepared. Please try again in a moment.",
+      "invalid_plan": "This plan is not offered.",
+      "invalid_interval": "Choose monthly or yearly payment.",
+      "invalid_seats": "The number of seats is not valid.",
+      "invalid_payer": "Choose the paying organisation.",
+      "plan_not_offered": "This plan is not offered.",
+      "price_missing": "This plan has no price for this period.",
+      "too_few_seats": "Structure needs at least 3 seats.",
+      "not_entity_admin": "Only the organisation's admins can subscribe it.",
+      "entity_already_subscribed": "This organisation already has a Structure subscription.",
+      "already_subscribed": "You already have a paid plan: change it from your subscription."
+    },
+    "seatErrors": {
+      "not_a_member": "This person is not a member of the organisation.",
+      "no_seat_left": "All seats are assigned.",
+      "already_subscribed": "This person already has a paid plan.",
+      "subscription_inactive": "The organisation's subscription is no longer active."
+    }
   }
 }
