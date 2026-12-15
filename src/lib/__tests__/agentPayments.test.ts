@@ -45,4 +45,10 @@ describe("paiement des agents", () => {
     expect(code).toMatch(/extraQuestCost, extraGuildCost, extraCourseCost/);
     expect(code).not.toMatch(/BOOST_|FEATURE_QUEST|ENABLE_AI_PRO|REDUCE_COMMISSION/);
   });
+
+  it("la facturation à l'action reste neutralisée tant qu'elle n'est pas reconstruite dans la base", () => {
+    const code = read("supabase/functions/charge-agent-action/index.ts");
+    expect(code).toMatch(/status: 410/);
+    expect(code).not.toMatch(/SERVICE_ROLE_KEY|creator_id|\.rpc\(/);
+  });
 });
