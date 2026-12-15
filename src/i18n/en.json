@@ -5150,17 +5150,17 @@
     },
     "actors": {
       "title": "Actors around the projects ({{count}})",
-      "hint": "Those already on changethegame are linked to the quests they support, pending their agreement. For the others, if you keep them ticked, a public page is created when you validate, with no manager: the organisation can ask to manage it.",
+      "hint": "Those who already have a page are linked to the quests they support, or else to the guild's network as partners. For the others, if you keep them ticked, a public page is created on validation, without a manager: the organisation can ask to manage it.",
       "include": "Take this actor into account",
       "link": "Link to « {{name}} »",
       "invite": "Create its page (no manager)",
-      "noProject": "No quest of the dossier is named for this actor: you can link it from the quest later.",
+      "noProject": "No quest of the dossier names it: it joins the guild's network as a partner.",
       "projects": "Supports: {{titles}}",
       "inviteText": "Invitation to send yourself",
       "copy": "Copy",
       "copied": "Copied",
       "pending": "Pending their agreement",
-      "willCreate": "Its page will be created when you validate, with no manager, and linked to the quests it supports. The organisation asks to manage it and a platform admin approves; its links wait for its agreement.",
+      "willCreate": "Its page will be created on validation, without a manager, and linked as a partner to the quests it supports (or to the guild). The organisation asks to manage it, a platform admin approves; it can then remove these links.",
       "claimInvitation": "Hello {{name}},\n\nWe mention you as an actor of « {{project}} » on changethegame, the platform where we coordinate our projects. Your organisation has a page there, with no manager for now: you can ask to manage it, then accept the link with this project.\n\n{{url}}\n\nSee you soon!",
       "notSame": "It is not the same: create its own page (no manager)"
     },
@@ -5237,7 +5237,8 @@
       "linkedActors_other": "{{count}} registered actors linked",
       "and": " and "
     },
-    "actorDailyCap": "You have created 30 actor pages in 24 hours, the most one account may. Run the validation again tomorrow: it will resume where it stopped."
+    "actorDailyCap": "You have created 30 actor pages in 24 hours, the most one account may. Run the validation again tomorrow: it will resume where it stopped.",
+    "lookingUp": "Looking for pages that already exist…"
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",

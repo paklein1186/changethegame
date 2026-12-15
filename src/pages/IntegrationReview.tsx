@@ -147,7 +147,7 @@ function DraftReview({ draftId }: { draftId: string }) {
   const dossier = parsed?.ok ? parsed.dossier : null;
   const org = dossier?.organisation;
 
-  const { data: matches = [] } = useQuery({
+  const { data: matches = [], isSuccess: matchesReady } = useQuery({
     queryKey: ["integration-matches", org?.nom, org?.site],
     enabled: !!org,
     queryFn: async () => {
@@ -163,7 +163,7 @@ function DraftReview({ draftId }: { draftId: string }) {
   const liveTitles = (dossier?.quetes ?? []).map((q, qi) => selection?.quests[qi]?.title.trim() || q.titre).join("\n");
   const settledTitles = useDebounce(liveTitles, 600);
   const titles = dossier?.quetes.length ? (settledTitles || liveTitles).split("\n") : [];
-  const { data: projectFound = [] } = useQuery({
+  const { data: projectFound = [], isSuccess: projectsReady, isPlaceholderData: projectsStale } = useQuery({
     queryKey: ["integration-project-matches", titles],
     enabled: titles.length > 0,
     placeholderData: keepPreviousData,
@@ -176,7 +176,7 @@ function DraftReview({ draftId }: { draftId: string }) {
 
   // Acteurs extérieurs et organisation porteuse : guildes et organisations de même nom (le dernier nom est l'organisation).
   const actorNames = [...(dossier?.acteurs ?? []).map((a) => a.nom), ...(org ? [org.nom] : [])];
-  const { data: actorFound = [] } = useQuery({
+  const { data: actorFound = [], isSuccess: actorsReady } = useQuery({
     queryKey: ["integration-actor-matches", actorNames],
     enabled: actorNames.length > 0,
     queryFn: async () => {
@@ -322,7 +322,13 @@ function DraftReview({ draftId }: { draftId: string }) {
   };
   /** Une quête cochée et créée ici doit avoir un objectif : c'est une mission, pas une activité ou un lieu. */
   const missingObjective = !!applied?.quests.some((q) => q.on && !q.link && (q.form ?? "quete") === "quete" && !q.objective?.trim());
-  const validable = canValidateHolder(holder, decision, companyDecision) && !missingObjective;
+  // Les fiches existantes doivent être connues avant de valider : sinon chaque choix vaut « créer », et une relance
+  // trop rapide a recréé en double une guilde et deux acteurs du dossier Territory Lab (2026-12-15).
+  const lookupsReady = (!org || matchesReady)
+    && (titles.length === 0 || (projectsReady && !projectsStale && settledTitles === liveTitles))
+    && (actorNames.length === 0 || actorsReady)
+    && !(linkedGuildId && guildPageLoading) && !(linkedCompanyId && companyPageLoading);
+  const validable = canValidateHolder(holder, decision, companyDecision) && !missingObjective && lookupsReady;
   const orgChoices = orgOptions(orgMatches);
   const hasSameGuild = orgMatches.some((m) => m.same);
   const later = dossier ? LATER_KEYS.filter((k) => Array.isArray((dossier as any)[k]) && (dossier as any)[k].length) : [];
@@ -866,6 +872,7 @@ function DraftReview({ draftId }: { draftId: string }) {
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+          {!lookupsReady && <span className="text-xs text-muted-foreground">{t("integrationReview.lookingUp")}</span>}
           <Button onClick={validate} disabled={!!running || !validable}>
             {running && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
             {withGuild && decision.kind === "link" ? t("integrationReview.validateLink") : t("integrationReview.validate")}

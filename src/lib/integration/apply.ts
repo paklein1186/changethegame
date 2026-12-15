@@ -77,8 +77,8 @@ export function countSteps(selection: IntegrationSelection, withTerritory: boole
   const holder = selection.holder ?? "guilde";
   const holders = (holderHasGuild(holder) ? 1 : 0) + (holderHasCompany(holder) ? 1 : 0) + (holder === "les_deux" ? 1 : 0);
   const quests = selection.quests.reduce((n, q) => n + (q.on ? 1 + (addsNeeds(q) ? q.needs.filter(Boolean).length : 0) : 0), 0);
-  // Un acteur coché sans fiche : sa fiche, puis ses liens.
-  const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on ? (a.link ? 0 : 1) + actorTargets(selection, a).length : 0), 0);
+  // Un acteur coché sans fiche : sa fiche, puis ses liens (ses quêtes, ou à défaut la guilde porteuse).
+  const actors = (selection.actors ?? []).reduce((n, a) => n + (a.on ? (a.link ? 0 : 1) + actorTargets(selection, a).length + (actorJoinsGuild(selection, a) ? 1 : 0) : 0), 0);
   return holders + pageUpdateSteps(selection) + (withTerritory ? 1 : 0) + quests + actors;
 }
 
@@ -99,6 +99,11 @@ export function actorTargets(selection: IntegrationSelection, actor: ActorChoice
     if (!q?.on || (q.form ?? "quete") !== "quete") return false;
     return q.link ? q.link.kind === "quest" && q.link.i_am_admin : withGuild;
   });
+}
+
+/** Un acteur qu'aucune quête retenue ne nomme rejoint le réseau de la guilde porteuse, comme partenaire. */
+export function actorJoinsGuild(selection: IntegrationSelection, actor: ActorChoice): boolean {
+  return actor.on && holderHasGuild(selection.holder ?? "guilde") && actorTargets(selection, actor).length === 0;
 }
 
 /** Les besoins vont dans une quête créée, ou dans une quête existante que la personne administre ; jamais ailleurs. */
@@ -397,7 +402,16 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
       link = { entity_type: "COMPANY", id: companyId };
     }
     const role = ACTOR_LINK_TYPE[dossier.acteurs[ai]?.role ?? "partenaire"] ?? "partner";
-    for (const qi of actorTargets(selection, actor)) {
+    const targets = actorTargets(selection, actor);
+    // Aucune quête ne le nomme : partenaire de la guilde porteuse, pour qu'il paraisse dans son réseau (PA, 2026-12-15).
+    // La base refuse ('skipped') une structure qui a des gestionnaires : elle n'est jamais déclarée sans son accord.
+    if (actorJoinsGuild(selection, actor) && guildId && !progress.actor_links[`${ai}.guild`]) {
+      const { data: status, error } = await client.rpc("link_dossier_actor" as any, { p_guild_id: guildId, p_entity_type: link.entity_type, p_entity_id: link.id } as any);
+      if (error) throw error;
+      progress.actor_links[`${ai}.guild`] = String(status);
+      await step();
+    }
+    for (const qi of targets) {
       const key = `${ai}.${qi}`;
       const questId = progress.quests[String(qi)] ?? selection.quests[qi]?.link?.id;
       if (progress.actor_links[key] || !questId) continue;

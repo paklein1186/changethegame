@@ -3,7 +3,7 @@ import { companyTypeFor, INTEGRATION_EXAMPLE, parseDossier, porteurFor, questRea
 import {
   actorProjectIndexes, canValidateHolder, decideActor, decideCompany, INVITE_ACTOR, type ActorMatch, type OrgMatch,
 } from "@/lib/integration/plan";
-import { actorTargets, addsNeeds, countSteps, type IntegrationSelection, type QuestChoice } from "@/lib/integration/apply";
+import { actorJoinsGuild, actorTargets, addsNeeds, countSteps, type IntegrationSelection, type QuestChoice } from "@/lib/integration/apply";
 
 const quest = (over: Partial<QuestChoice> = {}): QuestChoice => ({ on: true, visible: true, title: "Q", description: "", needs: [true], ...over });
 const match = (over: Partial<ActorMatch>): ActorMatch => ({ idx: 0, entity_type: "GUILD", id: "x", name: "X", i_am_admin: false, ...over });
@@ -86,6 +86,24 @@ describe("acteurs extérieurs", () => {
     expect(actorTargets(sel, sel.actors![0])).toEqual([0, 3]);
     // Une quête portée par une organisation seule n'a pas de guilde : pas de lien d'acteur possible.
     expect(actorTargets({ ...sel, holder: "organisation" }, sel.actors![0])).toEqual([3]);
+  });
+
+  it("un acteur qu'aucune quête retenue ne nomme rejoint le réseau de la guilde porteuse", () => {
+    const sel: IntegrationSelection = {
+      presentation: true, territory: false, holder: "guilde",
+      quests: [quest(), quest({ on: false })],
+      actors: [
+        { on: true, link: null, projects: [0] },
+        { on: true, link: null, projects: [] },
+        { on: true, link: null, projects: [1] },
+        { on: false, link: null, projects: [] },
+      ],
+    };
+    expect(sel.actors!.map((a) => actorJoinsGuild(sel, a))).toEqual([false, true, true, false]);
+    // Sans guilde porteuse, rien à rejoindre.
+    expect(actorJoinsGuild({ ...sel, holder: "organisation" }, sel.actors![1])).toBe(false);
+    // 1 quête + 1 besoin ; trois fiches ; un lien de quête et deux liens à la guilde.
+    expect(countSteps(sel, false)).toBe(1 + 2 + 3 + 1 + 2);
   });
 
   it("compte les écritures du porteur, des quêtes et des liens d'acteurs", () => {

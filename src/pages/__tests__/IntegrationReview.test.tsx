@@ -20,6 +20,7 @@ function builder(table: string) {
     if (table === "quests" && op === "select" && questRow) return { data: questRow, error: null };
     if (table === "territories") return { data: [{ id: "t1", name: "Province de Namur", name_i18n: {}, level: "PROVINCE", official_code: "BE-WNA" }], error: null };
     if (op === "insert") return { data: { id: `${table}-1` }, error: null };
+    if (op === "update") return { data: [{ id: `${table}-1` }], error: null };
     return { data: [], error: null };
   };
   const b: any = {
@@ -58,6 +59,13 @@ vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (k: string, o?: an
 import IntegrationReview from "../IntegrationReview";
 
 let actorFound: any[] = [];
+// Valider attend que les fiches existantes soient connues (titres stabilisés compris) : le bouton s'active alors.
+async function clickWhenReady(label: string) {
+  const button = (await screen.findByText(label)).closest("button") as HTMLButtonElement;
+  await waitFor(() => expect(button.disabled).toBe(false), { timeout: 3000 });
+  fireEvent.click(button);
+}
+
 const READS = ["rpc:find_integration_matches", "rpc:find_integration_project_matches", "rpc:find_integration_actor_matches"];
 
 function Where() {
@@ -88,7 +96,7 @@ describe("IntegrationReview", () => {
     expect(await screen.findByText("Province de Namur")).toBeTruthy();
     expect(screen.getByText("budget par projet")).toBeTruthy();
 
-    fireEvent.click(screen.getByText("integrationReview.validate"));
+    await clickWhenReady("integrationReview.validate");
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !READS.includes(c.table)).map((c) => c.table);
     expect(writes).toEqual([
@@ -127,10 +135,10 @@ describe("IntegrationReview", () => {
     show();
     expect(await screen.findByText("integrationReview.project.ask", { exact: false })).toBeTruthy();
     expect(screen.getByText("integrationReview.project.needsElsewhere", { exact: false })).toBeTruthy();
-    fireEvent.click(screen.getByText("integrationReview.validate"));
+    await clickWhenReady("integrationReview.validate");
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !READS.includes(c.table)).map((c) => c.table);
-    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:create_actor_company", "rpc:finish_integration", "assistant_watches"]);
+    expect(writes).toEqual(["guilds", "guild_members", "rpc:emit_ctg_for_contribution", "guild_territories", "rpc:request_quest_link", "rpc:create_actor_company", "rpc:link_dossier_actor", "rpc:finish_integration", "assistant_watches"]);
     expect(calls.find((c) => c.table === "assistant_watches")!.values.quest_ids).toEqual(["q9"]);
     expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "q9", p_entity_type: "GUILD", p_entity_id: "guilds-1", p_link_type: "partner" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
@@ -144,7 +152,7 @@ describe("IntegrationReview", () => {
     projectFound = [{ idx: 0, kind: "quest", id: "q9", name: "Ouvrir un jardin-école dans 5 communes", status: "OPEN", i_am_admin: true }];
     questRow = { guild_id: "g1", owner_type: null, owner_id: null };
     show();
-    fireEvent.click(await screen.findByText("integrationReview.validateLink"));
+    await clickWhenReady("integrationReview.validateLink");
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     expect(calls.filter((c) => c.table === "rpc:request_quest_link" && c.values.p_entity_type === "GUILD")).toEqual([]);
     expect(calls.find((c) => c.table === "quest_needs" && c.op === "insert")!.values).toMatchObject({ quest_id: "q9" });
@@ -158,7 +166,7 @@ describe("IntegrationReview", () => {
     actorFound = [{ idx: 0, entity_type: "COMPANY", id: "c7", name: "Banque éthique (exemple)", i_am_admin: false }];
     show();
     expect(await screen.findByText("integrationReview.actors.pending")).toBeTruthy();
-    fireEvent.click(screen.getByText("integrationReview.validate"));
+    await clickWhenReady("integrationReview.validate");
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     expect(calls.find((c) => c.table === "rpc:request_quest_link")!.values).toEqual({ p_quest_id: "quests-1", p_entity_type: "COMPANY", p_entity_id: "c7", p_link_type: "funder" });
     const finish = calls.find((c) => c.table === "rpc:finish_integration")!.values;
@@ -169,7 +177,7 @@ describe("IntegrationReview", () => {
     calls.length = 0; matches = []; projectFound = []; actorFound = [];
     show();
     fireEvent.click(await screen.findByText("integrationReview.holder.organisation"));
-    fireEvent.click(screen.getByText("integrationReview.validate"));
+    await clickWhenReady("integrationReview.validate");
     expect(await screen.findByText("page de l'organisation")).toBeTruthy();
     const writes = calls.filter((c) => c.op === "insert" || c.op === "rpc" && !READS.includes(c.table)).map((c) => c.table);
     expect(writes).not.toContain("guilds");
@@ -222,7 +230,7 @@ describe("IntegrationReview", () => {
     expect(await screen.findByText("integrationReview.actors.willCreate")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("integrationReview.actors.include"));
     expect(screen.queryByText("integrationReview.actors.willCreate")).toBeNull();
-    fireEvent.click(screen.getByText("integrationReview.validate"));
+    await clickWhenReady("integrationReview.validate");
     expect(await screen.findByText("page de la guilde")).toBeTruthy();
     expect(calls.some((c) => c.table === "rpc:create_actor_company")).toBe(false);
   });
