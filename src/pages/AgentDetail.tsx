@@ -142,14 +142,8 @@ export default function AgentDetail() {
   const hireMut = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
-      const hirePrice = Number((agent as any)?.hire_price ?? 0);
-      if (hirePrice > 0) {
-        const { processAgentPayment } = await import("@/lib/agentPayment");
-        const result = await processAgentPayment(user.id, hirePrice, id!, "hire");
-        if (!result.success) throw new Error(result.error || "Payment failed");
-      }
-      const { error } = await supabase.from("agent_hires").insert({ user_id: user.id, agent_id: id! } as any);
-      if (error) throw error;
+      const { hireAgent } = await import("@/lib/agentPayment");
+      await hireAgent(id!);
     },
     onSuccess: () => {
       toast.success(t("uiAgentDetail.agentHiredYouCanNowChat"));
@@ -158,7 +152,7 @@ export default function AgentDetail() {
       qc.invalidateQueries({ queryKey: ["my-agent-hires"] });
       qc.invalidateQueries({ queryKey: ["profile"] });
     },
-    onError: (e: any) => toast.error(e.message || t("uiAgentDetail.failedToHireAgent")),
+    onError: (e: any) => toast.error(e.message === "insufficient" ? t("uiAgentDetail.insufficientBalancePleaseTopUp") : (e.message || t("uiAgentDetail.failedToHireAgent"))),
   });
 
   const { data: spaces = [] } = useAgentSpaces(id, user?.id);
@@ -355,16 +349,6 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
   const sendText = useCallback(async (text: string) => {
     if (!text.trim() || streaming) return;
 
-    // Process usage payment if needed
-    if (costPerUse > 0) {
-      const { processAgentPayment } = await import("@/lib/agentPayment");
-      const result = await processAgentPayment(userId, costPerUse, agentId, "usage");
-      if (!result.success) {
-        toast.error(result.error || t("uiAgentDetail.insufficientBalancePleaseTopUp"));
-        return;
-      }
-    }
-
     setInput("");
     const userMsg: Msg = { role: "user", content: text.trim() };
     setMessages(prev => [...prev, userMsg]);
@@ -390,6 +374,7 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
 
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
+        if (resp.status === 402) throw new Error(t("uiAgentDetail.insufficientBalancePleaseTopUp"));
         throw new Error(err.error || "Failed to chat");
       }
 

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { callerClient, payAgentUse, usePlanQuota } from "../_shared/agent-payment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -93,134 +94,16 @@ serve(async (req) => {
       });
     }
 
-    // ─── Hybrid billing ───────────────────────────────────────────
-    const billingCurrency = agent.billing_currency || "credits";
-    let chargedAmount = 0;
-    let paymentType = "free"; // free | plan | credits | coins
-
-    if (billingCurrency !== "free") {
-      let usedPlan = false;
-
-      const { data: profile } = await adminClient
-        .from("profiles")
-        .select("agent_interactions_this_month, agent_interactions_reset_at")
-        .eq("id", user.id)
-        .single();
-
-      if (profile) {
-        const monthStart = new Date();
-        monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
-        let currentCount = profile.agent_interactions_this_month || 0;
-
-        if (!profile.agent_interactions_reset_at || new Date(profile.agent_interactions_reset_at) < monthStart) {
-          currentCount = 0;
-          await adminClient.from("profiles")
-            .update({ agent_interactions_this_month: 0, agent_interactions_reset_at: monthStart.toISOString() })
-            .eq("id", user.id);
-        }
-
-        const { data: sub } = await adminClient
-          .from("user_subscriptions")
-          .select("subscription_plans(monthly_agent_interactions)")
-          .eq("user_id", user.id)
-          .eq("status", "active")
-          .limit(1)
-          .maybeSingle();
-
-        const planQuota = (sub as any)?.subscription_plans?.monthly_agent_interactions || 0;
-
-        if (planQuota > 0 && currentCount < planQuota) {
-          await adminClient.from("profiles")
-            .update({ agent_interactions_this_month: currentCount + 1 })
-            .eq("id", user.id);
-          usedPlan = true;
-          paymentType = "plan";
-        }
+    // ─── Paiement : quota du plan, sinon pay_agent au nom de la personne (prix, monnaie et parts fixés par la base) ───
+    const isPaid = (agent.billing_currency || "credits") !== "free" && Number(agent.cost_per_use ?? 0) > 0
+      && agent.creator_user_id !== user.id;
+    if (isPaid && !(await usePlanQuota(adminClient, user.id))) {
+      const failure = await payAgentUse(callerClient(authHeader), { agentId });
+      if (failure) {
+        return new Response(JSON.stringify({ error: failure.error }), {
+          status: failure.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
-
-      if (!usedPlan) {
-        chargedAmount = agent.cost_per_use;
-        if (billingCurrency === "coins") {
-          paymentType = "coins";
-          const { error: spendErr } = await adminClient.rpc("spend_user_coins", {
-            _amount: agent.cost_per_use,
-            _type: "AGENT_USE",
-            _source: `Agent: ${agent.name}`,
-            _related_entity_type: "agent",
-            _related_entity_id: agentId,
-          });
-          if (spendErr) {
-            return new Response(JSON.stringify({
-              error: `Insufficient coins. This agent costs ${agent.cost_per_use} coins per interaction.`,
-            }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-          }
-        } else {
-          paymentType = "credits";
-          const { error: spendErr } = await adminClient.rpc("spend_user_credits", {
-            _amount: agent.cost_per_use,
-            _type: "AGENT_USE",
-            _source: `Agent: ${agent.name}`,
-            _related_entity_type: "agent",
-            _related_entity_id: agentId,
-          });
-          if (spendErr) {
-            return new Response(JSON.stringify({
-              error: `Insufficient credits. This agent costs ${agent.cost_per_use} credits per interaction.`,
-            }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-          }
-        }
-      }
-    }
-
-    // ─── Revenue sharing (hired agent: 75% creator, 15% platform, 10% commons) ──
-    if (chargedAmount > 0 && (paymentType === "credits" || paymentType === "coins")) {
-      const balanceField = paymentType === "coins" ? "coins_balance" : "credits_balance";
-      const creatorShare = Math.round(chargedAmount * 75) / 100;
-      const commonsShare = Math.round(chargedAmount * 10) / 100;
-
-      // Grant to creator
-      await adminClient.from("profiles")
-      // Grant to creator
-      const { data: creatorProfile } = await adminClient
-        .from("profiles")
-        .select(balanceField)
-        .eq("id", agent.creator_user_id)
-        .single();
-      if (creatorProfile) {
-        await adminClient.from("profiles")
-          .update({ [balanceField]: (creatorProfile as any)[balanceField] + creatorShare })
-          .eq("id", agent.creator_user_id);
-      }
-
-      // Commons pool
-      if (commonsShare > 0) {
-        const { data: setting } = await adminClient
-          .from("cooperative_settings")
-          .select("value")
-          .eq("key", "ctg_commons_wallet")
-          .maybeSingle();
-        const currentPool = setting ? Number((setting.value as any)?.amount || 0) : 0;
-        await adminClient.from("cooperative_settings")
-          .update({ value: { amount: currentPool + commonsShare }, updated_at: new Date().toISOString() })
-          .eq("key", "ctg_commons_wallet");
-      }
-
-      // Log revenue shares
-      const shares = [
-        { beneficiary_type: "user", beneficiary_id: agent.creator_user_id, share_pct: 75, amount: creatorShare },
-        { beneficiary_type: "platform", beneficiary_id: null, share_pct: 15, amount: Math.round(chargedAmount * 15) / 100 },
-        { beneficiary_type: "user", beneficiary_id: null, share_pct: 10, amount: commonsShare },
-      ];
-      await adminClient.from("revenue_share_records").insert(
-        shares.map(s => ({
-          agent_id: agentId,
-          beneficiary_type: s.beneficiary_type,
-          beneficiary_id: s.beneficiary_id,
-          share_pct: s.share_pct,
-          amount: s.amount,
-          currency: paymentType,
-        }))
-      );
     }
 
     // Increment usage count

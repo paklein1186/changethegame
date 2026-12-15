@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { callerClient, payAgentUse, usePlanQuota } from "../_shared/agent-payment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -270,135 +271,20 @@ Respond helpfully based on this context. If you don't know something specific ab
     // ─── Deep mode: a costlier answer (bigger model) the user opts into, always paid in credits ───
     const deepPrice = Number((agent as any).deep_price ?? 0);
     const isDeep = body.depth === "deep" && agent.agent_source === "webhook" && deepPrice > 0;
-    const unitPrice = isDeep ? deepPrice : agent.cost_per_use;
 
-    // ─── Hybrid billing ───────────────────────────────────────────
+    // ─── Paiement : le mode approfondi se paie toujours ; sinon gratuit, quota du plan, ou pay_agent au nom de la
+    //     personne (prix, monnaie et parts fixés par la base, 25 % à la guilde qui a admis l'agent).
     const billingCurrency = agent.billing_currency || "credits";
-    let chargedAmount = 0;
-    let paymentType = "free";
-
-    if (isDeep || (billingCurrency !== "free" && !freeByUnit && !freeByOwner)) {
-      let usedPlan = false;
-
-      const { data: profile } = await adminClient
-        .from("profiles")
-        .select("agent_interactions_this_month, agent_interactions_reset_at")
-        .eq("id", user.id)
-        .single();
-
-      if (profile) {
-        const monthStart = new Date();
-        monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
-        let currentCount = profile.agent_interactions_this_month || 0;
-
-        if (!profile.agent_interactions_reset_at || new Date(profile.agent_interactions_reset_at) < monthStart) {
-          currentCount = 0;
-          await adminClient.from("profiles")
-            .update({ agent_interactions_this_month: 0, agent_interactions_reset_at: monthStart.toISOString() })
-            .eq("id", user.id);
-        }
-
-        const { data: sub } = await adminClient
-          .from("user_subscriptions")
-          .select("subscription_plans(monthly_agent_interactions)")
-          .eq("user_id", user.id)
-          .eq("status", "active")
-          .limit(1)
-          .maybeSingle();
-
-        const planQuota = (sub as any)?.subscription_plans?.monthly_agent_interactions || 0;
-
-        if (!isDeep && planQuota > 0 && currentCount < planQuota) {
-          await adminClient.from("profiles")
-            .update({ agent_interactions_this_month: currentCount + 1 })
-            .eq("id", user.id);
-          usedPlan = true;
-          paymentType = "plan";
-        }
+    const isOwn = agent.creator_user_id === user.id;
+    const isPaid = !isOwn && (isDeep
+      || (billingCurrency !== "free" && Number(agent.cost_per_use ?? 0) > 0 && !freeByUnit && !freeByOwner));
+    if (isPaid && (isDeep || !(await usePlanQuota(adminClient, user.id)))) {
+      const failure = await payAgentUse(callerClient(authHeader), { agentId, unitAgentId: unitAgent.id, deep: isDeep });
+      if (failure) {
+        return new Response(JSON.stringify({ error: failure.error }), {
+          status: failure.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
       }
-
-      if (!usedPlan) {
-        chargedAmount = unitPrice;
-        if (billingCurrency === "coins") {
-          paymentType = "coins";
-          const { error: spendErr } = await adminClient.rpc("spend_user_coins", {
-            _amount: unitPrice,
-            _type: "AGENT_USE",
-            _source: `Unit Agent: ${agent.name} (${unitType})`,
-            _related_entity_type: "agent",
-            _related_entity_id: agentId,
-          });
-          if (spendErr) {
-            return new Response(JSON.stringify({
-              error: `Insufficient coins. This agent costs ${unitPrice} coins per interaction.`,
-            }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-          }
-        } else {
-          paymentType = "credits";
-          const { error: spendErr } = await adminClient.rpc("spend_user_credits", {
-            _amount: unitPrice,
-            _type: "AGENT_USE",
-            _source: `Unit Agent: ${agent.name} (${unitType})`,
-            _related_entity_type: "agent",
-            _related_entity_id: agentId,
-          });
-          if (spendErr) {
-            return new Response(JSON.stringify({
-              error: `Insufficient credits. This agent costs ${unitPrice} credits per interaction.`,
-            }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-          }
-        }
-      }
-    }
-
-    // ─── Revenue sharing (unit agent: 60% creator, 25% host guild, 15% platform) ──
-    if (chargedAmount > 0 && (paymentType === "credits" || paymentType === "coins")) {
-      const balanceField = paymentType === "coins" ? "coins_balance" : "credits_balance";
-      const creatorShare = Math.round(chargedAmount * 60) / 100;
-      const guildShare = Math.round(chargedAmount * 25) / 100;
-
-      // Grant to creator
-      const { data: creatorProfile } = await adminClient
-        .from("profiles")
-        .select(balanceField)
-        .eq("id", agent.creator_user_id)
-        .single();
-      if (creatorProfile) {
-        await adminClient.from("profiles")
-          .update({ [balanceField]: (creatorProfile as any)[balanceField] + creatorShare })
-          .eq("id", agent.creator_user_id);
-      }
-
-      // Grant to host guild (only for guild unit type)
-      if (unitType === "guild" && guildShare > 0) {
-        const { data: guild } = await adminClient
-          .from("guilds")
-          .select(balanceField)
-          .eq("id", unitId)
-          .single();
-        if (guild) {
-          await adminClient.from("guilds")
-            .update({ [balanceField]: (guild as any)[balanceField] + guildShare })
-            .eq("id", unitId);
-        }
-      }
-
-      // Log revenue shares
-      const shares = [
-        { beneficiary_type: "user", beneficiary_id: agent.creator_user_id, share_pct: 60, amount: creatorShare },
-        { beneficiary_type: "guild", beneficiary_id: unitType === "guild" ? unitId : null, share_pct: 25, amount: guildShare },
-        { beneficiary_type: "platform", beneficiary_id: null, share_pct: 15, amount: Math.round(chargedAmount * 15) / 100 },
-      ];
-      await adminClient.from("revenue_share_records").insert(
-        shares.map(s => ({
-          agent_id: agentId,
-          beneficiary_type: s.beneficiary_type,
-          beneficiary_id: s.beneficiary_id,
-          share_pct: s.share_pct,
-          amount: s.amount,
-          currency: paymentType,
-        }))
-      );
     }
 
     // Increment usage
