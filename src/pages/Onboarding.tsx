@@ -39,6 +39,7 @@ import {
   type PersonaType,
 } from "@/lib/personaLabels";
 import { matchesSearch } from "@/lib/searchText";
+import { joinEntity } from "@/lib/joinEntity";
 
 // ─── Step config ──────────────────────────────────────────────
 // Creative: 0=entry, 1=houses, 2=ground, 3=essence, 4=languages, 5=affiliations, 6=review, 7=people, 8=project, 9=service, 10=done
@@ -469,43 +470,16 @@ export default function Onboarding() {
         );
       }
 
-      // Save accepted affiliations — apply or join based on unit's join_policy
-      const joinOrApplyGuild = async (guildId: string) => {
-        const guild = stepGuilds.find(g => g.id === guildId);
-        const policy = guild?.join_policy ?? "APPROVAL_REQUIRED";
-        if (policy === "OPEN") {
-          // ignoreDuplicates : un admin déjà présent ne doit pas redevenir simple membre.
-          await supabase.from("guild_members").upsert([{
-            guild_id: guildId,
-            user_id: authUser.id,
-            role: "MEMBER" as const,
-          }], { onConflict: "guild_id,user_id", ignoreDuplicates: true }).select();
-        } else {
-          // Create application (APPROVAL_REQUIRED or INVITE_ONLY → needs admin validation)
-          const { data: existing } = await supabase.from("guild_applications")
-            .select("id").eq("guild_id", guildId).eq("applicant_user_id", authUser.id).maybeSingle();
-          if (!existing) {
-            await supabase.from("guild_applications").insert({
-              guild_id: guildId,
-              applicant_user_id: authUser.id,
-              status: "PENDING" as const,
-            });
-          }
-        }
+      // Affiliations acceptées : la base décide (join_entity) selon la règle d'entrée — membre si la guilde est
+      // ouverte, candidature si elle valide les entrées (une organisation, toujours), refus si elle est sur invitation.
+      // Un admin déjà présent reste admin (« déjà membre »). Les refus sont dits une fois, à la fin.
+      let inviteOnlyRefusals = 0;
+      const joinOrApply = async (type: "guild" | "company", entityId: string) => {
+        const result = await joinEntity(type, entityId);
+        if (!result.ok && result.refusal === "invite_required") inviteOnlyRefusals += 1;
       };
-
-      const joinOrApplyCompany = async (companyId: string) => {
-        // Companies always require application (no join_policy column)
-        const { data: existing } = await supabase.from("company_applications")
-          .select("id").eq("company_id", companyId).eq("applicant_user_id", authUser.id).maybeSingle();
-        if (!existing) {
-          await supabase.from("company_applications").insert({
-            company_id: companyId,
-            applicant_user_id: authUser.id,
-            status: "PENDING" as const,
-          });
-        }
-      };
+      const joinOrApplyGuild = (guildId: string) => joinOrApply("guild", guildId);
+      const joinOrApplyCompany = (companyId: string) => joinOrApply("company", companyId);
 
       for (const aff of suggestedAffiliations.filter(a => a.accepted && a.matchedEntityId)) {
         if (aff.matchedEntityType === "GUILD") {
@@ -523,6 +497,9 @@ export default function Onboarding() {
         } else {
           await joinOrApplyCompany(entityId);
         }
+      }
+      if (inviteOnlyRefusals > 0) {
+        toast({ title: t("joinEntity.refusal.invite_required"), description: t("joinEntity.onboardingInviteOnly", { count: inviteOnlyRefusals }) });
       }
 
       // Save selected follows

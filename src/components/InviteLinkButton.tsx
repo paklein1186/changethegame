@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Link2, Check, Copy, UserPlus, Mail, Loader2, Send } from "lucide-react";
+import { Link2, Check, Copy, UserPlus, Mail, Loader2, Send, RefreshCw } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getInviteUrl, type ShareEntityType } from "@/lib/shareUrl";
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { notifyUnitInvite } from "@/lib/membershipNotifications";
+import { createInvitation, type JoinEntityType } from "@/lib/joinEntity";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,6 +23,12 @@ interface Props {
   excludeUserIds?: string[];
 }
 
+/**
+ * Inviter dans une guilde, un pod ou une organisation : la base enregistre l'invitation (create_entity_invitation),
+ * nominative pour une personne choisie, ou un lien à usage unique (jeton, 14 jours) pour le lien copié et l'e-mail.
+ * C'est elle qui permet ensuite d'entrer, même sur invitation seulement (join_entity). Une quête garde son lien
+ * simple : on y entre par son cadre (join_quest).
+ */
 export function InviteLinkButton({ entityType, entityId, entityName, excludeUserIds = [] }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -29,16 +36,37 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [invitedUsers, setInvitedUsers] = useState<string[]>([]);
+  const [tokenUrl, setTokenUrl] = useState<string | null>(null);
+  const [creatingLink, setCreatingLink] = useState(false);
   const currentUser = useCurrentUser();
   const { toast } = useToast();
 
-  const inviteUrl = getInviteUrl(entityType as ShareEntityType, entityId);
+  const withToken = entityType !== "quest";
+  const inviteUrl = withToken ? tokenUrl : getInviteUrl(entityType as ShareEntityType, entityId);
+
+  // Un nouveau lien à usage unique ; null (et un message) si la base refuse.
+  const newTokenUrl = async (): Promise<string | null> => {
+    const { token, error } = await createInvitation(entityType as JoinEntityType, entityId);
+    if (error || !token) {
+      toast({ title: t("uiInviteLinkButton.failedToCreateLink"), variant: "destructive" });
+      return null;
+    }
+    return getInviteUrl(entityType as ShareEntityType, entityId, token);
+  };
+
+  const createLink = async () => {
+    setCreatingLink(true);
+    const url = await newTokenUrl();
+    setCreatingLink(false);
+    if (url) { setTokenUrl(url); setCopied(false); }
+  };
 
   const copyToClipboard = async () => {
+    if (!inviteUrl) return;
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      toast({ title: t("uiInviteLinkButton.linkCopied"), description: `Share this link to invite people to "${entityName}"` });
+      toast({ title: t("uiInviteLinkButton.linkCopied"), description: t("uiInviteLinkButton.linkCopiedHint", { name: entityName }) });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({ title: t("uiInviteLinkButton.failedToCopy"), variant: "destructive" });
@@ -51,13 +79,20 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
       return;
     }
 
-    // Texte, nom et lien écrits par la base ; seul un membre de l'entité peut inviter.
+    // L'invitation nominative lui permet d'entrer ; la notification (texte, nom, lien) est écrite par la base.
+    if (withToken) {
+      const { error } = await createInvitation(entityType as JoinEntityType, entityId, selectedUser.user_id);
+      if (error) {
+        toast({ title: t("uiInviteLinkButton.failedToInvite"), variant: "destructive" });
+        return;
+      }
+    }
     await notifyUnitInvite(entityType, entityId, selectedUser.user_id);
 
     setInvitedUsers((prev) => [...prev, selectedUser.user_id]);
     toast({
       title: t("uiInviteLinkButton.invitationSent"),
-      description: `${selectedUser.display_name || "User"} has been notified.`,
+      description: t("uiInviteLinkButton.userNotified", { name: selectedUser.display_name || t("uiInviteLinkButton.someone") }),
     });
   };
 
@@ -70,6 +105,9 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
 
     setSendingEmail(true);
     try {
+      // Chaque e-mail porte son propre lien à usage unique.
+      const url = withToken ? await newTokenUrl() : inviteUrl;
+      if (!url) return;
       const inviterName = currentUser.name || currentUser.email || "Someone";
       const { error } = await supabase.functions.invoke("send-invite-email", {
         body: {
@@ -78,7 +116,7 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
           entityType,
           entityId,
           entityName,
-          inviteUrl,
+          inviteUrl: url,
         },
       });
 
@@ -86,7 +124,7 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
 
       setEmailSent(true);
       setEmail("");
-      toast({ title: t("uiInviteLinkButton.emailSent"), description: `Invitation sent to ${trimmed}` });
+      toast({ title: t("uiInviteLinkButton.emailSent"), description: t("uiInviteLinkButton.emailSentTo", { email: trimmed }) });
       setTimeout(() => setEmailSent(false), 3000);
     } catch (err) {
       console.error("[InviteEmail] Failed:", err);
@@ -111,19 +149,31 @@ export function InviteLinkButton({ entityType, entityId, entityName, excludeUser
               <Link2 className="h-3.5 w-3.5 text-muted-foreground" /> {t("uiInviteLinkButton.shareInviteLink")}
             </p>
             <p className="text-xs text-muted-foreground mb-2">
-              {t("uiInviteLinkButton.anyoneWithThisLinkCanView")}{entityName}"
+              {withToken ? t("uiInviteLinkButton.oneUseLinkHint") : <>{t("uiInviteLinkButton.anyoneWithThisLinkCanView")}{entityName}"</>}
             </p>
-            <div className="flex gap-2">
-              <Input
-                value={inviteUrl}
-                readOnly
-                className="text-xs h-8"
-                onClick={(e) => (e.target as HTMLInputElement).select()}
-              />
-              <Button size="sm" variant="secondary" className="shrink-0 h-8 w-8 p-0" onClick={copyToClipboard}>
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {inviteUrl ? (
+              <div className="flex gap-2">
+                <Input
+                  value={inviteUrl}
+                  readOnly
+                  className="text-xs h-8"
+                  onClick={(e) => (e.target as HTMLInputElement).select()}
+                />
+                <Button size="sm" variant="secondary" className="shrink-0 h-8 w-8 p-0" onClick={copyToClipboard} aria-label={t("uiInviteLinkButton.copyLink")}>
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                </Button>
+                {withToken && (
+                  <Button size="sm" variant="ghost" className="shrink-0 h-8 w-8 p-0" onClick={createLink} disabled={creatingLink} aria-label={t("uiInviteLinkButton.createAnotherLink")}>
+                    {creatingLink ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <Button size="sm" variant="secondary" className="w-full" onClick={createLink} disabled={creatingLink}>
+                {creatingLink ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Link2 className="h-3.5 w-3.5 mr-1" />}
+                {t("uiInviteLinkButton.createLink")}
               </Button>
-            </div>
+            )}
           </div>
 
           <Separator />

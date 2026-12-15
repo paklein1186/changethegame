@@ -17,7 +17,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { IncomingBookings } from "@/components/home/IncomingBookings";
-import { notifyApplicationDecision } from "@/lib/membershipNotifications";
+import { decideJoinApplication } from "@/lib/joinEntity";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import { TrustRenewalWidget } from "@/components/trust/TrustRenewalWidget";
@@ -478,25 +478,10 @@ function PendingApplicationsSection({ apps, currentUserId }: { apps: PendingApp[
   const [adminNote, setAdminNote] = useState("");
   const [acting, setActing] = useState(false);
 
-  const TABLE_MAP: Record<string, any> = {
-    guild: { applications: "guild_applications", members: "guild_members", idCol: "guild_id" },
-    pod: { applications: "pod_applications", members: "pod_members", idCol: "pod_id" },
-    company: { applications: "company_applications", members: "company_members", idCol: "company_id" },
-  };
-
+  // La base vérifie que l'appelant décide, note la décision, inscrit la personne acceptée et la prévient.
   const handleAction = async (app: PendingApp, action: "APPROVED" | "REJECTED") => {
     setActing(true);
-    const cfg = TABLE_MAP[app.entityType];
-
-    const { error } = await (supabase
-      .from(cfg.applications)
-      .update({
-        status: action,
-        reviewed_at: new Date().toISOString(),
-        reviewed_by_user_id: currentUserId,
-        admin_note: adminNote.trim() || null,
-      })
-      .eq("id", app.id) as any);
+    const { error } = await decideJoinApplication(app.entityType, app.id, action === "APPROVED", adminNote);
 
     if (error) {
       toast({ title: t("uiNetworkDashboardTab.failedToUpdate"), description: error.message, variant: "destructive" });
@@ -504,14 +489,7 @@ function PendingApplicationsSection({ apps, currentUserId }: { apps: PendingApp[
       return;
     }
 
-    if (action === "APPROVED") {
-      const insertData: any = { [cfg.idCol]: app.entityId, user_id: app.applicant_user_id };
-      if (app.entityType !== "company") insertData.role = "MEMBER";
-      await (supabase.from(cfg.members).insert(insertData) as any);
-    }
-
     toast({ title: action === "APPROVED" ? t("uiNetworkDashboardTab.applicationApproved") : t("uiNetworkDashboardTab.applicationRejected") });
-    notifyApplicationDecision(app.entityType, app.id);
 
     setActing(false);
     setSelectedApp(null);

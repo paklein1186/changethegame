@@ -1033,7 +1033,7 @@ function buildServer(ctx: TokenCtx) {
   server.tool({
     name: "invite_member",
     description:
-      "Invite a user to join this guild. Creates a pending guild application and notifies them. Requires 'write' scope.",
+      "Invite a user to join this guild. Records a personal invitation (valid 14 days, lets them join even an invite-only guild) and notifies them. Requires 'write' scope.",
     inputSchema: {
       type: "object",
       properties: {
@@ -1052,19 +1052,23 @@ function buildServer(ctx: TokenCtx) {
         .eq("user_id", user_id)
         .maybeSingle();
       if (existing) throw new Error("User is already a member.");
-      const { data, error } = await admin
-        .from("guild_applications")
-        .upsert(
-          {
-            guild_id: ctx.guildId,
-            applicant_user_id: user_id,
-            status: "invited",
-            admin_note: message ?? null,
-          },
-          { onConflict: "guild_id,applicant_user_id" },
-        )
-        .select("id, status")
-        .single();
+      // Invitation nominative (entity_invitations), comme create_entity_invitation : elle permet à la personne
+      // d'entrer par join_entity, même dans une guilde sur invitation. Une invitation en cours est prolongée.
+      const expires = new Date(Date.now() + 14 * 86_400_000).toISOString();
+      const { data: current } = await admin
+        .from("entity_invitations")
+        .select("id")
+        .eq("entity_type", "GUILD")
+        .eq("entity_id", ctx.guildId)
+        .eq("invited_user_id", user_id)
+        .is("used_at", null)
+        .is("revoked_at", null)
+        .maybeSingle();
+      const { data, error } = current
+        ? await admin.from("entity_invitations").update({ expires_at: expires, created_by: ctx.createdBy }).eq("id", current.id).select("id").single()
+        : await admin.from("entity_invitations").insert({
+          entity_type: "GUILD", entity_id: ctx.guildId, invited_user_id: user_id, created_by: ctx.createdBy, expires_at: expires,
+        }).select("id").single();
       if (error) throw new Error(error.message);
       await admin.from("notifications").insert({
         user_id,
@@ -1074,7 +1078,7 @@ function buildServer(ctx: TokenCtx) {
         related_entity_type: "guild",
         related_entity_id: ctx.guildId,
       });
-      return { content: [{ type: "text", text: `Invite sent (application ${data.id}).` }] };
+      return { content: [{ type: "text", text: `Invite sent (invitation ${data.id}).` }] };
     },
   });
 
