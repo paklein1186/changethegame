@@ -10827,7 +10827,23 @@
     "basePlatformCommission": "Base platform commission",
     "minimumFinalRate": "Minimum final rate",
     "earned": "Earned",
-    "spent": "Spent"
+    "spent": "Spent",
+    "withdrawalRequestedDetail": "{{coins}} Coins → €{{eur}} reserved. A platform admin approves the request before the transfer.",
+    "withdrawalError": {
+      "insufficient_balance": "Your Coins balance does not cover this withdrawal.",
+      "below_minimum": "Withdrawals start at €1.",
+      "connect_required": "Set up your Stripe Connect account first.",
+      "rate_missing": "The Coins rate is not set: withdrawals are paused.",
+      "invalid_amount": "Invalid Coins amount."
+    },
+    "withdrawalStatus": {
+      "pending": "Awaiting approval",
+      "approved": "Approved",
+      "processing": "Transfer in progress",
+      "completed": "Paid",
+      "rejected": "Declined",
+      "failed": "Failed, Coins returned"
+    }
   },
   "uiSectionRenderer": {
     "getInTouch": "Get in touch",
