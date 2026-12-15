@@ -3274,6 +3274,7 @@
       "portal": "Overview",
       "ecosystem": "Ecosystem",
       "quests": "Quests",
+      "needs": "Needs",
       "living": "Living",
       "intelligence": "Intelligence",
       "graph": "Graph",
@@ -17546,6 +17547,30 @@
       "stripe_uncertain": "Stripe gave no clear answer: the request must be checked in Stripe.",
       "unknown": "unknown error"
     }
+  },
+  "territoryNeeds": {
+    "title": "Where to help in {{name}}",
+    "hint": "Open needs of the quests in this territory and everything it contains, most recent first.",
+    "previewTitle": "Open needs",
+    "previewHint": "What the quests of {{name}} are looking for right now.",
+    "seeAll_one": "See the need",
+    "seeAll_other": "See all {{count}} needs",
+    "forQuest": "Quest: {{quest}}",
+    "help": "I can help",
+    "postedAgo": "posted {{ago}}",
+    "budget": "Paid mission: {{amount}}",
+    "filterCategory": "Filter by category",
+    "filterArea": "Filter by place",
+    "allCategories": "All",
+    "allAreas": "All of {{name}}",
+    "count_one": "{{count}} need",
+    "count_other": "{{count}} needs",
+    "empty": "No open needs in this territory yet.",
+    "emptyFiltered": "No needs match these filters.",
+    "clearFilters": "See all needs",
+    "publishHint": "Leading a quest here? Post what it is missing from its page.",
+    "publishLink": "My quests",
+    "more": "See more needs"
   },
   "adminCommissionSettings": {
     "title": "Platform commission",
