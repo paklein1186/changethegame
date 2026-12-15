@@ -46,6 +46,7 @@ import { useFollow } from "@/hooks/useFollow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
+import { callFunction } from "@/lib/callFunction";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuildById, useGuildMembersWithProfiles, useServicesForGuild, useQuestsForGuild, useAchievementsForQuests, usePublicProfile } from "@/hooks/useEntityQueries";
 import { formatDistanceToNow } from "date-fns";
@@ -502,10 +503,30 @@ function GuildDetailView() {
   // Feature flags
   const fc = fc0(guild);
 
+  // Quitter fait tout perdre, formule en cours comprise (décision de PA, 2026-12-15) : la base retire tout
+  // (leave_guild) ; une cotisation en euros qui prélève encore est d'abord arrêtée chez Stripe (guild-leave).
   const leaveGuild = async () => {
-    await supabase.from("guild_members").delete().eq("guild_id", guild.id).eq("user_id", currentUser.id);
+    if (!confirm(t("uiGuildDetail.leaveConfirm"))) return;
+    let failure: string | null = null;
+    const { error } = await supabase.rpc("leave_guild" as never, { p_guild_id: guild.id } as never);
+    if (error && /subscription_running/.test(error.message ?? "")) {
+      const res = await callFunction<{ status: string }>("guild-leave", { guild_id: guild.id });
+      if (res.error) failure = res.error.code ?? "failed";
+    } else if (error) {
+      failure = /is_referent/.test(error.message ?? "") ? "is_referent" : "failed";
+    }
+    if (failure) {
+      toast({
+        title: t("uiGuildDetail.leaveFailed"),
+        description: failure === "is_referent" ? t("uiGuildDetail.leaveIsReferent") : undefined,
+        variant: "destructive",
+      });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["guild", id] });
     qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] });
+    qc.invalidateQueries({ queryKey: ["guild-membership", id] });
+    qc.invalidateQueries({ queryKey: ["guild-dues-in-order", id] });
     toast({ title: t("uiGuildDetail.leftGuild") });
   };
 

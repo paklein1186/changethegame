@@ -6509,7 +6509,10 @@
     "serviceDeleted": "Service supprimé",
     "partnerships": "Partenariats",
     "membersGuest": "La liste des membres est visible par les personnes connectées.",
-    "membersGuestLogin": "Se connecter"
+    "membersGuestLogin": "Se connecter",
+    "leaveConfirm": "Quitter cette guilde ? Vous perdez tout de suite votre adhésion, vos badges et votre siège ; une cotisation en cours s'arrête sans remboursement. Vous pourrez continuer à la suivre.",
+    "leaveFailed": "Impossible de quitter la guilde",
+    "leaveIsReferent": "Vous êtes référent·e d'une structure dans cette guilde : transmettez d'abord ce rôle depuis la page d'adhésion."
   },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "Aucune activité récente des personnes que vous suivez.",
@@ -15892,6 +15895,10 @@
     "commentReplyOn": {
       "title": "Réponse sur « {{target}} »",
       "body": "{{actor}} a répondu à votre commentaire : « {{snippet}} »"
+    },
+    "guildLeftPaidPlan": {
+      "title": "Cotisation arrêtée",
+      "body": "{{person}} a quitté {{guild}} : la cotisation que vous payiez pour cette personne est arrêtée, sans nouveau prélèvement"
     }
   },
   "guildDelete": {

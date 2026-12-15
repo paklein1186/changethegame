@@ -6509,7 +6509,10 @@
     "serviceDeleted": "Service deleted",
     "partnerships": "Partnerships",
     "membersGuest": "The member list is visible to signed-in people.",
-    "membersGuestLogin": "Sign in"
+    "membersGuestLogin": "Sign in",
+    "leaveConfirm": "Leave this guild? You immediately lose your membership, badges and seat; a running fee stops without refund. You can keep following it.",
+    "leaveFailed": "Could not leave the guild",
+    "leaveIsReferent": "You are the referent of an organisation in this guild: hand this role over first from the membership page."
   },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "No recent activity from people you follow yet.",
@@ -15892,6 +15895,10 @@
     "commentReplyOn": {
       "title": "Reply on “{{target}}”",
       "body": "{{actor}} replied to your comment: “{{snippet}}”"
+    },
+    "guildLeftPaidPlan": {
+      "title": "Membership fee stopped",
+      "body": "{{person}} left {{guild}}: the fee you paid for them is stopped, with no further charge"
     }
   },
   "guildDelete": {
