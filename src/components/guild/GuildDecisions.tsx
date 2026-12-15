@@ -35,6 +35,7 @@ import { AudiencePicker } from "@/components/guild/AudiencePicker";
 import { useEntityRoles, type EntityRole } from "@/hooks/useEntityRoles";
 import type { AudienceType, PermissionContext } from "@/lib/permissions";
 import { evaluateDecisionPermissions } from "@/lib/permissions";
+import { useGuildActionRights } from "@/hooks/useGuildActionRights";
 import { computeVoteWeights, GOVERNANCE_MODELS, type GovernanceModel } from "@/lib/governanceWeights";
 
 /* ───────── Types ───────── */
@@ -107,14 +108,16 @@ export function GuildDecisions({ guildId, entityType = "GUILD", entityId, isAdmi
     return decisions.filter((d: any) => (map[filterTab] || []).includes(d.status));
   }, [decisions, filterTab]);
 
-  // Hide drafts from non-admins
-  const visible = filtered.filter((d: any) => d.status !== "DRAFT" || isAdmin);
+  // Un brouillon n'est visible que de son auteur et des admins (même règle que la base).
+  const visible = filtered.filter((d: any) => d.status !== "DRAFT" || isAdmin || d.created_by === currentUserId);
 
   const viewing = decisions.find((d: any) => d.id === viewId);
 
-  // Determine who can propose decisions based on guild governance settings
-  const decisionProposerRole = featuresConfig?.decisionProposerRole || "ADMIN";
-  const canPropose = decisionProposerRole === "MEMBER" ? isMember : isAdmin;
+  // Voter et proposer dans une guilde : niveaux réglés dans « Qui peut… », vérifiés par la base (guild_action_allows).
+  // Une décision de quête garde ses propres règles.
+  const isGuildDecision = entityType === "GUILD";
+  const rights = useGuildActionRights({ guildId, features: featuresConfig, isAdmin, isMember, enabled: isGuildDecision && !!currentUserId });
+  const canPropose = isGuildDecision ? rights.propose : isAdmin;
 
   return (
     <div className="space-y-4">
@@ -137,10 +140,14 @@ export function GuildDecisions({ guildId, entityType = "GUILD", entityId, isAdmi
         <TabsList className="grid grid-cols-4 w-full max-w-sm">
           <TabsTrigger value="open">{t("guildDecisions.tabs.open")}</TabsTrigger>
           <TabsTrigger value="closed">{t("guildDecisions.tabs.closed")}</TabsTrigger>
-          {isAdmin && <TabsTrigger value="draft">{t("guildDecisions.tabs.drafts")}</TabsTrigger>}
+          {(isAdmin || canPropose) && <TabsTrigger value="draft">{t("guildDecisions.tabs.drafts")}</TabsTrigger>}
           <TabsTrigger value="all">{t("guildDecisions.tabs.all")}</TabsTrigger>
         </TabsList>
       </Tabs>
+
+      {isGuildDecision && !rights.loading && !rights.vote && (
+        <p className="text-sm text-muted-foreground">{t(`guildDecisions.voteLevelRequired.${rights.voteMinLevel}`)}</p>
+      )}
 
       {isLoading && <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>}
 
@@ -154,6 +161,7 @@ export function GuildDecisions({ guildId, entityType = "GUILD", entityId, isAdmi
               currentUserId={currentUserId}
               currentUserRole={currentUserRole}
               memberCount={memberCount}
+              mayVote={!isGuildDecision || rights.vote}
               guildId={guildId}
               onRefresh={() => qc.invalidateQueries({ queryKey: ["guild-decisions", entityType, ownerId] })}
               permissionContext={permissionContext}
@@ -357,8 +365,8 @@ function CreateDecisionForm({ guildId, entityType, entityId, userId, onCreated }
 }
 
 /* ═══════════ Decision Card ═══════════ */
-function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUserRole, memberCount, guildId, onRefresh, permissionContext }: {
-  decision: any; isAdmin: boolean; isMember: boolean; currentUserId: string; currentUserRole?: string; memberCount: number; guildId: string; onRefresh: () => void; permissionContext?: import("@/lib/permissions").PermissionContext;
+function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUserRole, memberCount, mayVote, guildId, onRefresh, permissionContext }: {
+  decision: any; isAdmin: boolean; isMember: boolean; currentUserId: string; currentUserRole?: string; memberCount: number; mayVote: boolean; guildId: string; onRefresh: () => void; permissionContext?: import("@/lib/permissions").PermissionContext;
 }) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -376,10 +384,11 @@ function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUs
   const decisionPerms = permissionContext
     ? evaluateDecisionPermissions(d, permissionContext)
     : null;
-  const canVote = decisionPerms
+  const canVote = mayVote && (decisionPerms
     ? decisionPerms.canVote && isOpen && !isScheduled
-    : isMember && isOpen && !isScheduled && (Array.isArray(d.eligible_roles) ? d.eligible_roles : ["MEMBER", "ADMIN"]).includes(currentUserRole || "MEMBER");
-  const canManageDecision = decisionPerms ? decisionPerms.canManage : isAdmin;
+    : isMember && isOpen && !isScheduled && (Array.isArray(d.eligible_roles) ? d.eligible_roles : ["MEMBER", "ADMIN"]).includes(currentUserRole || "MEMBER"));
+  // L'auteur gère sa propre décision, comme en base.
+  const canManageDecision = d.created_by === currentUserId || (decisionPerms ? decisionPerms.canManage : isAdmin);
 
   // Fetch votes
   const { data: votes = [] } = useQuery({
@@ -402,14 +411,22 @@ function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUs
   const shouldBeClosedByTime = status === "OPEN" && d.closes_at && isPast(new Date(d.closes_at));
 
   // Admin actions
+  // Une règle d'accès refuse une modification sans erreur : on regarde la ligne rendue avant d'annoncer un succès.
+  const updateDecision = async (patch: Record<string, unknown>): Promise<boolean> => {
+    const { data, error } = await supabase.from("decision_polls").update(patch as any).eq("id", d.id).select("id");
+    if (!error && data?.length) return true;
+    toast({ title: t("guildDecisions.toast.updateRefused"), description: error?.message, variant: "destructive" });
+    return false;
+  };
+
   const updateStatus = async (newStatus: string) => {
-    await supabase.from("decision_polls").update({ status: newStatus } as any).eq("id", d.id);
+    if (!(await updateDecision({ status: newStatus }))) return;
     onRefresh();
     toast({ title: t("guildDecisions.toast.statusChanged", { status: t(`guildDecisions.statuses.${STATUS_LABEL_KEYS[newStatus] ?? newStatus.toLowerCase()}`) }) });
   };
 
   const saveOutcome = async () => {
-    await supabase.from("decision_polls").update({ outcome_summary: outcomeTxt.trim() } as any).eq("id", d.id);
+    if (!(await updateDecision({ outcome_summary: outcomeTxt.trim() }))) return;
     setOutcomeEdit(false);
     onRefresh();
     toast({ title: t("guildDecisions.toast.outcomeSaved") });
@@ -523,22 +540,27 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
   const govModel = ((guildData as any)?.governance_model ?? "1h1v") as GovernanceModel;
   const govInfo = GOVERNANCE_MODELS[govModel] ?? GOVERNANCE_MODELS["1h1v"];
 
+  const voteRefused = (message?: string) =>
+    toast({ title: t("guildDecisions.toast.voteRefused"), description: message, variant: "destructive" });
+
   const castVote = async (optionIndex: number, value?: string, objectionReason?: string) => {
     // Compute weights
     const { raw_weight, applied_weight } = await computeVoteWeights(guildId, currentUserId);
 
     if (myVote) {
       if (!decision.allow_vote_change) { toast({ title: t("guildDecisions.toast.voteChangeNotAllowed") }); return; }
-      await supabase.from("decision_poll_votes").update({
+      const { data, error } = await supabase.from("decision_poll_votes").update({
         option_index: optionIndex, value: value || null, objection_reason: objectionReason || null,
         raw_weight, applied_weight,
-      } as any).eq("id", myVote.id);
+      } as any).eq("id", myVote.id).select("id");
+      if (error || !data?.length) { voteRefused(error?.message); return; }
     } else {
-      await supabase.from("decision_poll_votes").insert({
+      const { error } = await supabase.from("decision_poll_votes").insert({
         poll_id: decision.id, user_id: currentUserId, option_index: optionIndex,
         value: value || null, objection_reason: objectionReason || null,
         raw_weight, applied_weight,
       } as any);
+      if (error) { voteRefused(error.message); return; }
 
       // La personne qui a ouvert la décision : la base relit le vote.
       notifyDecisionVote(decision.id);

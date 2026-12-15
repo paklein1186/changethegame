@@ -4047,7 +4047,9 @@
       "statusChanged": "Décision {{status}}",
       "outcomeSaved": "Résultat enregistré",
       "voteChangeNotAllowed": "Le changement de vote n'est pas autorisé",
-      "voteRecorded": "Vote enregistré"
+      "voteRecorded": "Vote enregistré",
+      "voteRefused": "Votre vote n'a pas été enregistré",
+      "updateRefused": "La décision n'a pas été modifiée"
     },
     "form": {
       "titleLabel": "Titre / Question",
@@ -4110,7 +4112,12 @@
     "noObjections": "Aucune objection — consentement atteint",
     "quorumLine": "Quorum : {{current}}/{{target}}",
     "met": "Atteint",
-    "notMet": "Non atteint"
+    "notMet": "Non atteint",
+    "voteLevelRequired": {
+      "2": "Seuls les membres de la guilde, à jour de cotisation si elle en a une, votent ici.",
+      "3": "Seuls les membres actifs (un badge ou une formule de niveau 3) votent dans cette guilde.",
+      "5": "Seuls les admins votent dans cette guilde."
+    }
   },
   "guildRituals": {
     "title": "Réunions",
@@ -14728,7 +14735,8 @@
       "proposeDecisions": "Proposer des décisions",
       "vote": "Voter sur les décisions",
       "createQuests": "Créer des quêtes dans la guilde",
-      "createEvents": "Créer des événements"
+      "createEvents": "Créer des événements",
+      "seeDecisions": "Voir les décisions"
     },
     "options": {
       "public": "Tout le monde",
@@ -14736,13 +14744,18 @@
       "MEMBER": "Les membres",
       "ADMIN": "Les admins seulement",
       "MEMBERS": "Les membres",
-      "ADHERENTS": "Les adhérents à jour de cotisation"
+      "ADHERENTS": "Les adhérents à jour de cotisation",
+      "2": "Les membres (niveau 2)",
+      "2dues": "Les adhérents à jour (niveau 2)",
+      "3": "Les membres actifs (niveau 3)",
+      "5": "Les admins (niveau 5)"
     },
     "discussionOff": "La discussion est désactivée dans Outils → Fonctionnalités.",
     "save": "Enregistrer",
     "saved": "Règles enregistrées",
     "saveFailed": "Les règles n'ont pas pu être enregistrées",
-    "noDues": "La guilde n'a pas de cotisation : les règles « adhérents à jour » ne restreignent rien tant qu'il n'y en a pas."
+    "noDues": "La guilde n'a pas de cotisation : les règles « adhérents à jour » ne restreignent rien tant qu'il n'y en a pas.",
+    "levelsHint": "Niveau 3 : un badge ou une formule de niveau 3, réglés dans Badges. Une décision peut restreindre son vote à certains badges, jamais l'élargir."
   },
   "guildDuesMode": {
     "title": "Cotisation",
