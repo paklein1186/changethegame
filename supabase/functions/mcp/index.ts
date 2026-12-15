@@ -2046,6 +2046,8 @@ function stepHref(j = ANY8(), step = ANY8(), userId = "") {
       return null;
   }
 }
+var JOURNEYS_ANCHOR = "parcours";
+var JOURNEYS_HREF = `/#${JOURNEYS_ANCHOR}`;
 
 // src/lib/mcp/awaiting.ts
 var SITE7 = "https://changethegame.xyz";
