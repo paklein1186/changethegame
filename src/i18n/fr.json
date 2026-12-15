@@ -5150,17 +5150,17 @@
     },
     "actors": {
       "title": "Acteurs autour des projets ({{count}})",
-      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, en attente de leur accord. Pour les autres, si vous les gardez cochés, une fiche publique est créée à la validation, sans gestionnaire : la structure pourra demander à la gérer.",
+      "hint": "Ceux qui ont déjà une fiche sont reliés aux quêtes qu'ils soutiennent, ou à défaut au réseau de la guilde comme partenaires. Pour les autres, si vous les gardez cochés, une fiche publique est créée à la validation, sans gestionnaire : la structure pourra demander à la gérer.",
       "include": "Prendre en compte cet acteur",
       "link": "Relier à la fiche « {{name}} »",
       "invite": "Créer sa fiche (sans gestionnaire)",
-      "noProject": "Aucune quête du dossier n'est nommée pour cet acteur : vous pourrez le relier depuis la quête.",
+      "noProject": "Aucune quête du dossier ne le nomme : il rejoint le réseau de la guilde comme partenaire.",
       "projects": "Soutient : {{titles}}",
       "inviteText": "Texte d'invitation à envoyer vous-même",
       "copy": "Copier",
       "copied": "Copié",
       "pending": "En attente de son accord",
-      "willCreate": "Sa fiche sera créée à la validation, sans gestionnaire, et reliée aux quêtes qu'il soutient. La structure demande à la gérer, un admin de la plateforme valide ; ses liens attendent son accord.",
+      "willCreate": "Sa fiche sera créée à la validation, sans gestionnaire, et reliée comme partenaire aux quêtes qu'il soutient (ou à la guilde). La structure demande à la gérer, un admin de la plateforme valide ; elle pourra alors retirer ces liens.",
       "claimInvitation": "Bonjour {{name}},\n\nNous vous citons comme acteur de « {{project}} » sur changethegame, la plateforme où nous coordonnons nos projets. Votre structure y a une fiche, sans gestionnaire pour l'instant : vous pouvez demander à la gérer, puis accepter le lien avec ce projet.\n\n{{url}}\n\nÀ bientôt !",
       "notSame": "Ce n'est pas la même : lui créer sa fiche (sans gestionnaire)"
     },
@@ -5237,7 +5237,8 @@
       "linkedActors_other": "{{count}} acteurs déjà inscrits reliés",
       "and": " et "
     },
-    "actorDailyCap": "Vous avez créé 30 fiches d'acteurs en 24 heures, le maximum par compte. Relancez la validation demain : elle reprendra là où elle s'est arrêtée."
+    "actorDailyCap": "Vous avez créé 30 fiches d'acteurs en 24 heures, le maximum par compte. Relancez la validation demain : elle reprendra là où elle s'est arrêtée.",
+    "lookingUp": "Recherche des fiches qui existent déjà…"
   },
   "metaHome": {
     "badge": "Écosystème coopératif des territoires vivants",
