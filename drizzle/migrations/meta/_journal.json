@@ -1352,6 +1352,27 @@
       "when": 1797338879121,
       "tag": "0192_quest_need_loop",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1797339423237,
+      "tag": "0193_argent_suites_retraits_sequestre",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1797339443923,
+      "tag": "0194_subscription_plans_server",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1797339460950,
+      "tag": "0195_methodology_catalog_guild",
+      "breakpoints": true
     }
   ]
 }

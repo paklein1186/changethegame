@@ -2056,6 +2056,8 @@ export type Database = {
           created_at: string
           currency: string
           id: string
+          manual_resolved_at: string | null
+          manual_resolved_by: string | null
           processed_at: string | null
           refunded_at: string | null
           reserved_at: string | null
@@ -2076,6 +2078,8 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          manual_resolved_at?: string | null
+          manual_resolved_by?: string | null
           processed_at?: string | null
           refunded_at?: string | null
           reserved_at?: string | null
@@ -2095,6 +2099,8 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
+          manual_resolved_at?: string | null
+          manual_resolved_by?: string | null
           processed_at?: string | null
           refunded_at?: string | null
           reserved_at?: string | null
@@ -5002,6 +5008,72 @@ export type Database = {
           sort_order?: number | null
         }
         Relationships: []
+      }
+      entity_subscriptions: {
+        Row: {
+          billing_interval: string
+          canceled_at: string | null
+          created_at: string
+          created_by_user_id: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          member_discount: boolean
+          plan_id: string
+          seats: number
+          started_at: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          billing_interval: string
+          canceled_at?: string | null
+          created_at?: string
+          created_by_user_id?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          member_discount?: boolean
+          plan_id: string
+          seats: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          billing_interval?: string
+          canceled_at?: string | null
+          created_at?: string
+          created_by_user_id?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          member_discount?: boolean
+          plan_id?: string
+          seats?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       entity_suggestions: {
         Row: {
@@ -8109,6 +8181,7 @@ export type Database = {
       methodologies: {
         Row: {
           audiences: string[]
+          catalog_guild_id: string | null
           cover_image_url: string | null
           created_at: string
           created_by: string | null
@@ -8135,6 +8208,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audiences?: string[]
+          catalog_guild_id?: string | null
           cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
@@ -8160,6 +8234,7 @@ export type Database = {
         }
         Update: {
           audiences?: string[]
+          catalog_guild_id?: string | null
           cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
@@ -8184,6 +8259,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "methodologies_catalog_guild_id_fkey"
+            columns: ["catalog_guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "methodologies_detached_from_id_fkey"
             columns: ["detached_from_id"]
@@ -9827,6 +9909,43 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_extra_allowances: {
+        Row: {
+          consumed_at: string | null
+          consumed_entity_id: string | null
+          cost_credits: number
+          created_at: string
+          credit_transaction_id: string | null
+          id: string
+          kind: string
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          consumed_entity_id?: string | null
+          cost_credits: number
+          created_at?: string
+          credit_transaction_id?: string | null
+          id?: string
+          kind: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          consumed_at?: string | null
+          consumed_entity_id?: string | null
+          cost_credits?: number
+          created_at?: string
+          credit_transaction_id?: string | null
+          id?: string
+          kind?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       platform_commission_settings: {
         Row: {
           apply_plan_discount: boolean
@@ -10971,6 +11090,57 @@ export type Database = {
             foreignKeyName: "quest_email_invites_quest_id_fkey"
             columns: ["quest_id"]
             isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quest_escrow_remainders: {
+        Row: {
+          closed_at: string
+          created_at: string
+          deadline: string
+          decided_at: string | null
+          decided_by: string | null
+          notified_reminder_at: string | null
+          notified_start_at: string | null
+          quest_id: string
+          request_id: string | null
+          result: Json | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at: string
+          created_at?: string
+          deadline: string
+          decided_at?: string | null
+          decided_by?: string | null
+          notified_reminder_at?: string | null
+          notified_start_at?: string | null
+          quest_id: string
+          request_id?: string | null
+          result?: Json | null
+          status?: string
+        }
+        Update: {
+          closed_at?: string
+          created_at?: string
+          deadline?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          notified_reminder_at?: string | null
+          notified_start_at?: string | null
+          quest_id?: string
+          request_id?: string | null
+          result?: Json | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_escrow_remainders_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: true
             referencedRelation: "quests"
             referencedColumns: ["id"]
           },
@@ -13265,21 +13435,26 @@ export type Database = {
           max_attachment_size_mb: number | null
           max_courses: number | null
           max_guild_memberships: number | null
+          max_guilds_created: number | null
           max_pods: number | null
           max_services_active: number | null
           max_territories: number | null
+          member_discount_percent: number
           memory_engine_enabled: boolean | null
+          min_seats: number
           monthly_agent_interactions: number | null
           monthly_included_credits: number
           monthly_price_amount: number | null
           monthly_price_currency: string
           name: string
           partnership_proposals_enabled: boolean | null
+          price_per_seat: boolean
           stripe_price_id: string | null
           territory_intelligence_enabled: boolean | null
           updated_at: string
           visibility_ranking: string
           xp_multiplier: number
+          yearly_price_amount: number | null
         }
         ComputedFields: never
         Insert: {
@@ -13301,21 +13476,26 @@ export type Database = {
           max_attachment_size_mb?: number | null
           max_courses?: number | null
           max_guild_memberships?: number | null
+          max_guilds_created?: number | null
           max_pods?: number | null
           max_services_active?: number | null
           max_territories?: number | null
+          member_discount_percent?: number
           memory_engine_enabled?: boolean | null
+          min_seats?: number
           monthly_agent_interactions?: number | null
           monthly_included_credits?: number
           monthly_price_amount?: number | null
           monthly_price_currency?: string
           name: string
           partnership_proposals_enabled?: boolean | null
+          price_per_seat?: boolean
           stripe_price_id?: string | null
           territory_intelligence_enabled?: boolean | null
           updated_at?: string
           visibility_ranking?: string
           xp_multiplier?: number
+          yearly_price_amount?: number | null
         }
         Update: {
           ai_agents_enabled?: boolean | null
@@ -13336,21 +13516,26 @@ export type Database = {
           max_attachment_size_mb?: number | null
           max_courses?: number | null
           max_guild_memberships?: number | null
+          max_guilds_created?: number | null
           max_pods?: number | null
           max_services_active?: number | null
           max_territories?: number | null
+          member_discount_percent?: number
           memory_engine_enabled?: boolean | null
+          min_seats?: number
           monthly_agent_interactions?: number | null
           monthly_included_credits?: number
           monthly_price_amount?: number | null
           monthly_price_currency?: string
           name?: string
           partnership_proposals_enabled?: boolean | null
+          price_per_seat?: boolean
           stripe_price_id?: string | null
           territory_intelligence_enabled?: boolean | null
           updated_at?: string
           visibility_ranking?: string
           xp_multiplier?: number
+          yearly_price_amount?: number | null
         }
         Relationships: []
       }
@@ -14715,10 +14900,13 @@ export type Database = {
       }
       user_subscriptions: {
         Row: {
+          billing_interval: string | null
           canceled_at: string | null
           created_at: string
+          entity_subscription_id: string | null
           id: string
           is_current: boolean
+          member_discount: boolean
           plan_id: string
           started_at: string
           status: Database["public"]["Enums"]["subscription_status"]
@@ -14729,10 +14917,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          billing_interval?: string | null
           canceled_at?: string | null
           created_at?: string
+          entity_subscription_id?: string | null
           id?: string
           is_current?: boolean
+          member_discount?: boolean
           plan_id: string
           started_at?: string
           status?: Database["public"]["Enums"]["subscription_status"]
@@ -14742,10 +14933,13 @@ export type Database = {
           valid_until?: string | null
         }
         Update: {
+          billing_interval?: string | null
           canceled_at?: string | null
           created_at?: string
+          entity_subscription_id?: string | null
           id?: string
           is_current?: boolean
+          member_discount?: boolean
           plan_id?: string
           started_at?: string
           status?: Database["public"]["Enums"]["subscription_status"]
@@ -14755,6 +14949,13 @@ export type Database = {
           valid_until?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_entity_subscription_id_fkey"
+            columns: ["entity_subscription_id"]
+            isOneToOne: false
+            referencedRelation: "entity_subscriptions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "user_subscriptions_plan_id_fkey"
             columns: ["plan_id"]
@@ -15549,12 +15750,15 @@ export type Database = {
           amount_fiat: number
           amount_tokens: number
           avatar_url: string
+          can_mark: boolean
           completed_at: string
           connect_ready: boolean
           created_at: string
           currency: string
           current_rate: number
           id: string
+          manually_resolved: boolean
+          own_request: boolean
           processed_at: string
           refunded: boolean
           reserved: boolean
@@ -15611,6 +15815,21 @@ export type Database = {
         Args: { _drop: string[]; _keep: string }
         Returns: Json
       }
+      admin_quest_credit_escrows: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          backed: number
+          closed_at: string
+          escrow_credits: number
+          is_deleted: boolean
+          quest_id: string
+          remainder_deadline: string
+          remainder_status: string
+          status: string
+          title: string
+          unbacked: number
+        }[]
+      }
       affiliation_category: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: Json
@@ -15655,6 +15874,10 @@ export type Database = {
         Args: { _affiliation_id: string }
         Returns: undefined
       }
+      assign_structure_seat: {
+        Args: { p_entity_subscription_id: string; p_user_id: string }
+        Returns: Json
+      }
       assign_territory_steward: {
         Args: { p_territory_id: string; p_user_id: string }
         Returns: string
@@ -15674,6 +15897,10 @@ export type Database = {
       }
       begin_company_site_reading: {
         Args: { p_company_id: string }
+        Returns: Json
+      }
+      buy_plan_extra: {
+        Args: { p_kind: string; p_request_id: string }
         Returns: Json
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
@@ -15719,6 +15946,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      can_pay_structure_plan: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user: string }
+        Returns: boolean
       }
       can_read_quest_task: {
         Args: { _quest_id: string; _user_id: string; _visibility: string }
@@ -15776,6 +16007,10 @@ export type Database = {
         Args: { p_quest_id: string; p_remaining?: string }
         Returns: Json
       }
+      coin_withdrawal_manual_check: {
+        Args: { p_note: string; p_withdrawal_id: string }
+        Returns: string
+      }
       coin_withdrawal_notify: {
         Args: { p_sender: string; p_withdrawal_id: string }
         Returns: boolean
@@ -15810,6 +16045,7 @@ export type Database = {
         Returns: boolean
       }
       company_converted_to_guild: { Args: { _id: string }; Returns: string }
+      company_holds_shares: { Args: { p_company: string }; Returns: boolean }
       company_merged_into: { Args: { _id: string }; Returns: string }
       company_money_ref: { Args: { _id: string }; Returns: string }
       company_ref_count: {
@@ -15949,6 +16185,7 @@ export type Database = {
       create_methodology: {
         Args: {
           p_audiences?: string[]
+          p_catalog_guild_id?: string
           p_cover_image_url?: string
           p_description?: string
           p_facets?: Json
@@ -16030,6 +16267,15 @@ export type Database = {
           p_approve: boolean
           p_entity_type: string
           p_note?: string
+        }
+        Returns: Json
+      }
+      decide_quest_escrow_remainder: {
+        Args: {
+          p_choice: string
+          p_quest_id: string
+          p_recipients: Json
+          p_request_id: string
         }
         Returns: Json
       }
@@ -16154,6 +16400,10 @@ export type Database = {
         Args: { p_id: string; p_reason?: string }
         Returns: undefined
       }
+      end_plan_subscription: {
+        Args: { p_stripe_subscription_id: string }
+        Returns: Json
+      }
       ensure_capability_service: {
         Args: { _capability_id: string }
         Returns: string
@@ -16163,6 +16413,10 @@ export type Database = {
         Returns: undefined
       }
       ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
+      entity_admin_of: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user: string }
+        Returns: boolean
+      }
       entity_awaiting_claim: {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: boolean
@@ -16218,6 +16472,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      entity_member_of: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user: string }
+        Returns: boolean
+      }
       entity_missing: {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: {
@@ -16245,6 +16503,10 @@ export type Database = {
       }
       exchange_ctg_to_credits: {
         Args: { p_ctg_amount: number; p_user_id: string }
+        Returns: Json
+      }
+      expire_lapsed_plan_subscriptions: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       explore_needs: {
@@ -17236,6 +17498,18 @@ export type Database = {
           eco_region_scheme: string
         }[]
       }
+      mark_coin_withdrawal_failed: {
+        Args: { p_note: string; p_withdrawal_id: string }
+        Returns: Json
+      }
+      mark_coin_withdrawal_paid: {
+        Args: {
+          p_note: string
+          p_transfer_id?: string
+          p_withdrawal_id: string
+        }
+        Returns: Json
+      }
       mark_need_contribution_delivered: {
         Args: { p_proposal_id: string }
         Returns: undefined
@@ -17389,6 +17663,15 @@ export type Database = {
         }
         Returns: number
       }
+      methodology_check_catalog: {
+        Args: {
+          p_from: string
+          p_methodology_id: string
+          p_to: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       methodology_is_platform_admin: {
         Args: { p_user: string }
         Returns: boolean
@@ -17510,6 +17793,7 @@ export type Database = {
           valid_until: string
         }[]
       }
+      my_plan_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       my_platform_commission: {
         Args: { p_amount_cents: number; p_currency?: string }
         Returns: Json
@@ -17531,6 +17815,21 @@ export type Database = {
           payer_id: string
           payer_name: string
           used: boolean
+        }[]
+      }
+      my_structure_payers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          billing_interval: string
+          entity_id: string
+          entity_type: string
+          holds_shares: boolean
+          member_discount: boolean
+          name: string
+          seats: number
+          seats_used: number
+          subscription_id: string
+          valid_until: string
         }[]
       }
       name_seat_entity: {
@@ -17700,6 +17999,19 @@ export type Database = {
           p_rel_id: string
           p_rel_type: string
           p_sender: string
+          p_type: string
+          p_user: string
+        }
+        Returns: boolean
+      }
+      notification_write_system: {
+        Args: {
+          p_data?: Json
+          p_key: string
+          p_link: string
+          p_params: Json
+          p_rel_id: string
+          p_rel_type: string
           p_type: string
           p_user: string
         }
@@ -17878,6 +18190,81 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      plan_creation_used: {
+        Args: { p_kind: string; p_user: string }
+        Returns: number
+      }
+      plan_extra_cost: { Args: { p_kind: string }; Returns: number }
+      plan_limit_admit: {
+        Args: { p_entity_id: string; p_kind: string }
+        Returns: undefined
+      }
+      plan_limit_value: {
+        Args: {
+          p_kind: string
+          p_plan: Omit<
+            Database["public"]["Tables"]["subscription_plans"]["Row"],
+            Database["public"]["Tables"]["subscription_plans"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
+      plan_limits_waived: { Args: { p_user: string }; Returns: boolean }
+      plan_of_user: {
+        Args: { p_user: string }
+        Returns: {
+          ai_agents_enabled: boolean | null
+          ai_muse_mode: string
+          broadcast_enabled: boolean | null
+          can_create_company: boolean
+          can_create_territory: boolean | null
+          code: string
+          commission_discount_percentage: number
+          created_at: string
+          custom_guild_tools: boolean
+          description: string | null
+          free_quests_per_week: number
+          fundraising_tools_enabled: boolean | null
+          id: string
+          is_public: boolean
+          marketplace_fee_percent: number | null
+          max_attachment_size_mb: number | null
+          max_courses: number | null
+          max_guild_memberships: number | null
+          max_guilds_created: number | null
+          max_pods: number | null
+          max_services_active: number | null
+          max_territories: number | null
+          member_discount_percent: number
+          memory_engine_enabled: boolean | null
+          min_seats: number
+          monthly_agent_interactions: number | null
+          monthly_included_credits: number
+          monthly_price_amount: number | null
+          monthly_price_currency: string
+          name: string
+          partnership_proposals_enabled: boolean | null
+          price_per_seat: boolean
+          stripe_price_id: string | null
+          territory_intelligence_enabled: boolean | null
+          updated_at: string
+          visibility_ranking: string
+          xp_multiplier: number
+          yearly_price_amount: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "subscription_plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      plan_revert_to_free: { Args: { p_user: string }; Returns: undefined }
+      plan_subscription_member_status: {
+        Args: { p_stripe_subscription_id: string }
+        Returns: Json
+      }
+      plan_week_start: { Args: Record<PropertyKey, never>; Returns: string }
       platform_commission: {
         Args: { p_amount_cents: number; p_currency?: string; p_seller: string }
         Returns: Json
@@ -18047,6 +18434,30 @@ export type Database = {
         Args: { _contract_id: string }
         Returns: string
       }
+      quest_credit_claims: {
+        Args: { p_quest_id: string }
+        Returns: {
+          amount: number
+          at: string
+          funding_id: string
+          grp: number
+          user_id: string
+        }[]
+      }
+      quest_credit_refund: {
+        Args: { p_actor: string; p_quest_id: string }
+        Returns: Json
+      }
+      quest_credit_refund_plan: {
+        Args: { p_available: number; p_quest_id: string }
+        Returns: {
+          amount: number
+          funding_id: string
+          grp: number
+          part: number
+          user_id: string
+        }[]
+      }
       quest_current_cadre_version: {
         Args: { _quest_id: string }
         Returns: number
@@ -18074,6 +18485,8 @@ export type Database = {
       }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
       quest_escrow_amount: { Args: { p: Json }; Returns: number }
+      quest_escrow_lead_ids: { Args: { p_quest_id: string }; Returns: string[] }
+      quest_escrow_remainder: { Args: { p_quest_id: string }; Returns: Json }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
         Args: { _quest_id: string; _user_id: string }
@@ -18143,6 +18556,32 @@ export type Database = {
         Args: { p_natural_system_id: string }
         Returns: undefined
       }
+      record_entity_subscription: {
+        Args: {
+          p_buyer: string
+          p_entity_id: string
+          p_entity_type: string
+          p_interval: string
+          p_member_discount: boolean
+          p_plan_code: string
+          p_seats: number
+          p_stripe_customer_id: string
+          p_stripe_subscription_id: string
+          p_valid_until: string
+        }
+        Returns: Json
+      }
+      record_plan_subscription: {
+        Args: {
+          p_interval: string
+          p_member_discount: boolean
+          p_plan_code: string
+          p_stripe_subscription_id: string
+          p_user: string
+          p_valid_until: string
+        }
+        Returns: Json
+      }
       record_quest_visit: { Args: { p_quest_id: string }; Returns: undefined }
       referent_from_payment: {
         Args: {
@@ -18172,6 +18611,10 @@ export type Database = {
           total_released: number
           users_processed: number
         }[]
+      }
+      release_structure_seat: {
+        Args: { p_entity_subscription_id: string; p_user_id: string }
+        Returns: Json
       }
       remind_guild_dues_choice: {
         Args: Record<PropertyKey, never>
@@ -18393,6 +18836,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_methodology_catalog: {
+        Args: { p_guild_id: string; p_methodology_id: string }
+        Returns: boolean
+      }
       set_methodology_deleted: {
         Args: { p_deleted: boolean; p_methodology_id: string }
         Returns: undefined
@@ -18416,6 +18863,10 @@ export type Database = {
       set_plan_commission_discount: {
         Args: { p_percent: number; p_plan_id: string }
         Returns: number
+      }
+      set_plan_subscription_discount: {
+        Args: { p_member_discount: boolean; p_stripe_subscription_id: string }
+        Returns: undefined
       }
       set_platform_commission_settings: {
         Args: {
@@ -18502,6 +18953,10 @@ export type Database = {
             }
             Returns: undefined
           }
+      settle_quest_escrow_remainders: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       share_profile_signals: { Args: { p_signals: Json }; Returns: Json }
       simulate_platform_commission: {
         Args: {
@@ -18564,6 +19019,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      structure_seat_members: {
+        Args: { p_entity_subscription_id: string }
+        Returns: {
+          avatar_url: string
+          has_other_plan: boolean
+          has_seat: boolean
+          name: string
+          user_id: string
+        }[]
+      }
+      subscription_payer_is_member: {
+        Args: { p_entity_id: string; p_entity_type: string; p_user: string }
+        Returns: boolean
+      }
       suggest_entity_details: {
         Args: {
           p_entity_id: string
@@ -18583,6 +19052,14 @@ export type Database = {
           p_reason?: string
         }
         Returns: string
+      }
+      sync_plan_subscription: {
+        Args: {
+          p_seats: number
+          p_stripe_subscription_id: string
+          p_valid_until: string
+        }
+        Returns: Json
       }
       take_back_seat: {
         Args: { p_reason?: string; p_seat_id: string }
