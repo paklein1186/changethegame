@@ -3046,8 +3046,6 @@
     "rewardsOnCompletion": "Récompenses distribuées à la fin de la quête."
   },
   "contributionLog": {
-    "distributed": "Distribué ✓",
-    "previewDistribution": "Prévisualiser la répartition",
     "logContribution": "Enregistrer une contribution",
     "stats": {
       "contributors": "Contributeurs",
@@ -3123,20 +3121,6 @@
       "dash": "—",
       "dealCommission": "affaire de {{value}} € · {{pct}}% de commission",
       "dealFindersFee": "affaire de {{value}} € · {{pct}}% de commission d'apport"
-    },
-    "previewDialog": {
-      "title": "Aperçu du Value Pie",
-      "totalBudget": "Budget total",
-      "contributorPool": "Pool contributeurs",
-      "guildPct": "Guilde ({{pct}}%)",
-      "territoryAndCtg": "Territoire ({{territoryPct}}%) + CTG ({{ctgPct}}%)",
-      "contributorHeader": "Contributeur",
-      "shareHeader": "Part %",
-      "ctgHeader": "🟡 $CTG",
-      "estimateNote": "Ces montants sont des estimations basées sur les contributions actuelles.",
-      "cancel": "Annuler",
-      "distributing": "Distribution du $CTG…",
-      "confirmAndDistribute": "Confirmer et distribuer"
     },
     "unknown": "Inconnu"
   },
@@ -12751,13 +12735,6 @@
     "memoryEntryAdded": "Entrée de mémoire ajoutée",
     "memoryEntryUpdated": "Entrée de mémoire mise à jour",
     "memoryEntryDeleted": "Entrée de mémoire supprimée"
-  },
-  "uiUseValuePie": {
-    "failedToFetchContributions": "Impossible de récupérer les contributions",
-    "noContributionsToDistribute": "Aucune contribution à répartir",
-    "totalWeightedUnitsIsZero": "Le total des unités pondérées est nul",
-    "failedToSaveValuePie": "Impossible d'enregistrer le partage de valeur",
-    "valuePieDistributed": "🟩 Partage de valeur distribué !"
   },
   "uiUseXpCredits": {
     "creditsEarned": "Crédits gagnés",

@@ -1,17 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { personName } from "@/lib/deletedAccount";
 import { useQuestContributions, useLogContribution } from "@/hooks/useContributionLog";
-import { useValuePieActions } from "@/hooks/useValuePie";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
-  CheckCircle2, FileText, Shield, Star, Plus, ChevronDown, ChevronUp, Zap, Award, BookOpen, Scale, Eye, Paperclip
+  CheckCircle2, FileText, Shield, Star, Plus, ChevronDown, ChevronUp, Zap, Award, BookOpen, Paperclip
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { ValuePieChart } from "./ValuePieChart";
 import { LogContributionDialog } from "@/components/ocu/LogContributionDialog";
@@ -53,10 +51,6 @@ interface Props {
   questOwnerId: string;
   guildId?: string | null;
   territoryId?: string | null;
-  questCoinBudget?: number;
-  guildPercent?: number;
-  territoryPercent?: number;
-  ctgPercent?: number;
   valuePieCalculated?: boolean;
   isCoHost?: boolean;
   isGuildAdmin?: boolean;
@@ -117,10 +111,6 @@ export function ContributionLogPanel({
   questOwnerId,
   guildId,
   territoryId,
-  questCoinBudget = 0,
-  guildPercent = 10,
-  territoryPercent = 5,
-  ctgPercent = 5,
   valuePieCalculated = false,
   isCoHost = false,
   isGuildAdmin = false,
@@ -129,66 +119,17 @@ export function ContributionLogPanel({
   const currentUser = useCurrentUser();
   const { data: contributions = [], isLoading } = useQuestContributions(questId);
   const { verifyContribution } = useLogContribution();
-  const { calculateAndDistribute } = useValuePieActions();
 
   const [expanded, setExpanded] = useState(true);
-  const [distributing, setDistributing] = useState(false);
-  const [showPreviewDialog, setShowPreviewDialog] = useState(false);
   const [showOCUModal, setShowOCUModal] = useState(false);
 
   const isOwner = currentUser.id === questOwnerId;
   const canVerify = isOwner || isCoHost || isGuildAdmin;
 
-  const handleDistribute = async () => {
-    if (distributing) return;
-    setDistributing(true);
-    const guildAmt = Math.round(questCoinBudget * (guildPercent / 100) * 100) / 100;
-    const territoryAmt = Math.round(questCoinBudget * (territoryPercent / 100) * 100) / 100;
-    const ctgAmt = Math.round(questCoinBudget * (ctgPercent / 100) * 100) / 100;
-    const contributorPool = Math.round((questCoinBudget - guildAmt - territoryAmt - ctgAmt) * 100) / 100;
-    await calculateAndDistribute({
-      questId,
-      contributorPoolTokens: contributorPool,
-      guildId: guildId ?? null,
-      guildTokens: guildAmt,
-      territoryId: territoryId ?? undefined,
-      territoryTokens: territoryAmt,
-      ctgTokens: ctgAmt,
-    });
-    setDistributing(false);
-  };
-
   // Aggregate stats
   const totalXp = contributions.reduce((s, c) => s + c.xp_earned, 0);
   const totalWeightedUnits = contributions.reduce((s, c) => s + (Number((c as any).weighted_units) || 0), 0);
   const uniqueContributors = new Set(contributions.map((c) => c.user_id)).size;
-
-  // Preview simulation
-  const previewData = useMemo(() => {
-    if (totalWeightedUnits === 0 || questCoinBudget <= 0) return [];
-    const guildAmt = Math.round(questCoinBudget * (guildPercent / 100) * 100) / 100;
-    const territoryAmt = Math.round(questCoinBudget * (territoryPercent / 100) * 100) / 100;
-    const ctgAmt = Math.round(questCoinBudget * (ctgPercent / 100) * 100) / 100;
-    const pool = Math.round((questCoinBudget - guildAmt - territoryAmt - ctgAmt) * 100) / 100;
-    const byContributor = new Map<string, { wu: number; name: string }>();
-    contributions.forEach((c) => {
-      const wu = Number((c as any).weighted_units) || 0;
-      const existing = byContributor.get(c.user_id);
-      if (existing) { existing.wu += wu; }
-      else { byContributor.set(c.user_id, { wu, name: personName(c.profile, t, t("contributionLog.unknown")) }); }
-    });
-    return Array.from(byContributor.entries()).map(([uid, { wu, name }]) => {
-      const sharePct = totalWeightedUnits > 0 ? wu / totalWeightedUnits : 0;
-      return { userId: uid, name, wu, sharePct, tokens: Math.round(sharePct * pool * 100) / 100 };
-    }).sort((a, b) => b.wu - a.wu);
-  }, [contributions, totalWeightedUnits, questCoinBudget, guildPercent, territoryPercent, ctgPercent]);
-
-  const previewContributorPool = useMemo(() => {
-    const guildAmt = Math.round(questCoinBudget * (guildPercent / 100) * 100) / 100;
-    const territoryAmt = Math.round(questCoinBudget * (territoryPercent / 100) * 100) / 100;
-    const ctgAmt = Math.round(questCoinBudget * (ctgPercent / 100) * 100) / 100;
-    return Math.round((questCoinBudget - guildAmt - territoryAmt - ctgAmt) * 100) / 100;
-  }, [questCoinBudget, guildPercent, territoryPercent, ctgPercent]);
 
   return (
     <div className="space-y-3">
@@ -203,22 +144,6 @@ export function ContributionLogPanel({
           <Badge variant="secondary" className="text-xs">{contributions.length}</Badge>
         </button>
         <div className="flex gap-1.5">
-          {isOwner && contributions.length > 0 && questCoinBudget > 0 && (
-            valuePieCalculated ? (
-              <Button variant="outline" size="sm" className="h-7 text-xs gap-1" disabled>
-                <CheckCircle2 className="h-3 w-3 text-emerald-600" /> {t("contributionLog.distributed")}
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 text-xs gap-1 border-emerald-500/30 text-emerald-600"
-                onClick={() => setShowPreviewDialog(true)}
-              >
-                <Eye className="h-3 w-3" /> {t("contributionLog.previewDistribution")}
-              </Button>
-            )
-          )}
           {currentUser.id && !valuePieCalculated && (
             <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={() => setShowOCUModal(true)}>
               <Plus className="h-3 w-3" /> {t("contributionLog.logContribution")}
@@ -341,68 +266,6 @@ export function ContributionLogPanel({
         guildId={guildId}
         territoryId={territoryId}
       />
-
-      {/* Distribution Preview Dialog */}
-      <Dialog open={showPreviewDialog} onOpenChange={setShowPreviewDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-sm">
-              <Scale className="h-4 w-4 text-emerald-600" /> {t("contributionLog.previewDialog.title")}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-muted-foreground">{t("contributionLog.previewDialog.totalBudget")}</p>
-                <p className="font-bold text-emerald-600">{questCoinBudget} 🟩</p>
-              </div>
-              <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-muted-foreground">{t("contributionLog.previewDialog.contributorPool")}</p>
-                <p className="font-bold text-emerald-600">{previewContributorPool} 🟩</p>
-              </div>
-              <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-muted-foreground">{t("contributionLog.previewDialog.guildPct", { pct: guildPercent })}</p>
-                <p className="font-medium">{Math.round(questCoinBudget * (guildPercent / 100) * 100) / 100}</p>
-              </div>
-              <div className="rounded-md bg-muted/50 p-2">
-                <p className="text-muted-foreground">{t("contributionLog.previewDialog.territoryAndCtg", { territoryPct: territoryPercent, ctgPct: ctgPercent })}</p>
-                <p className="font-medium">{Math.round(questCoinBudget * ((territoryPercent + ctgPercent) / 100) * 100) / 100}</p>
-              </div>
-            </div>
-            <div className="space-y-1 max-h-[200px] overflow-y-auto">
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 text-[10px] text-muted-foreground font-medium border-b border-border pb-1">
-                <span>{t("contributionLog.previewDialog.contributorHeader")}</span>
-                <span className="text-right">{t("contributionLog.previewDialog.shareHeader")}</span>
-                <span className="text-right">{t("contributionLog.previewDialog.ctgHeader")}</span>
-              </div>
-              {previewData.map((p) => (
-                <div key={p.userId} className="grid grid-cols-[1fr_auto_auto] gap-2 text-xs items-center">
-                  <span className="truncate">{p.name}</span>
-                  <span className="text-right text-muted-foreground">{(p.sharePct * 100).toFixed(1)}%</span>
-                  <span className="text-right font-medium text-emerald-600">{p.tokens}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground italic">
-              {t("contributionLog.previewDialog.estimateNote")}
-            </p>
-          </div>
-          <DialogFooter className="gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setShowPreviewDialog(false)}>{t("contributionLog.previewDialog.cancel")}</Button>
-            <Button
-              size="sm"
-              className="gap-1"
-              onClick={async () => {
-                setShowPreviewDialog(false);
-                await handleDistribute();
-              }}
-              disabled={distributing}
-            >
-              <Scale className="h-3 w-3" /> {distributing ? t("contributionLog.previewDialog.distributing") : t("contributionLog.previewDialog.confirmAndDistribute")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

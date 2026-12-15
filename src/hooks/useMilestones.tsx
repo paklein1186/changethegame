@@ -1,9 +1,8 @@
-import { useCallback, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePersona } from "@/hooks/usePersona";
-import { useToast } from "@/hooks/use-toast";
 
 // ─── Types ──────────────────────────────────────────────────
 export interface Milestone {
@@ -48,16 +47,13 @@ export interface MilestoneWithProgress extends Milestone {
   isAcknowledged: boolean;
 }
 
-// Session-level guard: prevents the same milestone being awarded twice
-// when several checks run concurrently (stale React Query cache).
-const inFlightMilestones = new Set<string>();
+// Lecture seule : un jalon ne se valide ni ne se récompense depuis le navigateur (décision de PA du 2026-12-11,
+// « Mes parcours » calcule les étapes depuis l'état réel ; completeMilestone retiré le 2026-12-15).
 
 // ─── Hook: useMilestones ────────────────────────────────────
 export function useMilestones() {
   const { user } = useAuth();
   const { persona } = usePersona();
-  const qc = useQueryClient();
-  const { toast } = useToast();
 
   // Fetch all enabled milestones
   const { data: milestones = [] } = useQuery({
@@ -121,117 +117,10 @@ export function useMilestones() {
     return milestonesWithProgress.find((m) => m.isCompleted && !m.isAcknowledged);
   }, [milestonesWithProgress]);
 
-  // Acknowledge a milestone popup
-  const acknowledgeMilestone = useCallback(
-    async (milestoneId: string) => {
-      if (!user?.id) return;
-      await supabase
-        .from("user_milestones")
-        .update({ acknowledged_at: new Date().toISOString() })
-        .eq("user_id", user.id)
-        .eq("milestone_id", milestoneId);
-
-      // Update last popup time on profile
-      await supabase
-        .from("profiles")
-        .update({ last_milestone_popup_at: new Date().toISOString() } as any)
-        .eq("user_id", user.id);
-
-      qc.invalidateQueries({ queryKey: ["user-milestones", user.id] });
-    },
-    [user?.id, qc]
-  );
-
-  // Complete a milestone + deliver reward
-  const completeMilestone = useCallback(
-    async (milestoneCode: string) => {
-      if (!user?.id) return;
-      const milestone = milestones.find((m) => m.code === milestoneCode);
-      if (!milestone) return;
-
-      // Guard against duplicate awards within the same session/tab
-      const guardKey = `${user.id}:${milestone.id}`;
-      if (inFlightMilestones.has(guardKey)) return;
-      inFlightMilestones.add(guardKey);
-
-      try {
-      // Check cached state first
-      const existing = userMilestones.find((u) => u.milestone_id === milestone.id);
-      if (existing?.completed_at) return;
-
-      // Authoritative check against the DB (cache may be stale → duplicate rewards)
-      const { data: dbRow } = await supabase
-        .from("user_milestones")
-        .select("completed_at")
-        .eq("user_id", user.id)
-        .eq("milestone_id", milestone.id)
-        .maybeSingle();
-      if ((dbRow as any)?.completed_at) return;
-
-      // Upsert user_milestone
-      const { error } = await supabase.from("user_milestones").upsert(
-        {
-          user_id: user.id,
-          milestone_id: milestone.id,
-          completed_at: new Date().toISOString(),
-          reward_delivered: milestone.reward_type !== "NONE",
-        },
-        { onConflict: "user_id,milestone_id" }
-      );
-      if (error) return;
-
-
-      // Deliver reward
-      if (milestone.reward_type === "XP" && milestone.reward_amount > 0) {
-        // Insert XP event
-        await supabase.from("xp_events").insert({
-          user_id: user.id,
-          event_type: "MILESTONE_REWARD",
-          xp_amount: milestone.reward_amount,
-          source_entity_type: "milestone",
-          source_entity_id: milestone.id,
-        } as any);
-        // Update profile XP
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("xp")
-          .eq("user_id", user.id)
-          .single();
-        if (profile) {
-          await supabase
-            .from("profiles")
-            .update({ xp: (profile.xp ?? 0) + milestone.reward_amount })
-            .eq("user_id", user.id);
-        }
-      } else if (milestone.reward_type === "CREDITS" && milestone.reward_amount > 0) {
-        // Insert credit transaction
-        await supabase.from("credit_transactions").insert({
-          user_id: user.id,
-          type: "EARNED_ACTION",
-          amount: milestone.reward_amount,
-          source: `Milestone: ${milestone.title}`,
-          related_entity_type: "milestone",
-          related_entity_id: milestone.id,
-        });
-        // Le solde ne s'écrit pas depuis le navigateur (protect_profile_sensitive_fields) ni ne s'y lit.
-      }
-
-      qc.invalidateQueries({ queryKey: ["user-milestones", user.id] });
-      qc.invalidateQueries({ queryKey: ["user-profile"] });
-      } finally {
-        inFlightMilestones.delete(guardKey);
-      }
-    },
-    [user?.id, milestones, userMilestones, qc]
-
-  );
-
   return {
     milestones: milestonesWithProgress,
     completedCount,
     totalCount,
     pendingPopup,
-    acknowledgeMilestone,
-    completeMilestone,
   };
 }
