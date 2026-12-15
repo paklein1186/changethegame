@@ -24,7 +24,8 @@ export type PendingKind =
   | "territory_steward_invitation"
   | "need_response"
   | "need_response_invitation"
-  | "quest_escrow_remainder";
+  | "quest_escrow_remainder"
+  | "quest_cohost";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -46,6 +47,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "territory_steward",
   "territory_steward_invitation",
   "need_response_invitation",
+  "quest_cohost",
   "role_request",
   "affiliation",
   "claim",
@@ -104,6 +106,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "need_response":
       // Une réponse : sa fiche, où l'on accepte ou refuse ; plusieurs dans la même quête : ses contributions.
       return a.total === 1 ? `/apports/${a.first_id}` : `/quests/${id}?tab=explore`;
+    case "quest_cohost":
+      // L'onglet Quêtes de la structure, où ses admins acceptent ou refusent (PendingAffiliationRequests).
+      return a.context_type === "COMPANY" ? `/companies/${id}?tab=quests` : `/guilds/${id}?tab=quests`;
     case "need_response_invitation":
       // La fiche de l'apport, où la personne invitée accepte ou refuse (la plus récente s'il y en a plusieurs).
       return `/apports/${a.first_id}`;

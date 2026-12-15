@@ -136,9 +136,15 @@ export function useAddQuestCoHost() {
         created_by_user_id: currentUser.id,
       } as any);
       if (error) throw error;
+      // Une structure que la personne ne gère pas reçoit une demande (la base n'écrit pas l'hôte) : elle compte une
+      // fois acceptée par ses admins (20270119330000).
+      const { data: host } = await supabase.from("quest_hosts").select("id")
+        .eq("quest_id", params.questId).eq("entity_type", params.entityType).eq("entity_id", params.entityId).maybeSingle();
+      return host ? "added" as const : "requested" as const;
     },
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: ["quest-hosts", vars.questId] });
+      qc.invalidateQueries({ queryKey: ["quest-affiliations", vars.questId] });
     },
   });
 }
