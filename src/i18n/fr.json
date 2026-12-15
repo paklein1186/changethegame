@@ -18029,5 +18029,24 @@
       "public": "Cette partie n'est pas montrée dans l'aperçu public : elle ne se lit pas sans session ici.",
       "member": "Cette partie n'est pas ouverte dans l'aperçu : elle agirait en votre nom."
     }
+  },
+  "questEntryMode": {
+    "title": "Comment on rejoint la quête",
+    "hint": "Qui devient membre, et comment. Une personne qui rejoint valide d'abord le cadre de la quête, s'il y en a un, et entre comme contributrice.",
+    "modes": {
+      "default": "Selon la visibilité (aujourd'hui : {{mode}})",
+      "ouvert": "Ouverte",
+      "sous_validation": "Sur demande",
+      "ferme": "Fermée"
+    },
+    "hints": {
+      "default": "Une quête publique est ouverte, les autres se rejoignent sur demande.",
+      "ouvert": "Toute personne qui voit la quête la rejoint dès qu'elle valide son cadre.",
+      "sous_validation": "La personne envoie une demande ; un responsable l'accepte ou la refuse, ici même.",
+      "ferme": "Personne ne rejoint seul ; les responsables ajoutent les membres."
+    },
+    "save": "Enregistrer",
+    "saved": "Mode d'entrée enregistré",
+    "failed": "Le mode d'entrée n'a pas été enregistré"
   }
 }
