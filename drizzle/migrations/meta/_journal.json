@@ -1429,6 +1429,20 @@
       "when": 1797366324894,
       "tag": "0203_comment_notification_targets",
       "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1797368157070,
+      "tag": "0204_guild_level_dues_leave",
+      "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1797368179577,
+      "tag": "0205_quest_participant_level_default",
+      "breakpoints": true
     }
   ]
 }

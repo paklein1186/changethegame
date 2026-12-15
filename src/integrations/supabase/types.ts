@@ -17224,6 +17224,17 @@ export type Database = {
         Returns: boolean
       }
       guild_inbox_readers: { Args: { p_guild_id: string }; Returns: string[] }
+      guild_leave_apply: {
+        Args: { p_guild: string; p_user: string }
+        Returns: Json
+      }
+      guild_leave_subscriptions: {
+        Args: { p_guild: string; p_user: string }
+        Returns: {
+          payer_user_id: string
+          stripe_subscription_id: string
+        }[]
+      }
       guild_member_counts: {
         Args: { p_guild_ids: string[] }
         Returns: {
@@ -17454,6 +17465,11 @@ export type Database = {
           p_intention: string
           p_quest_id: string
         }
+        Returns: Json
+      }
+      leave_guild: { Args: { p_guild_id: string }; Returns: Json }
+      leave_guild_server: {
+        Args: { p_guild_id: string; p_user_id: string }
         Returns: Json
       }
       leave_quest_task: { Args: { p_subtask_id: string }; Returns: Json }
