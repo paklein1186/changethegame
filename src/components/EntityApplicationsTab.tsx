@@ -15,14 +15,15 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
-import { notifyApplicationDecision } from "@/lib/membershipNotifications";
+import { decideJoinApplication } from "@/lib/joinEntity";
 
 type EntityType = "guild" | "pod" | "company";
 
+// Lecture des candidatures seulement : la décision passe par decide_join_application.
 const TABLE_MAP = {
-  guild: { applications: "guild_applications", members: "guild_members", idCol: "guild_id", memberRole: "MEMBER" },
-  pod: { applications: "pod_applications", members: "pod_members", idCol: "pod_id", memberRole: "MEMBER" },
-  company: { applications: "company_applications", members: "company_members", idCol: "company_id", memberRole: "MEMBER" },
+  guild: { applications: "guild_applications", idCol: "guild_id" },
+  pod: { applications: "pod_applications", idCol: "pod_id" },
+  company: { applications: "company_applications", idCol: "company_id" },
 } as const;
 
 interface ApplicationRow {
@@ -107,15 +108,9 @@ export function EntityApplicationsTab({ entityType, entityId, entityName, curren
   const handleAction = async (app: ApplicationRow, action: "APPROVED" | "REJECTED") => {
     setActing(true);
 
-    const { error } = await (supabase
-      .from(cfg.applications as any)
-      .update({
-        status: action,
-        reviewed_at: new Date().toISOString(),
-        reviewed_by_user_id: currentUserId,
-        admin_note: adminNote.trim() || null,
-      })
-      .eq("id", app.id) as any);
+    // La base vérifie que l'appelant décide (admin, hôte pour un pod), note la décision, inscrit la personne
+    // acceptée et la prévient (decide_join_application).
+    const { error } = await decideJoinApplication(entityType, app.id, action === "APPROVED", adminNote);
 
     if (error) {
       toast({ title: t("uiEntityApplicationsTab.failedToUpdate"), description: error.message, variant: "destructive" });
@@ -123,21 +118,10 @@ export function EntityApplicationsTab({ entityType, entityId, entityName, curren
       return;
     }
 
-    if (action === "APPROVED") {
-      const insertData: any = { [cfg.idCol]: entityId, user_id: app.applicant_user_id };
-      if (entityType !== "company") insertData.role = cfg.memberRole;
-      const { error: memberError } = await (supabase.from(cfg.members as any).insert(insertData) as any);
-      if (memberError && !memberError.message?.includes("duplicate")) {
-        toast({ title: t("uiEntityApplicationsTab.approvedButFailedToAddMember"), description: memberError.message, variant: "destructive" });
-      }
-    }
-
     setActing(false);
     setSelectedApp(null);
     setAdminNote("");
     toast({ title: action === "APPROVED" ? t("uiEntityApplicationsTab.applicationApproved") : t("uiEntityApplicationsTab.applicationRejected") });
-    // Décision, ajout et invitation à adhérer : choisis et écrits par la base.
-    notifyApplicationDecision(entityType, app.id);
     fetchApps();
   };
 

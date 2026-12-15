@@ -78,6 +78,8 @@ import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
 import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { guildDuesMode, hidesInternalEconomy } from "@/lib/guildSettingsSections";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
+import { joinEntity, joinMessageKey, joinedNow } from "@/lib/joinEntity";
+import { useRememberInviteRef } from "@/hooks/useInviteRef";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { GuildFirstSteps } from "@/components/guild/GuildFirstSteps";
@@ -406,6 +408,8 @@ export default function GuildDetail() {
   // Le réseau (structures reliées, personnes des quêtes) : une seule requête, guild_network.
   const { data: networkRows } = useGuildNetwork(id);
   useDocumentTitle(guild?.name);
+  // Lien d'invitation (?ref=invite.<jeton>) : gardé le temps de se connecter, consommé par join_entity.
+  useRememberInviteRef("guild", id);
   const network = useMemo(() => groupGuildNetwork(networkRows ?? [], memberUserIds), [networkRows, memberUserIds]);
 
   if (isLoading) return <PageShell><p>{t("guildHeader.loading")}</p></PageShell>;
@@ -451,18 +455,23 @@ export default function GuildDetail() {
   const defaultFeatures = { docsSpace: true, events: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", rituals: true };
   const fc = typeof guild.features_config === "object" && guild.features_config ? { ...defaultFeatures, ...guild.features_config } : defaultFeatures;
 
+  // Rejoindre passe par la base (join_entity) : inscrite, candidature envoyée ou refus, le message suit sa réponse.
   const doJoinGuild = async () => {
-    const { error } = await supabase.from("guild_members").insert({ guild_id: guild.id, user_id: currentUser.id, role: "MEMBER" as any });
-    if (error) { toast({ title: t("uiGuildDetail.failedToJoin"), variant: "destructive" }); return; }
-    autoFollowEntity(currentUser.id, "GUILD", guild.id);
+    const result = await joinEntity("guild", guild.id);
+    if (!result.ok) {
+      toast({ title: t(joinMessageKey(result)), variant: "destructive" });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["guild", id] });
     qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] });
-    const offersMembership = Boolean((guild as any).euro_membership_enabled || guild.enable_membership);
+    if (!joinedNow(result)) {
+      toast({ title: t(joinMessageKey(result)) });
+      return;
+    }
+    autoFollowEntity(currentUser.id, "GUILD", guild.id);
     toast({
       title: t("uiGuildDetail.joinedGuild"),
-      description: offersMembership
-        ? "Vous suivez la guilde comme observateur. Pour accéder à tout, devenez adhérent : voir la carte Cotisation dans l'onglet Overview."
-        : undefined,
+      description: duesMode !== "none" ? t("joinEntity.duesHint") : undefined,
     });
   };
 
@@ -572,6 +581,10 @@ export default function GuildDetail() {
                 <Button size="sm" onClick={openDues}>
                   <CreditCard className="h-4 w-4 mr-1" /> {t("guildHeader.adhere")}
                 </Button>
+              )}
+              {/* Guilde à cotisation : une invitation reçue s'accepte quand même (sans invitation, rien ne s'affiche ici). */}
+              {!isMember && duesMode !== "none" && isLoggedIn && (
+                <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={[]} currentUserId={currentUser.id} onlyWithInvitation onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
               )}
               {!isMember && duesMode === "euros" && (
                 <Button size="sm" variant="outline" asChild>
