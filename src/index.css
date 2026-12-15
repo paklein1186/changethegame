@@ -230,3 +230,9 @@
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+/* Aperçu « Voir en tant que » (src/components/viewAs/PreviewGuard.tsx) : les commandes qui agiraient sont inertes
+   et le montrent ; liens, onglets et accordéons restent utilisables. */
+[data-preview-readonly] :is(button, input, select, textarea, [role="button"], [role="menuitem"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [contenteditable="true"]):not([role="tab"]):not([data-preview-allowed]):not([data-preview-allowed] *):not(button[aria-expanded]:not([aria-haspopup])) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

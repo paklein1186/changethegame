@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
+import { useViewAs } from "@/components/viewAs/ViewAsContext";
 import { Lock } from "lucide-react";
 
 interface GuestContentGateProps {
@@ -32,7 +33,9 @@ export function GuestContentGate({
 }: GuestContentGateProps) {
   const { t } = useTranslation();
   const { session } = useAuth();
-  if (session) return <>{children}</>;
+  // Aperçu « Public » (src/lib/viewAs.ts) : le contenu se montre comme à un visiteur sans compte.
+  const { mode } = useViewAs();
+  if (session && mode !== "public") return <>{children}</>;
 
   if (fallback) return <>{fallback}</>;
 

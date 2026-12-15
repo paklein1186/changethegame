@@ -18024,5 +18024,33 @@
       "returned": "rendu",
       "auto_returned": "rendu à l'échéance"
     }
+  },
+  "viewAs": {
+    "label": "Voir en tant que",
+    "options": {
+      "admin": "Admin",
+      "membre": "Membre",
+      "public": "Public"
+    },
+    "banner": {
+      "membre": "Aperçu : ce que voit un membre",
+      "public": "Aperçu : ce que voit un visiteur sans compte"
+    },
+    "hint": {
+      "membre": {
+        "guild": "Simulation à partir des règles de la page : un membre ordinaire (niveau 2), adhérent à jour si la guilde a une cotisation. Les données restent lues avec vos droits : ce que la base réserve à certains rôles peut encore apparaître. Rien ne peut être modifié ici.",
+        "quest": "Simulation à partir des règles de la page : un contributeur de la quête, sans rôle d'équipe ni de responsable. Les tâches internes à l'équipe sont masquées, mais les données restent lues avec vos droits. Rien ne peut être modifié ici."
+      },
+      "public": {
+        "guild": "Lu sans session, avec les règles réelles d'un visiteur sans compte. Les parties qui ne se lisent pas ainsi sont masquées, jamais montrées en plus. Rien ne peut être modifié ici.",
+        "quest": "Lu sans session, avec les règles réelles d'un visiteur sans compte. Les parties qui ne se lisent pas ainsi sont masquées, jamais montrées en plus. Rien ne peut être modifié ici."
+      }
+    },
+    "back": "Revenir à ma vue",
+    "guestBlocked": "Un visiteur sans compte doit se connecter pour ouvrir cet onglet.",
+    "omitted": {
+      "public": "Cette partie n'est pas montrée dans l'aperçu public : elle ne se lit pas sans session ici.",
+      "member": "Cette partie n'est pas ouverte dans l'aperçu : elle agirait en votre nom."
+    }
   }
 }

@@ -3,11 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { QuestNeedsManager } from "../QuestNeedsManager";
+import { ViewAsProvider } from "@/components/viewAs/ViewAsContext";
+import type { PreviewMode } from "@/lib/viewAs";
 
 // Besoins d'une quête sans compte (PA, 2026-12-15) : la base décide de ce qui est lisible, l'écran le montre en lecture
 // seule et chaque « Je peux aider » lance l'inscription avec retour à l'endroit du besoin.
-const { from, rows, user, access } = vi.hoisted(() => ({
+const { from, anonFrom, rows, user, access } = vi.hoisted(() => ({
   from: vi.fn(),
+  anonFrom: vi.fn(),
   rows: { needs: [] as Record<string, unknown>[], role: null as string | null },
   user: { id: "" as string },
   access: { is_admin: false },
@@ -22,6 +25,8 @@ function chain(result: () => unknown) {
 }
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from } }));
+// Client sans session de l'aperçu public (« Voir en tant que »).
+vi.mock("@/lib/anonSupabase", () => ({ getAnonSupabase: () => ({ from: anonFrom }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => user }));
 vi.mock("@/components/quest/questAccess", () => ({ useMyQuestAccess: () => ({ data: access }) }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
@@ -29,12 +34,14 @@ vi.mock("@/components/AIWriterButton", () => ({ AIWriterButton: (): null => null
 vi.mock("@/i18n/config", () => ({ default: { t: (k: string) => k } }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: "fr" } }) }));
 
-function renderManager(props: Partial<React.ComponentProps<typeof QuestNeedsManager>> = {}) {
+function renderManager(props: Partial<React.ComponentProps<typeof QuestNeedsManager>> = {}, mode: PreviewMode | null = null) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
-        <QuestNeedsManager questId="q1" questOwnerId="owner" {...props} />
+        <ViewAsProvider mode={mode}>
+          <QuestNeedsManager questId="q1" questOwnerId="owner" {...props} />
+        </ViewAsProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -47,6 +54,7 @@ const need = (id: string, extra: Record<string, unknown> = {}) => ({
 describe("QuestNeedsManager", () => {
   beforeEach(() => {
     from.mockReset();
+    anonFrom.mockReset();
     user.id = "";
     access.is_admin = false;
     rows.role = null;
@@ -56,6 +64,7 @@ describe("QuestNeedsManager", () => {
         ? chain(() => ({ data: rows.needs, error: null }))
         : chain(() => ({ data: rows.role ? { role: rows.role } : null, error: null })),
     );
+    anonFrom.mockImplementation(() => chain(() => ({ data: [need("p1")], error: null })));
   });
 
   it("sans compte, montre les besoins que la base renvoie, en lecture seule", async () => {
@@ -95,5 +104,22 @@ describe("QuestNeedsManager", () => {
     await waitFor(() => expect(screen.getByText("Besoin n1")).toBeTruthy());
     expect(screen.getByText("questActivity.addNeed")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /questActivity.offerHelpGuest/ })).toBeNull();
+  });
+
+  it("en aperçu « Membre », le responsable ne voit aucun bouton d'écriture", async () => {
+    user.id = "owner";
+    access.is_admin = true;
+    renderManager({}, "membre");
+    await waitFor(() => expect(screen.getByText("Besoin n1")).toBeTruthy());
+    expect(screen.queryByText("questActivity.addNeed")).toBeNull();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("en aperçu « Public », les besoins sont lus par le client sans session", async () => {
+    renderManager({}, "public");
+    await waitFor(() => expect(screen.getByText("Besoin p1")).toBeTruthy());
+    expect(anonFrom).toHaveBeenCalledWith("quest_needs");
+    expect(from).not.toHaveBeenCalledWith("quest_needs");
+    expect(screen.queryByText("Besoin n1")).toBeNull();
   });
 });

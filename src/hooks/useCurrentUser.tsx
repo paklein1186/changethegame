@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useViewAs } from "@/components/viewAs/ViewAsContext";
 import type { User } from "@/types";
 import { UserRole } from "@/types/enums";
 
@@ -8,7 +9,9 @@ import { UserRole } from "@/types/enums";
  */
 export function useCurrentUser(): User {
   const { user } = useAuth();
-  if (!user) {
+  // Aperçu « Public » d'une page (src/lib/viewAs.ts) : ses composants voient un visiteur sans compte.
+  const { mode } = useViewAs();
+  if (!user || mode === "public") {
     return {
       id: "",
       name: "Guest",

@@ -18,6 +18,7 @@ import { UserSearchInput } from "@/components/UserSearchInput";
 import { notifyUnitInvite } from "@/lib/membershipNotifications";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/ExternalLinksPanel";
@@ -61,12 +62,16 @@ export function QuestExploreTab({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteEmailSending, setInviteEmailSending] = useState(false);
   const [generatingSummary, setGeneratingSummary] = useState(false);
+  // Aperçu « Public » (src/lib/viewAs.ts) : lectures sans session, et seulement ce qui passe par ce client.
+  const { client, key } = useDataClient();
+  const { mode } = useViewAs();
+  const publicPreview = mode === "public";
 
   // Quest followers
   const { data: followers = [] } = useQuery({
-    queryKey: ["quest-followers-overview", quest.id],
+    queryKey: key(["quest-followers-overview", quest.id]),
     queryFn: async () => {
-      const { data } = await supabase
+      const { data } = await client
         .from("follows")
         .select("follower_id")
         .eq("target_id", quest.id)
@@ -74,7 +79,7 @@ export function QuestExploreTab({
         .limit(200);
       const ids = (data ?? []).map((f) => f.follower_id);
       if (ids.length === 0) return [];
-      const { data: profiles } = await supabase
+      const { data: profiles } = await client
         .from("profiles")
         .select("user_id, name, avatar_url")
         .in("user_id", ids)
@@ -89,9 +94,9 @@ export function QuestExploreTab({
 
   // External links
   const { data: links = [] } = useQuery<ExternalLinkItem[]>({
-    queryKey: ["quest-external-links", quest.id],
+    queryKey: key(["quest-external-links", quest.id]),
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from("quests")
         .select("features_config")
         .eq("id", quest.id)
@@ -205,9 +210,11 @@ export function QuestExploreTab({
         </section>
       )}
 
-      {/* ═══ Dernières nouvelles de la quête (PA, 2026-12-14) ═══ */}
-      <NewsSection scope="quest" id={quest.id} kinds={["quest_update"]} limit={3} showPlace={false}
-        title={t("networkNews.questTitle")} seeAllTo={isLoggedIn ? `/quests/${quest.id}?tab=updates` : undefined} />
+      {/* ═══ Dernières nouvelles de la quête (PA, 2026-12-14) ; pas en aperçu public, qui ne lit que sans session ═══ */}
+      {!publicPreview && (
+        <NewsSection scope="quest" id={quest.id} kinds={["quest_update"]} limit={3} showPlace={false}
+          title={t("networkNews.questTitle")} seeAllTo={isLoggedIn ? `/quests/${quest.id}?tab=updates` : undefined} />
+      )}
 
       {/* ═══ Accordion Sections ═══ */}
       <Accordion type="multiple" defaultValue={["opportunities", "participants"]} className="space-y-2">
@@ -372,10 +379,12 @@ export function QuestExploreTab({
               </div>
             )}
 
-            <TopTrustedMembers
-              memberIds={participantUserIds}
-              relevantTags={(quest.quest_topics || []).map((qt: any) => qt.topics?.name).filter(Boolean)}
-            />
+            {!publicPreview && (
+              <TopTrustedMembers
+                memberIds={participantUserIds}
+                relevantTags={(quest.quest_topics || []).map((qt: any) => qt.topics?.name).filter(Boolean)}
+              />
+            )}
           </AccordionContent>
         </AccordionItem>
 

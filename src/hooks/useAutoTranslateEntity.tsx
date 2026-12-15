@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { detectLanguage } from "@/lib/detectLanguage";
 import { NEVER_TRANSLATED } from "@/hooks/useContentTranslation";
+import { useViewAs } from "@/components/viewAs/ViewAsContext";
 
 /**
  * Auto-triggers translation for multiple fields of an entity when its text is not in the
@@ -20,6 +21,8 @@ export function useAutoTranslateEntity(
   const lang = i18n.language;
   const qc = useQueryClient();
   const triggered = useRef(new Set<string>());
+  // En aperçu (« Voir en tant que »), rien ne s'écrit, pas même une traduction.
+  const { readOnly } = useViewAs();
 
   const translateMut = useMutation({
     mutationFn: async ({ fieldName, text }: { fieldName: string; text: string }) => {
@@ -36,7 +39,7 @@ export function useAutoTranslateEntity(
   });
 
   useEffect(() => {
-    if (!entityId) return;
+    if (!entityId || readOnly) return;
 
     for (const f of fields) {
       const key = `${entityId}:${f.fieldName}:${lang}`;
@@ -53,5 +56,5 @@ export function useAutoTranslateEntity(
       translateMut.mutate({ fieldName: f.fieldName, text: f.originalText });
       break; // one at a time
     }
-  }, [lang, entityId, fields, translations, translateMut.isPending]);
+  }, [lang, entityId, fields, translations, translateMut.isPending, readOnly]);
 }

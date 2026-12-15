@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Boxes } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useDataClient } from "@/components/viewAs/ViewAsContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { guildResources, liveQuests } from "@/lib/guildQuestResources";
@@ -17,13 +17,15 @@ export function GuildQuestResources({ guildId, quests }: { guildId: string; ques
   const [expanded, setExpanded] = useState(false);
   const live = useMemo(() => liveQuests(quests), [quests]);
   const questIds = useMemo(() => live.map((q) => q.id).sort(), [live]);
+  // Lu avec le client de la page : sans session en aperçu public (src/lib/viewAs.ts).
+  const { client, key } = useDataClient();
 
   const { data: rows = [] } = useQuery({
-    queryKey: ["guild-quest-resources", guildId, questIds],
+    queryKey: key(["guild-quest-resources", guildId, questIds]),
     enabled: questIds.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("quest_resources")
+      const { data, error } = await (client as any).from("quest_resources")
         .select("id, quest_id, kind, title, description, offered_by, capability_id, source, created_at")
         .in("quest_id", questIds).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
@@ -34,11 +36,11 @@ export function GuildQuestResources({ guildId, quests }: { guildId: string; ques
 
   const offererIds = useMemo(() => [...new Set(resources.map((r) => r.offered_by).filter((id): id is string => !!id))].sort(), [resources]);
   const { data: people = [] } = useQuery({
-    queryKey: ["quest-resources-people", offererIds],
+    queryKey: key(["quest-resources-people", offererIds]),
     enabled: offererIds.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("user_id, name").in("user_id", offererIds);
+      const { data } = await client.from("profiles").select("user_id, name").in("user_id", offererIds);
       return (data ?? []) as { user_id: string; name: string | null }[];
     },
   });
