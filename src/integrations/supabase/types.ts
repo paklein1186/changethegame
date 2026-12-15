@@ -10779,6 +10779,7 @@ export type Database = {
           id: string
           quest_id: string
           recipient_snapshot: NonNullable<Json>
+          request_id: string | null
           total_amount: number
         }
         ComputedFields: never
@@ -10791,6 +10792,7 @@ export type Database = {
           id?: string
           quest_id: string
           recipient_snapshot: NonNullable<Json>
+          request_id?: string | null
           total_amount: number
         }
         Update: {
@@ -10802,6 +10804,7 @@ export type Database = {
           id?: string
           quest_id?: string
           recipient_snapshot?: NonNullable<Json>
+          request_id?: string | null
           total_amount?: number
         }
         Relationships: [
@@ -10851,6 +10854,51 @@ export type Database = {
             foreignKeyName: "quest_email_invites_quest_id_fkey"
             columns: ["quest_id"]
             isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quest_escrow_restorations: {
+        Row: {
+          coins_debited: number
+          coins_lost: number
+          coins_paid: number
+          coins_restored: number
+          distributions: number
+          escrow_after: number
+          escrow_before: number
+          quest_id: string
+          restored_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          coins_debited: number
+          coins_lost: number
+          coins_paid: number
+          coins_restored: number
+          distributions: number
+          escrow_after: number
+          escrow_before: number
+          quest_id: string
+          restored_at?: string
+        }
+        Update: {
+          coins_debited?: number
+          coins_lost?: number
+          coins_paid?: number
+          coins_restored?: number
+          distributions?: number
+          escrow_after?: number
+          escrow_before?: number
+          quest_id?: string
+          restored_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_escrow_restorations_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: true
             referencedRelation: "quests"
             referencedColumns: ["id"]
           },
@@ -10987,6 +11035,7 @@ export type Database = {
           note: string | null
           quest_id: string
           refunded_at: string | null
+          request_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -10999,6 +11048,7 @@ export type Database = {
           note?: string | null
           quest_id: string
           refunded_at?: string | null
+          request_id?: string | null
         }
         Update: {
           amount?: number
@@ -11010,6 +11060,7 @@ export type Database = {
           note?: string | null
           quest_id?: string
           refunded_at?: string | null
+          request_id?: string | null
         }
         Relationships: [
           {
@@ -15211,6 +15262,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      backfill_quest_ctg_escrow: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       begin_company_site_reading: {
         Args: { p_company_id: string }
         Returns: Json
@@ -15609,6 +15664,16 @@ export type Database = {
           total_distributed: number
         }[]
       }
+      distribute_quest_escrow: {
+        Args: {
+          p_currency: string
+          p_mode: string
+          p_quest_id: string
+          p_recipients: Json
+          p_request_id: string
+        }
+        Returns: Json
+      }
       emit_ctg_for_contribution: {
         Args: {
           p_contribution_type: string
@@ -15857,6 +15922,90 @@ export type Database = {
         }
         Returns: boolean
       }
+      fil_activity_target: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_id: string
+          p_meta: Json
+          p_type: string
+        }
+        Returns: {
+          excerpt: string
+          parent_id: string
+          place_id: string
+          place_name: string
+          place_type: string
+          target_id: string
+          target_name: string
+          target_type: string
+        }[]
+      }
+      fil_before: {
+        Args: {
+          p_at: string
+          p_before: string
+          p_before_key: string
+          p_key: string
+        }
+        Returns: boolean
+      }
+      fil_entity_tagged: {
+        Args: {
+          p_id: string
+          p_territories: string[]
+          p_topics: string[]
+          p_type: string
+        }
+        Returns: boolean
+      }
+      fil_place: {
+        Args: { p_id: string; p_type: string }
+        Returns: {
+          place_id: string
+          place_name: string
+          place_type: string
+        }[]
+      }
+      fil_search_ok: {
+        Args: { p_actor: string; p_pattern: string; p_text: string }
+        Returns: boolean
+      }
+      fil_stream: {
+        Args: {
+          p_before?: string
+          p_before_key?: string
+          p_kinds?: string[]
+          p_limit?: number
+          p_media?: string
+          p_scope?: string
+          p_search?: string
+          p_source?: string
+          p_territory_ids?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: {
+          action: string
+          actor_avatar: string
+          actor_id: string
+          actor_name: string
+          created_at: string
+          excerpt: string
+          image_url: string
+          item_id: string
+          item_key: string
+          kind: string
+          parent_id: string
+          place_id: string
+          place_name: string
+          place_type: string
+          target_id: string
+          target_name: string
+          target_type: string
+          title: string
+        }[]
+      }
+      fil_uuid: { Args: { p_value: string }; Returns: string }
       fill_entity: {
         Args: {
           p_entity_id: string
@@ -15914,6 +16063,15 @@ export type Database = {
       finish_integration_org: {
         Args: { p_company_id: string; p_created: Json; p_draft_id: string }
         Returns: string
+      }
+      fund_quest_escrow: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_quest_id: string
+          p_request_id: string
+        }
+        Returns: Json
       }
       get_co_occurring_natural_systems: {
         Args: { p_natural_system_id: string }
@@ -17278,6 +17436,10 @@ export type Database = {
         Args: { _quest_id: string }
         Returns: number
       }
+      quest_distribution_recipient_ok: {
+        Args: { p_quest_id: string; p_user_id: string }
+        Returns: boolean
+      }
       quest_effective_access: { Args: { _quest_id: string }; Returns: Json }
       quest_entity_links: {
         Args: { _entity_id?: string; _entity_type?: string; _quest_id?: string }
@@ -17296,6 +17458,7 @@ export type Database = {
         }[]
       }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
+      quest_escrow_amount: { Args: { p: Json }; Returns: number }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
         Args: { _quest_id: string; _user_id: string }
@@ -17457,6 +17620,10 @@ export type Database = {
           p_quest_id: string
         }
         Returns: string
+      }
+      restore_quest_coins_escrow: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       revoke_quest_access: { Args: { p_grant_id: string }; Returns: undefined }
       ritual_occurrence_quest_id: {
