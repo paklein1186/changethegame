@@ -16,8 +16,10 @@ interface Group { keep: string; members: Set<string> }
  * Chaque groupe se fusionne : un libellé gardé, merge_capabilities écarte les autres. Les nuances proches restent
  * des compétences distinctes rangées dans le même secteur (les domaines ont été retirés, PA, 2026-12-13).
  */
-export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
+export function CapabilityMergeDialog({ caps, entity = false, open, onOpenChange, onDone }: {
   caps: Cap[];
+  /** Guilde ou organisation : elle parle d'elle-même (capabilities.entity.merge.*), sans profil ni services personnels. */
+  entity?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDone: () => void;
@@ -78,7 +80,7 @@ export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t("capabilities.merge.title")}</DialogTitle>
+          <DialogTitle>{t(entity ? "capabilities.entity.merge.title" : "capabilities.merge.title")}</DialogTitle>
           <DialogDescription>{t("capabilities.merge.intro")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -118,7 +120,7 @@ export function CapabilityMergeDialog({ caps, open, onOpenChange, onDone }: {
               <Button size="sm" variant="outline" disabled={manual.size < 2} onClick={addManual}>{t("capabilities.merge.addGroup")}</Button>
             </section>
           )}
-          <p className="text-xs text-muted-foreground">{t("capabilities.merge.services")}</p>
+          <p className="text-xs text-muted-foreground">{t(entity ? "capabilities.entity.merge.services" : "capabilities.merge.services")}</p>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>{t("questJoin.cancel")}</Button>

@@ -4872,6 +4872,26 @@
     }
   },
   "capabilities": {
+    "entity": {
+      "titleOwn": "What the guild can offer",
+      "subtitle": "Visible to admins only. Inferred from the guild's quests, services and courses: confirm what is right, so the guild is suggested for the needs that match; what is not confirmed stays “to check”.",
+      "analyse": "Analyse the guild's activity",
+      "confirmed": "Skill confirmed: the guild will be suggested for the needs that match it.",
+      "sectorNotes": {
+        "label": "What the guild offers in this sector",
+        "placeholder": "One sentence: what the guild actually does in this sector, for whom.",
+        "proposed": "Proposed by the assistant, to confirm",
+        "write": "Say what the guild offers here"
+      },
+      "sectors": {
+        "proposedHint_one": "The assistant proposed a sector for the guild's skills: check it, then confirm.",
+        "proposedHint_other": "The assistant proposed {{count}} sectors to sort the guild's skills: check them, change what is wrong (a skill's ⋯ menu), then confirm."
+      },
+      "merge": {
+        "title": "Group the guild's skills",
+        "services": "Merging removes the other labels. Filing under a domain keeps every skill."
+      }
+    },
     "suggestedByPlatform": "Suggested by the platform from their activity (not yet confirmed)",
     "seeService": "See the service",
     "makeService": "Make it a service",

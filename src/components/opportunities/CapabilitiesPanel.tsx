@@ -66,6 +66,11 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const qc = useQueryClient();
+  // Une guilde ou une organisation parle d'elle-même, pas en « je » ni de CV : ses textes sont sous capabilities.entity.*.
+  const tc = (k: string, opts?: Record<string, unknown>): string =>
+    ownerType !== "profile" && i18n.exists(`capabilities.entity.${k}`)
+      ? String(t(`capabilities.entity.${k}`, opts))
+      : String(t(`capabilities.${k}`, opts));
   const key = ["capabilities", ownerType, ownerId];
   const [analysing, setAnalysing] = useState(false);
   const [newLabel, setNewLabel] = useState("");
@@ -165,7 +170,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
         toast.error(error ? t("capabilities.saveFailed") : t("capabilities.notAllowed"));
         return;
       }
-      if (status === "confirmed") toast.success(t("capabilities.confirmed"));
+      if (status === "confirmed") toast.success(tc("confirmed"));
       refresh();
     } finally {
       setSaving(null);
@@ -450,7 +455,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       return (
         <div className="mb-2 space-y-1.5 px-1.5">
           <Textarea value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} rows={2} maxLength={400} autoFocus className="text-xs"
-            aria-label={t("capabilities.sectorNotes.label")} placeholder={t("capabilities.sectorNotes.placeholder")} />
+            aria-label={tc("sectorNotes.label")} placeholder={tc("sectorNotes.placeholder")} />
           <div className="flex flex-wrap justify-end gap-1.5">
             {note && <Button size="sm" variant="ghost" className="mr-auto h-7 text-xs text-destructive" disabled={!!saving} onClick={() => removeNote(topicId)}>{t("capabilities.sectorNotes.remove")}</Button>}
             <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setEditingNote(null)}>{t("questJoin.cancel")}</Button>
@@ -465,7 +470,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
         <div className="mb-2 rounded-lg border border-dashed border-primary/40 px-2 py-1.5">
           <p className="text-xs leading-relaxed">{text}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className="mr-auto text-[11px] text-primary">{t("capabilities.sectorNotes.proposed")}</span>
+            <span className="mr-auto text-[11px] text-primary">{tc("sectorNotes.proposed")}</span>
             <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={edit}>{t("capabilities.sectorNotes.edit")}</Button>
             <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={() => removeNote(topicId)} aria-label={t("capabilities.dismiss")}><X className="h-3 w-3" /></Button>
             <Button size="sm" variant="outline" className="h-6 px-2 text-[11px]" disabled={!!saving} onClick={() => confirmNote(topicId)}><Check className="h-3 w-3 mr-1" />{t("capabilities.confirm")}</Button>
@@ -480,7 +485,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       </button>
     ) : (
       <button type="button" onClick={edit} className="mb-1.5 inline-flex items-center gap-1 px-1.5 text-[11px] text-primary hover:underline">
-        <Pencil className="h-3 w-3" />{t("capabilities.sectorNotes.write")}
+        <Pencil className="h-3 w-3" />{tc("sectorNotes.write")}
       </button>
     );
   };
@@ -490,8 +495,8 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div>
-          <h3 className="font-display font-semibold">{canManage ? t("capabilities.titleOwn") : t("capabilities.title")}</h3>
-          {canManage && <p className="text-xs text-muted-foreground mt-0.5">{t("capabilities.subtitle")}</p>}
+          <h3 className="font-display font-semibold">{canManage ? tc("titleOwn") : t("capabilities.title")}</h3>
+          {canManage && <p className="text-xs text-muted-foreground mt-0.5">{tc("subtitle")}</p>}
         </div>
         {canManage && (
           <div className="flex flex-wrap gap-2">
@@ -503,12 +508,12 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           )}
           <Button size="sm" variant="outline" className="gap-1.5" onClick={analyse} disabled={analysing}>
             {analysing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
-            {analysing ? t("capabilities.analysing") : t("capabilities.analyse")}
+            {analysing ? t("capabilities.analysing") : tc("analyse")}
           </Button>
           </div>
         )}
         {canManage && (
-          <CapabilityMergeDialog caps={skills}
+          <CapabilityMergeDialog caps={skills} entity={ownerType !== "profile"}
             open={mergeOpen} onOpenChange={setMergeOpen} onDone={refresh} />
         )}
       </div>
@@ -518,7 +523,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
           {proposedGroups.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
               <Tag className="h-3.5 w-3.5 text-primary" />
-              <p className="flex-1 text-xs text-muted-foreground">{t("capabilities.sectors.proposedHint", { count: proposedGroups.length })}</p>
+              <p className="flex-1 text-xs text-muted-foreground">{tc("sectors.proposedHint", { count: proposedGroups.length })}</p>
               <Button size="sm" variant="outline" className="h-7 text-xs" disabled={!!saving}
                 onClick={() => confirmSectors(proposedGroups.flatMap((g) => sectorGroupIds(g)))}>
                 <Check className="h-3 w-3 mr-1" />{t("capabilities.sectors.validateAll", { count: proposedGroups.length })}
