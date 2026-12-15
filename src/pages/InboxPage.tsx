@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import React, { useState, useRef, useEffect, useCallback, type KeyboardEvent } from "react";
 import { compressImage } from "@/lib/compressImage";
 import { useNavigate } from "react-router-dom";
@@ -712,7 +713,7 @@ export default function InboxPage() {
                             )}>
                               {!isOwn && (activeConv?.is_group || (msg as any).sender_label) && (
                                 <p className="text-[10px] font-medium opacity-70 mb-0.5">
-                                  {(msg as any).sender_label || msg.sender?.name}
+                                  {(msg as any).sender_label || personName(msg.sender, t)}
                                   {(msg as any).sender_label && <span className="ml-1 text-primary">{t("uiInboxPage.official")}</span>}
                                 </p>
                               )}

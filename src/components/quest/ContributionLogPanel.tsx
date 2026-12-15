@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import { useQuestContributions, useLogContribution } from "@/hooks/useContributionLog";
 import { useValuePieActions } from "@/hooks/useValuePie";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -174,7 +175,7 @@ export function ContributionLogPanel({
       const wu = Number((c as any).weighted_units) || 0;
       const existing = byContributor.get(c.user_id);
       if (existing) { existing.wu += wu; }
-      else { byContributor.set(c.user_id, { wu, name: c.profile?.name || t("contributionLog.unknown") }); }
+      else { byContributor.set(c.user_id, { wu, name: personName(c.profile, t, t("contributionLog.unknown")) }); }
     });
     return Array.from(byContributor.entries()).map(([uid, { wu, name }]) => {
       const sharePct = totalWeightedUnits > 0 ? wu / totalWeightedUnits : 0;
@@ -270,7 +271,7 @@ export function ContributionLogPanel({
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-medium truncate">{c.profile?.name}</span>
+                          <span className="text-sm font-medium truncate">{personName(c.profile, t)}</span>
                           <ContributionTypeBadge type={c.contribution_type} />
                           {c.status === "verified" && (
                             <Badge className="bg-emerald-500/10 text-emerald-600 border-0 text-[10px]">{t("contributionLog.verified")}</Badge>

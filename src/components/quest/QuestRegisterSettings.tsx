@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { deletedAccountLabel } from "@/lib/deletedAccount";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Loader2, Plus, Search, Shield, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +24,8 @@ import { useMyQuestAccess } from "./questAccess";
 interface Row {
   user_id: string; role: string | null; status: string | null; access_level: string | null; ends_at: string | null;
   name: string | null; avatar_url: string | null;
+  /** Plus de profil : le compte a été supprimé. */
+  deleted?: boolean;
 }
 interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; state: QuestLinkState; requested_by: "guild" | "entity"; name: string }
 interface Entity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
@@ -68,7 +71,7 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
       const { data: profiles } = ids.length
         ? await supabase.from("profiles_public").select("user_id, name, avatar_url").in("user_id", ids) : { data: [] as any[] };
       const byId = new Map((profiles ?? []).map((p: any) => [p.user_id, p]));
-      return (data ?? []).map((r: any) => ({ ...r, name: byId.get(r.user_id)?.name ?? null, avatar_url: byId.get(r.user_id)?.avatar_url ?? null }));
+      return (data ?? []).map((r: any) => ({ ...r, name: byId.get(r.user_id)?.name ?? null, avatar_url: byId.get(r.user_id)?.avatar_url ?? null, deleted: !byId.has(r.user_id) }));
     },
   });
 
@@ -214,7 +217,7 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                 <Person key={r.user_id} p={r}>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="min-w-0 flex-1 basis-40">
-                      <p className="text-sm font-medium truncate">{r.name ?? t("questRegister.unnamed")}</p>
+                      <p className="text-sm font-medium truncate">{r.deleted ? deletedAccountLabel(t) : r.name ?? t("questRegister.unnamed")}</p>
                       <div className="flex flex-wrap gap-1 mt-0.5">
                         {isCreator && <Badge variant="secondary" className="text-[10px]">{t("questRegister.creator")}</Badge>}
                         {shown === "legacy" && (

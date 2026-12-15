@@ -2319,7 +2319,7 @@
       "retention": {
         "title": "11. How long",
         "body": [
-          "Your data stays as long as your account exists.",
+          "Your data stays as long as your account exists. When you delete it, what describes you is erased, and what stays only shows “Deleted account”.",
           "Integration drafts: 30 days at most. Signals: 90 days, unless a use case is confirmed.",
           "A deleted guild or quest is hidden, not erased: platform admins can restore it."
         ]
@@ -2333,7 +2333,7 @@
       "rights": {
         "title": "13. Your rights",
         "body": [
-          "You can ask to access, correct or erase your data, by writing from the address linked to your account.",
+          "You delete your account yourself, from Settings › Account and data: what describes you is erased at once, and what others depend on (posts, messages, contributions, transactions) stays without your name. To access or correct your data, write from the address linked to your account.",
           "You correct your profile yourself in your settings, and you can download part of your data there (quests, comments, services, bookings).",
           "You can also contact the data protection authority of your country."
         ]
@@ -2420,7 +2420,7 @@
         "title": "10. Suspension and closing your account",
         "body": [
           "We may suspend an account that breaks these terms.",
-          "To erase your account, write to us from the address linked to the account."
+          "You delete your account yourself, from Settings › Account and data. A member of the cooperative goes through it, because leaving it follows its statutes."
         ]
       },
       "changes": {
@@ -8895,21 +8895,6 @@
     "downloadACopyOfAllYour": "Download a copy of all your data in JSON format (profile, quests, comments, services, bookings, XP transactions).",
     "yourDataHasBeenDownloaded": "Your data has been downloaded.",
     "exportMyData2": "Export my data",
-    "permanentlyDeleteYourAccountAndAll": "Permanently delete your account and all associated data. This action cannot be undone.",
-    "deleteMyAccount": "Delete my account",
-    "deleteAccount": "Delete Account",
-    "thisWillPermanentlyRemoveYourAccount": "This will permanently remove your account and data.",
-    "thisWill": "This will:",
-    "deleteYourProfileServicesAndBookings": "Delete your profile, services, and bookings",
-    "removeYourQuestsAndXpHistory": "Remove your quests and XP history",
-    "replaceYourNameWithDeletedUser": "Replace your name with \"Deleted User\" on authored content",
-    "removeYouFromAllGuildsAnd": "Remove you from all guilds and pods",
-    "deleteMyData": "Delete my data",
-    "toConfirmYouUnderstandThisIs": "to confirm you understand this is irreversible.",
-    "typeDelete": "Type DELETE",
-    "accountDeletionRequested": "Account deletion requested",
-    "yourDataWillBeRemovedYou": "Your data will be removed. You will be signed out.",
-    "iUnderstandDeletePermanently": "I understand — delete permanently",
     "profile": "Profile",
     "credits": "Credits:",
     "name": "Name",
@@ -8982,7 +8967,6 @@
     "linkedAccounts": "Linked Accounts",
     "dataExported": "Data exported!",
     "dangerZone": "Danger Zone",
-    "type": "Type",
     "avatar": "Avatar",
     "squareImageWorksBest": "Square image works best",
     "headline": "Headline",
@@ -13246,7 +13230,7 @@
     "role": "Role",
     "deleteUserPermanently": "Delete user permanently?",
     "thisWillRemove": "This will remove",
-    "fromTheAuthenticationSystemAndDatabase": "from the authentication system and database. Their email will become available for re-registration. This action cannot be undone.",
+    "fromTheAuthenticationSystemAndDatabase": "from the platform: what describes the person is erased, what others depend on stays without their name. Their email will become available for re-registration. This action cannot be undone.",
     "cancel": "Cancel",
     "deletePermanently": "Delete permanently",
     "noUsersFound": "No users found.",
@@ -17507,5 +17491,60 @@
       "calendars": "syncing your calendar, only if you connect it",
       "fonts": "the site's typefaces"
     }
+  },
+  "accountDeletion": {
+    "intro": "Deletes your account right away. What describes you is erased; what others depend on stays, without your name.",
+    "open": "Delete my account",
+    "dialogTitle": "Delete my account",
+    "dialogDescription": "Deletion is immediate and cannot be undone.",
+    "checking": "Checking what is left to settle…",
+    "checkFailed": "Could not check what is left to settle.",
+    "retry": "Try again",
+    "blockedTitle": "Before deleting your account, settle this:",
+    "blockerLink": "Settle it",
+    "shareholderLink": "Write to the cooperative",
+    "shareholderMailSubject": "Deleting my account (member of the cooperative)",
+    "shareholderMailBody": "Hello, I would like to delete my changethegame account. I hold shares in the cooperative.",
+    "blockers": {
+      "sole_guild_admin": "You are the only admin of the guild “{{name}}”. Name another admin, or delete the guild.",
+      "sole_company_admin": "You are the only admin of the organisation “{{name}}”. Name another admin.",
+      "sole_quest_lead": "You are the only lead of the quest “{{name}}”, which is open. Name another lead, or close it.",
+      "guild_membership": "Your membership of “{{name}}” is running. Cancel it first, so that no payment carries on.",
+      "seat_order": "You pay for seats in “{{name}}”. Cancel the order first, so that no payment carries on.",
+      "platform_subscription": "Your changethegame subscription is active. Cancel it first; once cancelled, it counts until the end of the paid period.",
+      "upcoming_booking": "A confirmed booking is coming up (“{{name}}”). Cancel it, or wait until it has taken place.",
+      "last_superadmin": "You are the platform's last superadmin. Name another one first.",
+      "shareholder": "You are a member of the cooperative. Leaving it follows its statutes: write to us, and we will delete your account with you.",
+      "unknown": "Something is left to settle before deletion."
+    },
+    "erasedTitle": "What is erased:",
+    "erasedProfile": "your profile: name, photo, introduction, links, e-mail address, languages, territories and interests;",
+    "erasedSkills": "your skills, CV, signals, services and availability;",
+    "erasedTraces": "your follows, favourites, visits, notifications, settings, tokens, and your assistant's drafts and watches;",
+    "erasedMemberships": "your memberships and places in guilds, organisations and quests. Your pending booking requests are cancelled.",
+    "keptTitle": "What stays, shown as “Deleted account”:",
+    "keptContent": "your posts, comments and messages;",
+    "keptContributions": "your contributions and value shares in quests, and transactions;",
+    "keptHistory": "past bookings, votes, and the quests and guilds you created.",
+    "exportHint": "Download your data first: after deletion, it will no longer be possible.",
+    "exportButton": "Export my data",
+    "continue": "Continue",
+    "confirmBefore": "Type",
+    "confirmAfter": "to confirm you understand this cannot be undone.",
+    "confirmPlaceholder": "Type DELETE",
+    "confirm": "I understand — delete permanently",
+    "deleting": "Deleting…",
+    "back": "Back",
+    "refused": "Deletion was refused: something is left to settle.",
+    "failed": "Deletion did not go through.",
+    "authFailed": "Your data is erased, but not yet your sign-in account. Try again: nothing will be erased twice.",
+    "doneTitle": "Your account is deleted",
+    "doneBody": "What described you is erased. Thank you for having been part of changethegame.",
+    "adminBlockedTitle": "This account cannot be deleted yet",
+    "adminBlockedIntro": "The person must first settle this:",
+    "close": "Close"
+  },
+  "deletedAccount": {
+    "name": "Deleted account"
   }
 }

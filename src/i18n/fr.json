@@ -2319,7 +2319,7 @@
       "retention": {
         "title": "11. Combien de temps",
         "body": [
-          "Vos données restent tant que votre compte existe.",
+          "Vos données restent tant que votre compte existe. Quand vous le supprimez, ce qui vous décrit est effacé, et ce qui reste n'affiche plus que « Compte supprimé ».",
           "Brouillons d'intégration : 30 jours au plus. Signaux : 90 jours, sauf cas d'usage confirmé.",
           "Une guilde ou une quête supprimée est masquée, pas effacée : les admins de la plateforme peuvent la restaurer."
         ]
@@ -2333,7 +2333,7 @@
       "rights": {
         "title": "13. Vos droits",
         "body": [
-          "Vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, en écrivant depuis l'adresse liée à votre compte.",
+          "Vous supprimez vous-même votre compte, depuis Réglages › Compte et données : ce qui vous décrit est effacé tout de suite, et ce dont d'autres dépendent (publications, messages, contributions, transactions) reste sans votre nom. Pour accéder à vos données ou les rectifier, écrivez depuis l'adresse liée à votre compte.",
           "Vous corrigez vous-même votre profil dans vos réglages, et vous y téléchargez une partie de vos données (quêtes, commentaires, services, réservations).",
           "Vous pouvez aussi vous adresser à l'autorité de protection des données de votre pays."
         ]
@@ -2420,7 +2420,7 @@
         "title": "10. Suspension et fin du compte",
         "body": [
           "Nous pouvons suspendre un compte qui enfreint ces conditions.",
-          "Pour effacer votre compte, écrivez-nous depuis l'adresse liée au compte."
+          "Vous supprimez vous-même votre compte, depuis Réglages › Compte et données. Un·e sociétaire de la coopérative passe par elle, car en sortir suit ses statuts."
         ]
       },
       "changes": {
@@ -8895,21 +8895,6 @@
     "downloadACopyOfAllYour": "Téléchargez une copie de toutes vos données au format JSON (profil, quêtes, commentaires, services, réservations, XP).",
     "yourDataHasBeenDownloaded": "Vos données ont été téléchargées.",
     "exportMyData2": "Exporter mes données",
-    "permanentlyDeleteYourAccountAndAll": "Supprimer définitivement votre compte et toutes les données associées. Action irréversible.",
-    "deleteMyAccount": "Supprimer mon compte",
-    "deleteAccount": "Supprimer le compte",
-    "thisWillPermanentlyRemoveYourAccount": "Votre compte et vos données seront supprimés définitivement.",
-    "thisWill": "Cela va :",
-    "deleteYourProfileServicesAndBookings": "Supprimer votre profil, vos services et vos réservations",
-    "removeYourQuestsAndXpHistory": "Retirer vos quêtes et votre historique d'XP",
-    "replaceYourNameWithDeletedUser": "Remplacer votre nom par « Utilisateur supprimé » sur vos contenus",
-    "removeYouFromAllGuildsAnd": "Vous retirer de toutes les guildes et de tous les pods",
-    "deleteMyData": "Supprimer mes données",
-    "toConfirmYouUnderstandThisIs": "pour confirmer que vous comprenez que c'est irréversible.",
-    "typeDelete": "Saisissez DELETE",
-    "accountDeletionRequested": "Suppression du compte demandée",
-    "yourDataWillBeRemovedYou": "Vos données vont être supprimées. Vous allez être déconnecté.",
-    "iUnderstandDeletePermanently": "Je comprends — supprimer définitivement",
     "profile": "Profil",
     "credits": "Crédits :",
     "name": "Nom",
@@ -8982,7 +8967,6 @@
     "linkedAccounts": "Comptes liés",
     "dataExported": "Données exportées !",
     "dangerZone": "Zone sensible",
-    "type": "Type",
     "avatar": "Avatar",
     "squareImageWorksBest": "Une image carrée rend le mieux",
     "headline": "Accroche",
@@ -13246,7 +13230,7 @@
     "role": "Rôle",
     "deleteUserPermanently": "Supprimer définitivement l'utilisateur ?",
     "thisWillRemove": "Cela retirera",
-    "fromTheAuthenticationSystemAndDatabase": "du système d'authentification et de la base de données. Son adresse e-mail pourra servir à une nouvelle inscription. Action irréversible.",
+    "fromTheAuthenticationSystemAndDatabase": "de la plateforme : ce qui décrit la personne est effacé, ce dont d'autres dépendent reste sans son nom. Son adresse e-mail pourra servir à une nouvelle inscription. Action irréversible.",
     "cancel": "Annuler",
     "deletePermanently": "Supprimer définitivement",
     "noUsersFound": "Aucun utilisateur trouvé.",
@@ -17507,5 +17491,60 @@
       "calendars": "synchronisation de votre agenda, seulement si vous la connectez",
       "fonts": "polices de caractères du site"
     }
+  },
+  "accountDeletion": {
+    "intro": "Supprime votre compte tout de suite. Ce qui vous décrit est effacé ; ce dont d'autres dépendent reste, sans votre nom.",
+    "open": "Supprimer mon compte",
+    "dialogTitle": "Supprimer mon compte",
+    "dialogDescription": "La suppression est immédiate et ne s'annule pas.",
+    "checking": "Vérification de ce qui reste à régler…",
+    "checkFailed": "Impossible de vérifier ce qui reste à régler.",
+    "retry": "Réessayer",
+    "blockedTitle": "Avant de supprimer votre compte, réglez ceci :",
+    "blockerLink": "Régler",
+    "shareholderLink": "Écrire à la coopérative",
+    "shareholderMailSubject": "Suppression de mon compte (sociétaire)",
+    "shareholderMailBody": "Bonjour, je souhaite supprimer mon compte changethegame. Je détiens des parts de la coopérative.",
+    "blockers": {
+      "sole_guild_admin": "Vous êtes la seule personne à administrer la guilde « {{name}} ». Nommez un autre admin, ou supprimez la guilde.",
+      "sole_company_admin": "Vous êtes la seule personne à administrer l'organisation « {{name}} ». Nommez un autre admin.",
+      "sole_quest_lead": "Vous êtes seul·e responsable de la quête « {{name}} », qui est ouverte. Nommez un autre responsable, ou clôturez-la.",
+      "guild_membership": "Votre adhésion à « {{name}} » est en cours. Résiliez-la d'abord, pour qu'aucun paiement ne continue.",
+      "seat_order": "Vous payez des sièges dans « {{name}} ». Résiliez la commande d'abord, pour qu'aucun paiement ne continue.",
+      "platform_subscription": "Votre abonnement à changethegame est actif. Résiliez-le d'abord ; déjà résilié, il compte jusqu'à la fin de la période payée.",
+      "upcoming_booking": "Une réservation confirmée est à venir (« {{name}} »). Annulez-la, ou attendez qu'elle ait eu lieu.",
+      "last_superadmin": "Vous êtes le dernier superadmin de la plateforme. Nommez-en un autre d'abord.",
+      "shareholder": "Vous êtes sociétaire de la coopérative. En sortir suit ses statuts : écrivez-nous, nous supprimerons votre compte avec vous.",
+      "unknown": "Quelque chose reste à régler avant la suppression."
+    },
+    "erasedTitle": "Ce qui est effacé :",
+    "erasedProfile": "votre profil : nom, photo, présentation, liens, adresse e-mail, langues, territoires et centres d'intérêt ;",
+    "erasedSkills": "vos compétences, votre CV, vos signaux, vos services et vos disponibilités ;",
+    "erasedTraces": "vos suivis, favoris, visites, notifications, réglages, jetons, et les brouillons et veilles de votre assistant ;",
+    "erasedMemberships": "vos adhésions et vos places dans les guildes, organisations et quêtes. Vos demandes de réservation en attente sont annulées.",
+    "keptTitle": "Ce qui reste, affiché « Compte supprimé » :",
+    "keptContent": "vos publications, commentaires et messages ;",
+    "keptContributions": "vos contributions et parts de valeur dans les quêtes, et les transactions ;",
+    "keptHistory": "les réservations passées, les votes, et les quêtes et guildes que vous avez créées.",
+    "exportHint": "Téléchargez vos données avant : après la suppression, ce ne sera plus possible.",
+    "exportButton": "Exporter mes données",
+    "continue": "Continuer",
+    "confirmBefore": "Tapez",
+    "confirmAfter": "pour confirmer que vous comprenez que c'est irréversible.",
+    "confirmPlaceholder": "Tapez DELETE",
+    "confirm": "Je comprends — supprimer définitivement",
+    "deleting": "Suppression…",
+    "back": "Retour",
+    "refused": "La suppression a été refusée : il reste quelque chose à régler.",
+    "failed": "La suppression n'a pas abouti.",
+    "authFailed": "Vos données sont effacées, mais pas encore votre compte de connexion. Réessayez : rien ne sera effacé deux fois.",
+    "doneTitle": "Votre compte est supprimé",
+    "doneBody": "Ce qui vous décrivait est effacé. Merci d'avoir fait partie de changethegame.",
+    "adminBlockedTitle": "Ce compte ne peut pas encore être supprimé",
+    "adminBlockedIntro": "La personne doit d'abord régler ceci :",
+    "close": "Fermer"
+  },
+  "deletedAccount": {
+    "name": "Compte supprimé"
   }
 }

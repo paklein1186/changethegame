@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { postExcerpt } from "@/lib/homeActivity";
+import { deletedAccountLabel } from "@/lib/deletedAccount";
 import { filActionKey, filEntityKey, filPlaceLink, filTargetLink, type FilItem } from "@/lib/filStream";
 
 const ACTION_ICONS: Record<string, { icon: ElementType; color: string }> = {
@@ -39,7 +40,8 @@ function useAgo() {
 
 function Actor({ item }: { item: FilItem }) {
   const { t } = useTranslation();
-  const name = item.actor_name || t("fil.someone");
+  // Un acteur sans nom n'a plus de profil (profiles.name est obligatoire) : c'est un compte supprimé.
+  const name = item.actor_name || (item.actor_id ? deletedAccountLabel(t) : t("fil.someone"));
   return item.actor_id
     ? <Link to={`/users/${item.actor_id}`} className="font-medium transition-colors hover:text-primary">{name}</Link>
     : <span className="font-medium">{name}</span>;
