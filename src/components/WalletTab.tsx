@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Wallet, CreditCard, Package, Crown, Compass,
   ArrowRight, ExternalLink, Loader2, History, Info,
@@ -25,6 +25,7 @@ import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_BUNDLES, ECONOMY_LABELS } from "@/lib/xpCreditsConfig";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
+import { requestCoinWithdrawal, withdrawalStatusKey } from "@/lib/coinWithdrawal";
 import { DEMURRAGE_RATE_PERCENT, estimateFade } from "@/lib/demurrageConfig";
 import { TransferCreditsDialog } from "@/components/TransferCreditsDialog";
 import { GiveBackHistory } from "@/components/giveback/GiveBackHistory";
@@ -67,6 +68,7 @@ export function WalletTab() {
   const userId = session?.user?.id;
   const limits = usePlanLimits();
   const { toast } = useToast();
+  const qc = useQueryClient();
   const [buyLoading, setBuyLoading] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
   const [txFilter, setTxFilter] = useState("all");
@@ -118,7 +120,7 @@ export function WalletTab() {
     queryFn: async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("coins_balance, stripe_connect_onboarded")
+        .select("coins_balance, stripe_onboarding_complete")
         .eq("user_id", userId!)
         .single();
       return data as any;
@@ -211,22 +213,30 @@ export function WalletTab() {
       toast({ title: t("uiWalletTab.noCoins"), description: t("uiWalletTab.youHaveNoCoinsToWithdraw"), variant: "destructive" });
       return;
     }
-    if (!coinsBalance?.stripe_connect_onboarded) {
+    if (!coinsBalance?.stripe_onboarding_complete) {
       toast({ title: t("uiWalletTab.stripeConnectRequired"), description: t("uiWalletTab.youNeedToSetUpYour"), variant: "destructive" });
       return;
     }
-    try {
-      const { error } = await supabase.from("coin_withdrawal_requests" as any).insert({
-        user_id: userId,
-        amount_tokens: balance,
-        amount_fiat: balance * COIN_EUR_RATE,
-        currency: "EUR",
+    // Un nombre de Coins seulement : la base calcule les euros, réserve le solde, et un admin approuve.
+    const result = await requestCoinWithdrawal(supabase as never, balance);
+    if (!result.ok || !result.withdrawal) {
+      toast({
+        title: t("uiWalletTab.error"),
+        description: result.errorKey ? t(result.errorKey) : result.message,
+        variant: "destructive",
       });
-      if (error) throw error;
-      toast({ title: t("uiWalletTab.withdrawalRequested"), description: `${balance} Coins → €${toEur(balance)} submitted for processing.` });
-    } catch (err: any) {
-      toast({ title: t("uiWalletTab.error"), description: err.message, variant: "destructive" });
+      return;
     }
+    toast({
+      title: t("uiWalletTab.withdrawalRequested"),
+      description: t("uiWalletTab.withdrawalRequestedDetail", {
+        coins: result.withdrawal.amount_tokens,
+        eur: result.withdrawal.amount_fiat.toFixed(2),
+      }),
+    });
+    qc.invalidateQueries({ queryKey: ["coins-balance", userId] });
+    qc.invalidateQueries({ queryKey: ["coins-withdrawals", userId] });
+    qc.invalidateQueries({ queryKey: ["coins-transactions", userId] });
   };
 
   const handleStripeConnectOnboarding = async () => {
@@ -430,7 +440,7 @@ export function WalletTab() {
                   <Button variant="outline" size="sm" onClick={handleRequestWithdrawal} disabled={coinsBal <= 0}>
                     <Download className="h-4 w-4 mr-1" /> {t("uiWalletTab.withdrawToBank")}
                   </Button>
-                  {!coinsBalance?.stripe_connect_onboarded && (
+                  {!coinsBalance?.stripe_onboarding_complete && (
                     <Button variant="outline" size="sm" onClick={handleStripeConnectOnboarding}>
                       <CreditCard className="h-4 w-4 mr-1" /> {t("uiWalletTab.setUpStripeConnect")}
                     </Button>
@@ -444,7 +454,9 @@ export function WalletTab() {
                     {withdrawals.map((w: any) => (
                       <div key={w.id} className="flex items-center justify-between py-1.5 px-2 rounded bg-muted/30 text-xs">
                         <span>{w.amount_tokens} {t("uiWalletTab.coins")}{w.amount_fiat}</span>
-                        <Badge variant={w.status === "completed" ? "default" : "secondary"} className="text-[10px]">{w.status}</Badge>
+                        <Badge variant={w.status === "completed" ? "default" : "secondary"} className="text-[10px]">
+                          {withdrawalStatusKey(w.status) ? t(withdrawalStatusKey(w.status)!) : w.status}
+                        </Badge>
                       </div>
                     ))}
                   </div>

@@ -10831,7 +10831,23 @@
     "basePlatformCommission": "Base platform commission",
     "minimumFinalRate": "Minimum final rate",
     "earned": "Earned",
-    "spent": "Spent"
+    "spent": "Spent",
+    "withdrawalRequestedDetail": "{{coins}} Coins → €{{eur}} reserved. A platform admin approves the request before the transfer.",
+    "withdrawalError": {
+      "insufficient_balance": "Your Coins balance does not cover this withdrawal.",
+      "below_minimum": "Withdrawals start at €1.",
+      "connect_required": "Set up your Stripe Connect account first.",
+      "rate_missing": "The Coins rate is not set: withdrawals are paused.",
+      "invalid_amount": "Invalid Coins amount."
+    },
+    "withdrawalStatus": {
+      "pending": "Awaiting approval",
+      "approved": "Approved",
+      "processing": "Transfer in progress",
+      "completed": "Paid",
+      "rejected": "Declined",
+      "failed": "Failed, Coins returned"
+    }
   },
   "uiSectionRenderer": {
     "getInTouch": "Get in touch",
@@ -16833,6 +16849,20 @@
     "noMatch": "No territory with this name.",
     "remove": "Remove {{name}}",
     "fromProfile": "Taken from your profile: remove some or add others."
+  },
+  "questEscrow": {
+    "errors": {
+      "sign_in": "Sign in to continue.",
+      "invalid_request": "Incomplete request: reload the page and try again.",
+      "invalid_amount": "Invalid amount: a positive number, to the cent, in the chosen currency.",
+      "not_lead": "Only the quest's leads manage its escrow.",
+      "balance_insufficient": "Your balance is not enough for this amount.",
+      "invalid_recipients": "Invalid list of recipients.",
+      "duplicate_recipient": "The same person appears twice in the distribution.",
+      "not_member": "A recipient is not a member of the quest (contributor or above, or a verified contribution).",
+      "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
+      "direct_write": "The escrow only changes through funding or a distribution."
+    }
   },
   "companyClaim": {
     "notice": "Page added by a network that mentions this organisation: it has no manager yet.",
