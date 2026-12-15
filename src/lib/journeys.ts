@@ -152,3 +152,7 @@ export function groupJourneys(rows: Journey[]): JourneyItem[] {
   }
   return items;
 }
+
+/** Ancre de « Mes parcours » sur l'accueil ; l'ancienne page des jalons (/me/milestones) y mène. */
+export const JOURNEYS_ANCHOR = "parcours";
+export const JOURNEYS_HREF = `/#${JOURNEYS_ANCHOR}`;

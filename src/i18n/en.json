@@ -11577,22 +11577,6 @@
     "saveFailed": "Could not save your progress",
     "lesson": "Lesson"
   },
-  "uiMilestonesHub": {
-    "markAsCompleted": "Mark as completed",
-    "credits": "Credits",
-    "yourJourney": "Your Journey",
-    "trackYourProgressUnlockFeaturesAnd": "Track your progress, unlock features, and earn rewards as you grow.",
-    "xpEarned": "XP earned",
-    "creditsEarned": "Credits earned",
-    "completed": "Completed (",
-    "noMilestonesCompletedYetStartExploring": "No milestones completed yet. Start exploring!",
-    "badge": "Badge",
-    "overallProgress": "Overall progress",
-    "complete": "% complete",
-    "remaining": "remaining)",
-    "hide": "Hide",
-    "show": "Show"
-  },
   "uiMyAgents": {
     "myAgents": "My Agents",
     "agentsYouVeHiredAndCan": "Agents you've hired and can deploy into your spaces.",
@@ -12752,33 +12736,6 @@
     "logarithmicStrong": "Logarithmic (strong)",
     "proportional": "Proportional"
   },
-  "uiMilestoneRoutes": {
-    "editYourProfile": "Edit your profile",
-    "browseGuilds": "Browse guilds",
-    "goToFeed": "Go to feed",
-    "browseQuests": "Browse quests",
-    "exploreTerritories": "Explore territories",
-    "editProfile": "Edit profile",
-    "openInbox": "Open inbox",
-    "goToWorkHub": "Go to work hub",
-    "browseEvents": "Browse events",
-    "createAQuest": "Create a quest",
-    "createAService": "Create a service",
-    "myGuilds": "My guilds",
-    "createACourse": "Create a course",
-    "viewYourXp": "View your XP",
-    "createAGuild": "Create a guild",
-    "viewShares": "View shares",
-    "create": "Create",
-    "readGuides": "Read guides",
-    "browseServices": "Browse services",
-    "explorePeople": "Explore people",
-    "browseOpportunities": "Browse needs",
-    "setAvailability": "Set availability",
-    "discover": "Discover",
-    "contribute": "Contribute",
-    "structure": "Structure"
-  },
   "uiPersonaLabels": {
     "iWantToMakeSomethingNew": "I want to make something new",
     "bringAnIdeaIntoTheWorld": "Bring an idea into the world",
@@ -13752,10 +13709,6 @@
     "mostRecent": "Most recent",
     "mostPopular": "Most popular",
     "mostRelevant": "Most relevant"
-  },
-  "uiMilestoneEvidenceUploader": {
-    "supprimer": "Delete",
-    "envoi": "Sending…"
   },
   "uiPartnersBlock": {
     "partners": "Partners",

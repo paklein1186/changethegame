@@ -1,3 +1,4 @@
+import { JOURNEYS_HREF } from "@/lib/journeys";
 import { useTranslation } from "react-i18next";
 import { notifText, localizeNotification } from "@/lib/notificationText";
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
@@ -107,7 +108,7 @@ export function linkForNotification(n: Notification): string {
     case NotificationType.XP_GAINED:
       return "/me";
     case NotificationType.ACHIEVEMENT_UNLOCKED:
-      return n.relatedEntityId ? buildNotifDeepLink(n.relatedEntityType || "ACHIEVEMENT", n.relatedEntityId) : "/me/milestones";
+      return n.relatedEntityId ? buildNotifDeepLink(n.relatedEntityType || "ACHIEVEMENT", n.relatedEntityId) : JOURNEYS_HREF;
     case NotificationType.UNIT_PARTNERSHIP_REQUEST:
     case NotificationType.UNIT_PARTNERSHIP_ACCEPTED:
       return n.relatedEntityId ? buildNotifDeepLink(n.relatedEntityType || "GUILD", n.relatedEntityId) : "/work";
@@ -151,7 +152,7 @@ export function linkForNotification(n: Notification): string {
     default: {
       // Handle milestone_completed and other non-enum types
       const typeStr = n.type as string;
-      if (typeStr === "milestone_completed") return "/me/milestones";
+      if (typeStr === "milestone_completed") return JOURNEYS_HREF;
       break;
     }
   }
@@ -193,8 +194,8 @@ function buildNotifDeepLink(targetType: string, targetId: string): string {
     case "USER": return `/users/${targetId}`;
     case "GUILD_EVENT": return `/events/${targetId}`;
     case "BOOKING": return `/bookings/${targetId}`;
-    case "ACHIEVEMENT": return `/me/milestones`;
-    case "milestone": return `/me/milestones`;
+    case "ACHIEVEMENT": return JOURNEYS_HREF;
+    case "milestone": return JOURNEYS_HREF;
     case "TERRITORY": return `/territories/${targetId}`;
     case "FEED_POST": return `/feed?post=${targetId}`;
     case "COMMENT": return `/notifications`; // comments don't have standalone pages

@@ -88,3 +88,13 @@ describe("journeys", () => {
     expect(entityHref(j("QUEST", null))).toBeNull();
   });
 });
+
+describe("ancienne page des jalons", () => {
+  it("/me/milestones et ses notifications mènent à « Mes parcours » sur l'accueil", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { JOURNEYS_HREF } = await import("../journeys");
+    expect(JOURNEYS_HREF).toBe("/#parcours");
+    expect(readFileSync("src/App.tsx", "utf8")).toMatch(/path="\/me\/milestones" element=\{<Navigate to=\{JOURNEYS_HREF\} replace \/>\}/);
+    expect(readFileSync("src/hooks/useNotifications.tsx", "utf8")).not.toMatch(/\/me\/milestones/);
+  });
+});

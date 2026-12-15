@@ -1,3 +1,4 @@
+import { JOURNEYS_HREF } from "@/lib/journeys";
 import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -103,7 +104,6 @@ import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
 import ServiceCreate from "./pages/ServiceCreate";
 import StructureNeedDetail from "./pages/StructureNeedDetail";
-import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
 import AboutHub from "./pages/AboutHub";
 import AboutLegacyRedirect from "./components/AboutLegacyRedirect";
@@ -435,7 +435,8 @@ const App = () => (
                 <Route path="/work/courses" element={<Navigate to="/work?tab=courses" replace />} />
                 <Route path="/me/starred-excerpts" element={<Navigate to="/work?tab=starred" replace />} />
                 <Route path="/me/following" element={<RequireAuth><MyFollowing /></RequireAuth>} />
-                <Route path="/me/milestones" element={<RequireAuth><MilestonesHub /></RequireAuth>} />
+                {/* Jalons retirés le 2026-12-15 : « Mes parcours » (accueil) les remplace depuis le 11/12. */}
+                <Route path="/me/milestones" element={<Navigate to={JOURNEYS_HREF} replace />} />
                 <Route path="/inbox" element={<RequireAuth><InboxPage /></RequireAuth>} />
 
                 <Route path="*" element={<NotFound />} />
