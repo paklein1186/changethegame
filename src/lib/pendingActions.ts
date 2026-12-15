@@ -23,7 +23,8 @@ export type PendingKind =
   | "territory_steward"
   | "territory_steward_invitation"
   | "need_response"
-  | "need_response_invitation";
+  | "need_response_invitation"
+  | "quest_escrow_remainder";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -40,6 +41,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "guild_application",
   "quest_proposal",
   "need_response",
+  "quest_escrow_remainder",
   "entity_edit",
   "territory_steward",
   "territory_steward_invitation",
@@ -105,6 +107,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "need_response_invitation":
       // La fiche de l'apport, où la personne invitée accepte ou refuse (la plus récente s'il y en a plusieurs).
       return `/apports/${a.first_id}`;
+    case "quest_escrow_remainder":
+      // Le cadre « Reste du séquestre », en haut de la page de la quête close.
+      return `/quests/${id}#escrow-remainder`;
   }
 }
 

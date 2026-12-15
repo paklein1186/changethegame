@@ -1889,6 +1889,7 @@ var PENDING_ORDER = [
   "guild_application",
   "quest_proposal",
   "need_response",
+  "quest_escrow_remainder",
   "entity_edit",
   "territory_steward",
   "territory_steward_invitation",
@@ -1945,6 +1946,8 @@ function pendingHref(a = ANY7()) {
       return a.total === 1 ? `/apports/${a.first_id}` : `/quests/${id}?tab=explore`;
     case "need_response_invitation":
       return `/apports/${a.first_id}`;
+    case "quest_escrow_remainder":
+      return `/quests/${id}#escrow-remainder`;
   }
 }
 
@@ -2059,6 +2062,7 @@ var PENDING_LABELS = {
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
   need_response: "responses to a quest's needs, to accept or decline",
+  quest_escrow_remainder: "credits left in the escrow of a closed quest, to distribute to contributors or return before the deadline",
   entity_edit: "changes suggested to a page the user manages, to accept or decline",
   territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
   territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",

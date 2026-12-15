@@ -1,7 +1,9 @@
-// Retraits de Coins côté administration (migrations 20270119140000 et 20270119170000).
+// Retraits de Coins côté administration (migrations 20270119140000, 20270119170000 et 20270119230000).
 // La liste vient de admin_coin_withdrawals() (admins et superadmins, sans identifiant Stripe) ; la décision passe par
-// decide_coin_withdrawal ; le versement d'une demande approuvée par la fonction serveur process-gameb-withdrawal, qui
-// relit le montant en base. L'écran n'envoie jamais de montant.
+// decide_coin_withdrawal (jamais sur sa propre demande) ; le versement d'une demande approuvée par la fonction serveur
+// process-gameb-withdrawal, qui relit le montant en base ; une demande au virement incertain se clôt à la main par un·e
+// superadmin (mark_coin_withdrawal_paid / mark_coin_withdrawal_failed), note obligatoire. L'écran n'envoie jamais de
+// montant.
 
 import type { FunctionResult } from "@/lib/callFunction";
 
@@ -26,24 +28,44 @@ export type AdminCoinWithdrawal = {
   refunded: boolean;
   /** Compte Stripe Connect de la personne prêt à recevoir (aucun identifiant n'arrive à l'écran). */
   connect_ready: boolean;
+  /** La demande de l'admin connecté·e : ni approbation ni refus (la base le refuse aussi). */
+  own_request: boolean;
+  /** Demande « processing » que l'admin connecté·e peut clore à la main (superadmin, pas la sienne). */
+  can_mark: boolean;
+  /** Close à la main après vérification dans Stripe. */
+  manually_resolved: boolean;
 };
 
 /** Demandes qui attendent encore la plateforme : à décider, à verser, ou virement incertain à vérifier. */
 export const OPEN_WITHDRAWAL_STATUSES = ["pending", "approved", "processing"] as const;
 export const isOpenWithdrawal = (status: string) => (OPEN_WITHDRAWAL_STATUSES as readonly string[]).includes(status);
 
-export type WithdrawalAction = "approve" | "reject" | "payout";
+export type WithdrawalAction = "approve" | "reject" | "payout" | "mark_paid" | "mark_failed";
 
 /**
  * Ce que l'admin peut faire d'une demande : approuver (Coins réservés seulement) ou refuser une demande en attente,
- * relancer le versement d'une demande approuvée. Une demande « processing » attend une vérification dans Stripe :
- * aucun bouton, la base ne laisse la clore qu'au serveur.
+ * relancer le versement d'une demande approuvée. Une demande « processing » attend une vérification dans Stripe : seul·e
+ * un·e superadmin qui n'en est pas l'auteur·ice la clôt à la main (versé, ou échoué et Coins rendus). Sur sa propre
+ * demande, les boutons restent visibles mais grisés (withdrawalBlockedReason).
  */
-export function withdrawalActions(w: Pick<AdminCoinWithdrawal, "status" | "reserved">): WithdrawalAction[] {
+export function withdrawalActions(w: Pick<AdminCoinWithdrawal, "status" | "reserved"> & Partial<Pick<AdminCoinWithdrawal, "can_mark">>): WithdrawalAction[] {
   if (w.status === "pending") return w.reserved ? ["approve", "reject"] : ["reject"];
   if (w.status === "approved") return ["payout"];
+  if (w.status === "processing" && w.can_mark) return ["mark_paid", "mark_failed"];
   return [];
 }
+
+/** Pourquoi les décisions d'une demande sont grisées (clé de traduction), ou null. */
+export function withdrawalBlockedReason(w: Pick<AdminCoinWithdrawal, "status" | "own_request">): string | null {
+  if (w.own_request && w.status === "pending") return "uiAdminCoinWithdrawals.ownRequest";
+  return null;
+}
+
+/** Une note de clôture à la main : ce qui a été vérifié dans Stripe, 10 caractères au moins (la base le vérifie aussi). */
+export const MANUAL_NOTE_MIN = 10;
+export const manualNoteOk = (note: string) => note.trim().length >= MANUAL_NOTE_MIN;
+/** Identifiant de virement facultatif : lettres, chiffres, « _ » ou « - », comme la base l'accepte. */
+export const transferIdOk = (id: string) => id.trim() === "" || /^[A-Za-z0-9_-]{3,255}$/.test(id.trim());
 
 /** Les demandes ouvertes d'abord (la plus ancienne attend depuis le plus longtemps), puis l'historique, récent en tête. */
 export function splitWithdrawals(rows: AdminCoinWithdrawal[]) {
@@ -74,6 +96,9 @@ export function normalizeWithdrawal(raw: Record<string, unknown>): AdminCoinWith
     reserved: raw.reserved === true,
     refunded: raw.refunded === true,
     connect_ready: raw.connect_ready === true,
+    own_request: raw.own_request === true,
+    can_mark: raw.can_mark === true,
+    manually_resolved: raw.manually_resolved === true,
   };
 }
 
@@ -90,6 +115,11 @@ export const ADMIN_WITHDRAWAL_ERROR_CODES = [
   "account_unreadable",
   "stripe_refused",
   "stripe_uncertain",
+  "own_request",
+  "superadmin_required",
+  "note_required",
+  "invalid_transfer",
+  "not_processing",
 ] as const;
 
 /** Clé de traduction d'un refus, ou null : l'écran montre alors le message tel quel. */
@@ -102,6 +132,13 @@ export function adminWithdrawalErrorKey(message: string | null | undefined): str
 
 type RpcClient = {
   rpc: (fn: "decide_coin_withdrawal", args: { p_withdrawal_id: string; p_approve: boolean; p_note: string | null }) => PromiseLike<{
+    data: unknown;
+    error: { message?: string } | null;
+  }>;
+};
+
+type MarkClient = {
+  rpc: (fn: "mark_coin_withdrawal_paid" | "mark_coin_withdrawal_failed", args: Record<string, unknown>) => PromiseLike<{
     data: unknown;
     error: { message?: string } | null;
   }>;
@@ -135,4 +172,23 @@ export async function payoutWithdrawal(call: Call, id: string): Promise<Withdraw
     return { ok: false, message: error?.message ?? error?.code ?? "coin_withdrawal.stripe_uncertain" };
   }
   return { ok: true, status: "completed" };
+}
+
+/**
+ * Clôt à la main une demande au virement incertain, après vérification dans Stripe : versée (identifiant du virement
+ * facultatif, gardé en base, jamais réaffiché) ou échouée (les Coins reviennent). La base vérifie le rôle, la note et
+ * le statut ; sans le statut attendu en retour, c'est un échec.
+ */
+export async function markWithdrawal(client: MarkClient, id: string, outcome: "paid" | "failed", note: string, transferId?: string | null): Promise<WithdrawalStepResult> {
+  const trimmed = note.trim().slice(0, 1000);
+  if (!manualNoteOk(trimmed)) return { ok: false, message: "coin_withdrawal.note_required" };
+  const transfer = transferId?.trim() || null;
+  if (outcome === "paid" && transfer && !transferIdOk(transfer)) return { ok: false, message: "coin_withdrawal.invalid_transfer" };
+  const { data, error } = outcome === "paid"
+    ? await client.rpc("mark_coin_withdrawal_paid", { p_withdrawal_id: id, p_note: trimmed, p_transfer_id: transfer })
+    : await client.rpc("mark_coin_withdrawal_failed", { p_withdrawal_id: id, p_note: trimmed });
+  const status = (data as { status?: unknown } | null)?.status;
+  const expected = outcome === "paid" ? "completed" : "failed";
+  if (error || status !== expected) return { ok: false, message: error?.message ?? "coin_withdrawal.not_processing" };
+  return { ok: true, status: expected };
 }
