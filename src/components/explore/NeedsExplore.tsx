@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check } from "lucide-react";
+import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check, Building2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Input } from "@/components/ui/input";
@@ -14,13 +14,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { needsScope, paramsForScope, type NeedsScope } from "@/lib/needsForMe";
+import { NeedsForMe } from "@/components/explore/NeedsForMe";
+import { AddJobDialog } from "@/components/AddJobDialog";
+import { contractLabelKey, isMissingFunction, structureNeedBearer, structureNeedPath } from "@/lib/structureNeeds";
 
 /** Catégories des besoins de quête (mêmes valeurs que QuestNeedsManager). */
 const CATEGORIES = ["SKILLS", "RESOURCES", "FUNDING", "TOOLS", "PLACE", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER", "GENERAL"];
-type Scope = "me" | "me_and_guilds" | "all";
+type Scope = NeedsScope;
 const PAGE = 30;
 
 interface NeedRow {
+  /** « quest » : besoin écrit dans une quête ; « structure » : besoin sans quête (ancienne offre d'emploi). */
+  need_kind?: "quest" | "structure";
   need_id: string;
   title: string;
   description: string | null;
@@ -40,6 +46,11 @@ interface NeedRow {
   match_owner_name: string | null;
   is_mine: boolean;
   my_proposal_pending: boolean;
+  bearer_type?: string | null;
+  bearer_id?: string | null;
+  bearer_name?: string | null;
+  contract_type?: string | null;
+  location_text?: string | null;
   total_count: number;
 }
 
@@ -51,8 +62,12 @@ const LEVEL_GROUPS: { key: string; levels: string[] }[] = [
 ];
 
 /**
- * Onglet « Besoins » d'Explorer : les besoins ouverts des quêtes et de leurs guildes.
- * Par défaut, ceux qui correspondent aux compétences de la personne ; elle peut élargir à ses guildes ou à tout.
+ * Onglet « Besoins » d'Explorer : les besoins ouverts des quêtes et de leurs guildes, et, dans « Tous les besoins »,
+ * les besoins sans quête d'une organisation ou d'une personne (anciennes offres d'emploi, PA, 2026-12-14 :
+ * `explore_open_needs`, `src/lib/structureNeeds.ts`).
+ * Par défaut, « Pour moi » : les quêtes ouvertes et leurs besoins qu'une compétence confirmée de la personne
+ * rejoint (`NeedsForMe`, qui remplace l'ancien onglet « Opportunités », décision de PA du 2026-12-14) ; elle peut
+ * élargir à ses guildes ou à tous les besoins. Une personne sans compte voit tous les besoins.
  * Filtres (territoire, catégorie, recherche, portée) gardés dans l'adresse : une vue se partage telle quelle.
  */
 export function NeedsExplore() {
@@ -62,15 +77,22 @@ export function NeedsExplore() {
   const [params, setParams] = useSearchParams();
   const qc = useQueryClient();
   const [offerFor, setOfferFor] = useState<NeedRow | null>(null);
+  const [publishOpen, setPublishOpen] = useState(false);
 
-  const scope = (["me", "me_and_guilds", "all"].includes(params.get("scope") ?? "")
-    ? params.get("scope")
-    : isGuest ? "all" : "me") as Scope;
+  const scope: Scope = needsScope(params, isGuest);
+  const forMe = scope === "me";
   const territory = params.get("territory") ?? "";
   const category = params.get("category") ?? "";
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [query, setQuery] = useState(search);
   const [limit, setLimit] = useState(PAGE);
+
+  const setScope = (value: Scope) => {
+    const next = paramsForScope(params, value);
+    if (isGuest) next.delete("scope");
+    setParams(next, { replace: true });
+    setLimit(PAGE);
+  };
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -120,8 +142,10 @@ export function NeedsExplore() {
 
   const { data: territories = [] } = useQuery({
     queryKey: ["explore-needs-territories"],
+    enabled: !forMe,
     queryFn: async (): Promise<TerritoryRow[]> => {
-      const { data, error } = await (supabase as any).rpc("explore_needs_territories");
+      let { data, error } = await (supabase as any).rpc("explore_open_needs_territories");
+      if (isMissingFunction(error)) ({ data, error } = await (supabase as any).rpc("explore_needs_territories"));
       if (error) throw error;
       return data ?? [];
     },
@@ -131,7 +155,7 @@ export function NeedsExplore() {
   // Territoire principal de la personne, pour le raccourci « Près de chez moi ».
   const { data: homeTerritory } = useQuery({
     queryKey: ["my-primary-territory", currentUser.id],
-    enabled: !!currentUser.id,
+    enabled: !!currentUser.id && !forMe,
     queryFn: async () => {
       const { data } = await (supabase as any).from("user_territories")
         .select("territory_id, is_primary, territories(name)").eq("user_id", currentUser.id)
@@ -143,15 +167,19 @@ export function NeedsExplore() {
 
   const { data: rows = [], isLoading, isFetching } = useQuery({
     queryKey: ["explore-needs", scope, territory, category, query, limit, currentUser.id],
+    enabled: !forMe,
     queryFn: async (): Promise<NeedRow[]> => {
-      const { data, error } = await (supabase as any).rpc("explore_needs", {
+      const args = {
         p_scope: scope,
         p_territory_id: territory || null,
         p_category: category || null,
         p_query: query || null,
         p_limit: limit,
         p_offset: 0,
-      });
+      };
+      let { data, error } = await (supabase as any).rpc("explore_open_needs", args);
+      // Code publié avant la migration 20270118170000 : les besoins des quêtes seuls, plutôt qu'un onglet vide.
+      if (isMissingFunction(error)) ({ data, error } = await (supabase as any).rpc("explore_needs", args));
       if (error) throw error;
       return data ?? [];
     },
@@ -177,16 +205,17 @@ export function NeedsExplore() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground max-w-2xl">{t("needsExplore.intro")}</p>
+      <p className="text-sm text-muted-foreground max-w-2xl">{t(isGuest ? "needsExplore.introGuest" : "needsExplore.intro")}</p>
 
       {/* Portée : mes compétences → élargie à mes guildes → tout */}
+      <div className="flex flex-wrap items-center gap-2">
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("needsExplore.scopeLabel")}>
         {scopes.filter((s) => !s.hidden).map(({ value, icon: Icon }) => (
           <button
             key={value}
             role="radio"
             aria-checked={scope === value}
-            onClick={() => setParam("scope", value === (isGuest ? "all" : "me") ? "" : value)}
+            onClick={() => setScope(value)}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all",
               scope === value
@@ -199,7 +228,18 @@ export function NeedsExplore() {
           </button>
         ))}
       </div>
+        {/* Un besoin sans quête, pour soi ou pour une organisation qu'on administre (ancien « Publier une offre »). */}
+        {!isGuest && (
+          <Button size="sm" variant="outline" className="ml-auto gap-1.5" onClick={() => setPublishOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> {t("structureNeeds.publish")}
+          </Button>
+        )}
+      </div>
 
+      {forMe && currentUser.id ? (
+        <NeedsForMe userId={currentUser.id} onWiden={setScope} />
+      ) : (
+      <>
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -255,14 +295,11 @@ export function NeedsExplore() {
             {scope === "all" ? t("needsExplore.emptyAll") : t("needsExplore.emptyMe")}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {scope === "me" && (
-              <Button size="sm" variant="outline" onClick={() => setParam("scope", "me_and_guilds")}>{t("needsExplore.widenGuilds")}</Button>
-            )}
             {scope !== "all" && (
-              <Button size="sm" variant="outline" onClick={() => setParam("scope", "all")}>{t("needsExplore.widenAll")}</Button>
+              <Button size="sm" variant="outline" onClick={() => setScope("all")}>{t("needsExplore.widenAll")}</Button>
             )}
             {scope !== "all" && currentUser.id && (
-              <Button size="sm" variant="ghost" asChild><Link to={`/users/${currentUser.id}`}>{t("needsExplore.completeSkills")}</Link></Button>
+              <Button size="sm" variant="ghost" asChild><Link to={`/users/${currentUser.id}?tab=competences`}>{t("needsExplore.completeSkills")}</Link></Button>
             )}
             {(territory || category || query) && (
               <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setParams(new URLSearchParams({ tab: "needs", ...(params.get("scope") ? { scope: params.get("scope")! } : {}) }), { replace: true }); }}>
@@ -274,7 +311,9 @@ export function NeedsExplore() {
       ) : (
         <>
           <ul className="grid gap-3 md:grid-cols-2">
-            {rows.map((r) => (
+            {rows.map((r) => r.need_kind === "structure" ? (
+              <StructureNeedCard key={`s-${r.need_id}`} row={r} />
+            ) : (
               <li key={r.need_id} className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${r.category}`, r.category)}</Badge>
@@ -327,11 +366,6 @@ export function NeedsExplore() {
               </li>
             ))}
           </ul>
-          <OfferHelpDialog
-            need={offerFor}
-            onClose={() => setOfferFor(null)}
-            onSent={() => qc.invalidateQueries({ queryKey: ["explore-needs"] })}
-          />
           {rows.length < total && (
             <div className="flex justify-center">
               <Button variant="outline" size="sm" onClick={() => setLimit((l) => Math.min(l + PAGE, 100))} disabled={isFetching || limit >= 100}>
@@ -342,7 +376,59 @@ export function NeedsExplore() {
           )}
         </>
       )}
+      </>
+      )}
+
+      <OfferHelpDialog
+        need={offerFor}
+        onClose={() => setOfferFor(null)}
+        onSent={() => qc.invalidateQueries({ queryKey: ["explore-needs"] })}
+      />
+
+      {!isGuest && <AddJobDialog open={publishOpen} onOpenChange={setPublishOpen} />}
     </div>
+  );
+}
+
+/** Un besoin sans quête : qui le porte (repère visible), le besoin, et sa page. */
+function StructureNeedCard({ row }: { row: NeedRow }) {
+  const { t } = useTranslation();
+  const bearer = structureNeedBearer(row);
+  const contract = contractLabelKey(row.contract_type);
+  const places = (row.territory_names ?? []).length > 0 ? (row.territory_names ?? []).join(", ") : row.location_text;
+  return (
+    <li className="rounded-xl border border-border bg-card p-4 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant="secondary" className="text-[11px] gap-1"><Building2 className="h-3 w-3" /> {t(bearer.labelKey)}</Badge>
+        <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${row.category}`, row.category)}</Badge>
+        {contract && <Badge variant="outline" className="text-[11px]">{t(contract)}</Badge>}
+        {row.is_mine && <Badge variant="secondary" className="text-[11px]">{t("structureNeeds.yours")}</Badge>}
+        {places && (
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPin className="h-3 w-3" /> {places}
+          </span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h3 className="font-semibold leading-snug text-balance">
+          <Link to={structureNeedPath(row.need_id)} className="hover:text-primary">{row.title}</Link>
+        </h3>
+        {row.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2 whitespace-pre-line">{row.description}</p>}
+      </div>
+      {bearer.name && (
+        <p className="text-xs text-muted-foreground">
+          {t("structureNeeds.carriedBy")}{" "}
+          {bearer.link
+            ? <Link to={bearer.link} className="font-medium text-foreground hover:text-primary">{bearer.name}</Link>
+            : <span className="font-medium text-foreground">{bearer.name}</span>}
+        </p>
+      )}
+      <div className="mt-auto flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="gap-1.5" asChild>
+          <Link to={structureNeedPath(row.need_id)}>{t("structureNeeds.seeNeed")} <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </Button>
+      </div>
+    </li>
   );
 }
 

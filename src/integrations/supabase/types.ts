@@ -2335,6 +2335,7 @@ export type Database = {
           coins_balance: number
           collaboration_interests: string[] | null
           contact_user_id: string | null
+          converted_to_guild_id: string | null
           created_at: string
           credits_balance: number
           deleted_at: string | null
@@ -2379,6 +2380,7 @@ export type Database = {
           coins_balance?: number
           collaboration_interests?: string[] | null
           contact_user_id?: string | null
+          converted_to_guild_id?: string | null
           created_at?: string
           credits_balance?: number
           deleted_at?: string | null
@@ -2422,6 +2424,7 @@ export type Database = {
           coins_balance?: number
           collaboration_interests?: string[] | null
           contact_user_id?: string | null
+          converted_to_guild_id?: string | null
           created_at?: string
           credits_balance?: number
           deleted_at?: string | null
@@ -2460,6 +2463,13 @@ export type Database = {
           {
             foreignKeyName: "companies_added_by_guild_id_fkey"
             columns: ["added_by_guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "companies_converted_to_guild_id_fkey"
+            columns: ["converted_to_guild_id"]
             isOneToOne: false
             referencedRelation: "guilds"
             referencedColumns: ["id"]
@@ -2559,6 +2569,58 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_guild_conversions: {
+        Row: {
+          company_id: string
+          company_name: string | null
+          converted_at: string
+          converted_by: string | null
+          counts: NonNullable<Json>
+          guild_id: string
+          guild_kind: string | null
+          id: string
+          members: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          company_name?: string | null
+          converted_at?: string
+          converted_by?: string | null
+          counts?: NonNullable<Json>
+          guild_id: string
+          guild_kind?: string | null
+          id?: string
+          members?: NonNullable<Json>
+        }
+        Update: {
+          company_id?: string
+          company_name?: string | null
+          converted_at?: string
+          converted_by?: string | null
+          counts?: NonNullable<Json>
+          guild_id?: string
+          guild_kind?: string | null
+          id?: string
+          members?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_guild_conversions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_guild_conversions_guild_id_fkey"
+            columns: ["guild_id"]
+            isOneToOne: false
+            referencedRelation: "guilds"
             referencedColumns: ["id"]
           },
         ]
@@ -2681,6 +2743,42 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_site_readings: {
+        Row: {
+          company_id: string
+          filled: string[]
+          read_at: string | null
+          requested_at: string
+          requested_by: string | null
+          website_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          filled?: string[]
+          read_at?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          website_url: string
+        }
+        Update: {
+          company_id?: string
+          filled?: string[]
+          read_at?: string | null
+          requested_at?: string
+          requested_by?: string | null
+          website_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_site_readings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -7106,12 +7204,13 @@ export type Database = {
           banner_url: string | null
           billing_model: string
           cash_multiplier: number
+          claim_origin_company_id: string | null
           claimed_at: string | null
           claimed_by: string | null
           coins_balance: number
           config_model: string | null
           created_at: string
-          created_by_user_id: string
+          created_by_user_id: string | null
           credits_balance: number
           deleted_at: string | null
           description: string | null
@@ -7169,6 +7268,7 @@ export type Database = {
           stripe_account_ref: string | null
           twitter_url: string | null
           type: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at: string | null
           universe_visibility: string
           updated_at: string
           value_factor: number
@@ -7187,12 +7287,13 @@ export type Database = {
           banner_url?: string | null
           billing_model?: string
           cash_multiplier?: number
+          claim_origin_company_id?: string | null
           claimed_at?: string | null
           claimed_by?: string | null
           coins_balance?: number
           config_model?: string | null
           created_at?: string
-          created_by_user_id: string
+          created_by_user_id?: string | null
           credits_balance?: number
           deleted_at?: string | null
           description?: string | null
@@ -7250,6 +7351,7 @@ export type Database = {
           stripe_account_ref?: string | null
           twitter_url?: string | null
           type?: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at?: string | null
           universe_visibility?: string
           updated_at?: string
           value_factor?: number
@@ -7267,12 +7369,13 @@ export type Database = {
           banner_url?: string | null
           billing_model?: string
           cash_multiplier?: number
+          claim_origin_company_id?: string | null
           claimed_at?: string | null
           claimed_by?: string | null
           coins_balance?: number
           config_model?: string | null
           created_at?: string
-          created_by_user_id?: string
+          created_by_user_id?: string | null
           credits_balance?: number
           deleted_at?: string | null
           description?: string | null
@@ -7330,6 +7433,7 @@ export type Database = {
           stripe_account_ref?: string | null
           twitter_url?: string | null
           type?: Database["public"]["Enums"]["guild_type"]
+          type_chosen_at?: string | null
           universe_visibility?: string
           updated_at?: string
           value_factor?: number
@@ -7344,6 +7448,13 @@ export type Database = {
             columns: ["auto_created_by_agent_id"]
             isOneToOne: false
             referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guilds_claim_origin_company_id_fkey"
+            columns: ["claim_origin_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -7923,6 +8034,7 @@ export type Database = {
           created_by: string | null
           current_version: number
           description: string | null
+          description_i18n: NonNullable<Json>
           detached_from_id: string | null
           id: string
           is_deleted: boolean
@@ -7931,9 +8043,13 @@ export type Database = {
           publisher_company_id: string | null
           publisher_guild_id: string | null
           slug: string
+          source_language: string
           source_quest_id: string | null
           summary: string | null
+          summary_i18n: NonNullable<Json>
           title: string
+          title_i18n: NonNullable<Json>
+          translation_review: string[]
           updated_at: string
         }
         ComputedFields: never
@@ -7944,6 +8060,7 @@ export type Database = {
           created_by?: string | null
           current_version?: number
           description?: string | null
+          description_i18n?: NonNullable<Json>
           detached_from_id?: string | null
           id?: string
           is_deleted?: boolean
@@ -7952,9 +8069,13 @@ export type Database = {
           publisher_company_id?: string | null
           publisher_guild_id?: string | null
           slug: string
+          source_language?: string
           source_quest_id?: string | null
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title: string
+          title_i18n?: NonNullable<Json>
+          translation_review?: string[]
           updated_at?: string
         }
         Update: {
@@ -7964,6 +8085,7 @@ export type Database = {
           created_by?: string | null
           current_version?: number
           description?: string | null
+          description_i18n?: NonNullable<Json>
           detached_from_id?: string | null
           id?: string
           is_deleted?: boolean
@@ -7972,9 +8094,13 @@ export type Database = {
           publisher_company_id?: string | null
           publisher_guild_id?: string | null
           slug?: string
+          source_language?: string
           source_quest_id?: string | null
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title?: string
+          title_i18n?: NonNullable<Json>
+          translation_review?: string[]
           updated_at?: string
         }
         Relationships: [
@@ -8286,15 +8412,21 @@ export type Database = {
           cover_image_url: string | null
           created_at: string
           description: string | null
+          description_i18n: NonNullable<Json>
           edited_by: string | null
           facets: NonNullable<Json>
           id: string
+          language: string | null
           license: string
           methodology_id: string
           note: string | null
+          source_language: string
           summary: string | null
+          summary_i18n: NonNullable<Json>
           title: string
+          title_i18n: NonNullable<Json>
           topic_ids: string[]
+          translation_review: string[]
           version: number
         }
         ComputedFields: never
@@ -8303,15 +8435,21 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           edited_by?: string | null
           facets?: NonNullable<Json>
           id?: string
+          language?: string | null
           license: string
           methodology_id: string
           note?: string | null
+          source_language?: string
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title: string
+          title_i18n?: NonNullable<Json>
           topic_ids?: string[]
+          translation_review?: string[]
           version: number
         }
         Update: {
@@ -8319,15 +8457,21 @@ export type Database = {
           cover_image_url?: string | null
           created_at?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           edited_by?: string | null
           facets?: NonNullable<Json>
           id?: string
+          language?: string | null
           license?: string
           methodology_id?: string
           note?: string | null
+          source_language?: string
           summary?: string | null
+          summary_i18n?: NonNullable<Json>
           title?: string
+          title_i18n?: NonNullable<Json>
           topic_ids?: string[]
+          translation_review?: string[]
           version?: number
         }
         Relationships: [
@@ -14940,6 +15084,10 @@ export type Database = {
         Returns: undefined
       }
       accept_skill_nuance: { Args: { p_id: string }; Returns: undefined }
+      activate_guild_quest_proposal: {
+        Args: { p_decided_by: string; p_note?: string; p_proposal_id: string }
+        Returns: string
+      }
       actor_entity_match: {
         Args: { p_exclude_guild?: string; p_name: string; p_url: string }
         Returns: {
@@ -14984,6 +15132,14 @@ export type Database = {
           website_url: string
         }[]
       }
+      admin_company_to_guild: {
+        Args: { _company: string; _kind?: string }
+        Returns: Json
+      }
+      admin_company_to_guild_preview: {
+        Args: { _company: string }
+        Returns: Json
+      }
       admin_deduct_ctg: {
         Args: {
           p_admin_id: string
@@ -15011,6 +15167,16 @@ export type Database = {
         Returns: Json
       }
       affiliation_pending_since: { Args: { p_id: string }; Returns: string }
+      apply_company_site_reading: {
+        Args: {
+          p_company_id: string
+          p_description?: string
+          p_logo_url?: string
+          p_topic_ids?: string[]
+          p_url: string
+        }
+        Returns: string[]
+      }
       apply_ctg_demurrage: {
         Args: { _fade_rate?: number }
         Returns: {
@@ -15044,6 +15210,10 @@ export type Database = {
           p_uid: string
         }
         Returns: boolean
+      }
+      begin_company_site_reading: {
+        Args: { p_company_id: string }
+        Returns: Json
       }
       can_access_quest: { Args: { _quest_id: string }; Returns: boolean }
       can_access_quest_ref: { Args: { _ref: string }; Returns: boolean }
@@ -15153,8 +15323,51 @@ export type Database = {
         Args: { _target_id: string; _target_type: string }
         Returns: string
       }
+      company_awaits_manager: {
+        Args: { p_company_id: string }
+        Returns: boolean
+      }
+      company_converted_to_guild: { Args: { _id: string }; Returns: string }
       company_merged_into: { Args: { _id: string }; Returns: string }
       company_money_ref: { Args: { _id: string }; Returns: string }
+      company_ref_count: {
+        Args: {
+          _cond?: string
+          _id: string
+          _id_col: string
+          _table: string
+          _type_col: string
+        }
+        Returns: number
+      }
+      company_site_needs: { Args: { p_company_id: string }; Returns: Json }
+      company_to_guild_blockers: { Args: { _id: string }; Returns: string[] }
+      company_to_guild_creator: { Args: { _id: string }; Returns: string }
+      company_to_guild_inventory: { Args: { _id: string }; Returns: Json }
+      company_to_guild_move_refs: {
+        Args: {
+          _dedupe: string[]
+          _from: string
+          _id_col: string
+          _table: string
+          _to: string
+          _type_col: string
+        }
+        Returns: number[]
+      }
+      company_to_guild_ref_key: {
+        Args: { _id_col: string; _tbl: string }
+        Returns: string
+      }
+      company_to_guild_ref_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          dedupe: string[]
+          id_col: string
+          tbl: string
+          type_col: string
+        }[]
+      }
       compute_contribution_fmv: {
         Args: {
           p_cash_multiplier: number
@@ -15184,6 +15397,13 @@ export type Database = {
           methodology_id: string
           quest_id: string
           result: string
+        }[]
+      }
+      cooperative_shareholder_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          holders: number
+          share_class: string
         }[]
       }
       cooperative_vote_weight: { Args: { p_user: string }; Returns: number }
@@ -15237,6 +15457,7 @@ export type Database = {
           p_cover_image_url?: string
           p_description?: string
           p_facets?: Json
+          p_language?: string
           p_license?: string
           p_note?: string
           p_publisher_company_id?: string
@@ -15249,7 +15470,14 @@ export type Database = {
         Returns: Json
       }
       create_variant: {
-        Args: { p_parent_id: string; p_summary?: string; p_title: string }
+        Args: {
+          p_language?: string
+          p_parent_id: string
+          p_publisher_company_id?: string
+          p_publisher_guild_id?: string
+          p_summary?: string
+          p_title: string
+        }
         Returns: Json
       }
       decide_affiliation: {
@@ -15404,6 +15632,10 @@ export type Database = {
         Returns: undefined
       }
       ensure_person_formats: { Args: { _user_id: string }; Returns: undefined }
+      entity_awaiting_claim: {
+        Args: { p_entity_id: string; p_entity_type: string }
+        Returns: boolean
+      }
       entity_edit_can_decide: {
         Args: { p_id: string; p_type: string; p_uid: string }
         Returns: boolean
@@ -15544,6 +15776,55 @@ export type Database = {
         }[]
       }
       explore_needs_territories: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          level: string
+          name: string
+          need_count: number
+          territory_id: string
+        }[]
+      }
+      explore_open_needs: {
+        Args: {
+          p_category?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_scope?: string
+          p_territory_id?: string
+        }
+        Returns: {
+          bearer_id: string
+          bearer_logo: string
+          bearer_name: string
+          bearer_type: string
+          category: string
+          contract_type: string
+          created_at: string
+          description: string
+          guild_id: string
+          guild_logo: string
+          guild_name: string
+          is_mine: boolean
+          location_text: string
+          match_label: string
+          match_owner_name: string
+          match_owner_type: string
+          match_score: number
+          my_proposal_pending: boolean
+          need_id: string
+          need_kind: string
+          owner_id: string
+          owner_name: string
+          quest_id: string
+          quest_title: string
+          remote_policy: string
+          territory_names: string[]
+          title: string
+          total_count: number
+        }[]
+      }
+      explore_open_needs_territories: {
         Args: Record<PropertyKey, never>
         Returns: {
           level: string
@@ -15939,6 +16220,7 @@ export type Database = {
           id: string
         }[]
       }
+      governance_weight_of: { Args: { p_user: string }; Returns: number }
       grant_quest_access: {
         Args: {
           p_expires_at?: string
@@ -16128,6 +16410,25 @@ export type Database = {
       i_can_order_for: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
+      }
+      import_methodology_card: {
+        Args: {
+          p_audiences?: string[]
+          p_cover_image_url?: string
+          p_description_i18n?: Json
+          p_facets?: Json
+          p_license?: string
+          p_methodology_id?: string
+          p_note?: string
+          p_publisher_company_id?: string
+          p_publisher_guild_id?: string
+          p_source_language: string
+          p_summary_i18n?: Json
+          p_title_i18n: Json
+          p_topic_ids?: string[]
+          p_user: string
+        }
+        Returns: Json
       }
       inspiration_engine_signals: {
         Args: Record<PropertyKey, never>
@@ -16381,6 +16682,23 @@ export type Database = {
           p_note: string
           p_summary: string
           p_title: string
+          p_topic_ids: string[]
+          p_user: string
+        }
+        Returns: number
+      }
+      methodology_apply_card_i18n: {
+        Args: {
+          p_audiences: string[]
+          p_cover_image_url: string
+          p_description_i18n: Json
+          p_facets: Json
+          p_id: string
+          p_languages: string[]
+          p_license: string
+          p_note: string
+          p_summary_i18n: Json
+          p_title_i18n: Json
           p_topic_ids: string[]
           p_user: string
         }
@@ -16863,6 +17181,10 @@ export type Database = {
         Args: { p_guild_id: string; p_items: Json; p_origin?: string }
         Returns: Json
       }
+      propose_methodologies: {
+        Args: { p_assistant?: string; p_items: Json; p_origin?: string }
+        Returns: Json
+      }
       propose_my_skills: {
         Args: { p_origin?: string; p_skills: Json }
         Returns: Json
@@ -16957,6 +17279,22 @@ export type Database = {
         Returns: number
       }
       quest_effective_access: { Args: { _quest_id: string }; Returns: Json }
+      quest_entity_links: {
+        Args: { _entity_id?: string; _entity_type?: string; _quest_id?: string }
+        Returns: {
+          created_at: string
+          entity_id: string
+          entity_type: string
+          link_id: string
+          link_type: string
+          logo_url: string
+          name: string
+          quest_id: string
+          quest_title: string
+          requested_by: string
+          state: string
+        }[]
+      }
       quest_entry_mode: { Args: { _quest_id: string }; Returns: string }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
@@ -17028,6 +17366,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      refresh_governance_weight: {
+        Args: { p_user: string }
+        Returns: undefined
       }
       refresh_guild_membership_from_plans: {
         Args: { _guild_id: string; _user_id: string }
@@ -17449,6 +17791,7 @@ export type Database = {
           p_description?: string
           p_expected_version: number
           p_facets?: Json
+          p_language?: string
           p_license?: string
           p_methodology_id: string
           p_note?: string

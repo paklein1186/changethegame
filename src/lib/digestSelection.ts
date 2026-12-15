@@ -1,8 +1,8 @@
 type DigestMatch = { match_id: string; my_verdict: string | null };
 
-/** Stable for one display; a new seed renews the selection without changing match scores. */
-export function digestSelection<T extends DigestMatch>(rows: readonly T[], seed: number): T[] {
-  const result = rows.filter((row) => row.my_verdict !== "not_relevant");
+/** The same rows in an order drawn from the seed: stable for one display, renewed by a new seed. */
+export function seededShuffle<T>(rows: readonly T[], seed: number): T[] {
+  const result = [...rows];
   let state = seed >>> 0;
   for (let i = result.length - 1; i > 0; i--) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -12,6 +12,11 @@ export function digestSelection<T extends DigestMatch>(rows: readonly T[], seed:
     if (a && b) { result[i] = b; result[j] = a; }
   }
   return result;
+}
+
+/** Stable for one display; a new seed renews the selection without changing match scores. */
+export function digestSelection<T extends DigestMatch>(rows: readonly T[], seed: number): T[] {
+  return seededShuffle(rows.filter((row) => row.my_verdict !== "not_relevant"), seed);
 }
 /**
  * Les premières cartes d'un digest ne se répètent pas : une même personne proposée pour deux de mes quêtes,

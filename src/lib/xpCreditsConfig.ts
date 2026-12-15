@@ -1,130 +1,7 @@
 import i18n from "@/i18n/config";
-// ─── XP Event Types & Rewards ────────────────────────────────
-// All XP amounts are centralized here for easy tuning.
-
-export const XP_EVENT_TYPES = {
-  // Quests
-  QUEST_CREATED: "QUEST_CREATED",
-  QUEST_PUBLISHED: "QUEST_PUBLISHED",
-  QUEST_COMPLETED_USER: "QUEST_COMPLETED_USER",
-  QUEST_COMPLETED_CREATOR: "QUEST_COMPLETED_CREATOR",
-  // Pods
-  POD_HOSTED: "POD_HOSTED",
-  POD_PARTICIPATED: "POD_PARTICIPATED",
-  // Services
-  SERVICE_DELIVERED: "SERVICE_DELIVERED",
-  SERVICE_RATED_5: "SERVICE_RATED_5",
-  // Courses
-  COURSE_COMPLETED_LEARNER: "COURSE_COMPLETED_LEARNER",
-  COURSE_TEACHER_COMPLETED: "COURSE_TEACHER_COMPLETED",
-  // Social
-  ENDORSEMENT_RECEIVED: "ENDORSEMENT_RECEIVED",
-  COMMENT_UPVOTED: "COMMENT_UPVOTED",
-  // Stewardship
-  STEWARDSHIP_HOUSE_MONTH: "STEWARDSHIP_HOUSE_MONTH",
-  STEWARDSHIP_TERRITORY_MONTH: "STEWARDSHIP_TERRITORY_MONTH",
-  MODERATION_RESOLVED: "MODERATION_RESOLVED",
-  // Legacy (kept for backward compat)
-  QUEST_UPDATE_CREATED: "QUEST_UPDATE_CREATED",
-  ACHIEVEMENT_RECEIVED: "ACHIEVEMENT_RECEIVED",
-  BOOKING_COMPLETED_PAID: "BOOKING_COMPLETED_PAID",
-  BOOKING_COMPLETED_FREE: "BOOKING_COMPLETED_FREE",
-  BOOKING_ATTENDED: "BOOKING_ATTENDED",
-  REFERRAL_REWARD: "REFERRAL_REWARD",
-  // Proposals
-  PROPOSAL_SUBMITTED: "PROPOSAL_SUBMITTED",
-  PROPOSAL_ACCEPTED: "PROPOSAL_ACCEPTED",
-  // Territory Memory
-  TERRITORY_MEMORY_CONTRIBUTED: "TERRITORY_MEMORY_CONTRIBUTED",
-  TERRITORY_EXCERPT_UPVOTE_AUTHOR: "TERRITORY_EXCERPT_UPVOTE_AUTHOR",
-  TERRITORY_EXCERPT_UPVOTE_CURATOR: "TERRITORY_EXCERPT_UPVOTE_CURATOR",
-  TERRITORY_EXCERPT_CREATED: "TERRITORY_EXCERPT_CREATED",
-  TERRITORY_CHAT_KNOWLEDGE: "TERRITORY_CHAT_KNOWLEDGE",
-  // Rituals
-  RITUAL_ATTENDED: "RITUAL_ATTENDED",
-  RITUAL_FACILITATED: "RITUAL_FACILITATED",
-  // Content creation
-  POST_CREATED: "POST_CREATED",
-  SERVICE_CREATED: "SERVICE_CREATED",
-  COURSE_CREATED: "COURSE_CREATED",
-  EVENT_CREATED: "EVENT_CREATED",
-  // Joining units
-  GUILD_JOINED: "GUILD_JOINED",
-  COMPANY_JOINED: "COMPANY_JOINED",
-  POD_JOINED: "POD_JOINED",
-  // Enrollment / registration
-  EVENT_REGISTERED: "EVENT_REGISTERED",
-  COURSE_ENROLLED: "COURSE_ENROLLED",
-  // Subtask / contribution
-  SUBTASK_COMPLETED: "SUBTASK_COMPLETED",
-  CONTRIBUTION_LOGGED: "CONTRIBUTION_LOGGED",
-  // Governance & review
-  GOVERNANCE_VOTE_CAST: "GOVERNANCE_VOTE_CAST",
-  REVIEW_GIVEN: "REVIEW_GIVEN",
-  DOCUMENTATION_WRITTEN: "DOCUMENTATION_WRITTEN",
-  ECOLOGICAL_ANNOTATION: "ECOLOGICAL_ANNOTATION",
-  // Admin
-  ADJUSTMENT: "ADJUSTMENT",
-} as const;
-
-export type XpEventType = (typeof XP_EVENT_TYPES)[keyof typeof XP_EVENT_TYPES];
-
-export const XP_REWARDS: Record<string, number> = {
-  [XP_EVENT_TYPES.QUEST_CREATED]: 5,
-  [XP_EVENT_TYPES.QUEST_PUBLISHED]: 5,
-  [XP_EVENT_TYPES.QUEST_COMPLETED_USER]: 30,
-  [XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]: 40,
-  [XP_EVENT_TYPES.POD_HOSTED]: 20,
-  [XP_EVENT_TYPES.POD_PARTICIPATED]: 10,
-  [XP_EVENT_TYPES.SERVICE_DELIVERED]: 15,
-  [XP_EVENT_TYPES.SERVICE_RATED_5]: 5,
-  [XP_EVENT_TYPES.COURSE_COMPLETED_LEARNER]: 10,
-  [XP_EVENT_TYPES.COURSE_TEACHER_COMPLETED]: 25,
-  [XP_EVENT_TYPES.ENDORSEMENT_RECEIVED]: 3,
-  [XP_EVENT_TYPES.COMMENT_UPVOTED]: 1,
-  [XP_EVENT_TYPES.STEWARDSHIP_HOUSE_MONTH]: 25,
-  [XP_EVENT_TYPES.STEWARDSHIP_TERRITORY_MONTH]: 15,
-  [XP_EVENT_TYPES.MODERATION_RESOLVED]: 10,
-  [XP_EVENT_TYPES.QUEST_UPDATE_CREATED]: 5,
-  [XP_EVENT_TYPES.ACHIEVEMENT_RECEIVED]: 20,
-  [XP_EVENT_TYPES.BOOKING_COMPLETED_PAID]: 15,
-  [XP_EVENT_TYPES.BOOKING_COMPLETED_FREE]: 10,
-  [XP_EVENT_TYPES.BOOKING_ATTENDED]: 2,
-  [XP_EVENT_TYPES.REFERRAL_REWARD]: 50,
-  [XP_EVENT_TYPES.PROPOSAL_SUBMITTED]: 3,
-  [XP_EVENT_TYPES.PROPOSAL_ACCEPTED]: 20,
-  [XP_EVENT_TYPES.TERRITORY_MEMORY_CONTRIBUTED]: 3,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_AUTHOR]: 5,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_CURATOR]: 1,
-  [XP_EVENT_TYPES.TERRITORY_EXCERPT_CREATED]: 3,
-  [XP_EVENT_TYPES.TERRITORY_CHAT_KNOWLEDGE]: 10,
-  [XP_EVENT_TYPES.RITUAL_ATTENDED]: 5,
-  [XP_EVENT_TYPES.RITUAL_FACILITATED]: 15,
-  // Content creation
-  [XP_EVENT_TYPES.POST_CREATED]: 2,
-  [XP_EVENT_TYPES.SERVICE_CREATED]: 5,
-  [XP_EVENT_TYPES.COURSE_CREATED]: 8,
-  [XP_EVENT_TYPES.EVENT_CREATED]: 5,
-  // Joining units
-  [XP_EVENT_TYPES.GUILD_JOINED]: 2,
-  [XP_EVENT_TYPES.COMPANY_JOINED]: 2,
-  [XP_EVENT_TYPES.POD_JOINED]: 2,
-  // Enrollment / registration
-  [XP_EVENT_TYPES.EVENT_REGISTERED]: 1,
-  [XP_EVENT_TYPES.COURSE_ENROLLED]: 2,
-  // Subtask / contribution
-  [XP_EVENT_TYPES.SUBTASK_COMPLETED]: 5,
-  [XP_EVENT_TYPES.CONTRIBUTION_LOGGED]: 2,
-  // Governance & review
-  [XP_EVENT_TYPES.GOVERNANCE_VOTE_CAST]: 3,
-  [XP_EVENT_TYPES.REVIEW_GIVEN]: 3,
-  [XP_EVENT_TYPES.DOCUMENTATION_WRITTEN]: 5,
-  [XP_EVENT_TYPES.ECOLOGICAL_ANNOTATION]: 3,
-};
-
-/** Daily cap for COMMENT_UPVOTED XP (max XP from this type per user per day) */
-export const COMMENT_UPVOTE_DAILY_XP_CAP = 10;
-
+import { XP_EVENT_TYPES } from "@/lib/xpRewards";
+export { XP_EVENT_TYPES, XP_REWARDS, COMMENT_UPVOTE_DAILY_XP_CAP, CREDIT_TX_TYPES } from "@/lib/xpRewards";
+export type { XpEventType, CreditTxType } from "@/lib/xpRewards";
 // ─── XP Level Thresholds (Regenerative Collaboration Ladder) ─
 export const XP_LEVEL_THRESHOLDS = [
   { level: 1,  minXp: 0 },
@@ -176,7 +53,7 @@ export const LEVEL_DESCRIPTIONS: Record<number, string> = {
   11: "Connects territories or ecosystems.",
   12: "Structures long-term initiatives.",
   13: "Stabilizes collaborative networks.",
-  14: "Protects governance and commons.",
+  14: "Protects the commons.",
   15: "Embodies long-term systemic impact.",
 };
 
@@ -187,28 +64,6 @@ export function computeLevelFromXp(xpTotal: number): number {
   }
   return level;
 }
-
-// ─── Credit Transaction Types ───────────────────────────────
-export const CREDIT_TX_TYPES = {
-  INITIAL_GRANT: "INITIAL_GRANT",
-  EARNED_ACTION: "EARNED_ACTION",
-  PURCHASED: "PURCHASED",
-  SPENT_FEATURE: "SPENT_FEATURE",
-  QUEST_BUDGET_SPENT: "QUEST_BUDGET_SPENT",
-  QUEST_REWARD_EARNED: "QUEST_REWARD_EARNED",
-  TOP_UP_PURCHASE: "TOP_UP_PURCHASE",
-  SUBSCRIPTION_MONTHLY_CREDIT: "SUBSCRIPTION_MONTHLY_CREDIT",
-  ADJUSTMENT: "ADJUSTMENT",
-  GIFT_RECEIVED: "GIFT_RECEIVED",
-  GIFT_SENT: "GIFT_SENT",
-  MONTHLY_INCLUDED: "MONTHLY_INCLUDED",
-  DEMURRAGE_FADE: "DEMURRAGE_FADE",
-  TREASURY_DEMURRAGE_RECEIVED: "TREASURY_DEMURRAGE_RECEIVED",
-  QUEST_FUNDING_REFUND: "QUEST_FUNDING_REFUND",
-  GUILD_MEMBERSHIP: "GUILD_MEMBERSHIP",
-} as const;
-
-export type CreditTxType = (typeof CREDIT_TX_TYPES)[keyof typeof CREDIT_TX_TYPES];
 
 // ─── Credit Earning Rules ───────────────────────────────────
 export const CREDIT_EARN_RULES: Record<string, number> = {
@@ -281,33 +136,36 @@ export const PLAN_MIGRATION_MAP: Record<string, string> = {
   VISIONARY: "TERRITORY_BUILDER",
 };
 
-// ─── Share Classes ──────────────────────────────────────────
-export const SHARE_CLASSES = {
-  A: { get label() { return i18n.t("uiXpCreditsConfig.guardian"); }, get description() { return i18n.t("uiXpCreditsConfig.coreBuildersStrategicGovernance"); } },
-  B: { get label() { return i18n.t("uiXpCreditsConfig.steward"); }, get description() { return i18n.t("uiXpCreditsConfig.activeContributorsCommunityGovernance"); } },
-  C: { get label() { return i18n.t("uiXpCreditsConfig.strategicPartner"); }, get description() { return i18n.t("uiXpCreditsConfig.strategicPartnersInstitutionalAlignment"); } },
-} as const;
-
-export type ShareClass = keyof typeof SHARE_CLASSES;
-
 // ─── Ecosystem Treasury Allocation Model ────────────────────
+/**
+ * Répartition du surplus annuel. Décision PA du 2026-12-15 : c'est une proposition soumise à l'assemblée générale,
+ * pas un engagement ; toute page qui l'affiche le dit (`cooperativeSurplus.proposal`). Seule source de ces chiffres.
+ */
 export const TREASURY_ALLOCATION = {
-  REINVESTMENT: { percent: 40, get label() { return i18n.t("uiXpCreditsConfig.reinvestmentReserve"); } },
-  SHAREHOLDERS: { percent: 30, get label() { return i18n.t("uiXpCreditsConfig.shareholderDistribution"); } },
-  ECOSYSTEM: { percent: 20, get label() { return i18n.t("uiXpCreditsConfig.ecosystemTreasury"); } },
-  SOLIDARITY: { percent: 10, get label() { return i18n.t("uiXpCreditsConfig.solidarityNewTerritories"); } },
+  REINVESTMENT: { percent: 40, labelKey: "uiXpCreditsConfig.reinvestmentReserve", get label() { return i18n.t("uiXpCreditsConfig.reinvestmentReserve"); } },
+  SHAREHOLDERS: { percent: 30, labelKey: "uiXpCreditsConfig.shareholderDistribution", get label() { return i18n.t("uiXpCreditsConfig.shareholderDistribution"); } },
+  ECOSYSTEM: { percent: 20, labelKey: "uiXpCreditsConfig.ecosystemTreasury", get label() { return i18n.t("uiXpCreditsConfig.ecosystemTreasury"); } },
+  SOLIDARITY: { percent: 10, labelKey: "uiXpCreditsConfig.solidarityNewTerritories", get label() { return i18n.t("uiXpCreditsConfig.solidarityNewTerritories"); } },
 } as const;
+
+export type TreasuryPool = keyof typeof TREASURY_ALLOCATION;
+/** Les quatre parts du surplus, dans l'ordre d'affichage. */
+export const TREASURY_POOLS: readonly TreasuryPool[] = ["REINVESTMENT", "SHAREHOLDERS", "ECOSYSTEM", "SOLIDARITY"];
 
 // ─── Cross-Territory XP Bonus ───────────────────────────────
 /** Flat bonus when contributing outside primary territory */
 export const CROSS_TERRITORY_XP_BONUS = 0.10; // +10%
 
-// ─── Governance XP Tiers ────────────────────────────────────
-export const GOVERNANCE_XP_TIERS = [
-  { levels: "1–4", get label() { return i18n.t("uiXpCreditsConfig.participate"); }, minLevel: 1, get description() { return i18n.t("uiXpCreditsConfig.exploreTheEcosystemJoinGuildsAttend"); } },
-  { levels: "5–8", get label() { return i18n.t("uiXpCreditsConfig.commentVote"); }, minLevel: 5, get description() { return i18n.t("uiXpCreditsConfig.engageInGovernanceDiscussionsAndCast"); } },
-  { levels: "9–12", get label() { return i18n.t("uiXpCreditsConfig.propose"); }, minLevel: 9, get description() { return i18n.t("uiXpCreditsConfig.submitGovernanceProposalsAndLeadInitiatives"); } },
-  { levels: "13–15", get label() { return i18n.t("uiXpCreditsConfig.stewardCouncil"); }, minLevel: 13, get description() { return i18n.t("uiXpCreditsConfig.eligibleForStewardCouncilRolesAnd"); } },
+// ─── XP Reputation Tiers ────────────────────────────────────
+/**
+ * Paliers de réputation par niveau XP, pour les pages d'accueil. L'XP mesure la réputation et ne donne aucun droit de
+ * gouvernance (décision PA D3 du 2026-12-15) : ces paliers décrivent ce que la personne fait, jamais ce qu'elle peut voter.
+ */
+export const XP_REPUTATION_TIERS = [
+  { levels: "1–4", get label() { return i18n.t("uiXpCreditsConfig.tierDiscover"); }, get description() { return i18n.t("uiXpCreditsConfig.tierDiscoverDesc"); } },
+  { levels: "5–8", get label() { return i18n.t("uiXpCreditsConfig.tierContribute"); }, get description() { return i18n.t("uiXpCreditsConfig.tierContributeDesc"); } },
+  { levels: "9–12", get label() { return i18n.t("uiXpCreditsConfig.tierStructure"); }, get description() { return i18n.t("uiXpCreditsConfig.tierStructureDesc"); } },
+  { levels: "13–15", get label() { return i18n.t("uiXpCreditsConfig.tierAnchor"); }, get description() { return i18n.t("uiXpCreditsConfig.tierAnchorDesc"); } },
 ] as const;
 
 // ─── Grace Period ───────────────────────────────────────────

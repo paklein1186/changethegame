@@ -3,54 +3,59 @@ import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSearchParams } from "react-router-dom";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FollowingFeedTab } from "@/components/feed/FollowingFeedTab";
-import NetworkActivityTab from "@/components/network/NetworkActivityTab";
 import { PageShell } from "@/components/PageShell";
 import { DestinationPostComposer } from "@/components/feed/DestinationPostComposer";
 import { PostCard } from "@/components/feed/PostCard";
 import { FeedSortControl, type FeedSortMode } from "@/components/feed/FeedSortControl";
 import { FeedDisplayToggle, type FeedDisplayMode } from "@/components/feed/FeedDisplayToggle";
 import { PostTile } from "@/components/feed/PostTile";
+import { QuestNewsCard } from "@/components/feed/QuestNewsCard";
+import { FilGroupRow, FilInteractionRow, FilNewEntityCard, FilNewQuestCard } from "@/components/feed/FilEntries";
 import { useAuth } from "@/hooks/useAuth";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePostUpvotes } from "@/hooks/usePostUpvote";
+import { useFilStream, useLinkedPost } from "@/hooks/useFilStream";
 import { sortPosts } from "@/lib/feedSort";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
-import { usePersona } from "@/hooks/usePersona";
 import type { FeedPostWithAttachments } from "@/hooks/useFeedPosts";
+import type { NewsItem } from "@/lib/networkNews";
 import {
-  Loader2, SlidersHorizontal, Hash, MapPin, Rss, X,
-} from "lucide-react";
+  FIL_KIND_FILTERS, filSearchFromState, filStateFromSearch, groupFilItems, onlyPosts, toggleFilKind,
+  type FilFilters, type FilItem, type FilKindFilter, type FilScope,
+} from "@/lib/filStream";
+import { ChevronDown, Loader2, SlidersHorizontal, Hash, MapPin, Rss, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { matchesSearch } from "@/lib/searchText";
 
-type FeedView = "posts" | "following" | "activity";
-const FEED_VIEWS: FeedView[] = ["posts", "following", "activity"];
+/** Une nouvelle de quête du Fil, sous la forme que lit `QuestNewsCard`. */
+const asNews = (item: FilItem): NewsItem => ({
+  kind: "quest_update", item_id: item.item_id, created_at: item.created_at,
+  author_id: item.actor_id, author_name: item.actor_name, author_avatar: item.actor_avatar,
+  title: item.title, content: item.excerpt, image_url: item.image_url,
+  quest_id: item.target_id, quest_title: item.target_name, guild_id: null, guild_name: null,
+});
 
+/**
+ * Le Fil (PA, 2026-12-14) : publications, interactions, nouvelles quêtes et nouvelles structures dans un seul fil
+ * chronologique, lu par `fil_stream` page par page ; filtres de portée (Partout / Mes suivis), de sorte, de source,
+ * de thèmes, de territoires et recherche. Les anciennes vues (`?view=following|activity`) mènent aux filtres
+ * correspondants, `?post=` à la publication.
+ */
 export default function FeedHub() {
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.feed"));
   const { session } = useAuth();
-  const currentUser = useCurrentUser();
-  const { label } = usePersona();
-
-  const CONTENT_TYPE_OPTIONS = [
-    { value: "all", label: t("filters.allContentTypes") },
-    { value: "text", label: t("filters.textOnly") },
-    { value: "image", label: t("filters.withImages") },
-    { value: "video", label: t("filters.withVideos") },
-    { value: "link", label: t("filters.withLinks") },
-    { value: "document", label: t("filters.withDocuments") },
-  ];
+  const isLoggedIn = !!session;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { scope: urlScope, kinds } = filStateFromSearch(searchParams);
+  // « Mes suivis » demande un compte.
+  const scope: FilScope = isLoggedIn ? urlScope : "all";
+  const postId = searchParams.get("post");
+  const setState = (next: { scope?: FilScope; kinds?: FilKindFilter[] }) =>
+    setSearchParams(filSearchFromState({ scope: next.scope ?? scope, kinds: next.kinds ?? kinds }, searchParams), { replace: true });
 
   const SOURCE_OPTIONS = [
     { value: "all", label: t("filters.allSources") },
@@ -60,317 +65,188 @@ export default function FeedHub() {
     { value: "TERRITORY", label: t("filters.territories") },
     { value: "QUEST", label: t("filters.quests") },
   ];
-  const isLoggedIn = !!session;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const view: FeedView = FEED_VIEWS.includes(searchParams.get("view") as FeedView) ? (searchParams.get("view") as FeedView) : "posts";
-  const setView = (next: FeedView) => setSearchParams(next === "posts" ? {} : { view: next }, { replace: true });
-
-  // Scroll to a specific post when linked from notifications
-  const postId = searchParams.get("post");
+  const CONTENT_TYPE_OPTIONS = [
+    { value: "all", label: t("filters.allContentTypes") },
+    { value: "text", label: t("filters.textOnly") },
+    { value: "image", label: t("filters.withImages") },
+    { value: "video", label: t("filters.withVideos") },
+    { value: "link", label: t("filters.withLinks") },
+    { value: "document", label: t("filters.withDocuments") },
+  ];
 
   const [sortMode, setSortMode] = useState<FeedSortMode>("recent");
   const [displayMode, setDisplayMode] = useState<FeedDisplayMode>("list");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-
-  // Filters
   const [sourceFilter, setSourceFilter] = useState("all");
   const [contentTypeFilter, setContentTypeFilter] = useState("all");
   const [selectedTopicIds, setSelectedTopicIds] = useState<string[]>([]);
   const [selectedTerritoryIds, setSelectedTerritoryIds] = useState<string[]>([]);
 
+  // Une requête quand la saisie s'arrête, pas à chaque lettre.
+  useEffect(() => {
+    const id = setTimeout(() => setSearch(searchInput.trim()), 350);
+    return () => clearTimeout(id);
+  }, [searchInput]);
+
   const { data: topics = [] } = useTopics();
   const { data: territories = [] } = useTerritories();
 
-  // Fetch global feed posts
-  const { data: allPosts = [], isLoading } = useQuery<FeedPostWithAttachments[]>({
-    queryKey: ["global-feed", sourceFilter],
-    queryFn: async () => {
-      let q = supabase
-        .from("feed_posts")
-        .select("*, post_attachments(*), post_territories(territory_id, territories(id, name, slug)), post_topics(topic_id, topics(id, name, slug))")
-        .eq("is_deleted", false)
-        .order("created_at", { ascending: false })
-        .limit(80);
+  const postsOnly = onlyPosts(kinds);
+  const filters: FilFilters = useMemo(() => ({
+    scope, kinds, search,
+    source: sourceFilter === "all" ? null : sourceFilter,
+    topicIds: selectedTopicIds,
+    territoryIds: selectedTerritoryIds,
+    // Le type de contenu ne concerne que les publications : la base ne garde alors qu'elles.
+    media: contentTypeFilter === "all" ? null : contentTypeFilter,
+  }), [scope, kinds, search, sourceFilter, selectedTopicIds, selectedTerritoryIds, contentTypeFilter]);
 
-      if (sourceFilter !== "all") {
-        q = q.eq("context_type", sourceFilter);
-      }
+  const { items, posts, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useFilStream(filters);
 
-      const { data, error } = await q;
-      if (error) throw error;
+  const linkedMissing = !!postId && !isLoading && !posts.has(postId);
+  const { data: linkedPost } = useLinkedPost(postId, linkedMissing);
 
-      const posts = (data ?? []) as unknown as FeedPostWithAttachments[];
+  const postIds = useMemo(() => [...posts.keys(), ...(linkedPost ? [linkedPost.id] : [])], [posts, linkedPost]);
+  const { data: myUpvotes = [] } = usePostUpvotes(postIds);
+  const upvotedSet = useMemo(() => new Set(myUpvotes.map((u) => u.post_id)), [myUpvotes]);
 
-      // Fetch author profiles
-      const authorIds = [...new Set(posts.map((p) => p.author_user_id))];
-      if (authorIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from("profiles_public")
-          .select("user_id, name, avatar_url")
-          .in("user_id", authorIds);
-        const profileMap = new Map((profiles ?? []).map((p) => [p.user_id, p]));
-        for (const post of posts) {
-          post.author = profileMap.get(post.author_user_id) as any;
-        }
-      }
+  // Publications seules : on garde les tris et l'affichage en grille d'avant ; les nouvelles de quête suivent.
+  const ordered = useMemo(() => {
+    if (!postsOnly || sortMode === "recent") return items;
+    const sorted = sortPosts(items.filter((i) => i.kind === "post").map((i) => posts.get(i.item_id)!).filter(Boolean), sortMode);
+    const byPostId = new Map(items.filter((i) => i.kind === "post").map((i) => [i.item_id, i]));
+    return [...sorted.map((p) => byPostId.get(p.id)!), ...items.filter((i) => i.kind !== "post")];
+  }, [items, posts, postsOnly, sortMode]);
+  const entries = useMemo(() => groupFilItems(ordered), [ordered]);
 
-      // Fetch context names — normalize discussion/event types to their parent entity
-      const tableMap: Record<string, { table: string; nameCol: string }> = {
-        GUILD: { table: "guilds", nameCol: "name" },
-        COMPANY: { table: "companies", nameCol: "name" },
-        QUEST: { table: "quests", nameCol: "title" },
-        TERRITORY: { table: "territories", nameCol: "name" },
-        USER: { table: "profiles", nameCol: "name" },
-      };
-
-      // Map variant context types to their base type for DB lookup
-      const baseType = (t: string) => {
-        if (t === "GUILD_DISCUSSION" || t === "GUILD_EVENT") return "GUILD";
-        if (t === "QUEST_DISCUSSION") return "QUEST";
-        return t;
-      };
-
-      const contextGroups: Record<string, string[]> = {};
-      for (const post of posts) {
-        if (post.context_id) {
-          const bt = baseType(post.context_type);
-          if (!contextGroups[bt]) contextGroups[bt] = [];
-          if (!contextGroups[bt].includes(post.context_id)) contextGroups[bt].push(post.context_id);
-        }
-      }
-
-      const contextNames = new Map<string, string>();
-      const contextLinks = new Map<string, string>();
-      const linkMap: Record<string, string> = {
-        GUILD: "/guilds/",
-        COMPANY: "/companies/",
-        QUEST: "/quests/",
-        TERRITORY: "/territories/",
-        USER: "/users/",
-      };
-
-      await Promise.all(
-        Object.entries(contextGroups).map(async ([type, ids]) => {
-          const cfg = tableMap[type];
-          if (!cfg || ids.length === 0) return;
-          const { data } = await (supabase
-            .from(cfg.table as any)
-            .select(`id, ${cfg.nameCol}${type === "USER" ? ", user_id" : ""}`)
-            .in(type === "USER" ? "user_id" : "id", ids) as any);
-          (data ?? []).forEach((row: any) => {
-            const key = type === "USER" ? row.user_id : row.id;
-            contextNames.set(`${type}:${key}`, row[cfg.nameCol]);
-            if (linkMap[type]) contextLinks.set(`${type}:${key}`, linkMap[type] + key);
-          });
-        })
-      );
-
-      // Suffix labels for discussion/event variants
-      const suffixMap: Record<string, string> = {
-        GUILD_DISCUSSION: " › Discussion",
-        QUEST_DISCUSSION: " › Discussion",
-        GUILD_EVENT: " › Event",
-      };
-
-      for (const post of posts) {
-        if (post.context_id) {
-          const bt = baseType(post.context_type);
-          const bk = `${bt}:${post.context_id}`;
-          const name = contextNames.get(bk);
-          const suffix = suffixMap[post.context_type] || "";
-          (post as any).contextName = name ? name + suffix : null;
-          (post as any).contextLink = contextLinks.get(bk) || null;
-        }
-      }
-
-      return posts;
-    },
-    staleTime: 20_000,
-  });
-
-  // Scroll-to-post deep-link: retry until the post element appears in the DOM
+  // Lien vers une publication : on la fait défiler jusqu'à elle (dans le Fil ou épinglée en haut).
   useEffect(() => {
     if (!postId || isLoading) return;
     let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
     const tryScroll = () => {
       const el = document.getElementById(`post-${postId}`);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.classList.add("ring-2", "ring-primary/50");
-        setTimeout(() => el.classList.remove("ring-2", "ring-primary/50"), 3000);
+        timer = setTimeout(() => el.classList.remove("ring-2", "ring-primary/50"), 3000);
       } else if (attempts < 10) {
         attempts++;
-        setTimeout(tryScroll, 300);
+        timer = setTimeout(tryScroll, 300);
       }
     };
-    setTimeout(tryScroll, 300);
-  }, [postId, isLoading]);
-
-  // Client-side filtering
-  const filtered = useMemo(() => {
-    let posts = allPosts;
-
-    // Search
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      posts = posts.filter(
-        (p) =>
-          (p.content && matchesSearch(p.content, q)) ||
-          (p.author?.name && matchesSearch(p.author.name, q))
-      );
-    }
-
-    // Content type
-    if (contentTypeFilter !== "all") {
-      posts = posts.filter((p) => {
-        const atts = p.post_attachments || [];
-        if (contentTypeFilter === "text") return atts.length === 0;
-        if (contentTypeFilter === "image") return atts.some((a) => a.type === "IMAGE");
-        if (contentTypeFilter === "video") return atts.some((a) => a.type === "VIDEO_LINK");
-        if (contentTypeFilter === "link") return atts.some((a) => a.type === "LINK");
-        if (contentTypeFilter === "document") return atts.some((a) => a.type === "DOCUMENT");
-        return true;
-      });
-    }
-
-    // Topics
-    if (selectedTopicIds.length > 0) {
-      posts = posts.filter((p) =>
-        (p.post_topics || []).some((pt) => selectedTopicIds.includes(pt.topic_id))
-      );
-    }
-
-    // Territories
-    if (selectedTerritoryIds.length > 0) {
-      posts = posts.filter((p) =>
-        (p.post_territories || []).some((pt) => selectedTerritoryIds.includes(pt.territory_id))
-      );
-    }
-
-    return posts;
-  }, [allPosts, searchQuery, contentTypeFilter, selectedTopicIds, selectedTerritoryIds]);
-
-  const sorted = useMemo(() => sortPosts(filtered, sortMode), [filtered, sortMode]);
-
-  const postIds = useMemo(() => sorted.map((p) => p.id), [sorted]);
-  const { data: myUpvotes = [] } = usePostUpvotes(postIds);
-  const upvotedSet = useMemo(() => new Set(myUpvotes.map((u) => u.post_id)), [myUpvotes]);
+    timer = setTimeout(tryScroll, 300);
+    return () => clearTimeout(timer);
+  }, [postId, isLoading, linkedPost]);
 
   const activeFilterCount =
-    (sourceFilter !== "all" ? 1 : 0) +
-    (contentTypeFilter !== "all" ? 1 : 0) +
-    selectedTopicIds.length +
-    selectedTerritoryIds.length;
-
-  const toggleTopic = (id: string) =>
-    setSelectedTopicIds((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
-    );
-
-  const toggleTerritory = (id: string) =>
-    setSelectedTerritoryIds((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]
-    );
-
+    (sourceFilter !== "all" ? 1 : 0) + (contentTypeFilter !== "all" ? 1 : 0) + selectedTopicIds.length + selectedTerritoryIds.length;
+  const toggle = (setter: (fn: (prev: string[]) => string[]) => void, id: string) =>
+    setter((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const clearFilters = () => {
     setSourceFilter("all");
     setContentTypeFilter("all");
     setSelectedTopicIds([]);
     setSelectedTerritoryIds([]);
-    setSearchQuery("");
+    setSearchInput("");
   };
 
+  const gridMode = postsOnly && displayMode !== "list";
   const gridClasses: Record<Exclude<FeedDisplayMode, "list">, string> = {
     small: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3",
     medium: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
     large: "grid grid-cols-1 sm:grid-cols-2 gap-5",
   };
 
+  const renderPost = (post: FeedPostWithAttachments) =>
+    gridMode
+      ? <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode as Exclude<FeedDisplayMode, "list">} />
+      : <PostCard key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} />;
+
+  const renderItem = (item: FilItem): JSX.Element => {
+    switch (item.kind) {
+      case "post": {
+        const post = posts.get(item.item_id);
+        return post ? renderPost(post) : <></>;
+      }
+      case "quest_update":
+        return <QuestNewsCard key={item.item_key} item={asNews(item)} compact={gridMode} />;
+      case "new_quest":
+        return <FilNewQuestCard key={item.item_key} item={item} />;
+      case "new_entity":
+        return <FilNewEntityCard key={item.item_key} item={item} />;
+      default:
+        return <FilInteractionRow key={item.item_key} item={item} />;
+    }
+  };
+
   return (
     <PageShell>
       <div className="max-w-3xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-primary shadow-playful">
             <Rss className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
             <h1 className="text-xl font-bold">{t("feed.title")}</h1>
-            <p className="text-sm text-muted-foreground">{t("feed.subtitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("fil.subtitle")}</p>
           </div>
         </div>
 
-        {/* Trois façons de suivre ce qui se passe, réunies ici (les onglets « Suivis » et « Activité » du Réseau). */}
-        {isLoggedIn && (
-          <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as FeedView)} className="justify-start" aria-label={t("feed.views.label")}>
-            <ToggleGroupItem value="posts" size="sm">{t("feed.views.posts")}</ToggleGroupItem>
-            <ToggleGroupItem value="following" size="sm">{t("feed.views.following")}</ToggleGroupItem>
-            <ToggleGroupItem value="activity" size="sm">{t("feed.views.activity")}</ToggleGroupItem>
-          </ToggleGroup>
-        )}
-
-        {view === "following" && <FollowingFeedTab />}
-        {view === "activity" && <NetworkActivityTab />}
-
-        {view === "posts" && (<>
-        {/* Post composer with destination picker */}
         {isLoggedIn && <DestinationPostComposer />}
 
-        {/* Search + filters bar */}
         <div className="space-y-3">
+          {/* Portée et sortes */}
+          <div className="flex flex-wrap items-center gap-2">
+            {isLoggedIn && (
+              <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setState({ scope: v as FilScope })}
+                className="justify-start" aria-label={t("fil.scope.label")}>
+                <ToggleGroupItem value="all" size="sm">{t("fil.scope.all")}</ToggleGroupItem>
+                <ToggleGroupItem value="following" size="sm">{t("fil.scope.following")}</ToggleGroupItem>
+              </ToggleGroup>
+            )}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("fil.kinds.label")}>
+              {FIL_KIND_FILTERS.map((kind) => (
+                <Button key={kind} size="sm" variant={kinds.includes(kind) ? "default" : "outline"} className="h-7 text-xs"
+                  aria-pressed={kinds.includes(kind)} onClick={() => setState({ kinds: toggleFilKind(kinds, kind) })}>
+                  {t(`fil.kinds.${kind}`)}
+                </Button>
+              ))}
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[200px]">
-              <Input
-                placeholder={t("feed.searchPosts")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 text-sm pl-3 pr-8"
-              />
-              {searchQuery && (
-                <button className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchQuery("")}>
+              <Input placeholder={t("fil.search")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} className="h-9 text-sm pl-3 pr-8" />
+              {searchInput && (
+                <button className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchInput("")} aria-label={t("filters.clear")}>
                   <X className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               )}
             </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setFiltersOpen(!filtersOpen)}
-              className={cn(filtersOpen && "bg-muted")}
-            >
+            <Button variant="outline" size="sm" onClick={() => setFiltersOpen(!filtersOpen)} className={cn(filtersOpen && "bg-muted")}>
               <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" />
               {t("filters.filters")}
-              {activeFilterCount > 0 && (
-                <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">
-                  {activeFilterCount}
-                </Badge>
-              )}
+              {activeFilterCount > 0 && <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">{activeFilterCount}</Badge>}
             </Button>
-
             {activeFilterCount > 0 && (
-              <Button variant="ghost" size="sm" className="text-xs h-7" onClick={clearFilters}>
-                {t("filters.clearAll")}
-              </Button>
+              <Button variant="ghost" size="sm" className="text-xs h-7" onClick={clearFilters}>{t("filters.clearAll")}</Button>
             )}
-
-            <FeedDisplayToggle value={displayMode} onChange={setDisplayMode} />
-            <FeedSortControl value={sortMode} onChange={setSortMode} />
+            {postsOnly && <FeedDisplayToggle value={displayMode} onChange={setDisplayMode} />}
+            {postsOnly && <FeedSortControl value={sortMode} onChange={setSortMode} />}
           </div>
 
-          {/* Collapsible filters */}
           <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
             <CollapsibleContent className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("filters.source")}</p>
+                  <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("fil.filters.where")}</p>
                   <Select value={sourceFilter} onValueChange={setSourceFilter}>
                     <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {SOURCE_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
+                      {SOURCE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -379,64 +255,45 @@ export default function FeedHub() {
                   <Select value={contentTypeFilter} onValueChange={setContentTypeFilter}>
                     <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {CONTENT_TYPE_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
+                      {CONTENT_TYPE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {contentTypeFilter !== "all" && <p className="mt-1 text-[11px] text-muted-foreground">{t("fil.filters.mediaPostsOnly")}</p>}
                 </div>
               </div>
 
-              {/* Topics chips */}
               {topics.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                      <Hash className="h-3 w-3" /> {t("filters.topics")}
-                    </p>
+                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><Hash className="h-3 w-3" /> {t("filters.topics")}</p>
                     {selectedTopicIds.length > 0 && (
-                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTopicIds([])}>
-                        {t("filters.clear")}
-                      </Button>
+                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTopicIds([])}>{t("filters.clear")}</Button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {topics.map((t) => (
-                      <Badge
-                        key={t.id}
-                        variant={selectedTopicIds.includes(t.id) ? "default" : "outline"}
-                        className="cursor-pointer text-xs"
-                        onClick={() => toggleTopic(t.id)}
-                      >
-                        {t.name}
+                    {topics.map((topic) => (
+                      <Badge key={topic.id} variant={selectedTopicIds.includes(topic.id) ? "default" : "outline"} className="cursor-pointer text-xs"
+                        onClick={() => toggle(setSelectedTopicIds, topic.id)}>
+                        {topic.name}
                       </Badge>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Territories chips */}
               {territories.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                      <MapPin className="h-3 w-3" /> {t("filters.territories")}
-                    </p>
+                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t("filters.territories")}</p>
                     {selectedTerritoryIds.length > 0 && (
-                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTerritoryIds([])}>
-                        {t("filters.clear")}
-                      </Button>
+                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTerritoryIds([])}>{t("filters.clear")}</Button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {territories.map((t) => (
-                      <Badge
-                        key={t.id}
-                        variant={selectedTerritoryIds.includes(t.id) ? "default" : "outline"}
-                        className="cursor-pointer text-xs"
-                        onClick={() => toggleTerritory(t.id)}
-                      >
-                        {t.name}
+                    {territories.map((territory) => (
+                      <Badge key={territory.id} variant={selectedTerritoryIds.includes(territory.id) ? "default" : "outline"} className="cursor-pointer text-xs"
+                        onClick={() => toggle(setSelectedTerritoryIds, territory.id)}>
+                        {territory.name}
                       </Badge>
                     ))}
                   </div>
@@ -446,33 +303,39 @@ export default function FeedHub() {
           </Collapsible>
         </div>
 
-        {/* Feed content */}
+        {linkedPost && !posts.has(linkedPost.id) && <div className="space-y-4">{renderPost(linkedPost)}</div>}
+
         <div>
           {isLoading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          ) : isError ? (
+            <div className="text-center py-16 rounded-xl border border-dashed border-border">
+              <p className="text-muted-foreground">{t("fil.error")}</p>
             </div>
-          ) : sorted.length === 0 ? (
+          ) : entries.length === 0 ? (
             <div className="text-center py-16 rounded-xl border border-dashed border-border">
               <Rss className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-              <p className="text-muted-foreground mb-1">{t("feed.noPostsFound")}</p>
+              <p className="text-muted-foreground mb-1">{scope === "following" ? t("fil.emptyFollowing") : t("fil.empty")}</p>
               <p className="text-xs text-muted-foreground">{t("feed.tryAdjusting")}</p>
             </div>
-          ) : displayMode === "list" ? (
-            <div className="space-y-4">
-              {sorted.map((post) => (
-                <PostCard key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} />
-              ))}
-            </div>
           ) : (
-            <div className={gridClasses[displayMode]}>
-              {sorted.map((post) => (
-                <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode} />
-              ))}
+            <div className={gridMode ? gridClasses[displayMode as Exclude<FeedDisplayMode, "list">] : "space-y-3"}>
+              {entries.map((entry) =>
+                entry.type === "group"
+                  ? <FilGroupRow key={entry.id} groupKind={entry.groupKind} items={entry.items} renderItem={renderItem} />
+                  : <div key={entry.item.item_key}>{renderItem(entry.item)}</div>,
+              )}
+            </div>
+          )}
+          {hasNextPage && !isLoading && (
+            <div className="flex justify-center pt-4">
+              <Button variant="outline" size="sm" className="text-xs" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+                {isFetchingNextPage ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <ChevronDown className="h-3.5 w-3.5 mr-1" />}
+                {t("fil.more")}
+              </Button>
             </div>
           )}
         </div>
-        </>)}
       </div>
     </PageShell>
   );

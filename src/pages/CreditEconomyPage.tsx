@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { PageShell } from "@/components/PageShell";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Banknote, Coins, Star, ShieldCheck, Recycle, Building2, Info, Scale, Compass, Sprout } from "lucide-react";
-import { DEMURRAGE_RATE_PERCENT, ECONOMY_LAYERS, simulateDecay } from "@/lib/demurrageConfig";
+import { ShieldCheck, Recycle, Building2, Info } from "lucide-react";
+import { DEMURRAGE_RATE_PERCENT, simulateDecay } from "@/lib/demurrageConfig";
 import { EconomyDashboard } from "@/components/EconomyDashboard";
+import { TREASURY_ALLOCATION, TREASURY_POOLS } from "@/lib/xpCreditsConfig";
 
 function SectionHeader({ title, icon: Icon }: { title: string; icon: React.ElementType }) {
   return (
@@ -30,8 +30,6 @@ const decay = simulateDecay(1000, 12);
 
 export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
-  const creditsEarnedItems = t("creditEconomyPage.creditsEarnedItems", { returnObjects: true }) as string[];
-  const creditsSpentItems = t("creditEconomyPage.creditsSpentItems", { returnObjects: true }) as string[];
 
   const content = (
     <>
@@ -44,73 +42,11 @@ export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) 
           <p className="text-muted-foreground text-sm sm:text-base">{t("creditEconomyPage.subtitle")}</p>
         </header>
 
-        {/* Five Layers */}
-        <SectionHeader title={t("creditEconomyPage.fourLayers")} icon={Scale} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-          {ECONOMY_LAYERS.map((layer) => {
-            const IconMap: Record<string, React.ElementType> = { Banknote, Coins, Star, Compass, Sprout, Leaf: Sprout };
-            const Icon = IconMap[layer.icon] || Coins;
-            return (
-              <Card key={layer.key} className="border-border/50 bg-muted/30">
-                <CardContent className="p-4 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Icon className="h-5 w-5 text-primary" />
-                    <h3 className="font-bold text-sm">{layer.label}</h3>
-                  </div>
-                  <Badge variant={layer.convertible ? "default" : "secondary"} className="text-[10px]">
-                    {layer.convertible ? t("creditEconomyPage.convertible") : t("creditEconomyPage.nonConvertible")}
-                  </Badge>
-                  <p className="text-xs text-muted-foreground">{layer.description}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
         <CalloutBox>
           {t("uiCreditEconomyPage.xpTracks")} <strong>{t("uiCreditEconomyPage.whoYouAre")}</strong> {t("uiCreditEconomyPage.permanentIndividualNonTransferable")}{" "}
           {t("uiCreditEconomyPage.ctgTracks")} <strong>{t("uiCreditEconomyPage.whatYouProduceForTheCommons")}</strong> {t("uiCreditEconomyPage.circulatoryCollectiveFades1Month")}{" "}
           {t("uiCreditEconomyPage.theseTwoSystemsAreComplementaryNot")}
         </CalloutBox>
-
-        <CalloutBox>
-          {t("creditEconomyPage.calloutLayers")}
-          <br />
-          <span className="text-muted-foreground font-normal text-xs">{t("creditEconomyPage.calloutLayersSub")}</span>
-        </CalloutBox>
-
-        {/* Credits disclaimer callout */}
-        <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 px-5 py-4 text-sm leading-relaxed">
-          <p className="font-semibold text-foreground">{t("uiCreditEconomyPage.platformCreditsAreFeatureFuelThey")}</p>
-          <p className="text-muted-foreground mt-1">
-            {t("uiCreditEconomyPage.questPoolsAreFundedInCoins")}
-          </p>
-        </div>
-
-        <Separator className="my-8" />
-
-        {/* Credits Deep Dive */}
-        <SectionHeader title={t("creditEconomyPage.creditsDeepDive")} icon={Recycle} />
-        <div className="space-y-4 text-sm text-muted-foreground">
-          <p dangerouslySetInnerHTML={{ __html: t("creditEconomyPage.creditsIntro") }} />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-xs font-semibold text-foreground mb-2">{t("creditEconomyPage.creditsEarnedBy")}</p>
-              <ul className="text-xs space-y-1 list-disc list-inside">
-                {Array.isArray(creditsEarnedItems) && creditsEarnedItems.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-            <div className="rounded-lg border border-border bg-card p-4">
-              <p className="text-xs font-semibold text-foreground mb-2">{t("creditEconomyPage.creditsSpentOn")}</p>
-              <ul className="text-xs space-y-1 list-disc list-inside">
-                {Array.isArray(creditsSpentItems) && creditsSpentItems.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-          </div>
-
-          <p className="font-medium text-foreground">{t("creditEconomyPage.creditsMustFeel")}</p>
-        </div>
 
         <Separator className="my-8" />
 
@@ -153,12 +89,14 @@ export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) 
           <p>{t("creditEconomyPage.treasuryIntro")}</p>
 
           <div className="rounded-lg border border-border bg-card p-4">
-            <p className="text-xs font-semibold text-foreground mb-3">{t("creditEconomyPage.treasuryAllocation")}</p>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <p className="text-xs font-semibold text-foreground">{t("creditEconomyPage.treasuryAllocation")}</p>
+              <Badge variant="outline" className="text-[10px]">{t("cooperativeSurplus.proposal")}</Badge>
+            </div>
             <div className="space-y-2">
-              <AllocationBar label={t("creditEconomyPage.treasuryReinvestment")} percent={40} />
-              <AllocationBar label={t("creditEconomyPage.treasuryShareholder")} percent={30} />
-              <AllocationBar label={t("creditEconomyPage.treasuryEcosystem")} percent={20} />
-              <AllocationBar label={t("creditEconomyPage.treasurySolidarity")} percent={10} />
+              {TREASURY_POOLS.map((pool) => (
+                <AllocationBar key={pool} label={t(TREASURY_ALLOCATION[pool].labelKey)} percent={TREASURY_ALLOCATION[pool].percent} />
+              ))}
             </div>
           </div>
 

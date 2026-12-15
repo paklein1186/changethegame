@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { personName } from "@/lib/deletedAccount";
 import { Link } from "react-router-dom";
 import { ArrowBigUp, MessageSquare, Link2 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -130,7 +131,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
               onClick={(e) => e.stopPropagation()}
               className="text-xs font-medium hover:underline truncate"
             >
-              {post.author?.name || t("uiPostTile.unknown")}
+              {personName(post.author, t, t("uiPostTile.unknown"))}
             </Link>
             <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
               {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
@@ -201,7 +202,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
                 <AvatarImage src={post.author?.avatar_url ?? undefined} />
                 <AvatarFallback className="text-[10px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
               </Avatar>
-              <span className="text-sm font-medium">{post.author?.name || t("uiPostTile.unknown")}</span>
+              <span className="text-sm font-medium">{personName(post.author, t, t("uiPostTile.unknown"))}</span>
               <span className="text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
               </span>

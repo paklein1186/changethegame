@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from "react";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { fr as frLocale, enUS } from "date-fns/locale";
 import {
-  BadgeCheck, BookOpen, Building2, Compass, FileText, GitBranch, History, Link2, Loader2, Pencil, Scissors, ShieldCheck,
-  Upload, UserPlus, Users, X,
+  BadgeCheck, BookOpen, Building2, Compass, FileText, GitBranch, History, Languages, Link2, Loader2, Pencil, Scissors,
+  ShieldCheck, Upload, UserPlus, Users, X,
 } from "lucide-react";
 import { toast } from "sonner";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { PageShell } from "@/components/PageShell";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { callFunction } from "@/lib/callFunction";
+import { siteReadingErrorKey } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTopics } from "@/hooks/useSupabaseData";
@@ -34,8 +37,12 @@ import {
 } from "@/hooks/useMethodologies";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
-  DOCUMENTS_BUCKET, FACET_KINDS, canEditMethodology, documentPath, facetLabel, methodologyErrorKey, sortPractitioners,
+  DOCUMENTS_BUCKET, FACET_KINDS, audienceLabel, canEditMethodology, documentPath, documentTitleIsUrl, facetLabel,
+  licenseToConfirm, methodologyErrorKey, sortPractitioners,
 } from "@/lib/methodologies";
+import {
+  methodologyLanguage, methodologyReading, methodologySummary, methodologyText, methodologyTitle,
+} from "@/lib/methodologyText";
 
 function PersonChip({ person, suffix }: { person: PersonLite; suffix?: React.ReactNode }) {
   return (
@@ -90,6 +97,8 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
     try {
       // Copie minimale : titre et court extrait du document, avec son adresse (jamais le document entier).
       const scraped = await callFunction<{ name?: string | null; description?: string | null; excerpt?: string | null }>("scrape-entity", { url: target });
+      const refused = siteReadingErrorKey(scraped.error);
+      if (refused) { toast.error(t(refused)); return; }
       const title = (scraped.data?.name ?? "").trim() || new URL(target).hostname;
       const excerpt = ((scraped.data?.description ?? "") || (scraped.data?.excerpt ?? "")).trim().slice(0, 300) || null;
       await add.mutateAsync({ p_methodology_id: m.id, p_kind: "link", p_title: title.slice(0, 200), p_url: target, p_excerpt: excerpt });
@@ -115,7 +124,9 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
 
   return (
     <Section id="documents" title={t("methodologies.documents.title")} icon={FileText}>
-      <p className="text-xs text-muted-foreground">{t("methodologies.documents.licenseNote", { license: m.license })}</p>
+      <p className="text-xs text-muted-foreground">
+        {licenseToConfirm(m.license) ? t("methodologies.documents.licenseToConfirmNote") : t("methodologies.documents.licenseNote", { license: m.license })}
+      </p>
       {m.documents.length === 0 && <p className="text-sm text-muted-foreground">{t("methodologies.documents.empty")}</p>}
       <ul className="space-y-2">
         {m.documents.map((d) => {
@@ -128,12 +139,14 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
                   <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-primary inline-flex items-center gap-1.5"
                     onClick={filePath ? (e) => { e.preventDefault(); void openFile(filePath); } : undefined}>
                     {d.kind === "file" ? <FileText className="h-4 w-4 shrink-0" /> : <Link2 className="h-4 w-4 shrink-0" />}
-                    <span className="truncate">{d.title}</span>
+                    <span className="break-all">{d.title}</span>
                   </a>
                   {d.excerpt && <p className="text-xs text-muted-foreground mt-1 line-clamp-3">{d.excerpt}</p>}
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    {d.kind === "link" ? t("methodologies.documents.externalSource", { url: d.url }) : t("methodologies.documents.hosted")}
-                    {" · "}{d.license}
+                    {d.kind !== "link" ? t("methodologies.documents.hosted")
+                      : documentTitleIsUrl(d.title, d.url) ? t("methodologies.documents.externalLink")
+                      : t("methodologies.documents.externalSource", { url: d.url })}
+                    {" · "}{licenseToConfirm(d.license) ? t("methodologies.licenseToConfirm") : d.license}
                   </p>
                 </div>
                 {canEdit && (
@@ -164,6 +177,19 @@ function DocumentsSection({ m, canEdit }: { m: Detail; canEdit: boolean }) {
   );
 }
 
+/** Mise en forme des descriptions (fiches importées en Markdown) : le plugin typography n'est pas actif. */
+const DESCRIPTION_MARKDOWN: Components = {
+  h1: ({ children }) => <h3 className="text-base font-semibold text-foreground pt-1">{children}</h3>,
+  h2: ({ children }) => <h3 className="text-base font-semibold text-foreground pt-1">{children}</h3>,
+  h3: ({ children }) => <h4 className="text-sm font-semibold text-foreground">{children}</h4>,
+  p: ({ children }) => <p className="whitespace-pre-line">{children}</p>,
+  ul: ({ children }) => <ul className="list-disc pl-5 space-y-1">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1">{children}</ol>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 break-words">{children}</a>
+  ),
+};
+
 export default function MethodologyDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
@@ -175,7 +201,8 @@ export default function MethodologyDetail() {
   const { data: topics = [] } = useTopics();
   const { isAdmin: isPlatformAdmin } = useUserRoles(userId ?? undefined);
   const { data: myEntities = [] } = usePublishableEntities(userId ?? undefined, !!userId);
-  useDocumentTitle(m?.title ?? t("methodologies.title"));
+  const lng = i18n.language;
+  useDocumentTitle(m ? methodologyTitle(m, lng) : t("methodologies.title"));
 
   const declare = useMethodologyRpc("declare_practice");
   const withdraw = useMethodologyRpc("withdraw_practice");
@@ -188,6 +215,7 @@ export default function MethodologyDetail() {
 
   const [editOpen, setEditOpen] = useState(false);
   const [variantTitle, setVariantTitle] = useState("");
+  const [variantPublisher, setVariantPublisher] = useState("none");
   const [variantOpen, setVariantOpen] = useState(false);
   const [detachOpen, setDetachOpen] = useState(false);
   const [entityChoice, setEntityChoice] = useState("");
@@ -201,7 +229,7 @@ export default function MethodologyDetail() {
     return (
       <PageShell>
         <p className="text-muted-foreground">{t("methodologies.notFound")}</p>
-        <Button asChild variant="link" className="px-0"><Link to="/methodologies">{t("methodologies.backToList")}</Link></Button>
+        <Button asChild variant="link" className="px-0"><Link to={METHODOLOGIES_TAB_PATH}>{t("methodologies.backToList")}</Link></Button>
       </PageShell>
     );
   }
@@ -217,10 +245,20 @@ export default function MethodologyDetail() {
   const declarable = myEntities.filter((e) => !usedBy.has(e.value));
   const myUses = myEntities.filter((e) => usedBy.has(e.value));
   const topicNames = (topics as any[]).filter((tp) => m.topic_ids.includes(tp.id));
+  const title = methodologyTitle(m, lng);
+  const summary = methodologySummary(m, lng);
+  const description = methodologyText(m, "description", lng);
+  const reading = methodologyReading(m, lng);
 
   const createVariant = async () => {
     try {
-      const res = await variant.mutateAsync({ p_parent_id: m.id, p_title: variantTitle.trim() });
+      // Une variante peut être publiée au nom d'une structure que la personne administre (create_variant vérifie) ;
+      // son titre est écrit dans la langue de l'interface.
+      const [pubType, pubId] = variantPublisher === "none" ? [null, null] : variantPublisher.split(":");
+      const res = await variant.mutateAsync({
+        p_parent_id: m.id, p_title: variantTitle.trim(), p_language: methodologyLanguage(lng),
+        p_publisher_guild_id: pubType === "GUILD" ? pubId : null, p_publisher_company_id: pubType === "COMPANY" ? pubId : null,
+      });
       setVariantOpen(false);
       setVariantTitle("");
       toast.success(t("methodologies.variants.created"));
@@ -234,19 +272,19 @@ export default function MethodologyDetail() {
         {/* ─── Fiche ─── */}
         <header className="space-y-4">
           <div className="rounded-xl overflow-hidden border border-border">
-            <UnitCoverImage type="COURSE" imageUrl={m.cover_image_url} name={m.title} height="h-48" />
+            <UnitCoverImage type="COURSE" imageUrl={m.cover_image_url} name={title} height="h-48" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-cyan-500/10 text-cyan-700 border-0">{t("methodologies.badge")}</Badge>
-            <Badge variant="outline">{m.license}</Badge>
+            <Badge variant="outline">{licenseToConfirm(m.license) ? t("methodologies.licenseToConfirm") : m.license}</Badge>
             {m.parent && (
               <Badge variant="outline" className="gap-1"><GitBranch className="h-3 w-3" />
-                <Link to={`/methodologies/${m.parent.slug}`} className="hover:underline">{t("methodologies.variantOf", { title: m.parent.title })}</Link>
+                <Link to={`/methodologies/${m.parent.slug}`} className="hover:underline">{t("methodologies.variantOf", { title: methodologyTitle(m.parent, lng) })}</Link>
               </Badge>
             )}
             {m.detachedFrom && (
               <Badge variant="outline" className="gap-1"><Scissors className="h-3 w-3" />
-                <Link to={`/methodologies/${m.detachedFrom.slug}`} className="hover:underline">{t("methodologies.detachedFrom", { title: m.detachedFrom.title })}</Link>
+                <Link to={`/methodologies/${m.detachedFrom.slug}`} className="hover:underline">{t("methodologies.detachedFrom", { title: methodologyTitle(m.detachedFrom, lng) })}</Link>
               </Badge>
             )}
             {m.publisher && (
@@ -257,8 +295,19 @@ export default function MethodologyDetail() {
               </Badge>
             )}
           </div>
-          <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Compass className="h-7 w-7 text-primary shrink-0" /> {m.title}</h1>
-          {m.summary && <p className="text-lg text-muted-foreground">{m.summary}</p>}
+          <h1 className="font-display text-3xl font-bold flex items-center gap-2"><Compass className="h-7 w-7 text-primary shrink-0" /> {title}</h1>
+          {summary && <p className="text-lg text-muted-foreground">{summary}</p>}
+          {(reading.shownIn || reading.toReview) && (
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Languages className="h-3.5 w-3.5" />
+              {reading.shownIn && <span>{t(`methodologies.translation.shownIn.${reading.shownIn}`)}</span>}
+              {reading.toReview && (
+                <Badge variant="outline" className="border-amber-500/40 text-amber-700" title={t("methodologies.translation.toReviewHint")}>
+                  {t("methodologies.translation.toReview")}
+                </Badge>
+              )}
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {userId && !mine && (
@@ -286,6 +335,15 @@ export default function MethodologyDetail() {
                 <Input id="variant-title" value={variantTitle} maxLength={200} onChange={(e) => setVariantTitle(e.target.value)} />
                 <Button size="sm" disabled={variant.isPending || variantTitle.trim().length < 2} onClick={createVariant}>{t("methodologies.variants.confirm")}</Button>
               </div>
+              {myEntities.length > 0 && (
+                <Select value={variantPublisher} onValueChange={setVariantPublisher}>
+                  <SelectTrigger aria-label={t("methodologies.edit.publisher")}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("methodologies.edit.publisherNone")}</SelectItem>
+                    {myEntities.map((e) => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
           )}
 
@@ -308,9 +366,12 @@ export default function MethodologyDetail() {
           )}
         </header>
 
-        {m.description && (
+        {description.text && (
           <Section title={t("methodologies.about")} icon={BookOpen}>
-            <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">{m.description}</p>
+            {/* Markdown sans HTML brut : react-markdown échappe le HTML et neutralise les liens javascript:. */}
+            <div className="space-y-3 text-sm leading-relaxed text-foreground/85">
+              <ReactMarkdown components={DESCRIPTION_MARKDOWN}>{description.text}</ReactMarkdown>
+            </div>
           </Section>
         )}
 
@@ -339,7 +400,7 @@ export default function MethodologyDetail() {
             {m.audiences.length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">{t("methodologies.facets.audience")}</p>
-                <div className="flex flex-wrap gap-1">{m.audiences.map((a) => <Badge key={a} variant="outline">{a}</Badge>)}</div>
+                <div className="flex flex-wrap gap-1">{m.audiences.map((a) => <Badge key={a} variant="outline">{audienceLabel(a, lng)}</Badge>)}</div>
               </div>
             )}
           </div>
@@ -443,8 +504,8 @@ export default function MethodologyDetail() {
             <ul className="space-y-1.5">
               {m.variants.map((v) => (
                 <li key={v.id}>
-                  <Link to={`/methodologies/${v.slug}`} className="font-medium hover:text-primary">{v.title}</Link>
-                  {v.summary && <span className="text-sm text-muted-foreground"> — {v.summary}</span>}
+                  <Link to={`/methodologies/${v.slug}`} className="font-medium hover:text-primary">{methodologyTitle(v, lng)}</Link>
+                  {methodologySummary(v, lng) && <span className="text-sm text-muted-foreground"> — {methodologySummary(v, lng)}</span>}
                 </li>
               ))}
             </ul>
@@ -458,6 +519,7 @@ export default function MethodologyDetail() {
               <li key={v.id} className="flex flex-wrap gap-x-2 text-muted-foreground">
                 <span className="font-medium text-foreground">{t("methodologies.history.version", { n: v.version })}</span>
                 <span>{formatDistanceToNow(new Date(v.created_at), { addSuffix: true, locale: dateLocale })}</span>
+                {v.language && <span>· {t(`methodologies.history.editedIn.${v.language}`)}</span>}
                 {v.note && <span>— {v.note}</span>}
               </li>
             ))}
@@ -470,7 +532,7 @@ export default function MethodologyDetail() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("methodologies.variants.detachTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("methodologies.variants.detachExplain", { title: m.parent?.title ?? "" })}</AlertDialogDescription>
+            <AlertDialogDescription>{t("methodologies.variants.detachExplain", { title: m.parent ? methodologyTitle(m.parent, lng) : "" })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>

@@ -1,4 +1,4 @@
-import { GOVERNANCE_XP_TIERS } from "@/lib/xpCreditsConfig";
+import { XP_REPUTATION_TIERS } from "@/lib/xpCreditsConfig";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
@@ -43,7 +43,7 @@ export function LandingProgressionSection({ persona }: { persona: Persona }) {
           <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-border hidden sm:block" />
 
           <div className="space-y-6 sm:space-y-8">
-            {GOVERNANCE_XP_TIERS.map((tier, i) => (
+            {XP_REPUTATION_TIERS.map((tier, i) => (
               <motion.div
                 key={tier.label}
                 initial={{ opacity: 0, x: -20 }}
@@ -62,7 +62,7 @@ export function LandingProgressionSection({ persona }: { persona: Persona }) {
                   </p>
                   <h3 className="font-semibold text-foreground text-lg flex items-center gap-2">
                     {tier.label}
-                    {i < GOVERNANCE_XP_TIERS.length - 1 && (
+                    {i < XP_REPUTATION_TIERS.length - 1 && (
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                     )}
                   </h3>

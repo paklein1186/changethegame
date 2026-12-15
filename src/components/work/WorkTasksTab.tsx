@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Plus, ListTodo, Compass, ChevronRight, ArrowUpRight,
-  Trash2, Loader2, Rocket, ListChecks, Users, Building2, User, Undo2,
+  Trash2, Loader2, Rocket, ListChecks, Users, Building2, User,
   Calendar, ExternalLink, Search, X, Hash, MapPin, ChevronLeft,
   LayoutList, Columns3, Filter, ArrowDownUp,
   Circle, CircleDot, Timer, CheckCircle2,
@@ -39,6 +39,12 @@ import { ConfettiSpark } from "@/components/home/ConfettiSpark";
 import { useTranslation } from "react-i18next";
 import { translateTaskStatus } from "@/lib/entityLabels";
 import { matchesSearch } from "@/lib/searchText";
+import { ToastAction } from "@/components/ui/toast";
+import {
+  logSubtaskContribution, removeSubtaskContribution, writeOutcome, writeTaskStatus,
+  type TaskStatus as WorkTaskStatus, type WriteOutcome,
+} from "@/lib/subtaskCompletion";
+import { questCloseHref } from "@/lib/questClosing";
 
 const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
@@ -100,9 +106,16 @@ export function WorkTasksTab() {
   // Track just-added task IDs so they bypass filters until next navigation/refresh
   const [recentlyAddedIds, setRecentlyAddedIds] = useState<Set<string>>(new Set());
 
-  // Pending done with undo
-  const [pendingDone, setPendingDone] = useState<Map<string, { task: UnifiedTask; prevStatus: string }>>(new Map());
-  const pendingTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  // Statuts écrits depuis cet écran et pas encore relus : la ligne les montre tout de suite, et reprend son statut si
+  // la base refuse. Cocher écrit aussitôt : l'ancien report de 5 secondes n'écrivait rien si l'on quittait la page
+  // avant, et rien ne disait qu'une écriture avait échoué (PA, 2026-12-15).
+  const [localStatus, setLocalStatus] = useState<Map<string, string>>(new Map());
+  const taskKey = (task: UnifiedTask) => `${task.source}-${task.id}`;
+  const setLocal = (key: string, status: string | null) => setLocalStatus((prev) => {
+    const next = new Map(prev);
+    if (status === null) next.delete(key); else next.set(key, status);
+    return next;
+  });
 
   // Unit picker state
   const [unitPickerOpen, setUnitPickerOpen] = useState(false);
@@ -338,6 +351,11 @@ export function WorkTasksTab() {
     });
   }
 
+  for (const task of unified) {
+    const local = localStatus.get(taskKey(task));
+    if (local) task.status = local;
+  }
+
   // Collect unique entities for filter
   const entityOptions = new Map<string, { id: string; name: string; type: "guild" | "company"; logo?: string | null }>();
   for (const t of unified) {
@@ -391,69 +409,93 @@ export function WorkTasksTab() {
     setAdding(false);
   };
 
-  const updateTaskStatus = async (taskId: string, status: string) => {
-    await supabase.from("personal_tasks" as any).update({ status } as any).eq("id", taskId);
-    qc.invalidateQueries({ queryKey: ["personal-tasks", userId] });
-  };
-
-  const updateQuestStatus = async (questId: string, uiStatus: string) => {
-    const questStatus = uiStatus === "DONE" ? "COMPLETED" : uiStatus === "IN_PROGRESS" ? "ACTIVE" : "OPEN_FOR_PROPOSALS";
-    await supabase.from("quests").update({ status: questStatus }).eq("id", questId);
-    // Emit $CTG when quest is completed
-    if (questStatus === "COMPLETED") {
-      supabase.rpc('emit_ctg_for_contribution', {
-        p_user_id: userId,
-        p_contribution_type: 'quest_completed',
-        p_related_entity_id: questId,
-        p_related_entity_type: 'quest',
-      } as any).then(() => {});
+  const showWriteFailure = (outcome: WriteOutcome) => {
+    if (outcome.status === "ok") return;
+    if (outcome.status === "refused") {
+      toast({ title: t("uiWorkTasksTab.statusRefused"), description: t("uiWorkTasksTab.statusRefusedHint"), variant: "destructive" });
+    } else {
+      toast({ title: t("uiWorkTasksTab.statusNotSaved"), description: outcome.message, variant: "destructive" });
     }
-    qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] });
-    qc.invalidateQueries({ queryKey: ["my-participant-quests", userId] });
   };
 
-  const updateSubtaskStatus = async (subtaskId: string, status: string) => {
-    await supabase.from("quest_subtasks" as any).update({ status } as any).eq("id", subtaskId);
-    qc.invalidateQueries({ queryKey: ["my-subtasks", userId] });
+  const refreshTasks = (source: UnifiedTask["source"]) => Promise.all(
+    source === "personal"
+      ? [qc.invalidateQueries({ queryKey: ["personal-tasks", userId] }), qc.invalidateQueries({ queryKey: ["user-work-items", userId] })]
+      : source === "subtask"
+        ? [
+          qc.invalidateQueries({ queryKey: ["my-subtasks", userId] }),
+          qc.invalidateQueries({ queryKey: ["my-subtasks-home", userId] }),
+          qc.invalidateQueries({ queryKey: ["user-work-items", userId] }),
+        ]
+        : [qc.invalidateQueries({ queryKey: ["work-owned-quests", userId] }), qc.invalidateQueries({ queryKey: ["my-participant-quests", userId] })],
+  );
+
+  // Une quête ne se termine pas d'ici : sa clôture (close_quest) règle ses sous-tâches et verse ses récompenses une
+  // seule fois. Les autres statuts restent un changement de la quête elle-même, relu pour voir un refus.
+  const setQuestStatus = async (task: UnifiedTask, uiStatus: string) => {
+    const questId = task.sourceId || task.id;
+    if (uiStatus === "DONE") { navigate(questCloseHref(questId)); return; }
+    const questStatus = uiStatus === "IN_PROGRESS" ? "ACTIVE" : "OPEN_FOR_PROPOSALS";
+    const key = taskKey(task);
+    setLocal(key, uiStatus);
+    const outcome = writeOutcome(await supabase.from("quests").update({ status: questStatus }).eq("id", questId).select("id"));
+    if (outcome.status !== "ok") showWriteFailure(outcome);
+    await refreshTasks("quest");
+    setLocal(key, null);
   };
 
-  const commitDone = useCallback((task: UnifiedTask) => {
-    const key = `${task.source}-${task.id}`;
-    if (task.source === "personal") updateTaskStatus(task.id, "DONE");
-    else if (task.source === "quest") updateQuestStatus(task.id, "DONE");
-    else if (task.source === "subtask") updateSubtaskStatus(task.id, "DONE");
-    setPendingDone((prev) => { const next = new Map(prev); next.delete(key); return next; });
-    pendingTimers.current.delete(key);
-  }, [userId]);
+  const undoDone = async (task: UnifiedTask, prevStatus: string, contributionId: string | null) => {
+    const key = taskKey(task);
+    const entityType = task.source === "personal" ? "personal_task" : "quest_subtask";
+    setLocal(key, prevStatus);
+    const outcome = await writeTaskStatus(supabase, userId, entityType, task.id, prevStatus as WorkTaskStatus);
+    if (outcome.status !== "ok") showWriteFailure(outcome);
+    // La contribution que la coche vient d'écrire part avec elle ; si la base la garde, elle ne sera pas réécrite.
+    else if (contributionId) {
+      await removeSubtaskContribution(supabase, contributionId, userId);
+      qc.invalidateQueries({ queryKey: ["contribution-logs"] });
+    }
+    await refreshTasks(task.source);
+    setLocal(key, null);
+  };
 
-  const undoDone = useCallback((task: UnifiedTask) => {
-    const key = `${task.source}-${task.id}`;
-    const timer = pendingTimers.current.get(key);
-    if (timer) clearTimeout(timer);
-    pendingTimers.current.delete(key);
-    setPendingDone((prev) => { const next = new Map(prev); next.delete(key); return next; });
-  }, []);
-
-  const handleStatusChange = (task: UnifiedTask, newStatus: string) => {
-    const key = `${task.source}-${task.id}`;
-    const wasPending = pendingDone.has(key);
-    if (wasPending) {
-      const timer = pendingTimers.current.get(key);
-      if (timer) clearTimeout(timer);
-      pendingTimers.current.delete(key);
-      setPendingDone((prev) => { const next = new Map(prev); next.delete(key); return next; });
+  const handleStatusChange = async (task: UnifiedTask, newStatus: string) => {
+    if (newStatus === task.status) return;
+    if (task.source === "quest") { await setQuestStatus(task, newStatus); return; }
+    const key = taskKey(task);
+    const prevStatus = task.status;
+    const entityType = task.source === "personal" ? "personal_task" : "quest_subtask";
+    setLocal(key, newStatus);
+    const outcome = await writeTaskStatus(supabase, userId, entityType, task.id, newStatus as WorkTaskStatus);
+    if (outcome.status !== "ok") {
+      setLocal(key, null);
+      showWriteFailure(outcome);
+      return;
     }
     if (newStatus === "DONE") {
       setShowConfetti(true);
-      const prevStatus = wasPending ? (pendingDone.get(key)?.prevStatus || task.status) : task.status;
-      setPendingDone((prev) => new Map(prev).set(key, { task, prevStatus }));
-      const timer = setTimeout(() => commitDone(task), 5000);
-      pendingTimers.current.set(key, timer);
-      return;
+      // La contribution de la sous-tâche, la même que depuis la home et la page de la quête.
+      let contributionId: string | null = null;
+      if (task.source === "subtask") {
+        const logged = await logSubtaskContribution(supabase, task.id, userId);
+        if (logged.status === "written") contributionId = logged.id;
+        if (logged.status === "error") {
+          toast({ title: t("uiWorkTasksTab.contributionLogFailed"), description: logged.message, variant: "destructive" });
+        }
+        qc.invalidateQueries({ queryKey: ["contribution-logs"] });
+      }
+      toast({
+        title: t("uiWorkTasksTab.taskDone"),
+        description: task.title,
+        action: (
+          <ToastAction altText={t("uiWorkTasksTab.undo")} onClick={() => undoDone(task, prevStatus, contributionId)}>
+            {t("uiWorkTasksTab.undo")}
+          </ToastAction>
+        ),
+      });
     }
-    if (task.source === "personal") updateTaskStatus(task.id, newStatus);
-    else if (task.source === "quest") updateQuestStatus(task.id, newStatus);
-    else if (task.source === "subtask") updateSubtaskStatus(task.id, newStatus);
+    await refreshTasks(task.source);
+    setLocal(key, null);
   };
 
   const handleCheckboxToggle = (task: UnifiedTask, checked: boolean) => {
@@ -810,8 +852,6 @@ export function WorkTasksTab() {
         <WorkTasksKanban
           tasks={filtered}
           onStatusChange={handleStatusChange}
-          pendingDone={pendingDone}
-          undoDone={undoDone}
         />
       ) : (
         <div className="rounded-xl border border-border overflow-hidden">
@@ -836,23 +876,8 @@ export function WorkTasksTab() {
               </thead>
               <tbody>
                 {filtered.map((task, i) => {
-                  const key = `${task.source}-${task.id}`;
-                  const isPendingDone = pendingDone.has(key);
-
-                  if (isPendingDone) {
-                    return (
-                      <motion.tr key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border-t border-border bg-emerald-500/5">
-                        <td colSpan={9} className="px-3 py-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-muted-foreground line-through">{task.title}</span>
-                            <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => undoDone(task)}>
-                              <Undo2 className="h-3 w-3" /> {t("uiWorkTasksTab.undo")}
-                            </Button>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    );
-                  }
+                  const key = taskKey(task);
+                  const saving = localStatus.has(key);
 
                   const questLink = task.source === "quest" ? `/quests/${task.sourceId || task.id}` :
                     task.source === "subtask" ? `/quests/${task.questId}` : null;
@@ -869,6 +894,8 @@ export function WorkTasksTab() {
                         <Checkbox
                           checked={task.status === "DONE"}
                           onCheckedChange={(checked) => handleCheckboxToggle(task, !!checked)}
+                          disabled={saving}
+                          aria-label={task.title}
                           className="h-3.5 w-3.5 sm:h-4 sm:w-4"
                         />
                       </td>
@@ -958,7 +985,7 @@ export function WorkTasksTab() {
                         </div>
                       </td>
                        <td className="px-1.5 md:px-3 py-1.5 md:py-2.5">
-                        <Select value={task.status} onValueChange={(v) => handleStatusChange(task, v)}>
+                        <Select value={task.status} onValueChange={(v) => handleStatusChange(task, v)} disabled={saving}>
                           <SelectTrigger className={cn(
                             "h-7 w-8 md:w-[120px] text-[10px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
                             STATUS_COLORS[task.status] || STATUS_COLORS.TODO,

@@ -1,26 +1,22 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Mail, ShieldCheck } from "lucide-react";
-import { PageShell } from "@/components/PageShell";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ArrowRight, Mail } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { contactMailto } from "@/lib/contactMail";
 
 /**
- * Team & ecosystem hub — who builds changethegame, the cooperative behind it,
- * and the networks it grows with. Lists live here as data: add a person or an
- * organization by adding an entry (and its texts under `teamHub.*` in fr/en).
+ * Équipe et réseaux, deux sections de l'onglet « Équipe & réseaux » d'À propos (`/about?tab=team`) : qui fait
+ * changethegame et les réseaux avec qui elle grandit. Les listes vivent ici comme données : ajouter une personne ou
+ * une organisation, c'est ajouter une entrée (et ses textes sous `teamHub.*` en fr et en). La coopérative a son
+ * propre onglet (lot 5 de l'audit « À propos », `src/components/about/AboutCooperative.tsx`).
  */
 
 const TEAM = [
   { key: "pa", name: "Pierre-Alexandre Klein", initials: "PA" },
   { key: "emelie", name: "Emelie Bergius", initials: "EB" },
   { key: "jeanPhilippe", name: "Jean-Philippe Vaudet", initials: "JV" },
-  { key: "yannick", name: "Yannick Vilain", initials: "YV" },
 ] as const;
-
-/** Founding members of the cooperative — add an entry only once the organization has agreed to be listed. */
-const COOP_MEMBERS: { name: string; url?: string }[] = [];
 
 /** Networks and partner entities, linked to their page on the platform when they have one. */
 const NETWORKS = [
@@ -28,13 +24,7 @@ const NETWORKS = [
   { key: "poiethic", name: "Poiethic", to: "/companies/e786a8cc-6e46-4fed-ae25-0e5fed5f7f90" },
 ] as const;
 
-const TABS = [
-  { value: "team", labelKey: "teamHub.tabs.team" },
-  { value: "cooperative", labelKey: "teamHub.tabs.cooperative" },
-  { value: "networks", labelKey: "teamHub.tabs.networks" },
-] as const;
-
-function TeamTab() {
+export function TeamTab() {
   const { t } = useTranslation();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -54,52 +44,7 @@ function TeamTab() {
   );
 }
 
-function CooperativeTab() {
-  const { t } = useTranslation();
-  const colleges = ["users", "operators", "funders"] as const;
-  return (
-    <div className="space-y-8">
-      <p className="text-muted-foreground leading-relaxed max-w-2xl">{t("teamHub.cooperative.lead")}</p>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {colleges.map((c) => (
-          <div key={c} className="rounded-2xl border border-border bg-card p-6 text-center">
-            <ShieldCheck className="h-5 w-5 text-primary mx-auto mb-3" />
-            <h3 className="font-display font-semibold">{t(`teamHub.cooperative.colleges.${c}`)}</h3>
-          </div>
-        ))}
-      </div>
-
-      <section>
-        <h2 className="font-display text-xl font-semibold mb-3">{t("teamHub.cooperative.membersTitle")}</h2>
-        {COOP_MEMBERS.length > 0 ? (
-          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
-            {COOP_MEMBERS.map((m) => (
-              <div key={m.name} className="rounded-2xl border border-border bg-card p-5 font-display font-semibold text-center">
-                {m.url ? <a href={m.url} target="_blank" rel="noreferrer" className="hover:text-primary">{m.name}</a> : m.name}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-            {t("teamHub.cooperative.membersPending")}
-          </p>
-        )}
-      </section>
-
-      <div className="flex flex-wrap gap-3">
-        <Button variant="outline" asChild>
-          <Link to="/ecosystem?tab=governance">{t("teamHub.cooperative.ctaGovernance")}</Link>
-        </Button>
-        <Button variant="outline" asChild>
-          <Link to="/vision?tab=cooperative">{t("teamHub.cooperative.ctaCoop")}</Link>
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function NetworksTab() {
+export function NetworksTab() {
   const { t } = useTranslation();
   return (
     <div className="space-y-8">
@@ -125,38 +70,11 @@ function NetworksTab() {
         <h3 className="font-display font-semibold">{t("teamHub.networks.joinTitle")}</h3>
         <p className="text-sm text-muted-foreground leading-relaxed mt-1.5 max-w-2xl">{t("teamHub.networks.joinDesc")}</p>
         <Button className="mt-4 gap-2" asChild>
-          <a href="mailto:pa@changethegame.xyz">
+          <a href={contactMailto(t("teamHub.networks.joinTitle"), "")}>
             <Mail className="h-4 w-4" /> {t("teamHub.networks.joinCta")}
           </a>
         </Button>
       </div>
     </div>
-  );
-}
-
-export default function TeamHub() {
-  const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") || "team";
-  const { t } = useTranslation();
-
-  return (
-    <PageShell>
-      <div className="max-w-4xl mx-auto py-8 px-4">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold mb-1">{t("teamHub.title")}</h1>
-        <p className="text-muted-foreground mb-6">{t("teamHub.subtitle")}</p>
-        <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
-          <TabsList className="flex-wrap h-auto gap-1 mb-6">
-            {TABS.map((item) => (
-              <TabsTrigger key={item.value} value={item.value} className="text-xs sm:text-sm">
-                {t(item.labelKey)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="team"><TeamTab /></TabsContent>
-          <TabsContent value="cooperative"><CooperativeTab /></TabsContent>
-          <TabsContent value="networks"><NetworksTab /></TabsContent>
-        </Tabs>
-      </div>
-    </PageShell>
   );
 }

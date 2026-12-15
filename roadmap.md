@@ -184,3 +184,18 @@
 - [ ] Connecteur mcp (3.7.1, 41 outils) : part avec la publication du site ; fin à confirmer.
 - [ ] Conversion des 4 quêtes « Méthodologie » : attend la décision de PA ; rien lancé.
 - À reprendre (performance, sans changer les droits) : index sur les clés étrangères de company_merges et des tables methodolog*, (select auth.uid()) dans la règle de company_merges.
+
+## Liste du 2026-12-14 (PR #234 à #244)
+- [x] Migrations 20270118100000 → 170000 (sauf 160000, hors liste) appliquées à l'identique, miroirs 0162 à 0168
+- [x] enrich-actor-company déployée ; scrape-entity et scrape-organization redéployées
+- [x] Manifeste MCP régénéré : 42 outils (propose_methodology)
+- [x] quetes-nature.sql : 4 quêtes METHODOLOGY → PROJECT
+- [x] Tests SQL passés : structure_needs, actor_enrichment, methodology_proposals, unconfirmed_quest_links (fichiers de tests corrigés)
+- [ ] company_to_guild_rls : ÉCHEC réel. `admin_company_to_guild` vide les claims puis insère dans guild_members ; `xp_on_guild_join` → `grant_user_xp` lève « Not authenticated ». Toute organisation avec des membres est refusée (rien n'est écrit) ; une fiche sans membre passe. Attend la décision de PA (XP ou non) et un correctif.
+- [x] 20270118190000_methodology_facets_more (ex-090000) et 20270118160000_one_vote_per_member en base (miroirs 0172, 0173)
+- [ ] PR 247 (aperçu org_type, 20270118200000) : appliquer après fusion, relancer company_to_guild_rls ; le correctif des XP est déjà en base (20270118210000)
+- [ ] Publication (déploie mcp) demandée après ce passage
+- [x] Clôture d'une tâche et d'une quête réparée (20270118180000, miroirs 0169 et 0170) ; essai de close_quest passé puis annulé
+- [x] Transformation organisation → guilde corrigée sans XP d'arrivée (20270118210000, miroir 0171), company_to_guild_rls passe
+- [x] 20270118090000 (facettes, 0172) et 20270118160000 (une voix par membre, 0173) appliquées, one_vote_per_member passe
+- [x] Import AGORA lancé (miroir 0174, script gardé dans supabase/imports) après ajout de România et Nederland aux territoires

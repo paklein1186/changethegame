@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ImageUpload } from "@/components/ImageUpload";
 import { Plus, Link2, Search, Loader2, Sparkles, Globe, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import {
   useCreateAndLinkNaturalSystem,
   useLinkNaturalSystem,
@@ -204,10 +205,12 @@ function CreateForm({ linkedType, linkedId, defaultTerritoryId, onDone, onBack }
     if (!sourceUrl.trim()) return;
     setScraping(true);
     try {
-      const { data, error } = await supabase.functions.invoke("scrape-entity", {
-        body: { url: sourceUrl.trim() },
-      });
-      if (error) throw error;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await readSiteWith<any>("scrape-entity", { url: sourceUrl.trim() });
+      if (error) {
+        toast({ title: t("uiAddLinkNaturalSystemModal.couldNotScrapeUrl"), description: siteReadingErrorText(t, error, ""), variant: "destructive" });
+        return;
+      }
       if (data?.name && !name) setName(data.name);
       if (data?.description && !description) setDescription(data.description?.slice(0, 500) || "");
       if (data?.logo && !pictureUrl) setPictureUrl(data.logo);

@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useToast } from "@/hooks/use-toast";
+import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics, useTerritories, useCreateGuild, useCreatePod, useQuests } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
@@ -160,10 +161,12 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
       if (!/^https?:\/\//i.test(urlToScrape)) {
         urlToScrape = "https://" + urlToScrape;
       }
-      const { data, error } = await supabase.functions.invoke("scrape-entity", {
-        body: { url: urlToScrape },
-      });
-      if (error) throw error;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await readSiteWith<any>("scrape-entity", { url: urlToScrape });
+      if (error) {
+        toast({ title: t("uiEntityCreationWizard.couldNotExtractData"), description: siteReadingErrorText(t, error, t("uiEntityCreationWizard.youCanFillInTheDetails")), variant: "destructive" });
+        return;
+      }
       if (data) {
         if (data.name && !name) setName(data.name);
         if (data.description && !description) setDescription(data.description);

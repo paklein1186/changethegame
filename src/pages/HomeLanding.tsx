@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowRight, Sparkles, Map, Database, FileText, Eye, Network, HandHeart,
-  Quote, ShieldCheck, GitBranch, Mail, Users, MapPin, Coins, Compass,
+  Quote, GitBranch, Mail, Users, MapPin, Coins, Compass,
   Sprout, Landmark, Building2, TrendingUp, Search, Share2,
 } from "lucide-react";
 import logoImg from "@/assets/logo.png";
@@ -16,11 +16,13 @@ import { LandingLanguageSwitcher } from "@/components/LandingLanguageSwitcher";
 import { LandingStatBar } from "@/components/landing/LandingStatBar";
 import { LandingLivingMapSection } from "@/components/landing/LandingLivingMapSection";
 import { IntegrateNetworkTeaser } from "@/components/landing/IntegrateNetworkTeaser";
+import { CollegesNote } from "@/components/shares/CollegesNote";
 import { LandingEntityConstellation } from "@/components/landing/LandingEntityConstellation";
 
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { setPosture } from "@/lib/posture";
+import { CONTACT_EMAIL } from "@/lib/contactMail";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 22 },
@@ -100,7 +102,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
   const doors = [
     { icon: Sprout, key: "d1", to: "/initiative", posture: "initiative" as const },
     { icon: Landmark, key: "d2", to: "/initiative?pour=communaute", posture: "territory" as const },
-    { icon: Building2, key: "d3", to: "/opportunities", posture: "organization" as const },
+    { icon: Building2, key: "d3", to: "/explore?tab=needs", posture: "organization" as const },
   ];
 
   return (
@@ -189,7 +191,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
               </Button>
               <Button size="lg" variant="outline" asChild>
                 {mode === "initiative" ? (
-                  <Link to="/opportunities">{h("cta2")}</Link>
+                  <Link to="/explore?tab=needs">{h("cta2")}</Link>
                 ) : (
                   <a href="#co-experimentation">{h("cta2")}</a>
                 )}
@@ -373,7 +375,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
             </div>
 
             <div className="text-center mt-8">
-              <Link to="/how-it-works" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+              <Link to="/about?tab=how-it-works" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                 {v("how.more")} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -492,15 +494,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
               <p className="mt-5 text-muted-foreground leading-relaxed">{k("governance.lead")}</p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3 mt-10">
-              {[k("governance.col1"), k("governance.col2"), k("governance.col3")].map((c) => (
-                <div key={c} className="rounded-2xl border border-border bg-card p-6 text-center">
-                  <ShieldCheck className="h-5 w-5 text-primary mx-auto mb-3" />
-                  <h3 className="font-display font-semibold">{c}</h3>
-                  <p className="text-xs text-muted-foreground mt-1">{k("governance.colSub")}</p>
-                </div>
-              ))}
-            </div>
+            <CollegesNote className="mt-10" />
 
             <div className="grid gap-4 sm:grid-cols-3 mt-4">
               {[1, 2, 3].map((i) => (
@@ -535,7 +529,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
                 {k("final.cta1")} <ArrowRight className="h-4 w-4" />
               </Button>
               <Button size="lg" variant="outline" className="gap-2" asChild>
-                <a href="mailto:pa@changethegame.xyz">
+                <a href={`mailto:${CONTACT_EMAIL}`}>
                   <Mail className="h-4 w-4" /> {k("final.cta2")}
                 </a>
               </Button>

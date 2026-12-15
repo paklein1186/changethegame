@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Globe, Loader2, Sparkles, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { matchesSearch } from "@/lib/searchText";
 
 interface ScrapeResult {
@@ -59,13 +59,9 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
     setApplied(false);
 
     try {
-      const { data, error } = await supabase.functions.invoke("scrape-entity", {
-        body: { url: target },
-      });
-
-      if (error) throw error;
-      if (data?.error) {
-        toast({ title: t("uiUrlScrapePanel.scrapeFailed"), description: data.error, variant: "destructive" });
+      const { data, error } = await readSiteWith<ScrapeResult>("scrape-entity", { url: target });
+      if (error) {
+        toast({ title: t("uiUrlScrapePanel.scrapeFailed"), description: siteReadingErrorText(t, error, t("uiUrlScrapePanel.couldNotAnalyzeThisUrl")), variant: "destructive" });
         return;
       }
 

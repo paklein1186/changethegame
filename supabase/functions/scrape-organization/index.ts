@@ -1,28 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Listes de blocage et redirections vérifiées, partagées avec scrape-entity et enrich-actor-company.
+import { isBlockedHost, safeFetch } from "../_shared/site-reading.ts";
+import { authorizeSiteReading } from "../_shared/site-reading-auth.ts";
+import { siteReadingDeps } from "../_shared/site-reading-clients.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-const BLOCKED_HOSTS = [
-  "localhost", "127.0.0.1", "0.0.0.0", "::1",
-  "169.254.169.254",
-  "metadata.google.internal",
-];
-
-const BLOCKED_IP_RANGES = [
-  /^10\./, /^172\.(1[6-9]|2[0-9]|3[01])\./,
-  /^192\.168\./, /^0\./,
-  /^fd[0-9a-f]{2}:/i, /^fe80:/i,
-];
-
-function isBlockedHost(hostname: string): boolean {
-  const h = hostname.toLowerCase();
-  if (BLOCKED_HOSTS.includes(h)) return true;
-  return BLOCKED_IP_RANGES.some((p) => p.test(h));
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -30,25 +15,11 @@ serve(async (req) => {
   }
 
   try {
-    // JWT auth check — only logged-in users can call this
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // Une personne connectée seulement (jeton vérifié par getUser), 30 lectures par heure, comme scrape-entity.
+    const auth = await authorizeSiteReading(req.headers.get("Authorization"), siteReadingDeps());
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: auth.error, code: auth.code }), {
+        status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -79,20 +50,22 @@ serve(async (req) => {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
-      const res = await fetch(targetUrl, {
+      // Chaque redirection est vérifiée : jamais vers une adresse interne.
+      const out = await safeFetch(targetUrl, {
         signal: controller.signal,
         headers: {
           "User-Agent": "Mozilla/5.0 (compatible; ChangeTheGame-Bot/1.0; +https://changethegame.app)",
           "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "en-US,en;q=0.5,fr;q=0.3",
         },
-        redirect: "follow",
       });
       clearTimeout(timeout);
-      if (res.ok) {
-        const text = await res.text();
+      if (out?.res.ok) {
+        const text = await out.res.text();
         html = text.slice(0, 600_000);
-        finalUrl = res.url || targetUrl;
+        finalUrl = out.url || targetUrl;
+      } else {
+        await out?.res.body?.cancel();
       }
     } catch { /* ignore fetch errors */ }
 

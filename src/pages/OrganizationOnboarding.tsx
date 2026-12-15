@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUpload } from "@/components/ImageUpload";
 import { PageShell } from "@/components/PageShell";
 import { useToast } from "@/hooks/use-toast";
+import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { supabase } from "@/integrations/supabase/client";
@@ -133,10 +134,12 @@ export default function OrganizationOnboarding() {
     }
     setScraping(true);
     try {
-      const { data, error } = await supabase.functions.invoke("scrape-organization", {
-        body: { url: websiteUrl || undefined, linkedinUrl: linkedinUrl || undefined },
-      });
-      if (error) throw error;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await readSiteWith<any>("scrape-organization", { url: websiteUrl || undefined, linkedinUrl: linkedinUrl || undefined });
+      if (error) {
+        toast({ title: t("uiOrganizationOnboarding.couldnTScrapeTheUrlPlease"), description: siteReadingErrorText(t, error, "") || undefined, variant: "destructive" });
+        return;
+      }
       if (data) {
         if (data.name && !orgName) setOrgName(data.name);
         if (data.mission_statement) setMission(data.mission_statement);

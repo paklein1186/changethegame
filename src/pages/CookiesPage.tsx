@@ -1,10 +1,10 @@
 import { ContentPageShell, ContentSection } from "@/components/ContentPageShell";
 import { useTranslation } from "react-i18next";
 
-export default function CookiesPage() {
+export default function CookiesPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
   return (
-    <ContentPageShell title={t("pages.cookies.title")} subtitle={t("pages.cookies.subtitle")}>
+    <ContentPageShell embedded={embedded} title={t("pages.cookies.title")} subtitle={t("pages.cookies.subtitle")}>
       <ContentSection title={t("uiCookiesPage.1WhatAreCookies")}>
         <p>{t("uiCookiesPage.cookiesAreSmallTextFilesStored")}</p>
       </ContentSection>

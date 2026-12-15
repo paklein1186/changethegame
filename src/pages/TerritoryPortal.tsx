@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -277,6 +278,7 @@ export default function TerritoryPortal() {
   const [unlockOpen, setUnlockOpen] = useState(false);
 
   const { data: territory, isLoading } = useTerritoryDetail(id);
+  useDocumentTitle(territory?.name);
   const resolvedId = territory?.id;
 
   const { data: ancestors = [] } = useTerritoryAncestors(resolvedId);

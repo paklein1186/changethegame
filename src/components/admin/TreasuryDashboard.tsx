@@ -140,7 +140,10 @@ export function TreasuryDashboard() {
           </CardContent>
         </Card>
 
-        <h4 className="text-sm font-semibold mb-2">{t("uiTreasuryDashboard.allocationModelAppliedToSurplus")}</h4>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <h4 className="text-sm font-semibold">{t("uiTreasuryDashboard.allocationModelAppliedToSurplus")}</h4>
+          <span className="text-[10px] rounded-full border border-border px-2 py-0.5 text-muted-foreground">{t("cooperativeSurplus.proposal")}</span>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {allocationItems.map((item) => (
             <Card key={item.label} className="border-border/50">

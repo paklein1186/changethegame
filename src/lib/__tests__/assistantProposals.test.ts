@@ -6,14 +6,16 @@ const proposal = (over: Partial<AssistantProposal>): AssistantProposal => ({
   origin: "conversation", status: "pending", applied_id: null, created_at: "2026-12-12T10:00:00Z", ...over,
 });
 
-// Client simulé : note chaque écriture ; refuse les tables listées dans `refuse`.
-function fakeClient(refuse: string[] = []) {
+// Client simulé : note chaque écriture ; refuse les tables listées dans `refuse`. `rows` donne ce que rend une
+// lecture d'une table, `rpcData` ce que rend une fonction.
+function fakeClient(refuse: string[] = [], rows: Record<string, any> = {}, rpcData: Record<string, any> = {}) {
   const calls: { table: string; op: string; values?: any }[] = [];
   const from = (table: string) => {
     let op = "select"; let values: any;
     const answer = () => {
       calls.push({ table, op, values });
       if (refuse.includes(table)) return { data: null as any, error: { message: "refusé", code: "42501" } as any };
+      if (op === "select" && table in rows) return { data: rows[table], error: null };
       return { data: op === "update" ? [{ id: "p1" }] : { id: `${table}-1` }, error: null };
     };
     const b: any = {
@@ -21,12 +23,14 @@ function fakeClient(refuse: string[] = []) {
       update: (v: any) => { op = "update"; values = v; return b; },
       select: () => b, eq: () => b,
       single: () => Promise.resolve(answer()),
+      maybeSingle: () => Promise.resolve(answer()),
       then: (ok: any, ko: any) => Promise.resolve(answer()).then(ok, ko),
     };
     return b;
   };
   const rpc = vi.fn(async (name: string, args: any) => {
     calls.push({ table: `rpc:${name}`, op: "rpc", values: args });
+    if (name in rpcData) return { data: rpcData[name], error: null };
     return name === "offer_quest_resources" ? { data: { saved: 1, refused: [] }, error: null } : { data: null, error: null };
   });
   return { client: { from, rpc }, calls };
@@ -96,6 +100,27 @@ describe("propositions de l'assistant", () => {
     await applyProposal(client, "u1", proposal({ quest_id: null, guild_id: "g1", kind: "projet", payload: { title: "Jardin partagé", route: "propose" } }));
     expect(calls[0]).toMatchObject({ table: "rpc:propose_guild_quest", values: { p_guild_id: "g1", p_title: "Jardin partagé" } });
     await expect(applyProposal(client, "u1", proposal({ guild_id: "g1", quest_id: null, kind: "projet", payload: { title: "X", route: "create" } }), true)).rejects.toBeTruthy();
+  });
+
+  it("garde la proposition en attente de la coordination quand la personne n'administre pas la guilde", async () => {
+    const { client, calls } = fakeClient([], { guild_quest_proposals: { status: "pending", quest_id: null } }, { propose_guild_quest: "gqp1" });
+    const id = await applyProposal(client, "u1", proposal({ quest_id: null, guild_id: "g1", kind: "projet", payload: { title: "Jardin partagé", route: "propose" } }));
+    expect(id).toBe("gqp1");
+    const mark = calls.find((c) => c.table === "assistant_proposals")!;
+    expect(mark.values).toMatchObject({ status: "applied", applied_id: "gqp1" });
+    expect(mark.values.payload).toBeUndefined();
+  });
+
+  it("retient la quête créée tout de suite quand la personne administre la guilde (PA, 2026-12-15)", async () => {
+    const { client, calls } = fakeClient([], { guild_quest_proposals: { status: "accepted", quest_id: "q9" } }, { propose_guild_quest: "gqp1" });
+    const p = proposal({ quest_id: null, guild_id: "g1", kind: "projet", payload: { title: "Jardin partagé", route: "propose" } });
+    const id = await applyProposal(client, "u1", p);
+    expect(id).toBe("q9");
+    expect(calls.map((c) => c.table)).toEqual(["rpc:propose_guild_quest", "guild_quest_proposals", "assistant_proposals"]);
+    const mark = calls[2];
+    expect(mark.values).toMatchObject({ status: "applied", applied_id: "q9", payload: { title: "Jardin partagé", route: "propose", activated: true } });
+    expect(appliedHref({ ...p, applied_id: "q9", payload: mark.values.payload })).toBe("/quests/q9");
+    expect(appliedHref({ ...p, applied_id: "gqp1" })).toBe("/guilds/g1");
   });
 
   it("relie un acteur déjà présent, en attente de son accord", async () => {

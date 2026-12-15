@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { deletedAccountLabel } from "@/lib/deletedAccount";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Loader2, Plus, Search, Shield, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -16,13 +17,17 @@ import {
   type QuestLinkRole, type RegisterLevel,
 } from "@/lib/questRegister";
 import { useGuildQuestClasses } from "@/components/guild/GuildQuestClassesSettings";
+import type { QuestLinkState } from "@/lib/questLinks";
+import { fetchQuestEntityLinks } from "@/hooks/useQuestEntityLinks";
 import { useMyQuestAccess } from "./questAccess";
 
 interface Row {
   user_id: string; role: string | null; status: string | null; access_level: string | null; ends_at: string | null;
   name: string | null; avatar_url: string | null;
+  /** Plus de profil : le compte a été supprimé. */
+  deleted?: boolean;
 }
-interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; status: string; requested_by: "guild" | "entity"; name: string }
+interface Link { id: string; entity_type: "GUILD" | "COMPANY"; entity_id: string; link_type: QuestLinkRole; state: QuestLinkState; requested_by: "guild" | "entity"; name: string }
 interface Entity { entity_type: "GUILD" | "COMPANY"; entity_id: string; name: string }
 
 const NO_CLASS = "__none__";
@@ -66,25 +71,20 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
       const { data: profiles } = ids.length
         ? await supabase.from("profiles_public").select("user_id, name, avatar_url").in("user_id", ids) : { data: [] as any[] };
       const byId = new Map((profiles ?? []).map((p: any) => [p.user_id, p]));
-      return (data ?? []).map((r: any) => ({ ...r, name: byId.get(r.user_id)?.name ?? null, avatar_url: byId.get(r.user_id)?.avatar_url ?? null }));
+      return (data ?? []).map((r: any) => ({ ...r, name: byId.get(r.user_id)?.name ?? null, avatar_url: byId.get(r.user_id)?.avatar_url ?? null, deleted: !byId.has(r.user_id) }));
     },
   });
 
   const { data: links = [], refetch: refetchLinks } = useQuery({
     queryKey: ["quest-links", questId],
     enabled: !!access?.is_admin,
+    // Une requête, avec l'état de chaque lien : « non confirmé » quand l'entité n'a encore personne pour accepter.
     queryFn: async (): Promise<Link[]> => {
-      const { data, error } = await (supabase as any).from("guild_entity_links")
-        .select("id, entity_type, entity_id, link_type, status, requested_by").eq("quest_id", questId).order("created_at");
-      if (error) throw error;
-      const gIds = (data ?? []).filter((l: any) => l.entity_type === "GUILD").map((l: any) => l.entity_id);
-      const cIds = (data ?? []).filter((l: any) => l.entity_type === "COMPANY").map((l: any) => l.entity_id);
-      const [g, c] = await Promise.all([
-        gIds.length ? supabase.from("guilds").select("id, name").in("id", gIds) : Promise.resolve({ data: [] as any[] }),
-        cIds.length ? supabase.from("companies").select("id, name").in("id", cIds) : Promise.resolve({ data: [] as any[] }),
-      ]);
-      const names = new Map<string, string>([...(g.data ?? []), ...(c.data ?? [])].map((x: any) => [x.id, x.name]));
-      return (data ?? []).map((l: any) => ({ ...l, name: names.get(l.entity_id) ?? "?" }));
+      const data = await fetchQuestEntityLinks({ questId });
+      return data.map((l) => ({
+        id: l.link_id, entity_type: l.entity_type, entity_id: l.entity_id, link_type: l.link_type,
+        state: l.state, requested_by: l.requested_by, name: l.name,
+      }));
     },
   });
 
@@ -217,7 +217,7 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                 <Person key={r.user_id} p={r}>
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="min-w-0 flex-1 basis-40">
-                      <p className="text-sm font-medium truncate">{r.name ?? t("questRegister.unnamed")}</p>
+                      <p className="text-sm font-medium truncate">{r.deleted ? deletedAccountLabel(t) : r.name ?? t("questRegister.unnamed")}</p>
                       <div className="flex flex-wrap gap-1 mt-0.5">
                         {isCreator && <Badge variant="secondary" className="text-[10px]">{t("questRegister.creator")}</Badge>}
                         {shown === "legacy" && (
@@ -297,9 +297,13 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                   {l.entity_type === "GUILD" ? <Shield className="h-4 w-4 text-muted-foreground" /> : <Building2 className="h-4 w-4 text-muted-foreground" />}
                   <span className="text-sm flex-1 truncate">{l.name}</span>
                   <Badge variant="secondary" className="text-[11px]">{t(`questRegister.role.${l.link_type}`)}</Badge>
-                  {l.status !== "validated" && <Badge variant="outline" className="text-[11px]">{t(`questRegister.linkStatus.${l.status}`, { defaultValue: l.status })}</Badge>}
+                  {l.state !== "validated" && (
+                    <Badge variant="outline" className="text-[11px]" title={l.state === "unconfirmed" ? t("questLinks.unconfirmedHint") : undefined}>
+                      {t(`questRegister.linkStatus.${l.state}`, { defaultValue: l.state })}
+                    </Badge>
+                  )}
                   {/* Une structure qui demande à rejoindre la quête : ses responsables acceptent ou retirent la demande. */}
-                  {l.status === "pending" && l.requested_by === "entity" && (
+                  {l.state === "pending" && l.requested_by === "entity" && (
                     <Button size="sm" variant="outline" className="h-8" disabled={!!busy}
                       onClick={async () => { if (await run(`accept:${l.id}`, () => (supabase as any).rpc("decide_guild_link", { p_link_id: l.id, p_action: "accept" }))) refetchLinks(); }}>
                       {t("questRegister.acceptLink")}

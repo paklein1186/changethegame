@@ -8,6 +8,7 @@ import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions
 import { useTerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useParams, Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -76,6 +77,7 @@ import { PostAsSelector, type PostAsEntity } from "@/components/feed/PostAsSelec
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
 import { useResolvedQuestHosts } from "@/hooks/useQuestHosts";
 import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/QuestCoHosts";
+import { QuestLinkedEntities } from "@/components/links/QuestLinkBlocks";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { GuestContentGate } from "@/components/GuestContentGate";
@@ -101,7 +103,7 @@ import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/Ex
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
-import { isQuestClosed } from "@/lib/questClosing";
+import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
 
@@ -237,6 +239,7 @@ export default function QuestDetail() {
   const { data: questPods } = usePodsForQuest(id);
   const currentUser = useCurrentUser();
   useRecordQuestVisit(id, currentUser.id, !!quest);
+  useDocumentTitle(quest?.title);
   const { toast } = useToast();
   const qc = useQueryClient();
   const { grantXp, grantCredits, spendCredits } = useXpCredits();
@@ -441,6 +444,22 @@ export default function QuestDetail() {
       return data as any;
     },
   });
+
+  // « ?cloturer=1 » (Mon espace, quand on coche une quête) ouvre la clôture pour ses responsables, comme le bouton
+  // « Clôturer la quête » ; sinon la page dit pourquoi. Le paramètre part ensuite, pour ne pas rouvrir le dialogue.
+  const closeRequested = searchParams.get(CLOSE_QUEST_PARAM) === "1";
+  useEffect(() => {
+    if (!closeRequested || isLoading || accessLoading || !quest) return;
+    const canClose = (!!currentUser.id && currentUser.id === quest.created_by_user_id) || !!myAccess?.is_admin;
+    const outcome = closeRequestOutcome(canClose, quest as { status?: string | null; closed_at?: string | null });
+    if (outcome === "open") setCloseOpen(true);
+    else toast({ title: t(outcome === "already_closed" ? "questClosing.alreadyClosed" : "questClosing.onlyLeads") });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete(CLOSE_QUEST_PARAM);
+      return next;
+    }, { replace: true });
+  }, [closeRequested, isLoading, accessLoading, quest, myAccess, currentUser.id, setSearchParams, toast, t]);
 
   if (isLoading || accessLoading) return <PageShell><p>{t("uiQuestDetail.loading")}</p></PageShell>;
   if (!quest) return (
@@ -1185,6 +1204,7 @@ export default function QuestDetail() {
             translatedSummary={questTr.ai_summary?.text ?? null}
             isSummaryTranslated={questTr.ai_summary?.isTranslated ?? false}
           />
+          <QuestLinkedEntities questId={quest.id} />
           {(isParticipant || isOwner || isCollaborator) && <OpportunitiesPanel id={QUEST_OPPORTUNITIES_ANCHOR} questId={quest.id} className="mt-4" />}
         </TabsContent>
 

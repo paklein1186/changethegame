@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName, translateCompanySize } from "@/lib/entityLabels";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import {
@@ -55,6 +56,7 @@ import { EntityApplicationsTab } from "@/components/EntityApplicationsTab";
 import { PartnershipsTab } from "@/components/partnership/PartnershipsTab";
 import { PartnersBlock } from "@/components/partnership/PartnersBlock";
 import { LinkedEntitiesBlock } from "@/components/links/LinkedEntitiesBlock";
+import { EntityQuestLinks } from "@/components/links/QuestLinkBlocks";
 import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
@@ -77,6 +79,18 @@ export default function CompanyDetail() {
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data, error } = await (supabase as any).rpc("company_merged_into", { _id: id });
+      if (error) return null;
+      return (data as string | null) ?? null;
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
+  // Organisation devenue guilde (admin_company_to_guild) : l'ancienne adresse mène à la guilde.
+  const { data: convertedTo } = useQuery({
+    queryKey: ["company-converted-to-guild", id],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any).rpc("company_converted_to_guild", { _id: id });
       if (error) return null;
       return (data as string | null) ?? null;
     },
@@ -135,7 +149,9 @@ export default function CompanyDetail() {
   useAutoTranslateEntity("COMPANY", id, companyTrFields, companyTr);
   const trName = (companyTr.name?.isTranslated ? companyTr.name.text : null) ?? company?.name;
   const trDesc = (companyTr.description?.isTranslated ? companyTr.description.text : null) ?? company?.description;
+  useDocumentTitle(company && !company.is_deleted ? trName : null);
 
+  if (convertedTo) return <Navigate to={`/guilds/${convertedTo}${location.hash}`} replace />;
   if (mergedInto && mergedInto !== id) return <Navigate to={`/companies/${mergedInto}${location.search}${location.hash}`} replace />;
   if (isLoading) return <PageShell><p>{t("uiCompanyDetail.loading")}</p></PageShell>;
   if (!company) return <PageShell><p>{t("uiCompanyDetail.traditionalOrganizationNotFound")}</p></PageShell>;
@@ -363,7 +379,8 @@ export default function CompanyDetail() {
           </div>
           <PartnersBlock entityType="COMPANY" entityId={company.id} />
           <LinkedEntitiesBlock entityType="COMPANY" entityId={company.id} />
-          <EntityMethodologies entityType="COMPANY" entityId={company.id} />
+          <EntityQuestLinks entityType="COMPANY" entityId={company.id} />
+          <EntityMethodologies entityType="COMPANY" entityId={company.id} entityName={company.name} canCreate={isAdmin} />
         </TabsContent>
 
         {/* Partnerships */}

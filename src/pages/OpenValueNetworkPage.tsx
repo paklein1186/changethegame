@@ -200,19 +200,8 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
           <p className="mt-3 text-muted-foreground">{t("ovnPage.s3Profile")}</p>
         </Section>
 
-        {/* 4. Value Layers */}
-        <Section number="4" title={t("ovnPage.s4Title")} icon={<CurrencyIcon currency="coins" className="h-5 w-5" />}>
-          <p className="mt-3 font-medium text-foreground">{t("ovnPage.s4Sep")}</p>
-        </Section>
-
-        {/* OCU */}
-        <Section number="4b" title={t("ovnPage.s4bTitle")} icon={<CurrencyIcon currency="weight" className="h-5 w-5" />}>
-          <p className="text-muted-foreground text-sm mb-3">{t("ovnPage.s4bP")}</p>
-          <p className="text-xs text-muted-foreground mt-3 italic">{t("ovnPage.s4bOptIn")}</p>
-        </Section>
-
-        {/* 5. Redistribution */}
-        <Section number="5" title={t("ovnPage.s5Title")} icon={<BarChart3 className="h-5 w-5" />}>
+        {/* 4. Redistribution */}
+        <Section number="4" title={t("ovnPage.s5Title")} icon={<BarChart3 className="h-5 w-5" />}>
           <p>{t("ovnPage.s5P")}</p>
           <div className="mt-6">
             <TokenFlowDiagram t={t} />
@@ -220,8 +209,8 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
           <p className="mt-4 text-muted-foreground italic">{t("ovnPage.s5Fair")}</p>
         </Section>
 
-        {/* 6. Governance */}
-        <Section number="6" title={t("ovnPage.s6Title")} icon={<CurrencyIcon currency="weight" className="h-5 w-5" />}>
+        {/* 5. Governance */}
+        <Section number="5" title={t("ovnPage.s6Title")} icon={<CurrencyIcon currency="weight" className="h-5 w-5" />}>
           <p>{t("ovnPage.s6P")}</p>
           <div className="flex flex-wrap gap-2 mt-3">
             {govSteps.map((g, i) => (
@@ -237,15 +226,15 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
           <p className="mt-4 text-muted-foreground">{t("ovnPage.s6Prevents")}</p>
         </Section>
 
-        {/* 7. Living Systems */}
-        <Section number="7" title={t("ovnPage.s7Title")} icon={<Leaf className="h-5 w-5" />}>
+        {/* 6. Living Systems */}
+        <Section number="6" title={t("ovnPage.s7Title")} icon={<Leaf className="h-5 w-5" />}>
           <p>{t("ovnPage.s7P")}</p>
           <p className="mt-2 text-muted-foreground">{t("ovnPage.s7Alert")}</p>
           <p className="mt-2 font-medium text-foreground">{t("ovnPage.s7Bio")}</p>
         </Section>
 
-        {/* 8. Why It Matters */}
-        <Section number="8" title={t("ovnPage.s8Title")} icon={<Globe className="h-5 w-5" />}>
+        {/* 7. Why It Matters */}
+        <Section number="7" title={t("ovnPage.s8Title")} icon={<Globe className="h-5 w-5" />}>
           <div className="grid sm:grid-cols-2 gap-2 mt-2">
             {whyMatters.map((p) => (
               <div key={p} className="flex items-center gap-2 rounded-md border border-border bg-muted/30 p-2.5">

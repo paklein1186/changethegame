@@ -27,7 +27,7 @@ export function PiPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const isResizing = useRef(false);
 
-  const [questsOpen, setQuestsOpen] = useState(true);
+  const [questsOpen, setQuestsOpen] = useState(false);
   // Repliées par défaut, sur ordinateur comme sur téléphone (PA, 2026-12-14).
   const [convsOpen, setConvsOpen] = useState(false);
   const [windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1400);
@@ -50,8 +50,8 @@ export function PiPanel() {
   // Reset volets when panel opens fresh
   useEffect(() => {
     if (isOpen && !isChatActive) {
-      setQuestsOpen(true);
-      setConvsOpen(true);
+      setQuestsOpen(false);
+      setConvsOpen(false);
     }
   }, [isOpen, isChatActive]);
 
@@ -164,6 +164,7 @@ export function PiPanel() {
             >
               <button
                 onClick={() => setQuestsOpen((v) => !v)}
+                aria-expanded={questsOpen}
                 className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>{t("pi.recentQuests")}</span>
@@ -181,6 +182,7 @@ export function PiPanel() {
             >
               <button
                 onClick={() => setConvsOpen((v) => !v)}
+                aria-expanded={convsOpen}
                 className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span>{t("pi.recentConversations")}</span>

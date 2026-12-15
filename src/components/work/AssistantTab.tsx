@@ -1,5 +1,6 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
 import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
+import { MethodologyProposals, type MethodologyEdit } from "@/components/work/MethodologyProposals";
 import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -19,6 +20,7 @@ import {
 } from "@/lib/assistantProposals";
 import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
+import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
 
 const db = supabase as any;
 
@@ -85,7 +87,9 @@ export function AssistantTab({ userId }: { userId: string }) {
   // Les acteurs sans fiche reliée ont leur propre carte (à ajouter au réseau, d'un clic) ; déjà invités compris.
   const { toAdd, invited } = actorsToAdd(rows);
   const unresolved = new Set([...toAdd, ...invited].map((p) => p.id));
-  const pending = rows.filter((r) => r.status === "pending" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
+  // Les méthodologies proposées n'ont ni quête ni guilde : elles ont leur propre carte.
+  const methodologies = rows.filter((r) => r.status === "pending" && r.kind === "methodologie");
+  const pending = rows.filter((r) => r.status === "pending" && r.kind !== "methodologie" && !unresolved.has(r.id) && !isLieuNeedProposal(r));
   const done = rows.filter((r) => (r.status === "applied" || r.status === "auto_applied") && !unresolved.has(r.id)).slice(0, 10);
   const { data: matchRows = [] } = useQuery({
     queryKey: ["assistant-actor-matches", userId, [...unresolved].sort()],
@@ -131,6 +135,18 @@ export function AssistantTab({ userId }: { userId: string }) {
     setEditing(({ [p.id]: _, ...rest }) => rest);
   }, t("assistantTab.published"));
 
+  const createMethodology = (p: AssistantProposal, edit?: MethodologyEdit) => run(p.id, async () => {
+    let proposal = p;
+    if (edit) {
+      const payload = { ...p.payload, title: edit.title.trim(), summary: edit.summary.trim() || undefined, description: edit.description.trim() || undefined };
+      const { error } = await db.from("assistant_proposals").update({ payload }).eq("id", p.id);
+      if (error) throw error;
+      proposal = { ...p, payload };
+    }
+    await applyProposal(db, userId, proposal);
+    qc.invalidateQueries({ queryKey: ["methodologies"] });
+  }, t("methodologyProposals.created"));
+
   const publishLabel = (p: AssistantProposal) => {
     if (p.kind === "projet") return t(p.payload.route === "create" ? "assistantTab.projectCreate" : "assistantTab.projectPropose");
     // Ici, un acteur a déjà sa fiche : ceux qui n'en ont pas sont dans « Acteurs à ajouter au réseau ».
@@ -138,20 +154,34 @@ export function AssistantTab({ userId }: { userId: string }) {
     return t("assistantTab.publish");
   };
 
+  // La fiche ajoutée est complétée depuis son site (description, logo, thèmes) en arrière-plan, sans retenir le clic ;
+  // la base n'accepte que la personne qui vient de l'ajouter, et seulement une fiche sans gestionnaire.
+  const refreshNetwork = () => {
+    qc.invalidateQueries({ queryKey: ["guild-network"] });
+    qc.invalidateQueries({ queryKey: ["entity-links"] });
+  };
   const addActor = (p: AssistantProposal) => run(p.id, async () => {
     const added = await addActorToNetwork(db, p.id, actorAction(matches.get(p.id)));
     toast.success(t(added.created ? "assistantTab.actorCreated" : added.link_status === "validated" ? "assistantTab.actorAdded" : "assistantTab.actorRequested", { name: added.name }));
-    qc.invalidateQueries({ queryKey: ["guild-network"] });
-    qc.invalidateQueries({ queryKey: ["entity-links"] });
+    refreshNetwork();
+    if (added.entity_type === "COMPANY") {
+      void enrichActorCompany(added.entity_id).then((o) => { if (o?.filled?.length) refreshNetwork(); });
+    }
   });
   const addAll = async (list: AssistantProposal[]) => {
     setBusy("all");
     let added = 0;
     const failures: string[] = [];
+    const companies: string[] = [];
     for (const p of list) {
-      try { await addActorToNetwork(db, p.id, actorAction(matches.get(p.id))); added += 1; }
+      try {
+        const a = await addActorToNetwork(db, p.id, actorAction(matches.get(p.id)));
+        added += 1;
+        if (a.entity_type === "COMPANY") companies.push(a.entity_id);
+      }
       catch (e: any) { failures.push(`${p.payload.title} : ${e?.message ?? ""}`); }
     }
+    if (companies.length) void enrichActorCompaniesInTurn(companies, (o) => { if (o?.filled?.length) refreshNetwork(); });
     setBusy(null);
     if (added) toast.success(t("assistantTab.actorsAdded", { count: added }));
     if (failures.length) toast.error(t("assistantTab.failed"), { description: failures.join("\n") });
@@ -186,6 +216,9 @@ export function AssistantTab({ userId }: { userId: string }) {
 
       <AssumedNeedsReview userId={userId} />
       <LieuNeedProposals userId={userId} />
+
+      <MethodologyProposals proposals={methodologies} busy={busy} onCreate={createMethodology}
+        onDismiss={(p) => run(p.id, () => dismissProposal(db, p.id))} />
 
       <section className="space-y-3">
         <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
@@ -368,7 +401,7 @@ export function AssistantTab({ userId }: { userId: string }) {
               <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
                 <Link to={appliedHref(p)} className="hover:text-primary">{p.payload.title}</Link>
-                <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>
+                {p.kind !== "methodologie" && <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>}
                 {p.kind === "acteur" && p.payload.entity_type === "COMPANY" && p.payload.entity_id && (
                   <Button size="sm" variant="ghost" className="h-6 gap-1 px-2 text-xs"
                     onClick={() => copy(invitationText(p.payload.title, nameOf(targetOf(p)), window.location.origin, `${window.location.origin}${appliedHref(p)}`))}>

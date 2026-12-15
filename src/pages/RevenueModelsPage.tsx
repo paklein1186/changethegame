@@ -1,28 +1,14 @@
-import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { PageShell } from "@/components/PageShell";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Landmark,
   Coins,
   Star,
   TrendingUp,
   ShieldCheck,
-  LayoutGrid,
   Leaf,
-  Sprout,
 } from "lucide-react";
-
-const SECTION_ICONS = [LayoutGrid, Landmark, Leaf, Coins, Star, TrendingUp, ShieldCheck] as const;
-const SECTION_IDS = ["overview", "shareholding", "coins-ctg", "credits", "xp", "sustainability", "governance"] as const;
 
 function CalloutBox({ children }: { children: React.ReactNode }) {
   return (
@@ -59,45 +45,7 @@ function BulletList({ items }: { items: string[] }) {
 
 export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) {
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
-  const [activeTab, setActiveTab] = useState("overview");
 
-  const sectionLabels = [
-    t("revenuePage.overview"),
-    t("revenuePage.shareholding"),
-    t("revenuePage.coinsCTG"),
-    t("revenuePage.credits"),
-    t("revenuePage.xpReputation"),
-    t("revenuePage.sustainability"),
-    t("revenuePage.governanceSafeguards"),
-  ];
-
-  const scrollTo = useCallback((id: string) => {
-    setActiveTab(id);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveTab(entry.target.id);
-            break;
-          }
-        }
-      },
-      { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
-    );
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const shareholdingItems = t("revenuePage.shareholdingItems", { returnObjects: true }) as string[];
   const creditsCoreItems = t("revenuePage.creditsCoreItems", { returnObjects: true }) as string[];
   const creditsObtainedItems = t("revenuePage.creditsObtainedItems", { returnObjects: true }) as string[];
   const creditsUsedItems = t("revenuePage.creditsUsedItems", { returnObjects: true }) as string[];
@@ -108,14 +56,6 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
   const sustainabilityNotItems = t("revenuePage.sustainabilityNotItems", { returnObjects: true }) as string[];
   const governanceItems = t("revenuePage.governanceItems", { returnObjects: true }) as string[];
   const governancePrincipleItems = t("revenuePage.governancePrincipleItems", { returnObjects: true }) as string[];
-
-  const overviewBoxes = [
-    { icon: Landmark, title: t("revenuePage.ownership"), desc: t("revenuePage.ownershipDesc") },
-    { icon: Leaf, title: t("uiRevenueModelsPage.coins"), desc: t("uiRevenueModelsPage.fiatBackedFundQuestsEarnFrom") },
-    { icon: Sprout, title: "🌱 $CTG", desc: t("uiRevenueModelsPage.contributionTokenFrozenInQuestEscrow") },
-    { icon: Coins, title: t("uiRevenueModelsPage.platformCredits"), desc: t("uiRevenueModelsPage.featureFuelOnlyNeverUsedFor") },
-    { icon: Star, title: t("revenuePage.xpLabel"), desc: t("revenuePage.xpDesc") },
-  ];
 
   const content = (
     <>
@@ -128,72 +68,16 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
           <p className="text-muted-foreground text-sm sm:text-base">{t("pages.revenue.subtitle")}</p>
         </header>
 
-        <nav className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border/40 -mx-4 px-4 py-2 mb-6" aria-label={t("uiRevenueModelsPage.pageSections")}>
-          {isMobile ? (
-            <Select value={activeTab} onValueChange={scrollTo}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {SECTION_IDS.map((id, i) => (
-                  <SelectItem key={id} value={id}>{sectionLabels[i]}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <div className="flex items-center gap-1 overflow-x-auto scrollbar-none" role="tablist">
-              {SECTION_IDS.map((id, i) => {
-                const Icon = SECTION_ICONS[i];
-                return (
-                  <button
-                    key={id}
-                    role="tab"
-                    aria-selected={activeTab === id}
-                    onClick={() => scrollTo(id)}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                      activeTab === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {sectionLabels[i]}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </nav>
-
-        {/* OVERVIEW */}
-        <section>
-          <SectionHeader id="overview" title={t("revenuePage.overview")} icon={LayoutGrid} />
-          <Prose><p>{t("revenuePage.overviewP")}</p></Prose>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
-            {overviewBoxes.map((box) => (
-              <Card key={box.title} className="border-border/50 bg-muted/30">
-                <CardContent className="flex items-start gap-3 p-4">
-                  <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
-                    <box.icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm text-foreground">{box.title}</p>
-                    <p className="text-xs text-muted-foreground">{box.desc}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <hr className="my-8 border-border/40" />
-
         {/* SHAREHOLDING */}
         <section>
           <SectionHeader id="shareholding" title={t("revenuePage.shareholding")} icon={Landmark} />
+          {/* Les parts sont décrites une seule fois, dans À propos › Coopérative (lot 5 de l'audit « À propos »). */}
           <Prose>
             <p>{t("revenuePage.shareholdingP")}</p>
-            <BulletList items={Array.isArray(shareholdingItems) ? shareholdingItems : []} />
+            <p>
+              <Link to="/about?tab=cooperative" className="text-primary hover:underline">{t("revenuePage.shareholdingLink")}</Link>
+            </p>
           </Prose>
-          <div className="mt-4">
-            <CalloutBox>{t("revenuePage.shareholdingCallout").split("\n").map((line, i) => <span key={i}>{line}<br /></span>)}</CalloutBox>
-          </div>
         </section>
 
         <hr className="my-8 border-border/40" />
@@ -223,15 +107,9 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
             </div>
           </div>
 
-          <Prose>
-            <p className="font-semibold text-foreground pt-4">{t("uiRevenueModelsPage.questFundingModes")}</p>
-          </Prose>
-          <ul className="list-disc list-inside space-y-1 text-muted-foreground text-sm sm:text-base mt-2">
-            <li>{t("uiRevenueModelsPage.noPreFundingFundraisingCampaignThreshold")}</li>
-            <li>{t("uiRevenueModelsPage.preFundedByCreatorCoinsAnd")}</li>
-            <li>{t("uiRevenueModelsPage.ocuModuleContributionTrackingGovernsPie")}</li>
-            <li>{t("uiRevenueModelsPage.allThreeModesAreCombinableOn")}</li>
-          </ul>
+          <p className="pt-4 text-sm sm:text-base">
+            <Link to="/ecosystem?tab=funding" className="text-primary hover:underline font-medium">{t("economyHub.fundingLink")}</Link>
+          </p>
         </section>
 
         <hr className="my-8 border-border/40" />
@@ -258,8 +136,6 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
             <BulletList items={Array.isArray(creditsObtainedItems) ? creditsObtainedItems : []} />
             <p className="font-semibold text-foreground pt-2">{t("revenuePage.creditsUsedFor")}</p>
             <BulletList items={Array.isArray(creditsUsedItems) ? creditsUsedItems : []} />
-            <p className="font-semibold text-foreground pt-2">{t("revenuePage.demurrageTitle")}</p>
-            <p>{t("revenuePage.demurrageP")}</p>
           </Prose>
           <div className="mt-4 space-y-3">
             <CalloutBox>
@@ -267,9 +143,6 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
               <br />
               <span className="text-xs font-normal text-muted-foreground">{t("revenuePage.creditsCalloutSub")}</span>
             </CalloutBox>
-            <a href="/credit-economy" className="inline-flex items-center gap-1 text-sm text-primary hover:underline font-medium">
-              {t("revenuePage.learnMoreCredits")}
-            </a>
           </div>
         </section>
 

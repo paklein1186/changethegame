@@ -32,18 +32,20 @@ export function matchesSearch(haystack: unknown, needle: unknown): boolean {
   return foldSearch(haystack).includes(foldSearch(needle));
 }
 
-// Toutes les formes d'une lettre de base, accentuées ou non (minuscules ; les majuscules sont ajoutées plus bas).
+// Toutes les formes d'une lettre de base, accentuées ou non, en minuscules seulement : `imatch` ignore déjà la casse,
+// lettres accentuées comprises (vérifié en base le 2026-12-15 : « écologie » trouve « Écologie »). Ajouter les
+// majuscules doublait la requête, que les accents encodés dans l'adresse rendent déjà longue.
 const VARIANTS: Record<string, string> = {
   a: "aàáâãäåāăą", c: "cçćĉċč", d: "dďđ", e: "eèéêëēĕėęě", g: "gĝğġģ", h: "hĥħ", i: "iìíîïĩīĭįı",
   j: "jĵ", k: "kķ", l: "lĺļľł", n: "nñńņň", o: "oòóôõöøōŏő", r: "rŕŗř", s: "sśŝşšș", t: "tţťŧț",
   u: "uùúûüũūŭůűų", w: "wŵ", y: "yýÿŷ", z: "zźżž",
 };
-const LIGATURES: Record<string, string> = { oe: "œŒ", ae: "æÆ", ss: "ß" };
+const LIGATURES: Record<string, string> = { oe: "œ", ae: "æ", ss: "ß" };
 const SEPARATOR = "[ '’_-]+";
 
 const letterClass = (c: string) => {
   const v = VARIANTS[c];
-  return v ? `[${v}${v.toUpperCase()}]` : c;
+  return v ? `[${v}]` : c;
 };
 
 /**
@@ -53,7 +55,7 @@ const letterClass = (c: string) => {
  */
 export function searchPattern(term: unknown): string {
   // Guillemets, barres obliques inverses et crochets cassent la syntaxe PostgREST ou la classe de caractères.
-  const t = foldSearch(term).replace(/[\\"[\]^%*]/g, " ").replace(/[\s'’_-]+/g, " ").trim().slice(0, 100);
+  const t = foldSearch(term).replace(/[\\"[\]^%*]/g, " ").replace(/[\s'’_-]+/g, " ").trim().slice(0, 60);
   let out = "";
   for (let i = 0; i < t.length; i++) {
     const c = t[i];
@@ -75,4 +77,26 @@ export function searchPattern(term: unknown): string {
 export function searchOr(columns: string[], term: unknown): string {
   const p = searchPattern(term);
   return columns.map((c) => `${c}.imatch."${p}"`).join(",");
+}
+
+/**
+ * Longueur au-delà de laquelle une adresse de requête devient fragile : chaque lettre accentuée y prend six caractères
+ * encodés ; « gouvernance » cherchée dans les neuf colonnes des méthodologies faisait 8 Ko, et la recherche échouait
+ * depuis le connecteur (remarque de PA, 2026-12-15), quand une adresse de requête dépasse 8 Ko avec ses autres
+ * paramètres.
+ */
+export const SEARCH_OR_MAX_LENGTH = 5000;
+
+/**
+ * Comme searchOr, mais les colonnes sont données par ordre d'importance et les dernières sont laissées de côté tant
+ * que le filtre encodé dépasse `maxLength` (la première est toujours gardée).
+ */
+export function searchOrWithin(columns: string[] = [""], term: unknown = "", maxLength = SEARCH_OR_MAX_LENGTH): string {
+  let kept = columns.slice();
+  let filter = searchOr(kept, term);
+  while (kept.length > 1 && encodeURIComponent(filter).length > maxLength) {
+    kept = kept.slice(0, -1);
+    filter = searchOr(kept, term);
+  }
+  return filter;
 }

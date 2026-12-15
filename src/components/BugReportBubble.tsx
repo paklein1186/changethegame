@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { notifyPlatformAdmins } from "@/lib/notifyAdmins";
 import { Bug, X, Send, ImagePlus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { OPEN_BUG_REPORT_EVENT } from "@/lib/contactMail";
 
 export function BugReportBubble() {
   const { t } = useTranslation();
@@ -17,6 +18,13 @@ export function BugReportBubble() {
   const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
+
+  // `/bugs` et le contact ouvrent la bulle : c'est le seul chemin qui envoie vraiment un rapport.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_BUG_REPORT_EVENT, show);
+    return () => window.removeEventListener(OPEN_BUG_REPORT_EVENT, show);
+  }, []);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -70,18 +78,6 @@ export function BugReportBubble() {
 
   return (
     <>
-      {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          // Sur mobile, petit et discret au-dessus de la barre d'onglets : rond et rouge, il recouvrait le contenu (audit du 11/12).
-          className="fixed bottom-20 left-2 md:bottom-4 md:left-4 z-40 md:z-50 flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full bg-muted/70 text-muted-foreground opacity-60 hover:opacity-100 md:opacity-100 md:bg-destructive md:text-destructive-foreground shadow md:shadow-lg hover:scale-110 transition"
-          aria-label={t("uiBugReportBubble.reportABug")}
-          title={t("uiBugReportBubble.reportABug")}
-        >
-          <Bug className="h-3.5 w-3.5 md:h-[18px] md:w-[18px]" />
-        </button>
-      )}
-
       {open && (
         <div className="fixed bottom-20 left-2 right-2 md:right-auto md:bottom-4 md:left-4 z-50 md:w-80 rounded-2xl border border-border bg-card shadow-xl p-4 space-y-3 animate-in slide-in-from-bottom-4 fade-in duration-200">
           <div className="flex items-center justify-between">

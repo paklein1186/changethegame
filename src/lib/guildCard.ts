@@ -14,6 +14,7 @@ export interface GuildCardSource {
   logo_url?: string | null;
   is_physical_place?: boolean | null;
   auto_created_by_agent_id?: string | null;
+  claim_origin_company_id?: string | null;
   claimed_at?: string | null;
   guild_topics?: { topics?: GuildCardTopic | null }[] | null;
   guild_territories?: { is_primary?: boolean | null; territories?: Omit<GuildCardTerritory, "is_primary"> | null }[] | null;
@@ -33,7 +34,7 @@ export interface GuildCardView {
   description: string;
   topics: GuildCardTopic[];
   hiddenTopicCount: number;
-  /** Fiche créée par un agent externe et que personne n'a encore revendiquée. */
+  /** Fiche créée par un agent externe, ou issue d'une organisation sans responsable, que personne n'a encore revendiquée. */
   unclaimedImport: boolean;
   memberCount: number;
   /** La description se lit sans compte (guilde ouverte ou sur candidature). */
@@ -95,6 +96,19 @@ export function sharedTopicIds(guilds: GuildCardSource[]): Set<string> {
   return new Set([...sets[0]].filter((id) => sets.every((s) => s.has(id))));
 }
 
+/**
+ * Une guilde à revendiquer : importée par un agent, ou issue d'une organisation sans responsable
+ * (`admin_company_to_guild`, `claim_origin_company_id`), tant que personne ne l'a revendiquée. Même règle que
+ * `claim_auto_guild` et `entity_awaiting_claim` dans la base.
+ */
+export function guildAwaitingClaim(guild: {
+  auto_created_by_agent_id?: string | null;
+  claim_origin_company_id?: string | null;
+  claimed_at?: string | null;
+}): boolean {
+  return (!!guild.auto_created_by_agent_id || !!guild.claim_origin_company_id) && !guild.claimed_at;
+}
+
 export function guildCardView(
   guild: GuildCardSource,
   opts: {
@@ -107,7 +121,7 @@ export function guildCardView(
 ): GuildCardView {
   const hide = new Set(opts.hideTopicIds ?? []);
   const maxTopics = opts.maxTopics ?? 4;
-  const unclaimedImport = !!guild.auto_created_by_agent_id && !guild.claimed_at;
+  const unclaimedImport = guildAwaitingClaim(guild);
   const logo = realLogo(guild.logo_url);
   // Pour un lieu importé, le « logo » est la photo du lieu : elle sert de couverture.
   const photoAsCover = !guild.banner_url && !!logo && !!guild.auto_created_by_agent_id && !!guild.is_physical_place;

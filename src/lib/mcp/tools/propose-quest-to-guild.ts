@@ -2,16 +2,18 @@ import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
 import { SITE, valueProblem } from "../entityProfiles";
+import { readGuildQuestProposal } from "../../guildQuestProposalOutcome";
 
 /**
  * Proposer une quête à une guilde (décision de PA, 11/12) : la proposition attend la décision de la coordination de la
- * guilde, qui l'active ou la refuse. L'assistant ne crée jamais la quête lui-même.
+ * guilde, qui l'active ou la refuse. Quand la personne administre déjà la guilde, pas de seconde validation par sa
+ * propre guilde (PA, 2026-12-15) : la base crée la quête tout de suite, et l'outil rend son adresse.
  */
 export default defineTool({
   name: "propose_quest_to_guild",
   title: "Propose a quest to a guild",
   description:
-    "Propose a new quest (project) to a guild the user belongs to, for example a network such as Trois-Tiers that the user does not administer. Nothing is created: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
+    "Propose a new quest (project) to a guild the user belongs to. When the user administers that guild, the quest is created at once in the guild, with the user as its lead, and the answer gives its quest_url: there is no second validation by their own guild. Otherwise (for example a network such as Trois-Tiers that the user does not administer) nothing is created yet: the guild's coordination receives the proposal and activates it (the quest is then created in the guild, with the user as its lead) or declines it, and the user is notified. Only members of the guild can propose. Use list_my_guilds to find the guild id. If quests with the same name already exist, the tool lists them instead of proposing: call again with confirm_new only if none is the same project.",
   inputSchema: {
     guild_id: z.string().uuid().describe("The guild to propose the quest to (from list_my_guilds)."),
     title: z.string().trim().min(3).max(200).describe("The quest's title, in the user's own words."),
@@ -50,8 +52,22 @@ export default defineTool({
       p_guild_id: guild_id, p_title: title, p_description: description ?? null, p_why: why ?? null, p_assistant: assistant ?? null,
     });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const outcome = await readGuildQuestProposal(supabase, String(id));
+    if (outcome.questId) {
+      const created = {
+        proposed: true,
+        created: true,
+        proposal_id: String(id),
+        status: "accepted",
+        quest_id: outcome.questId,
+        quest_url: `${SITE}/quests/${outcome.questId}`,
+        next: "The user administers this guild, so the quest is created and published in it, with the user as its lead: no validation by the guild is needed. Give the user the quest_url; they complete it (class, register, cadre) from its page.",
+      };
+      return { content: [{ type: "text", text: JSON.stringify(created, null, 2) }], structuredContent: { ...created } };
+    }
     const payload = {
       proposed: true,
+      created: false,
       proposal_id: String(id),
       status: "pending",
       next: "The guild's coordination decides. The user is notified when the quest is activated (they become its lead) or declined. list_my_quest_proposals shows where it stands.",

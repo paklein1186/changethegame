@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Compass, Loader2, Sparkles, X, RotateCcw, Check, Tag, Globe, Lightbulb, Plus, Pencil, Trash2, MapPin } from "lucide-react";
 import { QuestNature } from "@/types/enums";
 import {
@@ -751,9 +752,9 @@ export default function QuestCreate() {
                   }`}
                 >
                   <span className="text-lg leading-none">{QUEST_NATURE_ICONS[nature]}</span>
-                  <p className="text-sm font-medium mt-1">{QUEST_NATURE_LABELS[nature]}</p>
+                  <p className="text-sm font-medium mt-1">{t(`questNature.${nature}`, { defaultValue: QUEST_NATURE_LABELS[nature] })}</p>
                   <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">
-                    {QUEST_NATURE_DESCRIPTIONS[nature]}
+                    {t(`questNatureHelp.${nature}`, { defaultValue: QUEST_NATURE_DESCRIPTIONS[nature] })}
                   </p>
                 </button>
               ))}
@@ -762,6 +763,12 @@ export default function QuestCreate() {
             {questNature === QuestNature.IDEA && (
               <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
                 {t("uiQuestCreate.ideasAreSavedAsDraftsNot")}
+              </p>
+            )}
+            {questNature === QuestNature.METHODOLOGY && (
+              <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                {t("questNatureHelp.methodologyHint")}{" "}
+                <Link to={METHODOLOGIES_TAB_PATH} className="underline font-medium text-foreground">{t("questNatureHelp.methodologyLink")}</Link>
               </p>
             )}
           </div>

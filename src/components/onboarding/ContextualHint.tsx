@@ -361,7 +361,7 @@ export const HINTS = {
       variant: "economy" as const,
       get title() { return i18n.t("uiContextualHint.thePlatformHas5ValueLayers"); },
       body: "Fiat €, 🟩 Coins (fiat-backed), 🔷 Credits (platform utility, fades 1%/month), 🌱 $CTG (earned by contribution, has 1%/month demurrage), and ⭐ XP (reputation, permanent). Each works differently.",
-      cta: { get label() { return i18n.t("uiContextualHint.seeHowValueFlows"); }, to: "/ecosystem?tab=ovn" },
+      cta: { get label() { return i18n.t("uiContextualHint.seeHowValueFlows"); }, to: "/ecosystem?tab=currencies#ovn" },
     },
 
     ovnFirst: {
@@ -413,7 +413,7 @@ export const HINTS = {
 
     guildOVN: {
       content: "Open Value Network: tracks contributions, roles, and how value ($CTG) flows among members. The guild's cooperative ledger.",
-      learnMore: "/ecosystem/ovn",
+      learnMore: "/ecosystem?tab=currencies#ovn",
     },
     guildLiving: {
       content: "Ecological and social indicators for the territory this guild is rooted in. Human activity meets biosphere data.",
@@ -459,13 +459,13 @@ export const HINTS = {
     },
     ctgToken: {
       content: "🌱 $CTG is earned when you create verified value for the commons (quests, subtasks, meetings, governance). Unlike XP which is permanent, $CTG has 1%/month demurrage — this encourages circulation rather than hoarding. Transferable. Not purchasable.",
-      learnMore: "/ecosystem/ovn",
+      learnMore: "/ecosystem?tab=currencies#ovn",
     },
     coins: {
       content: "🟩 Coins are fiat-backed mission units. Earned from funded quests, withdrawable to your bank via Stripe Connect.",
     },
     shares: {
-      content: "Shares represent long-term commitment to the platform's mission. They give governance weight and dividend eligibility, but cannot be traded.",
+      content: "Shares represent long-term commitment to the platform's mission. Each member has one vote at the general assembly, by their highest share class, never a sum. Shares cannot be traded.",
     },
 
     taskBoard: {

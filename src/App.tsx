@@ -21,7 +21,6 @@ import { HarvestWindowBanner } from "@/components/ctg/HarvestWindowBanner";
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
-import TeamHub from "./pages/TeamHub";
 import Onboarding from "./pages/Onboarding";
 import OnboardingStart from "./pages/OnboardingStart";
 import InitiativeStart from "./pages/InitiativeStart";
@@ -96,7 +95,6 @@ import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
 import ErrorPage from "./pages/ErrorPage";
 import OnboardingChecklist from "./pages/OnboardingChecklist";
-import CookiesPage from "./pages/CookiesPage";
 import CourseDetail from "./pages/CourseDetail";
 import CourseCreate from "./pages/CourseCreate";
 import LessonView from "./pages/LessonView";
@@ -104,14 +102,13 @@ import ExploreUsers from "./pages/ExploreUsers";
 import ExploreHouses from "./pages/ExploreHouses";
 import QuestCreate from "./pages/QuestCreate";
 import ServiceCreate from "./pages/ServiceCreate";
-import JobsPage from "./pages/JobsPage";
+import StructureNeedDetail from "./pages/StructureNeedDetail";
 import MilestonesHub from "./pages/MilestonesHub";
 import MyFollowing from "./pages/MyFollowing";
-import AboutPage from "./pages/AboutPage";
-import HowItWorksPage from "./pages/HowItWorksPage";
-import SupportPage from "./pages/SupportPage";
+import AboutHub from "./pages/AboutHub";
+import AboutLegacyRedirect from "./components/AboutLegacyRedirect";
+import EconomyLegacyRedirect from "./components/EconomyLegacyRedirect";
 
-import SecurityPage from "./pages/SecurityPage";
 import QuestsInfoPage from "./pages/QuestsInfoPage";
 import GuildsInfoPage from "./pages/GuildsInfoPage";
 import CompaniesInfoPage from "./pages/CompaniesInfoPage";
@@ -124,13 +121,12 @@ import CreateCompanyInfoPage from "./pages/CreateCompanyInfoPage";
 import CoursesInfoPage from "./pages/CoursesInfoPage";
 import AIInfoPage from "./pages/AIInfoPage";
 import TerritoryAgentsInfoPage from "./pages/TerritoryAgentsInfoPage";
-import AIEthicsPage from "./pages/AIEthicsPage";
-import CommunityGuidelinesPage from "./pages/CommunityGuidelinesPage";
-import RoadmapPage from "./pages/RoadmapPage";
 import BugReportingPage from "./pages/BugReportingPage";
-import VisionHub from "./pages/VisionHub";
 import EcosystemHub from "./pages/EcosystemHub";
 import LegalHub from "./pages/LegalHub";
+import ContactPage from "./pages/ContactPage";
+import LegalLegacyRedirect from "./components/LegalLegacyRedirect";
+import AboutDocumentTitle from "./components/AboutDocumentTitle";
 import CreativeLanding from "./pages/CreativeLanding";
 import HybridLanding from "./pages/HybridLanding";
 import ImpactLanding from "./pages/ImpactLanding";
@@ -161,9 +157,9 @@ import ExternalResourceRedirect from "./pages/ExternalResourceRedirect";
 import PublicWebsite from "./pages/PublicWebsite";
 import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
-import OpportunitiesPage from "./pages/OpportunitiesPage";
+import { methodologiesPageRedirect, opportunitiesPageRedirect } from "@/lib/exploreTabs";
+import { jobsLegacyRedirect } from "@/lib/structureNeeds";
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
-const MethodologiesList = lazy(() => import("./pages/MethodologiesList"));
 const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
 const DemoFeveMatchmaker = lazy(() => import("./pages/DemoFeveMatchmaker"));
@@ -203,6 +199,24 @@ function ScrollToTop(): null {
 function GuildEditRedirect() {
   const { id } = useParams<{ id: string }>();
   return <Navigate to={`/guilds/${id}/settings`} replace />;
+}
+
+/** Ancienne page « Opportunités » (services, emplois, missions, formations mêlés) : Explorer › Besoins (PA, 2026-12-14). */
+function OpportunitiesRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={opportunitiesPageRedirect(search)} replace />;
+}
+
+/** L'ancienne page des méthodologies : Explorer › Méthodologies, avec ses paramètres (?nouvelle=1, ?structure=…). */
+function MethodologiesRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={methodologiesPageRedirect(search)} replace />;
+}
+
+/** Ancien tableau des offres d'emploi : ce sont des besoins sans quête (PA, 2026-12-14), dans Explorer › Besoins. */
+function JobsRedirect() {
+  const { pathname, search, hash } = useLocation();
+  return <Navigate to={`${jobsLegacyRedirect(pathname, search)}${hash}`} replace />;
 }
 
 const App = () => (
@@ -264,8 +278,10 @@ const App = () => (
                 <Route path="/organizations/:id/next-steps" element={<RequireAuth><OrganizationNextSteps /></RequireAuth>} />
                 <Route path="/error/:code" element={<ErrorPage />} />
                 <Route path="/explore" element={<ExploreHub />} />
-                <Route path="/jobs" element={<JobsPage />} />
-                <Route path="/opportunities" element={<OpportunitiesPage />} />
+                <Route path="/jobs" element={<JobsRedirect />} />
+                <Route path="/jobs/*" element={<JobsRedirect />} />
+                <Route path="/needs/:id" element={<StructureNeedDetail />} />
+                <Route path="/opportunities" element={<OpportunitiesRedirect />} />
                 <Route path="/opportunities/carte" element={<RequireAuth><Suspense fallback={null}><OpportunityMap /></Suspense></RequireAuth>} />
                 <Route path="/demo/carte" element={<RequireAuth><Suspense fallback={null}><DemoFeveMap /></Suspense></RequireAuth>} />
                 <Route path="/demo/matchmaker" element={<RequireAuth><Suspense fallback={null}><DemoFeveMatchmaker /></Suspense></RequireAuth>} />
@@ -290,17 +306,18 @@ const App = () => (
                 <Route path="/companies/:id/settings" element={<RequireAuth><CompanySettings /></RequireAuth>} />
                 <Route path="/topics/:slug" element={<TopicHouse />} />
                 <Route path="/courses/:id" element={<CourseDetail />} />
-                <Route path="/methodologies" element={<Suspense fallback={null}><MethodologiesList /></Suspense>} />
+                <Route path="/methodologies" element={<MethodologiesRedirect />} />
                 <Route path="/methodologies/:slug" element={<Suspense fallback={null}><MethodologyDetail /></Suspense>} />
                 <Route path="/events/:id" element={<EventDetail />} />
                 <Route path="/events/:id/edit" element={<RequireAuth><EventEdit /></RequireAuth>} />
                 <Route path="/events/:id/settings" element={<RequireAuth><EventSettings /></RequireAuth>} />
                 <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonView />} />
-                <Route path="/cookies" element={<CookiesPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/how-it-works" element={<HowItWorksPage />} />
-                <Route path="/support" element={<SupportPage />} />
-                <Route path="/security" element={<SecurityPage />} />
+                <Route path="/cookies" element={<LegalLegacyRedirect />} />
+                {/* « À propos » : un hub à six onglets ; les anciennes adresses suivent ABOUT_REDIRECTS (src/lib/aboutRedirects.ts). */}
+                <Route path="/about" element={<><AboutDocumentTitle /><AboutHub /></>} />
+                <Route path="/how-it-works" element={<AboutLegacyRedirect />} />
+                <Route path="/support" element={<AboutLegacyRedirect />} />
+                <Route path="/security" element={<LegalLegacyRedirect />} />
                 <Route path="/explore/quests-info" element={<QuestsInfoPage />} />
                 <Route path="/explore/guilds-info" element={<GuildsInfoPage />} />
                 <Route path="/explore/companies-info" element={<CompaniesInfoPage />} />
@@ -317,25 +334,30 @@ const App = () => (
                 <Route path="/courses-info" element={<CoursesInfoPage />} />
                 <Route path="/ai-info" element={<AIInfoPage />} />
                 <Route path="/ai/territory-agents-info" element={<TerritoryAgentsInfoPage />} />
-                <Route path="/ai-ethics" element={<AIEthicsPage />} />
-                <Route path="/community-guidelines" element={<CommunityGuidelinesPage />} />
-                <Route path="/governance" element={<Navigate to="/ecosystem?tab=governance" replace />} />
-                <Route path="/roadmap" element={<RoadmapPage />} />
+                <Route path="/ai-ethics" element={<LegalLegacyRedirect />} />
+                <Route path="/community-guidelines" element={<LegalLegacyRedirect />} />
+                <Route path="/governance" element={<AboutLegacyRedirect />} />
+                <Route path="/roadmap" element={<AboutLegacyRedirect />} />
                 <Route path="/bugs" element={<BugReportingPage />} />
-                <Route path="/manifesto" element={<Navigate to="/vision?tab=manifesto" replace />} />
-                <Route path="/cooperative" element={<Navigate to="/vision?tab=cooperative" replace />} />
-                <Route path="/what-comes-next" element={<Navigate to="/vision?tab=what-comes-next" replace />} />
-                <Route path="/revenue-models" element={<Navigate to="/ecosystem?tab=revenue" replace />} />
-                <Route path="/credit-economy" element={<Navigate to="/ecosystem?tab=credits" replace />} />
-                <Route path="/use-cases" element={<Navigate to="/vision?tab=use-cases" replace />} />
-                <Route path="/features" element={<Navigate to="/vision?tab=features" replace />} />
-                <Route path="/vision" element={<VisionHub />} />
+                <Route path="/manifesto" element={<AboutLegacyRedirect />} />
+                <Route path="/cooperative" element={<AboutLegacyRedirect />} />
+                <Route path="/cooperative-venture" element={<AboutLegacyRedirect />} />
+                <Route path="/what-comes-next" element={<AboutLegacyRedirect />} />
+                <Route path="/purpose" element={<AboutLegacyRedirect />} />
+                <Route path="/platform" element={<AboutLegacyRedirect />} />
+                {/* Économie : les anciennes pages suivent ECONOMY_REDIRECTS (src/lib/economyRedirects.ts). */}
+                <Route path="/revenue-models" element={<EconomyLegacyRedirect />} />
+                <Route path="/credit-economy" element={<EconomyLegacyRedirect />} />
+                <Route path="/use-cases" element={<AboutLegacyRedirect />} />
+                <Route path="/features" element={<AboutLegacyRedirect />} />
+                <Route path="/vision" element={<AboutLegacyRedirect />} />
                 <Route path="/ecosystem" element={<EcosystemHub />} />
-                <Route path="/team" element={<TeamHub />} />
+                <Route path="/team" element={<AboutLegacyRedirect />} />
+                {/* « Légal » : un hub à cinq onglets ; les anciennes adresses suivent LEGAL_REDIRECTS (src/lib/legalRedirects.ts). */}
                 <Route path="/legal" element={<LegalHub />} />
-                <Route path="/terms" element={<Navigate to="/legal?tab=terms" replace />} />
-                <Route path="/privacy" element={<Navigate to="/legal?tab=privacy" replace />} />
-                <Route path="/contact" element={<Navigate to="/legal?tab=contact" replace />} />
+                <Route path="/terms" element={<LegalLegacyRedirect />} />
+                <Route path="/privacy" element={<LegalLegacyRedirect />} />
+                <Route path="/contact" element={<ContactPage />} />
                 <Route path="/guides" element={<GuidesPage />} />
                 <Route path="/agents" element={<AgentsMarketplace />} />
                 <Route path="/agents/webhook-spec" element={<WebhookSpecPage />} />
@@ -377,7 +399,7 @@ const App = () => (
                 <Route path="/me/credit-shop" element={<RequireAuth><CreditShopPage /></RequireAuth>} />
                 <Route path="/me/companies" element={<RequireAuth><MyCompanies /></RequireAuth>} />
                 <Route path="/plans" element={<RequireAuth><PlansPage /></RequireAuth>} />
-                <Route path="/shares" element={<RequireAuth><SharesPage /></RequireAuth>} />
+                <Route path="/shares" element={<SharesPage />} />
                 <Route path="/notifications" element={<RequireAuth><NotificationsCenter /></RequireAuth>} />
                 <Route path="/admin" element={<RequireAuth><Suspense fallback={null}><AdminLayout /></Suspense></RequireAuth>}>
                   <Route index element={<Suspense fallback={null}><AdminOverview /></Suspense>} />

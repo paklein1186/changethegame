@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useCallback } from "react";
+import i18n from "@/i18n/config";
 
 export interface Conversation {
   id: string;
@@ -144,7 +145,7 @@ export function useConversations() {
           .filter((p: any) => p.conversation_id === conv.id)
           .map((p: any) => ({
             user_id: p.user_id,
-            name: profileMap[p.user_id]?.name ?? "Unknown",
+            name: profileMap[p.user_id]?.name ?? i18n.t("deletedAccount.name"),
             avatar_url: profileMap[p.user_id]?.avatar_url ?? null,
           }));
 

@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
   ArrowLeft, Zap, MapPin, Hash, UserPlus, UserMinus,
   Briefcase, Shield, Compass, CircleDot, Pencil, Users, Ban,
@@ -350,6 +351,7 @@ function UserProfileInner() {
     questsCreated, questsJoined, proposals, fundedQuests, services, pausedServiceCount,
     isLoading, isError,
   } = useProfileData(id);
+  useDocumentTitle(profile?.name);
 
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.USER, id!);
   const { isBlocked, toggle: toggleBlock } = useBlock(id!);
@@ -555,7 +557,7 @@ function UserProfileInner() {
                     <Link to="/shares">
                       <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/30">
                         <Shield className="h-3 w-3 mr-1" />
-                        {t("uiUserProfile.guardian")}
+                        {t("shareClasses.A.holder")}
                       </Badge>
                     </Link>
                   )}
@@ -563,7 +565,7 @@ function UserProfileInner() {
                     <Link to="/shares">
                       <Badge variant="outline" className="text-xs bg-accent/10 text-accent border-accent/30">
                         <Shield className="h-3 w-3 mr-1" />
-                        {t("uiUserProfile.steward")}
+                        {t("uiUserProfile.member")}
                       </Badge>
                     </Link>
                   )}

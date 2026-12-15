@@ -325,6 +325,14 @@
       "needEmail": "Indiquez d'abord votre adresse e-mail",
       "sent": "Si un compte existe pour {{email}}, un lien de connexion vient de lui être envoyé. Ouvrez-le sur cet appareil.",
       "tooSoon": "Un lien vient déjà de partir. Patientez une minute avant d'en demander un autre."
+    },
+    "loginErrors": {
+      "missing": "Indiquez votre adresse e-mail et votre mot de passe.",
+      "invalid": "Adresse ou mot de passe incorrect. Si votre compte a été ouvert avec Google ou depuis le site d'une guilde, il n'a pas de mot de passe : utilisez « Continuer avec Google » ou le lien par e-mail.",
+      "notConfirmed": "Confirmez d'abord votre adresse avec le lien reçu par e-mail.",
+      "tooMany": "Trop d'essais : patientez une minute avant de réessayer.",
+      "network": "Pas de réseau : vérifiez votre connexion puis réessayez.",
+      "timeout": "La connexion ne répond pas. Réessayez, ou utilisez le lien par e-mail."
     }
   },
   "language": {
@@ -472,7 +480,7 @@
     },
     "progression": {
       "title": "Comment vous progressez ici",
-      "sub": "Chaque {{unit}} rapporte des XP. Les XP débloquent des droits de gouvernance.",
+      "sub": "Chaque {{unit}} rapporte des XP. L'XP mesure votre réputation ; elle ne donne aucun droit de gouvernance.",
       "levels": "Niveaux {{levels}}",
       "units": {
         "mission": "mission",
@@ -933,10 +941,6 @@
         "label": "Gouvernance",
         "title": "Un commun numérique, pas une startup.",
         "lead": "La plateforme est gouvernée en coopérative. Ce n'est pas la propriété d'un fondateur, ni d'un investisseur, ni d'un opérateur. C'est un commun — les utilisateurs sont sociétaires.",
-        "col1": "Collège utilisateurs",
-        "col2": "Collège opérateurs",
-        "col3": "Collège financeurs",
-        "colSub": "Sociétaire de la coopérative",
         "pr1t": "Participatif",
         "pr1d": "Co-conception avec les utilisateurs. Jamais imposition. Chaque évolution passe par les sociétaires.",
         "pr2t": "Apprentissage continu",
@@ -968,7 +972,7 @@
         "getsTitle": "Ce que cela apporte",
         "r1": "Un rôle structurant dans la conception d'un commun européen",
         "r2": "Un accès prioritaire aux données et aux apprentissages inter-pilotes",
-        "r3": "Un siège dans la gouvernance coopérative (collège pilotes)",
+        "r3": "Une place dans la gouvernance coopérative",
         "r4": "Une visibilité forte dans les productions et publications",
         "circleNote": "4 à 6 partenaires du Cercle en 2027. Les premières conversations sont ouvertes maintenant."
       },
@@ -1087,6 +1091,99 @@
       "activity": "Activité"
     }
   },
+  "fil": {
+    "subtitle": "Publications, échanges, nouvelles quêtes et nouvelles structures, au fil du temps",
+    "someone": "Quelqu’un",
+    "aPost": "une publication",
+    "inPlace": "dans",
+    "search": "Rechercher dans le Fil…",
+    "more": "Voir plus",
+    "empty": "Rien dans le Fil pour ces filtres.",
+    "emptyFollowing": "Rien de neuf chez les personnes et structures que vous suivez.",
+    "error": "Le Fil n’a pas pu se charger. Réessayez dans un instant.",
+    "scope": {
+      "label": "Portée",
+      "all": "Partout",
+      "following": "Mes suivis"
+    },
+    "kinds": {
+      "label": "Que voir",
+      "posts": "Publications",
+      "interactions": "Interactions",
+      "quests": "Nouvelles quêtes",
+      "entities": "Nouvelles structures"
+    },
+    "filters": {
+      "where": "Où",
+      "mediaPostsOnly": "Ce filtre ne garde que les publications."
+    },
+    "place": {
+      "discussion": "Discussion",
+      "event": "Événement"
+    },
+    "action": {
+      "guild_joined": "a rejoint la guilde",
+      "company_joined": "a rejoint l’organisation",
+      "pod_joined": "a rejoint le pod",
+      "quest_joined": "a rejoint la quête",
+      "quest_highlighted": "a mis en avant la quête",
+      "followed": "suit désormais",
+      "followed_user": "suit désormais",
+      "post_upvoted": "a aimé",
+      "comment_created": "a commenté",
+      "course_enrolled": "s’est inscrit·e à la formation",
+      "event_registered": "s’est inscrit·e à l’événement",
+      "quest_funded": "a financé la quête",
+      "other": "a agi sur"
+    },
+    "newQuest": {
+      "label": "Nouvelle quête",
+      "by": "a lancé une quête"
+    },
+    "newEntity": {
+      "by": "Créée par {{name}}"
+    },
+    "entity": {
+      "guild": "Nouvelle guilde",
+      "place": "Nouveau lieu",
+      "network": "Nouveau réseau",
+      "company": "Nouvelle organisation"
+    },
+    "group": {
+      "show": "Voir les {{count}}",
+      "hide": "Replier",
+      "followed_user_one": "suit désormais {{count}} personne",
+      "followed_user_other": "suit désormais {{count}} personnes",
+      "followed_one": "suit désormais {{count}} page",
+      "followed_other": "suit désormais {{count}} pages",
+      "guild_joined_one": "a rejoint {{count}} guilde",
+      "guild_joined_other": "a rejoint {{count}} guildes",
+      "company_joined_one": "a rejoint {{count}} organisation",
+      "company_joined_other": "a rejoint {{count}} organisations",
+      "pod_joined_one": "a rejoint {{count}} pod",
+      "pod_joined_other": "a rejoint {{count}} pods",
+      "quest_joined_one": "a rejoint {{count}} quête",
+      "quest_joined_other": "a rejoint {{count}} quêtes",
+      "quest_highlighted_one": "a mis en avant {{count}} quête",
+      "quest_highlighted_other": "a mis en avant {{count}} quêtes",
+      "post_upvoted_one": "a aimé {{count}} publication",
+      "post_upvoted_other": "a aimé {{count}} publications",
+      "comment_created_one": "a écrit {{count}} commentaire",
+      "comment_created_other": "a écrit {{count}} commentaires",
+      "course_enrolled_one": "s’est inscrit·e à {{count}} formation",
+      "course_enrolled_other": "s’est inscrit·e à {{count}} formations",
+      "event_registered_one": "s’est inscrit·e à {{count}} événement",
+      "event_registered_other": "s’est inscrit·e à {{count}} événements",
+      "quest_funded_one": "a financé {{count}} quête",
+      "quest_funded_other": "a financé {{count}} quêtes",
+      "new_entity_one": "{{count}} nouvelle structure",
+      "new_entity_other": "{{count}} nouvelles structures",
+      "new_quest_one": "{{count}} nouvelle quête",
+      "new_quest_other": "{{count}} nouvelles quêtes",
+      "other_one": "{{count}} action",
+      "other_other": "{{count}} actions"
+    }
+  },
   "filters": {
     "filters": "Filtres",
     "clearAll": "Tout effacer",
@@ -1174,7 +1271,6 @@
     "createQuest": "Créer une quête",
     "createService": "Créer un service",
     "createCourse": "Créer une formation",
-    "postJob": "Publier une offre",
     "questDrafts": "Brouillons de quêtes",
     "guildDrafts": "Brouillons de guildes",
     "podDrafts": "Brouillons de pods",
@@ -1386,62 +1482,21 @@
     "tryAgain": "Réessayer"
   },
   "pages": {
-    "about": {
-      "title": "À propos de changethegame",
-      "subtitle": "Porté par l'humain. Augmenté par l'IA. Qui change la donne."
-    },
     "manifesto": {
       "title": "Le Manifeste changethegame",
       "subtitle": "Un espace pour imaginer ensemble."
     },
-    "howItWorks": {
-      "title": "Comment fonctionne changethegame",
-      "subtitle": "Un écosystème collaboratif de quêtes, guildes, territoires et créativité augmentée par l'IA."
-    },
-    "cooperative": {
-      "title": "L'Aventure Coop-like",
-      "subtitle": "Devenez copropriétaire de la plateforme que vous utilisez."
-    },
     "shares": {
       "title": "Adhésion & Parts",
-      "heading": "Co-construisez",
-      "shareholders": "Actionnaires"
-    },
-    "plans": {
-      "title": "Plans & Tarifs",
-      "subtitle": "Choisissez un plan adapté à votre niveau d'activité. Les crédits alimentent les fonctionnalités — les budgets de mission restent en euros.",
-      "dualEconomy": "Comprendre la double économie"
+      "heading": "Co-construisez"
     },
     "revenue": {
       "title": "Modèles de revenus & Cadre économique",
       "subtitle": "Déclaration de transparence sur la structure économique, la circulation de la valeur et la durabilité"
     },
-    "governance": {
-      "title": "Modèle de gouvernance",
-      "subtitle": "Distribué, transparent, évolutif."
-    },
-    "roadmap": {
-      "title": "Feuille de route & Journal des modifications",
-      "subtitle": "Ce qui arrive bientôt."
-    },
-    "whatComesNext": {
-      "title": "Et maintenant ?",
-      "subtitle": "La plateforme évolue avec vous. Voici ce qui est en route — et ce que vous pouvez façonner."
-    },
-    "guides": {
-      "title": "Guides & Tutoriels",
-      "quickstart": "Démarrage rapide",
-      "indepth": "Guides approfondis",
-      "troubleshooting": "Dépannage",
-      "askForHelp": "Demander de l'aide"
-    },
     "contact": {
       "title": "Contact",
       "subtitle": "Nous sommes là pour accompagner vos quêtes."
-    },
-    "support": {
-      "title": "Guides & Support",
-      "subtitle": "Tout ce dont vous avez besoin pour démarrer, apprendre et grandir."
     },
     "bugReport": {
       "title": "Signaler un bug",
@@ -1461,11 +1516,11 @@
     },
     "terms": {
       "title": "Conditions d'utilisation",
-      "subtitle": "Dernière mise à jour : 10 février 2026"
+      "subtitle": "Mises à jour le 14 décembre 2026"
     },
     "privacy": {
       "title": "Politique de confidentialité",
-      "subtitle": "Vos données, protégées et respectées."
+      "subtitle": "Mise à jour le 14 décembre 2026"
     },
     "cookies": {
       "title": "Politique de cookies",
@@ -1519,43 +1574,9 @@
       "title": "Créer une Organisation",
       "subtitle": "Intégrez votre organisation dans l'écosystème."
     },
-    "networkHub": {
-      "title": "Mon Réseau",
-      "subtitle": "Votre écosystème en un coup d'œil."
-    },
     "trustGraph": {
       "title": "Graphe de Confiance Ouvert",
       "subtitle": "Une couche de réputation transparente et portée par l'humain."
-    }
-  },
-  "hubs": {
-    "vision": {
-      "title": "Vision",
-      "subtitle": "Notre philosophie, structure et feuille de route."
-    },
-    "ecosystem": {
-      "title": "Économie & gouvernance",
-      "subtitle": "Comment la valeur circule et la gouvernance fonctionne."
-    },
-    "legal": {
-      "title": "Légal & Contact",
-      "subtitle": "Confidentialité, conditions et comment nous contacter."
-    },
-    "tabs": {
-      "manifesto": "Manifeste",
-      "cooperative": "Coopérative",
-      "whatComesNext": "Et après ?",
-      "useCases": "Cas d'usage",
-      "features": "La Plateforme",
-      "revenue": "Modèles de revenus",
-      "credits": "Économie des crédits",
-      "trustGraph": "Graphe de confiance",
-      "governance": "Gouvernance",
-      "ovn": "Réseau de Valeur Ouvert",
-      "funding": "Financement & OCU",
-      "privacy": "Confidentialité",
-      "terms": "Conditions",
-      "contact": "Contact"
     }
   },
   "trustGraphPage": {
@@ -1610,8 +1631,6 @@
     "ctaGovernance": "Gouvernance"
   },
   "aboutPage": {
-    "purpose": "Notre raison d'être",
-    "purposeText": "changethegame existe pour aider les humains à collaborer, créer et régénérer le monde. Nous mêlons intelligence collective, créativité, territoires et agents IA dans un écosystème unique où chacun peut lancer des quêtes, rejoindre des guildes, offrir des services et activer sa région ou communauté.",
     "values": "Ce que nous défendons",
     "valuesList": [
       "La régénération plutôt que l'extraction",
@@ -1620,25 +1639,7 @@
       "Les territoires comme écosystèmes vivants",
       "La créativité comme force de transformation",
       "L'IA comme amplificateur de l'agentivité humaine"
-    ],
-    "whatYouCanDo": "Ce que vous pouvez faire ici",
-    "whatYouCanDoList": [
-      "Lancer ou rejoindre des quêtes",
-      "Créer ou rejoindre des guildes et collectifs",
-      "Proposer des services ou sessions",
-      "Créer ou rejoindre des entreprises",
-      "Explorer les territoires, les personnes et les idées",
-      "Apprendre avec des formations, sessions et événements",
-      "Collaborer avec des agents IA dédiés à chaque unité"
-    ],
-    "trustTitle": "Confiance & Réputation",
-    "trustText": "La réputation sur changethegame ne repose pas sur les likes ou les CV auto-déclarés. Elle est construite sur le Graphe de Confiance Ouvert — un système où de vraies personnes attestent de vraies contributions. Les liens de confiance portent des scores, des preuves et des tags, et ils décroissent avec le temps pour rester pertinents. Cela garantit que les personnes, guildes et organisations que vous voyez ont été véritablement recommandées.",
-    "visionTitle": "Notre vision",
-    "visionText": "Un monde où les personnes, organisations et territoires collaborent fluidement pour construire un avenir régénératif, créatif et inclusif — une quête à la fois.",
-    "ctaHowItWorks": "Comment ça marche",
-    "ctaTrustGraph": "Graphe de Confiance Ouvert",
-    "ctaGovernance": "Modèle de gouvernance",
-    "ctaRoadmap": "Feuille de route & Journal"
+    ]
   },
   "howItWorksPage": {
     "step1Title": "1. Créez votre profil",
@@ -1698,6 +1699,134 @@
     "ctaTrustGraph": "Graphe de Confiance Ouvert",
     "ctaExplorePeople": "Explorer les personnes"
   },
+  "aboutBrief": {
+    "title": "En bref",
+    "subtitle": "Ce qu'est changethegame, pour qui, et ce qu'on y trouve aujourd'hui.",
+    "whatTitle": "Ce que c'est",
+    "forWhomTitle": "Pour qui",
+    "forWhomLead": "Choisissez ce qui vous amène : chaque porte mène au bon parcours.",
+    "useCasesLabel": "Les cas que nous reconnaissons aujourd'hui",
+    "useCasesNote": "Un cas sans lien n'a pas encore de parcours à lui.",
+    "offeringsTitle": "Ce qu'on y trouve aujourd'hui",
+    "offerings": {
+      "guilds": {
+        "title": "Des guildes",
+        "desc": "Les collectifs, les réseaux et les lieux. On les suit pour voir ce qui s'y passe, on y adhère pour en être membre."
+      },
+      "quests": {
+        "title": "Des quêtes et leurs besoins",
+        "desc": "Une quête est un projet ou une mission avec un objectif. Ses besoins sont écrits, et la plateforme suggère qui pourrait aider."
+      },
+      "services": {
+        "title": "Des compétences devenues services",
+        "desc": "Une compétence que vous confirmez devient un service gratuit. Chaque demande attend votre accord."
+      },
+      "methodologies": {
+        "title": "Des méthodologies",
+        "desc": "Des façons de faire partagées, avec leurs praticiens et des sessions à réserver."
+      },
+      "territories": {
+        "title": "Des territoires",
+        "desc": "Guildes, quêtes et lieux sont situés. La page d'un territoire montre ce qui y bouge."
+      },
+      "assistant": {
+        "title": "Une intégration par votre assistant IA",
+        "desc": "Votre assistant lit vos documents et prépare le dossier de votre réseau. Rien n'est créé avant que vous validiez."
+      }
+    },
+    "proofTitle": "La preuve",
+    "proofCta": "Voir la guilde Trois-Tiers",
+    "liveTitle": "En direct sur la plateforme",
+    "carrierTitle": "Qui la porte",
+    "carrierText": "changethegame est portée par une coopérative : une voix par personne, et 37 collèges.",
+    "carrierLinks": {
+      "cooperative": "La coopérative",
+      "team": "L'équipe et les réseaux"
+    }
+  },
+  "howItWorksV2": {
+    "title": "Comment ça marche",
+    "subtitle": "Six étapes, sur ce qui existe aujourd'hui.",
+    "steps": {
+      "start": {
+        "title": "Dites ce qui vous amène",
+        "text": "Pas de long profil à remplir. Vous choisissez une porte : une initiative, un territoire ou un réseau, vos compétences, une organisation, ou simplement regarder. Votre langue, votre territoire et vos centres d'intérêt suffisent pour commencer."
+      },
+      "guilds": {
+        "title": "Suivez ou rejoignez des guildes",
+        "text": "Une guilde rassemble un collectif, un réseau ou un lieu, sur un territoire. Suivre une guilde ne coûte rien. En devenir membre peut demander une adhésion en euros, et une organisation peut payer des sièges pour ses membres."
+      },
+      "quests": {
+        "title": "Lancez une quête et écrivez ses besoins",
+        "text": "Une quête est un projet ou une mission avec un objectif. Elle a un cadre, que chaque membre accepte en entrant, une équipe et des tâches. Écrivez ce qui vous manque : pour chaque besoin, la plateforme suggère des personnes et des services qui pourraient aider."
+      },
+      "services": {
+        "title": "Proposez vos compétences",
+        "text": "Une compétence que vous confirmez devient un service gratuit. Quand on vous le demande, vous acceptez ou vous refusez. Vous pouvez aussi proposer un service payant : il se réserve et se paie en euros sur la plateforme."
+      },
+      "methodologies": {
+        "title": "Partagez vos méthodes",
+        "text": "Une méthodologie décrit une façon de faire. Ses praticiens se déclarent, puis sont reconnus. Ses sessions se réservent comme un service."
+      },
+      "contribute": {
+        "title": "Contribuez, puis clôturez la quête",
+        "text": "Chaque contribution est enregistrée dans la quête. À la clôture, les responsables valident les tâches restantes. La valeur prévue pour la quête est répartie entre celles et ceux qui ont contribué, et chacun est prévenu de ce qui lui a été versé."
+      }
+    },
+    "assistant": {
+      "title": "Votre assistant IA",
+      "connector": "Branchez le connecteur changethegame à Claude ou à un autre assistant compatible.",
+      "dossier": "Il lit vos documents, retrouve ce qui existe déjà et prépare un dossier : guilde, quêtes, besoins. Rien n'est créé avant que vous ayez relu et validé.",
+      "update": "Il peut aussi mettre à jour les fiches que vous gérez déjà, avec vos propres droits.",
+      "cta": "Voir comment faire"
+    },
+    "pay": {
+      "title": "Qui paie quoi",
+      "free": "Gratuit : s'inscrire, suivre une guilde, lancer une quête, proposer ou demander un service gratuit.",
+      "commission": "Services payants : la plateforme prend une commission sur le paiement, dégressive selon le montant.",
+      "memberships": "Adhésions : une guilde peut demander une cotisation en euros, et une organisation peut payer des sièges pour ses membres. Les factures relèvent de la comptabilité de la guilde.",
+      "tableTitle": "Les monnaies",
+      "columns": {
+        "currency": "Monnaie",
+        "use": "À quoi elle sert",
+        "note": "À retenir"
+      },
+      "currencies": {
+        "euro": {
+          "name": "Euro",
+          "use": "Services payants, adhésions, sièges, parts de la coopérative.",
+          "note": "La seule monnaie réelle : tout ce qui se paie se paie en euros."
+        },
+        "coins": {
+          "name": "Coins",
+          "use": "Financer une quête et rémunérer ses contributions.",
+          "note": "Adossés à l'euro."
+        },
+        "credits": {
+          "name": "Crédits",
+          "use": "Débloquer des options de la plateforme, comme plus de visibilité ou de quotas.",
+          "note": "Ni argent ni placement : ils ne se convertissent pas en euros."
+        },
+        "ctg": {
+          "name": "$CTG",
+          "use": "Reconnaître la contribution aux communs : on en gagne en contribuant aux quêtes.",
+          "note": "Diminue chaque mois quand il ne circule pas, sauf en séquestre d'une quête."
+        },
+        "xp": {
+          "name": "XP",
+          "use": "La réputation, gagnée en contribuant.",
+          "note": "Ne s'achète pas, ne se convertit pas et ne donne aucun droit de vote."
+        }
+      },
+      "votes": "Dans la coopérative, c'est une voix par personne.",
+      "economyCta": "Le détail dans Économie"
+    },
+    "cta": {
+      "guilds": "Explorer les guildes",
+      "quest": "Lancer une quête",
+      "integrate": "Intégrer votre réseau"
+    }
+  },
   "search": {
     "placeholder": "Rechercher…",
     "inputPlaceholder": "Rechercher des personnes, guildes, quêtes, pods, services, organisations…",
@@ -1756,6 +1885,131 @@
     "tagline": "L’écosystème coopératif des territoires vivants",
     "integrateNetwork": "Intégrer votre réseau"
   },
+  "economyHub": {
+    "title": "Économie",
+    "subtitle": "Les monnaies de la plateforme, le financement des quêtes et la confiance.",
+    "tabs": {
+      "currencies": "Monnaies & valeur",
+      "funding": "Financer une quête",
+      "trust": "Confiance"
+    },
+    "currenciesIntro": "Cinq monnaies circulent sur la plateforme, et seul l'euro se paie. Le tableau les résume ; les sections qui suivent donnent le détail.",
+    "fundingLink": "Financer une quête : campagnes, OCU et distribution →"
+  },
+  "roadmap": {
+    "title": "Feuille de route",
+    "subtitle": "Ce qui a changé récemment, ce qui est en cours et ce qui vient ensuite.",
+    "sections": {
+      "recent": "Récemment",
+      "inProgress": "En cours",
+      "next": "Ensuite"
+    },
+    "nextNote": "Sans date : ces chantiers avancent selon vos retours et les moyens de la coopérative.",
+    "see": "Voir",
+    "items": {
+      "methodologies": {
+        "title": "Méthodologies",
+        "text": "Chaque méthodologie a sa fiche, avec ses documents, ses variantes, ses gardien·nes et ses praticien·nes, en français et en anglais, et son onglet dans Explorer."
+      },
+      "cooperativeVotes": {
+        "title": "Coopérative : une voix par personne",
+        "text": "Chaque sociétaire a une voix, quelle que soit sa part, et peut siéger dans les collèges des 37 maisons thématiques."
+      },
+      "skillsServices": {
+        "title": "Compétences devenues services",
+        "text": "Une compétence que vous confirmez devient un service gratuit et réservable, rangé par secteur sur votre profil."
+      },
+      "leads": {
+        "title": "Pistes repérées pour vous",
+        "text": "Quand quelqu'un pourrait aider sur un besoin, les deux côtés sont prévenus, au plus une fois par jour."
+      },
+      "assistantIntegration": {
+        "title": "Intégrer son réseau avec son assistant IA",
+        "text": "Votre assistant IA prépare un dossier à partir de vos documents ; rien n'est créé avant que vous l'ayez relu. Il peut aussi mettre à jour les fiches que vous gérez."
+      },
+      "startWithoutAccount": {
+        "title": "Commencer avant le compte",
+        "text": "Dites d'abord ce que vous portez, ou ce que vous savez faire ; le compte vient ensuite et le reste se complète à votre rythme."
+      },
+      "mySpace": {
+        "title": "Mon espace",
+        "text": "Une seule maison pour vos tâches, quêtes, structures, services, réservations et portefeuille ; les réglages restent à part."
+      },
+      "homeToHandle": {
+        "title": "Une home qui dit quoi faire",
+        "text": "« À traiter », « Mes parcours », vos quêtes en cours et ce qui bouge dans vos guildes."
+      },
+      "translatedNotifications": {
+        "title": "Notifications dans votre langue",
+        "text": "Chaque notification s'affiche dans la langue de la personne qui la lit."
+      },
+      "territories": {
+        "title": "Territoires",
+        "text": "Des noms dans la langue du lieu et traduits, des photos libres du lieu, et un résumé qui montre les guildes, quêtes et systèmes naturels actifs."
+      },
+      "questFrame": {
+        "title": "Rejoindre une quête",
+        "text": "Un cadre à accepter, une intention pour se présenter, des niveaux d'accès clairs, et une clôture en un geste."
+      },
+      "seats": {
+        "title": "Adhésions par sièges",
+        "text": "Une organisation paie des sièges pour ses membres, par carte ou par virement, avec des codes solidaires et un espace pour son référent."
+      },
+      "euroDues": {
+        "title": "Cotisations de guilde en euros",
+        "text": "Une guilde décrit ses formules et demande une cotisation en euros, payée en ligne."
+      },
+      "partnerSites": {
+        "title": "Sites partenaires",
+        "text": "Le site d'un réseau, Trois-Tiers le premier, publie ses projets en quêtes et partage leurs besoins, nouvelles et discussions."
+      },
+      "feed": {
+        "title": "Un Fil refondu",
+        "text": "Un seul fil, filtrable : publications, échanges, nouvelles quêtes et nouvelles structures."
+      },
+      "methodologySessions": {
+        "title": "Méthodologies, la suite",
+        "text": "Réserver une session auprès d'une praticienne ou d'un praticien reconnu, et des forums pour chaque méthodologie."
+      },
+      "governance": {
+        "title": "La gouvernance dans l'interface",
+        "text": "Les décisions de la coopérative et des outils de gouvernance plus complets pour les guildes."
+      },
+      "territoryDashboards": {
+        "title": "Des territoires mieux outillés",
+        "text": "Des tableaux de bord plus riches, une mémoire du territoire et des comparaisons entre territoires."
+      },
+      "publicApi": {
+        "title": "Une API publique",
+        "text": "Pour que d'autres outils se branchent sur la plateforme."
+      },
+      "mobile": {
+        "title": "Le téléphone",
+        "text": "Une expérience plus confortable sur mobile."
+      },
+      "contentTranslation": {
+        "title": "Traduire les contenus",
+        "text": "Lire les quêtes, guildes et besoins publiés dans sa langue."
+      }
+    },
+    "ideas": {
+      "noAccount": "Pas de compte ? Écrivez-nous :",
+      "contact": "Nous contacter"
+    }
+  },
+  "aboutHub": {
+    "title": "À propos",
+    "subtitle": "Ce qu'est changethegame, comment ça marche, la coopérative qui la porte et où elle va.",
+    "tabs": {
+      "brief": "En bref",
+      "howItWorks": "Comment ça marche",
+      "cooperative": "Coopérative",
+      "team": "Équipe & réseaux",
+      "manifesto": "Manifeste",
+      "roadmap": "Feuille de route"
+    },
+    "homeCoopCta": "Découvrir la coopérative"
+  },
   "manifestoPage": {
     "believe1": "Nous croyons que les gens peuvent créer des choses extraordinaires quand ils sont vus, reconnus et soutenus.",
     "believe2": "Nous croyons que la reconnaissance — rendre visible l'invisible — est le fondement d'une coopération juste.",
@@ -1779,19 +2033,6 @@
     "together": "Ensemble."
   },
   "whatComesNextPage": {
-    "upcoming": "Voici les prochaines pièces que nous tissons :",
-    "items": [
-      "Gouvernance coopérative directement dans l'interface",
-      "Quêtes multi-créateurs",
-      "Écosystèmes de guildes partenaires",
-      "Expansion de la mémoire territoriale",
-      "Évolution XP + Crédits",
-      "Pods avec durée de vie limitée",
-      "Outils créatifs plus expressifs",
-      "Analyses inter-territoires approfondies",
-      "Traduction contextuelle multilingue",
-      "Onboarding collectif assisté par l'IA"
-    ],
     "haveIdea": "Vous avez une idée, une pensée folle, une frustration ou un souhait ?",
     "tellUs": "Dites-le nous.",
     "weListen": "Nous écoutons.",
@@ -1799,463 +2040,89 @@
     "sending": "Envoi…",
     "sendButton": "Envoyer aux bâtisseurs",
     "successToast": "Merci — votre idée a été plantée.",
-    "errorToast": "Quelque chose s'est mal passé. Veuillez réessayer."
+    "errorToast": "Quelque chose s'est mal passé. Veuillez réessayer.",
+    "signInToSuggest": "Connectez-vous pour proposer une idée : elle arrive à l'équipe avec votre profil, pour qu'on puisse vous répondre.",
+    "signIn": "Se connecter"
   },
-  "cooperativeVenturePage": {
-    "badge": "Venture coopérative",
-    "heroTitle": "Une plateforme détenue par ceux qui l'utilisent.",
-    "heroDesc": "changethegame n'est pas qu'un outil. C'est une infrastructure partagée — construite, gouvernée et détenue collectivement par ses membres. Nous avons choisi une structure coopérative car les outils de coopération doivent appartenir à ceux qui coopèrent.",
-    "whyTitle": "Pourquoi une structure coopérative ?",
-    "whyCards": [
-      {
-        "title": "Propriété des membres",
-        "desc": "Les humains qui contribuent façonnent ce qui est construit. La propriété se gagne par la participation, pas seulement par le capital."
+  "aboutCooperative": {
+    "badge": "Coopérative",
+    "title": "Une plateforme qui appartiendra à celles et ceux qui la font vivre",
+    "lead": "changethegame est porté par Poiethic et s'organise en coopérative : la plateforme est un commun, et celles et ceux qui la font vivre pourront en devenir sociétaires. Ce texte est la seule référence pour qui envisage de prendre une part : ce qu'une part donne, ce qu'elle coûte et ce qu'elle ne promet pas.",
+    "entity": {
+      "title": "L'entité et ses documents",
+      "issuer": "La coopérative changethegame est en constitution. En attendant, l'émetteur est {{issuer}}, la structure qui porte la plateforme.",
+      "issuerLink": "Voir {{issuer}} sur la plateforme",
+      "documents": {
+        "statutes": "Statuts de la coopérative",
+        "rules": "Règlement d'ordre intérieur"
       },
-      {
-        "title": "Gouvernance démocratique",
-        "desc": "Les décisions sont prises collectivement. Le poids de gouvernance est un hybride de réputation XP et d'actionnariat — pas seulement de l'argent."
+      "atConstitution": "Publié à la constitution de la coopérative."
+    },
+    "shares": {
+      "title": "Les trois parts",
+      "intro": "Trois classes de parts, de la participation ouverte à toute personne à l'engagement de long terme. Prix, voix et sièges sont les mêmes partout sur la plateforme."
+    },
+    "governance": {
+      "title": "Gouvernance"
+    },
+    "surplus": {
+      "title": "Surplus et dividendes",
+      "intro": "Voici comment le surplus annuel pourrait être réparti. Ces chiffres ne sont pas un engagement : l'assemblée générale en décidera.",
+      "pools": {
+        "REINVESTMENT": "Développement de la plateforme et infrastructure",
+        "SHAREHOLDERS": "Dividende éventuel des parts A et C ; la part B n'en reçoit pas",
+        "ECOSYSTEM": "Réserves collectives et financement des communs",
+        "SOLIDARITY": "Soutien aux membres et aux territoires moins dotés"
       },
-      {
-        "title": "Surplus réinvesti",
-        "desc": "Le surplus annuel est réparti entre réinvestissement, actionnaires, trésorerie et solidarité — jamais extrait pour un gain privé."
-      }
-    ],
-    "shareClassesTitle": "Trois classes d'actions",
-    "shareClassesSubtitle": "Chaque classe reflète une forme d'engagement différente — de l'intendance stratégique à la participation quotidienne.",
-    "classATitle": "Classe A — Gardiens",
-    "classASub": "Intendance stratégique · Engagement à forte conviction",
-    "classABadge": "30–40 détenteurs max",
-    "classADesc": "Les membres de Classe A sont les intendants fondateurs de changethegame. Ils détiennent des droits de gouvernance profonds, participent aux décisions stratégiques et assument une responsabilité à long terme pour la mission.",
-    "rights": "Droits",
-    "classARights": [
-      "Droits de vote complets en gouvernance",
-      "Éligibilité au Conseil des Intendants",
-      "Participation aux décisions stratégiques",
-      "Éligibilité aux dividendes (surplus annuel)",
-      "Accès à toutes les assemblées et sprints",
-      "Priorité sur la feuille de route produit"
-    ],
-    "economicTerms": "Conditions économiques",
-    "classAMinTicket": "Ticket minimum",
-    "classAMinTicketVal": "25 000 €",
-    "classATargetRange": "Fourchette cible",
-    "classATargetRangeVal": "25k – 100k €",
-    "classAMaxHolders": "Détenteurs maximum",
-    "classAMaxHoldersVal": "30–40",
-    "classAGovWeight": "Poids de gouvernance",
-    "classAGovWeightVal": "XP + actionnariat",
-    "classAAccessNote": "Accès sur candidature uniquement. Nous recherchons l'alignement à long terme, pas seulement le capital.",
-    "applyClassA": "Postuler pour la Classe A",
-    "classBTitle": "Classe B — Intendants",
-    "classBSub": "Participation active · Ouvert à tous les Humains",
-    "classBBadge": "Accès ouvert",
-    "classBDesc": "La Classe B est ouverte à tout Humain de la plateforme qui souhaite aller au-delà de l'utilisation de l'outil — et en posséder une part. Les intendants soutiennent financièrement le projet, influencent sa direction et participent à la gouvernance proportionnellement à leur niveau XP.",
-    "classBRights": [
-      "Vote proportionnel en gouvernance (pondéré par l'XP)",
-      "Accès aux assemblées et rassemblements",
-      "Influence sur la feuille de route et vote sur les fonctionnalités",
-      "Éligibilité aux dividendes (surplus annuel)",
-      "Visibilité en tant que copropriétaire",
-      "Accès anticipé aux nouvelles fonctionnalités"
-    ],
-    "classBPrice": "Prix par action",
-    "classBPriceVal": "10 €",
-    "classBGovWeight": "Poids de gouvernance",
-    "classBGovWeightVal": "XP + actions détenues",
-    "classBXPReq": "XP requis",
-    "classBXPReqVal": "Niveau 5+ pour voter",
-    "classBTransfer": "Transférable",
-    "classBTransferVal": "Non (lié à la mission)",
-    "classBGovNote": "Les droits de gouvernance évoluent avec l'XP : niveaux 5–8 débloquent le vote, 9–12 les propositions, 13–15 l'éligibilité au conseil.",
-    "joinClassB": "Rejoindre en tant qu'Intendant Classe B",
-    "classCTitle": "Classe C — Partenaires stratégiques",
-    "classCSub": "Institutionnel · Fondations · Investisseurs d'impact",
-    "classCBadge": "Sur invitation",
-    "classCDesc": "Les actions de Classe C sont conçues pour les institutions, fondations, organismes publics et organisations alignées à long terme qui souhaitent participer structurellement à la gouvernance et au développement de l'écosystème.",
-    "classCRights": [
-      "Participation à la gouvernance et supervision de l'écosystème",
-      "Éligibilité aux dividendes (surplus annuel)",
-      "Visibilité en tant que partenaire de l'écosystème",
-      "Accès à la consultation stratégique",
-      "Participation à la supervision de la trésorerie",
-      "Co-intendance de la mission à long terme"
-    ],
-    "commitments": "Engagements",
-    "classCCommitments": [
-      "Soutenir la résilience de l'écosystème à long terme",
-      "Éviter l'influence extractive",
-      "Respecter l'autonomie territoriale",
-      "Protéger l'intégrité de la mission"
-    ],
-    "classCNote": "Non négociable publiquement. Lié par une clause de protection de la mission. Nécessite une revue d'alignement stratégique.",
-    "requestClassC": "Demander une participation stratégique",
-    "governanceTitle": "Comment fonctionne la gouvernance",
-    "governanceDesc": "Le poids de gouvernance est un hybride de l'XP (réputation non transférable gagnée par l'activité) et de l'actionnariat. L'XP est le mécanisme principal — l'argent seul ne confère pas d'influence.",
-    "govLevels": [
-      {
-        "levels": "Niveaux 1–4",
-        "right": "Participer"
-      },
-      {
-        "levels": "Niveaux 5–8",
-        "right": "Commenter et Voter"
-      },
-      {
-        "levels": "Niveaux 9–12",
-        "right": "Proposer"
-      },
-      {
-        "levels": "Niveaux 13–15",
-        "right": "Conseil des Intendants"
-      }
-    ],
-    "govXPNote": "L'XP ne décroît jamais et ne peut pas être acheté. Un bonus XP de +10 % s'applique aux contributions réalisées en dehors du territoire principal d'un membre.",
-    "surplusTitle": "Où va le surplus",
-    "surplusDesc": "Le surplus annuel n'est jamais extrait. Il est redistribué entre quatre pools définis par la gouvernance des membres.",
-    "surplusPools": [
-      {
-        "pct": "40%",
-        "label": "Réinvestissement",
-        "desc": "Développement de la plateforme et infrastructure"
-      },
-      {
-        "pct": "30%",
-        "label": "Actionnaires",
-        "desc": "Distribution de dividendes à toutes les classes d'actions"
-      },
-      {
-        "pct": "20%",
-        "label": "Trésorerie de l'écosystème",
-        "desc": "Réserves collectives et financement des communs"
-      },
-      {
-        "pct": "10%",
-        "label": "Fonds de solidarité",
-        "desc": "Soutien aux membres sous-dotés"
-      }
-    ],
-    "contributionTitle": "Ce que votre contribution finance",
-    "contributionItems": [
-      "Infrastructure et hébergement de la plateforme globale",
-      "Développement IA renforçant l'intelligence collective",
-      "Outils d'intelligence et de mémoire territoriale",
-      "Soutien communautaire, assemblées et rassemblements",
-      "Nouvelles fonctionnalités façonnées par les besoins des membres",
-      "Soutien solidaire aux Humains sous-dotés"
-    ],
-    "ctaTitle": "Prêt·e à devenir copropriétaire ?",
-    "ctaDesc": "Nous construisons cela avec vous, pour vous, et ultimement détenu par vous. Choisissez votre niveau d'engagement et rejoignez l'aventure.",
-    "ctaClassB": "Rejoindre en Classe B",
-    "ctaClassA": "Postuler pour la Classe A",
-    "ctaClassC": "Partenariat stratégique (C)"
-  },
-  "useCasesPage": {
-    "title": "10 Cas d'usage",
-    "subtitle": "Comment changethegame accompagne freelances, organisations, collectifs, territoires, bâtisseurs d'écosystèmes, citoyens et communautés.",
-    "cases": [
-      {
-        "title": "Le Freelance qui veut contribuer",
-        "audience": "Freelances",
-        "description": "Un designer ou stratège freelance construit un profil vivant enrichi par l'IA, présente ses services, quêtes passées, causes et territoires, reçoit la reconnaissance de ses pairs et des XP, apparaît dans les recherches de talents, et est rémunéré en euros ou gagne des crédits par ses contributions.",
-        "features": [
-          "Profil enrichi par l'IA",
-          "Services & portfolio",
-          "Réputation XP",
-          "Recherche par compétences",
-          "Paiements fiat + crédits"
-        ]
-      },
-      {
-        "title": "L'Acteur public cherchant le bon talent",
-        "audience": "Organisations",
-        "description": "Une ville, région, ONG ou entreprise publie des quêtes ouvertes, recherche des talents par domaine, cause et territoire, crée des groupes de travail temporaires et suit les progrès et financements de manière centralisée.",
-        "features": [
-          "Quêtes ouvertes",
-          "Recherche de talents",
-          "Groupes de travail",
-          "Suivi central"
-        ]
-      },
-      {
-        "title": "Un Collectif organisant ses actions",
-        "audience": "Collectifs",
-        "description": "Une communauté, chorale, DAO ou groupe citoyen crée une guilde pour accéder aux réunions et rassemblements en ligne, quêtes internes et publiques, gestion partagée des tâches, pool de co-financement et partenariats.",
-        "features": [
-          "Réunions & rassemblements",
-          "Quêtes internes",
-          "Tâches partagées",
-          "Co-financement",
-          "Partenariats"
-        ]
-      },
-      {
-        "title": "Quêtes financées collectivement",
-        "audience": "Communautés",
-        "description": "Une guilde lance un projet de régénération — cartographier des bâtiments abandonnés, former des bénévoles, concevoir des systèmes de compostage. Les contributions arrivent en fiat ou crédits, les bénévoles gagnent des XP, et l'IA assiste la rédaction.",
-        "features": [
-          "Financement fiat + crédits",
-          "XP bénévole",
-          "Jalons",
-          "Aide à la rédaction IA"
-        ]
-      },
-      {
-        "title": "Gestion de tâches personnelles dans chaque quête",
-        "audience": "Tous",
-        "description": "Chaque utilisateur crée sa propre liste de tâches, les relie à des quêtes, guildes, services ou territoires, reçoit des suggestions IA et les intègre dans les chronologies de quêtes. Un système de productivité intégré dans un écosystème coopératif.",
-        "features": [
-          "Tâches personnelles",
-          "Liées aux quêtes",
-          "Suggestions IA",
-          "Intégration chronologique"
-        ]
-      },
-      {
-        "title": "Diagnostic territorial pour les décideurs",
-        "audience": "Territoires",
-        "description": "Une collectivité locale ou un acteur du changement utilise l'IA Analyste Territorial pour révéler les vulnérabilités, opportunités émergentes, acteurs et guildes actifs, quêtes à lancer et partenaires recommandés.",
-        "features": [
-          "Analyse IA territoriale",
-          "Cartographie des vulnérabilités",
-          "Découverte d'acteurs",
-          "Conception stratégique"
-        ]
-      },
-      {
-        "title": "Activation communautaire dans le monde réel",
-        "audience": "Citoyens",
-        "description": "Des utilisateurs aux motivations partagées se rencontrent physiquement, organisent des parcours, ateliers, hackathons et réunions, synchronisent les événements avec les calendriers de guildes et créent des micro-communautés locales.",
-        "features": [
-          "Rencontres physiques",
-          "Événements & réunions",
-          "Synchronisation calendrier",
-          "Micro-communautés locales"
-        ]
-      },
-      {
-        "title": "Échange de valeur multi-devises",
-        "audience": "Bâtisseurs d'écosystèmes",
-        "description": "Les participants interagissent avec le fiat pour les services formels, les crédits pour les contributions et échanges symboliques, l'XP pour la réputation et droits de gouvernance, et les parts A/B pour la copropriété coopérative.",
-        "features": [
-          "Fiat",
-          "Crédits",
-          "Réputation XP",
-          "Parts coopératives"
-        ]
-      },
-      {
-        "title": "Co-pilotes IA pour chaque persona",
-        "audience": "Tous",
-        "description": "Des assistants spécialisés servent chaque besoin : Analyste Territorial, Stratège Communautaire, Rédacteur de Subventions, Créateur de Contenu, Coach. Chacun génère des XP et utilise des crédits, renforçant les boucles d'engagement.",
-        "features": [
-          "Analyste Territorial",
-          "Stratège Communautaire",
-          "Rédacteur de Subventions",
-          "Créateur de Contenu",
-          "Coach"
-        ]
-      },
-      {
-        "title": "Gouvernance collective d'un bien commun numérique",
-        "audience": "Copropriétaires",
-        "description": "Les utilisateurs qui accumulent de l'XP votent sur les améliorations de la plateforme, participent à la micro-gouvernance de leur guilde, rejoignent des cercles pilotant des territoires ou des programmes, proposent de nouvelles règles et détiennent des parts coopératives.",
-        "features": [
-          "Vote démocratique",
-          "Gouvernance de guilde",
-          "Cercles territoriaux",
-          "Parts coopératives"
-        ]
-      }
-    ],
-    "whoForTitle": "Pour qui est changethegame ?",
-    "whoForList": [
-      "Freelances",
-      "Organisations",
-      "Collectifs",
-      "Territoires",
-      "Bâtisseurs d'écosystèmes",
-      "Citoyens",
-      "Communautés"
-    ],
-    "whoForDesc": "À travers les compétences, missions, gouvernance, financement, analyse territoriale et activation dans le monde réel — changethegame est là où la collaboration humaine rencontre l'impact augmenté par l'IA.",
-    "audiences": {
-      "Freelancers": "Freelances",
-      "Organizations": "Organisations",
-      "Collectives": "Collectifs",
-      "Communities": "Communautés",
-      "Everyone": "Tous",
-      "Territories": "Territoires",
-      "Citizens": "Citoyens",
-      "Ecosystem builders": "Bâtisseurs d'écosystèmes",
-      "Co-owners": "Copropriétaires"
+      "dividend": "Aucun dividende n'est garanti. Un dividende pour les parts A et C ne serait versé que si l'excédent annuel le permet, et seulement sur proposition soumise à l'assemblée générale et votée par elle. La part B n'ouvre droit à aucun dividende."
+    },
+    "shareholders": {
+      "title": "Sociétaires",
+      "intro": "Combien de sociétaires détiennent chaque classe de parts. Les noms ne sont pas publiés."
+    },
+    "faq": {
+      "title": "Questions de l'investisseur",
+      "items": [
+        {
+          "q": "Puis-je perdre ma mise ?",
+          "a": "Oui. Une part est un apport au capital d'une coopérative, pas une épargne garantie : si la coopérative connaît des difficultés, la valeur de votre part peut baisser, jusqu'à zéro. N'engagez que ce que vous pouvez vous permettre de perdre."
+        },
+        {
+          "q": "Comment sortir ?",
+          "a": "Les parts ne sont ni cotées ni négociables sur la plateforme, et les parts B ne sont pas transférables. Les conditions de sortie (démission, délai, moment du remboursement) seront fixées par les statuts, publiés à la constitution de la coopérative."
+        },
+        {
+          "q": "À quel prix suis-je remboursé·e ?",
+          "a": "À la valeur nominale de la part au plus, c'est-à-dire au prix payé, selon les statuts à venir. Une part ne prend pas de valeur avec le temps."
+        },
+        {
+          "q": "Y aura-t-il des dividendes ?",
+          "a": "Rien n'est promis. Un dividende éventuel pour les parts A et C est une proposition soumise à l'assemblée générale, qui ne pourrait être votée que si l'excédent annuel le permet. La part B n'ouvre droit à aucun dividende."
+        },
+        {
+          "q": "Qui agrée ma part ?",
+          "a": "Le cercle restreint agrée chaque part. Une part ne compte, en voix comme en sièges de collège, qu'une fois agréée. Si l'agrément est refusé, la somme versée est remboursée."
+        },
+        {
+          "q": "Une part, est-ce comme des $CTG, des crédits ou de l'XP ?",
+          "a": "Non. Les $CTG, les crédits et l'XP sont les monnaies et la réputation de la plateforme : ce ne sont pas des parts, ils ne donnent aucune voix en assemblée générale et ne s'échangent pas contre des parts. Seule une part agréée fait de vous un·e sociétaire."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Envie de devenir sociétaire ?",
+      "descClosed": "L'achat de parts ouvrira après la validation juridique. Dites-nous dès maintenant quelle part vous intéresse : rien n'est encaissé.",
+      "descOpen": "Choisissez votre classe de parts et rejoignez la coopérative.",
+      "details": "Voir le détail des parts"
     }
   },
-  "productVisionPage": {
-    "title": "La Plateforme",
-    "subtitle": "changethegame.xyz est la plateforme coopérative qui transforme les personnes, communautés et territoires en moteurs de transformation.",
-    "ambitionTitle": "Notre Ambition",
-    "ambitionP1": "changethegame est une coopérative numérique mondiale conçue pour les personnes, organisations et territoires qui veulent agir, collaborer et régénérer leurs écosystèmes.",
-    "ambitionP2": "Au-delà d'un réseau social. Au-delà d'une marketplace. Au-delà d'un outil de gestion de projet.",
-    "ambitionP3": "changethegame est une <1>infrastructure d'action</1> — où les compétences, missions, communautés, territoires, ressources et intelligence collective se transforment en impact concret.",
-    "visionTitle": "Notre Vision",
-    "visionItems": [
-      "Les individus présentent talents, histoires et contributions",
-      "Les collectifs s'organisent, se financent et grandissent",
-      "Les organisations trouvent les bonnes personnes et lancent des missions",
-      "Les territoires deviennent lisibles, compréhensibles et actionnables",
-      "La valeur circule à travers de multiples couches (fiat, Coins, tokens de contribution $CTG, crédits, XP)",
-      "Chacun contribue à un bien commun numérique partagé",
-      "L'IA agit comme co-pilote de transformation"
-    ],
-    "pillarsTitle": "Les Six Piliers du Produit",
-    "pillars": [
-      {
-        "title": "Profils Vivants — Amplifiés par l'IA",
-        "description": "Chaque utilisateur possède un profil vivant : compétences, territoires, causes, services, quêtes accomplies, niveau XP et implication communautaire.",
-        "aiFeatures": [
-          "Générer un profil depuis un CV / LinkedIn / texte",
-          "Identifier les quêtes, rôles ou guildes idéaux",
-          "Réécrire bios, pitchs et descriptions de projets",
-          "Suggérer des connexions humaines significatives",
-          "Packager services et expertise"
-        ],
-        "goal": "Réduire les frictions, augmenter la visibilité, amplifier l'impact."
-      },
-      {
-        "title": "Guildes — Communautés Conçues pour l'Action",
-        "description": "Communautés autonomes avec réunions et rassemblements, membres et rôles, quêtes internes, partenariats, financement collectif, savoir partagé et gouvernance distribuée.",
-        "aiFeatures": [
-          "Publier des quêtes publiques",
-          "Intégrer des organisations",
-          "Co-financer des missions",
-          "Co-créer des environnements d'apprentissage",
-          "Définir règles, traditions et réunions"
-        ],
-        "goal": "Structurer les communautés pour qu'elles agissent avec clarté, agentivité et intelligence collective."
-      },
-      {
-        "title": "Quêtes — Le Moteur de Valeur et d'Impact",
-        "description": "Missions professionnelles, défis communautaires, actions territoriales, réunions, parcours d'apprentissage, explorations créatives et projets de transition.",
-        "aiFeatures": [
-          "Financées via fiat, crédits, sponsoring XP, fonds de guilde ou territoriaux",
-          "Modèles de quêtes pour des missions structurées",
-          "L'IA co-écrit, analyse et recommande des quêtes"
-        ],
-        "goal": "Aider les individus, organisations et territoires à transformer les besoins en action."
-      },
-      {
-        "title": "Territoires Vivants — Intelligence pour la Régénération",
-        "description": "Chaque territoire a un portrait dynamique, une analyse d'écosystème alimentée par l'IA, des cartes de compétences et d'acteurs, un fil territorial de besoins et signaux, et des quêtes territoriales.",
-        "aiFeatures": [
-          "Module collaboratif de construction de territoire",
-          "Les territoires deviennent lisibles, compréhensibles et mobilisables"
-        ],
-        "goal": "Donner aux acteurs locaux une couche d'intelligence en temps réel pour guider la transformation."
-      },
-      {
-        "title": "Le Graphe Social — Intentionnel et Ancré dans le Réel",
-        "description": "Connecter les gens à travers des causes partagées, des compétences, une implication locale, l'appartenance à une guilde et la participation à des projets.",
-        "aiFeatures": [
-          "Messagerie augmentée (résumés IA, actions, recommandations)",
-          "Rencontres et explorations en personne",
-          "Événements hybrides (réunions, masterclasses, rassemblements)",
-          "Boucles d'apprentissage inter-territoires"
-        ],
-        "goal": "Tisser des réseaux significatifs de pratique, de sens et de soutien mutuel."
-      },
-      {
-        "title": "Une Multi-Économie Coopérative",
-        "description": "La valeur circule à travers quatre systèmes complémentaires : monnaie fiat, crédits (monnaie interne avec décroissance lente), XP (réputation à 15 niveaux bio-inspirés), et parts coopératives A/B/C.",
-        "aiFeatures": [
-          "Fiat pour les paiements classiques",
-          "Crédits gagnés par les contributions, débloquent outils et quêtes",
-          "L'XP confère des droits de gouvernance avec multiplicateurs territoriaux",
-          "Les parts représentent la propriété coopérative à long terme"
-        ],
-        "goal": "Aligner argent, reconnaissance, coopération et gouvernance."
-      }
-    ],
-    "aiRoleTitle": "Le Rôle de l'IA — Un Co-pilote Constant",
-    "aiRoleItems": [
-      "Structurer des idées en quêtes",
-      "Générer des bios et propositions",
-      "Résumer des réunions",
-      "Suggérer des connexions et opportunités",
-      "Diagnostiquer des territoires",
-      "Aligner les tâches aux missions",
-      "Analyser les signaux collectifs"
-    ],
-    "aiRoleGoal": "Augmenter les capacités humaines, pas les remplacer.",
-    "governanceTitle": "Architecture de Gouvernance",
-    "governanceItems": [
-      {
-        "label": "Les utilisateurs sont co-intendants"
-      },
-      {
-        "label": "L'XP confère des droits progressifs"
-      },
-      {
-        "label": "Les parts donnent un engagement à long terme"
-      },
-      {
-        "label": "Gouvernance transparente"
-      },
-      {
-        "label": "Les guildes détiennent une micro-gouvernance"
-      },
-      {
-        "label": "Les territoires influencent la stratégie"
-      }
-    ],
-    "promiseTitle": "Notre Promesse",
-    "promiseDesc": "Réinventer la façon dont les humains collaborent pour transformer leurs écosystèmes. Un espace où :",
-    "promiseItems": [
-      "Les talents trouvent du sens",
-      "Les organisations trouvent les bonnes personnes",
-      "Les communautés trouvent une structure",
-      "Les territoires trouvent de la clarté",
-      "Les communs trouvent un foyer",
-      "Les transitions trouvent un élan"
-    ]
-  },
   "revenuePage": {
-    "overview": "Vue d'ensemble",
     "shareholding": "Actionnariat",
-    "coinsCTG": "Coins & $CTG",
     "credits": "Crédits",
     "xpReputation": "XP (Réputation)",
     "sustainability": "Durabilité de la plateforme",
     "governanceSafeguards": "Gouvernance et garde-fous",
-    "overviewP": "La plateforme fonctionne sur cinq couches économiques distinctes, chacune servant un objectif spécifique. Ces couches sont intentionnellement séparées pour éviter la confusion et assurer l'alignement entre propriété, échange de valeur, utilité et reconnaissance.",
-    "ownership": "Propriété",
-    "ownershipDesc": "Droits de gouvernance par l'actionnariat formel.",
-    "xpLabel": "XP",
-    "xpDesc": "Reconnaissance de réputation basée sur les contributions.",
-    "shareholdingP": "L'actionnariat désigne la participation légale à la propriété ou à la gouvernance, régie par des statuts juridiques formels. Il peut conférer des droits de gouvernance selon la structure juridique.",
-    "shareholdingItems": [
-      "N'est pas automatiquement lié à l'XP, aux crédits ou à l'usage.",
-      "Ne garantit pas de rendement financier sauf disposition légale.",
-      "Est séparé de la participation à la plateforme."
-    ],
-    "shareholdingCallout": "Actionnariat ≠ XP\nActionnariat ≠ Crédits\nActionnariat ≠ Revenu garanti",
-    "monetaryP": "Les utilisateurs peuvent générer des revenus via la plateforme par :",
-    "monetaryItems": [
-      "Services payants",
-      "Missions de conseil",
-      "Formations",
-      "Événements",
-      "Contrats basés sur des projets",
-      "Quêtes financées"
-    ],
-    "monetaryPrinciples": "Principes",
-    "monetaryPrincipleItems": [
-      "Paiement direct entre les parties.",
-      "Frais de transaction transparents (le cas échéant).",
-      "Pas de frais cachés.",
-      "Pas de revendication de propriété sur les contrats des utilisateurs.",
-      "Conformité aux réglementations financières et fiscales."
-    ],
-    "monetaryNote": "Les transactions monétaires sont des flux de devises externes et sont indépendantes de l'XP ou des Crédits.",
+    "shareholdingP": "Les parts de la coopérative sont décrites en un seul endroit, avec leur gouvernance et leurs risques. Une part n'est ni de l'XP, ni des crédits, ni des $CTG, et ne garantit aucun revenu.",
     "creditsP": "Les crédits sont des unités de coordination internes, non convertibles, qui circulent au sein de l'écosystème.",
     "creditsCoreProps": "Propriétés essentielles :",
     "creditsCoreItems": [
@@ -2279,11 +2146,8 @@
       "Expansion de quotas",
       "Actions de gamification"
     ],
-    "demurrageTitle": "Décroissance (Redistribution mensuelle) :",
-    "demurrageP": "Les crédits sont soumis à un taux de redistribution mensuel de 1,5 %. Les soldes inactifs retournent progressivement à la Trésorerie de la Plateforme, qui les réinvestit dans des quêtes collectives, initiatives territoriales et développement de l'écosystème.",
     "creditsCallout": "Crédits ≠ Argent · Crédits ≠ Investissement · Crédits ≠ Capital",
     "creditsCalloutSub": "Les crédits sont un outil de coordination et de réciprocité, pas un actif financier.",
-    "learnMoreCredits": "En savoir plus sur l'économie des Crédits →",
     "xpP": "L'XP représente la reconnaissance basée sur les contributions.",
     "xpProps": "L'XP :",
     "xpPropItems": [
@@ -2335,35 +2199,12 @@
       "Alignement avec la mission",
       "Conception non-extractive",
       "Résilience à long terme"
-    ]
+    ],
+    "shareholdingLink": "À propos › Coopérative"
   },
   "creditEconomyPage": {
     "title": "Économie Souveraine Hybride",
     "subtitle": "Cinq monnaies. Un système cohérent. Les Coins financent les missions. $CTG mesure la contribution. XP suit la réputation. Les Crédits alimentent la plateforme. Les Parts ancrent la gouvernance.",
-    "fourLayers": "Les Cinq Couches de Valeur",
-    "convertible": "Convertible",
-    "nonConvertible": "Non convertible",
-    "calloutLayers": "💶 Fiat = Économie réelle · 🟩 Coins = Valeur mission · 🌱 $CTG = Contribution · 🔷 Crédits = Carburant plateforme · ⭐ XP = Réputation",
-    "calloutLayersSub": "Ces cinq couches sont intentionnellement séparées. Elles ne se chevauchent pas et ne se convertissent pas entre elles.",
-    "creditsDeepDive": "Crédits : Carburant de Collaboration",
-    "creditsIntro": "Les crédits récompensent la contribution au-delà de l'échange financier. Ce sont des <strong>unités de coordination internes non convertibles</strong> conçues pour faciliter la participation et l'activation collaborative.",
-    "creditsEarnedBy": "Les crédits sont gagnés par :",
-    "creditsEarnedItems": [
-      "Plans d'abonnement",
-      "Bonus d'intégration",
-      "Achats de recharge optionnels",
-      "Petit mint mensuel universel (tous les utilisateurs actifs)"
-    ],
-    "creditsSpentOn": "Les crédits sont dépensés pour :",
-    "creditsSpentItems": [
-      "Booster la visibilité des quêtes",
-      "Jeton de commission réduite (mission unique)",
-      "Insights IA avancés sur les territoires",
-      "Mettre en avant son profil",
-      "Soumettre des propositions de gouvernance",
-      "Réductions événements et outils territoriaux premium"
-    ],
-    "creditsMustFeel": "Les crédits doivent être utiles mais pas financiers.",
     "fadeTitle": "Redistribution Mensuelle (Décroissance)",
     "fadeIntro": "Pour empêcher l'accumulation et encourager la circulation active, les Crédits décroissent doucement de <strong>{{rate}}</strong> par mois.",
     "fadeExplain": "Ce mécanisme garantit que la valeur inactive retourne à l'usage communautaire actif via la Trésorerie de l'Écosystème.",
@@ -2374,10 +2215,6 @@
     "treasuryTitle": "Trésorerie de l'Écosystème",
     "treasuryIntro": "Une partie du surplus de la plateforme soutient les initiatives territoriales et régénératives.",
     "treasuryAllocation": "Modèle d'allocation annuelle :",
-    "treasuryReinvestment": "Réserve de réinvestissement",
-    "treasuryShareholder": "Distribution aux actionnaires",
-    "treasuryEcosystem": "Trésorerie de l'écosystème",
-    "treasurySolidarity": "Solidarité et nouveaux territoires",
     "treasuryMaySupport": "Les fonds de la trésorerie peuvent soutenir : nouveaux hubs territoriaux, résidences, missions régénératives et projets d'innovation collective.",
     "treasuryConnects": "Cela connecte le succès du marché à la croissance de l'écosystème.",
     "dashboardTitle": "Tableau de bord économique",
@@ -2396,92 +2233,226 @@
     "legalNotSpeculative": "Pas une plateforme spéculative",
     "legalNotSpeculativeP": "changethegame n'est pas une plateforme de tokens. C'est une infrastructure de coordination conçue pour fonctionner dans les systèmes économiques actuels tout en préparant des alternatives régénératives à long terme. Pas de logique crypto, pas de spéculation sur les tokens."
   },
-  "governancePage": {
-    "title": "Gouvernance Coopérative",
-    "subtitle": "Changethegame combine l'activité du marché avec l'intendance coopérative.",
-    "howUnlocked": "Comment les droits de gouvernance sont débloqués",
-    "howUnlockedP1": "Les droits de gouvernance sont débloqués par le niveau XP, l'historique de participation et l'actionnariat. L'XP détermine votre palier de participation. Les parts augmentent la responsabilité à long terme.",
-    "howUnlockedP2": "Cela assure une légitimité basée sur le mérite, un alignement à long terme et une protection contre la capture spéculative.",
-    "currentLevel": "Votre niveau actuel : <strong>Niveau {{level}}</strong>",
-    "participate": "Participer",
-    "vote": "Voter",
-    "propose": "Proposer",
-    "stewardCouncil": "Conseil des Intendants",
-    "unlocked": "Débloqué",
-    "votingWeight": "Poids du vote",
-    "votingWeightP": "Les votes sont pondérés par :",
-    "votingXP": "<strong>XP</strong> — votre historique de contribution",
-    "votingShares": "<strong>Parts</strong> — poids de gouvernance modéré",
-    "votingTerritory": "<strong>Contribution territoriale</strong> — activité inter-territoires",
-    "guildGov": "Gouvernance de guilde",
-    "guildGovP": "Les guildes fonctionnent avec des politiques d'adhésion configurables (ouverte, sur candidature, sur invitation), des permissions basées sur les rôles, et une prise de décision assistée par l'IA via des sondages et propositions.",
-    "territorialActivation": "Activation territoriale",
-    "territorialActivationP": "Les territoires sont activés par les quêtes, guildes et personnes. Les agents IA aident à identifier les lacunes et opportunités de collaboration locale.",
-    "designPrinciples": "Principes de conception",
-    "designPrinciplesP": "L'architecture de gouvernance évite le vote quadratique complexe et le vote par tokens. Elle est conçue pour une activation progressive — simple aujourd'hui, avec l'infrastructure pour une participation plus profonde à mesure que l'écosystème mûrit."
-  },
   "privacyPage": {
-    "intro": "Nous ne collectons que les données nécessaires pour fournir la plateforme et ses fonctionnalités collaboratives. Nous ne vendons jamais vos données. Les agents IA opèrent avec des limites strictes et un contexte spécifique à chaque unité.",
-    "s1Title": "1. Informations que nous collectons",
-    "s1P": "Nous collectons les informations que vous fournissez directement (nom, e-mail, données de profil) et les données d'utilisation (pages visitées, actions effectuées, informations sur l'appareil) pour améliorer la Plateforme.",
-    "s2Title": "2. Comment nous utilisons vos données",
-    "s2P": "Vos données sont utilisées pour : fournir et améliorer les fonctionnalités de la Plateforme ; personnaliser votre expérience ; envoyer des notifications et résumés ; traiter les paiements ; et assurer la sécurité de la plateforme.",
-    "s3Title": "3. Utilisation des agents IA et limites de contexte",
-    "s3P": "Les agents IA n'accèdent qu'aux données de leur unité assignée (guilde, quête, entreprise, territoire). Ils n'ont pas d'accès global à vos données ou activités sur la plateforme.",
-    "s4Title": "4. Isolation des données de territoire, guilde et quête",
-    "s4P": "Les données au sein des guildes, entreprises et quêtes sont isolées pour les membres autorisés. Le contenu public est visible par tous les utilisateurs ; le contenu privé est restreint par contrôle d'accès basé sur les rôles.",
-    "s5Title": "5. Cookies et analytique",
-    "s5P": "Nous utilisons des cookies essentiels, analytiques et de préférence. Voir notre <a href='/legal?tab=terms#cookies'>Politique de Cookies</a> pour plus de détails.",
-    "s6Title": "6. Services tiers",
-    "s6P": "Nous utilisons des prestataires de services pour le traitement des paiements, l'hébergement et l'analytique. Tous opèrent sous des accords stricts de protection des données.",
-    "s7Title": "7. Conservation des données",
-    "s7P": "Nous conservons vos données tant que votre compte est actif. Le contenu supprimé est définitivement supprimé après 30 jours. Vous pouvez demander une suppression complète à tout moment.",
-    "s8Title": "8. Droits des utilisateurs (RGPD)",
-    "s8P": "Vous avez le droit d'accéder, rectifier, supprimer ou exporter vos données personnelles. Vous pouvez également vous opposer au traitement ou demander une restriction.",
-    "s9Title": "9. Contact",
-    "s9P": "Pour les questions de confidentialité, contactez notre Délégué à la Protection des Données à <a>privacy@changethegame.xyz</a>."
+    "intro": "Cette page dit quelles données changethegame garde, pourquoi, qui les voit, combien de temps, et comment les effacer. Nous ne vendons pas vos données.",
+    "integrateLink": "Connecter votre assistant",
+    "signalsLink": "Voir mes signaux",
+    "notificationsLink": "Régler mes notifications",
+    "processorsLink": "Liste des prestataires",
+    "accountLink": "Compte et données",
+    "sections": {
+      "who": {
+        "title": "1. Qui s'occupe de vos données",
+        "body": [
+          "Le site est édité par Poiethic, en attendant la constitution de la coopérative."
+        ]
+      },
+      "data": {
+        "title": "2. Ce que nous gardons",
+        "body": [
+          "Votre compte : adresse e-mail, nom, langue, et ce que vous mettez dans votre profil (photo, présentation, liens, territoires, centres d'intérêt).",
+          "Ce que vous faites sur la plateforme : guildes, quêtes, tâches, messages, commentaires, réservations, contributions.",
+          "Quelques traces d'usage, pour la plateforme elle-même : par exemple les quêtes que vous avez ouvertes, lues par vous seul, pour trier votre page d'accueil."
+        ]
+      },
+      "visibility": {
+        "title": "3. Qui voit quoi",
+        "body": [
+          "Ce qui est public se voit sans compte. Le reste suit les règles d'accès de chaque guilde et de chaque quête, appliquées par la base de données.",
+          "Réglages › Visibilité règle ce que montre votre profil."
+        ]
+      },
+      "assistant": {
+        "title": "4. Votre assistant IA",
+        "body": [
+          "Un assistant que vous connectez par le connecteur MCP agit avec vos droits : il ne lit et ne modifie que ce que vous pourriez lire et modifier vous-même. Le serveur vérifie chaque modification de fiche.",
+          "Les brouillons d'intégration qu'il prépare peuvent contenir des extraits de vos documents. Vous seul les lisez. Ils sont effacés 30 jours après leur dernier envoi, et dès que vous les validez."
+        ]
+      },
+      "signals": {
+        "title": "5. Signaux partagés",
+        "body": [
+          "Avec votre accord, votre assistant peut transmettre des signaux courts sur votre façon d'utiliser changethegame : un domaine, un titre, un type de page. Jamais le contenu d'un message ou d'un document.",
+          "Pour ces signaux, changethegame ne lit rien chez vous : c'est votre assistant qui lit, de votre côté, ce que vous lui confiez.",
+          "Vous seul voyez vos signaux, dans Réglages › Visibilité, et vous pouvez les effacer un par un ou tous. Les admins de la plateforme ne voient que des totaux.",
+          "Un signal est effacé après 90 jours, sauf s'il appuie un cas d'usage que vous avez confirmé."
+        ]
+      },
+      "skills": {
+        "title": "6. CV, LinkedIn et compétences",
+        "body": [
+          "Un CV ou une présentation que vous collez est gardé pour vous seul. Notre moteur de compétences l'analyse avec un modèle d'IA.",
+          "Ce qu'il en déduit reste une proposition, que vous seul voyez, jusqu'à ce que vous la confirmiez.",
+          "Seules les compétences confirmées sont visibles des autres, deviennent des services publics, et peuvent vous faire suggérer aux responsables d'une quête qui cherchent de l'aide.",
+          "Une adresse LinkedIn n'est enregistrée que si c'en est une."
+        ]
+      },
+      "ai": {
+        "title": "7. L'IA dans la plateforme",
+        "body": [
+          "Pour déduire des compétences, suggérer qui pourrait aider, traduire les contenus et proposer des textes, des extraits de profils, de quêtes et de besoins sont envoyés à des modèles d'IA (Google Gemini, OpenAI) par la passerelle de Lovable.",
+          "Un agent IA créé par un membre peut utiliser un fournisseur choisi par son créateur (OpenAI, Mistral, Groq, Anthropic) ou un service externe : ce que vous écrivez à cet agent leur est transmis."
+        ]
+      },
+      "payments": {
+        "title": "8. Paiements et adhésions",
+        "body": [
+          "Les cartes sont traitées par Stripe, sur ses pages de paiement : changethegame ne voit ni ne garde votre numéro de carte. Nous gardons le montant, la date, l'état et les identifiants Stripe du paiement.",
+          "Le montant et la formule d'une adhésion à une guilde ne sont lus que par vous, la personne qui paie pour vous, et les admins de la guilde. Les autres voient seulement que vous êtes adhérent.",
+          "Une commande de sièges par une structure est lue par la personne qui l'a passée, par le référent et les gestionnaires de la structure, et par les admins de la guilde.",
+          "Les factures relèvent de la comptabilité de la guilde, pas de changethegame ni de Stripe."
+        ]
+      },
+      "notifications": {
+        "title": "9. E-mails et langue",
+        "body": [
+          "Les e-mails partent par Resend, qui reçoit votre adresse et le texte du message. Vous choisissez quoi recevoir, tout de suite ou en résumé, dans Réglages › Notifications.",
+          "À votre première connexion, la langue de l'écran est enregistrée dans votre profil, pour vous écrire dans votre langue. Vous la changez dans vos réglages."
+        ]
+      },
+      "processors": {
+        "title": "10. Prestataires",
+        "body": [
+          "Vos données passent par les prestataires qui font tourner le site : Lovable, Supabase, Stripe, Resend, les modèles d'IA, la visioconférence et les cartes. Chacun ne reçoit que ce qu'il faut pour son rôle."
+        ]
+      },
+      "retention": {
+        "title": "11. Combien de temps",
+        "body": [
+          "Vos données restent tant que votre compte existe. Quand vous le supprimez, ce qui vous décrit est effacé, et ce qui reste n'affiche plus que « Compte supprimé ».",
+          "Brouillons d'intégration : 30 jours au plus. Signaux : 90 jours, sauf cas d'usage confirmé.",
+          "Une guilde ou une quête supprimée est masquée, pas effacée : les admins de la plateforme peuvent la restaurer."
+        ]
+      },
+      "cookies": {
+        "title": "12. Cookies et stockage du navigateur",
+        "body": [
+          "Votre navigateur garde votre session, votre langue et votre choix sur les cookies. Nous n'utilisons pas de cookie publicitaire."
+        ]
+      },
+      "rights": {
+        "title": "13. Vos droits",
+        "body": [
+          "Vous supprimez vous-même votre compte, depuis Réglages › Compte et données : ce qui vous décrit est effacé tout de suite, et ce dont d'autres dépendent (publications, messages, contributions, transactions) reste sans votre nom. Pour accéder à vos données ou les rectifier, écrivez depuis l'adresse liée à votre compte.",
+          "Vous corrigez vous-même votre profil dans vos réglages, et vous y téléchargez une partie de vos données (quêtes, commentaires, services, réservations).",
+          "Vous pouvez aussi vous adresser à l'autorité de protection des données de votre pays."
+        ]
+      }
+    }
   },
   "termsPage": {
-    "s1Title": "1. Accord",
-    "s1P": "En accédant et en utilisant changethegame (« la Plateforme »), vous acceptez d'être lié par ces Conditions d'Utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser la Plateforme.",
-    "s2Title": "2. Comptes et sécurité",
-    "s2P": "Vous devez fournir des informations exactes lors de la création d'un compte. Vous êtes responsable du maintien de la confidentialité de vos identifiants et de toutes les activités sous votre compte.",
-    "s3Title": "3. Responsabilités de l'utilisateur",
-    "s3P": "Vous acceptez de ne pas : publier de contenu nuisible, trompeur ou illégal ; harceler d'autres utilisateurs ; tenter de manipuler l'XP ou les métriques de contribution ; ou contourner les limites de la plateforme.",
-    "s4Title": "4. Propriété du contenu",
-    "s4P": "Le contenu que vous créez sur la Plateforme vous appartient. En publiant, vous accordez à changethegame une licence non exclusive et libre de droits pour afficher et distribuer votre contenu au sein de la Plateforme.",
-    "s5Title": "5. Utilisation du contenu généré par l'IA",
-    "s5P": "Les agents IA peuvent générer des résumés, suggestions et brouillons. Le contenu généré par l'IA est fourni tel quel. Vous êtes responsable de la révision et de l'approbation de tout résultat IA avant publication.",
-    "s6Title": "6. Paiements, crédits et transactions",
-    "s6P": "Les plans payants, réservations de services et achats de crédits sont traités par notre prestataire de paiement. Les politiques de remboursement s'appliquent telles que décrites au moment de l'achat.",
-    "s7Title": "7. Mise en ligne de services et réservations",
-    "s7P": "Les prestataires de services sont responsables de l'exactitude de leurs offres, de leur disponibilité et de leur exécution. changethegame facilite mais ne garantit pas la prestation de services.",
-    "s8Title": "8. Collaborations et quêtes",
-    "s8P": "La participation aux quêtes est volontaire. changethegame n'est pas responsable des résultats des collaborations entre utilisateurs.",
-    "s9Title": "9. Gouvernance des guildes, entreprises et pods",
-    "s9P": "Les guildes, entreprises et pods sont auto-gouvernés par leurs membres. changethegame fournit les outils mais n'applique pas les décisions de gouvernance interne.",
-    "s10Title": "10. Limitations de responsabilité",
-    "s10P": "changethegame est fourni « tel quel » sans garantie. Nous ne sommes pas responsables des dommages indirects, accessoires ou consécutifs résultant de votre utilisation de la Plateforme.",
-    "s11Title": "11. Suspension et résiliation",
-    "s11P": "Nous nous réservons le droit de suspendre ou résilier les comptes qui violent ces conditions. Les utilisateurs peuvent supprimer leur compte à tout moment via les paramètres.",
-    "s12Title": "12. Résolution des litiges",
-    "s12P": "Les litiges seront résolus par une communication de bonne foi. Pour les problèmes non résolus, contactez-nous à <a>legal@changethegame.xyz</a>.",
-    "intro": "Ces conditions s'ancrent dans notre <a href='/vision?tab=manifesto'>Manifeste</a> — la vision et les valeurs partagées qui unissent la communauté changethegame. En rejoignant la plateforme, vous adhérez à cette vision autant qu'à ces règles."
+    "intro": "Ces conditions s'ancrent dans notre Manifeste : la vision et les valeurs qui unissent la communauté changethegame.",
+    "manifestoLink": "Lire le Manifeste",
+    "integrateLink": "Connecter votre assistant",
+    "cooperativeLink": "La coopérative",
+    "sections": {
+      "about": {
+        "title": "1. changethegame",
+        "body": [
+          "changethegame est une plateforme pour les guildes, les quêtes, les compétences et les territoires.",
+          "Elle est éditée par Poiethic, en attendant la constitution de la coopérative qui la portera.",
+          "En utilisant la plateforme, vous acceptez ces conditions."
+        ]
+      },
+      "account": {
+        "title": "2. Votre compte",
+        "body": [
+          "Vous ouvrez un compte avec votre adresse e-mail ou avec Google. Donnez des informations exactes.",
+          "Gardez vos accès pour vous. Vous répondez de ce qui est fait depuis votre compte, y compris par un assistant IA que vous y connectez."
+        ]
+      },
+      "content": {
+        "title": "3. Ce que vous publiez",
+        "body": [
+          "Ce que vous créez reste à vous. En le publiant, vous permettez à changethegame de l'afficher et de le diffuser sur la plateforme, y compris sur les sites et les flux publics des guildes, selon la visibilité choisie.",
+          "Ne publiez rien d'illégal, de trompeur ou de blessant, et ne cherchez pas à fausser l'XP, les contributions ou les limites de la plateforme.",
+          "Les règles de la communauté s'appliquent."
+        ]
+      },
+      "assistant": {
+        "title": "4. Votre assistant IA",
+        "body": [
+          "Vous pouvez connecter votre propre assistant IA à changethegame par le connecteur MCP.",
+          "Il agit avec vos droits, jamais plus : il ne lit et ne modifie que ce que vous pourriez lire et modifier vous-même. Le serveur vérifie chaque modification de fiche avec les mêmes règles que sur le site.",
+          "Il ne crée jamais directement de guilde, de quête ni de besoin : il prépare un dossier en brouillon, que vous vérifiez et validez.",
+          "Vous répondez de ce que vous lui demandez de faire."
+        ]
+      },
+      "ai": {
+        "title": "5. Ce que propose l'IA",
+        "body": [
+          "Certaines fonctions utilisent l'IA : textes proposés, compétences déduites, pistes de « qui pourrait aider », traductions.",
+          "Ce sont des propositions. Une compétence déduite reste à confirmer par vous. Relisez ce que l'IA propose avant de l'utiliser."
+        ]
+      },
+      "services": {
+        "title": "6. Compétences et services",
+        "body": [
+          "Une compétence que vous confirmez devient un service gratuit, visible sur votre profil. Chaque demande attend votre accord.",
+          "Retirer la compétence met le service en pause. Supprimer le service est définitif.",
+          "Chaque prestataire répond de son offre, de sa disponibilité et de sa prestation. changethegame met en relation, sans garantir la prestation."
+        ]
+      },
+      "payments": {
+        "title": "7. Paiements et adhésions",
+        "body": [
+          "Les paiements par carte passent par Stripe, sur ses pages de paiement.",
+          "Sur un service payant, la plateforme peut prélever une commission.",
+          "L'adhésion à une guilde se paie à la guilde, qui fixe ses formules. Ses factures relèvent de la comptabilité de la guilde, pas de changethegame.",
+          "Une structure peut acheter des sièges pour des personnes. Payer pour quelqu'un ne fait pas de la structure son lieu de rattachement.",
+          "Les parts de la coopérative suivent leurs propres règles, décrites sur la page de la coopérative."
+        ]
+      },
+      "collectives": {
+        "title": "8. Guildes et quêtes",
+        "body": [
+          "Les guildes et les quêtes se gouvernent elles-mêmes : leurs responsables décident de l'accès, des rôles et des adhésions. changethegame fournit les outils, sans arbitrer leurs décisions.",
+          "La participation à une quête est volontaire. changethegame ne répond pas du résultat des collaborations entre membres."
+        ]
+      },
+      "liability": {
+        "title": "9. Responsabilité",
+        "body": [
+          "changethegame est fourni tel quel, sans garantie. Nous ne répondons pas des dommages indirects liés à l'usage de la plateforme."
+        ]
+      },
+      "suspension": {
+        "title": "10. Suspension et fin du compte",
+        "body": [
+          "Nous pouvons suspendre un compte qui enfreint ces conditions.",
+          "Vous supprimez vous-même votre compte, depuis Réglages › Compte et données. Un·e sociétaire de la coopérative passe par elle, car en sortir suit ses statuts."
+        ]
+      },
+      "changes": {
+        "title": "11. Modifications",
+        "body": [
+          "Ces conditions peuvent évoluer avec la plateforme. La date en haut de la page indique la dernière mise à jour."
+        ]
+      },
+      "contact": {
+        "title": "12. Contact",
+        "body": [
+          "Une question ou un différend : parlons-en de bonne foi."
+        ]
+      }
+    }
   },
   "contactPage": {
     "reachOut": "Nous contacter",
-    "reachOutP": "Vous avez une question, une demande ou un problème ? Nous répondons à tous les messages.",
-    "namePlaceholder": "Nom",
-    "emailPlaceholder": "E-mail",
-    "typePlaceholder": "Type de demande (optionnel)",
-    "typeBug": "Rapport de bug",
-    "typeFeedback": "Retour d'expérience",
-    "typeSupport": "Support",
-    "typePartnership": "Partenariat",
+    "reachOutP": "Une question, une demande, une idée de partenariat ? Écrivez-nous : nous répondons à chaque message.",
+    "typePlaceholder": "Type de demande",
     "messagePlaceholder": "Votre message…",
-    "sendMessage": "Envoyer le message",
-    "successToast": "Merci ! Nous reviendrons vers vous rapidement.",
-    "otherChannels": "Autres canaux"
+    "otherChannels": "Autres canaux",
+    "types": {
+      "support": "Question ou aide",
+      "feedback": "Retour d'expérience",
+      "partnership": "Partenariat",
+      "bug": "Signaler un bug"
+    },
+    "openMail": "Préparer l'e-mail",
+    "mailNote": "Votre messagerie s'ouvre avec le message prêt, adressé à {{email}} : il part quand vous l'envoyez.",
+    "bugHint": "Un bug se signale depuis la bulle en bas de l'écran : elle joint la page concernée et, si vous voulez, une capture.",
+    "openBugReport": "Ouvrir le signalement de bug"
   },
   "territoryAgentsPage": {
     "whatAnalyze": "Ce que les Agents de Territoire analysent",
@@ -2601,11 +2572,6 @@
     "s3Title": "Mesurer la valeur sur 3 dimensions",
     "s3P": "changethegame capte la valeur selon un triple axe :",
     "s3Profile": "Ensemble, Réputation (XP) + Indice de Confiance + Impact Communs ($CTG) + Valeur Mission (Coins) forment votre Profil Contributeur.",
-    "s4Title": "Couches de valeur : Coins, $CTG & Crédits",
-    "s4Sep": "Trois systèmes, totalement séparés. Coins ≠ $CTG ≠ Crédits.",
-    "s4bTitle": "Unités Contributives Ouvertes (OCU) — Distribution équitable de la valeur",
-    "s4bP": "Le module OCU est l'implémentation par changethegame d'un registre de contributions de type Slicing Pie. Il suit le travail de chaque contributeur en demi-journées, normalisé par un taux de valeur marchande de guilde et un multiplicateur de difficulté, et le convertit en part proportionnelle du pool de Coins de la quête.",
-    "s4bOptIn": "L'OCU est optionnel par quête et disponible sur les quêtes de type Projet et Mission Continue.",
     "s5Title": "Redistribution transparente",
     "s5P": "À la fin de chaque quête, le $CTG est automatiquement réparti entre :",
     "s5Fair": "Pas de frais cachés. Pas de négociation. Pas de jeux de pouvoir. Valeur = partagée, visible, et juste.",
@@ -2731,7 +2697,8 @@
     "login": "Connexion",
     "signup": "Inscription",
     "welcome": "Bienvenue",
-    "landing": "changethegame"
+    "landing": "changethegame",
+    "guides": "Guides"
   },
   "graph": {
     "node": {
@@ -3913,7 +3880,8 @@
       "network": "Réseau ({{count}})",
       "work": "Travail",
       "activity": "Activité",
-      "networkPlain": "Réseau"
+      "networkPlain": "Réseau",
+      "methodologies": "Méthodologies"
     },
     "aiModes": {
       "chat": "Discussion",
@@ -4234,28 +4202,6 @@
       "markedCompleted": "Réunion marquée comme terminée"
     }
   },
-  "opportunities": {
-    "title": "Opportunités",
-    "subtitle": "Missions, offres d'emploi, services et formations au même endroit — parcourez par ce que vous cherchez, pas par catégorie.",
-    "tabs": {
-      "all": "Toutes",
-      "MISSION": "Missions",
-      "JOB": "Emplois",
-      "SERVICE": "Services",
-      "COURSE": "Formations"
-    },
-    "type": {
-      "MISSION": "Mission",
-      "JOB": "Emploi",
-      "SERVICE": "Service",
-      "COURSE": "Formation"
-    },
-    "free": "Gratuit",
-    "searchPlaceholder": "Rechercher une opportunité…",
-    "loading": "Chargement des opportunités…",
-    "empty": "Aucune opportunité ne correspond à vos filtres.",
-    "clearFilters": "Réinitialiser les filtres"
-  },
   "profileAgents": {
     "tab": "Agentique",
     "intro": "Les agents IA que vous pouvez utiliser : ceux que vous avez loués vous-même, et ceux attachés aux guildes, pods et quêtes dont vous faites partie.",
@@ -4391,6 +4337,7 @@
   },
   "autoGuild": {
     "notice": "Cette fiche a été créée automatiquement à partir de {{agent}}. Si c'est votre lieu, demandez à la gérer.",
+    "noticeConverted": "Cette fiche reprend celle d'une organisation que personne ne gère encore sur ChangeTheGame. Si vous la représentez, demandez à la gérer.",
     "noticeOrganisation": "Cette fiche a été préparée par ChangeTheGame à partir d'informations publiques. Si vous représentez cette organisation, demandez à la gérer.",
     "anAgent": "un agent externe",
     "claim": "Demander à gérer cette fiche",
@@ -4706,7 +4653,7 @@
         "title2": "Amplifiez son impact.",
         "sub": "Trouvez de nouvelles ressources — lieux, compétences, financements, partenaires — et rendez visibles vos manières de faire pour qu'elles essaiment ailleurs.",
         "cta1": "Faire connaître mon initiative",
-        "cta2": "Explorer les opportunités"
+        "cta2": "Explorer les besoins"
       }
     },
     "entities": {
@@ -4809,25 +4756,11 @@
     }
   },
   "purposePage": {
-    "tab": "Raison d'être",
-    "title": "Vision & raison d'être",
-    "subtitle": "Ce vers quoi nous tendons, ce que nous faisons pour y arriver, et comment nous nous organisons.",
-    "visionLabel": "Vision",
     "vision": "Un monde où, dans les territoires et au plus près du terrain, émergent et se déploient des lieux et des projets porteurs de respect et d'harmonie entre humains et avec le vivant : des projets à forte valeur ajoutée territoriale, porteurs de cohésion sociale et territoriale, développés pour, avec et par les citoyens et toutes les organisations, privées comme publiques, présentes sur le territoire.",
-    "purposeLabel": "Raison d'être",
-    "purpose": "changethegame est un écosystème pourvoyeur de ressources au service de l'émergence et du déploiement de ces lieux et de ces projets dans les territoires.",
-    "governanceLabel": "Gouvernance",
-    "governance": "Une coopérative : la plateforme appartient à celles et ceux qui la font vivre. Sa gouvernance s'ouvre par collèges — utilisateurs, opérateurs, financeurs — au rythme de la communauté."
+    "purpose": "changethegame est un écosystème pourvoyeur de ressources au service de l'émergence et du déploiement de ces lieux et de ces projets dans les territoires."
   },
   "teamHub": {
     "footerLabel": "Équipe & écosystème",
-    "title": "Équipe & écosystème",
-    "subtitle": "Qui fait changethegame, la coopérative qui la porte et les réseaux avec qui elle grandit.",
-    "tabs": {
-      "team": "Équipe",
-      "cooperative": "Coopérative",
-      "networks": "Réseaux & partenaires"
-    },
     "team": {
       "pa": {
         "role": "Cofondateur · vision & écosystèmes",
@@ -4845,18 +4778,6 @@
         "role": "Rôle à préciser",
         "bio": "Présentation à venir."
       }
-    },
-    "cooperative": {
-      "lead": "changethegame est porté par Poiethic et s'organise en coopérative : la plateforme est un commun, et celles et ceux qui la font vivre en sont sociétaires. La gouvernance s'ouvre par étapes.",
-      "colleges": {
-        "users": "Collège utilisateurs",
-        "operators": "Collège opérateurs",
-        "funders": "Collège financeurs"
-      },
-      "membersTitle": "Membres fondateurs",
-      "membersPending": "La liste des membres fondateurs sera publiée ici avec leur accord.",
-      "ctaGovernance": "Comprendre la gouvernance",
-      "ctaCoop": "L'aventure coopérative"
     },
     "networks": {
       "lead": "changethegame grandit avec des réseaux qui tissent déjà des coopérations sur leurs territoires.",
@@ -4904,6 +4825,9 @@
     "digestSubtitle": "Les rapprochements réels à examiner aujourd’hui, selon vos projets, vos guildes et ce que vous pouvez offrir.",
     "map": "Carte des rapprochements",
     "titleGuild": "Opportunités autour de cette guilde",
+    "subtitleGuild": "Les besoins des quêtes de la guilde, et qui pourrait y répondre.",
+    "guildEmpty": "Aucune opportunité pour l'instant : elles naissent des besoins écrits dans les quêtes de la guilde.",
+    "guildEmptyAction": "Voir les besoins des quêtes",
     "titleQuest": "Qui pourrait aider cette quête",
     "subtitle": "Les besoins des projets rapprochés de ce que les membres, guildes et organisations peuvent offrir.",
     "scope": {
@@ -5221,7 +5145,7 @@
     "nature": {
       "projet": "Projet",
       "mission": "Mission",
-      "methode": "Méthode partagée"
+      "methode": "Méthodologie"
     },
     "dimensions": {
       "territorial": "Territorial",
@@ -5362,7 +5286,7 @@
     "storyShort": "En Belgique, une ferme partagée est devenue un réseau de 50 lieux et plus de 200 usagers, porté par Trois-Tiers : un réseau de praticiens, puis une académie, puis un marché public remporté par le collectif.",
     "storyCta": "Découvrir Trois-Tiers",
     "coopTitle": "Une plateforme qui appartient à celles et ceux qui la font vivre",
-    "coopDesc": "ChangeTheGame est une coopérative portée par Poiethic. Sa gouvernance s'ouvre par collèges — utilisateurs, opérateurs, financeurs — au rythme de la communauté.",
+    "coopDesc": "ChangeTheGame est une coopérative portée par Poiethic. Ses collèges sont les maisons thématiques ; en assemblée générale, chaque personne a une voix, selon sa part la plus haute.",
     "coopVision": "Vision & raison d'être",
     "coopTeam": "Équipe & écosystème"
   },
@@ -5456,7 +5380,7 @@
   },
   "needsExplore": {
     "offerNotFound": "Ce besoin n'existe plus ou n'est plus ouvert.",
-    "intro": "Ce dont les quêtes et leurs guildes ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, ceux qui correspondent à ce que vous savez faire.",
+    "intro": "Ce dont les quêtes, leurs guildes et les organisations ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles… Par défaut, « Pour moi » : les quêtes ouvertes et leurs besoins qui demandent une compétence que vous avez confirmée.",
     "scopeLabel": "Quels besoins afficher",
     "scope": {
       "me": "Pour moi",
@@ -5512,7 +5436,60 @@
     "offerUpdated": "Proposition mise à jour",
     "offerRelayed": "Proposition enregistrée. Ce lieu n'a pas encore de membre sur changethegame : l'équipe est prévenue pour la relayer.",
     "offerDone_one": "Proposition envoyée : {{count}} personne prévenue",
-    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues"
+    "offerDone_other": "Proposition envoyée : {{count}} personnes prévenues",
+    "introGuest": "Ce dont les quêtes, leurs guildes et les organisations ont besoin pour avancer : compétences, lieux, matériel, financement, bénévoles…",
+    "forMe": {
+      "noSkills": "Confirmez vos compétences pour voir les quêtes ouvertes et les besoins qui vous correspondent : seules les compétences confirmées servent aux rapprochements.",
+      "confirmSkills": "Confirmer mes compétences",
+      "empty": "Aucune quête ouverte ne demande encore une de vos compétences confirmées.",
+      "awaiting_one": "{{count}} besoin correspond à une compétence que vous n'avez pas encore confirmée.",
+      "awaiting_other": "{{count}} besoins correspondent à des compétences que vous n'avez pas encore confirmées.",
+      "count_one": "{{count}} quête a besoin de vos compétences",
+      "count_other": "{{count}} quêtes ont besoin de vos compétences",
+      "inTeam": "Vous en faites partie",
+      "viaSkill": "Votre compétence : {{skill}}",
+      "moreQuests_one": "Voir {{count}} autre quête",
+      "moreQuests_other": "Voir les {{count}} autres quêtes",
+      "less": "Réduire"
+    }
+  },
+  "structureNeeds": {
+    "publish": "Publier un besoin",
+    "bearer": {
+      "company": "Besoin d'une organisation",
+      "named": "Besoin d'une structure",
+      "person": "Besoin d'une personne"
+    },
+    "carriedBy": "Porté par",
+    "yours": "Votre besoin",
+    "seeNeed": "Voir le besoin",
+    "backToNeeds": "Tous les besoins",
+    "loading": "Chargement…",
+    "notFound": "Ce besoin n'existe pas ou n'est plus ouvert.",
+    "closedBanner": "Ce besoin est fermé : il n'apparaît plus dans les besoins.",
+    "published": "publié {{when}}",
+    "document": "Document",
+    "loginForDocument": "Se connecter pour voir le document",
+    "contactOrganization": "Voir l'organisation",
+    "contactPerson": "Voir son profil",
+    "edit": "Modifier",
+    "close": "Fermer ce besoin",
+    "closeConfirm": "Fermer ce besoin ? Il n'apparaîtra plus dans les besoins ; vous pourrez toujours le consulter.",
+    "closed": "Besoin fermé",
+    "closeFailed": "Impossible de fermer ce besoin",
+    "contract": {
+      "full-time": "Temps plein",
+      "part-time": "Temps partiel",
+      "contract": "Contrat",
+      "freelance": "Indépendant",
+      "internship": "Stage",
+      "volunteer": "Bénévolat"
+    },
+    "remote": {
+      "on-site": "Sur place",
+      "remote": "À distance",
+      "hybrid": "Hybride"
+    }
   },
   "questAccess": {
     "whoSees": "Qui voit cette quête",
@@ -7061,7 +7038,6 @@
     "territoryPortal": "Portail du territoire",
     "createBioregion": "Créer une biorégion",
     "quests": "Quêtes",
-    "opportunities": "Opportunités",
     "missions": "Missions",
     "ideas": "Idées"
   },
@@ -7374,8 +7350,8 @@
     "step": "Étape",
     "optional": "Facultatif.",
     "creativeHouses": "Maisons créatives",
-    "analyze": "Analyser",
-    "analyzingWebsite": "Analyse du site…",
+    "analyze": "Chercher",
+    "analyzingWebsite": "Recherche de communautés proches…",
     "organization": "Organisation",
     "email": "E-mail",
     "password": "Mot de passe",
@@ -8531,7 +8507,7 @@
     "internalCurrencyForPremiumFeaturesEarned": "Monnaie interne pour les fonctions premium, obtenue par mécénat ou conversion.",
     "stripePoweredPaymentsForQuestsServices": "Paiements via Stripe pour les quêtes, services et événements.",
     "openCollaboration": "Collaboration ouverte",
-    "reputationBasedTrustGovernanceRightsDepend": "Confiance fondée sur la réputation. Les droits de gouvernance dépendent des XP et de l'historique de contribution.",
+    "reputationBasedTrustGovernanceRightsDepend": "Confiance fondée sur la réputation : l'XP et l'historique de contribution montrent l'engagement, sans donner de droit de gouvernance.",
     "readyToJoinTheEcosystem": "Prêt à rejoindre l'écosystème ?",
     "createYourOrganizationProfileAndStart": "Créez le profil de votre organisation et commencez à collaborer.",
     "exploreThePlatform": "Explorer la plateforme",
@@ -8919,21 +8895,6 @@
     "downloadACopyOfAllYour": "Téléchargez une copie de toutes vos données au format JSON (profil, quêtes, commentaires, services, réservations, XP).",
     "yourDataHasBeenDownloaded": "Vos données ont été téléchargées.",
     "exportMyData2": "Exporter mes données",
-    "permanentlyDeleteYourAccountAndAll": "Supprimer définitivement votre compte et toutes les données associées. Action irréversible.",
-    "deleteMyAccount": "Supprimer mon compte",
-    "deleteAccount": "Supprimer le compte",
-    "thisWillPermanentlyRemoveYourAccount": "Votre compte et vos données seront supprimés définitivement.",
-    "thisWill": "Cela va :",
-    "deleteYourProfileServicesAndBookings": "Supprimer votre profil, vos services et vos réservations",
-    "removeYourQuestsAndXpHistory": "Retirer vos quêtes et votre historique d'XP",
-    "replaceYourNameWithDeletedUser": "Remplacer votre nom par « Utilisateur supprimé » sur vos contenus",
-    "removeYouFromAllGuildsAnd": "Vous retirer de toutes les guildes et de tous les pods",
-    "deleteMyData": "Supprimer mes données",
-    "toConfirmYouUnderstandThisIs": "pour confirmer que vous comprenez que c'est irréversible.",
-    "typeDelete": "Saisissez DELETE",
-    "accountDeletionRequested": "Suppression du compte demandée",
-    "yourDataWillBeRemovedYou": "Vos données vont être supprimées. Vous allez être déconnecté.",
-    "iUnderstandDeletePermanently": "Je comprends — supprimer définitivement",
     "profile": "Profil",
     "credits": "Crédits :",
     "name": "Nom",
@@ -9006,7 +8967,6 @@
     "linkedAccounts": "Comptes liés",
     "dataExported": "Données exportées !",
     "dangerZone": "Zone sensible",
-    "type": "Type",
     "avatar": "Avatar",
     "squareImageWorksBest": "Une image carrée rend le mieux",
     "headline": "Accroche",
@@ -9095,25 +9055,25 @@
     "reviewAndEditThePreFilled": "Vérifiez et modifiez les champs pré-remplis.",
     "extractionFailed": "L'extraction a échoué",
     "fillTheFormManually": "Remplissez le formulaire à la main.",
-    "errorUpdatingJob": "Erreur lors de la mise à jour de l'offre",
-    "errorCreatingJob": "Erreur lors de la création de l'offre",
-    "editJobPosition": "Modifier l'offre d'emploi",
-    "postAJobPosition": "Publier une offre d'emploi",
-    "whoIsPostingThisJob": "Qui publie cette offre ?",
-    "postOnYourOwnBehalf": "Publier en votre nom",
-    "postForAnOrganizationYouManage": "Publier pour une organisation que vous gérez",
+    "errorUpdatingJob": "Erreur lors de la mise à jour du besoin",
+    "errorCreatingJob": "Erreur lors de la publication du besoin",
+    "editJobPosition": "Modifier le besoin",
+    "postAJobPosition": "Publier un besoin",
+    "whoIsPostingThisJob": "Qui porte ce besoin ?",
+    "postOnYourOwnBehalf": "Un besoin à mon nom",
+    "postForAnOrganizationYouManage": "Pour une organisation que vous administrez",
     "loadingYourTraditionalOrganizations": "Chargement de vos organisations traditionnelles…",
     "youDonTManageAnyTraditional": "Vous ne gérez encore aucune organisation traditionnelle.",
-    "uploadAJobDescriptionDocumentOr": "Déposez une fiche de poste ou collez une adresse (facultatif).",
+    "uploadAJobDescriptionDocumentOr": "Déposez une fiche (de poste, de mission…) ou collez une adresse (facultatif).",
     "uploadDocumentPdfDoc": "Déposer un document (PDF, DOC…)",
-    "pasteAUrlToTheJob": "Collez l'adresse de la fiche de poste…",
+    "pasteAUrlToTheJob": "Collez l'adresse de la fiche…",
     "back": "Retour",
     "extractContinue": "Extraire et continuer",
     "skipFillManually": "Passer — remplir à la main",
     "extractingJobInfoFromDocument": "Extraction des informations du document…",
     "title": "Titre *",
     "description": "Description",
-    "describeTheRole": "Décrivez le poste…",
+    "describeTheRole": "Décrivez le besoin : mission, compétences, conditions…",
     "territories": "Territoires",
     "saveChanges": "Enregistrer les modifications",
     "contract": "Contrat",
@@ -9123,20 +9083,20 @@
     "remote": "À distance",
     "hybrid": "Hybride",
     "infoExtracted": "Informations extraites",
-    "jobPositionUpdated": "Offre d'emploi mise à jour !",
-    "jobPositionPosted": "Offre d'emploi publiée !",
-    "individual": "Particulier",
+    "jobPositionUpdated": "Besoin mis à jour",
+    "jobPositionPosted": "Besoin publié !",
+    "individual": "Moi",
     "organization": "Organisation",
     "uploading": "Envoi…",
     "eGFrontendDeveloper": "ex. Développeur front-end",
-    "recruitingOrganization": "Organisation qui recrute",
+    "recruitingOrganization": "Structure qui porte le besoin (facultatif)",
     "contractType": "Type de contrat",
     "remotePolicy": "Télétravail",
     "location": "Lieu",
     "eGParisFrance": "ex. Paris, France",
     "saving": "Enregistrement…",
     "creating": "Création…",
-    "postJob": "Publier l'offre"
+    "postJob": "Publier le besoin"
   },
   "uiAddTerritoryDialog": {
     "couldNotFindLocation": "Lieu introuvable",
@@ -9538,8 +9498,8 @@
     "reviewAndEditThePreFilled": "Vérifiez et modifiez les champs pré-remplis.",
     "extractionFailed": "L'extraction a échoué",
     "fillTheFormManually": "Remplissez le formulaire à la main.",
-    "errorCreatingJob": "Erreur lors de la création de l'offre",
-    "addJobPosition": "Ajouter une offre d'emploi",
+    "errorCreatingJob": "Erreur lors de la publication du besoin",
+    "addJobPosition": "Publier un besoin",
     "uploadAJobDescriptionDocumentOr": "Déposez une fiche de poste ou collez une adresse (facultatif).",
     "uploadDocumentPdfDoc": "Déposer un document (PDF, DOC…)",
     "pasteAUrlToTheJob": "Collez l'adresse de la fiche de poste…",
@@ -9548,13 +9508,13 @@
     "extractingJobInfoFromDocument": "Extraction des informations du document…",
     "title": "Titre *",
     "description": "Description",
-    "describeTheRole": "Décrivez le poste…",
+    "describeTheRole": "Décrivez le besoin : mission, compétences, conditions…",
     "topics": "Sujets",
     "territories": "Territoires",
     "back": "Retour",
-    "createJobPosition": "Créer l'offre d'emploi",
+    "createJobPosition": "Publier le besoin",
     "loading": "Chargement…",
-    "noJobPositionsYet": "Aucune offre d'emploi pour l'instant.",
+    "noJobPositionsYet": "Aucun besoin ouvert pour l'instant.",
     "contract": "Contrat",
     "freelance": "Indépendant",
     "internship": "Stage",
@@ -9562,7 +9522,7 @@
     "remote": "À distance",
     "hybrid": "Hybride",
     "infoExtracted": "Informations extraites",
-    "jobPositionCreated": "Offre d'emploi créée",
+    "jobPositionCreated": "Besoin publié",
     "uploading": "Envoi…",
     "eGFrontendDeveloper": "ex. Développeur front-end",
     "contractType": "Type de contrat",
@@ -9570,7 +9530,7 @@
     "location": "Lieu",
     "eGParisFrance": "ex. Paris, France",
     "creating": "Création…",
-    "posted": "Publiée",
+    "posted": "Publié",
     "document": "Document"
   },
   "uiCookieConsentBanner": {
@@ -10834,8 +10794,7 @@
     "utilityFuel": "Carburant d'usage",
     "ctgToken": "Jeton $CTG",
     "shares": "Parts",
-    "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "ctgToken2": "🌱 Jeton $CTG",
     "small": "Petit",
     "standard": "Standard",
@@ -11022,7 +10981,12 @@
     "assignedUsers": "Personnes assignées",
     "unnamed": "Sans nom",
     "organisation": "Organisation",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "taskDone": "Tâche faite ✓",
+    "statusNotSaved": "Le statut n'a pas été enregistré",
+    "statusRefused": "Changement refusé",
+    "statusRefusedHint": "La base n'a rien modifié : la quête est peut-être close, son cadre est à accepter, ou vous n'avez pas le droit de modifier cette tâche.",
+    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée"
   },
   "uiXpLadderModal": {
     "theRegenerativeCollaborationLadder": "L'échelle de la collaboration régénérative",
@@ -11039,12 +11003,6 @@
     "maximumLevelReached": "🌿 Niveau maximal atteint",
     "xpTo": "XP avant",
     "you": "← Vous",
-    "higherLevelsUnlockGovernanceResponsibilityGovernance": "Les niveaux supérieurs ouvrent des responsabilités de gouvernance. La gouvernance est un service rendu aux communs, pas une hiérarchie. Les droits peuvent être retirés en cas d'abus.",
-    "yourGovernanceStatus": "Votre statut de gouvernance",
-    "noUserCanHoldMoreThan": "Personne ne peut tenir plus d'un rôle exécutif de modération par sphère",
-    "level15ActionsRequireCoSignature": "Les actions de niveau 15 demandent une cosignature",
-    "votingWeightIsCapped1Person": "Le poids du vote est plafonné : 1 personne = 1 voix",
-    "12MonthsInactivityGovernanceRightsSuspended": "12 mois d'inactivité → droits de gouvernance suspendus (XP conservés)",
     "participationXpOnly": "🎯 Participation (⭐ XP seulement)",
     "stewardshipXpSmallCtg": "🛡 Intendance (⭐ XP + un peu de 🌱 $CTG)",
     "contributionXpCtgBoth": "🌱 Contribution (⭐ XP + 🌱 $CTG)",
@@ -11062,18 +11020,8 @@
     "credits": "🔷 Crédits",
     "platformUtilityFuelFades1Month": "Carburant de la plateforme · décroît de 1 % par mois · pour les quotas et fonctionnalités",
     "levels": "Niveaux",
-    "governance": "Gouvernance",
-    "permanentIndividualNonTransferableUnlocksGovernance": "— permanents · individuels · non transférables · ouvrent la gouvernance",
     "circulatoryCollectiveTransferableFades1Month": "— circulants · collectifs · transférables · décroissent de 1 % par mois",
     "ctgTracks": ". Les $CTG mesurent",
-    "eligible": "Éligible",
-    "emergenceLv13": "🌱 Émergence (niv. 1–3)",
-    "rootingLv46": "🌿 Enracinement (niv. 4–6)",
-    "collaborationLv79": "🌼 Collaboration (niv. 7–9)",
-    "structuringLv1012": "🌊 Structuration (niv. 10–12)",
-    "stewardshipLv1315": "🏛 Intendance (niv. 13–15)",
-    "votingThresholds": "🗳 Seuils de vote",
-    "antiCentralizationSafeguards": "🔒 Garde-fous contre la centralisation",
     "payments": "Paiements",
     "donations": "Dons",
     "shareholding": "Sociétariat",
@@ -11083,7 +11031,8 @@
     "differentRegionSameCountry": "Autre région (même pays)",
     "differentCountry": "Autre pays",
     "multiCountry3": "Plusieurs pays (3 ou plus)",
-    "nonMonetaryReputationPermanentUnlocksGovernance": "Réputation non monétaire · permanente · ouvre la gouvernance"
+    "permanentIndividualNonTransferable": "— permanents · individuels · non transférables · sans droit de gouvernance",
+    "nonMonetaryReputationPermanent": "Réputation non monétaire · permanente · sans droit de gouvernance"
   },
   "uiXpLevelBadge": {
     "clickToLearnAboutLevels": "Cliquez pour découvrir les niveaux"
@@ -11226,14 +11175,9 @@
     "session": "Séance"
   },
   "uiBugReportingPage": {
-    "bugReportSubmittedThankYou": "Signalement envoyé. Merci !",
     "reportABug": "Signaler un bug",
-    "ifSomethingIsBrokenConfusingOr": "Si quelque chose ne marche pas, est confus ou incomplet, nous voulons le savoir. La plateforme évolue avec vos retours.",
-    "bugTitle": "Titre du bug",
-    "stepsToReproduce": "Étapes pour reproduire…",
-    "linkToImpactedPageOptional": "Lien vers la page concernée (facultatif)",
-    "submitBugReport": "Envoyer le signalement",
-    "deviceBrowser": "Appareil / navigateur"
+    "useTheBubble": "Le signalement se fait depuis la bulle en bas à gauche de l'écran : décrivez ce qui ne va pas, joignez une capture si vous le souhaitez, et le rapport nous parvient avec l'adresse de la page.",
+    "openTheBubble": "Ouvrir le signalement"
   },
   "uiBuyXpPage": {
     "exchangeFailed": "L'échange a échoué",
@@ -11374,7 +11318,7 @@
     "sector": "Secteur",
     "websiteUrl": "Adresse du site",
     "services": "Services (",
-    "jobs": "Offres d'emploi (",
+    "jobs": "Besoins (",
     "partners": "Partenaires",
     "trust": "Confiance",
     "wall": "Mur",
@@ -11416,10 +11360,6 @@
     "3HowWeUseCookies": "3. Comment nous utilisons les cookies",
     "6Contact": "6. Contact",
     "privacyChangethegameXyz": "privacy@changethegame.xyz"
-  },
-  "uiCooperativeVenturePage": {
-    "theShareClassesGovernanceWeightsAnd": "Les catégories de parts, les poids de gouvernance et les conditions économiques décrits ci-dessous sont provisoires. Ils seront définis et ratifiés formellement par les premiers co-créateurs actifs de la plateforme.",
-    "alphaPhaseShareholdingStructure": "Phase alpha — structure du sociétariat"
   },
   "uiCourseDetail": {
     "loading": "Chargement…",
@@ -11472,8 +11412,6 @@
     "whoYouAre": "qui vous êtes",
     "whatYouProduceForTheCommons": "ce que vous produisez pour les communs",
     "theseTwoSystemsAreComplementaryNot": "Ces deux systèmes sont complémentaires, pas concurrents.",
-    "platformCreditsAreFeatureFuelThey": "ℹ️ Les crédits de la plateforme sont le carburant des fonctionnalités : ils n'entrent jamais dans la rémunération des quêtes.",
-    "questPoolsAreFundedInCoins": "Les cagnottes des quêtes sont financées en 🟩 Coins (adossés à l'euro) et/ou en 🌱 $CTG. Les Coins sont retirables en vrais euros via Stripe Connect.",
     "now": "Maintenant",
     "hybridSovereignEconomyChangethegame": "Économie souveraine hybride — changethegame",
     "permanentIndividualNonTransferable": "— permanents, individuels, non transférables.",
@@ -11642,9 +11580,6 @@
     "sendResetLink": "Envoyer le lien",
     "emailAddress": "Adresse e-mail"
   },
-  "uiGovernancePage": {
-    "level": "Niveau"
-  },
   "uiGuildsInfoPage": {
     "whatAreGuilds": "Qu'est-ce qu'une guilde ?",
     "guildsAreLivingCommunitiesThatGather": "Les guildes sont des communautés vivantes réunies autour de thèmes, de territoires, de pratiques ou de métiers communs. Dans une guilde, vous pouvez :",
@@ -11722,36 +11657,6 @@
     "official": "• Officiel",
     "image": "Image",
     "messageDeleted": "Message supprimé"
-  },
-  "uiJobsExplore": {
-    "allTypes": "Tous les types",
-    "fullTime": "Temps plein",
-    "partTime": "Temps partiel",
-    "allPolicies": "Toutes les modalités",
-    "onSite": "Sur place",
-    "deleteThisJobPosition": "Supprimer cette offre d'emploi ?",
-    "errorDeletingJob": "Erreur lors de la suppression de l'offre",
-    "searchJobs": "Rechercher des offres…",
-    "loading": "Chargement…",
-    "viewDoc": "Voir le document",
-    "noJobPositionsMatchYourFilters": "Aucune offre ne correspond à vos filtres.",
-    "contract": "Contrat",
-    "freelance": "Indépendant",
-    "internship": "Stage",
-    "volunteer": "Bénévolat",
-    "remote": "À distance",
-    "hybrid": "Hybride",
-    "jobDeleted": "Offre supprimée",
-    "individual": "Particulier",
-    "posted": "Publiée"
-  },
-  "uiJobsPage": {
-    "linkCopied": "Lien copié !",
-    "shareThisPageWithAnyone": "Partagez cette page avec qui vous voulez.",
-    "exploreOpenPositionsInTheEcosystem": "Explorez les postes ouverts dans l'écosystème",
-    "share": "Partager",
-    "postAJob": "Publier une offre",
-    "jobBoard": "Offres d'emploi"
   },
   "uiLessonView": {
     "lessonNotFound": "Leçon introuvable.",
@@ -12052,8 +11957,8 @@
   "uiOrganizationNextSteps": {
     "launchAMonetizedQuest": "Lancer une quête rémunérée",
     "createAChallengeOrCallFor": "Créez un défi ou un appel à propositions. Affectez un budget, fixez la portée territoriale et ouvrez-le aux talents alignés.",
-    "postAJobPosition": "Publier une offre d'emploi",
-    "addContractPositionsWithLocationSkills": "Ajoutez des postes avec lieu, compétences requises et filtres de niveau d'XP.",
+    "postAJobPosition": "Publier un besoin",
+    "addContractPositionsWithLocationSkills": "Postes, missions, bénévolat : ce dont votre organisation a besoin, hors de toute quête.",
     "requestMatchmaking": "Demander une mise en relation",
     "findGuildsUsersOrPodsAligned": "Trouvez des guildes, des personnes ou des pods alignés sur vos sujets et territoires. Mise en relation assistée par IA.",
     "provideConsultingResearchFundingMentorshipConnect": "Proposez du conseil, de la recherche, du financement, du mentorat. Mise en relation par rendez-vous et paiements.",
@@ -12348,25 +12253,14 @@
     "repeatPassword": "Répéter le mot de passe"
   },
   "uiRevenueModelsPage": {
-    "coins": "🟩 Coins",
-    "fiatBackedFundQuestsEarnFrom": "Adossés à l'euro. Financez des quêtes, gagnez sur vos contributions, retirez en euros.",
-    "contributionTokenFrozenInQuestEscrow": "Jeton de contribution. Gelé en séquestre dans les quêtes, il circule avec une décroissance.",
-    "platformCredits": "🔷 Crédits de la plateforme",
-    "featureFuelOnlyNeverUsedFor": "Carburant des fonctionnalités uniquement. Jamais utilisé pour rémunérer une quête.",
     "coinsCtgQuestValueLayer": "🟩 Coins et 🌱 $CTG — la couche de valeur des quêtes",
     "twoDistinctCurrenciesPowerQuestValue": "Deux monnaies distinctes font circuler la valeur des quêtes sur changethegame. Elles peuvent coexister sur la même quête comme cagnottes d'incitation indépendantes.",
     "coinsAreFiatBackedMissionUnits": "🟩 Les Coins sont des unités de mission adossées à l'euro.",
     "questCreatorsPreFundACoins": "Les créateurs de quêtes pré-financent une cagnotte en Coins à la création ou la rechargent à tout moment. D'autres peuvent contribuer via des campagnes de financement. Les Coins en séquestre sont distribués aux contributeurs selon le partage OCU, à parts égales ou à la main. Pas de décroissance : les Coins gardent leur valeur.",
     "ctgIsTheContributionCommonsToken": "🌱 Les $CTG sont le jeton des communs de contribution.",
     "itCanAlsoBePreFunded": "Ils peuvent aussi être placés dans une quête comme incitation. Les $CTG en séquestre sont protégés de la décroissance. Une fois distribués dans les portefeuilles des contributeurs, la décroissance normale de 1 % par mois reprend. Les $CTG ne sont pas adossés à une monnaie et ne se retirent pas en euros.",
-    "questFundingModes": "Modes de financement des quêtes :",
-    "noPreFundingFundraisingCampaignThreshold": "🅐 Sans pré-financement + campagne de financement : seuil → distribution automatique ou manuelle",
-    "preFundedByCreatorCoinsAnd": "🅑 Pré-financée par le créateur : Coins et/ou $CTG affectés à la création",
-    "ocuModuleContributionTrackingGovernsPie": "🅒 Module OCU : le suivi des contributions gouverne la répartition selon le partage",
-    "allThreeModesAreCombinableOn": "Les trois modes se combinent sur une même quête.",
     "platformCreditsAreNeverUsedFor": "⛔ Les crédits de la plateforme ne servent jamais à rémunérer ni à financer une quête.",
-    "questPoolsUseCoinsAndOr": "Les cagnottes des quêtes utilisent uniquement des Coins et/ou des $CTG.",
-    "pageSections": "Sections de la page"
+    "questPoolsUseCoinsAndOr": "Les cagnottes des quêtes utilisent uniquement des Coins et/ou des $CTG."
   },
   "uiRitualCallRoom": {
     "couldnTLoadTheCall": "Impossible de charger l'appel",
@@ -12408,22 +12302,6 @@
     "saved": "✓ Enregistré",
     "saving": "Enregistrement…"
   },
-  "uiRoadmapPage": {
-    "communityProposals": "Propositions de la communauté",
-    "featuresShapedByCommunityFeedbackAre": "Les fonctionnalités nées des retours de la communauté sont prioritaires dans notre cycle de développement. Partagez vos idées via les outils de gouvernance de votre guilde ou la page de contact.",
-    "enhancedTerritoryIntelligenceDashboards": "Tableaux de bord d'intelligence territoriale enrichis",
-    "advancedGuildGovernanceTools": "Outils avancés de gouvernance des guildes",
-    "publicApiForIntegrations": "API publique pour les intégrations",
-    "networkHubWithRelationalEcosystemView": "Centre réseau avec une vue relationnelle de l'écosystème",
-    "aiMatchmakerIntegrationAcrossAllUnits": "Mise en relation par IA dans toutes les unités",
-    "courseCreationAndEnrollmentSystem": "Création de formations et inscriptions",
-    "questProposalsAndFundingWorkflows": "Propositions et parcours de financement des quêtes",
-    "mobileOptimizedExperienceImprovements": "Améliorations de l'expérience sur mobile",
-    "crossPlatformAiMatchmakingUpgrades": "Amélioration de la mise en relation par IA sur toute la plateforme",
-    "personaBasedUiPersonalization": "Personnalisation de l'interface selon le profil d'usage",
-    "upcomingFeatures": "Fonctionnalités à venir",
-    "recentUpdates": "Mises à jour récentes"
-  },
   "uiSearchPage": {
     "guilds": "Guildes",
     "quests": "Quêtes",
@@ -12458,9 +12336,9 @@
     "roleBasedAccessControlForGuilds": "Contrôle d'accès par rôle pour les guildes, entreprises et l'administration",
     "secureAuthenticationWithEmailVerification": "Authentification sécurisée avec vérification de l'e-mail",
     "sessionManagementWithAutomaticExpiry": "Sessions à expiration automatique",
-    "softDeleteWithPermanentRemovalAfter": "Suppression douce, puis définitive au bout de 30 jours",
     "responsibleDisclosure": "Divulgation responsable",
-    "securityChangethegameXyz": "security@changethegame.xyz"
+    "disclosureSubject": "Sécurité : signalement d'une vulnérabilité",
+    "softDeleteRestorable": "Guildes et quêtes supprimées masquées, restaurables par les admins de la plateforme"
   },
   "uiServiceDetail": {
     "loading": "Chargement…",
@@ -12531,7 +12409,7 @@
   },
   "uiSharesPage": {
     "purchaseFailed": "L'achat a échoué",
-    "changethegameIsCoOwnedByIts": "changethegame appartient à ses membres. Il existe trois catégories de parts — Gardien (A), Steward (B) et Partenaire stratégique (C). Votre voix et votre vote comptent selon un système logarithmique équitable.",
+    "changethegameIsCoOwnedByIts": "changethegame appartient à ses sociétaires. Il existe trois classes de parts — Fondateur·ices (A), Sociétaires (B) et Partenaires stratégiques (C). En assemblée générale, chaque personne a une voix, selon sa part la plus haute, jamais une somme.",
     "beforeBecomingAShareholderJoinThe": "Avant de devenir sociétaire, rejoignez la",
     "isFirstAndForemostACollaborative": "est avant tout un écosystème collaboratif.",
     "youCanJoin": "Vous pouvez rejoindre",
@@ -12545,79 +12423,21 @@
     "youAreACoopLikeMember": "Vous êtes membre coopérateur",
     "applyForClassA": "Demander des parts A",
     "buyMoreClassB": "Acheter plus de parts B",
-    "classA": "Parts A",
-    "forGovernanceParticipationAndOperationalDecision": "Pour participer à la gouvernance et aux décisions opérationnelles.",
-    "participationInInnerGovernanceGroup": "Participation au groupe de gouvernance interne",
-    "apply": "Candidater",
-    "classAMembershipIsSelectiveAnd": "L'accès aux parts A est sélectif et traité à la main.",
-    "share2": "€ / part",
-    "openForPurchase": "Ouvertes à l'achat",
-    "supportTheEcosystemJoinAssemblies": "Soutenir l'écosystème et participer aux assemblées.",
-    "accessToAssembliesCommunityEvents": "Accès aux assemblées et aux événements de la communauté",
     "confirmPurchase": "Confirmer l'achat",
     "cancel": "Annuler",
-    "byApplication": "Sur candidature",
-    "designedForInstitutionalPartnersAlignedWith": "Pour les partenaires institutionnels alignés sur la mission de long terme de Changethegame.",
-    "whatThisRepresents": "Ce que cela représente",
-    "classCSharesReflectStructuralParticipation": "Les parts C traduisent une participation structurelle à la gouvernance et au développement de long terme de l'écosystème. Elles s'adressent aux partenaires institutionnels, aux ancrages territoriaux et aux alliés de long terme.",
-    "thisIsStewardshipNotSpeculation": "C'est de l'intendance, pas de la spéculation.",
-    "dividendsAreDistributedOnlyWhenAnnual": "Les dividendes ne sont versés que lorsque l'excédent annuel le permet, après réinvestissement et affectation à l'écosystème.",
-    "participationInEcosystemInitiatives": "Participation aux initiatives de l'écosystème",
-    "xpThresholdForRepresentatives": "Seuil d'XP pour les représentants",
-    "organisationRepresentativesMustHoldSufficientXp": "Les représentants des organisations doivent avoir un niveau d'XP suffisant pour activer leurs droits de gouvernance.",
-    "doNotGrantOperationalControl": "• Ne donnent pas le contrôle opérationnel",
-    "areNotPubliclyTradable": "• Ne sont pas cotées",
-    "cannotBeExchangedWithinThePlatform": "• Ne s'échangent pas sur la plateforme",
-    "boundByMissionProtectionClause": "• Sont liées par une clause de protection de la mission",
-    "byHoldingClassCSharesPartners": "En détenant des parts C, les partenaires s'engagent à soutenir la résilience de long terme de l'écosystème, à éviter toute influence extractive, à respecter l'autonomie des territoires et à protéger l'intégrité de la mission.",
-    "changethegameIsStructuredToAlignCapital": "Changethegame est structuré pour aligner le capital sur la contribution et la raison d'être.",
-    "requestStrategicParticipation": "Demander une participation stratégique",
-    "applicationsAreReviewedByTheStewardship": "Les candidatures sont examinées par le conseil d'intendance.",
     "yourShareHistory": "Votre historique de parts",
     "date": "Date",
-    "sharesPurchased": "Parts achetées !",
     "explore": "Explorer",
-    "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "governanceDecisions": "Décisions de gouvernance",
-    "applicationOnly": "Sur candidature uniquement",
-    "guardianShares": "Parts Gardien",
-    "strategicGovernanceVoting": "Vote de gouvernance stratégique",
-    "operationalDecisionPower": "Pouvoir de décision opérationnelle",
-    "classB": "Parts B",
-    "stewardShares": "Parts Steward",
-    "symbolicGovernanceInputLightVote": "Avis de gouvernance symbolique (vote léger)",
     "total": "Total :",
     "buyClassBShares": "Acheter des parts B",
-    "classC": "Parts C",
-    "institutional": "Institutionnel",
-    "strategicStewardship": "Intendance stratégique",
-    "rightsAccess": "Droits et accès",
-    "governanceParticipation": "Participation à la gouvernance",
-    "dividendEligibility": "Droit aux dividendes",
-    "visibilityAsEcosystemPartner": "Visibilité comme partenaire de l'écosystème",
-    "strategicConsultationAccess": "Accès à la consultation stratégique",
-    "ecosystemTreasuryOversight": "Supervision de la trésorerie de l'écosystème",
-    "eligibility": "Éligibilité",
-    "minimumStrategicAlignmentReview": "Examen minimal de l'alignement stratégique",
-    "administrativeApproval": "Validation administrative",
-    "economicFramework": "Cadre économique",
-    "annualSurplusAllocation": "Affectation de l'excédent annuel",
-    "stewardshipCommitment": "Engagement d'intendance",
     "class": "Catégorie",
     "shares": "Parts",
     "shareholders": "Sociétaires",
-    "classAPrice": "25 000 €",
-    "classCPrice": "3 000 €",
-    "classCAudience": "Partenaires, acteurs, réseaux",
-    "votesInAssembly_one": "{{count}} voix en assemblée générale",
-    "votesInAssembly_other": "{{count}} voix en assemblée générale",
-    "collegeSeatsCount_one": "{{count}} siège de collège (maisons)",
-    "collegeSeatsCount_other": "{{count}} sièges de collège (maisons)",
-    "noCollegeSeat": "Pas de siège de collège",
-    "votesPerPerson": "Une voix par sociétaire, selon sa classe la plus haute, quel que soit le nombre de parts.",
     "myVotes": "Voix en assemblée générale :",
-    "awaitingAdmission": "Part en attente d'agrément"
+    "awaitingAdmission": "Part en attente d'agrément",
+    "noCheckoutUrl": "Le paiement n'a pas pu démarrer. Réessayez dans un instant."
   },
   "uiSupportPage": {
     "inDepthGuides": "Guides détaillés",
@@ -12697,8 +12517,7 @@
     "hybridExplorer": "Explorateur hybride",
     "website": "Site web",
     "twitter": "Twitter",
-    "guardian": "Gardien",
-    "steward": "Steward",
+    "member": "Sociétaire",
     "message": "Message",
     "unfollow": "Ne plus suivre",
     "unblock": "Débloquer",
@@ -13105,99 +12924,6 @@
     "youDonTHaveEnoughCredits": "Vous n'avez pas assez de crédits pour cette action.",
     "creditsSpent": "Crédits dépensés"
   },
-  "uiDemurrageConfig": {
-    "yourRealWorldEarningsFromPaid": "Vos revenus réels issus des missions et services payants. Traités via Stripe Connect. Les Coins se retirent en euros au taux actuel de la plateforme.",
-    "coinsFiatBackedMissionValue": "🟩 Coins — valeur des missions adossée à l'euro",
-    "internalUnitsBacked11By": "Unités internes adossées à 1:1 à de vrais euros. Elles servent à financer des quêtes, payer des contributeurs et faire les répartitions OCU. Pré-financées par les créateurs de quêtes ou levées par des campagnes. Pas de décroissance : les Coins gardent leur valeur. Retirables en euros via Stripe Connect.",
-    "ctgContributionToken": "🌱 $CTG — jeton de contribution",
-    "emittedWhenYouProduceVerifiedWork": "Émis quand vous produisez du travail vérifié pour les communs. Non adossé à une monnaie, non achetable. Décroît de 1 % par mois pour encourager la circulation, sauf en séquestre dans une quête, où la décroissance est gelée jusqu'à la distribution. Une fois distribué dans votre portefeuille, la décroissance normale reprend. Transférable de personne à personne. Peut aussi être placé dans des quêtes comme incitation supplémentaire, en plus des Coins.",
-    "platformCredits": "🔷 Crédits de la plateforme",
-    "nonMonetaryPlatformUtilityPowersQuotas": "Utilité non monétaire de la plateforme. Alimente quotas, mises en avant et actions de jeu. Ne se retire pas, ne s'échange pas contre des Coins et ne sert jamais à rémunérer une quête. Décroît doucement de 1 % par mois pour encourager l'usage. S'obtient par les abonnements, les bonus d'arrivée ou des recharges.",
-    "xpReputation": "⭐ XP — réputation",
-    "reflectsYourCumulativeImpactAndParticipation": "Reflète votre impact et votre participation cumulés. Ne décroît jamais, ne s'achète pas et ne se transfère pas. Ouvre des droits de gouvernance et l'éligibilité à l'intendance. Les XP ne sont jamais repris, même au départ d'un contributeur.",
-    "longTermCommitmentToThePlatform": "Engagement de long terme dans la mission de la plateforme. Donne un poids de gouvernance et le droit aux dividendes. Non échangeables sur la plateforme.",
-    "fiatCurrency": "Monnaie (€)",
-    "shares": "Parts"
-  },
-  "uiGovernanceConfig": {
-    "createProfile": "Créer votre profil",
-    "setUpYourIdentityInThe": "Établir votre identité dans l'écosystème",
-    "joinGuilds": "Rejoindre des guildes",
-    "participateInCollaborativeGroups": "Participer à des groupes collaboratifs",
-    "engageInDiscussions": "Prendre part aux discussions",
-    "completeQuests": "Mener des quêtes",
-    "takeOnCollaborativeMissions": "Prendre part à des missions collaboratives",
-    "createPods": "Créer des pods",
-    "proposePublicQuests": "Proposer des quêtes publiques",
-    "submitQuestsForCommunityReview": "Soumettre des quêtes à l'examen de la communauté",
-    "createLocalEvents": "Créer des événements locaux",
-    "participateInGuildVotes": "Voter dans les guildes",
-    "voteOnGuildLevelDecisions": "Voter sur les décisions au niveau des guildes",
-    "manageYourPodSpaces": "Gérer vos espaces de pod",
-    "vouchForTrustedContributors": "Se porter garant de contributeurs fiables",
-    "launchPublicQuests": "Lancer des quêtes publiques",
-    "createQuestsWithoutPreApproval": "Créer des quêtes sans accord préalable",
-    "hostCrossGuildProjects": "Porter des projets entre guildes",
-    "bridgeMultipleGuilds": "Faire le lien entre plusieurs guildes",
-    "createTerritoryProposals": "Créer des propositions de territoire",
-    "proposeChangesToTerritories": "Proposer des changements sur les territoires",
-    "monetizeYourExpertise": "Monétiser votre expertise",
-    "suggestModeratorsForPods": "Suggérer des modérateurs pour les pods",
-    "proposeGuildPartnerships": "Proposer des partenariats de guildes",
-    "initiateInterGuildCollaborations": "Lancer des collaborations entre guildes",
-    "createNewGuilds": "Créer de nouvelles guildes",
-    "establishCollaborativeGroupsWithReview": "Fonder des groupes collaboratifs (avec examen)",
-    "createTerritoryPages": "Créer des pages de territoire",
-    "setUpTerritoryPresence": "Établir la présence d'un territoire",
-    "initiateFundingPools": "Lancer des cagnottes de financement",
-    "startCollectiveResourcePools": "Démarrer des cagnottes de ressources collectives",
-    "moderateGuilds": "Modérer des guildes",
-    "stewardGuildCommunities": "Prendre soin des communautés de guilde",
-    "voteInTerritoryGovernance": "Voter dans la gouvernance territoriale",
-    "participateInTerritoryDecisions": "Participer aux décisions des territoires",
-    "validateCrossTerritoryProjects": "Valider des projets entre territoires",
-    "approveMultiTerritoryInitiatives": "Approuver des initiatives multi-territoires",
-    "participateInPlatformReferendums": "Participer aux référendums de la plateforme",
-    "initiateTerritoryCouncils": "Lancer des conseils de territoire",
-    "launchGovernanceProposals": "Lancer des propositions de gouvernance",
-    "coModerateTerritories": "Co-modérer des territoires",
-    "approveGuildCreation": "Approuver la création de guildes",
-    "reviewAndApproveNewGuilds": "Examiner et approuver les nouvelles guildes",
-    "suspendMaliciousActivity": "Suspendre les activités malveillantes",
-    "voteOnPlatformLevelDecisions": "Voter sur les décisions de la plateforme",
-    "joinTheHighestStewardshipBody": "Rejoindre la plus haute instance d'intendance",
-    "finalArbitrationRole": "Rôle d'arbitrage final",
-    "requiresQuorumOf3Stewards": "Demande un quorum de 3 stewards ou plus",
-    "guildLevelDecisionMaking": "Décisions au niveau des guildes",
-    "territorialGovernanceAndCoordination": "Gouvernance et coordination territoriales",
-    "crossTerritoryStrategicCoordination": "Coordination stratégique entre territoires",
-    "translocal": "🌍 Translocal",
-    "bioregionalArchitect": "🌐 Architecte biorégional",
-    "commentUpvote": "Commenter et voter",
-    "organizeSmallCollaborativeGroups": "Organiser de petits groupes collaboratifs",
-    "organizeCommunityGatherings": "Organiser des rassemblements communautaires",
-    "moderateOwnPods": "Modérer ses propres pods",
-    "flagContent": "Signaler un contenu",
-    "reportInappropriateContent": "Signaler un contenu inapproprié",
-    "endorseCollaborators": "Recommander des collaborateurs",
-    "offerPaidServices": "Proposer des services payants",
-    "nominatePodModerators": "Désigner des modérateurs de pods",
-    "accessGovernanceVoting": "Accéder au vote de gouvernance",
-    "setUpTerritorialGovernanceBodies": "Mettre en place des instances de gouvernance territoriale",
-    "proposeRuleAmendments": "Proposer des modifications des règles",
-    "stewardTerritorialCommunities": "Prendre soin des communautés territoriales",
-    "temporarySafetyInterventions": "Interventions de sécurité temporaires",
-    "nominateModerators": "Désigner des modérateurs",
-    "recommendCommunityStewards": "Recommander des stewards de communauté",
-    "platformWideGovernanceVote": "Vote de gouvernance à l'échelle de la plateforme",
-    "initiateConstitutionalReview": "Lancer une révision constitutionnelle",
-    "triggerGovernanceReformProcesses": "Déclencher des processus de réforme de la gouvernance",
-    "strategicCouncilEligibility": "Éligibilité au conseil stratégique",
-    "collectiveDisputeResolutionMultiSignature": "Résolution collective des litiges (multisignature)",
-    "emergencyModerationOverride": "Modération d'urgence prioritaire",
-    "localCollaborativeGovernance": "Gouvernance collaborative locale",
-    "highestStewardshipBodyCappedMembership": "Plus haute instance d'intendance (nombre de membres plafonné)"
-  },
   "uiGovernanceWeights": {
     "equalEveryMemberHasOneVote": "Égal — chaque membre a une voix, quelle que soit sa contribution.",
     "logarithmicSoftContributionsInfluenceVotesBut": "Logarithmique (doux) — les contributions pèsent sur les votes, mais de façon atténuée.",
@@ -13229,7 +12955,7 @@
     "readGuides": "Lire les guides",
     "browseServices": "Parcourir les services",
     "explorePeople": "Explorer les personnes",
-    "browseOpportunities": "Parcourir les opportunités",
+    "browseOpportunities": "Parcourir les besoins",
     "setAvailability": "Définir les disponibilités",
     "discover": "Découvrir",
     "contribute": "Contribuer",
@@ -13372,36 +13098,34 @@
     "mixCreativeAndImpactTopicsTo": "Mêlez sujets créatifs et d'impact pour trouver ce qui vous appelle."
   },
   "uiXpCreditsConfig": {
-    "activeContributorsCommunityGovernance": "Contributeurs actifs — gouvernance communautaire",
     "solidarityNewTerritories": "Solidarité et nouveaux territoires",
-    "exploreTheEcosystemJoinGuildsAttend": "Explorez l'écosystème, rejoignez des guildes, participez à des événements.",
-    "engageInGovernanceDiscussionsAndCast": "Prenez part aux discussions de gouvernance et votez sur les propositions.",
-    "submitGovernanceProposalsAndLeadInitiatives": "Déposez des propositions de gouvernance et menez des initiatives.",
-    "eligibleForStewardCouncilRolesAnd": "Éligible aux rôles du conseil d'intendance et aux décisions stratégiques.",
     "starter": "Débutant",
     "creator": "Créateur",
     "catalyst": "Catalyseur",
     "guardian": "Gardien",
-    "coreBuildersStrategicGovernance": "Bâtisseurs du noyau — gouvernance stratégique",
     "steward": "Steward",
-    "strategicPartner": "Partenaire stratégique",
-    "strategicPartnersInstitutionalAlignment": "Partenaires stratégiques — alignement institutionnel",
     "reinvestmentReserve": "Réserve de réinvestissement",
     "shareholderDistribution": "Distribution aux sociétaires",
     "ecosystemTreasury": "Trésorerie de l'écosystème",
-    "participate": "Participer",
-    "commentVote": "Commenter et voter",
-    "propose": "Proposer",
-    "stewardCouncil": "Conseil d'intendance",
     "seedling": "Pousse",
-    "cultivator": "Cultivateur"
+    "cultivator": "Cultivateur",
+    "tierDiscover": "Découvrir",
+    "tierDiscoverDesc": "Explorez l'écosystème, rejoignez des guildes, participez à des événements.",
+    "tierContribute": "Contribuer",
+    "tierContributeDesc": "Vous contribuez régulièrement et reliez des personnes et des idées.",
+    "tierStructure": "Structurer",
+    "tierStructureDesc": "Vous lancez des projets à plusieurs acteurs et reliez des territoires.",
+    "tierAnchor": "Ancrer",
+    "tierAnchorDesc": "Votre réputation stabilise des réseaux de coopération sur la durée."
   },
   "uiAdminCommunityCompanies": {
     "name": "Nom",
     "noTraditionalOrganizations": "Aucune organisation traditionnelle.",
     "traditionalOrganizations": "Organisations traditionnelles",
     "sector": "Secteur",
-    "size": "Taille"
+    "size": "Taille",
+    "actions": "Actions",
+    "toGuild": "Transformer en guilde"
   },
   "uiAdminCompanyDuplicates": {
     "title": "Fiches en double",
@@ -13428,6 +13152,67 @@
     "loadFailed": "Impossible de charger les doublons.",
     "empty": "Aucune fiche en double."
   },
+  "uiAdminCompanyToGuild": {
+    "title": "Transformer « {{name}} » en guilde",
+    "intro": "Pour un réseau, un lieu ou un collectif enregistré comme organisation. La guilde reprend la fiche, les territoires, les thèmes, les membres (les responsables en deviennent admins), les abonnés, les liens, les quêtes, les services et les publications ; l'ancienne page mène à la guilde.",
+    "loadFailed": "Impossible de lire l'aperçu.",
+    "alreadyConverted": "Cette organisation est déjà devenue une guilde.",
+    "openGuild": "Ouvrir la guilde",
+    "deleted": "Cette organisation est supprimée ou fusionnée : rien à transformer.",
+    "blocked": "Transformation impossible : de l'argent ou un engagement est en jeu. À traiter d'abord, à la main.",
+    "kindQuestion": "Elle devient :",
+    "kindNetwork": "Un réseau",
+    "kindPlace": "Un lieu",
+    "kindCollective": "Un collectif",
+    "kindGuild": "Une guilde",
+    "creatorAdmin": "Créée au nom de {{name}}, responsable de l'organisation.",
+    "creatorNone": "L'organisation n'a pas de responsable : la guilde n'aura ni créateur ni admin (vous non plus) et sera à revendiquer. Les admins de la plateforme décident des demandes.",
+    "moves": "Passe à la guilde",
+    "stays": "Reste sur l'ancienne organisation",
+    "unmappedFields": "Sans équivalent dans une guilde (restent sur l'ancienne fiche) : {{fields}}",
+    "irreversible": "L'organisation sera supprimée et sa page redirigera vers la guilde. Cela ne peut pas être défait depuis l'écran.",
+    "cancel": "Annuler",
+    "confirm": "Transformer en guilde",
+    "failed": "Transformation refusée",
+    "done": "« {{name}} » est devenue une guilde",
+    "doneCounts": "{{moved}} éléments déplacés, {{left}} laissés sur l'organisation",
+    "ref": {
+      "admins": "Responsables (deviennent admins)",
+      "members": "Membres",
+      "territories": "Territoires",
+      "topics": "Thèmes",
+      "pendingApplications": "Demandes d'adhésion en attente",
+      "decidedApplications": "Demandes d'adhésion déjà décidées",
+      "quests": "Quêtes portées (entrent dans la guilde)",
+      "coHostedQuests": "Quêtes d'autres guildes (la guilde en devient co-hôte)",
+      "ownedQuests": "Quêtes dont elle est propriétaire",
+      "services": "Services",
+      "follows": "Abonnés",
+      "guildLinks": "Liens avec des guildes",
+      "partnerships": "Partenariats",
+      "methodologies": "Méthodologies publiées",
+      "courses": "Formations",
+      "wallPosts": "Publications sur sa page",
+      "postsAs": "Publications en son nom",
+      "badges": "Badges de l'organisation",
+      "badgeHolders": "Badges attribués",
+      "activity": "Historique d'activité",
+      "jobs": "Offres d'emploi"
+    },
+    "block": {
+      "coins": "Solde de Coins",
+      "credits": "Solde de crédits",
+      "bookings": "Réservations",
+      "seatOrders": "Commandes de sièges",
+      "seats": "Sièges d'adhésion",
+      "affiliations": "Rattachements à des guildes",
+      "shares": "Parts de la coopérative",
+      "collegeSeats": "Sièges de collège",
+      "designation": "Personne désignée à la coopérative",
+      "holder": "Structure porteuse d'une guilde (une guilde ne peut pas l'être)",
+      "pendingClaim": "Revendication en attente : à décider d'abord"
+    }
+  },
   "uiAdminCommunityGuilds": {
     "guilds": "Guildes"
   },
@@ -13445,7 +13230,7 @@
     "role": "Rôle",
     "deleteUserPermanently": "Supprimer définitivement l'utilisateur ?",
     "thisWillRemove": "Cela retirera",
-    "fromTheAuthenticationSystemAndDatabase": "du système d'authentification et de la base de données. Son adresse e-mail pourra servir à une nouvelle inscription. Action irréversible.",
+    "fromTheAuthenticationSystemAndDatabase": "de la plateforme : ce qui décrit la personne est effacé, ce dont d'autres dépendent reste sans son nom. Son adresse e-mail pourra servir à une nouvelle inscription. Action irréversible.",
     "cancel": "Annuler",
     "deletePermanently": "Supprimer définitivement",
     "noUsersFound": "Aucun utilisateur trouvé.",
@@ -13598,21 +13383,14 @@
     "thresholdsAreDefinedIn": "Les seuils sont définis dans",
     "andTheDatabaseFunction": "et dans la fonction de base de données",
     "bothMustBeUpdatedTogether": ". Les deux doivent être modifiés ensemble.",
-    "governanceRightsByLevel": "Droits de gouvernance par niveau",
-    "governanceRightsAreDefinedIn": "Les droits de gouvernance sont définis dans",
     "distribution": "Répartition",
     "transactions": "Transactions",
-    "governance": "Gouvernance",
     "totalUsers": "Utilisateurs au total",
     "user": "Utilisateur",
     "type": "Type",
     "recentAchievements": "Réalisations récentes",
     "regenerativeCollaborationLadderThresholds": "Échelle de la collaboration régénérative – seuils",
-    "srcLibXpcreditsconfigTs": "src/lib/xpCreditsConfig.ts",
-    "right": "Droit",
-    "sphere": "Sphère",
-    "srcLibGovernanceconfigTs": "src/lib/governanceConfig.ts",
-    "superadminCanCustomizeThesePerDeployment": ". Le superadmin peut les personnaliser pour chaque déploiement."
+    "srcLibXpcreditsconfigTs": "src/lib/xpCreditsConfig.ts"
   },
   "uiAdminEmailTemplates": {
     "failedToSaveTemplate": "Impossible d'enregistrer le modèle",
@@ -13734,9 +13512,6 @@
     "save": "Enregistrer",
     "changingThisRateAffectsAllPending": "⚠️ Changer ce taux modifie tous les calculs de retraits en attente. Ne le changez qu'en fin de trimestre.",
     "classA": "Parts A :",
-    "log1Shares": "log(1 + parts)",
-    "log1Shares02": "log(1 + parts) × 0,2",
-    "formulasAreAppliedAutomaticallyViaDatabase": "Les formules s'appliquent automatiquement par un déclencheur en base de données.",
     "name": "Nom",
     "classA2": "Parts A",
     "noShareholdersYet": "Aucun sociétaire pour l'instant.",
@@ -13746,7 +13521,7 @@
     "enabled": "Activé",
     "disabled": "Désactivé",
     "classBShares": "Parts B",
-    "votingWeightFormulas": "Formules de poids de vote",
+    "votingWeightFormulas": "Voix en assemblée générale",
     "classB": "Parts B :",
     "shareholderS": "sociétaire(s)",
     "exportCsv": "Exporter en CSV",
@@ -13755,7 +13530,11 @@
     "weight": "Poids",
     "governanceFeaturedContent": "Gouvernance et contenus à la une",
     "featuredContent": "Contenus à la une",
-    "shareholders": "Sociétaires"
+    "shareholders": "Sociétaires",
+    "classC": "Parts C :",
+    "votes_one": "{{count}} voix",
+    "votes_other": "{{count}} voix",
+    "oneVotePerPersonNote": "Une voix par personne, selon sa part agréée la plus haute, jamais une somme ; sans part agréée, aucune voix. La base la recalcule à chaque achat, agrément, remboursement ou désignation."
   },
   "uiAdminSystemHouses": {
     "topicsTerritories": "Sujets et territoires"
@@ -14042,15 +13821,8 @@
     "demande": "Demande",
     "territoire": "Territoire"
   },
-  "uiTermsPage": {
-    "legalChangethegameXyz": "legal@changethegame.xyz"
-  },
   "uiContactPage": {
-    "email": "E-mail :",
-    "helloChangethegameXyz": "hello@changethegame.xyz"
-  },
-  "uiPrivacyPage": {
-    "privacyChangethegameXyz": "privacy@changethegame.xyz"
+    "email": "E-mail :"
   },
   "uiUseSupabaseError": {
     "somethingWentWrong": "Quelque chose s'est mal passé"
@@ -14450,7 +14222,34 @@
     "questPeople_other": "{{count}} personnes engagées dans ses quêtes",
     "inQuest": "dans la quête « {{quest}} »",
     "tile_one": "Réseau : {{count}} structure",
-    "tile_other": "Réseau : {{count}} structures"
+    "tile_other": "Réseau : {{count}} structures",
+    "unconfirmed": "non confirmé"
+  },
+  "questLinks": {
+    "questTitle": "Structures liées",
+    "entityTitle": "Nommée dans des quêtes",
+    "unconfirmed": "Non confirmé",
+    "unconfirmedHint": "Relié par la quête ; la structure n'a pas encore de gestionnaire pour le confirmer.",
+    "manageTitle": "Quêtes qui nomment votre structure",
+    "manageHint": "Une quête peut nommer votre structure comme lieu concerné, partenaire, financeur ou mécène. Acceptez pour que le lien soit validé, refusez pour le retirer. Ceux proposés avant que la fiche ait un gestionnaire s'affichaient « non confirmé » : ils vous attendent ici.",
+    "empty": "Aucune quête ne nomme cette structure pour l'instant.",
+    "hiddenQuest": "Une quête que vous ne voyez pas",
+    "states": {
+      "pending": "En attente de votre réponse",
+      "validated": "Validé",
+      "suspended": "Suspendu",
+      "ended": "Terminé"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "withdraw": "Annuler la demande",
+      "remove": "Retirer"
+    },
+    "accepted": "Lien accepté",
+    "removed": "Lien retiré",
+    "failed": "Le lien n'a pas pu être modifié",
+    "confirmRemove": "Retirer le lien avec la quête « {{quest}} » ?"
   },
   "seatPlans": {
     "perSeat": "Prix par siège",
@@ -15271,7 +15070,13 @@
     "coins": "En Coins",
     "open": "Sans cotisation, la guilde reste ouverte et participative. Tant que rien n'est choisi, un rappel part 7 jours après la création.",
     "noDuesSaved": "Pas de cotisation : c'est noté, plus de rappel.",
-    "failed": "Le choix n'a pas été enregistré"
+    "failed": "Le choix n'a pas été enregistré",
+    "typeSaved": "Type enregistré.",
+    "types": {
+      "GUILD": "Guilde",
+      "NETWORK": "Réseau",
+      "COLLECTIVE": "Collectif"
+    }
   },
   "questClasses": {
     "tab": "Classes de quêtes",
@@ -15354,7 +15159,9 @@
     },
     "linkStatus": {
       "pending": "En attente",
-      "suspended": "Suspendu"
+      "suspended": "Suspendu",
+      "unconfirmed": "Non confirmé",
+      "ended": "Terminé"
     },
     "publicNeed": "Besoin public",
     "publicNeedHint": "Visible aussi par qui ne voit que la face de la quête (membres de la guilde, suivi).",
@@ -15404,7 +15211,9 @@
     "done": "Quête clôturée",
     "doneDetail": "Validées : {{validated}} · bloquées : {{blocked}} · contributions enregistrées : {{contributions}}",
     "blocked": "Bloquée",
-    "blockedHint": "Pas faite à la clôture de la quête."
+    "blockedHint": "Pas faite à la clôture de la quête.",
+    "onlyLeads": "Seuls les responsables de la quête peuvent la clôturer",
+    "alreadyClosed": "Cette quête est déjà close"
   },
   "guildQuestNeeds": {
     "title": "Besoins des quêtes ({{count}})",
@@ -16175,7 +15984,8 @@
     "status": {
       "accepted": "Activée",
       "declined": "Non retenue",
-      "withdrawn": "Retirée"
+      "withdrawn": "Retirée",
+      "selfActivated": "Activée directement"
     }
   },
   "homeQuests": {
@@ -16405,9 +16215,9 @@
     "buyMoreClassB": "Acheter plus de parts B",
     "applyClassA": "Demander des parts A",
     "becomeAMemberOfChangethegame": "Devenir sociétaire de changethegame",
-    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez les décisions et façonnez l'avenir de l'écosystème. Trois catégories de parts : Gardien, Steward et Partenaire stratégique.",
-    "guardian": "Gardien",
-    "steward": "Steward",
+    "coOwnThePlatformVoteOn": "Copossédez la plateforme, votez en assemblée générale et façonnez l'avenir de l'écosystème. Trois classes de parts : Fondateur·ices, Sociétaires et Partenaires stratégiques.",
+    "guardian": "Fondateur·ice",
+    "member": "Sociétaire",
     "weight": "Poids :",
     "governance": "Gouvernance",
     "exploreStewardshipOptions": "Explorer les options d'intendance"
@@ -16597,9 +16407,17 @@
     "MISSION": "Mission",
     "METHODOLOGY": "Méthodologie"
   },
+  "questNatureHelp": {
+    "IDEA": "Une première intuition : partagez-la, recueillez des retours, faites-la évoluer quand elle est prête.",
+    "PROJECT": "Une collaboration menée dans la durée avec des contributeur·rices : un projet, un programme, une offre, une recherche.",
+    "MISSION": "Un livrable précis, avec un budget et un résultat clairs.",
+    "METHODOLOGY": "Une manière de faire réutilisable que d'autres peuvent appliquer : format d'atelier, fresque, jeu, guide, protocole.",
+    "methodologyHint": "Une méthodologie n'est ni un projet, ni une offre de service, ni la création d'une structure, ni une formation ou une découverte ponctuelle, ni un programme de recherche : ceux-là restent un Projet ou une Mission, même s'ils appliquent une méthode. Une méthodologie se partage de préférence comme fiche Méthodologie, avec ses praticien·nes et sa licence.",
+    "methodologyLink": "Décrire une méthodologie"
+  },
   "methodologyQuests": {
     "title": "Quêtes « Méthodologie »",
-    "subtitle": "Quêtes qui partagent une méthode, ouvertes à tous ou aux membres de leur guilde.",
+    "subtitle": "Quêtes qui portent une méthodologie, une manière de faire que d'autres peuvent reprendre, ouvertes à tous ou aux membres de leur guilde.",
     "badge": "Quête · méthodologie",
     "membersOnly": "Membres de la guilde"
   },
@@ -16867,7 +16685,7 @@
     "failed": "Impossible d'enregistrer",
     "autoTitle": "Ce que mon assistant peut publier sans moi",
     "autoHint": "Par défaut, tout attend votre accord ici. Cochez un type pour que votre assistant le publie directement, avec vos droits : il vous dira ce qu'il a publié.",
-    "autoNever": "Projets et acteurs attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
+    "autoNever": "Projets, acteurs et méthodologies attendent toujours votre accord. Guildes et organisations ne sont jamais créées ainsi : elles passent par un dossier d'intégration que vous validez.",
     "doneTitle": "Publié récemment",
     "auto": "publié par l'assistant",
     "kinds": {
@@ -16876,7 +16694,8 @@
       "nouvelle": "Nouvelle",
       "tache": "Tâche",
       "projet": "Projet",
-      "acteur": "Acteur"
+      "acteur": "Acteur",
+      "methodologie": "Méthodologie"
     },
     "autoKinds": {
       "besoin": "Ce qui manque à une quête que vous menez.",
@@ -16951,6 +16770,22 @@
       "delete": "Supprimer",
       "deleted": "Veille supprimée"
     }
+  },
+  "methodologyProposals": {
+    "title_one": "{{count}} méthodologie proposée",
+    "title_other": "{{count}} méthodologies proposées",
+    "hint": "Votre assistant a repéré ces manières de faire réutilisables. Relisez-les, corrigez-les si besoin : « Créer la méthodologie » publie sa fiche sous licence libre, et vous en devenez gardien·ne. Rien n'est créé sans votre clic.",
+    "variant": "Variante",
+    "variantOf": "Variante de",
+    "publishedBy": "Publiée au nom de {{name}}",
+    "inMyName": "Publiée en mon nom",
+    "create": "Créer la méthodologie",
+    "createVariant": "Créer la variante",
+    "created": "Méthodologie créée"
+  },
+  "methodologyCreation": {
+    "entityCreate": "Créer une méthodologie éditée par cette structure",
+    "entityEmpty": "Aucune méthodologie n'est encore liée à cette page. Publiez une méthode que votre structure a conçue : elle apparaîtra ici et dans la liste des méthodologies."
   },
   "serviceFormats": {
     "pickTopics": "Choisissez un ou plusieurs sujets, par secteur",
@@ -17178,7 +17013,7 @@
   },
   "guildMemberSectors": {
     "title": "Ce que le réseau sait faire",
-    "hint": "Secteurs où des membres ont des compétences confirmées, en nombre de personnes.",
+    "hint": "Les secteurs où le plus de membres ont des compétences confirmées.",
     "people_one": "{{count}} personne",
     "people_other": "{{count}} personnes"
   },
@@ -17274,7 +17109,7 @@
   },
   "colleges": {
     "title": "Mes collèges",
-    "intro": "Chaque sociétaire A ou C siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
+    "intro": "Chaque personne ou organisation qui détient une part A ou C agréée siège dans trois maisons au plus, quel que soit son nombre de parts. On peut changer de collège une fois par an ; le premier choix est libre et une place libre se remplit à tout moment.",
     "personTitle": "Mes sièges",
     "companyTitle": "Sièges de {{name}}",
     "shares_one": "{{count}} part A ou C agréée",
@@ -17314,6 +17149,7 @@
     "subtitle": "Des méthodes éprouvées pour faire face aux crises climatiques : leur fiche, leurs documents libres, leurs variantes et les personnes qui les pratiquent.",
     "exploreSubtitle": "Des méthodes partagées sous licence libre, avec les personnes qui les pratiquent.",
     "seeAll": "Toutes les méthodologies",
+    "licenseToConfirm": "Licence à confirmer",
     "badge": "Méthodologie",
     "variantBadge": "Variante",
     "propose": "Proposer une méthodologie",
@@ -17392,6 +17228,8 @@
     },
     "documents": {
       "title": "Documents",
+      "licenseToConfirmNote": "Documents publics. Leur licence reste à confirmer avec la source.",
+      "externalLink": "Lien externe",
       "licenseNote": "Documents publics, sous licence {{license}} sauf mention contraire.",
       "empty": "Aucun document pour l'instant.",
       "upload": "Déposer un fichier",
@@ -17425,18 +17263,46 @@
     },
     "history": {
       "title": "Historique",
-      "version": "Version {{n}}"
+      "version": "Version {{n}}",
+      "editedIn": {
+        "fr": "en français",
+        "en": "en anglais",
+        "both": "dans les deux langues"
+      }
     },
     "entityBlock": {
       "title": "Méthodologies",
       "weUse": "Nous utilisons",
-      "membersPractise": "Pratiquées par nos membres"
+      "membersPractise": "Pratiquées par nos membres",
+      "wePublish": "Nous éditons",
+      "seeAll_one": "Voir la méthodologie",
+      "seeAll_other": "Voir les {{count}} méthodologies"
     },
     "profile": {
       "title": "Méthodologies",
       "steward": "Gardien·ne",
       "emptyOwner": "Vous n'avez encore déclaré aucune méthodologie.",
       "browse": "Parcourir les méthodologies"
+    },
+    "translation": {
+      "writingIn": {
+        "fr": "Vous écrivez la version française de la fiche.",
+        "en": "Vous écrivez la version anglaise de la fiche."
+      },
+      "missingHere": {
+        "fr": "Cette fiche n'a pas encore de version française : écrivez-la ici (le texte existant est en exemple dans chaque champ), ou laissez ces trois champs vides pour ne changer que le reste.",
+        "en": "Cette fiche n'a pas encore de version anglaise : écrivez-la ici (le texte existant est en exemple dans chaque champ), ou laissez ces trois champs vides pour ne changer que le reste."
+      },
+      "otherFlagged": {
+        "fr": "Si vous changez le texte, la version française reste affichée mais sera signalée « traduction à revoir », jusqu'à ce qu'on l'enregistre à son tour.",
+        "en": "Si vous changez le texte, la version anglaise reste affichée mais sera signalée « traduction à revoir », jusqu'à ce qu'on l'enregistre à son tour."
+      },
+      "shownIn": {
+        "fr": "Pas encore traduite : texte en français.",
+        "en": "Pas encore traduite : texte en anglais."
+      },
+      "toReview": "Traduction à revoir",
+      "toReviewHint": "L'autre version a changé depuis : celle-ci peut être en retard."
     },
     "errors": {
       "generic": "L'action n'a pas abouti.",
@@ -17460,7 +17326,239 @@
       "methodology_unknown_user": "Cette personne n'a pas de compte.",
       "methodology_self_recognition": "Un·e autre gardien·ne doit reconnaître votre pratique.",
       "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
-      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires."
+      "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires.",
+      "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
+    },
+    "structureFilter": "Méthodologies liées à",
+    "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :",
+    "guildTab": {
+      "title": "Méthodologies de {{name}}",
+      "subtitle": "Celles que la guilde édite, celles qu'elle emploie et celles que ses membres pratiquent.",
+      "relation": "Lien avec la guilde",
+      "relations": {
+        "all": "Toutes",
+        "published": "Éditées par la guilde",
+        "uses": "Employées",
+        "members": "Pratiquées par ses membres"
+      },
+      "empty": "Aucune méthodologie liée à cette guilde pour l'instant."
+    },
+    "allAudiences": "Tous les publics"
+  },
+  "siteReading": {
+    "signInRequired": "Connectez-vous pour faire lire un site.",
+    "rateLimited": "Trop de sites lus en une heure : réessayez un peu plus tard."
+  },
+  "shareClasses": {
+    "pricePerShare": "{{price}} la part",
+    "votesValue_one": "{{count}} voix par personne",
+    "votesValue_other": "{{count}} voix par personne",
+    "seatsValue_one": "{{count}} maison thématique",
+    "seatsValue_other": "{{count}} maisons thématiques",
+    "noSeat": "Aucun",
+    "rights": "Droits",
+    "commitments": "Engagements",
+    "facts": {
+      "price": "Prix de la part",
+      "votes": "Voix en assemblée générale",
+      "seats": "Sièges de collège",
+      "who": "Qui peut souscrire"
+    },
+    "footnote": "En assemblée générale, chaque personne a une voix, selon sa part agréée la plus haute, jamais une somme : ni l'XP ni le nombre de parts ne la pondèrent. Aucun dividende n'est garanti : un dividende éventuel est une proposition soumise à l'assemblée générale, si l'excédent annuel le permet.",
+    "A": {
+      "title": "Parts A — Fondateur·ices",
+      "holder": "Fondateur·ice",
+      "audience": "Fondateur·ices · engagement de long terme",
+      "who": "Sur candidature, agrément du cercle restreint",
+      "desc": "Les fondateur·ices de changethegame participent aux décisions stratégiques et assument une responsabilité à long terme pour la mission. Leur engagement va au-delà de l'investissement.",
+      "rights": [
+        "Participation aux décisions stratégiques",
+        "Dividende éventuel, sur proposition soumise à l'assemblée générale",
+        "Accès à toutes les assemblées et sprints",
+        "Priorité sur la feuille de route produit"
+      ],
+      "note": "Accès sur candidature uniquement, 30 à 40 détenteur·ices au plus : nous recherchons l'alignement à long terme, pas seulement le capital.",
+      "cta": "Postuler pour la classe A"
+    },
+    "B": {
+      "title": "Parts B — Sociétaires",
+      "holder": "Sociétaire",
+      "audience": "Participation active · ouverte à toute personne",
+      "who": "Toute personne, sur agrément du cercle restreint",
+      "desc": "Pour toute personne de la plateforme qui veut aller au-delà de l'usage de l'outil et en posséder une part. Les sociétaires soutiennent le projet et ont une voix en assemblée générale, la même pour chacun·e.",
+      "rights": [
+        "Accès aux assemblées",
+        "Influence sur la feuille de route et vote sur les fonctionnalités",
+        "Visibilité en tant que copropriétaire",
+        "Accès anticipé aux nouvelles fonctionnalités",
+        "Sans pondération par l'XP, sans niveau requis",
+        "Sans dividende"
+      ],
+      "note": "Une voix par personne, quel que soit le nombre de parts. Non transférables. La souscription est encaissée tout de suite et remboursée si le cercle restreint refuse l'agrément.",
+      "cta": "Devenir sociétaire (classe B)"
+    },
+    "C": {
+      "title": "Parts C — Partenaires stratégiques",
+      "holder": "Partenaire stratégique",
+      "audience": "Partenaires · Acteurs · Réseaux",
+      "who": "Partenaires, acteurs et réseaux, sur agrément du cercle restreint",
+      "desc": "Pour les institutions, fondations, organismes publics et organisations alignées à long terme qui veulent participer structurellement à la gouvernance et au développement de l'écosystème. Une organisation désigne parmi ses membres la personne qui siège et vote pour elle, une à la fois.",
+      "rights": [
+        "Dividende éventuel, sur proposition soumise à l'assemblée générale",
+        "Visibilité en tant que partenaire de l'écosystème",
+        "Accès à la consultation stratégique",
+        "Participation à la supervision de la trésorerie"
+      ],
+      "commitments": [
+        "Soutenir la résilience de l'écosystème à long terme",
+        "Éviter l'influence extractive",
+        "Respecter l'autonomie territoriale",
+        "Protéger l'intégrité de la mission"
+      ],
+      "note": "Non cotées et non négociables publiquement. Liées par une clause de protection de la mission ; demandent une revue d'alignement stratégique.",
+      "cta": "Demander une participation stratégique"
     }
+  },
+  "cooperativeGovernance": {
+    "assembly": "Assemblée générale",
+    "assemblyP": "Chaque sociétaire a une voix, selon sa part agréée la plus haute (B : {{b}}, C : {{c}}, A : {{a}}), jamais une somme. Ni l'XP ni le nombre de parts ne pondèrent ce vote.",
+    "colleges": "Collèges",
+    "collegesCount_one": "Aujourd'hui, {{count}} maison thématique, donc {{count}} collège.",
+    "collegesCount_other": "Aujourd'hui, {{count}} maisons thématiques, donc {{count}} collèges.",
+    "circle": "Cercle restreint",
+    "circleP": "Le cercle restreint agrée les parts. Une part ne compte, en voix comme en sièges de collège, qu'une fois agréée. Si l'agrément est refusé, la somme versée est remboursée.",
+    "xp": "L'XP",
+    "xpP": "L'XP mesure la réputation gagnée par l'activité. Elle ne donne aucun droit de vote, de proposition ni de siège, et n'entre pas dans le poids d'une voix."
+  },
+  "cooperativeSurplus": {
+    "proposal": "Proposition soumise à l'assemblée générale"
+  },
+  "shareInterest": {
+    "cta": "Manifester mon intérêt",
+    "subject": "Intérêt pour des parts de la coopérative",
+    "subjectClass": "Intérêt pour des parts {{shareClass}}",
+    "bodyIntro": "Bonjour, je souhaite manifester mon intérêt pour des parts de la coopérative changethegame.",
+    "bodyClass": "Classe : {{title}}",
+    "bodyQuantity_one": "Nombre de parts : {{count}}",
+    "bodyQuantity_other": "Nombre de parts : {{count}}",
+    "bodyOutro": "Je sais que l'achat n'est pas encore ouvert et que rien n'est encaissé à ce stade.",
+    "closedTitle": "La coopérative est en constitution",
+    "closedBody": "L'achat de parts ouvrira après la validation juridique. En attendant, vous pouvez manifester votre intérêt : un e-mail se prépare dans votre messagerie, vous l'envoyez vous-même, et rien n'est encaissé.",
+    "signInToBuy": "Se connecter pour acheter des parts",
+    "fewer": "Une part de moins",
+    "more": "Une part de plus",
+    "coopLink": "Tout sur la coopérative : gouvernance, surplus, questions de l'investisseur"
+  },
+  "shareholderCounts": {
+    "holders_one": "{{count}} sociétaire",
+    "holders_other": "{{count}} sociétaires",
+    "note": "Personnes ou organisations distinctes qui détiennent une part payée et non remboursée de cette classe. Les noms ne sont pas publiés.",
+    "unavailable": "Le nombre de sociétaires n'est pas disponible pour le moment."
+  },
+  "collegesNote": {
+    "title": "Les collèges : les maisons thématiques",
+    "body_one": "Chaque maison thématique d'Explorer est un collège de la coopérative. Les sociétaires qui détiennent une part A ou C agréée y siègent, dans {{count}} maison au plus, quel que soit leur nombre de parts ; une part B n'ouvre pas de siège.",
+    "body_other": "Chaque maison thématique d'Explorer est un collège de la coopérative. Les sociétaires qui détiennent une part A ou C agréée y siègent, dans {{count}} maisons au plus, quel que soit leur nombre de parts ; une part B n'ouvre pas de siège.",
+    "link": "Voir les maisons"
+  },
+  "legalHub": {
+    "title": "Légal",
+    "subtitle": "Qui édite le site, les conditions, vos données, les cookies et les règles de la communauté.",
+    "tabs": {
+      "mentions": "Mentions légales",
+      "terms": "Conditions",
+      "privacy": "Confidentialité",
+      "cookies": "Cookies",
+      "rules": "Règles & IA"
+    }
+  },
+  "legalTexts": {
+    "writeTo": "Écrire à"
+  },
+  "legalNotice": {
+    "title": "Mentions légales",
+    "subtitle": "Qui édite changethegame et avec quels prestataires.",
+    "editorTitle": "Éditeur du site",
+    "fields": {
+      "name": "Nom",
+      "legalForm": "Forme juridique",
+      "companyNumber": "Numéro d'entreprise",
+      "registeredOffice": "Siège",
+      "publicationDirector": "Direction de la publication"
+    },
+    "cooperativeTitle": "Une coopérative en constitution",
+    "cooperativeP": "changethegame sera portée par une coopérative, en cours de constitution. En attendant, {{name}} édite le site.",
+    "cooperativeLink": "Découvrir la coopérative",
+    "contactTitle": "Nous écrire",
+    "contactGeneral": "Pour toute question :",
+    "contactPrivacy": "Pour vos données personnelles :",
+    "processorsTitle": "Hébergement et prestataires",
+    "processorsLead": "Le site s'appuie sur ces prestataires. Chacun ne reçoit que ce qu'il faut pour son rôle.",
+    "processors": {
+      "lovable": "publication et hébergement du site, passerelle vers les modèles d'IA, connexion avec Google",
+      "supabase": "base de données, comptes, fichiers et fonctions serveur",
+      "stripe": "paiements par carte, et comptes des prestataires qui vendent un service",
+      "resend": "envoi des e-mails",
+      "aiModels": "modèles d'IA, appelés par la passerelle de Lovable",
+      "video": "visioconférence des rencontres et des évènements",
+      "maps": "cartes et recherche d'adresses",
+      "calendars": "synchronisation de votre agenda, seulement si vous la connectez",
+      "fonts": "polices de caractères du site"
+    }
+  },
+  "accountDeletion": {
+    "intro": "Supprime votre compte tout de suite. Ce qui vous décrit est effacé ; ce dont d'autres dépendent reste, sans votre nom.",
+    "open": "Supprimer mon compte",
+    "dialogTitle": "Supprimer mon compte",
+    "dialogDescription": "La suppression est immédiate et ne s'annule pas.",
+    "checking": "Vérification de ce qui reste à régler…",
+    "checkFailed": "Impossible de vérifier ce qui reste à régler.",
+    "retry": "Réessayer",
+    "blockedTitle": "Avant de supprimer votre compte, réglez ceci :",
+    "blockerLink": "Régler",
+    "shareholderLink": "Écrire à la coopérative",
+    "shareholderMailSubject": "Suppression de mon compte (sociétaire)",
+    "shareholderMailBody": "Bonjour, je souhaite supprimer mon compte changethegame. Je détiens des parts de la coopérative.",
+    "blockers": {
+      "sole_guild_admin": "Vous êtes la seule personne à administrer la guilde « {{name}} ». Nommez un autre admin, ou supprimez la guilde.",
+      "sole_company_admin": "Vous êtes la seule personne à administrer l'organisation « {{name}} ». Nommez un autre admin.",
+      "sole_quest_lead": "Vous êtes seul·e responsable de la quête « {{name}} », qui est ouverte. Nommez un autre responsable, ou clôturez-la.",
+      "guild_membership": "Votre adhésion à « {{name}} » est en cours. Résiliez-la d'abord, pour qu'aucun paiement ne continue.",
+      "seat_order": "Vous payez des sièges dans « {{name}} ». Résiliez la commande d'abord, pour qu'aucun paiement ne continue.",
+      "platform_subscription": "Votre abonnement à changethegame est actif. Résiliez-le d'abord ; déjà résilié, il compte jusqu'à la fin de la période payée.",
+      "upcoming_booking": "Une réservation confirmée est à venir (« {{name}} »). Annulez-la, ou attendez qu'elle ait eu lieu.",
+      "last_superadmin": "Vous êtes le dernier superadmin de la plateforme. Nommez-en un autre d'abord.",
+      "shareholder": "Vous êtes sociétaire de la coopérative. En sortir suit ses statuts : écrivez-nous, nous supprimerons votre compte avec vous.",
+      "unknown": "Quelque chose reste à régler avant la suppression."
+    },
+    "erasedTitle": "Ce qui est effacé :",
+    "erasedProfile": "votre profil : nom, photo, présentation, liens, adresse e-mail, langues, territoires et centres d'intérêt ;",
+    "erasedSkills": "vos compétences, votre CV, vos signaux, vos services et vos disponibilités ;",
+    "erasedTraces": "vos suivis, favoris, visites, notifications, réglages, jetons, et les brouillons et veilles de votre assistant ;",
+    "erasedMemberships": "vos adhésions et vos places dans les guildes, organisations et quêtes. Vos demandes de réservation en attente sont annulées.",
+    "keptTitle": "Ce qui reste, affiché « Compte supprimé » :",
+    "keptContent": "vos publications, commentaires et messages ;",
+    "keptContributions": "vos contributions et parts de valeur dans les quêtes, et les transactions ;",
+    "keptHistory": "les réservations passées, les votes, et les quêtes et guildes que vous avez créées.",
+    "exportHint": "Téléchargez vos données avant : après la suppression, ce ne sera plus possible.",
+    "exportButton": "Exporter mes données",
+    "continue": "Continuer",
+    "confirmBefore": "Tapez",
+    "confirmAfter": "pour confirmer que vous comprenez que c'est irréversible.",
+    "confirmPlaceholder": "Tapez DELETE",
+    "confirm": "Je comprends — supprimer définitivement",
+    "deleting": "Suppression…",
+    "back": "Retour",
+    "refused": "La suppression a été refusée : il reste quelque chose à régler.",
+    "failed": "La suppression n'a pas abouti.",
+    "authFailed": "Vos données sont effacées, mais pas encore votre compte de connexion. Réessayez : rien ne sera effacé deux fois.",
+    "doneTitle": "Votre compte est supprimé",
+    "doneBody": "Ce qui vous décrivait est effacé. Merci d'avoir fait partie de changethegame.",
+    "adminBlockedTitle": "Ce compte ne peut pas encore être supprimé",
+    "adminBlockedIntro": "La personne doit d'abord régler ceci :",
+    "close": "Fermer"
+  },
+  "deletedAccount": {
+    "name": "Compte supprimé"
   }
 }
