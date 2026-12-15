@@ -13,7 +13,7 @@ import { toast } from "sonner";
 
 const AGENT_COLS = "id, name, description, category, agent_source, health_status, sync_enabled";
 
-type UnitKind = "guild" | "pod" | "quest";
+type UnitKind = "guild" | "quest";
 
 interface UnitAccess {
   agent: any;
@@ -24,7 +24,6 @@ interface UnitAccess {
 
 const UNIT_HREF: Record<UnitKind, (id: string) => string> = {
   guild: (id) => `/guilds/${id}?tab=ai`,
-  pod: (id) => `/pods/${id}`,
   quest: (id) => `/quests/${id}`,
 };
 
@@ -33,27 +32,25 @@ function useAgentAccess(userId: string) {
     queryKey: ["profile-agent-access", userId],
     enabled: !!userId,
     queryFn: async () => {
-      const [hires, guilds, pods, quests] = await Promise.all([
+      const [hires, guilds, quests] = await Promise.all([
         supabase
           .from("agent_hires")
           .select(`id, agent_id, agents(${AGENT_COLS})`)
           .eq("user_id", userId)
           .eq("status", "active"),
         supabase.from("guild_members").select("guild_id, guilds(id, name)").eq("user_id", userId),
-        supabase.from("pod_members").select("pod_id, pods(id, name)").eq("user_id", userId),
         supabase.from("quest_participants").select("quest_id, status, quests(id, title)").eq("user_id", userId),
       ]);
 
       const units: { unitType: UnitKind; unitId: string; unitName: string }[] = [
         ...((guilds.data ?? []) as any[]).filter((m) => m.guilds).map((m) => ({ unitType: "guild" as const, unitId: m.guild_id, unitName: m.guilds.name })),
-        ...((pods.data ?? []) as any[]).filter((m) => m.pods).map((m) => ({ unitType: "pod" as const, unitId: m.pod_id, unitName: m.pods.name })),
         ...((quests.data ?? []) as any[])
           .filter((m) => m.quests && (m.status ?? "active").toLowerCase() === "active")
           .map((m) => ({ unitType: "quest" as const, unitId: m.quest_id, unitName: m.quests.title })),
       ];
 
       const access: UnitAccess[] = [];
-      for (const kind of ["guild", "pod", "quest"] as UnitKind[]) {
+      for (const kind of ["guild", "quest"] as UnitKind[]) {
         const ids = units.filter((u) => u.unitType === kind).map((u) => u.unitId);
         if (ids.length === 0) continue;
         const { data } = await supabase

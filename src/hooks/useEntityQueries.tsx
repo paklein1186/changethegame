@@ -107,23 +107,6 @@ export function useQuestUpdates(questId: string | undefined) {
   });
 }
 
-// ─── Pods for quest ──────────────────────────────────────────
-export function usePodsForQuest(questId: string | undefined) {
-  return useQuery({
-    queryKey: ["pods-for-quest", questId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pods")
-        .select("*, pod_members(id, user_id, role)")
-        .eq("quest_id", questId!)
-        .eq("is_deleted", false);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!questId,
-  });
-}
-
 // ─── Service by ID ───────────────────────────────────────────
 export function useServiceById(id: string | undefined) {
   return useQuery({
@@ -135,33 +118,6 @@ export function useServiceById(id: string | undefined) {
         .eq("id", id!)
         .single();
       if (error) throw error;
-      return data;
-    },
-    enabled: !!id,
-  });
-}
-
-// ─── Pod by ID ───────────────────────────────────────────────
-export function usePodById(id: string | undefined) {
-  return useQuery({
-    queryKey: ["pod", id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pods")
-        .select("*, pod_members(id, user_id, role, joined_at), quests(id, title), topics(id, name)")
-        .eq("id", id!)
-        .single();
-      if (error) throw error;
-      // Fetch profiles for members
-      const userIds = (data.pod_members || []).map((m: any) => m.user_id);
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from("profiles_public")
-          .select("user_id, name, avatar_url")
-          .in("user_id", userIds);
-        const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
-        data.pod_members = data.pod_members.map((m: any) => ({ ...m, user: profileMap.get(m.user_id) })).filter((m: any) => m.user);
-      }
       return data;
     },
     enabled: !!id,
@@ -890,23 +846,6 @@ export function useUserQuestParticipations(userId: string | undefined) {
   });
 }
 
-// ─── User pod memberships ───────────────────────────────────
-export function useUserPodMemberships(userId: string | undefined) {
-  return useQuery({
-    queryKey: ["user-pod-memberships", userId],
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("pod_members")
-        .select("*, pods(id, name, type, image_url)")
-        .eq("user_id", userId!);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!userId,
-  });
-}
-
 // ─── User services ──────────────────────────────────────────
 export function useUserServices(userId: string | undefined) {
   return useQuery({
@@ -999,17 +938,15 @@ export function useMyDrafts(userId: string | undefined, enabled = true) {
     queryKey: ["my-drafts", userId],
     staleTime: 60_000,
     queryFn: async () => {
-      if (!userId) return { quests: [], guilds: [], pods: [], services: [] };
-      const [questsRes, guildsRes, podsRes, servicesRes] = await Promise.all([
+      if (!userId) return { quests: [], guilds: [], services: [] };
+      const [questsRes, guildsRes, servicesRes] = await Promise.all([
         supabase.from("quests").select("id, title, description, cover_image_url").eq("created_by_user_id", userId).eq("is_draft", true).eq("is_deleted", false),
         supabase.from("guilds").select("id, name, description, logo_url").eq("created_by_user_id", userId).eq("is_draft", true).eq("is_deleted", false),
-        supabase.from("pods").select("id, name, description, image_url").eq("creator_id", userId).eq("is_draft", true).eq("is_deleted", false),
         supabase.from("services").select("id, title, description, image_url").eq("provider_user_id", userId).eq("is_draft", true).eq("is_deleted", false),
       ]);
       return {
         quests: questsRes.data || [],
         guilds: guildsRes.data || [],
-        pods: podsRes.data || [],
         services: servicesRes.data || [],
       };
     },

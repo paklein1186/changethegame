@@ -4,12 +4,11 @@ import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import servicePattern from "@/assets/patterns/service-pattern.jpg";
 import guildPattern from "@/assets/patterns/guild-pattern.jpg";
 import companyPattern from "@/assets/patterns/company-pattern.jpg";
-import podPattern from "@/assets/patterns/pod-pattern.jpg";
 import coursePattern from "@/assets/patterns/course-pattern.jpg";
 import eventPattern from "@/assets/patterns/event-pattern.jpg";
 import territoryPattern from "@/assets/patterns/territory-pattern.jpg";
 
-export type UnitType = "QUEST" | "SERVICE" | "GUILD" | "COMPANY" | "POD" | "COURSE" | "EVENT" | "TERRITORY";
+export type UnitType = "QUEST" | "SERVICE" | "GUILD" | "COMPANY" | "COURSE" | "EVENT" | "TERRITORY";
 
 interface UnitCoverImageProps {
   type: UnitType;
@@ -27,7 +26,6 @@ const TYPE_LABEL: Record<UnitType, string> = {
   SERVICE: "Service",
   GUILD: "Guild",
   COMPANY: "Company",
-  POD: "Pod",
   COURSE: "Course",
   EVENT: "Event",
   TERRITORY: "Territory",
@@ -38,7 +36,6 @@ const FALLBACK_PATTERN: Record<UnitType, string> = {
   SERVICE: servicePattern,
   GUILD: guildPattern,
   COMPANY: companyPattern,
-  POD: podPattern,
   COURSE: coursePattern,
   EVENT: eventPattern,
   TERRITORY: territoryPattern,

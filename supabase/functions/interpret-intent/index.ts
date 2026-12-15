@@ -12,7 +12,6 @@ const VALID_ROUTES: Record<string, string> = {
   "/services/new": "Create a Service",
   "/courses/new": "Create a Course",
   "/guilds/new": "Create a Guild",
-  "/pods/new": "Create a Pod",
   "/companies/info": "Create an Organization",
   "/explore": "Explore everything",
   "/explore?tab=entities": "Explore entities",
@@ -30,7 +29,6 @@ const VALID_ROUTES: Record<string, string> = {
   "/me": "My profile",
   "/me?tab=wall": "My wall / feed",
   "/guilds": "Browse guilds",
-  "/pods": "Browse pods",
   "/companies": "Browse organizations",
   "/services": "Browse services",
   "/quests": "Browse quests",
@@ -50,7 +48,7 @@ const VALID_ROUTES: Record<string, string> = {
 
 // Dynamic route prefixes that accept UUIDs (e.g. /quests/<uuid>)
 const DYNAMIC_ROUTE_PREFIXES = [
-  "/quests/", "/guilds/", "/pods/", "/companies/", "/services/",
+  "/quests/", "/guilds/", "/companies/", "/services/",
   "/courses/", "/events/", "/users/", "/territories/",
 ];
 
@@ -61,9 +59,7 @@ const ACTION_ROUTE_MAP: Record<string, { route: string; queryParams?: Record<str
   CREATE_EVENT: { route: "/explore", queryParams: { tab: "events" } },
   CREATE_COURSE: { route: "/courses/new" },
   CREATE_GUILD: { route: "/guilds/new" },
-  CREATE_POD: { route: "/pods/new" },
   CREATE_COMPANY: { route: "/companies/info" },
-  START_POD: { route: "/pods/new" },
   START_GUILD: { route: "/guilds/new" },
   POST_WALL: { route: "/me", queryParams: { tab: "wall" } },
   FIND_PEOPLE: { route: "/explore", queryParams: { tab: "users" } },
@@ -98,7 +94,6 @@ function sanitizeRoute(route: string): string {
     .replace(/^\/user\/([\w-]+)/, "/users/$1")
     .replace(/^\/quest\/([\w-]+)/, "/quests/$1")
     .replace(/^\/guild\/([\w-]+)/, "/guilds/$1")
-    .replace(/^\/pod\/([\w-]+)/, "/pods/$1")
     .replace(/^\/company\/([\w-]+)/, "/companies/$1")
     .replace(/^\/event\/([\w-]+)/, "/events/$1")
     .replace(/^\/service\/([\w-]+)/, "/services/$1")
@@ -147,13 +142,11 @@ VALID action types:
 - CREATE_EVENT: User wants to create an event
 - CREATE_COURSE: User wants to create a course
 - CREATE_GUILD: User wants to create a guild/circle/collective
-- CREATE_POD: User wants to create a pod/team/ensemble
 - CREATE_COMPANY: User wants to create/register a company or organization
-- START_POD: User wants to start a pod/team/ensemble (same as CREATE_POD)
 - START_GUILD: User wants to create a guild/circle (same as CREATE_GUILD)
 - POST_WALL: User wants to share a thought on their wall
 - FIND_PEOPLE: User wants to discover people, collaborators, mentors
-- FIND_ENTITIES: User wants to discover guilds, pods, companies
+- FIND_ENTITIES: User wants to discover guilds, companies
 - FIND_QUESTS: User wants to explore quests/missions/creations
 - FIND_SERVICES: User wants to book services or sessions
 - FIND_COURSES: User wants to learn via courses
@@ -161,7 +154,7 @@ VALID action types:
 - EXPLORE_TERRITORIES: User wants to explore a territory/place
 - TERRITORY_INTENT: User expresses a local/territorial wish, idea or need — anything about improving, creating, or changing something in a city, neighbourhood, region, community, or "around me". Triggers: references to a city, region, "my territory", "around me", "where I live", "local area", "nearby", "community", impact/creative ideas scoped geographically.
 - VIEW_MY_WORK: User wants to see their active quests/work
-- VIEW_MY_ENTITIES: User wants to see guilds/pods they belong to
+- VIEW_MY_ENTITIES: User wants to see guilds/organisations they belong to
 - LEARN: User wants to learn/grow/find mentors
 - HELP: User is asking "how do I…", "what is…", "how does … work", "help me understand…", "tutorial", "guide" — any question about how to use the platform or understand a concept. Route them to the support/help/tutorial page.
 - OTHER: Doesn't fit any known flow — this is an odd/novel proposal
@@ -177,7 +170,7 @@ When actionType is TERRITORY_INTENT, also include:
 When actionType is HELP, include:
 - "helpTopic": the specific platform concept or feature they're asking about (e.g. "quests", "guilds", "territories", "services", "courses", "getting-started")
 
-For EVERY suggestion, you MUST include a "route" field with one of the VALID ROUTES above. You may also use dynamic routes for specific entities: /quests/<id>, /guilds/<id>, /pods/<id>, /companies/<id>, /services/<id>, /courses/<id>, /events/<id>, /users/<id>, /territories/<id>. Optionally include a "queryParams" object with key-value pairs (e.g. {"tab": "quests", "q": "search term"}).
+For EVERY suggestion, you MUST include a "route" field with one of the VALID ROUTES above. You may also use dynamic routes for specific entities: /quests/<id>, /guilds/<id>, /companies/<id>, /services/<id>, /courses/<id>, /events/<id>, /users/<id>, /territories/<id>. Optionally include a "queryParams" object with key-value pairs (e.g. {"tab": "quests", "q": "search term"}).
 
 IMPORTANT ROUTE RULES:
 - Use "/explore?tab=users" NOT "/explore?tab=people" for finding people
@@ -326,7 +319,7 @@ serve(async (req) => {
       const topicAnchors: Record<string, string> = {
         quests: "#quests", guilds: "#guilds", services: "#services",
         courses: "#courses", territories: "#territories",
-        "getting-started": "#getting-started", pods: "#pods",
+        "getting-started": "#getting-started",
       };
       const anchor = topicAnchors[parsed.helpTopic] || "";
       parsed.primaryRoute = `/support${anchor}`;
@@ -344,7 +337,7 @@ serve(async (req) => {
       parsed.userTerritoryId = primaryTerritoryId;
       parsed.userTerritoryNames = territoryNames;
 
-      // Fetch local allies (guilds, pods, companies in the same territory)
+      // Fetch local allies (guilds and companies in the same territory)
       if (primaryTerritoryId) {
         const [guildsRes, companiesRes] = await Promise.all([
           adminClient
@@ -375,8 +368,8 @@ serve(async (req) => {
             id: g.id,
             name: g.name,
             logo_url: g.logo_url,
-            entityType: g.type === "pod" ? "Pod" : "Guild",
-            route: g.type === "pod" ? `/pods/${g.id}` : `/guilds/${g.id}`,
+            entityType: "Guild",
+            route: `/guilds/${g.id}`,
           })));
         }
 

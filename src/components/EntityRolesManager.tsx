@@ -19,7 +19,7 @@ const PRESET_COLORS = [
 ];
 
 interface EntityRolesManagerProps {
-  entityType: "guild" | "company" | "pod";
+  entityType: "guild" | "company";
   entityId: string;
   members: Array<{
     id: string;

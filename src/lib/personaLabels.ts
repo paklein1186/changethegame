@@ -76,20 +76,6 @@ const LABELS: Record<string, LabelVariants> = {
     DEFAULT: "Quest",
   },
 
-  // ── Pods ──
-  "pod.label": {
-    IMPACT: "Pods",
-    CREATIVE: "Ensembles",
-    HYBRID: "Pods",
-    DEFAULT: "Pods",
-  },
-  "pod.label_singular": {
-    IMPACT: "Pod",
-    CREATIVE: "Ensemble",
-    HYBRID: "Team",
-    DEFAULT: "Pod",
-  },
-
   // ── XP ──
   "xp.label": {
     IMPACT: "XP",
@@ -260,12 +246,6 @@ const LABELS: Record<string, LabelVariants> = {
     CREATIVE: "Circles you might join",
     HYBRID: "Guilds to join",
     DEFAULT: "Guilds to join",
-  },
-  "home.pods_section": {
-    IMPACT: "Pods for you",
-    CREATIVE: "Ensembles for you",
-    HYBRID: "Pods for you",
-    DEFAULT: "Pods for you",
   },
   "home.services_section": {
     IMPACT: "Services",

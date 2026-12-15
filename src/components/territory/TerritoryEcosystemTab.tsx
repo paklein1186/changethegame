@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  Loader2, Compass, Shield, CircleDot, Building2, GraduationCap, Briefcase,
+  Loader2, Compass, Shield, Building2, GraduationCap, Briefcase,
   Users, Search, User, MapPin, Tag, ChevronDown, ChevronUp, Network,
 } from "lucide-react";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
@@ -204,7 +204,7 @@ function useHierarchicalEcosystem(territoryId: string, descendantIds: string[] |
     queryFn: async () => {
       const ids = descendantIds!;
 
-      const [quests, guilds, pods, companies, courses, services] = await Promise.all([
+      const [quests, guilds, companies, courses, services] = await Promise.all([
         supabase
           .from("quest_territories")
           .select("territory_id, quest_id, quests(id, title, description, status)")
@@ -222,15 +222,6 @@ function useHierarchicalEcosystem(territoryId: string, descendantIds: string[] |
             const seen = new Set<string>();
             return (r.data ?? []).map((d: any) => ({ ...d.guilds, territoryId: d.territory_id }))
               .filter((g: any) => g && g.id && !seen.has(g.id) && (seen.add(g.id), true));
-          }),
-        supabase
-          .from("pod_territories")
-          .select("territory_id, pod_id, pods(id, name, description)")
-          .in("territory_id", ids)
-          .then(r => {
-            const seen = new Set<string>();
-            return (r.data ?? []).map((d: any) => ({ ...d.pods, territoryId: d.territory_id }))
-              .filter((p: any) => p && p.id && !seen.has(p.id) && (seen.add(p.id), true));
           }),
         supabase
           .from("company_territories")
@@ -261,7 +252,7 @@ function useHierarchicalEcosystem(territoryId: string, descendantIds: string[] |
           }),
       ]);
 
-      return { quests, guilds, pods, companies, courses, services };
+      return { quests, guilds, companies, courses, services };
     },
   });
 }
@@ -735,13 +726,6 @@ export function TerritoryEcosystemTab({ territoryId }: Props) {
         icon: Shield,
         linkPrefix: "/guilds",
         items: ecosystemData.guilds.map((g: any) => ({ id: g.id, name: g.name, description: g.description, territoryId: g.territoryId })),
-      },
-      {
-        key: "pods",
-        labelKey: "ecosystemTab.sections.pods",
-        icon: CircleDot,
-        linkPrefix: "/pods",
-        items: ecosystemData.pods.map((p: any) => ({ id: p.id, name: p.name, description: p.description, territoryId: p.territoryId })),
       },
       {
         key: "companies",

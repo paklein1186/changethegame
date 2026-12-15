@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { searchPattern } from "@/lib/searchText";
 
-type EntityType = "profiles" | "guilds" | "companies" | "quests" | "services" | "courses" | "pods";
+type EntityType = "profiles" | "guilds" | "companies" | "quests" | "services" | "courses";
 
 const ENTITY_CONFIG: Record<EntityType, {
   label: string;
@@ -78,14 +78,6 @@ const ENTITY_CONFIG: Record<EntityType, {
     editableFields: ["title", "description", "level", "is_published"],
     columns: ["title", "level", "is_published", "is_deleted", "created_at"],
   },
-  pods: {
-    get label() { return i18n.t("uiAdminEntityEditor.pods"); },
-    searchField: "name",
-    nameField: "name",
-    idField: "id",
-    editableFields: ["name", "description", "type"],
-    columns: ["name", "type", "is_draft", "is_deleted", "created_at"],
-  },
 };
 
 function getEntityLink(entityType: EntityType, record: any): string | null {
@@ -99,7 +91,6 @@ function getEntityLink(entityType: EntityType, record: any): string | null {
     case "quests": return `/quests/${id}`;
     case "services": return `/services/${id}`;
     case "courses": return `/courses/${id}`;
-    case "pods": return `/pods/${id}`;
     default: return null;
   }
 }

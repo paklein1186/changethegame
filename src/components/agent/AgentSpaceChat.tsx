@@ -6,10 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UnitAgentChat, useOwnerFree } from "@/components/UnitAgentsTab";
 
-export interface AgentSpace { unitType: "guild" | "pod" | "quest"; unitId: string; unitName: string; unitFree: boolean }
+export interface AgentSpace { unitType: "guild" | "quest"; unitId: string; unitName: string; unitFree: boolean }
 
 /**
- * Spaces (guilds, pods, quests) the user belongs to where this agent is attached: being a member of one is
+ * Spaces (guilds, quests; pods are hidden since 2026-12-15) the user belongs to where this agent is attached: being a member of one is
  * enough to use the agent, with no separate hire. Quests also inherit the agents of their guild.
  */
 export function useAgentSpaces(agentId: string | undefined, userId: string | undefined) {
@@ -18,9 +18,8 @@ export function useAgentSpaces(agentId: string | undefined, userId: string | und
     enabled: !!agentId && !!userId,
     staleTime: 60_000,
     queryFn: async (): Promise<AgentSpace[]> => {
-      const [guilds, pods, quests, attached] = await Promise.all([
+      const [guilds, quests, attached] = await Promise.all([
         supabase.from("guild_members").select("guild_id, role, guilds(id, name)").eq("user_id", userId!),
-        supabase.from("pod_members").select("pod_id, role, pods(id, name)").eq("user_id", userId!),
         supabase.from("quest_participants").select("quest_id, status, quests(id, title, guild_id)").eq("user_id", userId!),
         supabase.from("unit_agents" as any).select("unit_type, unit_id, free_for, admitted_by_user_id, agents(creator_user_id, owner_type, owner_id)").eq("agent_id", agentId!).eq("is_active", true),
       ]);
@@ -38,10 +37,6 @@ export function useAgentSpaces(agentId: string | undefined, userId: string | und
       for (const m of (guilds.data ?? []) as any[]) {
         const row = find("guild", m.guild_id);
         if (row && m.guilds) spaces.push({ unitType: "guild", unitId: m.guild_id, unitName: m.guilds.name, unitFree: isFree(row, m.role) });
-      }
-      for (const m of (pods.data ?? []) as any[]) {
-        const row = find("pod", m.pod_id);
-        if (row && m.pods) spaces.push({ unitType: "pod", unitId: m.pod_id, unitName: m.pods.name, unitFree: isFree(row, m.role) });
       }
       for (const m of (quests.data ?? []) as any[]) {
         if (!m.quests || (m.status ?? "active").toLowerCase() !== "active") continue;

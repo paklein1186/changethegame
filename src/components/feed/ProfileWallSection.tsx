@@ -9,7 +9,7 @@ import { FeedDisplayToggle, type FeedDisplayMode } from "@/components/feed/FeedD
 import { useProfileWallFeed, useProfileUnitCounts, type WallSourceFilter } from "@/hooks/useProfileWallFeed";
 import { usePostUpvotes } from "@/hooks/usePostUpvote";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Shield, CircleDot, Compass, Building2, GraduationCap, User, LayoutGrid } from "lucide-react";
+import { Loader2, Shield, Compass, Building2, GraduationCap, User, LayoutGrid } from "lucide-react";
 import { sortPosts } from "@/lib/feedSort";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ const SOURCE_FILTERS: { key: WallSourceFilter; label: string; icon: React.ReactN
   { key: "GUILD", get label() { return i18n.t("uiProfileWallSection.guilds"); }, icon: <Shield className="h-3 w-3" /> },
   { key: "QUEST", get label() { return i18n.t("uiProfileWallSection.quests"); }, icon: <Compass className="h-3 w-3" /> },
   { key: "COMPANY", get label() { return i18n.t("uiProfileWallSection.companies"); }, icon: <Building2 className="h-3 w-3" /> },
-  { key: "POD", get label() { return i18n.t("uiProfileWallSection.pods"); }, icon: <CircleDot className="h-3 w-3" /> },
   { key: "COURSE_EVENT", get label() { return i18n.t("uiProfileWallSection.courses"); }, icon: <GraduationCap className="h-3 w-3" /> },
 ];
 
@@ -38,7 +37,6 @@ const EMPTY_MESSAGES: Record<WallSourceFilter, string> = {
    GUILD: "No visible activity from guilds connected to this person yet.",
    QUEST: "No visible activity from quests connected to this person yet.",
    COMPANY: "No visible activity from companies connected to this person yet.",
-   POD: "No visible activity from pods connected to this person yet.",
    COURSE_EVENT: "No visible activity from courses or events yet.",
 };
 
@@ -71,7 +69,6 @@ export function ProfileWallSection({ profileUserId, isOwnProfile, allowComments 
     if (f.key === "GUILD") return (unitCounts?.guilds ?? 0) > 0;
     if (f.key === "QUEST") return (unitCounts?.quests ?? 0) > 0;
     if (f.key === "COMPANY") return (unitCounts?.companies ?? 0) > 0;
-    if (f.key === "POD") return (unitCounts?.pods ?? 0) > 0;
     if (f.key === "COURSE_EVENT") return (unitCounts?.courses ?? 0) > 0;
     return true;
   });
