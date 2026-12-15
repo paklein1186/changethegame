@@ -356,7 +356,9 @@ function DraftReview({ draftId }: { draftId: string }) {
       }
       goOn(created);
     } catch (e: any) {
-      toast.error(t("integrationReview.failed"), { description: e?.message });
+      // Le plafond quotidien de fiches d'acteurs (comptes non admins) : un message clair plutôt que le texte de la base.
+      const dailyCap = /Trente fiches par jour|Thirty organisations a day/i.test(String(e?.message ?? ""));
+      toast.error(t("integrationReview.failed"), { description: dailyCap ? t("integrationReview.actorDailyCap") : e?.message });
       setRunning(null);
       // Ce qui a été créé avant l'échec est enregistré dans le dossier : la page le relit pour la prochaine tentative.
       qc.invalidateQueries({ queryKey: ["integration-draft", draftId] });

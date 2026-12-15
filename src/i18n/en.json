@@ -5236,7 +5236,8 @@
       "linkedActors_one": "{{count}} registered actor linked",
       "linkedActors_other": "{{count}} registered actors linked",
       "and": " and "
-    }
+    },
+    "actorDailyCap": "You have created 30 actor pages in 24 hours, the most one account may. Run the validation again tomorrow: it will resume where it stopped."
   },
   "metaHome": {
     "badge": "The cooperative ecosystem of living territories",
