@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { needAnchor } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Loader2, Lightbulb } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Lightbulb, EyeOff } from "lucide-react";
 
 export const NEED_CATEGORIES = [
   { value: "GENERAL", get label() { return i18n.t("uiQuestNeedsManager.general"); } },
@@ -214,10 +214,33 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
     toast({ title: t("uiQuestNeedsManager.needRemoved") });
   };
 
+  // Quête cachée : ses besoins ne sont vus que de son équipe, ni rapprochés de personne (décision de PA, 2026-12-15).
+  const { data: effectiveMode } = useQuery({
+    queryKey: ["quest-effective-access", questId],
+    enabled: !!questId && canEdit && !readOnly,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("quest_effective_access", { _quest_id: questId });
+      return ((data as { mode?: string } | null)?.mode ?? null) as string | null;
+    },
+  });
+  const hiddenQuest = effectiveMode === "hidden";
+
   if (isLoading) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
 
   return (
     <div className="space-y-3">
+      {!readOnly && canEdit && hiddenQuest && (
+        <div className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="status">
+          <EyeOff className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("uiQuestNeedsManager.hiddenQuestTitle")}</p>
+            <p className="text-muted-foreground">{t("uiQuestNeedsManager.hiddenQuestBody")}</p>
+            <Link to={`/quests/${questId}/settings?tab=access`} className="text-primary underline-offset-2 hover:underline">
+              {t("uiQuestNeedsManager.hiddenQuestLink")}
+            </Link>
+          </div>
+        </div>
+      )}
       {!readOnly && canEdit && (
         <div className="flex justify-end">
           <Button size="sm" variant="default" onClick={openCreate}>

@@ -5826,6 +5826,9 @@
     "resources": "Ressources"
   },
   "uiQuestNeedsManager": {
+    "hiddenQuestTitle": "Cette quête est cachée : ses besoins ne sont vus que par son équipe",
+    "hiddenQuestBody": "Personne d'autre ne peut les lire, y répondre, ni être rapproché d'eux par ses compétences ou ses ressources. Pour qu'on puisse vous aider, choisissez au minimum un accès « Membres de la guilde » ou « Transparence complète » et laissez ces besoins publics : seule la présentation et les besoins publics deviennent visibles.",
+    "hiddenQuestLink": "Régler l'accès de la quête",
     "errorSaving": "Erreur lors de l'enregistrement",
     "needUpdated": "Besoin mis à jour",
     "needAdded": "Besoin ajouté",

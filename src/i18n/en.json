@@ -5826,6 +5826,9 @@
     "resources": "Resources"
   },
   "uiQuestNeedsManager": {
+    "hiddenQuestTitle": "This quest is hidden: only its team sees its needs",
+    "hiddenQuestBody": "No one else can read them, answer them or be matched to them by their skills or resources. To get help, choose at least 'Guild members' or 'Fully transparent' access and keep these needs public: only the overview and public needs become visible.",
+    "hiddenQuestLink": "Set the quest's access",
     "errorSaving": "Error saving",
     "needUpdated": "Need updated",
     "needAdded": "Need added",
