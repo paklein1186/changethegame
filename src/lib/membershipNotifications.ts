@@ -10,13 +10,8 @@ import { announce } from "@/lib/notifyRpc";
  */
 export type UnitType = "guild" | "company" | "pod" | "quest";
 
-/** Une candidature qu'on vient de déposer : les admins (hôtes pour un pod) sont prévenus. */
-export const notifyJoinRequest = (entityType: UnitType, entityId: string) =>
-  announce("notify_join_request", { p_entity_type: entityType, p_entity_id: entityId });
-
-/** Une candidature qu'on vient d'accepter ou de refuser (après l'ajout du membre s'il y a lieu). */
-export const notifyApplicationDecision = (entityType: UnitType, applicationId: string) =>
-  announce("notify_application_decision", { p_entity_type: entityType, p_application_id: applicationId });
+// Candidature déposée et candidature décidée : notify_join_request et notify_application_decision sont appelées par
+// la base elle-même, dans join_entity et decide_join_application (src/lib/joinEntity.ts), plus par les écrans.
 
 /** Une invitation (ou un ajout par un admin) : texte, nom et lien viennent de la base. */
 export const notifyUnitInvite = (entityType: UnitType, entityId: string, userId: string) =>

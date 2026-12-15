@@ -141,11 +141,18 @@ async function executeLink(
     // ----- member_of -----
 
     if (relation === "member_of" && fromType === "user" && toType === "guild") {
-      await sb.from("guild_members").insert({
-        user_id: fromId,
-        guild_id: toId,
-        role: "MEMBER",
-      });
+      // Soi-même : join_entity décide selon la règle d'entrée (membre, candidature, refus sur invitation).
+      // Quelqu'un d'autre : seul un admin de la guilde peut l'ajouter (règle « Guild admins add members »).
+      if (fromId === userId) {
+        const { data, error } = await sb.rpc("join_entity", { p_entity_type: "guild", p_entity_id: toId });
+        if (error) return { success: false, error: error.message };
+        const status = (data as { status?: string } | null)?.status;
+        return status === "member" || status === "already_member"
+          ? { success: true }
+          : { success: false, error: "application_sent" };
+      }
+      const { error } = await sb.from("guild_members").insert({ user_id: fromId, guild_id: toId, role: "MEMBER" });
+      if (error) return { success: false, error: error.message };
       return { success: true };
     }
 

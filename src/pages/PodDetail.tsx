@@ -35,6 +35,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { UserPlus } from "lucide-react";
 import { notifyUnitInvite } from "@/lib/membershipNotifications";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
+import { joinEntity, joinMessageKey, joinedNow } from "@/lib/joinEntity";
+import { useRememberInviteRef } from "@/hooks/useInviteRef";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { EntityFollowersCount } from "@/components/FollowersDialog";
@@ -62,6 +64,8 @@ export default function PodDetail() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const [authPromptAction, setAuthPromptAction] = useState("");
+  // Lien d'invitation (?ref=invite.<jeton>) : gardé le temps de se connecter, consommé par join_entity.
+  useRememberInviteRef("pod", id);
 
   const isLoggedIn = !!currentUser.id;
 
@@ -77,11 +81,13 @@ export default function PodDetail() {
   const isHost = myMembership?.role === "HOST" || (isLoggedIn && pod.creator_id === currentUser.id);
   const isMember = !!myMembership;
 
+  // Rejoindre passe par la base (join_entity) : membre, candidature envoyée ou refus, le message suit sa réponse.
   const doJoinPod = async () => {
-    const { error } = await supabase.from("pod_members").insert({ pod_id: pod.id, user_id: currentUser.id, role: "MEMBER" as any });
-    if (error) { toast({ title: t("uiPodDetail.failedToJoin"), variant: "destructive" }); return; }
-    autoFollowEntity(currentUser.id, "POD", pod.id);
+    const result = await joinEntity("pod", pod.id);
+    if (!result.ok) { toast({ title: t(joinMessageKey(result)), variant: "destructive" }); return; }
     qc.invalidateQueries({ queryKey: ["pod", id] });
+    if (!joinedNow(result)) { toast({ title: t(joinMessageKey(result)) }); return; }
+    autoFollowEntity(currentUser.id, "POD", pod.id);
     toast({ title: t("uiPodDetail.joinedPod") });
   };
 
