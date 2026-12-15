@@ -44,7 +44,9 @@ FROM unnest(ARRAY['transfer_ctg', 'exchange_ctg_to_credits', 'apply_ctg_demurrag
 -- Comptes connectés seulement
 SELECT pg_temp.expect(f || ' : visiteur', pg_temp.can('anon', f), 'non'),
        pg_temp.expect(f || ' : compte connecté', pg_temp.can('authenticated', f), 'oui')
-FROM unnest(ARRAY['admin_grant_ctg', 'admin_deduct_ctg', 'set_ctg_exchange_rate', 'process_agent_payment', 'process_trust_renewal']) f;
+FROM unnest(ARRAY['admin_grant_ctg', 'admin_deduct_ctg', 'set_ctg_exchange_rate', 'process_trust_renewal']) f;
+-- process_agent_payment : serveur seulement depuis 20270119280000 (pay_agent la remplace).
+SELECT pg_temp.expect('process_agent_payment : compte connecté', pg_temp.can('authenticated', 'process_agent_payment'), 'non');
 
 -- Un membre qui donne l'identifiant d'un admin ne frappe rien
 SELECT pg_temp.expect('dotation : un membre se faisant passer pour l''admin',

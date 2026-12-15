@@ -225,6 +225,10 @@
 
 - Duplicate skills are merged by their owner only (`merge_capabilities`, « Regrouper les doublons » in the skills panel, PA's decision of 2026-12-12): the others become `dismissed` with `merged_into`, so their free service pauses and is never deleted, and `unmerge_capability` undoes it. `opportunity-engine` must never count a service born from a skill (`services.source_capability_id`) as evidence, and gives the model the labels already listed so it reuses them: both together made it rephrase a skill, auto-confirm the rephrasing (backed by a service) and publish one more service at each run. Rerun `supabase/tests/capability_merge.sql` after touching them.
 
+## Agent payments
+
+- Agents are paid only through `pay_agent` (20270119280000), called with the person's own session: `agent-chat` and `unit-agent-chat` use `callerClient(authHeader)` (`_shared/agent-payment.ts`), never the service key, because the debit functions read `auth.uid()` (under the service key every paid use failed), and screens call it only to hire (`hireAgent`, `src/lib/agentPayment.ts`). The price and currency come from the agent row; every share is paid in the currency paid (credits stay credits, Coins stay Coins: `process_agent_payment` turned unpaid credits into withdrawable Coins and is now server-only); the creator never pays for their own agent; platform and commons shares are recorded in `revenue_share_records`, never poured into the $CTG commons wallet. A paid hire is never inserted from the browser (`agent_hires_insert_free_only`). `profiles.id` is not the account id: look profiles up by `user_id`. Rerun `supabase/tests/agent_payments_rls.sql` after touching them.
+
 ## Bookings
 
 - A booking request names the skill the requester picked (`bookings.topic_capability_id`) in `notify_booking`'s request and recap texts and in `data.topic` (PA, 2026-12-14).
