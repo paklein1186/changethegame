@@ -15884,6 +15884,14 @@
     "questCohostDeclined": {
       "title": "Co-organisation refusée",
       "body": "{{entity}} ne co-organise pas la quête « {{quest}} »"
+    },
+    "commentOn": {
+      "title": "Commentaire sur « {{target}} »",
+      "body": "{{actor}} a commenté : « {{snippet}} »"
+    },
+    "commentReplyOn": {
+      "title": "Réponse sur « {{target}} »",
+      "body": "{{actor}} a répondu à votre commentaire : « {{snippet}} »"
     }
   },
   "guildDelete": {
