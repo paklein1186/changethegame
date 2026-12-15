@@ -1,11 +1,16 @@
-// ─── Commission Calculation Engine ──────────────────────────
-// Implements degressive commission tiers, plan-based discounts,
-// and optional credit-based reductions.
+// ─── Commission de la plateforme : lecture du calcul du serveur ──────────────────────────────
+// Seule la base calcule la commission (platform_commission, réglages superadmin dans
+// platform_commission_settings) : les paiements l'appliquent, l'écran affiche la même réponse
+// (my_platform_commission pour la personne connectée, simulate_platform_commission pour le
+// simulateur des admins). Ce fichier ne contient aucun taux : il lit, vérifie et met en forme.
 
-export const COMMISSION_FLOOR = 1; // Minimum commission % (never goes below)
-export const CREDIT_COST_PER_1_PERCENT_REDUCTION = 25;
-export const MAX_CREDIT_REDUCTION_RATIO = 0.5; // Can reduce by max 50% of remaining rate
+export type CommissionMode = "flat" | "palier" | "tranches";
+export type DiscountStacking = "cumul" | "best";
 
+export const COMMISSION_MODES: CommissionMode[] = ["flat", "palier", "tranches"];
+export const DISCOUNT_STACKINGS: DiscountStacking[] = ["cumul", "best"];
+
+/** Palier du barème commission_rules (montants en euros). */
 export interface CommissionRule {
   id: string;
   min_amount: number;
@@ -16,85 +21,163 @@ export interface CommissionRule {
   sort_order: number;
 }
 
-export interface CommissionCalcInput {
-  amount: number; // mission budget in euros
-  rules: CommissionRule[];
-  planDiscountPercent: number; // e.g. 20 for Creator, 40 for Catalyst
-  creditReductionSteps?: number; // how many 1% reductions purchased with credits
+/** Une ligne de platform_commission_settings. */
+export interface CommissionSettings {
+  commission_mode: CommissionMode;
+  flat_percent: number;
+  apply_plan_discount: boolean;
+  member_discount_percent: number;
+  discount_stacking: DiscountStacking;
+  floor_percent: number;
 }
 
-export interface CommissionCalcResult {
-  baseRate: number; // raw tier rate (e.g. 7)
-  afterPlanDiscount: number; // rate after plan discount
-  creditReduction: number; // actual % reduced via credits
-  finalRate: number; // final commission %
-  commissionAmount: number; // € commission
-  payoutAmount: number; // € payout
-  creditsSpent: number; // credits consumed
-  appliedRule: CommissionRule | null;
+/** Les valeurs par défaut de la table : 10 % sur tout, comme avant le calcul serveur. */
+export const DEFAULT_COMMISSION_SETTINGS: CommissionSettings = {
+  commission_mode: "flat",
+  flat_percent: 10,
+  apply_plan_discount: false,
+  member_discount_percent: 0,
+  discount_stacking: "cumul",
+  floor_percent: 1,
+};
+
+export interface CommissionTranche {
+  minAmount: number;
+  maxAmount: number | null;
+  rate: number;
+  partCents: number;
+  commissionCents: number;
 }
 
-/**
- * Find the matching commission tier for a given amount.
- */
-export function findTier(amount: number, rules: CommissionRule[]): CommissionRule | null {
-  const active = rules
-    .filter((r) => r.is_active)
-    .sort((a, b) => a.sort_order - b.sort_order);
-
-  for (const rule of active) {
-    const matchesMin = amount >= rule.min_amount;
-    const matchesMax = rule.max_amount === null || amount < rule.max_amount;
-    if (matchesMin && matchesMax) return rule;
-  }
-  // Fallback to last tier if amount exceeds all
-  return active.length > 0 ? active[active.length - 1] : null;
+export interface CommissionResult {
+  /** Taux appliqué en % (10 = 10 %). */
+  rate: number;
+  /** Commission en centimes. */
+  feeCents: number;
+  mode: CommissionMode;
+  amountCents: number;
+  baseRate: number;
+  planDiscountPercent: number;
+  memberDiscountPercent: number;
+  floorPercent: number;
+  floorApplied: boolean;
+  tier: { minAmount: number; maxAmount: number | null; rate: number } | null;
+  tranches: CommissionTranche[];
 }
 
-/**
- * Calculate commission with all reductions applied.
- */
-export function calculateCommission(input: CommissionCalcInput): CommissionCalcResult {
-  const { amount, rules, planDiscountPercent, creditReductionSteps = 0 } = input;
+const num = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
 
-  const tier = findTier(amount, rules);
-  const baseRate = tier?.commission_percentage ?? 10;
+const isMode = (v: unknown): v is CommissionMode => COMMISSION_MODES.includes(v as CommissionMode);
 
-  // Apply plan discount: e.g. 7% * (1 - 0.20) = 5.6%
-  const planMultiplier = 1 - (planDiscountPercent / 100);
-  const afterPlanDiscount = Math.max(COMMISSION_FLOOR, baseRate * planMultiplier);
-
-  // Calculate max credit reduction allowed (50% of remaining rate, but never below floor)
-  const maxCreditReduction = Math.max(0, (afterPlanDiscount - COMMISSION_FLOOR) * MAX_CREDIT_REDUCTION_RATIO);
-  const actualCreditReduction = Math.min(creditReductionSteps, Math.floor(maxCreditReduction));
-
-  const finalRate = Math.max(COMMISSION_FLOOR, afterPlanDiscount - actualCreditReduction);
-  const commissionAmount = Math.round((amount * finalRate) / 100 * 100) / 100;
-  const payoutAmount = Math.round((amount - commissionAmount) * 100) / 100;
-
+/** Lit la réponse jsonb de platform_commission / my_platform_commission / simulate_platform_commission. */
+export function parseCommission(raw: unknown): CommissionResult | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const rate = num(obj.rate);
+  const feeCents = num(obj.fee_cents);
+  if (rate === null || feeCents === null || !Number.isInteger(feeCents) || feeCents < 0) return null;
+  const d = (obj.details && typeof obj.details === "object" ? obj.details : {}) as Record<string, unknown>;
+  const tierRaw = d.tier && typeof d.tier === "object" ? d.tier as Record<string, unknown> : null;
+  const tranchesRaw = Array.isArray(d.tranches) ? d.tranches as Record<string, unknown>[] : [];
   return {
-    baseRate,
-    afterPlanDiscount: Math.round(afterPlanDiscount * 100) / 100,
-    creditReduction: actualCreditReduction,
-    finalRate: Math.round(finalRate * 100) / 100,
-    commissionAmount,
-    payoutAmount,
-    creditsSpent: actualCreditReduction * CREDIT_COST_PER_1_PERCENT_REDUCTION,
-    appliedRule: tier,
+    rate,
+    feeCents,
+    mode: isMode(d.mode) ? d.mode : "flat",
+    amountCents: num(d.amount_cents) ?? 0,
+    baseRate: num(d.base_rate) ?? rate,
+    planDiscountPercent: num(d.plan_discount_percent) ?? 0,
+    memberDiscountPercent: num(d.member_discount_percent) ?? 0,
+    floorPercent: num(d.floor_percent) ?? 0,
+    floorApplied: d.floor_applied === true,
+    tier: tierRaw
+      ? { minAmount: num(tierRaw.min_amount) ?? 0, maxAmount: num(tierRaw.max_amount), rate: num(tierRaw.rate) ?? 0 }
+      : null,
+    tranches: tranchesRaw.map((t) => ({
+      minAmount: num(t.min_amount) ?? 0,
+      maxAmount: num(t.max_amount),
+      rate: num(t.rate) ?? 0,
+      partCents: num(t.part_cents) ?? 0,
+      commissionCents: num(t.commission_cents) ?? 0,
+    })),
   };
 }
 
-/**
- * Calculate commission range for min/max budgets.
- */
-export function calculateCommissionRange(
-  budgetMin: number,
-  budgetMax: number,
-  rules: CommissionRule[],
-  planDiscountPercent: number,
-  creditReductionSteps = 0,
-) {
-  const resultMin = calculateCommission({ amount: budgetMin, rules, planDiscountPercent, creditReductionSteps });
-  const resultMax = calculateCommission({ amount: budgetMax, rules, planDiscountPercent, creditReductionSteps });
-  return { min: resultMin, max: resultMax };
+/** Lit une ligne de platform_commission_settings (numeric arrive parfois en texte). */
+export function parseCommissionSettings(raw: unknown): CommissionSettings {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const d = DEFAULT_COMMISSION_SETTINGS;
+  return {
+    commission_mode: isMode(r.commission_mode) ? r.commission_mode : d.commission_mode,
+    flat_percent: num(r.flat_percent) ?? d.flat_percent,
+    apply_plan_discount: typeof r.apply_plan_discount === "boolean" ? r.apply_plan_discount : d.apply_plan_discount,
+    member_discount_percent: num(r.member_discount_percent) ?? d.member_discount_percent,
+    discount_stacking: DISCOUNT_STACKINGS.includes(r.discount_stacking as DiscountStacking)
+      ? r.discount_stacking as DiscountStacking : d.discount_stacking,
+    floor_percent: num(r.floor_percent) ?? d.floor_percent,
+  };
+}
+
+/** Pourcentage valable pour le réglage (0 à 100) ; null sinon. */
+export function validPercent(value: string | number): number | null {
+  if (typeof value === "string" && value.trim() === "") return null;
+  const n = Number(typeof value === "string" ? value.replace(",", ".") : value);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+
+/** Euros → centimes, arrondis comme dans les fonctions de paiement. */
+export const toCents = (euros: number) => Math.round((Number(euros) || 0) * 100);
+
+/** Commission et versement en euros, à partir du calcul du serveur. */
+export function commissionSplit(amountEuros: number, result: CommissionResult | null) {
+  const amountCents = toCents(amountEuros);
+  if (!result) return null;
+  return {
+    rate: result.rate,
+    commission: result.feeCents / 100,
+    payout: (amountCents - result.feeCents) / 100,
+  };
+}
+
+/** Taux lisible : 10 → « 10 », 6.1 → « 6,1 » (fr) ; au plus deux décimales. */
+export function formatRate(rate: number, locale = "fr"): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(rate);
+}
+
+/** Le réglage tel qu'on le tape à l'écran (pourcentages en texte). */
+export type CommissionDraft = {
+  commission_mode: CommissionMode;
+  flat_percent: string;
+  apply_plan_discount: boolean;
+  member_discount_percent: string;
+  discount_stacking: DiscountStacking;
+  floor_percent: string;
+};
+
+export const settingsToDraft = (s: CommissionSettings): CommissionDraft => ({
+  commission_mode: s.commission_mode,
+  flat_percent: String(s.flat_percent),
+  apply_plan_discount: s.apply_plan_discount,
+  member_discount_percent: String(s.member_discount_percent),
+  discount_stacking: s.discount_stacking,
+  floor_percent: String(s.floor_percent),
+});
+
+/** Brouillon → réglage, ou null si un pourcentage n'est pas un nombre de 0 à 100. */
+export function draftToSettings(d: CommissionDraft): CommissionSettings | null {
+  const flat = validPercent(d.flat_percent);
+  const member = validPercent(d.member_discount_percent);
+  const floor = validPercent(d.floor_percent);
+  if (flat === null || member === null || floor === null) return null;
+  return {
+    commission_mode: d.commission_mode,
+    flat_percent: flat,
+    apply_plan_discount: d.apply_plan_discount,
+    member_discount_percent: member,
+    discount_stacking: d.discount_stacking,
+    floor_percent: floor,
+  };
 }
