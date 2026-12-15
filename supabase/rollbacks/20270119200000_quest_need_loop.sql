@@ -1,5 +1,5 @@
 -- Retour en arrière de 20270119200000_quest_need_loop.sql (boucle du besoin).
--- Remet propose_need_contribution (20261127210000), home_pending_actions et notification_fr_text (20270119160000)
+-- Remet propose_need_contribution (20261127210000), home_pending_actions (20270119160000) et notification_fr_text (20270119170000)
 -- tels qu'ils étaient, puis retire ce que la migration a ajouté. Les réponses à plusieurs, les liens de visio des
 -- besoins et les conversations de réponse sont perdus (les conversations elles-mêmes restent, sans leur rattachement) ;
 -- les inscriptions au registre faites à l'acceptation restent. Les liens Jitsi écrits dans bookings.call_url restent.
@@ -297,7 +297,12 @@ BEGIN
     ('territoryStewardRefused', 'Demande de stewardship non retenue', 'Votre demande pour {{territory}} n''a pas été retenue'),
     ('territoryStewardInvited', 'Invitation à devenir steward de {{territory}}', '{{actor}} vous invite à rejoindre les stewards de {{territory}} : à accepter ou refuser'),
     ('territoryStewardInvitationAccepted', 'Invitation acceptée : {{territory}}', '{{actor}} a rejoint les stewards de {{territory}}'),
-    ('territoryStewardInvitationDeclined', 'Invitation déclinée : {{territory}}', '{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}')
+    ('territoryStewardInvitationDeclined', 'Invitation déclinée : {{territory}}', '{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}'),
+    -- retraits de Coins (20270119170000)
+    ('coinWithdrawalApproved', 'Retrait validé', 'Votre retrait de {{coins}} Coins est validé : le virement va suivre'),
+    ('coinWithdrawalRejected', 'Retrait non retenu', 'Votre retrait de {{coins}} Coins n''a pas été retenu : les Coins restent sur votre solde. {{note}}'),
+    ('coinWithdrawalCompleted', 'Retrait versé', 'Le virement de votre retrait de {{coins}} Coins est parti vers votre compte Stripe'),
+    ('coinWithdrawalFailed', 'Retrait non versé', 'Le virement de votre retrait de {{coins}} Coins n''a pas pu partir : les Coins sont revenus sur votre solde')
   ) AS v(k, ti, bo) WHERE v.k = p_key;
   IF title IS NULL THEN RAISE EXCEPTION 'Unknown notification text %', p_key; END IF;
   FOR kv IN SELECT e.key, e.value FROM jsonb_each_text(coalesce(p_params, '{}'::jsonb)) e LOOP

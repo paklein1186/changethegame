@@ -28,8 +28,8 @@
 -- refuse) : les politiques d'origine laissaient l'auteur marquer sa proposition acceptée, et le propriétaire la
 -- remettre en attente pour la payer deux fois.
 --
--- Fonctions reprises en entier : propose_need_contribution (20261127210000), home_pending_actions et
--- notification_fr_text (20270119160000).
+-- Fonctions reprises en entier : propose_need_contribution (20261127210000), home_pending_actions (20270119160000)
+-- et notification_fr_text (20270119170000).
 -- Retour en arrière : supabase/rollbacks/20270119200000_quest_need_loop.sql. Test : supabase/tests/quest_need_loop_rls.sql.
 
 -- ─── 1. Réglages et état du besoin ───────────────────────────────────────────────────────────────────────────────
@@ -1052,7 +1052,7 @@ REVOKE ALL ON FUNCTION public.home_pending_actions() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.home_pending_actions() TO authenticated;
 
 -- ─── 15. Textes des notifications (repli français, en phase avec src/i18n/fr.json) ────────────────────────────────
--- notification_fr_text repris en entier de 20270119160000 ; sept clés ajoutées à la fin.
+-- notification_fr_text repris en entier de 20270119170000 ; sept clés ajoutées à la fin.
 CREATE OR REPLACE FUNCTION public.notification_fr_text(p_key text, p_params jsonb, OUT title text, OUT body text)
 LANGUAGE plpgsql IMMUTABLE AS $$
 DECLARE kv record;
@@ -1133,6 +1133,11 @@ BEGIN
     ('territoryStewardInvited', 'Invitation à devenir steward de {{territory}}', '{{actor}} vous invite à rejoindre les stewards de {{territory}} : à accepter ou refuser'),
     ('territoryStewardInvitationAccepted', 'Invitation acceptée : {{territory}}', '{{actor}} a rejoint les stewards de {{territory}}'),
     ('territoryStewardInvitationDeclined', 'Invitation déclinée : {{territory}}', '{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}'),
+    -- retraits de Coins (20270119170000)
+    ('coinWithdrawalApproved', 'Retrait validé', 'Votre retrait de {{coins}} Coins est validé : le virement va suivre'),
+    ('coinWithdrawalRejected', 'Retrait non retenu', 'Votre retrait de {{coins}} Coins n''a pas été retenu : les Coins restent sur votre solde. {{note}}'),
+    ('coinWithdrawalCompleted', 'Retrait versé', 'Le virement de votre retrait de {{coins}} Coins est parti vers votre compte Stripe'),
+    ('coinWithdrawalFailed', 'Retrait non versé', 'Le virement de votre retrait de {{coins}} Coins n''a pas pu partir : les Coins sont revenus sur votre solde'),
     -- boucle du besoin (20270119200000)
     ('needResponseReceived', 'Réponse à votre besoin « {{need}} »', '{{actor}} propose son aide pour « {{quest}} » : « {{proposal}} »'),
     ('needResponseRelayed', 'Aide proposée sur une quête sans membre', '{{actor}} propose son aide pour « {{need}} » ({{quest}}) : personne n''est joignable sur cette quête, à relayer au lieu'),

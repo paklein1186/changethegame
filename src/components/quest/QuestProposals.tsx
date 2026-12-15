@@ -9,6 +9,8 @@ import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { isOwnProposal, proposalDecisionRefusal } from "@/lib/questProposalDecision";
+import { needResponseErrorKey, needResponseHref, notifyNeedResponseDecided, questOpenToHelp } from "@/lib/needResponse";
+import { Link } from "react-router-dom";
 import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -228,14 +230,17 @@ export function QuestProposals({
     qc.invalidateQueries({ queryKey: ["quest-proposals", questId] });
     if (error) {
       const refusal = proposalDecisionRefusal(error.message);
+      // Refus de la boucle du besoin (invitations en attente, répartition, échange découverte exigé).
+      const loopRefusal = refusal ? null : needResponseErrorKey(error.message);
       toast({
         title: t("uiQuestProposals.actionImpossible"),
-        description: refusal ? t("uiQuestProposals." + refusal) : error.message,
+        description: refusal ? t("uiQuestProposals." + refusal) : loopRefusal ? t(`needResponse.errors.${loopRefusal}`) : error.message,
         variant: "destructive",
       });
       return;
     }
     qc.invalidateQueries({ queryKey: ["quest", questId] });
+    if (proposal.need_id) notifyNeedResponseDecided(proposal.id);
     if (decision === "reject") { toast({ title: t("uiQuestProposals.proposalDeclined") }); return; }
     const credits = Number((data as any)?.credits_granted ?? 0);
     const fiat = Number((data as any)?.fiat_to_follow ?? 0);
@@ -313,7 +318,8 @@ export function QuestProposals({
     return (b.upvotes_count ?? 0) - (a.upvotes_count ?? 0);
   });
 
-  const canSubmitProposal = currentUser.id && (questStatus === "OPEN_FOR_PROPOSALS" || questStatus === "OPEN");
+  // Une quête active reçoit aussi des contributions (décision de PA du 2026-12-15, comme le moteur de rapprochement).
+  const canSubmitProposal = currentUser.id && questOpenToHelp(questStatus);
   const pendingProposals = proposals.filter((p: any) => p.status === "PENDING");
 
   return (
@@ -497,6 +503,11 @@ export function QuestProposals({
                     </span>
                   </div>
                   <h4 className="font-semibold mt-1">{proposal.title}</h4>
+                  {proposal.need_id && (
+                    <Link to={needResponseHref(proposal.id)} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
+                      {t("needResponse.openRecord")} <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  )}
                   {proposal.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-3">{proposal.description}</p>}
                   <div className="flex items-center gap-3 mt-2 flex-wrap">
                     {proposal.requested_credits > 0 && (
