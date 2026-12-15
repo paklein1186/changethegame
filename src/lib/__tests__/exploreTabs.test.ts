@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { exploreLegacyRedirect, opportunitiesPageRedirect } from "../exploreTabs";
-import { MILESTONE_ROUTES } from "../milestoneRoutes";
 
 describe("anciennes adresses de l'onglet Opportunités", () => {
   it("mène l'onglet retiré et ses variantes à Besoins", () => {
@@ -25,10 +24,4 @@ describe("anciennes adresses de l'onglet Opportunités", () => {
     expect(opportunitiesPageRedirect("?tab=jobs&sub=opportunities")).toBe("/explore?tab=needs");
   });
 
-  it("plus aucun lien interne ne vise l'onglet retiré", () => {
-    for (const { to } of Object.values(MILESTONE_ROUTES)) {
-      expect(to.startsWith("/explore") ? exploreLegacyRedirect(to.slice(to.indexOf("?"))) : null).toBeNull();
-      expect(to).not.toBe("/opportunities");
-    }
-  });
 });

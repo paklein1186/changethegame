@@ -11577,22 +11577,6 @@
     "saveFailed": "Impossible d'enregistrer votre avancement",
     "lesson": "Leçon"
   },
-  "uiMilestonesHub": {
-    "markAsCompleted": "Marquer comme terminée",
-    "credits": "Crédits",
-    "yourJourney": "Votre parcours",
-    "trackYourProgressUnlockFeaturesAnd": "Suivez vos progrès, débloquez des fonctionnalités et gagnez des récompenses à mesure que vous avancez.",
-    "xpEarned": "XP gagnés",
-    "creditsEarned": "Crédits gagnés",
-    "completed": "Terminés (",
-    "noMilestonesCompletedYetStartExploring": "Aucun jalon terminé pour l'instant. Commencez à explorer !",
-    "badge": "Badge",
-    "overallProgress": "Progression globale",
-    "complete": "% terminé",
-    "remaining": "restants)",
-    "hide": "Masquer",
-    "show": "Afficher"
-  },
   "uiMyAgents": {
     "myAgents": "Mes agents",
     "agentsYouVeHiredAndCan": "Les agents que vous avez recrutés et pouvez déployer dans vos espaces.",
@@ -12752,33 +12736,6 @@
     "logarithmicStrong": "Logarithmique (fort)",
     "proportional": "Proportionnel"
   },
-  "uiMilestoneRoutes": {
-    "editYourProfile": "Modifier votre profil",
-    "browseGuilds": "Parcourir les guildes",
-    "goToFeed": "Aller au fil",
-    "browseQuests": "Parcourir les quêtes",
-    "exploreTerritories": "Explorer les territoires",
-    "editProfile": "Modifier le profil",
-    "openInbox": "Ouvrir la messagerie",
-    "goToWorkHub": "Aller à l'espace de travail",
-    "browseEvents": "Parcourir les événements",
-    "createAQuest": "Créer une quête",
-    "createAService": "Créer un service",
-    "myGuilds": "Mes guildes",
-    "createACourse": "Créer une formation",
-    "viewYourXp": "Voir vos XP",
-    "createAGuild": "Créer une guilde",
-    "viewShares": "Voir les parts",
-    "create": "Créer",
-    "readGuides": "Lire les guides",
-    "browseServices": "Parcourir les services",
-    "explorePeople": "Explorer les personnes",
-    "browseOpportunities": "Parcourir les besoins",
-    "setAvailability": "Définir les disponibilités",
-    "discover": "Découvrir",
-    "contribute": "Contribuer",
-    "structure": "Structure"
-  },
   "uiPersonaLabels": {
     "iWantToMakeSomethingNew": "Je veux créer quelque chose de nouveau",
     "bringAnIdeaIntoTheWorld": "Donner vie à une idée",
@@ -13752,10 +13709,6 @@
     "mostRecent": "Les plus récents",
     "mostPopular": "Les plus populaires",
     "mostRelevant": "Les plus pertinents"
-  },
-  "uiMilestoneEvidenceUploader": {
-    "supprimer": "Supprimer",
-    "envoi": "Envoi…"
   },
   "uiPartnersBlock": {
     "partners": "Partenaires",

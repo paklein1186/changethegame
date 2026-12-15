@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMyJourneys } from "@/hooks/useMyJourneys";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Clock, Copy, Route, SkipForward } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { entityHref, groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
+import { JOURNEYS_ANCHOR, entityHref, groupJourneys, isOptional, isRequired, isWaiting, nextStep, progress, stepHref, type Journey, type JourneyStep } from "@/lib/journeys";
 
 const SHOWN = 3;
 const NETWORKS_SHOWN = 5;
@@ -182,13 +182,21 @@ export function MyJourneys({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const [all, setAll] = useState(false);
   const { data = [] } = useMyJourneys(userId);
+  const { hash } = useLocation();
+  const ref = useRef<HTMLElement>(null);
+  const hasJourneys = data.length > 0;
 
-  if (!data.length) return null;
+  // L'ancienne page des jalons et ses notifications mènent ici (/#parcours) : on y descend une fois les parcours chargés.
+  useEffect(() => {
+    if (hasJourneys && hash === `#${JOURNEYS_ANCHOR}`) ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hasJourneys, hash]);
+
+  if (!hasJourneys) return null;
   const items = groupJourneys(data);
   const shown = all ? items : items.slice(0, SHOWN);
 
   return (
-    <section aria-labelledby="my-journeys-title">
+    <section ref={ref} id={JOURNEYS_ANCHOR} aria-labelledby="my-journeys-title" className="scroll-mt-20">
       <h2 id="my-journeys-title" className="mb-3 flex items-center gap-2 text-base font-semibold text-foreground">
         <Route className="h-4 w-4 text-primary" />{t("myJourneys.title")}
       </h2>
