@@ -228,6 +228,7 @@
 ## Agent payments
 
 - Agents are paid only through `pay_agent` (20270119280000), called with the person's own session: `agent-chat` and `unit-agent-chat` use `callerClient(authHeader)` (`_shared/agent-payment.ts`), never the service key, because the debit functions read `auth.uid()` (under the service key every paid use failed), and screens call it only to hire (`hireAgent`, `src/lib/agentPayment.ts`). The price and currency come from the agent row; every share is paid in the currency paid (credits stay credits, Coins stay Coins: `process_agent_payment` turned unpaid credits into withdrawable Coins and is now server-only); the creator never pays for their own agent; platform and commons shares are recorded in `revenue_share_records`, never poured into the $CTG commons wallet. A paid hire is never inserted from the browser (`agent_hires_insert_free_only`). `profiles.id` is not the account id: look profiles up by `user_id`. Rerun `supabase/tests/agent_payments_rls.sql` after touching them.
+- Per-action agent billing (`charge-agent-action`) answers 410 (PA's decision, 2026-12-15): nothing called it, it could not debit, and the request chose who earned. Rebuild it as a database function like `pay_agent` (caller from `auth.uid()`, price and data owner read from the database) only when a real agent needs it.
 
 ## Bookings
 
