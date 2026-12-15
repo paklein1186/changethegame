@@ -9,7 +9,6 @@ import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { isOwnProposal, proposalDecisionRefusal } from "@/lib/questProposalDecision";
-import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -51,19 +50,6 @@ export function QuestProposals({
   const { claimReward, spendCredits } = useXpCredits();
   const { plan } = usePlanLimits();
   const isOwner = currentUser.id === questOwnerId;
-
-  // Commission rules for payout estimates
-  const { data: commissionRules = [] } = useQuery({
-    queryKey: ["commission-rules"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("commission_rules" as any)
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order") as any;
-      return (data ?? []) as CommissionRule[];
-    },
-  });
 
   // Proposals
   const { data: proposals = [] } = useQuery({

@@ -2,20 +2,25 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { calculateCommission, COMMISSION_FLOOR, type CommissionRule } from "@/lib/commissionCalc";
+import { type CommissionRule } from "@/lib/commissionCalc";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useUserRoles } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { TrendingDown, Plus, Pencil, Trash2, Calculator, Loader2, Save } from "lucide-react";
+import { TrendingDown, Plus, Pencil, Trash2, Loader2, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminEconomyCommissions() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { toast } = useToast();
+  // Le barème n'est modifiable que par les superadmins (commission_rules, 20270119210000).
+  const currentUser = useCurrentUser();
+  const { isSuperAdmin } = useUserRoles(currentUser.id);
 
   const { data: rules = [], isLoading } = useQuery({
     queryKey: ["admin-commission-rules"],
@@ -50,10 +55,6 @@ export default function AdminEconomyCommissions() {
   const [editOrder, setEditOrder] = useState("0");
   const [saving, setSaving] = useState(false);
 
-  // Calculator state
-  const [calcAmount, setCalcAmount] = useState("1000");
-  const [calcPlan, setCalcPlan] = useState("FREE");
-
   const openAdd = () => {
     setEditId(null); setEditMin("0"); setEditMax(""); setEditPct("10"); setEditDesc(""); setEditOrder(String(rules.length + 1)); setEditOpen(true);
   };
@@ -71,13 +72,16 @@ export default function AdminEconomyCommissions() {
       description: editDesc || null,
       sort_order: Number(editOrder) || 0,
     };
-    if (editId) {
-      await (supabase.from("commission_rules" as any) as any).update(payload).eq("id", editId);
-    } else {
-      await (supabase.from("commission_rules" as any) as any).insert(payload);
+    const { data: written, error } = editId
+      ? await (supabase.from("commission_rules" as any) as any).update(payload).eq("id", editId).select("id")
+      : await (supabase.from("commission_rules" as any) as any).insert(payload).select("id");
+    setSaving(false);
+    if (error || !written?.length) {
+      toast({ title: t("adminCommissionSettings.saveFailed"), description: error?.message, variant: "destructive" });
+      return;
     }
     qc.invalidateQueries({ queryKey: ["admin-commission-rules"] });
-    setSaving(false); setEditOpen(false);
+    setEditOpen(false);
     toast({ title: editId ? t("uiAdminEconomyCommissions.ruleUpdated") : t("uiAdminEconomyCommissions.ruleAdded") });
   };
 
@@ -93,18 +97,14 @@ export default function AdminEconomyCommissions() {
   };
 
   const savePlanDiscount = async (planId: string, discount: number) => {
-    await supabase.from("subscription_plans").update({ commission_discount_percentage: discount } as any).eq("id", planId);
+    const { error } = await (supabase.rpc as any)("set_plan_commission_discount", { p_plan_id: planId, p_percent: discount });
+    if (error) {
+      toast({ title: t("adminCommissionSettings.saveFailed"), description: error.message, variant: "destructive" });
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["admin-plans-commission"] });
     toast({ title: t("uiAdminEconomyCommissions.planDiscountUpdated") });
   };
-
-  // Calculator
-  const selectedPlan = plans.find((p: any) => p.code === calcPlan);
-  const calcResult = calculateCommission({
-    amount: Number(calcAmount) || 0,
-    rules: rules.filter(r => r.is_active),
-    planDiscountPercent: (selectedPlan as any)?.commission_discount_percentage ?? 0,
-  });
 
   return (
     <div className="space-y-6">
@@ -112,11 +112,11 @@ export default function AdminEconomyCommissions() {
         <h2 className="font-display text-2xl font-bold flex items-center gap-2">
           <TrendingDown className="h-6 w-6 text-primary" /> {t("uiAdminEconomyCommissions.commissionRules")}
         </h2>
-        <Button onClick={openAdd} size="sm"><Plus className="h-4 w-4 mr-1" /> {t("uiAdminEconomyCommissions.addTier")}</Button>
+        {isSuperAdmin && <Button onClick={openAdd} size="sm"><Plus className="h-4 w-4 mr-1" /> {t("uiAdminEconomyCommissions.addTier")}</Button>}
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {t("uiAdminEconomyCommissions.degressiveCommissionTiersAppliedToMission")} {COMMISSION_FLOOR}{t("uiAdminEconomyCommissions.minimum")}
+        {t("uiAdminEconomyCommissions.tiersHelp")}
       </p>
 
       {/* Rules table */}
@@ -140,12 +140,12 @@ export default function AdminEconomyCommissions() {
                   <td className="p-3">€{r.min_amount.toLocaleString()} – {r.max_amount != null ? `€${r.max_amount.toLocaleString()}` : "∞"}</td>
                   <td className="p-3"><Badge variant="secondary" className="font-mono">{r.commission_percentage}%</Badge></td>
                   <td className="p-3 text-muted-foreground">{r.description || "—"}</td>
-                  <td className="p-3 text-center"><Switch checked={r.is_active} onCheckedChange={() => toggleActive(r)} /></td>
+                  <td className="p-3 text-center"><Switch checked={r.is_active} disabled={!isSuperAdmin} onCheckedChange={() => toggleActive(r)} /></td>
                   <td className="p-3 text-right">
-                    <div className="flex items-center justify-end gap-1">
+                    {isSuperAdmin && <div className="flex items-center justify-end gap-1">
                       <Button variant="ghost" size="sm" onClick={() => openEdit(r)}><Pencil className="h-3.5 w-3.5" /></Button>
                       <Button variant="ghost" size="sm" onClick={() => deleteRule(r.id)} className="text-destructive"><Trash2 className="h-3.5 w-3.5" /></Button>
-                    </div>
+                    </div>}
                   </td>
                 </tr>
               ))}
@@ -168,36 +168,15 @@ export default function AdminEconomyCommissions() {
                 defaultValue={(p as any).commission_discount_percentage ?? 0}
                 min={0}
                 max={99}
-                onBlur={(e) => savePlanDiscount(p.id, Number(e.target.value) || 0)}
+                disabled={!isSuperAdmin}
+                onBlur={(e) => {
+                  const next = Number(e.target.value) || 0;
+                  if (next !== Number(p.commission_discount_percentage ?? 0)) savePlanDiscount(p.id, next);
+                }}
               />
               <span className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.discount")}</span>
             </div>
           ))}
-        </div>
-      </Card>
-
-      {/* Commission Calculator */}
-      <Card className="p-5 space-y-4">
-        <h3 className="font-semibold text-sm flex items-center gap-2">
-          <Calculator className="h-4 w-4 text-primary" /> {t("uiAdminEconomyCommissions.commissionCalculator")}
-        </h3>
-        <div className="flex items-center gap-3">
-          <div>
-            <label className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.missionAmount")}</label>
-            <Input type="number" value={calcAmount} onChange={e => setCalcAmount(e.target.value)} className="w-32" />
-          </div>
-          <div>
-            <label className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.plan")}</label>
-            <select value={calcPlan} onChange={e => setCalcPlan(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
-              {plans.map((p: any) => <option key={p.code} value={p.code}>{p.name}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-          <div className="rounded-md bg-muted/50 p-3"><p className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.baseRate")}</p><p className="font-bold">{calcResult.baseRate}%</p></div>
-          <div className="rounded-md bg-muted/50 p-3"><p className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.afterPlan")}</p><p className="font-bold">{calcResult.afterPlanDiscount}%</p></div>
-          <div className="rounded-md bg-primary/5 p-3"><p className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.finalRate")}</p><p className="font-bold text-primary">{calcResult.finalRate}%</p></div>
-          <div className="rounded-md bg-primary/5 p-3"><p className="text-xs text-muted-foreground">{t("uiAdminEconomyCommissions.payout")}</p><p className="font-bold text-primary">€{calcResult.payoutAmount.toLocaleString()}</p></div>
         </div>
       </Card>
 
