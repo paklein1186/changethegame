@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { notifyDecisionVote } from "@/lib/broadcastNotifications";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
 import { formatDistanceToNow, isPast, isFuture, format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -510,7 +509,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
   const { t } = useTranslation();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
   const [objReason, setObjReason] = useState("");
 
   // Fetch guild governance model for display
@@ -553,12 +552,8 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
       p_related_entity_type: 'decision',
     } as any).then(() => {});
 
-    // Grant XP for governance vote
-    grantXp(currentUserId, {
-      type: XP_EVENT_TYPES.GOVERNANCE_VOTE_CAST,
-      relatedEntityType: "decision",
-      relatedEntityId: decision.id,
-    });
+    // XP du vote : la base relit le vote, une fois par décision.
+    claimReward("governance_vote", decision.id);
 
     qc.invalidateQueries({ queryKey: ["decision-votes", decision.id] });
     onRefresh();

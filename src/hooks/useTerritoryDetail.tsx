@@ -127,26 +127,19 @@ export function useToggleExcerptUpvote() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
 
   return useMutation({
-    mutationFn: async ({ excerptId, userId, isUpvoted, authorUserId }: {
+    mutationFn: async ({ excerptId, userId, isUpvoted }: {
       excerptId: string; userId: string; isUpvoted: boolean; authorUserId: string | null;
     }) => {
       if (isUpvoted) {
         await supabase.from("territory_excerpt_upvotes" as any).delete().eq("excerpt_id", excerptId).eq("user_id", userId);
       } else {
         await supabase.from("territory_excerpt_upvotes" as any).insert({ excerpt_id: excerptId, user_id: userId } as any);
-        // Award XP to author
-        if (authorUserId && authorUserId !== userId) {
-          try {
-            await grantXp(authorUserId, { type: XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_AUTHOR as any, relatedEntityId: excerptId });
-          } catch { // ignored
-          }
-        }
-        // Small XP for curator
+        // XP de l'auteur (annoncée, comme avant) et petite XP de la personne qui vote : la base relit le vote.
         try {
-          await grantXp(userId, { type: XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_CURATOR as any, relatedEntityId: excerptId }, true);
+          await claimReward("excerpt_upvote", excerptId, [XP_EVENT_TYPES.TERRITORY_EXCERPT_UPVOTE_AUTHOR]);
         } catch { // ignored
         }
       }
@@ -165,7 +158,7 @@ export function useCreateExcerpt() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
 
   return useMutation({
     mutationFn: async (entry: {
@@ -189,11 +182,7 @@ export function useCreateExcerpt() {
       qc.invalidateQueries({ queryKey: ["territory-excerpts", vars.territory_id] });
       toast({ title: t("uiUseTerritoryDetail.excerptSavedToLibrary") });
       try {
-        await grantXp(vars.created_by_user_id, {
-          type: XP_EVENT_TYPES.TERRITORY_EXCERPT_CREATED as any,
-          relatedEntityId: (data as any)?.id,
-          territoryId: vars.territory_id,
-        });
+        await claimReward("excerpt_created", (data as any)?.id);
       } catch { // ignored
       }
     },

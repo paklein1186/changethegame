@@ -5920,7 +5920,11 @@
     "fiatOnly": "Fiat (€) only",
     "ctgFiat": "$CTG + Fiat (€)",
     "user": "User",
-    "discuss": "Discuss"
+    "discuss": "Discuss",
+    "selfAcceptRefused": "You cannot accept your own proposal: someone else who decides on this quest has to.",
+    "escrowInsufficient": "The quest's escrow does not cover the requested credits. The proposal stays pending.",
+    "creditsPaidFromEscrow": "{{credits}} credits paid from the quest's escrow.",
+    "fiatToSettle": "€{{amount}} to settle directly with the contributor."
   },
   "uiQuestWorkTab": {
     "coins": "Coins"
@@ -15241,6 +15245,25 @@
     "onlyLeads": "Only the quest's leads can close it",
     "alreadyClosed": "This quest is already closed"
   },
+  "questEscrow": {
+    "creditsNotPaidTitle": "Credits not paid",
+    "creditsNotPaid_one": "{{credits}} credits were not paid to {{count}} person: the quest's escrow does not cover them.",
+    "creditsNotPaid_other": "{{credits}} credits were not paid to {{count}} people: the quest's escrow does not cover them.",
+    "creditsPaid_one": "{{credits}} credits paid to {{count}} participant, from the quest's escrow",
+    "creditsPaid_other": "{{credits}} credits paid to each of {{count}} participants, from the quest's escrow",
+    "errors": {
+      "sign_in": "Sign in to continue.",
+      "invalid_request": "Incomplete request: reload the page and try again.",
+      "invalid_amount": "Invalid amount: a positive number, to the cent, in the chosen currency.",
+      "not_lead": "Only the quest's leads manage its escrow.",
+      "balance_insufficient": "Your balance is not enough for this amount.",
+      "invalid_recipients": "Invalid list of recipients.",
+      "duplicate_recipient": "The same person appears twice in the distribution.",
+      "not_member": "A recipient is not a member of the quest (contributor or above, or a verified contribution).",
+      "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
+      "direct_write": "The escrow only changes through funding or a distribution."
+    }
+  },
   "guildQuestNeeds": {
     "title": "Quest needs ({{count}})",
     "subtitle": "What the guild's quests need, and who in the network has the skills to help.",
@@ -16838,20 +16861,6 @@
     "noMatch": "No territory with this name.",
     "remove": "Remove {{name}}",
     "fromProfile": "Taken from your profile: remove some or add others."
-  },
-  "questEscrow": {
-    "errors": {
-      "sign_in": "Sign in to continue.",
-      "invalid_request": "Incomplete request: reload the page and try again.",
-      "invalid_amount": "Invalid amount: a positive number, to the cent, in the chosen currency.",
-      "not_lead": "Only the quest's leads manage its escrow.",
-      "balance_insufficient": "Your balance is not enough for this amount.",
-      "invalid_recipients": "Invalid list of recipients.",
-      "duplicate_recipient": "The same person appears twice in the distribution.",
-      "not_member": "A recipient is not a member of the quest (contributor or above, or a verified contribution).",
-      "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
-      "direct_write": "The escrow only changes through funding or a distribution."
-    }
   },
   "companyClaim": {
     "notice": "Page added by a network that mentions this organisation: it has no manager yet.",

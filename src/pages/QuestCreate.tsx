@@ -22,7 +22,6 @@ import { usePlanLimits, EXTRA_QUEST_CREDIT_COST } from "@/hooks/usePlanLimits";
 import { useRateLimit } from "@/hooks/useRateLimit";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { usePersona } from "@/hooks/usePersona";
-import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
 import { escrowErrorText, fundQuestEscrow } from "@/lib/questEscrow";
 import { CommissionEstimator } from "@/components/quest/CommissionEstimator";
 import { FundingPoolWizard } from "@/components/quest/FundingPoolWizard";
@@ -69,7 +68,7 @@ export default function QuestCreate() {
   const qc = useQueryClient();
   const limits = usePlanLimits();
   const { checkRateLimit, isChecking } = useRateLimit();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
   const { persona } = usePersona();
 
   const { data: topics } = useTopics();
@@ -535,11 +534,8 @@ export default function QuestCreate() {
         if (fundError) toast({ title: escrowErrorText(t, fundError), variant: "destructive" });
       }
 
-      await grantXp(currentUser.id, {
-        type: XP_EVENT_TYPES.QUEST_CREATED,
-        relatedEntityType: "Quest",
-        relatedEntityId: quest.id,
-      }, true);
+      // XP : la base relit la quête et fixe le montant.
+      await claimReward("quest_created", quest.id, false);
 
       // Auto-follow the new quest
       await autoFollowEntity(currentUser.id, "QUEST", quest.id);

@@ -8,11 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { closingSummary, type RemainingChoice } from "@/lib/questClosing";
 
 interface Props {
-  quest: { id: string; title: string; created_by_user_id: string; credit_reward?: number | null; credit_budget?: number | null };
+  quest: { id: string; title: string; created_by_user_id: string; credit_reward?: number | null };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onClosed?: () => void;
@@ -32,7 +31,6 @@ interface CloseResult {
 export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const currentUser = useCurrentUser();
   const distributeCompletionRewards = useQuestCompletionRewards();
   const [choice, setChoice] = useState<RemainingChoice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,8 +59,7 @@ export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props)
       return;
     }
     const res = data as CloseResult;
-    const { data: participants } = await supabase.from("quest_participants").select("user_id, status").eq("quest_id", quest.id);
-    await distributeCompletionRewards(quest, (participants ?? []) as { user_id: string; status: string | null }[], currentUser.id, res.validated ?? []);
+    await distributeCompletionRewards(quest, res.validated ?? []);
     setBusy(false);
     toast.success(t("questClosing.done"), {
       description: t("questClosing.doneDetail", { validated: res.validated?.length ?? 0, blocked: res.blocked, contributions: res.contributions }),

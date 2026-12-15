@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES } from "@/lib/xpCreditsConfig";
 
 export const MEMORY_CATEGORIES = [
   { value: "ECONOMY", get label() { return i18n.t("uiUseTerritoryMemory.economy"); }, icon: "💰" },
@@ -132,7 +131,7 @@ export function useAddTerritoryMemory() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { grantXp } = useXpCredits();
+  const { claimReward } = useXpCredits();
 
   return useMutation({
     mutationFn: async (entry: {
@@ -159,12 +158,7 @@ export function useAddTerritoryMemory() {
 
       // Grant XP for contribution
       try {
-        await grantXp(vars.created_by_user_id, {
-          type: XP_EVENT_TYPES.TERRITORY_MEMORY_CONTRIBUTED as any,
-          relatedEntityType: "TERRITORY_MEMORY",
-          relatedEntityId: (data as any)?.id,
-          territoryId: vars.territory_id,
-        });
+        await claimReward("territory_memory", (data as any)?.id);
       } catch {
         // Non-critical — don't block the main flow
       }

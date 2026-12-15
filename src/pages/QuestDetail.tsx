@@ -52,8 +52,8 @@ import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { FeedSection } from "@/components/feed/FeedSection";
 import { GuildDiscussionTab } from "@/components/guild/GuildDiscussionTab";
-import { computeLevelFromXp, XP_EVENT_TYPES, XP_REWARDS, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
-import { useXpCredits } from "@/hooks/useXpCredits";
+import { computeLevelFromXp, XP_EVENT_TYPES, XP_REWARDS } from "@/lib/xpCreditsConfig";
+import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
 import { QuestSubtasks } from "@/components/guild/QuestSubtasks";
 import { CTGEstimateBlock } from "@/components/ctg/CTGIntegrationWidgets";
 import { SectionBanner, HintTooltip, HINTS } from "@/components/onboarding/ContextualHint";
@@ -242,7 +242,7 @@ export default function QuestDetail() {
   useDocumentTitle(quest?.title);
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { grantXp, grantCredits, spendCredits } = useXpCredits();
+  const distributeCompletionRewards = useQuestCompletionRewards();
   const { isFollowing, toggle: toggleFollow } = useFollow(FollowTargetType.QUEST, id!);
   const { toCoins, rate: coinsRate } = useCoinsRate();
   const navigate = useNavigate();
@@ -645,58 +645,10 @@ export default function QuestDetail() {
     }
 
     // ─── Quest Completion: award XP & credits ───────────────
-    if (isBecomingCompleted) {
-      // Award XP to creator
-      await grantXp(quest.created_by_user_id, {
-        type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-        relatedEntityType: "quest",
-        relatedEntityId: quest.id,
-      });
-
-      // Award XP and credit rewards to all participants
-      const activeParticipants = (participants || []).filter(
-        (p: any) => p.status === "ACCEPTED" && p.user_id !== quest.created_by_user_id
-      );
-
-      for (const p of activeParticipants) {
-        // XP for each participant
-        await grantXp(p.user_id, {
-          type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-          relatedEntityType: "quest",
-          relatedEntityId: quest.id,
-        }, true);
-      }
-
-      // Distribute credit rewards to all participants (including creator)
-      const creditRewardPerUser = quest.credit_reward;
-      if (creditRewardPerUser > 0) {
-        const allEligible = (participants || []).filter((p: any) => p.status === "ACCEPTED");
-        for (const p of allEligible) {
-          await grantCredits(p.user_id, {
-            type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-            amount: creditRewardPerUser,
-            source: `Quest completed: ${quest.title}`,
-            relatedEntityType: "quest",
-            relatedEntityId: quest.id,
-          }, true);
-        }
-        toast({ title: `${creditRewardPerUser} credits awarded to ${allEligible.length} participant(s)` });
-      }
-
-      // Deduct credit budget from creator if set
-      const creditBudget = Number((quest as any).credit_budget) || 0;
-      if (creditBudget > 0 && currentUser.id) {
-        await spendCredits(currentUser.id, {
-          type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT,
-          amount: creditBudget,
-          source: `Quest budget: ${quest.title}`,
-          relatedEntityType: "quest",
-          relatedEntityId: quest.id,
-        });
-      }
-
-      toast({ title: t("uiQuestDetail.questCompleted"), description: t("uiQuestDetail.xpAndRewardsHaveBeenDistributed") });
-    }
+    // Même règle que « Clôturer la quête » et les réglages (useQuestCompletionRewards) : la base relit la quête close,
+    // fixe les montants, prend les crédits sur le séquestre de la quête et ne paie qu'une fois. Rien n'est plus dépensé
+    // sur le solde de la personne qui clôt : le budget est passé au séquestre à la publication.
+    if (isBecomingCompleted) await distributeCompletionRewards(quest as any);
 
     // ─── Quest Cancellation: refund all credit funding ──────
     if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
