@@ -156,9 +156,11 @@ describe("migration 20270119160000", () => {
   it("garde les liens stewardship par un déclencheur à part, en insertion et en modification", () => {
     expect(SQL).toContain("CREATE TRIGGER trg_trust_edges_territory_stewardship_guard");
     expect(SQL).toMatch(/BEFORE INSERT OR UPDATE OF edge_type, from_node_type, from_node_id, to_node_type, to_node_id, status ON public\.trust_edges/);
-    // Ni renewal_credit_granted ni process_trust_renewal : une autre branche les reprend.
-    expect(SQL).not.toContain("renewal_credit_granted");
-    expect(SQL).not.toContain("process_trust_renewal");
+    // La garde ne touche pas à renewal_credit_granted : seul process_trust_renewal, repris en fin de migration
+    // pour refuser les stewardships, en parle.
+    const avantRenouvellement = SQL.slice(0, SQL.indexOf("CREATE OR REPLACE FUNCTION public.process_trust_renewal"));
+    expect(avantRenouvellement).not.toContain("renewal_credit_granted");
+    expect(SQL).toContain("Une stewardship ne se renouvelle pas");
   });
 
   it("un admin de la plateforme peut se nommer lui-même ; personne d'autre ne décide sa propre demande", () => {
