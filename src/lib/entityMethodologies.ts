@@ -2,9 +2,10 @@ import type { EntityMethodologies, MethodologyActivity } from "@/hooks/useMethod
 
 /**
  * Méthodologies d'une guilde ou d'une organisation.
- * - Une guilde a un onglet « Méthodologies » (PA, 2026-12-15) dès qu'elle en édite, en emploie ou que ses membres en
- *   pratiquent : la guilde qui centralise les fiches (AGORA2030) y montre son catalogue, chaque autre guilde celles
- *   qui lui sont propres. Son aperçu n'en montre que quatre, les plus actives, et « Voir les N » ouvre l'onglet.
+ * - Une guilde a un onglet « Méthodologies » (PA, 2026-12-15) dès qu'elle en référence, en édite, en emploie ou que
+ *   ses membres en pratiquent : la guilde qui centralise les fiches (AGORA 2030) y montre son catalogue
+ *   (`methodologies.catalog_guild_id`, groupe « Catalogue », en premier), chaque autre guilde celles qui lui sont
+ *   propres. Son aperçu n'en montre que quatre, les plus actives, et « Voir les N » ouvre l'onglet.
  * - Une organisation garde le bloc de six et « Voir les N » vers Explorer › Méthodologies filtré
  *   (`?structure=COMPANY:<id>`).
  */
@@ -12,7 +13,10 @@ export const ENTITY_METHODOLOGIES_SHOWN = 6;
 export const GUILD_METHODOLOGIES_OVERVIEW = 4;
 
 export type StructureRef = { type: "GUILD" | "COMPANY"; id: string };
-export type MethodologyRelation = "published" | "uses" | "members";
+export type MethodologyRelation = "catalog" | "published" | "uses" | "members";
+
+/** Ordre des groupes : le catalogue d'abord quand il existe, puis éditées, employées, pratiquées par les membres. */
+export const METHODOLOGY_RELATIONS: readonly MethodologyRelation[] = ["catalog", "published", "uses", "members"];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -29,16 +33,21 @@ export function parseStructureParam(value: string | null | undefined): Structure
 export function entityMethodologyIds(data: EntityMethodologies | undefined): Set<string> {
   const ids = new Set<string>();
   if (!data) return ids;
-  for (const m of [...data.published, ...data.uses, ...data.members]) ids.add(m.methodology_id);
+  for (const m of [...(data.catalog ?? []), ...data.published, ...data.uses, ...data.members]) ids.add(m.methodology_id);
   return ids;
 }
 
-/** Le lien le plus fort de chaque méthodologie avec la structure : éditée, sinon employée, sinon pratiquée par ses membres. */
+/**
+ * Le lien le plus fort de chaque méthodologie avec la structure, dans l'ordre des groupes : au catalogue de la guilde,
+ * sinon éditée, sinon employée, sinon pratiquée par ses membres. Le catalogue l'emporte : c'est l'ensemble que la guilde
+ * rassemble, une fiche qu'elle édite et référence aussi y reste.
+ */
 export function methodologyRelations(data: EntityMethodologies | undefined): Map<string, MethodologyRelation> {
   const out = new Map<string, MethodologyRelation>();
   for (const m of data?.members ?? []) out.set(m.methodology_id, "members");
   for (const m of data?.uses ?? []) out.set(m.methodology_id, "uses");
   for (const m of data?.published ?? []) out.set(m.methodology_id, "published");
+  for (const m of data?.catalog ?? []) out.set(m.methodology_id, "catalog");
   return out;
 }
 
@@ -55,7 +64,7 @@ export function rankEntityMethodologies(data: EntityMethodologies | undefined, a
   const peopleHere = new Map<string, number>();
   const updated = new Map<string, string>();
   for (const m of data?.members ?? []) peopleHere.set(m.methodology_id, m.people.length);
-  for (const m of [...(data?.members ?? []), ...(data?.uses ?? []), ...(data?.published ?? [])]) {
+  for (const m of [...(data?.members ?? []), ...(data?.uses ?? []), ...(data?.published ?? []), ...(data?.catalog ?? [])]) {
     if (m.updated_at && (updated.get(m.methodology_id) ?? "") < m.updated_at) updated.set(m.methodology_id, m.updated_at);
   }
   return [...entityMethodologyIds(data)].sort((a, b) =>
@@ -65,7 +74,8 @@ export function rankEntityMethodologies(data: EntityMethodologies | undefined, a
 }
 
 /**
- * Ce que le bloc montre : `limit` méthodologies au plus, groupées en éditées → employées → pratiquées, et le total.
+ * Ce que le bloc montre : `limit` méthodologies au plus, groupées en catalogue → éditées → employées → pratiquées, et
+ * le total.
  * Avec `rankedIds`, ce sont les premières de ce classement ; sinon les premières de chaque groupe dans l'ordre.
  */
 export function entityMethodologyBlock(data: EntityMethodologies | undefined, limit = ENTITY_METHODOLOGIES_SHOWN, rankedIds?: string[]) {
@@ -74,7 +84,7 @@ export function entityMethodologyBlock(data: EntityMethodologies | undefined, li
   if (rankedIds) {
     for (const id of rankedIds) if (kept.size < limit && relations.has(id)) kept.add(id);
   } else {
-    for (const m of [...(data?.published ?? []), ...(data?.uses ?? []), ...(data?.members ?? [])]) {
+    for (const m of [...(data?.catalog ?? []), ...(data?.published ?? []), ...(data?.uses ?? []), ...(data?.members ?? [])]) {
       if (kept.size < limit) kept.add(m.methodology_id);
     }
   }
@@ -84,6 +94,7 @@ export function entityMethodologyBlock(data: EntityMethodologies | undefined, li
     return order ? out.sort((a, b) => (order.get(a.methodology_id) ?? 0) - (order.get(b.methodology_id) ?? 0)) : out;
   };
   return {
+    catalog: pick(data?.catalog ?? [], "catalog"),
     published: pick(data?.published ?? [], "published"),
     uses: pick(data?.uses ?? [], "uses"),
     members: pick(data?.members ?? [], "members"),

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { fr as frLocale, enUS } from "date-fns/locale";
 import {
-  BadgeCheck, BookOpen, Building2, Compass, FileText, GitBranch, History, Languages, Link2, Loader2, Pencil, Scissors,
+  BadgeCheck, BookOpen, Building2, Compass, Library, FileText, GitBranch, History, Languages, Link2, Loader2, Pencil, Scissors,
   ShieldCheck, Upload, UserPlus, Users, X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -38,7 +38,7 @@ import {
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
 import {
   DOCUMENTS_BUCKET, FACET_KINDS, audienceLabel, canEditMethodology, documentPath, documentTitleIsUrl, facetLabel,
-  licenseToConfirm, methodologyErrorKey, sortPractitioners,
+  licenseToConfirm, methodologyCatalogMention, methodologyErrorKey, sortPractitioners,
 } from "@/lib/methodologies";
 import {
   methodologyLanguage, methodologyReading, methodologySummary, methodologyText, methodologyTitle,
@@ -249,6 +249,7 @@ export default function MethodologyDetail() {
   const summary = methodologySummary(m, lng);
   const description = methodologyText(m, "description", lng);
   const reading = methodologyReading(m, lng);
+  const catalog = methodologyCatalogMention(m);
 
   const createVariant = async () => {
     try {
@@ -292,6 +293,11 @@ export default function MethodologyDetail() {
                 <Link to={m.publisher.type === "GUILD" ? `/guilds/${m.publisher.id}` : `/companies/${m.publisher.id}`} className="hover:underline">
                   {t("methodologies.publishedBy", { name: m.publisher.name })}
                 </Link>
+              </Badge>
+            )}
+            {catalog && (
+              <Badge variant="secondary" className="gap-1"><Library className="h-3 w-3" />
+                <Link to={catalog.href} className="hover:underline">{t("methodologies.referencedBy", { name: catalog.name })}</Link>
               </Badge>
             )}
           </div>
