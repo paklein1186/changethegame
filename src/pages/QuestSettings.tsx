@@ -51,7 +51,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
-import { escrowErrorText, fundQuestEscrow } from "@/lib/questEscrow";
+import { escrowErrorText, fundQuestEscrow, refundQuestFunding, refundSummaryText } from "@/lib/questEscrow";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { QuestAccessSettings } from "@/components/quest/QuestAccessSettings";
 import { QuestRegisterSettings } from "@/components/quest/QuestRegisterSettings";
@@ -238,12 +238,13 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
     // Quest Completion: award XP & credits (même règle que « Clôturer la quête »)
     if (isBecomingCompleted) await distributeCompletionRewards(quest as any);
 
-    if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
-      const { error: refundError } = await supabase.rpc("refund_quest_funding" as any, { _quest_id: questId });
-      if (refundError) {
-        toast({ title: t("uiQuestSettings.refundFailed"), description: refundError.message, variant: "destructive" });
+    // La quête vient de passer « Annulée » : la base rend ce qui a vraiment été débité, une seule fois.
+    if (isBecomingCancelled && Number((quest as any).escrow_credits ?? 0) > 0) {
+      const { data: refund, error: refundError } = await refundQuestFunding(questId);
+      if (refundError !== null) {
+        toast({ title: t("uiQuestSettings.refundFailed"), description: escrowErrorText(t, refundError), variant: "destructive" });
       } else {
-        toast({ title: t("uiQuestSettings.creditsRefunded") });
+        toast({ title: t("uiQuestSettings.creditsRefunded"), description: refundSummaryText(t, refund) });
       }
     }
 
@@ -1006,13 +1007,24 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                           className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
                           onClick={async () => {
                             if (!confirm(t("uiQuestSettings.cancelThisQuestCreditContributionsWill"))) return;
-                            if ((quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
-                              await supabase.rpc("refund_quest_funding" as any, { _quest_id: quest.id });
+                            // D'abord l'annulation : la base ne rembourse qu'une quête annulée.
+                            const { error: cancelError } = await supabase.from("quests").update({ status: "CANCELLED" } as any).eq("id", quest.id);
+                            if (cancelError) {
+                              toast({ title: t("questEscrow.cancelFailed"), description: cancelError.message, variant: "destructive" });
+                              return;
                             }
-                            await supabase.from("quests").update({ status: "CANCELLED" } as any).eq("id", quest.id);
+                            let refundText: string | undefined;
+                            if (Number((quest as any).escrow_credits ?? 0) > 0) {
+                              const { data: refund, error: refundError } = await refundQuestFunding(quest.id);
+                              if (refundError !== null) {
+                                toast({ title: t("uiQuestSettings.refundFailed"), description: escrowErrorText(t, refundError), variant: "destructive" });
+                              } else {
+                                refundText = refundSummaryText(t, refund);
+                              }
+                            }
                             qc.invalidateQueries({ queryKey: ["quest", questId] });
                             qc.invalidateQueries({ queryKey: ["quest-settings", questId] });
-                            toast({ title: t("uiQuestSettings.questCancelled") });
+                            toast({ title: t("uiQuestSettings.questCancelled"), description: refundText });
                           }}
                         >
                           <Ban className="h-4 w-4 mr-1" /> {t("uiQuestSettings.cancelQuestRefund")}
