@@ -368,11 +368,9 @@ function GuildDetailView() {
     queryKey: dataKey(["guild-members-ctg", id, memberUserIds]),
     enabled: memberUserIds.length > 0,
     queryFn: async () => {
-      const { data } = await dataClient
-        .from("profiles")
-        .select("ctg_balance")
-        .in("user_id", memberUserIds);
-      return (data || []).reduce((sum: number, p: any) => sum + (p.ctg_balance ?? 0), 0);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data } = await (dataClient.rpc as any)("guild_members_ctg_total", { p_guild_id: id });
+      return Number(data ?? 0);
     },
   });
   const _fc = typeof guild?.features_config === "object" && guild?.features_config ? guild.features_config : {};

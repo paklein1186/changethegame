@@ -165,18 +165,7 @@ export function useValuePieActions() {
       // 5. Distribute tokens to each contributor's balance
       for (const entry of pieEntries) {
         try {
-          const { data: profile } = await supabase
-            .from("profiles" as any)
-            .select("coins_balance")
-            .eq("user_id", entry.contributor_id)
-            .single();
-
-          const currentBalance = Number((profile as any)?.coins_balance ?? 0);
-          await supabase
-            .from("profiles" as any)
-            .update({ coins_balance: currentBalance + entry.coins_awarded } as any)
-            .eq("user_id", entry.contributor_id);
-
+          // Le solde ne s'écrit pas depuis le navigateur (protect_profile_sensitive_fields) ni ne s'y lit.
           await supabase.from("coin_transactions" as any).insert({
             user_id: entry.contributor_id,
             amount: entry.coins_awarded,

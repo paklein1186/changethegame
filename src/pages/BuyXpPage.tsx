@@ -14,6 +14,7 @@ import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_BUNDLES, CREDIT_COSTS, ECONOMY_LABELS } from "@/lib/xpCreditsConfig";
+import { fetchMyBalances } from "@/lib/profileBalances";
 
 export default function BuyXpPage() {
   const { t } = useTranslation();
@@ -33,11 +34,7 @@ export default function BuyXpPage() {
   const { data: ctgData } = useQuery({
     queryKey: ["buy-page-ctg"],
     queryFn: async () => {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("ctg_balance")
-        .eq("user_id", session?.user?.id ?? "")
-        .maybeSingle();
+      const profile = session?.user?.id ? await fetchMyBalances() : null;
       const { data: rate } = await supabase
         .from("ctg_exchange_rates")
         .select("rate_ctg_to_credits")

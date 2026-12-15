@@ -213,18 +213,7 @@ export function useMilestones() {
           related_entity_type: "milestone",
           related_entity_id: milestone.id,
         });
-        // Update profile credits
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("credits_balance")
-          .eq("user_id", user.id)
-          .single();
-        if (profile) {
-          await supabase
-            .from("profiles")
-            .update({ credits_balance: (profile.credits_balance ?? 0) + milestone.reward_amount })
-            .eq("user_id", user.id);
-        }
+        // Le solde ne s'écrit pas depuis le navigateur (protect_profile_sensitive_fields) ni ne s'y lit.
       }
 
       qc.invalidateQueries({ queryKey: ["user-milestones", user.id] });

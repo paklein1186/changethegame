@@ -19,13 +19,41 @@ function supabaseForToken(token = "") {
   });
 }
 
+// src/lib/mcp/tools/whoami.ts
+var whoami_default = defineTool({
+  name: "whoami",
+  title: "Who am I",
+  description: "Return the changethegame profile of the signed-in user: name, headline, XP, level and wallet balances (Coins, $CTG, Credits, Biopoints).",
+  inputSchema: {},
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  handler: async (_input, ctx) => {
+    const userId = ctx.getUserId();
+    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
+    const client = supabaseForToken(ctx.getToken() ?? "");
+    const [{ data, error }, balances] = await Promise.all([
+      client.from("profiles").select("user_id, name, headline, bio, location, xp_total, xp_level, persona_type, current_plan_code").eq("user_id", userId).maybeSingle(),
+      client.rpc("my_profile_balances")
+    ]);
+    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (!data) return { content: [{ type: "text", text: "No profile found for this account." }], isError: true };
+    const payload = { profile: { ...data, ...balances.data ?? {} } };
+    return {
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: { ...payload }
+    };
+  }
+});
+
+// src/lib/mcp/tools/search-quests.ts
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z } from "npm:zod@^3.25.76";
+
 // src/lib/mcp/links.ts
 var SITE = "https://changethegame.xyz";
 var ANY = () => JSON.parse("null");
 var withTab = (path = "", tab = "") => SITE + path + (tab ? `?tab=${tab}` : "");
 var questUrl = (id = "", tab = "") => withTab(`/quests/${id}`, tab);
 var guildUrl = (id = "", tab = "") => withTab(`/guilds/${id}`, tab);
-var userUrl = (id = "") => `${SITE}/users/${id}`;
 var PAGES = {
   home: `${SITE}/`,
   space: `${SITE}/work`,
@@ -42,40 +70,6 @@ function withUrls(rows3 = ANY(), url = (_id = "") => "", idKey = "id") {
     return { ...row, url: url(String(row[idKey] ?? "")) };
   });
 }
-
-// src/lib/mcp/tools/whoami.ts
-var whoami_default = defineTool({
-  name: "whoami",
-  title: "Who am I",
-  description: "Return the changethegame profile of the signed-in user: name, headline, XP, level and wallet balances (Coins, $CTG, Credits, Biopoints).",
-  inputSchema: {},
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async (_input, ctx) => {
-    const userId = ctx.getUserId();
-    if (!userId) return { content: [{ type: "text", text: "Not authenticated." }], isError: true };
-    const { data, error } = await supabaseForToken(ctx.getToken() ?? "").from("profiles").select(
-      "user_id, name, headline, bio, location, xp_total, xp_level, coins_balance, ctg_balance, credits_balance, biopoints_balance, persona_type, current_plan_code"
-    ).eq("user_id", userId).maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    if (!data) return { content: [{ type: "text", text: "No profile found for this account." }], isError: true };
-    const payload = {
-      profile: data,
-      profile_url: userUrl(userId),
-      next_steps: [
-        `what_awaits_me: what is waiting for them (decisions, next steps, tasks, bookings).`,
-        `Their own space (tasks, quests, services, bookings, wallet): ${PAGES.space}; settings: ${PAGES.profileSettings}.`
-      ]
-    };
-    return {
-      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
-      structuredContent: { ...payload }
-    };
-  }
-});
-
-// src/lib/mcp/tools/search-quests.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z } from "npm:zod@^3.25.76";
 
 // src/lib/searchText.ts
 var SPECIAL = {

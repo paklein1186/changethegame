@@ -11,7 +11,7 @@ const sb = vi.hoisted(() => {
     error: null,
   });
   const rows: Record<string, unknown> = {
-    profiles: { coins_balance: 120, stripe_onboarding_complete: true, ctg_balance: 0 },
+    profiles: { stripe_onboarding_complete: true },
   };
   const from = (table: string) => {
     const result = { data: rows[table] ?? [], error: null as unknown };
@@ -31,6 +31,10 @@ const sb = vi.hoisted(() => {
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: sb.from, rpc: sb.rpc, functions: { invoke: vi.fn().mockResolvedValue({ data: null, error: null }) } },
+}));
+vi.mock("@/lib/profileBalances", () => ({
+  fetchBalancesIfMine: vi.fn().mockResolvedValue({ credits_balance: 0, coins_balance: 120, ctg_balance: 0, biopoints_balance: 0 }),
+  fetchMyBalances: vi.fn().mockResolvedValue({ credits_balance: 0, coins_balance: 120, ctg_balance: 0, biopoints_balance: 0 }),
 }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ session: { user: { id: "u1" } } }) }));
 vi.mock("@/hooks/usePlanLimits", () => ({
