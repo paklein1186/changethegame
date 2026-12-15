@@ -1,6 +1,20 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import {
+  authorizeWithdrawalCaller,
+  bearerToken,
+  stripeFailureIsDefinitive,
+  withdrawalAmountCents,
+} from "../_shared/coin-withdrawal.ts";
+
+// Verse un retrait de Coins approuvé (migration 20270119140000_coins_withdrawal_guard.sql).
+// Réservé au serveur (clé de service) et aux admins de la plateforme : la personne demande par
+// request_coin_withdrawal, un admin approuve par decide_coin_withdrawal, puis ce versement :
+//   1. claim_coin_withdrawal passe la demande « approved » → « processing » avant Stripe (un second appel échoue) ;
+//   2. le montant envoyé est celui relu en base, avec la demande comme clé d'idempotence Stripe ;
+//   3. complete_coin_withdrawal si Stripe accepte ; fail_coin_withdrawal (Coins rendus) si Stripe refuse ou si
+//      rien n'est parti ; sinon (réponse incertaine) la demande reste « processing » pour vérification.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,122 +22,115 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function json(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { persistSession: false } }
-  );
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", serviceKey, { auth: { persistSession: false } });
 
+  const caller = await authorizeWithdrawalCaller(bearerToken(req.headers.get("Authorization")), {
+    serviceKey,
+    userIdFromToken: async (token) => {
+      const { data, error } = await supabase.auth.getUser(token);
+      return error ? null : data.user?.id ?? null;
+    },
+    hasRole: async (userId, role) => {
+      const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: role });
+      return data === true;
+    },
+  });
+  if (!caller) return json({ error: "Forbidden: platform admin required" }, 403);
+
+  let withdrawalId: unknown;
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("No authorization header");
-    const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: userError } = await supabase.auth.getUser(token);
-    if (userError || !userData.user) throw new Error("Not authenticated");
-    const user = userData.user;
+    withdrawalId = (await req.json())?.withdrawal_id;
+  } catch {
+    return json({ error: "Invalid body" }, 400);
+  }
+  if (typeof withdrawalId !== "string" || !uuidRegex.test(withdrawalId)) {
+    return json({ error: "Invalid withdrawal_id" }, 400);
+  }
 
-    const { withdrawal_id } = await req.json();
-    if (!withdrawal_id) throw new Error("Missing withdrawal_id");
+  const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+  if (!stripeKey) return json({ error: "STRIPE_SECRET_KEY not configured" }, 500);
+  const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    // Validate UUID format
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(withdrawal_id)) throw new Error("Invalid withdrawal_id format");
+  // 1. Prise en charge : une seule fois.
+  const { data: claimed, error: claimError } = await supabase.rpc("claim_coin_withdrawal", { p_withdrawal_id: withdrawalId });
+  if (claimError || !claimed) {
+    return json({ error: claimError?.message ?? "coin_withdrawal.not_approved" }, 409);
+  }
+  const w = claimed as {
+    id: string; user_id: string; amount_tokens: number; amount_fiat: number | string; currency: string | null;
+    stripe_account_id: string | null; onboarding_complete: boolean;
+  };
 
-    // Fetch withdrawal request
-    const { data: withdrawal, error: wErr } = await supabase
-      .from("coin_withdrawal_requests")
-      .select("*")
-      .eq("id", withdrawal_id)
-      .eq("user_id", user.id)
-      .eq("status", "pending")
-      .single();
+  const failSafely = async (note: string, status = 409) => {
+    const { error } = await supabase.rpc("fail_coin_withdrawal", { p_withdrawal_id: w.id, p_note: note });
+    if (error) console.error("[PROCESS-COIN-WITHDRAWAL] fail_coin_withdrawal:", w.id, error.message);
+    return json({ error: note, status: "failed", coins_released: !error }, status);
+  };
 
-    if (wErr || !withdrawal) throw new Error("Withdrawal request not found or already processed");
-
-    // Fetch user profile for Stripe Connect account
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("stripe_account_id, stripe_connect_onboarded, coins_balance")
-      .eq("user_id", user.id)
-      .single();
-
-    if (!profile?.stripe_account_id || !profile?.stripe_connect_onboarded) {
-      throw new Error("Stripe Connect account not set up. Please complete onboarding first.");
-    }
-
-    const tokenBalance = profile.coins_balance ?? 0;
-    if (tokenBalance < withdrawal.amount_tokens) {
-      throw new Error(`Insufficient Coins balance. You have ${tokenBalance}, requested ${withdrawal.amount_tokens}.`);
-    }
-
-    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY not configured");
-    const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-
-    // Create a Stripe Transfer to the connected account
-    const amountCents = Math.round(withdrawal.amount_fiat * 100);
-    if (amountCents < 100) throw new Error("Minimum withdrawal is €1.00");
-
-    const transfer = await stripe.transfers.create({
-      amount: amountCents,
-      currency: withdrawal.currency?.toLowerCase() || "eur",
-      destination: profile.stripe_account_id,
-      description: `Coins withdrawal: ${withdrawal.amount_tokens} coins`,
-      metadata: {
-        withdrawal_id: withdrawal.id,
-        user_id: user.id,
-        tokens_burned: String(withdrawal.amount_tokens),
-      },
-    });
-
-    // Burn coins from user balance
-    await supabase
-      .from("profiles")
-      .update({ coins_balance: tokenBalance - withdrawal.amount_tokens })
-      .eq("user_id", user.id);
-
-    // Record the transaction
-    await supabase.from("coin_transactions").insert({
-      user_id: user.id,
-      amount: -withdrawal.amount_tokens,
-      type: "withdrawal",
-      description: `Fiat withdrawal: €${withdrawal.amount_fiat} via Stripe`,
-      fiat_backing_amount: withdrawal.amount_fiat,
-      fiat_currency: withdrawal.currency || "EUR",
-      related_entity_type: "withdrawal",
-      related_entity_id: withdrawal.id,
-    });
-
-    // Update withdrawal status
-    await supabase
-      .from("coin_withdrawal_requests")
-      .update({
-        status: "completed",
-        processed_at: new Date().toISOString(),
-        stripe_transfer_id: transfer.id,
-      })
-      .eq("id", withdrawal.id);
-
-    return new Response(JSON.stringify({
-      success: true,
-      transfer_id: transfer.id,
-      amount_fiat: withdrawal.amount_fiat,
-      tokens_burned: withdrawal.amount_tokens,
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
+  // 2. Avant Stripe : rien n'est parti, un échec rend les Coins.
+  const amountCents = withdrawalAmountCents(w.amount_fiat);
+  if (amountCents === null || amountCents < 100) return failSafely("coin_withdrawal.below_minimum");
+  if (!w.stripe_account_id || !w.onboarding_complete) return failSafely("coin_withdrawal.connect_required");
+  try {
+    const account = await stripe.accounts.retrieve(w.stripe_account_id);
+    if (!account.payouts_enabled) return failSafely("coin_withdrawal.payouts_disabled");
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    console.error("[PROCESS-COIN-WITHDRAWAL] Error:", msg);
-    return new Response(JSON.stringify({ error: msg }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
-    });
+    return failSafely(`coin_withdrawal.account_unreadable: ${msg}`, 502);
   }
+
+  // 3. Le virement, montant relu en base, demande = clé d'idempotence.
+  let transferId: string;
+  try {
+    const transfer = await stripe.transfers.create(
+      {
+        amount: amountCents,
+        currency: (w.currency ?? "EUR").toLowerCase(),
+        destination: w.stripe_account_id,
+        description: `Coins withdrawal: ${w.amount_tokens} coins`,
+        metadata: { withdrawal_id: w.id, user_id: w.user_id, tokens_burned: String(w.amount_tokens) },
+      },
+      { idempotencyKey: w.id },
+    );
+    transferId = transfer.id;
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("[PROCESS-COIN-WITHDRAWAL] Stripe:", w.id, msg);
+    if (stripeFailureIsDefinitive(error)) return failSafely(`coin_withdrawal.stripe_refused: ${msg}`, 502);
+    return json({
+      error: `coin_withdrawal.stripe_uncertain: ${msg}`,
+      status: "processing",
+      hint: "Check Stripe for a transfer with metadata.withdrawal_id before completing or failing this request.",
+    }, 502);
+  }
+
+  // 4. Fait.
+  const { error: completeError } = await supabase.rpc("complete_coin_withdrawal", {
+    p_withdrawal_id: w.id,
+    p_transfer_id: transferId,
+  });
+  if (completeError) {
+    console.error("[PROCESS-COIN-WITHDRAWAL] complete_coin_withdrawal:", w.id, transferId, completeError.message);
+    return json({ error: completeError.message, status: "processing", transfer_id: transferId }, 500);
+  }
+
+  return json({
+    success: true,
+    transfer_id: transferId,
+    amount_fiat: w.amount_fiat,
+    tokens_burned: w.amount_tokens,
+    processed_by: caller.kind === "admin" ? caller.userId : "server",
+  });
 });
