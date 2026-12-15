@@ -34,6 +34,7 @@ import {
   AlertCircle, CheckCircle2, TreePine, Star, Trophy, Vote,
 } from "lucide-react";
 import { LEVEL_LABELS, XP_LEVEL_THRESHOLDS } from "@/lib/xpCreditsConfig";
+import { inviteTerritoryStewardByEmail, StewardshipRequestError } from "@/lib/territoryStewardship";
 
 /* ── Types ── */
 interface TerritoryAdminPanelProps {
@@ -325,7 +326,7 @@ function QuestCurationSection({ territoryId, territoryName }: SectionProps) {
 }
 
 /* ── Section: Steward Delegation ── */
-function StewardDelegationSection({ territoryId, territoryName }: SectionProps) {
+function StewardDelegationSection({ territoryId }: SectionProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
@@ -354,17 +355,22 @@ function StewardDelegationSection({ territoryId, territoryName }: SectionProps) 
     enabled: !!territoryId,
   });
 
+  // An invitation, not a nomination (PA's decisions, 2026-12-15): the person accepts or declines it from the
+  // territory page, and the database writes the stewardship link only then.
   const handleDelegate = async () => {
     setDelegating(true);
     try {
-      const { error } = await supabase.functions.invoke("invite-territory-steward", {
-        body: { email: email.toLowerCase(), territory_id: territoryId, territory_name: territoryName },
-      });
-      if (error) throw error;
+      await inviteTerritoryStewardByEmail(territoryId, email);
       setEmail("");
       toast({ title: t("territoryAdmin.stewardDelegation.toast.invitationSent"), description: t("territoryAdmin.stewardDelegation.toast.invitationSentDesc") });
-    } catch (e: any) {
-      toast({ title: t("territoryAdmin.stewardDelegation.toast.failed"), description: e.message, variant: "destructive" });
+    } catch (e: unknown) {
+      const reason = e instanceof StewardshipRequestError ? e.reason : "failed";
+      const description = reason === "notAllowed"
+        ? t("territoryAdmin.stewardDelegation.toast.notAllowed")
+        : reason === "tooManyInvitations"
+          ? t("territoryAdmin.stewardDelegation.toast.tooMany")
+          : undefined;
+      toast({ title: t("territoryAdmin.stewardDelegation.toast.failed"), description, variant: "destructive" });
     } finally {
       setDelegating(false);
     }

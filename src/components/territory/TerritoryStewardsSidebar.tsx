@@ -3,6 +3,7 @@
  * Sidebar widget displaying territory stewards with request stewardship functionality.
  * Requests and decisions go through request_territory_stewardship / decide_territory_stewardship: the screen never
  * writes the stewardship link itself (PA's decision, 2026-12-15: stewards are validated by a steward in place).
+ * Invitations (kind « invitation ») are answered by the invited person only (TerritoryStewardInvitation), never here.
  */
 
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { decideTerritoryStewardship, requestTerritoryStewardship } from "@/lib/territoryStewardship";
+import { decideTerritoryStewardship, requestTerritoryStewardship, STEWARDSHIP_REQUEST_KIND } from "@/lib/territoryStewardship";
 
 interface TerritoryStewardsSidebarProps {
   territoryId: string;
@@ -52,7 +53,9 @@ export function TerritoryStewardsSidebar({
         .select("id, status") as any)
         .eq("territory_id", territoryId)
         .eq("requester_user_id", currentUser.id)
+        .eq("kind", STEWARDSHIP_REQUEST_KIND)
         .eq("status", "pending")
+        .limit(1)
         .maybeSingle();
       return data as { id: string; status: string } | null;
     },
@@ -68,6 +71,7 @@ export function TerritoryStewardsSidebar({
         .from("stewardship_requests" as any)
         .select("id, requester_user_id, created_at, motivation") as any)
         .eq("territory_id", territoryId)
+        .eq("kind", STEWARDSHIP_REQUEST_KIND)
         .eq("status", "pending");
       if (!data || data.length === 0) return [];
       const userIds = data.map((r: any) => r.requester_user_id);

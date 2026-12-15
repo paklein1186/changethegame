@@ -88,7 +88,11 @@ function useRequestPioneer() {
       const reason = e instanceof StewardshipRequestError ? e.reason : "failed";
       toast({
         title: t("unlockModal.toast.failed"),
-        description: reason === "alreadySteward" ? t("unlockModal.toast.alreadySteward") : undefined,
+        description: reason === "alreadySteward"
+          ? t("unlockModal.toast.alreadySteward")
+          : reason === "invitationPending"
+            ? t("unlockModal.toast.invitationPending")
+            : undefined,
         variant: "destructive",
       });
     },

@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { assignTerritorySteward } from "@/lib/territoryStewardship";
+import { assignTerritorySteward, STEWARDSHIP_REVOKED_STATUS } from "@/lib/territoryStewardship";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -216,14 +216,16 @@ export default function AdminStewardship() {
     );
   });
 
-  // Revoke stewardship
+  // Revoke stewardship. « retracted » is the trust_status a withdrawn link takes (the guard lets it through; « revoked »
+  // is not in the enum and failed); the returned row proves the update was not silently refused by RLS.
   const handleRevoke = async (edgeId: string) => {
-    const { error } = await supabase
+    const { data: revoked, error } = await supabase
       .from("trust_edges")
-      .update({ status: "revoked" as any })
-      .eq("id", edgeId);
-    if (error) {
-      toast({ title: t("adminStewardship.toast.error"), description: error.message, variant: "destructive" });
+      .update({ status: STEWARDSHIP_REVOKED_STATUS })
+      .eq("id", edgeId)
+      .select("id");
+    if (error || !revoked?.length) {
+      toast({ title: t("adminStewardship.toast.error"), description: error?.message, variant: "destructive" });
     } else {
       toast({ title: t("adminStewardship.toast.stewardshipRevoked") });
       qc.invalidateQueries({ queryKey: ["admin-stewardship-edges"] });
@@ -298,7 +300,7 @@ export default function AdminStewardship() {
   };
 
   const activeCount = resolvedEdges.filter((e) => e.status === "active").length;
-  const revokedCount = resolvedEdges.filter((e) => e.status === "revoked").length;
+  const revokedCount = resolvedEdges.filter((e) => e.status !== "active").length;
 
   return (
     <div className="space-y-6">

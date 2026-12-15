@@ -1,14 +1,44 @@
 -- Retour arrière de 20270119160000_territory_stewards_validated.sql : rend l'écriture directe des liens stewardship et
 -- des demandes, remet le déclencheur du créateur de 20261127190000, home_pending_actions de 20270117170000,
--- platform_pending_actions de 20270116160000 et notification_fr_text de 20270117230000.
--- Les liens stewardship créés entre-temps restent en place ; la colonne motivation des demandes est supprimée.
+-- platform_pending_actions de 20270116160000, notification_fr_text de 20270117230000 et l'exécution de
+-- upsert_stewardship_edge / create_eco_quest_otg_edges par tous les comptes (état d'avant, faille comprise).
+-- Les liens stewardship créés entre-temps restent en place. Les invitations encore en attente sont closes
+-- (« withdrawn ») avant la suppression de leurs colonnes, pour ne pas devenir des demandes ordinaires ; les colonnes
+-- motivation, kind et invited_by_user_id des demandes sont supprimées.
+-- La fonction edge invite-territory-steward et trust-renewal-cron sont à redéployer depuis leur version d'avant.
 
 DROP TRIGGER IF EXISTS trg_trust_edges_territory_stewardship_guard ON public.trust_edges;
 DROP FUNCTION IF EXISTS public.guard_territory_stewardship_edge();
 
+DROP FUNCTION IF EXISTS public.respond_territory_stewardship_invitation(uuid, boolean);
+DROP FUNCTION IF EXISTS public.invite_territory_steward(uuid, uuid);
 DROP FUNCTION IF EXISTS public.assign_territory_steward(uuid, uuid);
 DROP FUNCTION IF EXISTS public.decide_territory_stewardship(uuid, boolean);
 DROP FUNCTION IF EXISTS public.request_territory_stewardship(uuid, text);
+DROP FUNCTION IF EXISTS public.territory_stewardship_grant(uuid, uuid, uuid, text, text);
+
+-- Invitations en attente : closes, puis colonnes supprimées.
+UPDATE public.stewardship_requests SET status = 'withdrawn', updated_at = now()
+WHERE kind = 'invitation' AND status = 'pending';
+DROP INDEX IF EXISTS public.idx_stewardship_requests_invited_by;
+ALTER TABLE public.stewardship_requests DROP CONSTRAINT IF EXISTS stewardship_requests_kind_check;
+ALTER TABLE public.stewardship_requests DROP COLUMN IF EXISTS invited_by_user_id;
+ALTER TABLE public.stewardship_requests DROP COLUMN IF EXISTS kind;
+
+-- Liens des quêtes écologiques : exécutables par tous, comme avant.
+DO $$
+DECLARE
+  v_sig text;
+BEGIN
+  FOREACH v_sig IN ARRAY ARRAY[
+    'public.upsert_stewardship_edge(public.trust_node_type, uuid, public.trust_node_type, uuid, public.trust_edge_type, numeric, uuid, uuid, uuid, uuid, text[])',
+    'public.create_eco_quest_otg_edges(uuid)']
+  LOOP
+    IF to_regprocedure(v_sig) IS NOT NULL THEN
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO PUBLIC, anon, authenticated', v_sig);
+    END IF;
+  END LOOP;
+END $$;
 
 -- Demandes : les règles de 20260309192333.
 DROP POLICY IF EXISTS "Stewards can view territory requests" ON public.stewardship_requests;
@@ -364,6 +394,7 @@ BEGIN
 END $$;
 
 
+DROP FUNCTION IF EXISTS public.can_manage_territory_stewards(uuid, uuid);
 DROP FUNCTION IF EXISTS public.territory_has_steward(uuid);
 DROP FUNCTION IF EXISTS public.is_territory_steward(uuid, uuid);
 

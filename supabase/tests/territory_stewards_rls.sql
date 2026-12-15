@@ -3,17 +3,21 @@
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/territory_stewards_rls.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
--- s1 crée le territoire T1 ; s2 et u3 demandent ; u5 demande T2, territoire sans steward ; adm est admin de la plateforme.
+-- s1 crée le territoire T1 ; s2 et u3 demandent ; u5 demande T2, territoire sans steward ; adm est admin de la plateforme ;
+-- u6 et u7 sont invités.
 INSERT INTO auth.users (id, email, aud, role) VALUES
   ('5e000000-0000-4000-8000-000000000001', 's1@stewards.test', 'authenticated', 'authenticated'),
   ('5e000000-0000-4000-8000-000000000002', 's2@stewards.test', 'authenticated', 'authenticated'),
   ('5e000000-0000-4000-8000-000000000003', 'u3@stewards.test', 'authenticated', 'authenticated'),
   ('5e000000-0000-4000-8000-000000000004', 'adm@stewards.test', 'authenticated', 'authenticated'),
-  ('5e000000-0000-4000-8000-000000000005', 'u5@stewards.test', 'authenticated', 'authenticated');
+  ('5e000000-0000-4000-8000-000000000005', 'u5@stewards.test', 'authenticated', 'authenticated'),
+  ('5e000000-0000-4000-8000-000000000006', 'u6@stewards.test', 'authenticated', 'authenticated'),
+  ('5e000000-0000-4000-8000-000000000007', 'u7@stewards.test', 'authenticated', 'authenticated');
 INSERT INTO public.profiles (user_id, name) VALUES
   ('5e000000-0000-4000-8000-000000000001', 's1'), ('5e000000-0000-4000-8000-000000000002', 's2'),
   ('5e000000-0000-4000-8000-000000000003', 'u3'), ('5e000000-0000-4000-8000-000000000004', 'adm'),
-  ('5e000000-0000-4000-8000-000000000005', 'u5')
+  ('5e000000-0000-4000-8000-000000000005', 'u5'), ('5e000000-0000-4000-8000-000000000006', 'u6'),
+  ('5e000000-0000-4000-8000-000000000007', 'u7')
 ON CONFLICT DO NOTHING;
 INSERT INTO public.user_roles (user_id, role) VALUES ('5e000000-0000-4000-8000-000000000004', 'admin');
 -- T2 vient d'un import (aucun créateur) : personne n'en est steward.
@@ -188,14 +192,104 @@ SELECT pg_temp.expect('… la demande quitte l''« À traiter » de la plateform
 -- Nomination depuis Admin › Stewards : une demande acceptée par l'admin.
 SELECT pg_temp.expect('un steward ne nomme personne par la voie des admins',
   pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.assign_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000003')$q$), '42501');
-SELECT pg_temp.expect('un admin ne se nomme pas lui-même',
-  pg_temp.ask('5e000000-0000-4000-8000-000000000004', $q$SELECT public.assign_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000004')$q$), '42501');
 SELECT pg_temp.expect('l''admin nomme u3 steward de T1',
   pg_temp.ask('5e000000-0000-4000-8000-000000000004', $q$SELECT public.assign_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000003')$q$), 'approved');
 SELECT pg_temp.expect('… u3 est steward, par une demande acceptée par l''admin',
   pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000003') || '/'
   || (SELECT count(*)::text FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000003'
         AND status = 'approved' AND note = 'admin_assigned' AND reviewed_by_user_id = '5e000000-0000-4000-8000-000000000004'), 'true/1');
+
+-- Un admin de la plateforme peut se nommer lui-même (décision de PA du 2026-12-15).
+SELECT pg_temp.expect('l''admin se nomme lui-même steward de T1',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000004', $q$SELECT public.assign_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000004')$q$), 'approved');
+SELECT pg_temp.expect('… il est steward de T1', pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000004'), 'true');
+SELECT pg_temp.expect('… et décide sa propre demande sur T2, qu''un non-admin ne décide pas',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000004', $q$SELECT public.decide_territory_stewardship(
+    public.request_territory_stewardship('5e000000-0000-4000-8000-0000000000c2', 'Admin'), true)$q$), 'approved');
+SELECT pg_temp.expect('… il est steward de T2', pg_temp.steward('5e000000-0000-4000-8000-0000000000c2', '5e000000-0000-4000-8000-000000000004'), 'true');
+
+-- Invitations : un steward invite, la personne invitée accepte ou refuse (décisions de PA du 2026-12-15).
+SELECT pg_temp.expect('un non-steward n''invite personne',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000006')$q$), '42501');
+SELECT pg_temp.expect('un steward ne s''invite pas lui-même',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000001')$q$), '22023');
+SELECT pg_temp.expect('s1 invite u6',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000006')$q$), 'invited');
+SELECT pg_temp.expect('… une invitation en attente, au nom de u6, par s1, sans aucun droit',
+  (SELECT string_agg(kind || '/' || status || '/' || invited_by_user_id::text, ',') FROM public.stewardship_requests
+   WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006') || '/' || pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000006'),
+  'invitation/pending/5e000000-0000-4000-8000-000000000001/false');
+SELECT pg_temp.expect('… réinviter rend la même invitation',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000006')$q$)
+  || '/' || (SELECT count(*)::text FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006'), 'invited/1');
+SELECT pg_temp.expect('… u6 est prévenu, une fois',
+  (SELECT count(*)::text FROM public.notifications WHERE type = 'TERRITORY_STEWARD_INVITED'
+     AND user_id = '5e000000-0000-4000-8000-000000000006' AND data->'i18n'->>'key' = 'territoryStewardInvited'), '1');
+SELECT pg_temp.expect('… et la voit dans son « À traiter »',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000006', $q$SELECT total::text FROM public.home_pending_actions()
+    WHERE kind = 'territory_steward_invitation' AND context_id = '5e000000-0000-4000-8000-0000000000c1'$q$), '1');
+SELECT pg_temp.expect('… les stewards ne la décident pas à sa place',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT count(*)::text FROM public.home_pending_actions() WHERE kind = 'territory_steward'$q$)
+  || '/' || pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.decide_territory_stewardship(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006'), true)$q$), '0/42501');
+SELECT pg_temp.expect('… ni la plateforme',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000004', $q$SELECT count(*)::text FROM public.platform_pending_actions() WHERE kind = 'territory_steward'
+    AND item_id IN (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006')$q$), '0');
+SELECT pg_temp.expect('… u6 ne dépose pas de demande à côté',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000006', $q$SELECT public.request_territory_stewardship('5e000000-0000-4000-8000-0000000000c1')::text$q$), '22023');
+SELECT pg_temp.expect('… personne d''autre ne répond à sa place',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT public.respond_territory_stewardship_invitation(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006'), true)$q$), '42501');
+SELECT pg_temp.expect('u6 accepte',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000006', $q$SELECT public.respond_territory_stewardship_invitation(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006'), true)$q$), 'approved');
+SELECT pg_temp.expect('… u6 est steward, par un lien qui lui appartient',
+  pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000006') || '/'
+  || (SELECT created_by::text || '/' || array_to_string(tags, ',') FROM public.trust_edges WHERE from_node_id = '5e000000-0000-4000-8000-000000000006'
+        AND to_node_id = '5e000000-0000-4000-8000-0000000000c1' AND edge_type = 'stewardship' AND status = 'active'),
+  'true/5e000000-0000-4000-8000-000000000006/co-steward');
+SELECT pg_temp.expect('… et peut modifier le territoire', pg_temp.edit('5e000000-0000-4000-8000-000000000006', '5e000000-0000-4000-8000-0000000000c1'), '1');
+SELECT pg_temp.expect('… s1 est prévenu',
+  (SELECT count(*)::text FROM public.notifications WHERE type = 'TERRITORY_STEWARD_INVITATION_ANSWERED'
+     AND user_id = '5e000000-0000-4000-8000-000000000001' AND data->'i18n'->>'key' = 'territoryStewardInvitationAccepted'), '1');
+SELECT pg_temp.expect('… l''invitation quitte son « À traiter » et ne se répond plus',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000006', $q$SELECT count(*)::text FROM public.home_pending_actions() WHERE kind = 'territory_steward_invitation'$q$)
+  || '/' || pg_temp.ask('5e000000-0000-4000-8000-000000000006', $q$SELECT public.respond_territory_stewardship_invitation(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000006'), false)$q$), '0/22023');
+
+SELECT pg_temp.expect('s1 invite u7, qui refuse',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007')$q$)
+  || '/' || pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT public.respond_territory_stewardship_invitation(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000007' AND status = 'pending'), false)$q$), 'invited/rejected');
+SELECT pg_temp.expect('… u7 n''est pas steward, et s1 est prévenu du refus',
+  pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007') || '/'
+  || (SELECT count(*)::text FROM public.notifications WHERE type = 'TERRITORY_STEWARD_INVITATION_ANSWERED'
+        AND user_id = '5e000000-0000-4000-8000-000000000001' AND data->'i18n'->>'key' = 'territoryStewardInvitationDeclined'), 'false/1');
+
+SELECT pg_temp.expect('u3 invite u7, puis cesse d''être steward',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000003', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007')$q$)
+  || '/' || pg_temp.ask('5e000000-0000-4000-8000-000000000003', $q$WITH x AS (DELETE FROM public.trust_edges WHERE from_node_id = '5e000000-0000-4000-8000-000000000003'
+    AND edge_type = 'stewardship' AND status = 'active' RETURNING 1) SELECT count(*)::text FROM x$q$), 'invited/1');
+SELECT pg_temp.expect('… l''invitation quitte l''« À traiter » de u7',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT count(*)::text FROM public.home_pending_actions() WHERE kind = 'territory_steward_invitation'$q$), '0');
+SELECT pg_temp.expect('… et ne vaut plus : l''accepter ne donne rien',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT public.respond_territory_stewardship_invitation(
+    (SELECT id FROM public.stewardship_requests WHERE requester_user_id = '5e000000-0000-4000-8000-000000000007' AND status = 'pending'), true)$q$)
+  || '/' || pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007'), 'withdrawn/false');
+
+SELECT pg_temp.expect('u7 demande T1, puis s1 l''invite : l''invitation accepte sa demande',
+  (pg_temp.ask('5e000000-0000-4000-8000-000000000007', $q$SELECT public.request_territory_stewardship('5e000000-0000-4000-8000-0000000000c1')::text$q$) IS NOT NULL)::text
+  || '/' || pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007')$q$)
+  || '/' || pg_temp.steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007'), 'true/approved/true');
+SELECT pg_temp.expect('inviter un steward ne change rien',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000001', $q$SELECT public.invite_territory_steward('5e000000-0000-4000-8000-0000000000c1', '5e000000-0000-4000-8000-000000000007')$q$), '22023');
+
+-- Les liens de stewardship des quêtes écologiques ne s'écrivent plus depuis un compte (created_by était libre).
+SELECT pg_temp.expect('upsert_stewardship_edge n''est plus exécutable par un compte',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000003', $q$SELECT public.upsert_stewardship_edge('profile'::public.trust_node_type, '5e000000-0000-4000-8000-000000000003'::uuid,
+    'territory'::public.trust_node_type, '5e000000-0000-4000-8000-0000000000c1'::uuid)::text$q$), '42501');
+SELECT pg_temp.expect('… ni create_eco_quest_otg_edges',
+  pg_temp.ask('5e000000-0000-4000-8000-000000000003', $q$SELECT public.create_eco_quest_otg_edges('5e000000-0000-4000-8000-0000000000c1'::uuid)::text$q$), '42501');
 
 -- Démissionner reste possible.
 SELECT pg_temp.expect('s2 supprime sa stewardship',

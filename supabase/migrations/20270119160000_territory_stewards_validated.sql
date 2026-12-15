@@ -1,12 +1,15 @@
--- Stewards validés (décision de PA, 2026-12-15) : on ne devient steward d'un territoire que sur une demande acceptée
--- par un steward déjà en place ou par un admin de la plateforme. Personne ne peut plus se proclamer steward.
+-- Stewards validés (décisions de PA, 2026-12-15) : on ne devient steward d'un territoire que sur une demande acceptée
+-- par un steward déjà en place ou par un admin de la plateforme, ou en acceptant l'invitation de l'un d'eux. Personne
+-- ne peut plus se proclamer steward.
 --
 -- Avant : être steward, c'est avoir un lien trust_edges « stewardship » actif profil → territoire, et la seule règle
 -- d'écriture était created_by = auth.uid(). N'importe qui pouvait donc s'insérer ce lien (l'écran « pionnier » le
 -- faisait), ou transformer une de ses attestations en stewardship (type, cible ou statut). Ce lien donne le droit de
--- modifier le territoire et de décider des demandes de stewardship, validées jusqu'ici par l'écran seulement.
+-- modifier le territoire et de décider des demandes de stewardship, validées jusqu'ici par l'écran seulement. La
+-- fonction edge invite-territory-steward écrivait le lien avec la clé de service, sans l'accord de la personne.
 --
---   1. is_territory_steward / territory_has_steward : qui est steward, lu partout de la même façon.
+--   1. is_territory_steward / territory_has_steward / can_manage_territory_stewards : qui est steward, et qui décide
+--      (un steward du territoire ou un admin de la plateforme), lus partout de la même façon.
 --   2. Garde trg_trust_edges_territory_stewardship_guard (INSERT et UPDATE, déclencheur à part pour se combiner avec
 --      les autres gardes de trust_edges) : un lien stewardship vers un territoire ne naît, ni ne s'obtient par une
 --      modification (type, cible, origine, réactivation), que par le déclencheur du créateur du territoire, la clé de
@@ -16,15 +19,23 @@
 --   4. stewardship_requests est réutilisée : plus d'INSERT ni d'UPDATE directs. request_territory_stewardship crée
 --      une demande en attente (une seule à la fois par personne et territoire) et prévient les stewards du territoire
 --      ou, s'il n'en a aucun, les admins de la plateforme ; decide_territory_stewardship (steward du territoire ou
---      admin de la plateforme, jamais sur sa propre demande) crée le lien si elle est acceptée et prévient la
---      personne. assign_territory_steward garde la nomination de la page d'administration, comme une demande acceptée
---      par l'admin. Pas de règle de territoire parent : les règles existantes ne regardent que le territoire lui-même.
---   5. « À traiter » : home_pending_actions (sorte territory_steward, pour les stewards du territoire) et
---      platform_pending_actions (sorte territory_steward, territoires sans steward).
---   6. Textes des notifications (repli français, en phase avec src/i18n/fr.json).
+--      admin de la plateforme, jamais sur sa propre demande sauf un admin de la plateforme) crée le lien si elle est
+--      acceptée et prévient la personne. assign_territory_steward garde la nomination de la page d'administration,
+--      comme une demande acceptée par l'admin, qui peut s'y nommer lui-même. Pas de règle de territoire parent : les
+--      règles existantes ne regardent que le territoire lui-même.
+--   5. Invitations (kind = 'invitation') : invite_territory_steward (un steward du territoire ou un admin de la
+--      plateforme) dépose une invitation en attente au nom de la personne invitée et la prévient ; elle l'accepte ou
+--      la refuse par respond_territory_stewardship_invitation, qui crée le lien par le même chemin que la décision et
+--      prévient l'inviteur. La fonction edge ne fait plus que retrouver le compte par son e-mail.
+--   6. upsert_stewardship_edge et create_eco_quest_otg_edges, appelés seulement par le déclencheur des quêtes
+--      écologiques, ne sont plus exécutables par les comptes (created_by était libre).
+--   7. « À traiter » : home_pending_actions (territory_steward pour les stewards du territoire,
+--      territory_steward_invitation pour la personne invitée) et platform_pending_actions (territory_steward,
+--      territoires sans steward).
+--   8. Textes des notifications (repli français, en phase avec src/i18n/fr.json).
 --
--- Aucun steward en place n'est retiré : le script de vérification liste ceux qui ne viennent ni de la création du
--- territoire ni d'une demande acceptée, PA décidera.
+-- Aucun steward en place n'est retiré, auto-proclamés compris (décision de PA du 2026-12-15 : « ok au début »). Les
+-- stewardships ne passent plus en « outdated » faute de renouvellement (trust-renewal-cron les exclut).
 -- Retour arrière : supabase/rollbacks/20270119160000_territory_stewards_validated.sql.
 -- Test : supabase/tests/territory_stewards_rls.sql.
 
@@ -49,6 +60,16 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
 $$;
 REVOKE ALL ON FUNCTION public.territory_has_steward(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.territory_has_steward(uuid) TO authenticated, service_role;
+
+-- Qui décide des demandes et invite : un steward du territoire ou un admin de la plateforme.
+CREATE OR REPLACE FUNCTION public.can_manage_territory_stewards(p_territory uuid, p_user uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT p_territory IS NOT NULL AND p_user IS NOT NULL AND (
+    public.is_territory_steward(p_territory, p_user)
+    OR EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = p_user AND ur.role::text IN ('admin', 'superadmin')))
+$$;
+REVOKE ALL ON FUNCTION public.can_manage_territory_stewards(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_manage_territory_stewards(uuid, uuid) TO authenticated, service_role;
 
 -- ─── 2. Garde des liens stewardship vers un territoire ────────────────────────────────────────────────────────────
 -- Un lien compte comme stewardship d'un territoire s'il vise le type « territory » ou l'identifiant d'un territoire :
@@ -150,6 +171,50 @@ CREATE POLICY "Stewards can view territory requests" ON public.stewardship_reque
   USING (public.is_territory_steward(territory_id, auth.uid())
          OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'superadmin'));
 
+-- Demande (kind = 'request') : la personne demande, un steward ou un admin de la plateforme décide.
+-- Invitation (kind = 'invitation') : un steward ou un admin de la plateforme invite (invited_by_user_id), la personne
+-- invitée (requester_user_id) accepte ou refuse. Une seule ligne en attente à la fois par personne et territoire.
+ALTER TABLE public.stewardship_requests ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'request';
+ALTER TABLE public.stewardship_requests
+  ADD COLUMN IF NOT EXISTS invited_by_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'stewardship_requests_kind_check') THEN
+    ALTER TABLE public.stewardship_requests
+      ADD CONSTRAINT stewardship_requests_kind_check CHECK (kind IN ('request', 'invitation'));
+  END IF;
+END $$;
+COMMENT ON COLUMN public.stewardship_requests.kind IS
+  'request : la personne demande, un steward ou un admin décide ; invitation : un steward ou un admin invite, la personne répond.';
+COMMENT ON COLUMN public.stewardship_requests.invited_by_user_id IS
+  'Qui a invité (invitations seulement). Vidé si son compte est supprimé : l''invitation n''est alors plus valable.';
+CREATE INDEX IF NOT EXISTS idx_stewardship_requests_invited_by
+  ON public.stewardship_requests (invited_by_user_id, created_at) WHERE kind = 'invitation';
+
+-- Le seul chemin qui crée le lien après une demande acceptée ou une invitation acceptée (réglage local), au nom de la
+-- personne (created_by), qui peut donc le retirer ou le supprimer elle-même. Les autres lignes en attente de la même
+-- personne sur le même territoire n'ont plus d'objet. Jamais appelée par un compte.
+CREATE OR REPLACE FUNCTION public.territory_stewardship_grant(p_request_id uuid, p_territory uuid, p_user uuid, p_tag text, p_note text)
+RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_prev text := coalesce(current_setting('ctg.stewardship_grant', true), '');
+BEGIN
+  IF NOT public.is_territory_steward(p_territory, p_user) THEN
+    PERFORM set_config('ctg.stewardship_grant', 'on', true);
+    INSERT INTO trust_edges (
+      from_node_type, from_node_id, to_node_type, to_node_id, edge_type,
+      score, status, visibility, created_by, context_territory_id, tags, note, last_confirmed_at
+    ) VALUES (
+      'profile', p_user, 'territory', p_territory, 'stewardship',
+      3, 'active', 'public', p_user, p_territory, ARRAY[p_tag], p_note, now()
+    );
+    PERFORM set_config('ctg.stewardship_grant', v_prev, true);
+  END IF;
+  UPDATE stewardship_requests SET status = 'superseded', updated_at = now()
+  WHERE territory_id = p_territory AND requester_user_id = p_user AND status = 'pending' AND id <> p_request_id;
+END $$;
+REVOKE ALL ON FUNCTION public.territory_stewardship_grant(uuid, uuid, uuid, text, text) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.request_territory_stewardship(p_territory_id uuid, p_motivation text DEFAULT NULL)
 RETURNS uuid LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -166,13 +231,18 @@ BEGIN
 
   -- Une seule demande en attente par personne et territoire, même sur deux clics simultanés.
   PERFORM pg_advisory_xact_lock(hashtextextended('stewardship_request:' || t.id::text || ':' || v_uid::text, 0));
+  -- Une invitation attend déjà la personne : elle y répond plutôt que de demander.
+  IF EXISTS (SELECT 1 FROM stewardship_requests s WHERE s.territory_id = t.id AND s.requester_user_id = v_uid
+             AND s.status = 'pending' AND s.kind = 'invitation') THEN
+    RAISE EXCEPTION 'invitation_pending' USING ERRCODE = '22023';
+  END IF;
   SELECT s.id INTO v_id FROM stewardship_requests s
-  WHERE s.territory_id = t.id AND s.requester_user_id = v_uid AND s.status = 'pending'
+  WHERE s.territory_id = t.id AND s.requester_user_id = v_uid AND s.status = 'pending' AND s.kind = 'request'
   ORDER BY s.created_at LIMIT 1;
   IF v_id IS NOT NULL THEN RETURN v_id; END IF;
 
-  INSERT INTO stewardship_requests (territory_id, requester_user_id, motivation)
-  VALUES (t.id, v_uid, nullif(btrim(left(p_motivation, 1000)), ''))
+  INSERT INTO stewardship_requests (territory_id, requester_user_id, motivation, kind)
+  VALUES (t.id, v_uid, nullif(btrim(left(p_motivation, 1000)), ''), 'request')
   RETURNING id INTO v_id;
 
   v_actor := public.notification_actor_name(v_uid);
@@ -207,16 +277,19 @@ DECLARE
   r stewardship_requests%ROWTYPE;
   t territories%ROWTYPE;
   v_status text;
-  v_prev text := coalesce(current_setting('ctg.stewardship_grant', true), '');
+  v_platform boolean;
 BEGIN
   IF v_uid IS NULL OR p_approve IS NULL THEN RAISE EXCEPTION 'Request not found' USING ERRCODE = '42501'; END IF;
-  SELECT * INTO r FROM stewardship_requests WHERE id = p_request_id;
+  -- Une invitation se décide par la personne invitée (respond_territory_stewardship_invitation), jamais ici.
+  SELECT * INTO r FROM stewardship_requests WHERE id = p_request_id AND kind = 'request';
   -- Ni demande inconnue ni droit absent ne se distinguent : rien n'apprend qu'une demande existe.
-  IF r.id IS NULL OR NOT (public.is_territory_steward(r.territory_id, v_uid)
-                          OR public.has_role(v_uid, 'admin') OR public.has_role(v_uid, 'superadmin')) THEN
+  IF r.id IS NULL OR NOT public.can_manage_territory_stewards(r.territory_id, v_uid) THEN
     RAISE EXCEPTION 'Request not found' USING ERRCODE = '42501';
   END IF;
-  IF r.requester_user_id = v_uid THEN
+  -- Personne ne décide sa propre demande, sauf un admin de la plateforme, qui peut se nommer lui-même (décision de PA
+  -- du 2026-12-15).
+  v_platform := EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = v_uid AND ur.role::text IN ('admin', 'superadmin'));
+  IF r.requester_user_id = v_uid AND NOT v_platform THEN
     RAISE EXCEPTION 'Nobody decides their own stewardship request' USING ERRCODE = '42501';
   END IF;
   SELECT * INTO r FROM stewardship_requests WHERE id = p_request_id AND status = 'pending' FOR UPDATE;
@@ -225,18 +298,7 @@ BEGIN
 
   IF p_approve THEN
     IF t.id IS NULL OR coalesce(t.is_deleted, false) THEN RAISE EXCEPTION 'Territory not found' USING ERRCODE = '22023'; END IF;
-    IF NOT public.is_territory_steward(t.id, r.requester_user_id) THEN
-      -- Le lien appartient à la personne (created_by) : elle peut le retirer ou le supprimer elle-même.
-      PERFORM set_config('ctg.stewardship_grant', 'on', true);
-      INSERT INTO trust_edges (
-        from_node_type, from_node_id, to_node_type, to_node_id, edge_type,
-        score, status, visibility, created_by, context_territory_id, tags, note, last_confirmed_at
-      ) VALUES (
-        'profile', r.requester_user_id, 'territory', t.id, 'stewardship',
-        3, 'active', 'public', r.requester_user_id, t.id, ARRAY['steward-approved'], 'Demande acceptée', now()
-      );
-      PERFORM set_config('ctg.stewardship_grant', v_prev, true);
-    END IF;
+    PERFORM public.territory_stewardship_grant(r.id, t.id, r.requester_user_id, 'steward-approved', 'Demande acceptée');
   END IF;
 
   v_status := CASE WHEN p_approve THEN 'approved' ELSE 'rejected' END;
@@ -255,7 +317,8 @@ REVOKE ALL ON FUNCTION public.decide_territory_stewardship(uuid, boolean) FROM P
 GRANT EXECUTE ON FUNCTION public.decide_territory_stewardship(uuid, boolean) TO authenticated;
 
 -- Nomination depuis Admin › Stewards : une demande au nom de la personne, acceptée aussitôt par l'admin, pour que
--- chaque steward ait une trace (demande acceptée). Un admin ne se nomme pas lui-même.
+-- chaque steward ait une trace (demande acceptée). Un admin de la plateforme peut s'y nommer lui-même (décision de PA
+-- du 2026-12-15) ; personne d'autre ne nomme qui que ce soit.
 CREATE OR REPLACE FUNCTION public.assign_territory_steward(p_territory_id uuid, p_user_id uuid)
 RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -265,29 +328,137 @@ BEGIN
   IF v_uid IS NULL OR NOT (public.has_role(v_uid, 'admin') OR public.has_role(v_uid, 'superadmin')) THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501';
   END IF;
-  IF p_user_id IS NULL OR p_user_id = v_uid THEN
-    RAISE EXCEPTION 'Nobody decides their own stewardship request' USING ERRCODE = '42501';
+  IF p_user_id IS NULL OR NOT EXISTS (SELECT 1 FROM profiles WHERE user_id = p_user_id) THEN
+    RAISE EXCEPTION 'Profile not found' USING ERRCODE = '22023';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM profiles WHERE user_id = p_user_id) THEN RAISE EXCEPTION 'Profile not found' USING ERRCODE = '22023'; END IF;
   IF NOT EXISTS (SELECT 1 FROM territories WHERE id = p_territory_id AND NOT coalesce(is_deleted, false)) THEN
     RAISE EXCEPTION 'Territory not found' USING ERRCODE = '22023';
   END IF;
   IF public.is_territory_steward(p_territory_id, p_user_id) THEN RAISE EXCEPTION 'already_steward' USING ERRCODE = '22023'; END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('stewardship_request:' || p_territory_id::text || ':' || p_user_id::text, 0));
   SELECT s.id INTO v_id FROM stewardship_requests s
-  WHERE s.territory_id = p_territory_id AND s.requester_user_id = p_user_id AND s.status = 'pending'
+  WHERE s.territory_id = p_territory_id AND s.requester_user_id = p_user_id AND s.status = 'pending' AND s.kind = 'request'
   ORDER BY s.created_at LIMIT 1;
   IF v_id IS NULL THEN
-    INSERT INTO stewardship_requests (territory_id, requester_user_id, note)
-    VALUES (p_territory_id, p_user_id, 'admin_assigned') RETURNING id INTO v_id;
+    INSERT INTO stewardship_requests (territory_id, requester_user_id, note, kind)
+    VALUES (p_territory_id, p_user_id, 'admin_assigned', 'request') RETURNING id INTO v_id;
   END IF;
   RETURN public.decide_territory_stewardship(v_id, true);
 END $$;
 REVOKE ALL ON FUNCTION public.assign_territory_steward(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.assign_territory_steward(uuid, uuid) TO authenticated;
 
--- ─── 5. « À traiter » ─────────────────────────────────────────────────────────────────────────────────────────────
--- home_pending_actions repris de 20270117170000, une branche ajoutée à la fin.
+-- ─── 5. Invitations ───────────────────────────────────────────────────────────────────────────────────────────────
+-- Un steward du territoire (ou un admin de la plateforme) invite une personne : une invitation en attente à son nom,
+-- et elle est prévenue. Si elle avait déjà demandé, l'invitation vaut acceptation de sa demande (l'inviteur peut la
+-- décider). Rend 'invited' ou 'approved'. 20 invitations par jour et par inviteur au plus.
+CREATE OR REPLACE FUNCTION public.invite_territory_steward(p_territory_id uuid, p_user_id uuid)
+RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  t territories%ROWTYPE;
+  v_id uuid;
+BEGIN
+  IF v_uid IS NULL THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO t FROM territories WHERE id = p_territory_id;
+  IF t.id IS NULL OR coalesce(t.is_deleted, false) THEN RAISE EXCEPTION 'Territory not found' USING ERRCODE = '22023'; END IF;
+  IF NOT public.can_manage_territory_stewards(t.id, v_uid) THEN RAISE EXCEPTION 'not_allowed' USING ERRCODE = '42501'; END IF;
+  IF p_user_id IS NULL OR p_user_id = v_uid THEN RAISE EXCEPTION 'own_invitation' USING ERRCODE = '22023'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = p_user_id AND NOT coalesce(p.is_agent, false)) THEN
+    RAISE EXCEPTION 'Profile not found' USING ERRCODE = '22023';
+  END IF;
+  IF public.is_territory_steward(t.id, p_user_id) THEN RAISE EXCEPTION 'already_steward' USING ERRCODE = '22023'; END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('stewardship_request:' || t.id::text || ':' || p_user_id::text, 0));
+  SELECT s.id INTO v_id FROM stewardship_requests s
+  WHERE s.territory_id = t.id AND s.requester_user_id = p_user_id AND s.status = 'pending' AND s.kind = 'request'
+  ORDER BY s.created_at LIMIT 1;
+  IF v_id IS NOT NULL THEN RETURN public.decide_territory_stewardship(v_id, true); END IF;
+  -- Une invitation attend déjà : la même, sans nouvelle notification.
+  IF EXISTS (SELECT 1 FROM stewardship_requests s WHERE s.territory_id = t.id AND s.requester_user_id = p_user_id
+             AND s.status = 'pending' AND s.kind = 'invitation') THEN
+    RETURN 'invited';
+  END IF;
+  IF (SELECT count(*) FROM stewardship_requests s WHERE s.invited_by_user_id = v_uid AND s.kind = 'invitation'
+        AND s.created_at > now() - interval '1 day') >= 20 THEN
+    RAISE EXCEPTION 'too_many_invitations' USING ERRCODE = '54000';
+  END IF;
+
+  INSERT INTO stewardship_requests (territory_id, requester_user_id, kind, invited_by_user_id, note)
+  VALUES (t.id, p_user_id, 'invitation', v_uid, 'invitation') RETURNING id INTO v_id;
+  PERFORM public.notification_write(v_uid, p_user_id, 'TERRITORY_STEWARD_INVITED', 'territoryStewardInvited',
+    jsonb_build_object('actor', public.notification_actor_name(v_uid), 'territory', t.name), 'TERRITORY', t.id::text,
+    '/territories/' || t.id::text, jsonb_build_object('sourceId', v_id::text));
+  RETURN 'invited';
+END $$;
+REVOKE ALL ON FUNCTION public.invite_territory_steward(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.invite_territory_steward(uuid, uuid) TO authenticated;
+
+-- La personne invitée, et elle seule, accepte ou refuse. L'acceptation crée le lien par le même chemin que
+-- decide_territory_stewardship, tant que l'inviteur est encore steward du territoire ou admin de la plateforme ; sinon
+-- l'invitation n'est plus valable ('withdrawn'). L'inviteur est prévenu de la réponse. Rend 'approved', 'rejected'
+-- ou 'withdrawn'.
+CREATE OR REPLACE FUNCTION public.respond_territory_stewardship_invitation(p_request_id uuid, p_accept boolean)
+RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  r stewardship_requests%ROWTYPE;
+  t territories%ROWTYPE;
+  v_status text;
+BEGIN
+  IF v_uid IS NULL OR p_accept IS NULL THEN RAISE EXCEPTION 'Invitation not found' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO r FROM stewardship_requests WHERE id = p_request_id AND kind = 'invitation' AND requester_user_id = v_uid;
+  IF r.id IS NULL THEN RAISE EXCEPTION 'Invitation not found' USING ERRCODE = '42501'; END IF;
+  SELECT * INTO r FROM stewardship_requests WHERE id = p_request_id AND status = 'pending' FOR UPDATE;
+  IF r.id IS NULL THEN RAISE EXCEPTION 'already_decided' USING ERRCODE = '22023'; END IF;
+  SELECT * INTO t FROM territories WHERE id = r.territory_id;
+
+  IF p_accept THEN
+    IF t.id IS NULL OR coalesce(t.is_deleted, false) THEN RAISE EXCEPTION 'Territory not found' USING ERRCODE = '22023'; END IF;
+    IF NOT public.can_manage_territory_stewards(t.id, r.invited_by_user_id) THEN
+      UPDATE stewardship_requests SET status = 'withdrawn', reviewed_by_user_id = v_uid, reviewed_at = now(), updated_at = now()
+      WHERE id = r.id;
+      RETURN 'withdrawn';
+    END IF;
+    PERFORM public.territory_stewardship_grant(r.id, t.id, v_uid, 'co-steward', 'Invitation acceptée');
+  END IF;
+
+  v_status := CASE WHEN p_accept THEN 'approved' ELSE 'rejected' END;
+  UPDATE stewardship_requests SET status = v_status, reviewed_by_user_id = v_uid, reviewed_at = now(), updated_at = now()
+  WHERE id = r.id;
+
+  PERFORM public.notification_write(v_uid, r.invited_by_user_id, 'TERRITORY_STEWARD_INVITATION_ANSWERED',
+    CASE WHEN p_accept THEN 'territoryStewardInvitationAccepted' ELSE 'territoryStewardInvitationDeclined' END,
+    jsonb_build_object('actor', public.notification_actor_name(v_uid), 'territory', coalesce(t.name, '')),
+    'TERRITORY', r.territory_id::text, '/territories/' || r.territory_id::text, jsonb_build_object('sourceId', r.id::text));
+  RETURN v_status;
+END $$;
+REVOKE ALL ON FUNCTION public.respond_territory_stewardship_invitation(uuid, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.respond_territory_stewardship_invitation(uuid, boolean) TO authenticated;
+
+-- ─── 6. Liens de stewardship des quêtes écologiques ───────────────────────────────────────────────────────────────
+-- upsert_stewardship_edge prenait un created_by libre et restait exécutable par tout compte ; seul
+-- create_eco_quest_otg_edges l'appelle, depuis le déclencheur des quêtes écologiques (SECURITY DEFINER), et aucun
+-- écran ne les appelle. Les deux sont réservées au serveur ; le déclencheur continue de les appeler.
+DO $$
+DECLARE
+  v_sig text;
+BEGIN
+  FOREACH v_sig IN ARRAY ARRAY[
+    'public.upsert_stewardship_edge(public.trust_node_type, uuid, public.trust_node_type, uuid, public.trust_edge_type, numeric, uuid, uuid, uuid, uuid, text[])',
+    'public.create_eco_quest_otg_edges(uuid)']
+  LOOP
+    IF to_regprocedure(v_sig) IS NULL THEN
+      RAISE NOTICE 'territory_stewards_validated : fonction absente, ignorée (%)', v_sig;
+      CONTINUE;
+    END IF;
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_sig);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', v_sig);
+  END LOOP;
+END $$;
+
+-- ─── 7. « À traiter » ─────────────────────────────────────────────────────────────────────────────────────────────
+-- home_pending_actions repris de 20270117170000, deux branches ajoutées à la fin.
 CREATE OR REPLACE FUNCTION public.home_pending_actions()
 RETURNS TABLE (kind text, context_type text, context_id uuid, context_name text, total integer, first_id uuid)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
@@ -384,7 +555,16 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
     UNION ALL
     SELECT 'territory_steward', 'TERRITORY', sr.territory_id, sr.id, sr.created_at
     FROM stewardship_requests sr, me
-    WHERE sr.status = 'pending' AND sr.requester_user_id <> me.uid AND public.is_territory_steward(sr.territory_id, me.uid)
+    WHERE sr.status = 'pending' AND sr.kind = 'request' AND sr.requester_user_id <> me.uid
+      AND public.is_territory_steward(sr.territory_id, me.uid)
+
+    -- Invitations à rejoindre les stewards d'un territoire, pour la personne invitée, tant que l'inviteur peut encore
+    -- inviter (20270119160000). Elle répond depuis la page du territoire.
+    UNION ALL
+    SELECT 'territory_steward_invitation', 'TERRITORY', sr.territory_id, sr.id, sr.created_at
+    FROM stewardship_requests sr, me
+    WHERE sr.status = 'pending' AND sr.kind = 'invitation' AND sr.requester_user_id = me.uid
+      AND public.can_manage_territory_stewards(sr.territory_id, sr.invited_by_user_id)
   )
   SELECT i.kind, i.ctype, i.cid,
     CASE i.ctype
@@ -445,7 +625,8 @@ BEGIN
     FROM stewardship_requests sr
     JOIN territories t ON t.id = sr.territory_id
     LEFT JOIN profiles p ON p.user_id = sr.requester_user_id
-    WHERE sr.status = 'pending' AND NOT coalesce(t.is_deleted, false) AND NOT public.territory_has_steward(sr.territory_id)
+    WHERE sr.status = 'pending' AND sr.kind = 'request' AND NOT coalesce(t.is_deleted, false)
+      AND NOT public.territory_has_steward(sr.territory_id)
 
     UNION ALL
     SELECT 'report', r.id,
@@ -508,8 +689,8 @@ END $$;
 REVOKE ALL ON FUNCTION public.platform_pending_actions() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.platform_pending_actions() TO authenticated;
 
--- ─── 6. Textes des notifications (repli français, en phase avec src/i18n/fr.json) ─────────────────────────────────
--- Repris tel quel de 20270117230000 ; quatre clés ajoutées à la fin.
+-- ─── 8. Textes des notifications (repli français, en phase avec src/i18n/fr.json) ─────────────────────────────────
+-- Repris tel quel de 20270117230000 ; sept clés ajoutées à la fin.
 CREATE OR REPLACE FUNCTION public.notification_fr_text(p_key text, p_params jsonb, OUT title text, OUT body text)
 LANGUAGE plpgsql IMMUTABLE AS $$
 DECLARE kv record;
@@ -586,7 +767,10 @@ BEGIN
     ('territoryStewardRequested', 'Demande de stewardship pour {{territory}}', '{{actor}} demande à devenir steward de {{territory}} : à accepter ou refuser'),
     ('territoryPioneerRequested', 'Territoire sans steward : {{territory}}', '{{actor}} demande à en devenir le premier steward : à accepter ou refuser'),
     ('territoryStewardAccepted', 'Vous êtes steward de {{territory}}', 'Votre demande a été acceptée : l''administration du territoire vous est ouverte'),
-    ('territoryStewardRefused', 'Demande de stewardship non retenue', 'Votre demande pour {{territory}} n''a pas été retenue')
+    ('territoryStewardRefused', 'Demande de stewardship non retenue', 'Votre demande pour {{territory}} n''a pas été retenue'),
+    ('territoryStewardInvited', 'Invitation à devenir steward de {{territory}}', '{{actor}} vous invite à rejoindre les stewards de {{territory}} : à accepter ou refuser'),
+    ('territoryStewardInvitationAccepted', 'Invitation acceptée : {{territory}}', '{{actor}} a rejoint les stewards de {{territory}}'),
+    ('territoryStewardInvitationDeclined', 'Invitation déclinée : {{territory}}', '{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}')
   ) AS v(k, ti, bo) WHERE v.k = p_key;
   IF title IS NULL THEN RAISE EXCEPTION 'Unknown notification text %', p_key; END IF;
   FOR kv IN SELECT e.key, e.value FROM jsonb_each_text(coalesce(p_params, '{}'::jsonb)) e LOOP

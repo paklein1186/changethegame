@@ -3348,13 +3348,15 @@
       "onlyYouForNow": "Only you for now.",
       "pioneer": "Pioneer",
       "coSteward": "Co-steward",
-      "delegateLabel": "Delegate a co-steward (by email)",
+      "delegateLabel": "Invite a co-steward (by email)",
       "emailPlaceholder": "member@example.com",
       "unknown": "Unknown",
       "toast": {
         "invitationSent": "Invitation sent",
-        "invitationSentDesc": "If an account with that email exists, they have been added as co-steward.",
-        "failed": "Failed"
+        "invitationSentDesc": "If an account exists with this email, the person is invited: they become a co-steward once they accept.",
+        "failed": "Failed",
+        "notAllowed": "Only the territory's stewards and platform admins can invite.",
+        "tooMany": "Too many invitations today: try again tomorrow."
       }
     },
     "economyTools": {
@@ -3415,6 +3417,21 @@
       "approveFailed": "Failed to approve",
       "rejected": "Request rejected",
       "decideFailed": "The decision was not saved."
+    }
+  },
+  "stewardInvitation": {
+    "title": "Invitation to join the stewards of {{territory}}",
+    "byPerson": "{{name}} invites you.",
+    "byUnknown": "A steward invites you.",
+    "explain": "Stewards look after the territory's page and decide on new requests.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "toast": {
+      "accepted": "You are a steward of {{territory}}",
+      "declined": "Invitation declined",
+      "withdrawn": "This invitation is no longer valid: the person who invited you is no longer a steward",
+      "alreadyAnswered": "You have already answered this invitation",
+      "failed": "Your answer was not saved"
     }
   },
   "guestPortal": {
@@ -3611,7 +3628,8 @@
     ],
     "toast": {
       "alreadySteward": "You are already a steward of this territory.",
-      "failed": "The request could not be sent"
+      "failed": "The request could not be sent",
+      "invitationPending": "An invitation to join the stewards is waiting for you: answer it at the top of the page."
     },
     "dialogTitle": "Pioneer {{name}}",
     "stepOf": "Step {{step}} of 3",
@@ -15300,7 +15318,9 @@
       "entity_edit_one": "{{count}} change suggested for your page",
       "entity_edit_other": "{{count}} changes suggested for your page",
       "territory_steward_one": "{{count}} stewardship request for your territory",
-      "territory_steward_other": "{{count}} stewardship requests for your territory"
+      "territory_steward_other": "{{count}} stewardship requests for your territory",
+      "territory_steward_invitation_one": "{{count}} invitation to join a territory's stewards",
+      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards"
     },
     "actions": {
       "booking": "Answer",
@@ -15317,7 +15337,8 @@
       "quest_proposal": "Decide",
       "assistant_proposal": "Publish",
       "entity_edit": "Decide",
-      "territory_steward": "Decide"
+      "territory_steward": "Decide",
+      "territory_steward_invitation": "Answer"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -15928,6 +15949,18 @@
     "territoryStewardRefused": {
       "title": "Stewardship request not accepted",
       "body": "Your request for {{territory}} was not accepted"
+    },
+    "territoryStewardInvited": {
+      "title": "Invitation to become a steward of {{territory}}",
+      "body": "{{actor}} invites you to join the stewards of {{territory}}: accept or decline"
+    },
+    "territoryStewardInvitationAccepted": {
+      "title": "Invitation accepted: {{territory}}",
+      "body": "{{actor}} joined the stewards of {{territory}}"
+    },
+    "territoryStewardInvitationDeclined": {
+      "title": "Invitation declined: {{territory}}",
+      "body": "{{actor}} declined your invitation to join the stewards of {{territory}}"
     }
   },
   "guildDelete": {

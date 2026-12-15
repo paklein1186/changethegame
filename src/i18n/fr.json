@@ -3348,13 +3348,15 @@
       "onlyYouForNow": "Seulement vous pour l'instant.",
       "pioneer": "Pionnier",
       "coSteward": "Co-steward",
-      "delegateLabel": "Déléguer à un co-steward (par email)",
+      "delegateLabel": "Inviter un co-steward (par email)",
       "emailPlaceholder": "membre@exemple.com",
       "unknown": "Inconnu",
       "toast": {
         "invitationSent": "Invitation envoyée",
-        "invitationSentDesc": "Si un compte existe avec cet email, il a été ajouté comme co-steward.",
-        "failed": "Échec"
+        "invitationSentDesc": "Si un compte existe avec cet email, la personne est invitée : elle deviendra co-steward en acceptant.",
+        "failed": "Échec",
+        "notAllowed": "Seuls les stewards du territoire et les admins de la plateforme peuvent inviter.",
+        "tooMany": "Trop d'invitations aujourd'hui : réessayez demain."
       }
     },
     "economyTools": {
@@ -3415,6 +3417,21 @@
       "approveFailed": "Échec de l'approbation",
       "rejected": "Demande rejetée",
       "decideFailed": "La décision n'a pas été enregistrée."
+    }
+  },
+  "stewardInvitation": {
+    "title": "Invitation à rejoindre les stewards de {{territory}}",
+    "byPerson": "{{name}} vous invite.",
+    "byUnknown": "Un steward vous invite.",
+    "explain": "Les stewards prennent soin de la page du territoire et décident des nouvelles demandes.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "toast": {
+      "accepted": "Vous êtes steward de {{territory}}",
+      "declined": "Invitation refusée",
+      "withdrawn": "Cette invitation n'est plus valable : la personne qui vous a invité·e n'est plus steward",
+      "alreadyAnswered": "Vous avez déjà répondu à cette invitation",
+      "failed": "La réponse n'a pas été enregistrée"
     }
   },
   "guestPortal": {
@@ -3611,7 +3628,8 @@
     ],
     "toast": {
       "alreadySteward": "Vous êtes déjà steward de ce territoire.",
-      "failed": "La demande n'a pas pu être envoyée"
+      "failed": "La demande n'a pas pu être envoyée",
+      "invitationPending": "Une invitation à rejoindre les stewards vous attend : répondez-y en haut de la page."
     },
     "dialogTitle": "Devenir pionnier de {{name}}",
     "stepOf": "Étape {{step}} sur 3",
@@ -15300,7 +15318,9 @@
       "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
       "entity_edit_other": "{{count}} modifications suggérées pour votre fiche",
       "territory_steward_one": "{{count}} demande de stewardship pour votre territoire",
-      "territory_steward_other": "{{count}} demandes de stewardship pour votre territoire"
+      "territory_steward_other": "{{count}} demandes de stewardship pour votre territoire",
+      "territory_steward_invitation_one": "{{count}} invitation à rejoindre les stewards d'un territoire",
+      "territory_steward_invitation_other": "{{count}} invitations à rejoindre les stewards d'un territoire"
     },
     "actions": {
       "booking": "Répondre",
@@ -15317,7 +15337,8 @@
       "quest_proposal": "Décider",
       "assistant_proposal": "Publier",
       "entity_edit": "Décider",
-      "territory_steward": "Décider"
+      "territory_steward": "Décider",
+      "territory_steward_invitation": "Répondre"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15928,6 +15949,18 @@
     "territoryStewardRefused": {
       "title": "Demande de stewardship non retenue",
       "body": "Votre demande pour {{territory}} n'a pas été retenue"
+    },
+    "territoryStewardInvited": {
+      "title": "Invitation à devenir steward de {{territory}}",
+      "body": "{{actor}} vous invite à rejoindre les stewards de {{territory}} : à accepter ou refuser"
+    },
+    "territoryStewardInvitationAccepted": {
+      "title": "Invitation acceptée : {{territory}}",
+      "body": "{{actor}} a rejoint les stewards de {{territory}}"
+    },
+    "territoryStewardInvitationDeclined": {
+      "title": "Invitation déclinée : {{territory}}",
+      "body": "{{actor}} a décliné votre invitation à rejoindre les stewards de {{territory}}"
     }
   },
   "guildDelete": {
