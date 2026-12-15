@@ -74,6 +74,7 @@ import AchievementDetail from "./pages/AchievementDetail";
 import PodLegacyRedirect from "./components/PodLegacyRedirect";
 import ServiceDetail from "./pages/ServiceDetail";
 import BookingDetail from "./pages/BookingDetail";
+import NeedResponse from "./pages/NeedResponse";
 import CallRoom from "./pages/CallRoom";
 import RitualCallRoom from "./pages/RitualCallRoom";
 import CompanyDetail from "./pages/CompanyDetail";
@@ -299,6 +300,7 @@ const App = () => (
                 <Route path="/services/:id/edit" element={<RequireAuth><ServiceCreate /></RequireAuth>} />
                 <Route path="/services/:id" element={<ServiceDetail />} />
                 <Route path="/bookings/:id" element={<RequireAuth><BookingDetail /></RequireAuth>} />
+                <Route path="/apports/:id" element={<RequireAuth><NeedResponse /></RequireAuth>} />
                 <Route path="/call/:bookingId" element={<RequireAuth><CallRoom /></RequireAuth>} />
                 <Route path="/ritual-call/:occurrenceId" element={<RequireAuth><RitualCallRoom /></RequireAuth>} />
                 <Route path="/companies/:id" element={<CompanyDetail />} />

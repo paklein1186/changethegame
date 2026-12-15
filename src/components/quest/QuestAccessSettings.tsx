@@ -9,10 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AccessModePicker, type AccessValue } from "./AccessModePicker";
-import { useGuildN3, useMyQuestAccess, type AccessMode, type MinLevel } from "./questAccess";
+import { isJoinRequest, useGuildN3, useMyQuestAccess, type AccessMode, type MinLevel } from "./questAccess";
 import { searchPattern } from "@/lib/searchText";
 
-interface Person { id: string; user_id: string; name: string | null; avatar_url: string | null; message?: string | null; note?: string | null; created_at: string; expires_at?: string | null }
+interface Person { id: string; user_id: string; name: string | null; avatar_url: string | null; message?: string | null; note?: string | null; created_at: string; expires_at?: string | null; intention?: string | null; cadre_version?: number | null }
 
 /**
  * Onglet « Accès » des paramètres d'une quête : qui la voit (membranes de la guilde), demandes d'accès en
@@ -144,14 +144,20 @@ export function QuestAccessSettings({ questId }: { questId: string }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">{r.name}</p>
-                    {r.message && <p className="text-xs text-muted-foreground">« {r.message} »</p>}
+                    {(r.intention || r.message) && <p className="text-xs text-muted-foreground">« {r.intention || r.message} »</p>}
+                    {isJoinRequest(r) && <p className="text-[11px] text-muted-foreground">{t("questAccess.joinRequestHint")}</p>}
                   </div>
                   <div className="flex gap-1.5 shrink-0">
-                    <Button size="sm" disabled={!!busy} onClick={() => run(r.id, () => (supabase as any).rpc("grant_quest_access", { p_quest_id: questId, p_user_id: r.user_id, p_note: null, p_expires_at: expiresAt }), t("questAccess.granted"))}>
+                    <Button size="sm" disabled={!!busy} onClick={() => run(r.id, () => (isJoinRequest(r)
+                      ? (supabase as any).rpc("decide_quest_join", { p_request_id: r.id, p_accept: true })
+                      : (supabase as any).rpc("grant_quest_access", { p_quest_id: questId, p_user_id: r.user_id, p_note: null, p_expires_at: expiresAt })),
+                      t(isJoinRequest(r) ? "questAccess.joined" : "questAccess.granted"))}>
                       {busy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5 mr-1" />}{t("questAccess.accept")}
                     </Button>
                     <Button size="sm" variant="ghost" disabled={!!busy} aria-label={t("questAccess.decline")}
-                      onClick={() => run(`d${r.id}`, () => (supabase as any).rpc("decline_quest_access_request", { p_request_id: r.id }), t("questAccess.declined"))}>
+                      onClick={() => run(`d${r.id}`, () => (isJoinRequest(r)
+                        ? (supabase as any).rpc("decide_quest_join", { p_request_id: r.id, p_accept: false })
+                        : (supabase as any).rpc("decline_quest_access_request", { p_request_id: r.id })), t("questAccess.declined"))}>
                       <X className="h-3.5 w-3.5" />
                     </Button>
                   </div>

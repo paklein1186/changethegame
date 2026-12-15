@@ -38,7 +38,10 @@ const PER_NEED = 4;       // correspondances gardées par besoin
 const CAP_CATEGORIES = ["SKILLS", "TOOLS", "PLACE", "FUNDING", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER"];
 const NEED_CATEGORIES = ["GENERAL", ...CAP_CATEGORIES];
 const OPEN_NEED = new Set(["OPEN", "ACTIVE", "IN_PROGRESS"]);
-const OPEN_QUEST = new Set(["OPEN", "IN_PROGRESS"]);
+// Quêtes rapprochées : toutes celles qui vivent encore (PA, 2026-12-15 : ACTIVE et OPEN_FOR_PROPOSALS en étaient
+// exclues, leurs besoins ne trouvaient personne). Même liste que QUEST_STATUSES_OPEN_TO_HELP (src/lib/needResponse.ts) ;
+// qui voit quoi reste décidé par get_opportunities (can_access_quest) et les pings (quest_access_level).
+const OPEN_QUEST = new Set(["OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "IN_PROGRESS"]);
 const DONE_TASK = new Set(["DONE", "COMPLETED"]);
 
 // ── utilitaires ──────────────────────────────────────────────────────────────────────────────────

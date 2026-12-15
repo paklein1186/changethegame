@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { needAnchor } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Loader2, Lightbulb } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Lightbulb, EyeOff } from "lucide-react";
 
 export const NEED_CATEGORIES = [
   { value: "GENERAL", get label() { return i18n.t("uiQuestNeedsManager.general"); } },
@@ -53,8 +53,16 @@ interface NeedForm {
   status: string;
   /** Besoin public : visible sur la face d'une quête réservée (membres de la guilde, suivi). */
   is_public: boolean;
+  /** Le commanditaire exige un échange découverte (visio) avant d'accepter une réponse (PA, 2026-12-15). */
+  requires_discovery_call: boolean;
+  /** Où l'on parle des réponses : message de groupe privé (par défaut) ou un salon de la quête. */
+  response_channel: "conversation" | "room";
+  response_room_id: string;
 }
-const emptyForm: NeedForm = { title: "", description: "", category: "GENERAL", status: "OPEN", is_public: false };
+const emptyForm: NeedForm = {
+  title: "", description: "", category: "GENERAL", status: "OPEN", is_public: false,
+  requires_discovery_call: false, response_channel: "conversation", response_room_id: "",
+};
 
 interface QuestNeedsManagerProps {
   questId: string;
@@ -113,6 +121,17 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
     enabled: !!questId,
   });
 
+  // Salons de la quête, que le commanditaire peut choisir pour parler des réponses à un besoin.
+  const { data: rooms = [] } = useQuery({
+    queryKey: ["quest-rooms", questId],
+    enabled: !!questId && canEdit && !readOnly,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("discussion_rooms").select("id, name")
+        .eq("scope_type", "QUEST").eq("scope_id", questId).order("sort_order");
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+
   // Un besoin ouvert depuis ailleurs (onglet « Besoins » d'un territoire) : on l'amène à l'écran et on le marque.
   const { hash } = useLocation();
   const targetNeed = hash.startsWith("#need-") ? hash.slice(1) : null;
@@ -141,6 +160,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       category: need.category || "GENERAL",
       status: need.status || "OPEN",
       is_public: !!need.is_public,
+      requires_discovery_call: !!need.requires_discovery_call,
+      response_channel: need.response_channel === "room" ? "room" : "conversation",
+      response_room_id: need.response_room_id ?? "",
     });
     setDialogOpen(true);
   };
@@ -154,6 +176,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       category: form.category,
       status: form.status,
       is_public: form.is_public,
+      requires_discovery_call: form.requires_discovery_call,
+      response_channel: form.response_channel === "room" && form.response_room_id ? "room" : "conversation",
+      response_room_id: form.response_channel === "room" && form.response_room_id ? form.response_room_id : null,
     };
     if (editingId) {
       const { error } = await supabase.from("quest_needs" as any).update(payload).eq("id", editingId);
@@ -189,10 +214,33 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
     toast({ title: t("uiQuestNeedsManager.needRemoved") });
   };
 
+  // Quête cachée : ses besoins ne sont vus que de son équipe, ni rapprochés de personne (décision de PA, 2026-12-15).
+  const { data: effectiveMode } = useQuery({
+    queryKey: ["quest-effective-access", questId],
+    enabled: !!questId && canEdit && !readOnly,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("quest_effective_access", { _quest_id: questId });
+      return ((data as { mode?: string } | null)?.mode ?? null) as string | null;
+    },
+  });
+  const hiddenQuest = effectiveMode === "hidden";
+
   if (isLoading) return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
 
   return (
     <div className="space-y-3">
+      {!readOnly && canEdit && hiddenQuest && (
+        <div className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="status">
+          <EyeOff className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+          <div className="space-y-1">
+            <p className="font-medium">{t("uiQuestNeedsManager.hiddenQuestTitle")}</p>
+            <p className="text-muted-foreground">{t("uiQuestNeedsManager.hiddenQuestBody")}</p>
+            <Link to={`/quests/${questId}/settings?tab=access`} className="text-primary underline-offset-2 hover:underline">
+              {t("uiQuestNeedsManager.hiddenQuestLink")}
+            </Link>
+          </div>
+        </div>
+      )}
       {!readOnly && canEdit && (
         <div className="flex justify-end">
           <Button size="sm" variant="default" onClick={openCreate}>
@@ -316,6 +364,37 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
               </span>
               <Switch checked={form.is_public} onCheckedChange={(v) => setForm(f => ({ ...f, is_public: v }))} />
             </label>
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <p className="text-sm font-medium">{t("needResponse.settings.title")}</p>
+              <label className="flex items-center justify-between gap-3">
+                <span>
+                  <span className="block text-sm">{t("needResponse.settings.discoveryCall")}</span>
+                  <span className="block text-xs text-muted-foreground">{t("needResponse.settings.discoveryCallHint")}</span>
+                </span>
+                <Switch checked={form.requires_discovery_call}
+                  onCheckedChange={(v) => setForm(f => ({ ...f, requires_discovery_call: v }))} />
+              </label>
+              <div>
+                <label className="text-sm mb-1 block">{t("needResponse.settings.channel")}</label>
+                <Select value={form.response_channel}
+                  onValueChange={(v) => setForm(f => ({ ...f, response_channel: v === "room" ? "room" : "conversation" }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="conversation">{t("needResponse.settings.channelConversation")}</SelectItem>
+                    <SelectItem value="room" disabled={rooms.length === 0}>{t("needResponse.settings.channelRoom")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {rooms.length === 0 && <p className="mt-1 text-xs text-muted-foreground">{t("needResponse.settings.noRoom")}</p>}
+              </div>
+              {form.response_channel === "room" && rooms.length > 0 && (
+                <Select value={form.response_room_id} onValueChange={(v) => setForm(f => ({ ...f, response_room_id: v }))}>
+                  <SelectTrigger aria-label={t("needResponse.settings.room")}><SelectValue placeholder={t("needResponse.settings.roomPlaceholder")} /></SelectTrigger>
+                  <SelectContent>
+                    {rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("uiQuestNeedsManager.cancel")}</Button>

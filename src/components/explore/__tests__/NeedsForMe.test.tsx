@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+
+const Where = () => { const l = useLocation(); return <div data-testid="where">{l.pathname + l.search}</div>; };
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 let confirmedCount = 0;
 let opportunities: Record<string, unknown>[] = [];
+let needForMatch: string | null = null;
 const rpcCalls: { fn: string; args: Record<string, unknown> }[] = [];
 
 const row = (id: string, quest: string, need: string, extra: Record<string, unknown> = {}) => ({
@@ -29,7 +32,7 @@ vi.mock("@/integrations/supabase/client", () => {
             : { data: [], error: null })),
       rpc: async (fn: string, args: Record<string, unknown>) => {
         rpcCalls.push({ fn, args });
-        return { data: fn === "get_opportunities" ? opportunities : null, error: null as unknown };
+        return { data: fn === "get_opportunities" ? opportunities : fn === "opportunity_quest_need" ? needForMatch : null, error: null as unknown };
       },
     },
   };
@@ -49,7 +52,26 @@ const renderView = (onWiden = vi.fn()) => render(
 );
 
 describe("Besoins › Pour moi", () => {
-  beforeEach(() => { rpcCalls.length = 0; confirmedCount = 0; opportunities = []; });
+  beforeEach(() => { rpcCalls.length = 0; confirmedCount = 0; opportunities = []; needForMatch = null; });
+
+  it("« Je peux aider » sur un besoin écrit ouvre le formulaire de réponse (fiche d'apport)", async () => {
+    confirmedCount = 1;
+    needForMatch = "n9";
+    opportunities = [row("a", "q1", "Animer un atelier")];
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={["/explore"]}>
+          <Routes>
+            <Route path="/explore" element={<><NeedsForMe userId="u1" onWiden={vi.fn()} /><Where /></>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByText("matchOpportunities.iCanHelp"));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/explore?tab=needs&scope=all&offer=n9"));
+    expect(rpcCalls).toContainEqual({ fn: "opportunity_quest_need", args: { p_match_id: "a" } });
+    expect(rpcCalls.some((c) => c.fn === "set_opportunity_feedback")).toBe(false);
+  });
 
   it("sans compétence confirmée, invite à les confirmer sur l'écran existant", async () => {
     opportunities = [row("a", "q1", "Animer", { capability_status: "inferred" })];
