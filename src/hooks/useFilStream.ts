@@ -29,8 +29,9 @@ async function hydratePosts(items: FilItem[]): Promise<Map<string, FeedPostWithA
   for (const item of postItems) {
     const post = byId.get(item.item_id);
     if (!post) continue;
-    if (item.actor_id) {
-      post.author = { user_id: item.actor_id, name: item.actor_name ?? "", avatar_url: item.actor_avatar, email: "" };
+    // Un auteur sans nom n'a plus de profil (profiles.name est obligatoire) : l'écran affiche « Compte supprimé ».
+    if (item.actor_id && item.actor_name != null) {
+      post.author = { user_id: item.actor_id, name: item.actor_name, avatar_url: item.actor_avatar, email: "" };
     }
     if (item.place_name) {
       const suffix = item.action ? PLACE_SUFFIX[item.action] : undefined;
