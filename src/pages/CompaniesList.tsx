@@ -23,6 +23,9 @@ function useCompaniesExplore() {
         .from("companies")
         .select("*, company_territories(territory_id, territories(id, name)), company_members(id)")
         .eq("is_deleted", false)
+        // Une fiche d'acteur sans gestionnaire (ajoutée par un réseau) reste hors d'Explorer tant qu'elle n'est pas
+        // revendiquée ; elle paraît dans le réseau des guildes qui l'ont reliée (PA, 2026-12-15).
+        .not("awaiting_claim", "is", true)
         .order("updated_at", { ascending: false });
       if (error) throw error;
       return data;

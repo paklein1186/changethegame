@@ -226,7 +226,8 @@ function useFilteredCompanies(topicIds: string[], matchAll: boolean) {
     queryFn: async () => {
       const ids = await getEntityIdsFromJunction("company_topics", "company_id", topicIds, matchAll);
       if (ids.length === 0) return [];
-      const { data } = await supabase.from("companies").select("id, name, description, logo_url, sector").in("id", ids).eq("is_deleted", false).limit(PAGE_SIZE);
+      // Fiches d'acteurs sans gestionnaire : hors d'Explorer tant qu'elles ne sont pas revendiquées.
+      const { data } = await supabase.from("companies").select("id, name, description, logo_url, sector").in("id", ids).eq("is_deleted", false).not("awaiting_claim", "is", true).limit(PAGE_SIZE);
       return data ?? [];
     },
     staleTime: 30_000,

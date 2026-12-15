@@ -179,7 +179,7 @@ export function TerritoryExplorer() {
       const [questTerr, guildTerr, compTerr, serviceTerr, courseTerr] = await Promise.all([
         supabase.from("quest_territories").select("territory_id, quest_id, quests(id, title, description, created_at, status)").in("territory_id", tIds),
         supabase.from("guild_territories").select("territory_id, guild_id, guilds(id, name, description, created_at, is_deleted)").in("territory_id", tIds),
-        supabase.from("company_territories").select("territory_id, company_id, companies(id, name, description, created_at, is_deleted)").in("territory_id", tIds),
+        supabase.from("company_territories").select("territory_id, company_id, companies(id, name, description, created_at, is_deleted, awaiting_claim)").in("territory_id", tIds),
         supabase.from("service_territories").select("territory_id, service_id, services(id, title, description, created_at, is_deleted)").in("territory_id", tIds),
         supabase.from("course_territories").select("territory_id, course_id, courses(id, title, description, created_at, is_deleted)").in("territory_id", tIds),
       ]);
@@ -189,7 +189,8 @@ export function TerritoryExplorer() {
       tIds.forEach(id => statsMap.set(id, { territoryId: id, territoryName: nameMap.get(id) || "", quests: 0, guilds: 0, companies: 0, services: 0, courses: 0 }));
 
       const addUnit = (type: UnitItem["type"], terrId: string, entity: any, nameField: string) => {
-        if (!entity || entity.is_deleted) return;
+        // Une fiche d'organisation sans gestionnaire reste hors d'Explorer tant qu'elle n'est pas revendiquée.
+        if (!entity || entity.is_deleted || entity.awaiting_claim) return;
         const createdAt = entity.created_at || "";
         if (dateFilter && createdAt < dateFilter) return;
         units.push({ id: entity.id, type, name: entity[nameField] || "Untitled", description: entity.description || "", territoryId: terrId, territoryName: nameMap.get(terrId) || "", createdAt });
