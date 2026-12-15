@@ -18,7 +18,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { guildDuesErrorKey } from "@/hooks/useGuildMembership";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
-import { usePlanLimits, EXTRA_QUEST_CREDIT_COST } from "@/hooks/usePlanLimits";
 import { useRateLimit } from "@/hooks/useRateLimit";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { usePersona } from "@/hooks/usePersona";
@@ -29,7 +28,7 @@ import { PageShell } from "@/components/PageShell";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { notifyQuestCreated } from "@/lib/broadcastNotifications";
 import { ImageUpload } from "@/components/ImageUpload";
-import { XpSpendDialog } from "@/components/XpSpendDialog";
+import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { useAcceptedPartners } from "@/hooks/useQuestHosts";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
 import { Button } from "@/components/ui/button";
@@ -66,7 +65,8 @@ export default function QuestCreate() {
   const { guildId, companyId } = useParams<{ guildId?: string; companyId?: string }>();
   const currentUser = useCurrentUser();
   const qc = useQueryClient();
-  const limits = usePlanLimits();
+  // Quêtes de la semaine : la base compte et refuse au-delà du plan ; on propose alors de payer en crédits.
+  const questGate = usePlanExtraGate("quest");
   const { checkRateLimit, isChecking } = useRateLimit();
   const { claimReward } = useXpCredits();
   const { persona } = usePersona();
@@ -192,7 +192,6 @@ export default function QuestCreate() {
   const [creditReward, setCreditReward] = useState("0");
   const [priceFiat, setPriceFiat] = useState("0");
   const [submitting, setSubmitting] = useState(false);
-  const [showXpDialog, setShowXpDialog] = useState(false);
   const [creditBudget, setCreditBudget] = useState("0");
   const [allowFundraising, setAllowFundraising] = useState(false);
   const [fundingGoalCredits, setFundingGoalCredits] = useState("");
@@ -419,6 +418,7 @@ export default function QuestCreate() {
         .single();
 
       if (error) {
+        if (questGate.handleError(error, doCreate)) return;
         const duesKey = guildDuesErrorKey(error.message);
         toast({ title: t("uiQuestCreate.failedToCreateQuest"), description: duesKey ? t(duesKey) : error.message, variant: "destructive" });
         return;
@@ -524,8 +524,6 @@ export default function QuestCreate() {
         status: "ACTIVE",
       });
 
-      await limits.recordQuestCreation();
-
       // Budget : la base débite le portefeuille et remplit le séquestre d'un bloc (fund_quest_escrow).
       // La quête existe déjà : si un débit est refusé, elle reste sans ce budget et on le dit.
       for (const [currency, amount] of [["coins", finalCoinsBudget], ["ctg", finalCtgBudget]] as const) {
@@ -552,11 +550,7 @@ export default function QuestCreate() {
   };
 
   const handleSubmit = () => {
-    if (limits.questLimitReached) {
-      setShowXpDialog(true);
-    } else {
-      doCreate();
-    }
+    questGate.guard(doCreate);
   };
 
   const toggleTopic = (id: string) => {
@@ -569,20 +563,7 @@ export default function QuestCreate() {
 
   return (
     <PageShell>
-      <XpSpendDialog
-        open={showXpDialog}
-        onOpenChange={setShowXpDialog}
-        canAfford={limits.canAffordExtraQuest}
-        xpCost={EXTRA_QUEST_CREDIT_COST}
-        userXp={limits.userCredits}
-        actionLabel="create an extra quest"
-        limitLabel="free quests for this week"
-        ctgBalance={limits.userCtgBalance}
-        onConfirm={async () => {
-          const ok = await limits.spendCredits(EXTRA_QUEST_CREDIT_COST, "Extra quest creation", "QUEST");
-          if (ok) doCreate();
-        }}
-      />
+      {questGate.dialog}
 
       <div className="max-w-2xl mx-auto">
         <h1 className="font-display text-3xl font-bold flex items-center gap-2 mb-2">

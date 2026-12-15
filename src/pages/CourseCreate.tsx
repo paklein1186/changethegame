@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SearchableTagPicker } from "@/components/SearchableTagPicker";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PageShell } from "@/components/PageShell";
+import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
@@ -54,6 +55,8 @@ export default function CourseCreate() {
 function CourseForm({ course }: { course: CourseRow | null }) {
   const { t } = useTranslation();
   const isEdit = !!course;
+  // Formations créées : la base refuse au-delà du plan ; on propose alors de payer en crédits.
+  const courseGate = usePlanExtraGate("course", { lazy: true });
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -161,6 +164,7 @@ function CourseForm({ course }: { course: CourseRow | null }) {
         .insert({ ...fields, owner_user_id: currentUser.id, is_published: false })
         .select("id")
         .single();
+      if (error && courseGate.handleError(error, handleSave)) return;
       if (error || !data) { fail(error?.message); return; }
       const linkError = await replaceLinks(data.id);
       if (linkError) fail(linkError.message);
@@ -271,6 +275,7 @@ function CourseForm({ course }: { course: CourseRow | null }) {
 
   return (
     <PageShell>
+      {courseGate.dialog}
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link to={course ? `/courses/${course.id}` : "/work?tab=courses"}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCourseCreate.back")}</Link>
       </Button>

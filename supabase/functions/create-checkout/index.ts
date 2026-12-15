@@ -2,6 +2,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import {
+  memberCouponId, parsePlanCheckoutBody, planMetadata, quotePlan, type PlanPriceRow,
+} from "../_shared/subscription-plans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +45,6 @@ serve(async (req) => {
     }
     const bundleCode = typeof body.bundleCode === "string" ? body.bundleCode : "";
     const coinsAmount = typeof body.coinsAmount === "number" ? body.coinsAmount : (Number(body.coinsAmount) || 0);
-    const planStripePriceId = typeof body.planStripePriceId === "string" ? body.planStripePriceId : "";
     const shareClass = typeof body.shareClass === "string" ? body.shareClass : "";
     const quantity = typeof body.quantity === "number" ? body.quantity : (Number(body.quantity) || 0);
     const pricePerShare = typeof body.pricePerShare === "number" ? body.pricePerShare : (Number(body.pricePerShare) || 0);
@@ -83,20 +85,100 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     } else if (mode === "subscription") {
-      // Plan subscription
-      if (!planStripePriceId) throw new Error("Missing planStripePriceId");
+      // Plan d'abonnement : le navigateur ne donne que le plan, l'intervalle et, pour Structure, les sièges et l'entité
+      // payeuse. Le prix vient de subscription_plans, la remise sociétaire de la base (subscription_payer_is_member) ;
+      // un identifiant de prix envoyé par le navigateur est ignoré. Les prix sont passés en ligne (price_data) : aucun
+      // prix Stripe à créer à la main, et la base reste la seule source des montants (migration 20270119240000).
+      const reply = (status: number, code: string) =>
+        new Response(JSON.stringify({ error: code, code }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const request = parsePlanCheckoutBody(body);
+      if ("error" in request) return reply(400, request.error);
 
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+        { auth: { persistSession: false } },
+      );
+      const { data: plan } = await admin
+        .from("subscription_plans")
+        .select("code, name, monthly_price_amount, yearly_price_amount, monthly_price_currency, price_per_seat, min_seats, member_discount_percent, is_public")
+        .eq("code", request.planCode)
+        .maybeSingle();
+      if (!plan) return reply(400, "plan_not_offered");
+
+      let payingCustomer = customerId;
+      if (request.payer) {
+        const { data: allowed, error: allowedError } = await admin.rpc("can_pay_structure_plan", {
+          p_user: user.id, p_entity_type: request.payer.type, p_entity_id: request.payer.id,
+        });
+        if (allowedError) throw new Error(`can_pay_structure_plan: ${allowedError.message}`);
+        if (allowed !== true) return reply(403, "not_entity_admin");
+        const { data: previous } = await admin
+          .from("entity_subscriptions")
+          .select("status, stripe_customer_id")
+          .eq("entity_type", request.payer.type)
+          .eq("entity_id", request.payer.id)
+          .order("started_at", { ascending: false });
+        if ((previous ?? []).some((r) => r.status === "ACTIVE" || r.status === "TRIAL")) return reply(409, "entity_already_subscribed");
+        // Le client Stripe de l'entité, jamais celui de la personne qui paie pour elle.
+        payingCustomer = (previous ?? []).find((r) => r.stripe_customer_id)?.stripe_customer_id ?? undefined;
+      } else {
+        const { data: current } = await admin
+          .from("user_subscriptions")
+          .select("status, subscription_plans(code)")
+          .eq("user_id", user.id)
+          .eq("is_current", true)
+          .maybeSingle();
+        const currentCode = (current as { subscription_plans?: { code?: string } | null } | null)?.subscription_plans?.code ?? "FREE";
+        if (current && currentCode !== "FREE" && ["ACTIVE", "TRIAL"].includes(current.status)) return reply(409, "already_subscribed");
+      }
+
+      const { data: isMember, error: memberError } = await admin.rpc("subscription_payer_is_member", {
+        p_user: user.id, p_entity_type: request.payer?.type ?? null, p_entity_id: request.payer?.id ?? null,
+      });
+      if (memberError) throw new Error(`subscription_payer_is_member: ${memberError.message}`);
+
+      const quote = quotePlan(plan as PlanPriceRow, request.interval, request.seats, isMember === true);
+      if ("error" in quote) return reply(400, quote.error);
+
+      // Remise sociétaire : un coupon Stripe « pour toujours », retiré au renouvellement par stripe-webhook si le
+      // payeur n'est plus sociétaire. Créé ici s'il manque (en mode test sur le compte de test).
+      let discounts: { coupon: string }[] | undefined;
+      if (quote.discountPercent > 0) {
+        const couponId = memberCouponId(quote.discountPercent);
+        try {
+          await stripe.coupons.retrieve(couponId);
+        } catch {
+          try {
+            await stripe.coupons.create({
+              id: couponId, percent_off: quote.discountPercent, duration: "forever", name: `Remise sociétaire ${quote.discountPercent} %`,
+            });
+          } catch (couponError) {
+            if ((couponError as { code?: string }).code !== "resource_already_exists") throw couponError;
+          }
+        }
+        discounts = [{ coupon: couponId }];
+      }
+
+      const metadata = planMetadata(user.id, request, quote);
       const session = await stripe.checkout.sessions.create({
-        customer: customerId,
-        customer_email: customerId ? undefined : user.email,
-        line_items: [{ price: planStripePriceId, quantity: 1 }],
+        customer: payingCustomer,
+        customer_email: payingCustomer ? undefined : user.email,
+        line_items: [{
+          price_data: {
+            currency: quote.currency,
+            product_data: { name: `${plan.name} (${request.interval === "year" ? "annuel" : "mensuel"})` },
+            unit_amount: quote.unitAmountCents,
+            recurring: { interval: request.interval },
+          },
+          quantity: quote.quantity,
+        }],
         mode: "subscription",
+        discounts,
+        subscription_data: { metadata },
         success_url: `${origin}/plans?success=true`,
         cancel_url: `${origin}/plans?canceled=true`,
-        metadata: {
-          type: "plan_subscription",
-          user_id: user.id,
-        },
+        metadata,
       });
 
       return new Response(JSON.stringify({ url: session.url }), {

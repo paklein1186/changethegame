@@ -1,271 +1,287 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { Check, Zap, ArrowLeft, Loader2, Crown, CheckCircle, ExternalLink, Building2, Sparkles, Eye, ArrowRight, TrendingDown, Bot } from "lucide-react";
-import { CurrencyIcon } from "@/components/CurrencyIcon";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Building2, Check, CheckCircle, Crown, ExternalLink, Loader2, Sparkles, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageShell } from "@/components/PageShell";
-import { useAuth } from "@/hooks/useAuth";
+import { StructureSeatsCard } from "@/components/plans/StructureSeatsCard";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
-import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { PLAN_ORDER, ECONOMY_LABELS, PLAN_MIGRATION_MAP, LEGACY_PLAN_CODES } from "@/lib/xpCreditsConfig";
-import { useAgentQuota } from "@/hooks/useAgentQuota";
+import { supabase } from "@/integrations/supabase/client";
+import { callFunction } from "@/lib/callFunction";
+import {
+  OFFERED_PLAN_CODES, planFeatures, planNameKey, planPrice, visiblePlans, yearlyFreeMonths, type BillingInterval, type PlanRow, type StructurePayer,
+} from "@/lib/subscriptionPlans";
 
-interface PlanRow {
-  id: string;
-  code: string;
-  name: string;
-  description: string | null;
-  monthly_price_amount: number | null;
-  monthly_price_currency: string;
-  free_quests_per_week: number;
-  max_guild_memberships: number | null;
-  max_services_active: number | null;
-  max_courses: number | null;
-  xp_multiplier: number;
-  stripe_price_id: string | null;
-  monthly_included_credits: number;
-  visibility_ranking: string;
-  ai_muse_mode: string;
-  can_create_company: boolean;
-  custom_guild_tools: boolean;
-  commission_discount_percentage: number;
-  max_territories: number | null;
-  can_create_territory: boolean;
-  max_attachment_size_mb: number;
-  partnership_proposals_enabled: boolean;
-  fundraising_tools_enabled: boolean;
-  ai_agents_enabled: boolean;
-  territory_intelligence_enabled: boolean;
-  memory_engine_enabled: boolean;
-  broadcast_enabled: boolean;
-  monthly_agent_interactions: number;
-}
 
-const PLAN_ICONS: Record<string, typeof Crown> = {
-  FREE: Crown,
-  PRO: Sparkles,
-  TERRITORY_BUILDER: Zap,
-  // Legacy
-  STARTER: ArrowRight,
-  CREATOR: Sparkles,
-  CATALYST: Zap,
-  VISIONARY: Crown,
-};
+const PLAN_ICONS: Record<string, typeof Crown> = { FREE: Crown, PRO: Sparkles, STRUCTURE: Building2, TERRITORY_BUILDER: Zap };
+const euros = (n: number, lang: string) =>
+  new Intl.NumberFormat(lang, { style: "currency", currency: "EUR", maximumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n);
 
-const PLAN_COLORS: Record<string, string> = {
-  FREE: "text-muted-foreground",
-  PRO: "text-primary",
-  TERRITORY_BUILDER: "text-amber-500",
-  // Legacy
-  STARTER: "text-blue-500",
-  CREATOR: "text-primary",
-  CATALYST: "text-amber-500",
-  VISIONARY: "text-purple-500",
-};
-
+/**
+ * Les plans (décisions de PA du 2026-12-15) : base gratuite, Pro, Structure (par siège, pour une organisation ou une
+ * guilde) et Territoire, au mois ou à l'année. Le prix affiché vient de la base ; create-checkout le recalcule et
+ * applique la remise sociétaire lui-même. Atteinte depuis « Mon espace » › Portefeuille.
+ */
 export default function PlansPage() {
-  const { t } = useTranslation();
-  const { session } = useAuth();
-  const { plan: currentPlan, refresh } = usePlanLimits();
-  const agentQuota = useAgentQuota();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
+  const qc = useQueryClient();
   const [searchParams] = useSearchParams();
-  const [plans, setPlans] = useState<PlanRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const limits = usePlanLimits();
+  const usage = limits.usage;
+  const [interval, setBillingInterval] = useState<BillingInterval>("month");
+  const [seats, setSeats] = useState(3);
+  const [payerKey, setPayerKey] = useState("");
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
-
   const success = searchParams.get("success") === "true";
+  const lang = i18n.language?.startsWith("en") ? "en-GB" : "fr-FR";
+
+  const { data: plans = [], isLoading } = useQuery({
+    queryKey: ["subscription-plans"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("subscription_plans").select("*");
+      if (error) throw error;
+      return (data ?? []) as unknown as PlanRow[];
+    },
+  });
+
+  const { data: payers = [] } = useQuery({
+    queryKey: ["my-structure-payers"],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase.rpc as any)("my_structure_payers");
+      if (error) throw error;
+      return (data ?? []) as StructurePayer[];
+    },
+  });
 
   useEffect(() => {
-    fetchPlans();
-    if (success) {
-      refresh();
-      toast({ title: t("uiPlansPage.planUpdated"), description: t("uiPlansPage.yourSubscriptionHasBeenActivated") });
-    }
+    if (!success) return;
+    limits.refresh();
+    qc.invalidateQueries({ queryKey: ["my-structure-payers"] });
+    toast({ title: t("plansOffer.updated") });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [success]);
 
-  const fetchPlans = async () => {
-    const { data } = await supabase
-      .from("subscription_plans")
-      .select("*") as { data: (PlanRow & { is_public?: boolean })[] | null };
-    if (data) {
-      // Show only public plans (new 3-tier) unless user is on a legacy plan
-      const isOnLegacy = LEGACY_PLAN_CODES.includes(currentPlan.planCode as any);
-      const filtered = data.filter(p => {
-        if (p.is_public !== false) return true;
-        // Show legacy plan only if user is on it
-        return isOnLegacy && p.code === currentPlan.planCode;
-      });
-      setPlans(filtered.sort((a, b) => {
-        const orderA = PLAN_ORDER.indexOf(a.code as any);
-        const orderB = PLAN_ORDER.indexOf(b.code as any);
-        return (orderA === -1 ? 999 : orderA) - (orderB === -1 ? 999 : orderB);
-      }));
-    }
-    setLoading(false);
+  const currentCode = usage?.plan.code ?? null;
+  const shown = useMemo(() => visiblePlans(plans, currentCode), [plans, currentCode]);
+  const freeMonths = Math.max(0, ...shown.map(yearlyFreeMonths));
+  const payersToBuy = payers.filter((p) => !p.subscription_id);
+  const payer = payersToBuy.find((p) => `${p.entity_type}:${p.entity_id}` === payerKey) ?? payersToBuy[0] ?? null;
+  const subscribedPayers = payers.filter((p) => p.subscription_id);
+  const hasOwnPaidPlan = usage?.source === "own" && currentCode !== "FREE";
+  const isMember = limits.isCooperativeMember;
+
+  const planName = (p: Pick<PlanRow, "code" | "name">) => {
+    const key = planNameKey(p.code);
+    return key ? t(key) : p.name;
   };
 
-  const handleUpgrade = async (plan: PlanRow) => {
-    if (!plan.stripe_price_id) return;
+  const subscribe = async (plan: PlanRow) => {
     setCheckoutLoading(plan.code);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { mode: "subscription", planStripePriceId: plan.stripe_price_id },
+      const structure = plan.code === "STRUCTURE";
+      const { data, error } = await callFunction<{ url: string }>("create-checkout", {
+        mode: "subscription",
+        planCode: plan.code,
+        interval,
+        ...(structure && payer ? { seats, payerType: payer.entity_type, payerId: payer.entity_id } : {}),
       });
-      if (error) throw error;
+      if (error) {
+        toast({ title: t("plansOffer.error"), description: t(`plansOffer.errors.${error.code ?? "unknown"}`, { defaultValue: t("plansOffer.errors.unknown") }), variant: "destructive" });
+        return;
+      }
       if (data?.url) window.open(data.url, "_blank");
-    } catch (err: any) {
-      toast({ title: t("uiPlansPage.error"), description: err.message, variant: "destructive" });
     } finally {
       setCheckoutLoading(null);
     }
   };
 
-  const handleManage = async () => {
+  const manage = async () => {
     setPortalLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("customer-portal");
       if (error) throw error;
       if (data?.url) window.open(data.url, "_blank");
-    } catch (err: any) {
-      toast({ title: t("uiPlansPage.error"), description: err.message, variant: "destructive" });
+    } catch {
+      toast({ title: t("plansOffer.error"), description: t("plansOffer.errors.unknown"), variant: "destructive" });
     } finally {
       setPortalLoading(false);
     }
   };
 
-  const isCurrent = (code: string) => currentPlan.planCode === code;
-  const currentIdx = PLAN_ORDER.indexOf(currentPlan.planCode as any);
-
   return (
     <PageShell>
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <Button variant="ghost" size="sm" asChild className="mb-4">
-          <Link to="/me"><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiPlansPage.backToMe")}</Link>
+          <Link to="/work?tab=wallet"><ArrowLeft className="h-4 w-4 mr-1" /> {t("plansOffer.back")}</Link>
         </Button>
 
         {success && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-success/30 bg-success/5 p-4 mb-6 flex items-center gap-3">
             <CheckCircle className="h-5 w-5 text-success" />
-            <p className="text-sm font-medium">{t("uiPlansPage.yourPlanHasBeenUpdatedSuccessfully")}</p>
+            <p className="text-sm font-medium">{t("plansOffer.updatedLong")}</p>
           </motion.div>
         )}
 
-        <div className="text-center mb-10">
-          <h1 className="font-display text-3xl font-bold mb-2">{t("uiPlansPage.chooseYourParticipationLevel")}</h1>
-          <p className="text-muted-foreground max-w-lg mx-auto">
-            {t("uiPlansPage.changethegameRemainsOpenToAllPlans")}
-          </p>
+        <div className="text-center mb-6">
+          <h1 className="font-display text-3xl font-bold mb-2">{t("plansOffer.title")}</h1>
+          <p className="text-muted-foreground max-w-xl mx-auto">{t("plansOffer.subtitle")}</p>
         </div>
 
-        {loading ? (
+        <div className="flex flex-col items-center gap-2 mb-8">
+          <ToggleGroup type="single" value={interval} onValueChange={(v) => v && setBillingInterval(v as BillingInterval)} className="rounded-lg border border-border p-1">
+            <ToggleGroupItem value="month" className="px-4">{t("plansOffer.monthly")}</ToggleGroupItem>
+            <ToggleGroupItem value="year" className="px-4">
+              {t("plansOffer.yearly")}
+              {freeMonths > 0 && <Badge variant="secondary" className="ml-2 text-[10px]">{t("plansOffer.freeMonths", { count: freeMonths })}</Badge>}
+            </ToggleGroupItem>
+          </ToggleGroup>
+          {isMember && <p className="text-xs text-primary">{t("plansOffer.memberNote")}</p>}
+        </div>
+
+        {usage?.source === "seat" && (
+          <p className="text-sm text-center text-muted-foreground mb-6">
+            {t("plansOffer.viaSeat", { name: usage.seat_entity?.name ?? "" })}
+          </p>
+        )}
+
+        {isLoading ? (
           <div className="flex justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-3 md:grid-cols-3 sm:grid-cols-2">
-            {plans.map((plan, i) => {
-              const planIdx = PLAN_ORDER.indexOf(plan.code as any);
-              const isCurrentPlan = isCurrent(plan.code);
-              const isUpgrade = planIdx > currentIdx;
-              const isHighlighted = plan.code === "PRO";
-              const PlanIcon = PLAN_ICONS[plan.code] || Crown;
-              const iconColor = PLAN_COLORS[plan.code] || "text-primary";
-
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {shown.map((plan, i) => {
+              const Icon = PLAN_ICONS[plan.code] ?? Crown;
+              const isCurrent = currentCode === plan.code;
+              const offered = (OFFERED_PLAN_CODES as readonly string[]).includes(plan.code);
+              const structure = plan.code === "STRUCTURE";
+              const price = planPrice(plan, interval, structure ? seats : 1);
+              const memberPrice = structure ? !!payer?.holds_shares : isMember;
               return (
                 <motion.div
                   key={plan.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                  className={`rounded-xl border-2 bg-card p-5 relative flex flex-col ${
-                    isCurrentPlan
-                      ? "border-primary shadow-lg"
-                      : isHighlighted
-                      ? "border-primary/40"
-                      : "border-border"
-                  }`}
+                  transition={{ delay: i * 0.06 }}
+                  className={`rounded-xl border-2 bg-card p-5 relative flex flex-col ${isCurrent ? "border-primary shadow-lg" : plan.code === "PRO" ? "border-primary/40" : "border-border"}`}
                 >
-                  {isCurrentPlan && (
-                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground">
-                      {t("uiPlansPage.yourPlan")}
-                    </Badge>
+                  {isCurrent && (
+                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground">{t("plansOffer.yourPlan")}</Badge>
                   )}
-                  {isHighlighted && !isCurrentPlan && (
-                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground">
-                      {t("uiPlansPage.popular")}
-                    </Badge>
-                  )}
-
                   <div className="text-center mb-3 pt-2">
-                    <PlanIcon className={`h-7 w-7 mx-auto mb-1.5 ${iconColor}`} />
-                    <h3 className="font-display text-lg font-bold">{plan.name}</h3>
-                    {plan.description && <p className="text-xs text-muted-foreground mt-0.5">{plan.description}</p>}
+                    <Icon className="h-7 w-7 mx-auto mb-1.5 text-primary" />
+                    <h3 className="font-display text-lg font-bold">{planName(plan)}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {offered ? t(`plansOffer.pitch.${plan.code}`) : t("plansOffer.legacy", { date: usage?.valid_until ? new Date(usage.valid_until).toLocaleDateString(lang) : "—" })}
+                    </p>
                   </div>
 
-                  <div className="text-center mb-4">
-                    {plan.monthly_price_amount && plan.monthly_price_amount > 0 ? (
-                      <>
-                        <span className="text-2xl font-bold">€{plan.monthly_price_amount}</span>
-                        <span className="text-xs text-muted-foreground">/mo</span>
-                      </>
+                  <div className="text-center mb-4 min-h-[4.5rem]">
+                    {!price ? (
+                      <span className="text-2xl font-bold">{t("plansOffer.free")}</span>
                     ) : (
-                      <span className="text-2xl font-bold">{t("uiPlansPage.free")}</span>
+                      <>
+                        <div>
+                          {memberPrice && price.discountPercent > 0 && (
+                            <span className="text-sm text-muted-foreground line-through mr-2">{euros(structure ? price.unit : price.total, lang)}</span>
+                          )}
+                          <span className="text-2xl font-bold">
+                            {euros(memberPrice ? (structure ? price.unit * (1 - price.discountPercent / 100) : price.memberTotal) : (structure ? price.unit : price.total), lang)}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {structure ? t(`plansOffer.perSeat.${interval}`) : t(`plansOffer.per.${interval}`)}
+                          </span>
+                        </div>
+                        {memberPrice && price.discountPercent > 0 && (
+                          <Badge variant="outline" className="mt-1 text-[10px] border-primary/40 text-primary">
+                            {t("plansOffer.memberPrice", { percent: price.discountPercent })}
+                          </Badge>
+                        )}
+                        {structure && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {t("plansOffer.structureTotal", {
+                              count: price.quantity,
+                              total: euros(memberPrice ? price.memberTotal : price.total, lang),
+                              period: t(`plansOffer.periodWord.${interval}`),
+                            })}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
 
-                  <ul className="space-y-1.5 mb-4 flex-1 text-xs">
-                    <PlanFeature icon={<CurrencyIcon currency="credits" className="h-3 w-3" />} label={`${plan.monthly_included_credits} credits/mo`} />
-                    <PlanFeature label={`${plan.free_quests_per_week >= 30 ? "∞" : plan.free_quests_per_week} quests/week`} />
-                    <PlanFeature label={plan.max_guild_memberships === null ? t("uiPlansPage.guilds") : `${plan.max_guild_memberships} guilds`} />
-                    <PlanFeature label={plan.max_services_active === null ? t("uiPlansPage.services") : `${plan.max_services_active} services`} />
-                    <PlanFeature label={plan.max_courses === null ? t("uiPlansPage.courses") : `${plan.max_courses} courses`} />
-                    <PlanFeature label={plan.max_territories === null ? t("uiPlansPage.territories") : `${plan.max_territories} territories`} />
-                    <PlanFeature icon={<Eye className="h-3 w-3" />} label={`${plan.visibility_ranking} visibility`} highlight={plan.visibility_ranking !== "standard"} />
-                    <PlanFeature icon={<Sparkles className="h-3 w-3" />} label={`AI: ${plan.ai_muse_mode}`} highlight={plan.ai_muse_mode !== "basic"} />
-                    <PlanFeature label={`${plan.max_attachment_size_mb} MB uploads`} />
-                    {plan.commission_discount_percentage > 0 && <PlanFeature icon={<TrendingDown className="h-3 w-3" />} label={`${plan.commission_discount_percentage}% commission off`} highlight />}
-                    {plan.can_create_territory && <PlanFeature label={t("uiPlansPage.createTerritories")} highlight />}
-                    {plan.can_create_company && <PlanFeature icon={<Building2 className="h-3 w-3" />} label={t("uiPlansPage.createCompanies")} highlight />}
-                    {plan.partnership_proposals_enabled && <PlanFeature label={t("uiPlansPage.partnershipProposals")} highlight />}
-                    {plan.ai_agents_enabled && <PlanFeature label={t("uiPlansPage.aiAgents")} highlight />}
-                    {plan.monthly_agent_interactions > 0 && (
-                      <PlanFeature
-                        icon={<Bot className="h-3 w-3" />}
-                        label={`${plan.monthly_agent_interactions} agent interactions/mo${isCurrentPlan ? ` — Used ${agentQuota.used}/${plan.monthly_agent_interactions}` : ""}`}
-                        highlight
-                      />
-                    )}
-                    {plan.territory_intelligence_enabled && <PlanFeature label={t("uiPlansPage.territoryIntelligence")} highlight />}
-                    {plan.fundraising_tools_enabled && <PlanFeature label={t("uiPlansPage.fundraisingTools")} highlight />}
-                    {plan.memory_engine_enabled && <PlanFeature label={t("uiPlansPage.memoryEngine")} highlight />}
-                    {plan.custom_guild_tools && <PlanFeature label={t("uiPlansPage.customGuildTools")} highlight />}
-                    <PlanFeature label={`${plan.xp_multiplier}x XP multiplier`} />
+                  <ul className="space-y-1.5 mb-4 flex-1 text-sm">
+                    {planFeatures(plan).map((f) => (
+                      <li key={f.key} className={`flex items-start gap-2 ${f.highlight ? "text-primary font-medium" : ""}`}>
+                        <Check className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                        <span>{t(`plansOffer.features.${f.key}`, f.values)}</span>
+                      </li>
+                    ))}
                   </ul>
 
-                  {isCurrentPlan ? (
-                    currentPlan.planCode !== "FREE" ? (
-                      <Button variant="outline" className="w-full" size="sm" onClick={handleManage} disabled={portalLoading}>
-                        {portalLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <ExternalLink className="h-4 w-4 mr-1" />}
-                        {t("uiPlansPage.manage")}
-                      </Button>
-                    ) : (
-                      <Button variant="outline" className="w-full" size="sm" disabled>{t("uiPlansPage.currentPlan")}</Button>
-                    )
-                  ) : isUpgrade && plan.stripe_price_id ? (
-                    <Button className="w-full" size="sm" onClick={() => handleUpgrade(plan)} disabled={!!checkoutLoading}>
-                      {checkoutLoading === plan.code ? (
-                        <><Loader2 className="h-4 w-4 animate-spin mr-1" /> …</>
+                  {structure && !isCurrent && (
+                    <div className="space-y-2 mb-3">
+                      {payersToBuy.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">{t("plansOffer.noPayer")}</p>
                       ) : (
-                        <><Zap className="h-4 w-4 mr-1" /> {t("uiPlansPage.upgrade")}</>
+                        <>
+                          <label className="text-xs font-medium block">{t("plansOffer.payer")}</label>
+                          <Select value={payer ? `${payer.entity_type}:${payer.entity_id}` : ""} onValueChange={setPayerKey}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {payersToBuy.map((p) => (
+                                <SelectItem key={`${p.entity_type}:${p.entity_id}`} value={`${p.entity_type}:${p.entity_id}`}>
+                                  {p.name} · {t(`plansOffer.entityType.${p.entity_type}`)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <label className="text-xs font-medium block">{t("plansOffer.seats")}</label>
+                          <Input
+                            type="number"
+                            min={plan.min_seats ?? 3}
+                            max={500}
+                            value={seats}
+                            onChange={(e) => setSeats(Math.max(plan.min_seats ?? 3, Math.min(500, Math.floor(Number(e.target.value) || 0))))}
+                            className="h-8 text-xs"
+                          />
+                        </>
                       )}
+                    </div>
+                  )}
+
+                  {plan.code === "FREE" ? (
+                    <Button variant="outline" className="w-full" size="sm" disabled>
+                      {isCurrent ? t("plansOffer.currentPlan") : t("plansOffer.included")}
+                    </Button>
+                  ) : isCurrent && usage?.has_stripe_subscription ? (
+                    <Button variant="outline" className="w-full" size="sm" onClick={manage} disabled={portalLoading}>
+                      {portalLoading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <ExternalLink className="h-4 w-4 mr-1" />}
+                      {t("plansOffer.manage")}
+                    </Button>
+                  ) : !offered || isCurrent ? (
+                    <Button variant="outline" className="w-full" size="sm" disabled>{t("plansOffer.currentPlan")}</Button>
+                  ) : !structure && hasOwnPaidPlan ? (
+                    <Button variant="outline" className="w-full" size="sm" onClick={manage} disabled={portalLoading}>
+                      <ExternalLink className="h-4 w-4 mr-1" /> {t("plansOffer.changeViaPortal")}
                     </Button>
                   ) : (
-                    <Button variant="outline" className="w-full" size="sm" disabled>
-                      {planIdx < currentIdx ? t("uiPlansPage.downgradeViaPortal") : "N/A"}
+                    <Button
+                      className="w-full"
+                      size="sm"
+                      onClick={() => subscribe(plan)}
+                      disabled={!!checkoutLoading || (structure && !payer) || (!structure && usage?.source === "seat")}
+                    >
+                      {checkoutLoading === plan.code ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Zap className="h-4 w-4 mr-1" />}
+                      {structure ? t("plansOffer.subscribeStructure") : t("plansOffer.subscribe")}
                     </Button>
                   )}
                 </motion.div>
@@ -274,51 +290,23 @@ export default function PlansPage() {
           </div>
         )}
 
-        {/* Economy info */}
-        <div className="mt-10 rounded-xl border border-border bg-muted/30 p-6 text-center max-w-3xl mx-auto">
-          <h3 className="font-display text-lg font-bold mb-3 flex items-center justify-center gap-2">
-            <Zap className="h-5 w-5 text-primary" /> {t("uiPlansPage.understandingTheHybridEconomy")}
-          </h3>
-          <div className="grid md:grid-cols-5 gap-3 text-sm">
-            <div className="p-3 rounded-lg bg-card border border-border">
-              <p className="font-semibold text-primary mb-1">{t("uiPlansPage.fiat")}</p>
-              <p className="text-muted-foreground text-xs">Mission payments &amp; services. Real-world income via Stripe.</p>
-            </div>
-            <div className="p-3 rounded-lg bg-card border border-teal-200 dark:border-teal-800">
-              <p className="font-semibold text-teal-700 dark:text-teal-300 mb-1">{t("uiPlansPage.coins")}</p>
-              <p className="text-muted-foreground text-xs">{t("uiPlansPage.fiatBackedInternalUnitsForQuest")}</p>
-            </div>
-            <div className="p-3 rounded-lg bg-card border border-emerald-200 dark:border-emerald-800">
-              <p className="font-semibold text-emerald-700 dark:text-emerald-300 mb-1">{t("uiPlansPage.ctgToken")}</p>
-              <p className="text-muted-foreground text-xs">{t("uiPlansPage.contributionTokenEarnedByDoingVerified")}</p>
-            </div>
-            <div className="p-3 rounded-lg bg-card border border-border">
-              <p className="font-semibold text-primary mb-1">{t("uiPlansPage.credits")}</p>
-              <p className="text-muted-foreground text-xs">{t("uiPlansPage.platformFuelForBoostsExtraCapacity")}</p>
-            </div>
-            <div className="p-3 rounded-lg bg-card border border-border">
-              <p className="font-semibold text-primary mb-1">{t("uiPlansPage.xp")}</p>
-              <p className="text-muted-foreground text-xs">{t("uiPlansPage.reputationPermanentNeverPurchasedNeverDecays")}</p>
-            </div>
-          </div>
-        </div>
+        {subscribedPayers.length > 0 && (
+          <section className="mt-10 space-y-4">
+            <h2 className="font-display text-xl font-bold">{t("plansOffer.seatsTitle")}</h2>
+            {subscribedPayers.map((p) => (
+              <StructureSeatsCard key={p.subscription_id} payer={p} onChange={() => { limits.refresh(); qc.invalidateQueries({ queryKey: ["my-structure-payers"] }); }} />
+            ))}
+          </section>
+        )}
 
-        <div className="mt-6 text-center text-sm text-muted-foreground space-y-1">
+        <div className="mt-10 text-center text-sm text-muted-foreground space-y-1">
+          <p>{t("plansOffer.extrasNote")}</p>
           <p>
-            {t("uiPlansPage.needMoreCredits")} <Link to="/me/credits" className="text-primary hover:underline">{t("uiPlansPage.buyCreditBundles")}</Link>
+            {t("plansOffer.needCredits")} <Link to="/me/credits" className="text-primary hover:underline">{t("plansOffer.buyCredits")}</Link>
           </p>
-          <p className="text-xs">{ECONOMY_LABELS.creditsDisclaimer}</p>
+          <p className="text-xs">{t("plansOffer.noMemberDiscountOnCredits")}</p>
         </div>
       </div>
     </PageShell>
-  );
-}
-
-function PlanFeature({ label, icon, highlight }: { label: string; icon?: React.ReactNode; highlight?: boolean }) {
-  return (
-    <li className={`flex items-center gap-2 text-sm ${highlight ? "text-primary font-medium" : ""}`}>
-      {icon || <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
-      <span>{label}</span>
-    </li>
   );
 }

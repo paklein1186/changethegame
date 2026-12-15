@@ -7,7 +7,6 @@ import { useGuildMemberCounts } from "@/hooks/useGuildMemberCounts";
 import { DeletedEntityBanner } from "@/components/entity/DeletedEntityBanner";
 import { notifyEntityFollowersAndMembers } from "@/lib/notifyEntityActivity";
 import { lazy, Suspense, useState, useMemo } from "react";
-import { autoFollowEntity } from "@/hooks/useFollow";
 import { guildFollowState } from "@/lib/guildFollowState";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -36,9 +35,8 @@ import { EntityQuestsFilters } from "@/components/EntityQuestsFilters";
 import { QuestStarButton } from "@/components/QuestStarButton";
 import { ImageUpload } from "@/components/ImageUpload";
 import { CommentThread } from "@/components/CommentThread";
-import { XpSpendDialog } from "@/components/XpSpendDialog";
 import { PlanLimitBadge } from "@/components/PlanLimitBadge";
-import { usePlanLimits, EXTRA_QUEST_CREDIT_COST, EXTRA_GUILD_CREDIT_COST } from "@/hooks/usePlanLimits";
+import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { CommentTargetType, FollowTargetType, GuildJoinPolicy, OnlineLocationType, ReportTargetType } from "@/types/enums";
 import { ReportButton } from "@/components/ReportButton";
 import { AutoGuildBanner } from "@/components/guild/AutoGuildBanner";
@@ -78,7 +76,6 @@ import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
 import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
 import { guildDuesMode, hidesInternalEconomy } from "@/lib/guildSettingsSections";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
-import { joinEntity, joinMessageKey, joinedNow } from "@/lib/joinEntity";
 import { useRememberInviteRef } from "@/hooks/useInviteRef";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { GiveTrustButton } from "@/components/GiveTrustButton";
@@ -354,7 +351,6 @@ export default function GuildDetail() {
   const { membership: guildMembership } = useGuildMembership(id);
   const duesInOrder = useGuildDuesInOrder(id, guildHasDuesRules(guild as any));
   
-  const [showGuildXpDialog, setShowGuildXpDialog] = useState(false);
   const [guildSp, setGuildSp] = useSearchParams();
   // Anciens noms d'onglets (notifications, Pi, liens) : voir src/lib/tabAliases.ts.
   const requestedTab = resolveTab("guild", guildSp.get("tab"), guildSp.get("section"));
@@ -455,26 +451,6 @@ export default function GuildDetail() {
   const defaultFeatures = { docsSpace: true, events: true, discussionTab: true, discussionAccess: "members", discussionPostPermission: "MEMBER", rituals: true };
   const fc = typeof guild.features_config === "object" && guild.features_config ? { ...defaultFeatures, ...guild.features_config } : defaultFeatures;
 
-  // Rejoindre passe par la base (join_entity) : inscrite, candidature envoyée ou refus, le message suit sa réponse.
-  const doJoinGuild = async () => {
-    const result = await joinEntity("guild", guild.id);
-    if (!result.ok) {
-      toast({ title: t(joinMessageKey(result)), variant: "destructive" });
-      return;
-    }
-    qc.invalidateQueries({ queryKey: ["guild", id] });
-    qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] });
-    if (!joinedNow(result)) {
-      toast({ title: t(joinMessageKey(result)) });
-      return;
-    }
-    autoFollowEntity(currentUser.id, "GUILD", guild.id);
-    toast({
-      title: t("uiGuildDetail.joinedGuild"),
-      description: duesMode !== "none" ? t("joinEntity.duesHint") : undefined,
-    });
-  };
-
   const leaveGuild = async () => {
     await supabase.from("guild_members").delete().eq("guild_id", guild.id).eq("user_id", currentUser.id);
     qc.invalidateQueries({ queryKey: ["guild", id] });
@@ -540,7 +516,6 @@ export default function GuildDetail() {
       {guild.is_deleted && <DeletedEntityBanner table="guilds" id={guild.id} queryKey={["guild", guild.id]} />}
       <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
 
-      <XpSpendDialog open={showGuildXpDialog} onOpenChange={setShowGuildXpDialog} canAfford={limits.canAffordExtraGuild} xpCost={EXTRA_GUILD_CREDIT_COST} userXp={limits.userCredits} actionLabel="join one more guild" limitLabel="guild memberships for your plan" ctgBalance={limits.userCtgBalance} onConfirm={async () => { const ok = await limits.spendCredits(EXTRA_GUILD_CREDIT_COST, `Extra guild membership: ${guild.name}`, "GUILD", guild.id); if (ok) doJoinGuild(); }} />
 
       <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-4">
         <ArrowLeft className="h-4 w-4 mr-1" /> {t("uiGuildDetail.back")}
@@ -595,7 +570,6 @@ export default function GuildDetail() {
                 isLoggedIn ? (
                   <div className="flex flex-col gap-1 sm:items-stretch [&>button]:w-full">
                     <EntityJoinButton entityType="guild" entityId={guild.id} entityName={guild.name} joinPolicy={guild.join_policy || "OPEN"} applicationQuestions={(guild.application_questions as string[]) || []} currentUserId={currentUser.id} currentUserName={currentUser.name} onJoined={() => { qc.invalidateQueries({ queryKey: ["guild", id] }); qc.invalidateQueries({ queryKey: ["guild-members-profiles", id] }); }} />
-                    <PlanLimitBadge limitReached={limits.guildLimitReached} xpCost={EXTRA_GUILD_CREDIT_COST} itemLabel="guild slot" compact />
                   </div>
                 ) : (
                   <Button size="sm" onClick={() => requireAuth("join this guild")}>
@@ -930,7 +904,7 @@ export default function GuildDetail() {
                   <Button size="sm" asChild>
                     <Link to={`/guilds/${guild.id}/quests/new`}><Plus className="h-4 w-4 mr-1" /> {t("uiGuildDetail.newQuest")}</Link>
                   </Button>
-                  <PlanLimitBadge freeRemaining={limits.freeQuestsRemaining} limitReached={limits.questLimitReached} xpCost={EXTRA_QUEST_CREDIT_COST} itemLabel="quest" />
+                  <PlanLimitBadge freeRemaining={limits.freeQuestsRemaining} limitReached={limits.questLimitReached} xpCost={limits.extraQuestCost} itemLabel="quest" />
                 </div>
               )}
             </div>

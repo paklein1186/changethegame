@@ -22,6 +22,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
+import { planNameKey } from "@/lib/subscriptionPlans";
 import { useToast } from "@/hooks/use-toast";
 import { CREDIT_BUNDLES, ECONOMY_LABELS } from "@/lib/xpCreditsConfig";
 import { useCoinsRate } from "@/hooks/useCoinsRate";
@@ -67,6 +68,8 @@ export function WalletTab() {
   const { session } = useAuth();
   const userId = session?.user?.id;
   const limits = usePlanLimits();
+  const planKey = planNameKey(limits.plan.planCode);
+  const planLabel = planKey ? t(planKey) : limits.plan.planName;
   const { toast } = useToast();
   const qc = useQueryClient();
   const [buyLoading, setBuyLoading] = useState<string | null>(null);
@@ -547,7 +550,7 @@ export function WalletTab() {
                   <div>
                     <div className="flex items-center gap-2">
                       <Crown className="h-4 w-4 text-primary" />
-                      <h4 className="font-display text-lg font-bold">{limits.plan.planName}</h4>
+                      <h4 className="font-display text-lg font-bold">{planLabel}</h4>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">{limits.plan.monthlyIncludedCredits} {t("uiWalletTab.platformCreditsMonthIncluded")}</p>
                   </div>
@@ -637,7 +640,7 @@ export function WalletTab() {
               <span className="font-medium">10%</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">{t("uiWalletTab.yourPlanDiscount")}{limits.plan.planName})</span>
+              <span className="text-muted-foreground">{t("uiWalletTab.yourPlanDiscount")}{planLabel})</span>
               <span className="font-bold text-primary">{limits.plan.commissionDiscountPercent}%</span>
             </div>
             <div className="flex items-center justify-between">

@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { subscriptionPeriodEnd } from "../_shared/subscription-plans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,18 +58,30 @@ serve(async (req) => {
     const sub = subscriptions.data[0];
     const priceId = sub.items.data[0]?.price?.id;
 
-    // Look up plan by stripe_price_id
-    const { data: plan } = await supabaseClient
-      .from("subscription_plans")
-      .select("code, name")
-      .eq("stripe_price_id", priceId)
-      .single();
+    // Le plan enregistré pour cet abonnement (les prix sont passés en ligne depuis 20270119240000 : leur identifiant
+    // ne désigne plus un plan) ; à défaut, un ancien abonnement par son identifiant de prix.
+    const { data: recorded } = await supabaseClient
+      .from("user_subscriptions")
+      .select("subscription_plans(code, name)")
+      .eq("stripe_subscription_id", sub.id)
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    let plan = recorded?.subscription_plans ?? null;
+    if (!plan) {
+      const { data: byPrice } = await supabaseClient
+        .from("subscription_plans")
+        .select("code, name")
+        .eq("stripe_price_id", priceId)
+        .maybeSingle();
+      plan = byPrice;
+    }
 
     return new Response(JSON.stringify({
       subscribed: true,
       plan_code: plan?.code || "UNKNOWN",
       plan_name: plan?.name || "Unknown",
-      subscription_end: new Date(sub.current_period_end * 1000).toISOString(),
+      subscription_end: subscriptionPeriodEnd(sub),
       stripe_subscription_id: sub.id,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
