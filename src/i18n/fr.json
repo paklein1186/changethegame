@@ -17848,8 +17848,8 @@
     "teamInvited_other": "{{count}} invitations envoyées",
     "together": "Répondre avec d'autres (facultatif)",
     "togetherHint": "Chaque personne ajoutée reçoit une invitation et décide elle-même. Vous restez la porteuse de la réponse.",
-    "sharesTitle": "Répartition déclarée",
-    "sharesHint": "Facultatif. La part de chacun·e est notée sur la fiche (total 100 %) ; elle ne change pas ce que la quête verse.",
+    "sharesTitle": "Parts de chacun·e",
+    "sharesHint": "Facultatif. Proposez la part de chacun·e (total 100 %) : les crédits demandés seront répartis selon ces parts à l'acceptation. Chaque co-répondant accepte sa part ; si les parts changent, chacun réaccepte.",
     "shareOf": "Part de {{name}}",
     "sharesEven": "Parts égales",
     "sharesSave": "Enregistrer la répartition",
@@ -17922,6 +17922,9 @@
       "roomNotInQuest": "Ce salon n'appartient pas à la quête.",
       "escrowInsufficient": "Le séquestre de la quête ne couvre pas les crédits demandés.",
       "selfAccept": "Personne n'accepte sa propre réponse."
-    }
+    },
+    "myShare": "Votre part proposée : {{share}} % des crédits demandés",
+    "sharesReconfirm_one": "{{count}} co-répondant doit réaccepter sa nouvelle part",
+    "sharesReconfirm_other": "{{count}} co-répondants doivent réaccepter leur nouvelle part"
   }
 }

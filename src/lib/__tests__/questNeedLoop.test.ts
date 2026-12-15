@@ -63,12 +63,46 @@ describe("migration 20270119200000 (boucle du besoin)", () => {
     expect(fnIn(ROLLBACK, "home_pending_actions")).toBe(previous);
   });
 
-  it("ne touche à aucune règle d'argent ni aux fonctions reprises ailleurs", () => {
-    for (const name of ["decide_quest_proposal", "platform_pending_actions", "protect_profile_sensitive_fields", "send_notifications"]) {
+  it("ne reprend pas les fonctions des autres lots, et ne verse des crédits que dans decide_quest_proposal", () => {
+    for (const name of ["platform_pending_actions", "protect_profile_sensitive_fields", "send_notifications", "fund_quest_credits"]) {
       expect(SQL, name).not.toContain(`FUNCTION public.${name}(`);
     }
-    expect(SQL).not.toMatch(/INSERT INTO (public\.)?(coin_transactions|ctg_transactions|credit_transactions)/);
-    expect(SQL).not.toMatch(/INSERT INTO (public\.)?notifications\b/);
+    const decide = fn("decide_quest_proposal");
+    const rest = SQL.replace(decide, "");
+    expect(rest).not.toMatch(/INSERT INTO (public\.)?(coin_transactions|ctg_transactions|credit_transactions)/);
+    expect(rest).not.toMatch(/INSERT INTO (public\.)?notifications\b/);
+    expect(SQL).not.toMatch(/INSERT INTO (public\.)?(coin_transactions|ctg_transactions)/);
+  });
+
+  it("decide_quest_proposal, repris de 20270119130000, répartit les mêmes crédits selon les parts acceptées", () => {
+    const previous = fnIn(read("supabase/migrations/20270119130000_xp_credit_grants_caller.sql"), "decide_quest_proposal");
+    const decide = fn("decide_quest_proposal");
+    // Mêmes personnes qui décident, même séquestre vérifié et débité une fois, mêmes XP, même notification.
+    for (const line of [
+      "IF NOT (q.created_by_user_id = v_uid OR public.has_role(v_uid, 'admin')",
+      "RAISE EXCEPTION 'quest_escrow.credits_insufficient'",
+      "UPDATE quests SET escrow_credits = escrow_credits - v_credits WHERE id = q.id",
+      "PERFORM public.grant_user_xp(p.proposer_id::uuid, 'PROPOSAL_ACCEPTED', 20",
+      "INSERT INTO notifications (user_id, type, title, body",
+    ]) {
+      expect(previous, line).toContain(line);
+      expect(decide, line).toContain(line);
+    }
+    expect(decide.match(/escrow_credits = escrow_credits - /g)).toHaveLength(1);
+    // Les parts : seulement celles que chaque co-répondant a acceptées ; la porteuse prend le reste de l'arrondi.
+    expect(decide).toContain("r.role = 'co' AND r.status = 'accepted' AND r.share_pct IS NOT NULL");
+    expect(decide).toContain("v_part := floor(v_credits * s.share_pct / 100)::integer;");
+    expect(decide).toContain("v_left := v_left - v_part;");
+    expect(decide).toContain("OR v_uid = ANY (public.need_response_engaged(p.id))");
+    // Le retour arrière remet la version précédente telle quelle.
+    expect(fnIn(ROLLBACK, "decide_quest_proposal")).toBe(previous);
+  });
+
+  it("des parts qui changent remettent chaque co-répondant engagé en attente", () => {
+    const shares = fn("set_need_response_shares");
+    expect(shares).toContain("IF v_after IS DISTINCT FROM v_before THEN");
+    expect(shares).toMatch(/SET status = 'invited'[\s\S]*?WHERE proposal_id = p\.id AND role = 'co' AND status = 'accepted'/);
+    expect(shares).toContain("'reconfirm'");
   });
 
   it("propose_need_contribution annonce par notify_need_response et accepte les besoins publics", () => {

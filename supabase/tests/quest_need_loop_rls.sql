@@ -11,9 +11,11 @@ FROM generate_series(1, 5) n;
 INSERT INTO public.profiles (user_id, name)
 SELECT u.id, split_part(u.email, '@', 1) FROM auth.users u WHERE u.email LIKE '%@need-loop.test' ON CONFLICT DO NOTHING;
 
-INSERT INTO public.quests (id, title, created_by_user_id, owner_type, owner_id, is_draft, status) VALUES
+-- Séquestre de 10 crédits (écrit ici par le propriétaire de la base, comme le ferait une fonction) : de quoi payer
+-- les 10 crédits demandés par la réponse, à répartir entre la porteuse et son co-répondant.
+INSERT INTO public.quests (id, title, created_by_user_id, owner_type, owner_id, is_draft, status, escrow_credits) VALUES
   ('f9c20000-0000-4000-8000-0000000000a1', 'Quête de test (besoin)', 'f9c20000-0000-4000-8000-000000000001',
-   'USER', 'f9c20000-0000-4000-8000-000000000001', false, 'ACTIVE');
+   'USER', 'f9c20000-0000-4000-8000-000000000001', false, 'ACTIVE', 10);
 INSERT INTO public.quest_needs (id, quest_id, title, created_by_user_id, status, is_public, requires_discovery_call) VALUES
   ('f9c20000-0000-4000-8000-0000000000b1', 'f9c20000-0000-4000-8000-0000000000a1', 'Animer un atelier',
    'f9c20000-0000-4000-8000-000000000001', 'OPEN', true, true);
@@ -47,7 +49,7 @@ GRANT ALL ON ids TO authenticated;
 
 -- ── Répondre ──────────────────────────────────────────────────────────────────────────────────────────────────────
 INSERT INTO ids SELECT 'proposal', pg_temp.ask(2, $q$SELECT (public.propose_need_contribution(
-  'f9c20000-0000-4000-8000-0000000000b1', 'Je peux animer', 'Avec une amie', 'CREDITS', 0, 0))->>'proposal_id'$q$);
+  'f9c20000-0000-4000-8000-0000000000b1', 'Je peux animer', 'Avec une amie', 'CREDITS', 10, 0))->>'proposal_id'$q$);
 SELECT pg_temp.expect('la porteuse crée la fiche d''apport', (SELECT count(*)::text FROM public.quest_proposals
   WHERE id = (SELECT v FROM ids WHERE k = 'proposal')::uuid AND status = 'PENDING' AND proposer_id = 'f9c20000-0000-4000-8000-000000000002'), '1');
 SELECT pg_temp.expect('la commanditaire est prévenue par notify_need_response', (SELECT count(*)::text FROM public.notifications
@@ -82,24 +84,33 @@ SELECT pg_temp.expect('la personne invitée ne voit ni la visio ni la conversati
 -- ── Accepter : pas tant qu'une invitation attend ──────────────────────────────────────────────────────────────────
 SELECT pg_temp.refused('pas d''acceptation tant qu''une invitation attend', pg_temp.ask(1, format(
   $q$SELECT public.decide_quest_proposal(%L, 'accept')::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.invitations_pending');
-SELECT pg_temp.expect('la personne 3 accepte', pg_temp.ask(3, format(
+-- ── Parts proposées : 100 %, chacun accepte la sienne ─────────────────────────────────────────────────────────────
+SELECT pg_temp.refused('des parts qui ne font pas 100 sont refusées', pg_temp.ask(2, format(
+  $q$SELECT public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 30}')::text$q$,
+  (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.shares_total');
+SELECT pg_temp.refused('seule la porteuse propose les parts', pg_temp.ask(3, format(
+  $q$SELECT public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 40}')::text$q$,
+  (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.porteuse_only');
+SELECT pg_temp.expect('la porteuse propose 60 / 40 avant que l''invité ne réponde : personne à faire réaccepter', pg_temp.ask(2, format(
+  $q$SELECT jsonb_array_length(public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 40}')->'reconfirm')::text$q$,
+  (SELECT v FROM ids WHERE k = 'proposal'))), '0');
+
+SELECT pg_temp.expect('la personne 3 accepte, et sa part avec', pg_temp.ask(3, format(
   $q$SELECT public.answer_need_coresponder_invitation(%L, true)$q$, (SELECT v FROM ids WHERE k = 'r3'))), 'accepted');
 SELECT pg_temp.expect('la personne 5 décline', pg_temp.ask(5, format(
   $q$SELECT public.answer_need_coresponder_invitation(%L, false)$q$, (SELECT v FROM ids WHERE k = 'r5'))), 'declined');
+SELECT pg_temp.expect('des parts qui changent : le co-répondant engagé réaccepte', pg_temp.ask(2, format(
+  $q$SELECT jsonb_array_length(public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 50, "f9c20000-0000-4000-8000-000000000003": 50}')->'reconfirm')::text$q$,
+  (SELECT v FROM ids WHERE k = 'proposal'))), '1');
+SELECT pg_temp.expect('le co-répondant est de nouveau en attente', (SELECT status FROM public.quest_proposal_responders
+  WHERE id = (SELECT v FROM ids WHERE k = 'r3')::uuid), 'invited');
+SELECT pg_temp.refused('pas d''acceptation tant qu''il n''a pas réaccepté', pg_temp.ask(1, format(
+  $q$SELECT public.decide_quest_proposal(%L, 'accept')::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.invitations_pending');
+SELECT pg_temp.expect('il réaccepte sa part de 50 %', pg_temp.ask(3, format(
+  $q$SELECT public.answer_need_coresponder_invitation(%L, true)$q$, (SELECT v FROM ids WHERE k = 'r3'))), 'accepted');
 SELECT pg_temp.refused('une invitation déclinée ne se renvoie pas', pg_temp.ask(2, format(
   $q$SELECT public.invite_need_coresponder(%L, 'f9c20000-0000-4000-8000-000000000005')::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))),
   'need_response.declined');
-
--- ── Répartition déclarée : 100 %, sans versement ──────────────────────────────────────────────────────────────────
-SELECT pg_temp.refused('une répartition qui ne fait pas 100 est refusée', pg_temp.ask(2, format(
-  $q$SELECT public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 30}')::text$q$,
-  (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.shares_total');
-SELECT pg_temp.refused('seule la porteuse déclare la répartition', pg_temp.ask(3, format(
-  $q$SELECT public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 40}')::text$q$,
-  (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.porteuse_only');
-SELECT pg_temp.expect('la porteuse déclare 60 / 40', pg_temp.ask(2, format(
-  $q$SELECT coalesce(public.set_need_response_shares(%L, '{"f9c20000-0000-4000-8000-000000000002": 60, "f9c20000-0000-4000-8000-000000000003": 40}')::text, 'ok')$q$,
-  (SELECT v FROM ids WHERE k = 'proposal'))), 'ok');
 
 -- ── Se parler : conversation privée, participants par la base ─────────────────────────────────────────────────────
 INSERT INTO ids SELECT 'conv', pg_temp.ask(2, format(
@@ -118,10 +129,10 @@ SELECT pg_temp.refused('pas d''acceptation avant l''échange découverte exigé'
 SELECT pg_temp.expect('la visio reçoit un lien Jitsi impossible à deviner', pg_temp.ask(2, format(
   $q$SELECT ((public.schedule_need_discovery_call(%L, now() - interval '30 minutes'))->>'call_url') ~ '^https://meet\.jit\.si/ctg-[0-9a-f]{64}$'$q$,
   (SELECT v FROM ids WHERE k = 'proposal')))::text, 'true');
-SELECT pg_temp.expect('personne n''écrit la visio à la main', pg_temp.ask(4, format(
+SELECT pg_temp.expect('une personne extérieure ne lit pas le lien de la visio', pg_temp.ask(4, format(
   $q$SELECT count(*)::text FROM public.quest_need_calls WHERE proposal_id = %L$q$, (SELECT v FROM ids WHERE k = 'proposal'))), '0');
 SELECT pg_temp.refused('la porteuse n''accepte pas sa propre réponse', pg_temp.ask(2, format(
-  $q$SELECT public.decide_quest_proposal(%L, 'accept')::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))), '');
+  $q$SELECT public.decide_quest_proposal(%L, 'accept')::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))), '42501');
 SELECT pg_temp.refused('le statut ne s''écrit pas depuis le navigateur', pg_temp.ask(1, format(
   $q$UPDATE public.quest_proposals SET status = 'ACCEPTED' WHERE id = %L RETURNING 'écrit'$q$, (SELECT v FROM ids WHERE k = 'proposal'))),
   'quest_proposal.decide_via_rpc');
@@ -134,6 +145,11 @@ SELECT pg_temp.expect('porteuse et co-répondant entrent au registre comme contr
    FROM public.quest_participants WHERE quest_id = 'f9c20000-0000-4000-8000-0000000000a1'
      AND user_id IN ('f9c20000-0000-4000-8000-000000000002', 'f9c20000-0000-4000-8000-000000000003', 'f9c20000-0000-4000-8000-000000000005')),
   '2=contributeur:-,3=contributeur:-');
+SELECT pg_temp.expect('les 10 crédits du séquestre sont répartis selon les parts acceptées (5 / 5)',
+  (SELECT string_agg(right(user_id::text, 1) || '=' || amount::text, ',' ORDER BY user_id) FROM public.credit_transactions
+   WHERE related_entity_id = 'f9c20000-0000-4000-8000-0000000000a1' AND source = 'QUEST_PROPOSAL_ACCEPTED'), '2=5,3=5');
+SELECT pg_temp.expect('le séquestre est débité une fois, du total', (SELECT escrow_credits::text FROM public.quests
+  WHERE id = 'f9c20000-0000-4000-8000-0000000000a1'), '0');
 SELECT pg_temp.expect('le co-répondant est prévenu de l''acceptation', pg_temp.ask(1, format(
   $q$SELECT (public.notify_need_response_decided(%L))->>'inserted'$q$, (SELECT v FROM ids WHERE k = 'proposal'))), '1');
 SELECT pg_temp.refused('une proposition décidée ne revient pas en attente', pg_temp.ask(1, format(
@@ -142,13 +158,13 @@ SELECT pg_temp.refused('une proposition décidée ne revient pas en attente', pg
 
 -- ── Réaliser, reconnaître, pourvoir ───────────────────────────────────────────────────────────────────────────────
 SELECT pg_temp.expect('le co-répondant indique que c''est réalisé', pg_temp.ask(3, format(
-  $q$SELECT coalesce(public.mark_need_contribution_delivered(%L)::text, 'ok')$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'ok');
+  $q$SELECT 'ok' FROM public.mark_need_contribution_delivered(%L)$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'ok');
 SELECT pg_temp.refused('la porteuse ne reconnaît pas son propre apport', pg_temp.ask(2, format(
   $q$SELECT public.recognize_need_contribution(%L)::text$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'need_response.managers_only');
 SELECT pg_temp.refused('la porteuse ne marque pas le besoin pourvu', pg_temp.ask(2,
   $q$SELECT public.mark_quest_need_met('f9c20000-0000-4000-8000-0000000000b1')::text$q$), 'quest_need.managers_only');
 SELECT pg_temp.expect('la commanditaire marque le besoin pourvu grâce à cet apport', pg_temp.ask(1, format(
-  $q$SELECT coalesce(public.mark_quest_need_met('f9c20000-0000-4000-8000-0000000000b1', %L)::text, 'ok')$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'ok');
+  $q$SELECT 'ok' FROM public.mark_quest_need_met('f9c20000-0000-4000-8000-0000000000b1', %L)$q$, (SELECT v FROM ids WHERE k = 'proposal'))), 'ok');
 SELECT pg_temp.expect('pourvu : quand, par qui, quel apport, et l''apport est reconnu', (SELECT
   n.status || ':' || (n.met_by = 'f9c20000-0000-4000-8000-000000000001')::text || ':' || (n.met_proposal_id::text = (SELECT v FROM ids WHERE k = 'proposal'))::text
   || ':' || (p.recognized_at IS NOT NULL)::text

@@ -92,6 +92,7 @@ export default function NeedResponse() {
   const coResponders = d.responders.filter((r) => r.role === "co");
   const blockers = acceptBlockers(d);
   const needTitle = d.need?.title ?? d.proposal.title;
+  const myShare = d.responders.find((r) => r.id === d.my_responder_id)?.share_pct ?? null;
   const dateFmt = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: "full", timeStyle: "short" });
 
   const openConversation = async () => {
@@ -146,7 +147,12 @@ export default function NeedResponse() {
     const payload = clear ? {} : Object.fromEntries(shareIds.map((uid) => [uid, Number(editedShares[uid])]));
     const done = await act("shares", "set_need_response_shares", { p_proposal_id: d.proposal.id, p_shares: payload },
       t(clear ? "needResponse.sharesCleared" : "needResponse.sharesSaved"));
-    if (done) setShares(null);
+    if (!done) return;
+    setShares(null);
+    // Des parts qui changent : chaque co-répondant engagé réaccepte, et reçoit de nouveau l'invitation.
+    const reconfirm: string[] = Array.isArray((done as { reconfirm?: string[] }).reconfirm) ? (done as { reconfirm: string[] }).reconfirm : [];
+    reconfirm.forEach((responderId) => notifyNeedResponseInvitation(responderId));
+    if (reconfirm.length > 0) toast.info(t("needResponse.sharesReconfirm", { count: reconfirm.length }));
   };
 
   const PersonLine = ({ name, avatar, children }: { name: string | null; avatar: string | null; children?: React.ReactNode }) => (
@@ -194,6 +200,7 @@ export default function NeedResponse() {
         {d.role === "invited" && pending && (
           <section className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3">
             <p className="text-sm">{t("needResponse.invitationText", { name: d.porteuse?.name ?? "" })}</p>
+            {myShare != null && <p className="text-sm font-medium">{t("needResponse.myShare", { share: myShare })}</p>}
             <p className="text-xs text-muted-foreground">{t("needResponse.invitationHint")}</p>
             <div className="flex gap-2">
               <Button size="sm" disabled={!!busy} onClick={() => answer(true)}>

@@ -7,15 +7,17 @@
 --   1. Réglages du besoin (quest_needs) : échange découverte exigé, conversation ou salon de la quête, et la trace de
 --      « pourvu » (status 'MET', déjà connu des écrans) : quand, par qui, grâce à quel apport.
 --   2. Co-répondants (quest_proposal_responders) : la porteuse (celle qui a lancé la réponse) invite qui elle veut ;
---      chaque personne accepte ou refuse, personne n'est engagé sans son accord. Une répartition déclarée en
---      pourcentages (total 100) se note, sans aucun versement : la répartition du paiement n'est pas décidée.
+--      chaque personne accepte ou refuse, personne n'est engagé sans son accord. La porteuse propose les parts en
+--      pourcentages (total 100) ; chacun accepte la sienne en acceptant l'invitation, et tout changement de parts
+--      remet chaque co-répondant engagé en attente de sa réponse (décision de PA du 2026-12-15).
 --   3. Conversation : par défaut un message de groupe privé (conversations.quest_proposal_id), dont les participants
 --      ne s'écrivent que par open_need_response_conversation et la synchronisation de la base ; au choix du
 --      commanditaire, un salon de la quête (discussion_rooms, portée QUEST).
 --   4. Échange découverte : une visio Jitsi dont le lien (https://meet.jit.si/ctg-<64 caractères aléatoires>) est
 --      tiré par la base et lu seulement par les parties (quest_need_calls) ; les réservations confirmées d'un service
 --      en ligne reçoivent le même genre de lien quand bookings.call_url est vide.
---   5. Accepter : decide_quest_proposal, inchangé (mêmes personnes, mêmes crédits). Un déclencheur refuse l'acceptation
+--   5. Accepter : decide_quest_proposal (mêmes personnes, même séquestre, même total) répartit les crédits demandés
+--      selon les parts acceptées ; les euros ne passent pas par ce chemin. Un déclencheur refuse l'acceptation
 --      tant qu'une invitation attend, qu'une répartition déclarée ne fait pas 100 ou que l'échange exigé n'a pas eu
 --      lieu ; après l'acceptation, la porteuse et les co-répondants qui ont accepté entrent au registre au niveau
 --      contributeur (jamais rétrogradés), sans accepter le cadre à leur place : s'il y en a un, ils lisent jusqu'à
@@ -28,8 +30,8 @@
 -- refuse) : les politiques d'origine laissaient l'auteur marquer sa proposition acceptée, et le propriétaire la
 -- remettre en attente pour la payer deux fois.
 --
--- Fonctions reprises en entier : propose_need_contribution (20261127210000), home_pending_actions (20270119160000)
--- et notification_fr_text (20270119170000).
+-- Fonctions reprises en entier : propose_need_contribution (20261127210000), decide_quest_proposal (20270119130000),
+-- home_pending_actions (20270119160000) et notification_fr_text (20270119170000).
 -- Retour en arrière : supabase/rollbacks/20270119200000_quest_need_loop.sql. Test : supabase/tests/quest_need_loop_rls.sql.
 
 -- ─── 1. Réglages et état du besoin ───────────────────────────────────────────────────────────────────────────────
@@ -488,10 +490,12 @@ BEGIN
   PERFORM public.need_response_sync_conversation(r.proposal_id);
 END $$;
 
--- Répartition déclarée par la porteuse : un pourcentage pour elle et pour chaque co-répondant invité ou engagé,
--- total 100 ; vide efface. Rien n'est versé selon elle (décision de prix non prise).
+-- Parts proposées par la porteuse : un pourcentage pour elle et pour chaque co-répondant invité ou engagé, total 100 ;
+-- vide efface. Les crédits se répartissent selon elles à l'acceptation (decide_quest_proposal). Une part qui change
+-- (ou des parts effacées) remet chaque co-répondant engagé en attente : il réaccepte, avec sa nouvelle part sous les
+-- yeux. Rend les invitations à renvoyer (notify_need_response_invitation, une par ligne).
 CREATE OR REPLACE FUNCTION public.set_need_response_shares(p_proposal_id uuid, p_shares jsonb)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_uid uuid := auth.uid();
   p record;
@@ -499,6 +503,9 @@ DECLARE
   v_pct numeric;
   v_total numeric := 0;
   v_user uuid;
+  v_before jsonb;
+  v_after jsonb;
+  v_reconfirm uuid[] := '{}';
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF;
   SELECT * INTO p FROM quest_proposals WHERE id = p_proposal_id FOR UPDATE;
@@ -506,10 +513,11 @@ BEGIN
     RAISE EXCEPTION 'need_response.porteuse_only' USING ERRCODE = '42501';
   END IF;
   IF p.status <> 'PENDING' THEN RAISE EXCEPTION 'need_response.closed' USING ERRCODE = '22023'; END IF;
+  SELECT coalesce(jsonb_object_agg(r.user_id::text, r.share_pct), '{}') INTO v_before
+    FROM quest_proposal_responders r WHERE r.proposal_id = p.id AND r.status IN ('invited', 'accepted');
   IF p_shares IS NULL OR p_shares = '{}'::jsonb THEN
     UPDATE quest_proposal_responders SET share_pct = NULL WHERE proposal_id = p.id;
-    RETURN;
-  END IF;
+  ELSE
   IF jsonb_typeof(p_shares) <> 'object' THEN RAISE EXCEPTION 'need_response.shares_invalid' USING ERRCODE = '22023'; END IF;
 
   INSERT INTO quest_proposal_responders (proposal_id, quest_id, user_id, role, status, invited_by, responded_at)
@@ -539,6 +547,20 @@ BEGIN
     UPDATE quest_proposal_responders SET share_pct = round((kv.value #>> '{}')::numeric, 2)
      WHERE proposal_id = p.id AND user_id = kv.key::uuid;
   END LOOP;
+  END IF;
+
+  -- Les parts ont changé : chaque co-répondant engagé réaccepte (sa part acceptée n'est plus celle proposée).
+  SELECT coalesce(jsonb_object_agg(r.user_id::text, r.share_pct), '{}') INTO v_after
+    FROM quest_proposal_responders r WHERE r.proposal_id = p.id AND r.status IN ('invited', 'accepted');
+  IF v_after IS DISTINCT FROM v_before THEN
+    WITH back AS (
+      UPDATE quest_proposal_responders SET status = 'invited', responded_at = NULL, invited_by = v_uid, created_at = now()
+       WHERE proposal_id = p.id AND role = 'co' AND status = 'accepted'
+      RETURNING id)
+    SELECT coalesce(array_agg(id), '{}') INTO v_reconfirm FROM back;
+    PERFORM public.need_response_sync_conversation(p.id);
+  END IF;
+  RETURN jsonb_build_object('reconfirm', to_jsonb(v_reconfirm));
 END $$;
 
 -- ─── 8. Échange découverte ───────────────────────────────────────────────────────────────────────────────────────
@@ -640,6 +662,127 @@ END $$;
 DROP TRIGGER IF EXISTS trg_quest_proposal_after_decision ON public.quest_proposals;
 CREATE TRIGGER trg_quest_proposal_after_decision AFTER UPDATE OF status ON public.quest_proposals
   FOR EACH ROW EXECUTE FUNCTION public.quest_proposal_after_decision();
+
+-- decide_quest_proposal repris en entier de 20270119130000 : mêmes personnes qui décident, même séquestre, même total,
+-- mêmes XP (à la porteuse) ; seuls changent la répartition des crédits d'une réponse à plusieurs selon les parts
+-- acceptées, et le refus qu'un co-répondant engagé accepte la réponse dont il fait partie.
+CREATE OR REPLACE FUNCTION public.decide_quest_proposal(p_proposal_id uuid, p_decision text, p_actor uuid DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_server boolean := auth.uid() IS NULL AND coalesce(auth.role(), '') = 'service_role';
+  v_actor uuid;
+  p record;
+  q record;
+  v_guild uuid;
+  v_credits integer := 0;
+  v_euros numeric := 0;
+  v_escrow integer;
+  v_left integer := 0;
+  v_part integer;
+  v_split jsonb := '{}'::jsonb;
+  s record;
+BEGIN
+  IF p_decision NOT IN ('accept', 'reject') THEN RAISE EXCEPTION 'Invalid decision' USING ERRCODE = '22023'; END IF;
+  IF v_uid IS NULL AND NOT v_server THEN RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '42501'; END IF;
+
+  SELECT * INTO p FROM quest_proposals WHERE id = p_proposal_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Proposal not found' USING ERRCODE = 'P0002'; END IF;
+  -- La quête est verrouillée : son séquestre ne bouge pas entre la lecture et le débit.
+  SELECT id, title, created_by_user_id, guild_id, coalesce(escrow_credits, 0) AS escrow_credits INTO q
+  FROM quests WHERE id = p.quest_id FOR UPDATE;
+  v_guild := coalesce(q.guild_id, (SELECT h.entity_id FROM quest_hosts h
+                                   WHERE h.quest_id = q.id AND upper(h.entity_type::text) = 'GUILD' LIMIT 1));
+
+  IF v_server THEN
+    v_actor := p_actor;
+  ELSE
+    v_actor := v_uid;
+    IF NOT (q.created_by_user_id = v_uid OR public.has_role(v_uid, 'admin')
+            OR EXISTS (SELECT 1 FROM guild_members gm WHERE gm.guild_id = v_guild AND gm.user_id = v_uid
+                       AND upper(gm.role::text) = 'ADMIN')) THEN
+      RAISE EXCEPTION 'Only the quest owner or a guild admin can decide' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  IF p.status <> 'PENDING' THEN RAISE EXCEPTION 'Proposal already decided' USING ERRCODE = 'P0001'; END IF;
+
+  -- Ni la porteuse ni un co-répondant engagé n'acceptent leur propre réponse (20270119200000).
+  IF p_decision = 'accept' AND NOT v_server AND ((p.proposer_type = 'USER' AND p.proposer_id = v_uid::text)
+       OR v_uid = ANY (public.need_response_engaged(p.id))) THEN
+    RAISE EXCEPTION 'quest_proposal.self_accept' USING ERRCODE = '42501',
+      DETAIL = 'Une proposition s''accepte par quelqu''un d''autre que son auteur';
+  END IF;
+
+  IF p_decision = 'accept' AND p.proposer_type = 'USER' AND p.proposer_id ~* '^[0-9a-f-]{36}$' THEN
+    v_credits := greatest(coalesce(p.requested_credits, 0), 0);
+    IF v_credits > q.escrow_credits THEN
+      RAISE EXCEPTION 'quest_escrow.credits_insufficient' USING ERRCODE = '22023',
+        DETAIL = format('Séquestre de la quête : %s crédits, demandés : %s', q.escrow_credits, v_credits);
+    END IF;
+  END IF;
+
+  UPDATE quest_proposals SET status = CASE WHEN p_decision = 'accept' THEN 'ACCEPTED' ELSE 'REJECTED' END, updated_at = now()
+  WHERE id = p.id;
+
+  IF p.proposer_type = 'USER' AND p.proposer_id ~* '^[0-9a-f-]{36}$' THEN
+    IF p_decision = 'accept' THEN
+      v_euros := greatest(coalesce(p.requested_fiat, 0), 0);
+      IF v_credits > 0 THEN
+        PERFORM set_config('ctg.quest_escrow_rpc', 'on', true);
+        UPDATE quests SET escrow_credits = escrow_credits - v_credits WHERE id = q.id
+        RETURNING escrow_credits INTO v_escrow;
+        PERFORM set_config('ctg.quest_escrow_rpc', '', true);
+        -- Réponse à plusieurs (20270119200000, décision de PA du 2026-12-15) : les crédits se répartissent selon les
+        -- parts que chacun a acceptées (quest_proposal_accept_gate vient de vérifier qu'elles font 100 entre les
+        -- personnes engagées). Chaque part est arrondie à l'entier inférieur ; la porteuse reçoit la sienne et le reste
+        -- de l'arrondi. Sans répartition déclarée, tout va à la porteuse, comme avant. Même total, même séquestre.
+        v_left := v_credits;
+        FOR s IN SELECT r.user_id, r.share_pct FROM quest_proposal_responders r
+                 WHERE r.proposal_id = p.id AND r.role = 'co' AND r.status = 'accepted' AND r.share_pct IS NOT NULL
+                   AND r.user_id <> p.proposer_id::uuid
+                 ORDER BY r.created_at, r.user_id LOOP
+          v_part := floor(v_credits * s.share_pct / 100)::integer;
+          IF v_part > 0 THEN
+            INSERT INTO credit_transactions (user_id, type, amount, source, related_entity_type, related_entity_id)
+            VALUES (s.user_id, 'QUEST_REWARD', v_part, 'QUEST_PROPOSAL_ACCEPTED', 'quest', q.id::text);
+            UPDATE profiles SET credits_balance = coalesce(credits_balance, 0) + v_part WHERE user_id = s.user_id;
+            v_left := v_left - v_part;
+            v_split := v_split || jsonb_build_object(s.user_id::text, v_part);
+          END IF;
+        END LOOP;
+        IF v_left > 0 THEN
+          INSERT INTO credit_transactions (user_id, type, amount, source, related_entity_type, related_entity_id)
+          VALUES (p.proposer_id::uuid, 'QUEST_REWARD', v_left, 'QUEST_PROPOSAL_ACCEPTED', 'quest', q.id::text);
+          UPDATE profiles SET credits_balance = coalesce(credits_balance, 0) + v_left WHERE user_id = p.proposer_id::uuid;
+        END IF;
+        v_split := v_split || jsonb_build_object(p.proposer_id, v_left);
+      END IF;
+      -- XP de la personne aidante (20, PROPOSAL_ACCEPTED), comme l'écran.
+      IF v_actor IS NOT NULL THEN
+        BEGIN
+          PERFORM public.grant_user_xp(p.proposer_id::uuid, 'PROPOSAL_ACCEPTED', 20, NULL, NULL, 'Quest', q.id::text);
+        EXCEPTION WHEN OTHERS THEN
+          RAISE WARNING 'decide_quest_proposal: XP non attribuée (%)', SQLERRM;
+        END;
+      END IF;
+    END IF;
+    INSERT INTO notifications (user_id, type, title, body, related_entity_type, related_entity_id, deep_link_url)
+    VALUES (p.proposer_id::uuid,
+            CASE WHEN p_decision = 'accept' THEN 'QUEST_PROPOSAL_ACCEPTED' ELSE 'QUEST_PROPOSAL_REJECTED' END,
+            CASE WHEN p_decision = 'accept' THEN 'Proposition acceptée' ELSE 'Proposition non retenue' END,
+            '« ' || p.title || ' » (' || q.title || ') '
+              || CASE WHEN p_decision = 'accept' THEN 'a été acceptée.' ELSE 'n''a pas été retenue cette fois-ci.' END
+              || CASE WHEN v_left > 0 THEN ' ' || v_left || ' crédits vous ont été versés.' ELSE '' END
+              || CASE WHEN v_euros > 0 THEN ' Les ' || v_euros || ' € demandés se règlent directement avec l''équipe.' ELSE '' END,
+            'QUEST', q.id, '/quests/' || q.id::text);
+  END IF;
+
+  RETURN jsonb_build_object('proposal_id', p.id, 'status', CASE WHEN p_decision = 'accept' THEN 'ACCEPTED' ELSE 'REJECTED' END,
+                            'credits_granted', v_credits, 'credits_split', v_split, 'fiat_to_follow', v_euros,
+                            'escrow_credits', coalesce(v_escrow, q.escrow_credits));
+END;
+$$;
 
 -- ─── 10. Réaliser, reconnaître, pourvoir ─────────────────────────────────────────────────────────────────────────
 -- La porteuse ou un co-répondant engagé indique que l'apport est réalisé.

@@ -17848,8 +17848,8 @@
     "teamInvited_other": "{{count}} invitations sent",
     "together": "Respond with others (optional)",
     "togetherHint": "Each person added receives an invitation and decides for themselves. You remain the lead responder.",
-    "sharesTitle": "Declared split",
-    "sharesHint": "Optional. Each person's share is recorded on the record (100% in total); it does not change what the quest pays.",
+    "sharesTitle": "Everyone's share",
+    "sharesHint": "Optional. Propose each person's share (100% in total): the requested credits will be split by these shares on acceptance. Each co-responder accepts their share; if shares change, everyone accepts again.",
     "shareOf": "Share of {{name}}",
     "sharesEven": "Equal shares",
     "sharesSave": "Save the split",
@@ -17922,6 +17922,9 @@
       "roomNotInQuest": "This room does not belong to the quest.",
       "escrowInsufficient": "The quest's escrow does not cover the requested credits.",
       "selfAccept": "Nobody accepts their own response."
-    }
+    },
+    "myShare": "Your proposed share: {{share}}% of the requested credits",
+    "sharesReconfirm_one": "{{count}} co-responder must accept their new share again",
+    "sharesReconfirm_other": "{{count}} co-responders must accept their new share again"
   }
 }

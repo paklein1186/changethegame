@@ -11,6 +11,7 @@ const rpc = vi.fn(async (fn: string, args: any) => {
   if (fn === "need_response_detail") return { data: detail, error: null };
   if (fn === "open_need_response_conversation") return { data: { channel: "conversation", conversation_id: "conv-1" }, error: null };
   if (fn === "schedule_need_discovery_call") return { data: { call_url: "https://meet.jit.si/ctg-x", scheduled_at: args.p_at }, error: null };
+  if (fn === "set_need_response_shares") return { data: { reconfirm: ["r-b"] }, error: null };
   if (fn === "decide_quest_proposal") return { data: { status: args.p_decision === "accept" ? "ACCEPTED" : "REJECTED" }, error: null };
   return { data: "ok", error: null };
 });
@@ -22,7 +23,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 vi.mock("@/components/PageShell", () => ({ PageShell: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ id: "me" }) }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string, o?: any) => (o && typeof o === "object" && "name" in o ? `${k}:${o.name}` : k), i18n: { language: "fr" } }),
 }));
@@ -30,7 +31,7 @@ vi.mock("react-i18next", () => ({
 import NeedResponse from "../NeedResponse";
 
 const person = (user_id: string, role: "porteuse" | "co", status = "accepted", share_pct: number | null = null) => ({
-  id: `r-${user_id}`, user_id, name: `Nom ${user_id}`, avatar_url: null, role, status, share_pct, responded_at: null,
+  id: `r-${user_id}`, user_id, name: `Nom ${user_id}`, avatar_url: null as string | null, role, status, share_pct, responded_at: null as string | null,
 });
 const base = (over: any = {}) => ({
   role: "porteuse", can_decide: false, can_manage: false, my_responder_id: "r-me",
@@ -81,6 +82,15 @@ describe("Fiche d'apport", () => {
     fireEvent.click(screen.getByText("needResponse.scheduleCall"));
     await waitFor(() => expect(called("notify_need_call_scheduled")[0]?.args).toEqual({ p_proposal_id: "p1" }));
     expect(called("schedule_need_discovery_call")[0].args.p_proposal_id).toBe("p1");
+  });
+
+  it("des parts qui changent renvoient l'invitation à chaque co-répondant engagé", async () => {
+    detail = base({ responders: [person("me", "porteuse"), person("b", "co")] });
+    renderPage();
+    fireEvent.click(await screen.findByText("needResponse.sharesEven"));
+    fireEvent.click(screen.getByText("needResponse.sharesSave"));
+    await waitFor(() => expect(called("notify_need_response_invitation")[0]?.args).toEqual({ p_responder_id: "r-b" }));
+    expect(called("set_need_response_shares")[0].args).toEqual({ p_proposal_id: "p1", p_shares: { me: 50, b: 50 } });
   });
 
   it("un responsable ne peut pas accepter tant qu'une invitation attend ou que la visio exigée n'a pas eu lieu", async () => {
