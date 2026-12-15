@@ -15884,6 +15884,14 @@
     "questCohostDeclined": {
       "title": "Co-hosting declined",
       "body": "{{entity}} does not co-host the quest “{{quest}}”"
+    },
+    "commentOn": {
+      "title": "Comment on “{{target}}”",
+      "body": "{{actor}} commented: “{{snippet}}”"
+    },
+    "commentReplyOn": {
+      "title": "Reply on “{{target}}”",
+      "body": "{{actor}} replied to your comment: “{{snippet}}”"
     }
   },
   "guildDelete": {

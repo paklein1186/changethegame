@@ -1,5 +1,16 @@
 import type { TFunction } from "i18next";
 import type { Notification } from "@/types";
+import i18n from "@/i18n/config";
+
+/**
+ * Une notification écrite avec une clé notif.* (data.i18n) est déjà traduite par localizeNotification : son titre
+ * et son corps ne repassent pas par la traduction par type, qui remplaçait « Nouvelle demande pour Ashoka » par le
+ * gabarit « Nouvelle demande pour {{name}} » sans son paramètre.
+ */
+function hasNotifKey(n: Notification): boolean {
+  const key = ((n as { data?: { i18n?: { key?: unknown } } }).data?.i18n?.key);
+  return typeof key === "string" && i18n.exists(`notif.${key}.title`);
+}
 
 /**
  * Titres anglais enregistrés tels quels (anciennes notifications, déclencheurs SQL, fonctions) :
@@ -102,6 +113,7 @@ function fromPatterns(text: string, patterns: [RegExp, string, string[]][], pref
  * Falls back to the stored title if no translation key exists.
  */
 export function translateNotificationTitle(n: Notification, t: TFunction): string {
+  if (hasNotifKey(n)) return n.title;
   const typeKey = `notifications.titles.${n.type}`;
 
   // Milestones: keep the concrete milestone name in the title
@@ -148,6 +160,7 @@ export function translateNotificationTitle(n: Notification, t: TFunction): strin
 export function translateNotificationBody(n: Notification, t: TFunction): string {
   const body = n.body || "";
   if (!body) return "";
+  if (hasNotifKey(n)) return body;
 
   if ((n.type as string) === "AGENT_PLACES_WITHOUT_PRESENTATION") {
     const d = ((n as any).data ?? {}) as { agent?: string; count?: number; names?: string[] };

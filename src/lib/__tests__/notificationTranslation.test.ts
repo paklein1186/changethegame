@@ -50,3 +50,14 @@ describe("notifications enregistrées en anglais, affichées en français", () =
       .toBe("You were assigned the “Actif” role");
   });
 });
+
+describe("notifications écrites avec une clé notif.*", () => {
+  it("gardent le texte déjà traduit au lieu du gabarit du type", () => {
+    const joined = {
+      type: "UNIT_NEW_GUILD_JOIN_REQUEST", title: "Nouvelle demande pour Ashoka", body: "Léa demande à rejoindre Ashoka",
+      data: { i18n: { key: "joinRequest", params: { entity: "Ashoka", applicant: "Léa" } } },
+    } as unknown as Notification;
+    expect(translateNotificationTitle(joined, t)).toBe("Nouvelle demande pour Ashoka");
+    expect(translateNotificationBody(joined, t)).toBe("Léa demande à rejoindre Ashoka");
+  });
+});
