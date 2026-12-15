@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyQuestProposal } from "@/lib/broadcastNotifications";
@@ -7,8 +7,8 @@ import { notifyQuestFunded } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
-import { CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { isOwnProposal, proposalDecisionRefusal } from "@/lib/questProposalDecision";
+import { escrowErrorText, fundQuestCredits } from "@/lib/questEscrow";
 import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -48,7 +48,7 @@ export function QuestProposals({
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { claimReward, spendCredits } = useXpCredits();
+  const { claimReward } = useXpCredits();
   const { plan } = usePlanLimits();
   const isOwner = currentUser.id === questOwnerId;
 
@@ -251,33 +251,28 @@ export function QuestProposals({
   const declineProposal = (proposal: any) => decideProposal(proposal, "reject");
 
   // ── Fund quest ────────────────────────────────────────
-  const [fundOpen, setFundOpen] = useState(false);
+  // Une seule fonction de la base (fund_quest_credits) : débit réel du solde, transaction, financement, somme levée
+  // par la campagne et séquestre de la quête d'un bloc. La même demande est rejouée tant qu'elle n'a pas abouti :
+  // un nouvel essai après une coupure ne débite pas deux fois.
   const [fundAmount, setFundAmount] = useState("");
+  const [fundingInFlight, setFundingInFlight] = useState(false);
+  const fundRequestIds = useRef<Record<string, string>>({});
 
-  const fundQuest = async (amount: number, campaign?: any) => {
-    if (!currentUser.id || amount <= 0) return;
-    const ok = await spendCredits(currentUser.id, {
-      type: CREDIT_TX_TYPES.SPENT_FEATURE,
-      amount,
-      source: "QUEST_FUNDING",
-      relatedEntityType: "Quest",
-      relatedEntityId: questId,
-    });
-    if (!ok) return;
-
-    const { data: funding } = await (supabase.from("quest_funding" as any) as any).insert({
-      quest_id: questId,
-      funder_user_id: currentUser.id,
-      type: "CREDITS",
-      amount,
-      status: "PAID",
-    }).select("id").single();
-
-    // Update campaign raised_amount if campaign provided
-    if (campaign) {
-      await supabase.from("quest_campaigns" as any).update({
-        raised_amount: (campaign.raised_amount ?? 0) + amount,
-      } as any).eq("id", campaign.id);
+  const fundQuest = async (amount: number, campaign: any) => {
+    if (!currentUser.id || !campaign?.id || !Number.isInteger(amount) || amount <= 0 || fundingInFlight) return;
+    const requestKey = `${campaign.id}:${amount}`;
+    const requestId = (fundRequestIds.current[requestKey] ??= crypto.randomUUID());
+    setFundingInFlight(true);
+    const { data: funded, error } = await fundQuestCredits({ questId, campaignId: campaign.id, amount, requestId });
+    setFundingInFlight(false);
+    if (error !== null) {
+      toast({ title: escrowErrorText(t, error), variant: "destructive" });
+      return;
+    }
+    delete fundRequestIds.current[requestKey];
+    if (funded.already_done) {
+      qc.invalidateQueries({ queryKey: ["quest-funding", questId] });
+      return;
     }
 
     // Fetch quest title for activity log
@@ -294,15 +289,15 @@ export function QuestProposals({
     });
 
     // La créatrice de la quête : la base vérifie le financement et la dépense de crédits.
-    if (funding?.id) notifyQuestFunded(funding.id);
+    notifyQuestFunded(funded.funding_id);
 
     qc.invalidateQueries({ queryKey: ["quest-funding", questId] });
     qc.invalidateQueries({ queryKey: ["quest-campaigns", questId] });
     qc.invalidateQueries({ queryKey: ["quest", questId] });
     qc.invalidateQueries({ queryKey: ["profile-data"] });
     qc.invalidateQueries({ queryKey: ["plan-limits"] });
-    setFundOpen(false); setFundAmount("");
-    toast({ title: `+${amount} $CTG added to quest pot` });
+    setFundAmount("");
+    toast({ title: t("questEscrow.funded", { amount }) });
   };
 
   // ── Sort proposals ────────────────────────────────────
@@ -366,16 +361,17 @@ export function QuestProposals({
                       <Button size="sm" variant="outline"><Plus className="h-3.5 w-3.5 mr-1" /> {t("uiQuestProposals.contribute")}</Button>
                     </DialogTrigger>
                     <DialogContent>
-                      <DialogHeader><DialogTitle>{t("uiQuestProposals.contributeCtgTo")}{campaign.title}"</DialogTitle></DialogHeader>
+                      <DialogHeader><DialogTitle>{t("questEscrow.contributeTitle", { title: campaign.title || t("uiQuestProposals.untitledCampaign") })}</DialogTitle></DialogHeader>
                       <div className="space-y-4 mt-2">
+                        <p className="text-xs text-muted-foreground">{t("questEscrow.contributeHint")}</p>
                         <div className="flex gap-2">
                           {[5, 10, 20, 50].map(v => (
                             <Button key={v} variant="outline" size="sm" onClick={() => setFundAmount(String(v))}>{v}</Button>
                           ))}
                         </div>
-                        <Input type="number" placeholder={t("uiQuestProposals.customAmount")} value={fundAmount} onChange={e => setFundAmount(e.target.value)} min={1} />
-                        <Button onClick={() => fundQuest(Number(fundAmount) || 0, campaign)} disabled={!fundAmount || Number(fundAmount) <= 0} className="w-full">
-                          <CurrencyIcon currency="ctg" className="h-4 w-4 mr-1" /> {t("uiQuestProposals.contribute")} {fundAmount || 0} $CTG
+                        <Input type="number" placeholder={t("uiQuestProposals.customAmount")} value={fundAmount} onChange={e => setFundAmount(e.target.value)} min={1} step={1} />
+                        <Button onClick={() => fundQuest(Number(fundAmount) || 0, campaign)} disabled={fundingInFlight || !Number.isInteger(Number(fundAmount)) || Number(fundAmount) <= 0} className="w-full">
+                          <CurrencyIcon currency="credits" className="h-4 w-4 mr-1" /> {t("questEscrow.contributeButton", { amount: Number(fundAmount) || 0 })}
                         </Button>
                       </div>
                     </DialogContent>
