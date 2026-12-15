@@ -16,7 +16,6 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { AIWriterButton } from "@/components/AIWriterButton";
 import { TerritoryCreateWizard } from "@/components/territory/TerritoryCreateWizard";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
-import { useQuestParticipants } from "@/hooks/useEntityQueries";
 import { useQuestCompletionRewards } from "@/hooks/useQuestCompletionRewards";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestStatus, QuestNature as QuestNatureEnum } from "@/types/enums";
@@ -151,7 +150,6 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   // ── General tab state ──
   const { data: allTopicsList } = useTopics();
   const { data: allTerritoriesList } = useTerritories();
-  const { data: participants } = useQuestParticipants(questId);
   const distributeCompletionRewards = useQuestCompletionRewards();
   const [closeOpen, setCloseOpen] = useState(false);
 
@@ -236,7 +234,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
     }
 
     // Quest Completion: award XP & credits (même règle que « Clôturer la quête »)
-    if (isBecomingCompleted) await distributeCompletionRewards(quest as any, (participants || []) as any, currentUser.id);
+    if (isBecomingCompleted) await distributeCompletionRewards(quest as any, currentUser.id);
 
     if (isBecomingCancelled && (quest as any).funding_type === "CREDITS" && (quest as any).escrow_credits > 0) {
       const { error: refundError } = await supabase.rpc("refund_quest_funding" as any, { _quest_id: questId });

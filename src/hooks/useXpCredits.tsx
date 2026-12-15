@@ -2,27 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/useAuth";
+import { type CreditTxType } from "@/lib/xpCreditsConfig";
 import {
-  XP_REWARDS,
-  XP_EVENT_TYPES,
-  COMMENT_UPVOTE_DAILY_XP_CAP,
-  computeLevelFromXp,
-  CREDIT_TX_TYPES,
-  type XpEventType,
-  type CreditTxType,
-} from "@/lib/xpCreditsConfig";
-
-// ─── Grant XP ────────────────────────────────────────────────
-
-interface GrantXpParams {
-  type: XpEventType;
-  amount?: number;
-  topicId?: string;
-  territoryId?: string;
-  relatedEntityType?: string;
-  relatedEntityId?: string;
-}
+  claimXpRewardArgs, readXpRewardClaim, xpLinesToAnnounce,
+  type XpRewardClaim, type XpRewardKind,
+} from "@/lib/xpRewardClaims";
 
 interface CreditParams {
   type: CreditTxType;
@@ -35,59 +19,23 @@ interface CreditParams {
 export function useXpCredits() {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { session } = useAuth();
 
-  // ── Grant XP (via secure RPC) ─────────────────────────────
-  const grantXp = useCallback(
-    async (userId: string, params: GrantXpParams, silent = false) => {
-      const amount = params.amount ?? XP_REWARDS[params.type] ?? 0;
-      if (amount <= 0) return;
-
-      const { error } = await supabase.rpc("grant_user_xp" as any, {
-        _target_user_id: userId,
-        _type: params.type,
-        _amount: amount,
-        _topic_id: params.topicId ?? null,
-        _territory_id: params.territoryId ?? null,
-        _related_entity_type: params.relatedEntityType ?? null,
-        _related_entity_id: params.relatedEntityId ?? null,
-      });
-
+  // ── Claim an XP / credit reward (the database checks the fact and sets the amount) ──
+  // `announce` : true annonce chaque ligne d'XP versée, une liste n'annonce que ces types, false rien (comme les
+  // anciens appels « silencieux »).
+  const claimReward = useCallback(
+    async (kind: XpRewardKind, entityId: string | null | undefined, announce: boolean | string[] = true): Promise<XpRewardClaim | null> => {
+      if (!entityId) return null;
+      const { data, error } = await supabase.rpc("claim_xp_reward" as any, claimXpRewardArgs(kind, entityId));
       if (error) {
-        console.error("grant_user_xp error:", error.message);
-        return;
+        console.error("claim_xp_reward error:", error.message);
+        return null;
       }
-
-      if (!silent) {
-        toast({ title: `+${amount} XP`, description: formatXpType(params.type) });
+      const claim = readXpRewardClaim(data);
+      for (const line of xpLinesToAnnounce(claim, announce)) {
+        toast({ title: `+${line.xp} XP`, description: formatXpType(line.type) });
       }
-    },
-    [toast]
-  );
-
-  // ── Grant Credits (via secure RPC) ────────────────────────
-  const grantCredits = useCallback(
-    async (userId: string, params: CreditParams, silent = false) => {
-      if (params.amount <= 0) return;
-
-      const { error } = await supabase.rpc("grant_user_credits" as any, {
-        _target_user_id: userId,
-        _amount: params.amount,
-        _type: params.type,
-        _source: params.source ?? null,
-        _related_entity_type: params.relatedEntityType ?? null,
-        _related_entity_id: params.relatedEntityId ?? null,
-      });
-
-      if (error) {
-        console.error("grant_user_credits error:", error.message);
-        return;
-      }
-
-      if (!silent) {
-        // The CREDIT_RECEIVED notification comes from the database (trg_notify_credits_received).
-        toast({ title: `+${params.amount} Credits`, description: params.source ?? t("uiUseXpCredits.creditsEarned") });
-      }
+      return claim;
     },
     [toast]
   );
@@ -124,7 +72,7 @@ export function useXpCredits() {
     [toast]
   );
 
-  return { grantXp, grantCredits, spendCredits };
+  return { claimReward, spendCredits };
 }
 
 // ─── Helpers ────────────────────────────────────────────────

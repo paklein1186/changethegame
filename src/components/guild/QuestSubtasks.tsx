@@ -6,7 +6,6 @@ import { notifyContributionLogged } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
 import { useXpCredits } from "@/hooks/useXpCredits";
-import { XP_EVENT_TYPES, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,7 +49,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
   const { toast } = useToast();
   const { i18n } = useTranslation();
   const lang = i18n.language;
-  const { grantXp, grantCredits } = useXpCredits();
+  const { claimReward } = useXpCredits();
   const qc = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
@@ -193,30 +192,16 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     // Persist to DB (the status shows DONE at once, and stays so until the database confirms it)
     if (!(await updateStatus(subtaskId, "DONE"))) return;
 
-    // Grant XP/credits and log contributions for all assignees
+    // XP et crédits des porteurs : la base relit la tâche faite, fixe les montants et ne paie qu'une fois.
+    claimReward("subtask_completed", subtaskId, false);
+
+    // Log contributions for all assignees
     const subtask = subtasks.find((s: any) => s.id === subtaskId);
     const assigneeIds: string[] = subtask?.assignee_user_ids?.length > 0
       ? subtask.assignee_user_ids
       : (subtask?.assignee_user_id ? [subtask.assignee_user_id] : [currentUser.id].filter(Boolean));
 
     for (const assigneeId of assigneeIds) {
-      grantXp(assigneeId, {
-        type: XP_EVENT_TYPES.SUBTASK_COMPLETED,
-        relatedEntityType: "quest_subtask",
-        relatedEntityId: subtaskId,
-      }, true);
-
-      const creditReward = subtask?.credit_reward ?? 0;
-      if (creditReward > 0) {
-        grantCredits(assigneeId, {
-          type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-          amount: creditReward,
-          source: `Subtask: ${subtask?.title}`,
-          relatedEntityType: "quest_subtask",
-          relatedEntityId: subtaskId,
-        }, true);
-      }
-
       // Auto-insert contribution log with deduplication
       (async () => {
         try {
@@ -278,7 +263,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
     if (allOtherDone && subtasks.length > 0 && questCoinBudget > 0 && !valuePieCalculated) {
       toast({ title: t("uiQuestSubtasks.allTasksCompleteTheValuePie") });
     }
-  }, [questId, subtasks, currentUser.id, grantXp, grantCredits, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
+  }, [questId, subtasks, currentUser.id, claimReward, qc, questOwnerId, questCoinBudget, valuePieCalculated, toast]);
 
   // Le minuteur appelle toujours la version à jour : celle du clic ne voyait pas les tâches cochées entre-temps.
   const commitRef = useRef(commitSubtaskDone);

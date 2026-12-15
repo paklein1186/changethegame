@@ -5,16 +5,19 @@ import { isCloseConfirmed, closePreview } from "@/lib/mcp/myWork";
 const quest = { id: "q1", title: "Jardin", created_by_user_id: "c", credit_reward: 5, credit_budget: 20 };
 
 describe("récompenses de clôture", () => {
-  it("donne l'XP de la personne qui a créé la quête, des participants acceptés, leurs crédits, et dépense le budget", () => {
-    const ops = questCompletionRewards(quest, [{ user_id: "c", status: "ACCEPTED" }, { user_id: "a", status: "ACCEPTED" }, { user_id: "p", status: "PENDING" }], "lead");
-    expect(ops.filter((o) => o.op === "xp").map((o) => [o.userId, o.type])).toEqual([["c", "QUEST_COMPLETED_CREATOR"], ["a", "QUEST_COMPLETED_USER"]]);
-    expect(ops.filter((o) => o.op === "credits").map((o) => o.userId)).toEqual(["c", "a"]);
+  it("fait valoir la clôture auprès de la base, sans montant ni bénéficiaire, puis dépense le budget", () => {
+    const ops = questCompletionRewards(quest, "lead");
+    expect(ops[0]).toEqual({ op: "claim", kind: "quest_completed", entityId: "q1" });
     expect(ops.filter((o) => o.op === "spend")).toEqual([expect.objectContaining({ userId: "lead", amount: 20 })]);
+    expect(questCompletionRewards({ ...quest, credit_budget: 0 }, "lead")).toHaveLength(1);
   });
 
-  it("récompense chaque personne d'une tâche validée comme une tâche cochée", () => {
+  it("fait valoir chaque tâche validée comme une tâche cochée, sans montant", () => {
     const ops = validatedTaskRewards([{ id: "t1", title: "Semer", credit_reward: 0, people: ["a", "b"] }, { id: "t2", title: "Arroser", credit_reward: 3, people: ["a"] }]);
-    expect(ops.map((o) => `${o.op}:${o.userId}:${o.relatedEntityId}`)).toEqual(["xp:a:t1", "xp:b:t1", "xp:a:t2", "credits:a:t2"]);
+    expect(ops).toEqual([
+      { op: "claim", kind: "subtask_completed", entityId: "t1" },
+      { op: "claim", kind: "subtask_completed", entityId: "t2" },
+    ]);
   });
 });
 

@@ -7,7 +7,7 @@ import { notifyQuestFunded } from "@/lib/economyNotifications";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useXpCredits } from "@/hooks/useXpCredits";
 import { useToast } from "@/hooks/use-toast";
-import { XP_EVENT_TYPES, CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
+import { CREDIT_TX_TYPES } from "@/lib/xpCreditsConfig";
 import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -47,7 +47,7 @@ export function QuestProposals({
   const currentUser = useCurrentUser();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { grantXp, spendCredits } = useXpCredits();
+  const { claimReward, spendCredits } = useXpCredits();
   const { plan } = usePlanLimits();
   const isOwner = currentUser.id === questOwnerId;
 
@@ -184,12 +184,8 @@ export function QuestProposals({
       status: "PENDING",
     }).select("id").maybeSingle();
 
-    // XP
-    await grantXp(currentUser.id, {
-      type: XP_EVENT_TYPES.PROPOSAL_SUBMITTED,
-      relatedEntityType: "Quest",
-      relatedEntityId: questId,
-    }, true);
+    // XP : la base relit la proposition et fixe le montant.
+    await claimReward("proposal_submitted", proposal?.id, false);
 
     // La personne qui a créé la quête : la base relit la proposition.
     if (proposal?.id) notifyQuestProposal(proposal.id);

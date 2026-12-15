@@ -1,16 +1,17 @@
-import { CREDIT_TX_TYPES, XP_EVENT_TYPES, XP_REWARDS } from "./xpRewards";
+import { CREDIT_TX_TYPES } from "./xpRewards";
 
 /**
  * Récompenses de la clôture d'une quête, en une seule liste d'opérations partagée par « Clôturer la quête »
  * (CloseQuestDialog), les réglages (useQuestCompletionRewards) et le connecteur MCP (close_quest), pour qu'une quête
  * close par l'un ou l'autre soit récompensée de la même façon : celles d'une tâche cochée pour chaque tâche validée par
- * close_quest, puis celles de fin de quête (XP de la personne qui l'a créée et des participants acceptés, crédits par
- * participant, budget dépensé par la personne qui clôt). Chaque écran exécute la liste avec ses propres appels
- * (grant_user_xp, grant_user_credits, spend_user_credits), avec les droits de la personne connectée.
+ * close_quest, puis celles de fin de quête, puis le budget dépensé par la personne qui clôt.
+ *
+ * Les gains ne portent ni montant ni bénéficiaire : la base les calcule et ne les verse qu'une fois (claim_xp_reward,
+ * src/lib/xpRewardClaims.ts). Seule la dépense du budget, prise sur le solde de la personne connectée
+ * (spend_user_credits), garde son montant.
  */
 export type RewardOp =
-  | { op: "xp"; userId: string; type: string; amount: number; relatedEntityType: string; relatedEntityId: string }
-  | { op: "credits"; userId: string; type: string; amount: number; source: string; relatedEntityType: string; relatedEntityId: string }
+  | { op: "claim"; kind: "subtask_completed" | "quest_completed"; entityId: string }
   | { op: "spend"; userId: string; type: string; amount: number; source: string; relatedEntityType: string; relatedEntityId: string };
 
 export interface ClosingQuest {
@@ -20,8 +21,7 @@ export interface ClosingQuest {
   credit_reward?: number | null;
   credit_budget?: number | null;
 }
-export interface ValidatedTask { id: string; title: string; credit_reward: number; people: string[] }
-export interface ClosingParticipant { user_id: string; status?: string | null }
+export interface ValidatedTask { id: string; title?: string; credit_reward?: number; people?: string[] }
 
 // Le connecteur MCP est construit par esbuild, qui efface les annotations : chaque paramètre garde une valeur par défaut typée.
 const ANY = (): any => JSON.parse("null");
@@ -29,39 +29,15 @@ const ANY = (): any => JSON.parse("null");
 /** Récompenses des tâches validées à la clôture : les mêmes que lorsqu'on coche une tâche. */
 export function validatedTaskRewards(validated: ValidatedTask[] = ANY()): RewardOp[] {
   const ops: RewardOp[] = [];
-  for (const task of validated ?? []) {
-    for (const person of task.people ?? []) {
-      ops.push({ op: "xp", userId: person, type: XP_EVENT_TYPES.SUBTASK_COMPLETED, amount: XP_REWARDS[XP_EVENT_TYPES.SUBTASK_COMPLETED] ?? 0,
-        relatedEntityType: "quest_subtask", relatedEntityId: task.id });
-      if (Number(task.credit_reward) > 0) {
-        ops.push({ op: "credits", userId: person, type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED, amount: Number(task.credit_reward),
-          source: `Subtask: ${task.title}`, relatedEntityType: "quest_subtask", relatedEntityId: task.id });
-      }
-    }
-  }
+  for (const task of validated ?? []) ops.push({ op: "claim", kind: "subtask_completed", entityId: task.id });
   return ops;
 }
 
-/** Récompenses de fin de quête. */
-export function questCompletionRewards(quest: ClosingQuest = ANY(), participants: ClosingParticipant[] = ANY(), closerId: string | null = ANY()): RewardOp[] {
+/** Récompenses de fin de quête, puis le budget dépensé par la personne qui clôt. */
+export function questCompletionRewards(quest: ClosingQuest = ANY(), closerId: string | null = ANY()): RewardOp[] {
+  // Tableau vide puis push : esbuild efface l'annotation, et un tableau littéral fixerait la forme de ses éléments.
   const ops: RewardOp[] = [];
-  ops.push({ op: "xp", userId: quest.created_by_user_id, type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-    amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR] ?? 0, relatedEntityType: "quest", relatedEntityId: quest.id });
-  // Boucles plutôt que filter : esbuild efface les annotations, et un paramètre de rappel sans type échoue au contrôle Deno.
-  const accepted: ClosingParticipant[] = [];
-  for (const p of participants ?? []) if (p.status === "ACCEPTED") accepted.push(p);
-  for (const p of accepted) {
-    if (p.user_id === quest.created_by_user_id) continue;
-    ops.push({ op: "xp", userId: p.user_id, type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-      amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER] ?? 0, relatedEntityType: "quest", relatedEntityId: quest.id });
-  }
-  const perUser = Number(quest.credit_reward) || 0;
-  if (perUser > 0) {
-    for (const p of accepted) {
-      ops.push({ op: "credits", userId: p.user_id, type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED, amount: perUser,
-        source: `Quest completed: ${quest.title}`, relatedEntityType: "quest", relatedEntityId: quest.id });
-    }
-  }
+  ops.push({ op: "claim", kind: "quest_completed", entityId: quest.id });
   const budget = Number(quest.credit_budget) || 0;
   if (budget > 0 && closerId) {
     ops.push({ op: "spend", userId: closerId, type: CREDIT_TX_TYPES.QUEST_BUDGET_SPENT, amount: budget,

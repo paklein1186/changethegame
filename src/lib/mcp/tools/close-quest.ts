@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabaseForToken } from "../supabase";
 import { CLOSE_WORD, closePreview, isCloseConfirmed } from "../myWork";
 import { questCompletionRewards, validatedTaskRewards } from "../../questClosingRewards";
+import { claimXpRewardArgs } from "../../xpRewardClaims";
 
 const SITE = "https://changethegame.xyz";
 
@@ -50,19 +51,17 @@ export default defineTool({
     const res = Object(data ?? {});
     const validated = Array.isArray(res.validated) ? res.validated : [];
 
-    // Mêmes récompenses que « Clôturer la quête » (src/lib/questClosingRewards.ts), avec les droits de la personne.
-    const { data: participants } = await client.from("quest_participants").select("user_id, status").eq("quest_id", quest_id);
-    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants ?? [], userId)];
+    // Mêmes récompenses que « Clôturer la quête » (src/lib/questClosingRewards.ts) : la base vérifie chaque fait, fixe les
+    // montants et ne paie qu'une fois (claim_xp_reward) ; seul le budget se dépense sur le solde de la personne.
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, userId)];
     let rewardErrors = 0;
-    for (const op of ops) {
-      const call = op.op === "xp"
-        ? client.rpc("grant_user_xp", { _target_user_id: op.userId, _type: op.type, _amount: op.amount, _topic_id: null, _territory_id: null,
-          _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId })
-        : op.op === "credits"
-          ? client.rpc("grant_user_credits", { _target_user_id: op.userId, _amount: op.amount, _type: op.type, _source: op.source,
-            _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId })
-          : client.rpc("spend_user_credits", { _amount: op.amount, _type: op.type, _source: op.source,
-            _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId });
+    for (const each of ops) {
+      // Object(…) : esbuild efface l'union RewardOp, et le contrôle Deno ne saurait plus distinguer ses deux formes.
+      const op = Object(each);
+      const call = op.op === "claim"
+        ? client.rpc("claim_xp_reward", claimXpRewardArgs(op.kind, op.entityId))
+        : client.rpc("spend_user_credits", { _amount: op.amount, _type: op.type, _source: op.source,
+          _related_entity_type: op.relatedEntityType, _related_entity_id: op.relatedEntityId });
       const { error: rewardError } = await call;
       if (rewardError) rewardErrors += 1;
     }

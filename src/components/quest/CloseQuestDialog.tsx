@@ -61,8 +61,7 @@ export function CloseQuestDialog({ quest, open, onOpenChange, onClosed }: Props)
       return;
     }
     const res = data as CloseResult;
-    const { data: participants } = await supabase.from("quest_participants").select("user_id, status").eq("quest_id", quest.id);
-    await distributeCompletionRewards(quest, (participants ?? []) as { user_id: string; status: string | null }[], currentUser.id, res.validated ?? []);
+    await distributeCompletionRewards(quest, currentUser.id, res.validated ?? []);
     setBusy(false);
     toast.success(t("questClosing.done"), {
       description: t("questClosing.doneDetail", { validated: res.validated?.length ?? 0, blocked: res.blocked, contributions: res.contributions }),

@@ -3084,68 +3084,12 @@ var CREDIT_TX_TYPES = {
 var ANY12 = () => JSON.parse("null");
 function validatedTaskRewards(validated = ANY12()) {
   const ops = [];
-  for (const task of validated ?? []) {
-    for (const person of task.people ?? []) {
-      ops.push({
-        op: "xp",
-        userId: person,
-        type: XP_EVENT_TYPES.SUBTASK_COMPLETED,
-        amount: XP_REWARDS[XP_EVENT_TYPES.SUBTASK_COMPLETED] ?? 0,
-        relatedEntityType: "quest_subtask",
-        relatedEntityId: task.id
-      });
-      if (Number(task.credit_reward) > 0) {
-        ops.push({
-          op: "credits",
-          userId: person,
-          type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-          amount: Number(task.credit_reward),
-          source: `Subtask: ${task.title}`,
-          relatedEntityType: "quest_subtask",
-          relatedEntityId: task.id
-        });
-      }
-    }
-  }
+  for (const task of validated ?? []) ops.push({ op: "claim", kind: "subtask_completed", entityId: task.id });
   return ops;
 }
-function questCompletionRewards(quest = ANY12(), participants = ANY12(), closerId = ANY12()) {
+function questCompletionRewards(quest = ANY12(), closerId = ANY12()) {
   const ops = [];
-  ops.push({
-    op: "xp",
-    userId: quest.created_by_user_id,
-    type: XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR,
-    amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR] ?? 0,
-    relatedEntityType: "quest",
-    relatedEntityId: quest.id
-  });
-  const accepted = [];
-  for (const p of participants ?? []) if (p.status === "ACCEPTED") accepted.push(p);
-  for (const p of accepted) {
-    if (p.user_id === quest.created_by_user_id) continue;
-    ops.push({
-      op: "xp",
-      userId: p.user_id,
-      type: XP_EVENT_TYPES.QUEST_COMPLETED_USER,
-      amount: XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER] ?? 0,
-      relatedEntityType: "quest",
-      relatedEntityId: quest.id
-    });
-  }
-  const perUser = Number(quest.credit_reward) || 0;
-  if (perUser > 0) {
-    for (const p of accepted) {
-      ops.push({
-        op: "credits",
-        userId: p.user_id,
-        type: CREDIT_TX_TYPES.QUEST_REWARD_EARNED,
-        amount: perUser,
-        source: `Quest completed: ${quest.title}`,
-        relatedEntityType: "quest",
-        relatedEntityId: quest.id
-      });
-    }
-  }
+  ops.push({ op: "claim", kind: "quest_completed", entityId: quest.id });
   const budget = Number(quest.credit_budget) || 0;
   if (budget > 0 && closerId) {
     ops.push({
@@ -3159,6 +3103,12 @@ function questCompletionRewards(quest = ANY12(), participants = ANY12(), closerI
     });
   }
   return ops;
+}
+
+// src/lib/xpRewardClaims.ts
+var ANY13 = () => JSON.parse("null");
+function claimXpRewardArgs(kind = ANY13(), entityId = ANY13()) {
+  return { p_kind: kind, p_entity_id: entityId };
 }
 
 // src/lib/mcp/tools/close-quest.ts
@@ -3204,26 +3154,11 @@ var close_quest_default = defineTool38({
     if (error) return { content: [{ type: "text", text: `Nothing was changed: ${error.message}` }], isError: true };
     const res = Object(data ?? {});
     const validated = Array.isArray(res.validated) ? res.validated : [];
-    const { data: participants } = await client.from("quest_participants").select("user_id, status").eq("quest_id", quest_id);
-    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, participants ?? [], userId)];
+    const ops = [...validatedTaskRewards(validated), ...questCompletionRewards(quest, userId)];
     let rewardErrors = 0;
-    for (const op of ops) {
-      const call = op.op === "xp" ? client.rpc("grant_user_xp", {
-        _target_user_id: op.userId,
-        _type: op.type,
-        _amount: op.amount,
-        _topic_id: null,
-        _territory_id: null,
-        _related_entity_type: op.relatedEntityType,
-        _related_entity_id: op.relatedEntityId
-      }) : op.op === "credits" ? client.rpc("grant_user_credits", {
-        _target_user_id: op.userId,
-        _amount: op.amount,
-        _type: op.type,
-        _source: op.source,
-        _related_entity_type: op.relatedEntityType,
-        _related_entity_id: op.relatedEntityId
-      }) : client.rpc("spend_user_credits", {
+    for (const each of ops) {
+      const op = Object(each);
+      const call = op.op === "claim" ? client.rpc("claim_xp_reward", claimXpRewardArgs(op.kind, op.entityId)) : client.rpc("spend_user_credits", {
         _amount: op.amount,
         _type: op.type,
         _source: op.source,
