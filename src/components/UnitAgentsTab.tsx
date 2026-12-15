@@ -541,7 +541,7 @@ export function UnitAgentChat({ agent, unitType, unitId, unitName, freeForMe }: 
         {needsTopUp && (
           <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
             <span>{t("agentsUi.needsTopUp")}</span>
-            <Button size="sm" className="h-7 text-xs" asChild><Link to="/me/credit-shop">{t("agentsUi.topUp")}</Link></Button>
+            <Button size="sm" className="h-7 text-xs" asChild><Link to="/me/credits">{t("agentsUi.topUp")}</Link></Button>
           </div>
         )}
         {deepPrice > 0 && (
