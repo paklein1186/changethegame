@@ -15,15 +15,17 @@ export type PlatformPendingItem = {
 };
 
 /** Ordre d'affichage : ce qui attend une décision d'abord, les nouvelles inscriptions pour finir. */
-export const PENDING_KINDS = ["claim", "company_claim", "territory_steward", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
+export const PENDING_KINDS = ["claim", "company_claim", "territory_steward", "coin_withdrawal", "report", "excerpt_report", "distribution_concern", "payment_failed", "idea", "new_user"] as const;
 export type PendingKind = (typeof PENDING_KINDS)[number];
 
 /**
  * Page qui liste toute la sorte, quand elle existe : les revendications et les demandes de stewardship des territoires
  * sans steward se décident ici ou sur la fiche, et aucun écran de la plateforme ne liste les paiements en échec (ils
- * appartiennent aux guildes, chaque ligne mène à la sienne).
+ * appartiennent aux guildes, chaque ligne mène à la sienne). Les retraits de Coins se décident sur leur page, qui lance
+ * aussi le virement : « À traiter » n'en montre que la personne et le statut, jamais le montant.
  */
 export const PENDING_KIND_LINKS: Partial<Record<PendingKind, string>> = {
+  coin_withdrawal: "/admin/economy/payments?tab=withdrawals",
   report: "/admin/content/reports",
   excerpt_report: "/admin/content/reports?tab=excerpts",
   distribution_concern: "/admin/economy/distribution-concerns",

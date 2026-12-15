@@ -9216,7 +9216,9 @@
     "tabTemplates": "E-mail templates",
     "tabAlerts": "My alerts",
     "tabOrganizations": "Organisations",
-    "tabDuplicates": "Duplicates"
+    "tabDuplicates": "Duplicates",
+    "tabShares": "Payments and shares",
+    "tabWithdrawals": "Coins withdrawals"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Activity Feed",
@@ -16010,6 +16012,22 @@
     "territoryStewardInvitationDeclined": {
       "title": "Invitation declined: {{territory}}",
       "body": "{{actor}} declined your invitation to join the stewards of {{territory}}"
+    },
+    "coinWithdrawalApproved": {
+      "title": "Withdrawal approved",
+      "body": "Your withdrawal of {{coins}} Coins is approved: the transfer will follow"
+    },
+    "coinWithdrawalRejected": {
+      "title": "Withdrawal declined",
+      "body": "Your withdrawal of {{coins}} Coins was declined: the Coins stay in your balance. {{note}}"
+    },
+    "coinWithdrawalCompleted": {
+      "title": "Withdrawal paid",
+      "body": "The transfer for your withdrawal of {{coins}} Coins has gone to your Stripe account"
+    },
+    "coinWithdrawalFailed": {
+      "title": "Withdrawal not paid",
+      "body": "The transfer for your withdrawal of {{coins}} Coins could not go out: the Coins are back in your balance"
     }
   },
   "guildDelete": {
@@ -16139,7 +16157,8 @@
       "idea": "New ideas",
       "new_user": "Sign-ups in the last 7 days",
       "company_claim": "Actor page claims",
-      "territory_steward": "Territories without a steward: stewardship requests"
+      "territory_steward": "Territories without a steward: stewardship requests",
+      "coin_withdrawal": "Coins withdrawals"
     }
   },
   "notifSettings": {
@@ -17658,6 +17677,75 @@
     "refusalHint": {
       "invite_required": "Ask its admins for an invitation.",
       "invite_invalid": "Ask the person who invited you for a new link."
+    }
+  },
+  "uiAdminCoinWithdrawals": {
+    "title": "Coins withdrawals",
+    "intro": "Each request has already reserved the person's Coins. Approving sends the transfer straight away to their Stripe Connect account, for the amount the database computed; declining returns the Coins. The person is told at each step.",
+    "loadFailed": "The requests could not be loaded. Reload the page.",
+    "openTitle": "To handle",
+    "historyTitle": "History",
+    "noneOpen": "No request is waiting for a decision.",
+    "noneHistory": "No request handled yet.",
+    "colPerson": "Person",
+    "colAmount": "Amount",
+    "colRequested": "Requested on",
+    "colConnect": "Stripe account",
+    "colStatus": "Status",
+    "colActions": "Decision",
+    "colDecision": "Decision",
+    "coinsAmount": "{{amount}} Coins",
+    "rate": "rate €{{rate}}",
+    "atCurrentRate": "{{amount}} at today's rate",
+    "connectReady": "Ready to receive",
+    "connectMissing": "Stripe Connect account missing or incomplete",
+    "legacy": "Old request, nothing reserved: decline only",
+    "processingHint": "Stripe gave no clear answer: check in Stripe for a transfer with withdrawal_id {{id}} before doing anything else.",
+    "approve": "Approve and pay",
+    "reject": "Decline",
+    "payout": "Pay",
+    "cancel": "Cancel",
+    "noteLabel": "Reason (optional, sent to the person)",
+    "notePlaceholder": "For example: account to check, unusual amount…",
+    "decidedBy": "Decided by {{name}} on {{date}}",
+    "paidOn": "paid on {{date}}",
+    "approved": "{{name}}: request approved.",
+    "rejected": "{{name}}: request declined, the Coins are returned.",
+    "paid": "{{name}}: transfer of {{amount}} sent.",
+    "decisionFailed": "The decision was not saved: {{reason}}",
+    "payoutFailed": "The transfer did not go out: {{reason}}",
+    "status": {
+      "pending": "To decide",
+      "approved": "Approved, to pay",
+      "processing": "Transfer uncertain",
+      "completed": "Paid",
+      "rejected": "Declined",
+      "failed": "Failed, Coins returned"
+    },
+    "confirm": {
+      "approveTitle": "Approve and pay {{amount}} to {{name}}?",
+      "approveBody": "{{coins}} Coins reserved. The transfer goes straight away to their Stripe Connect account.",
+      "approveButton": "Approve and pay",
+      "payoutTitle": "Pay {{amount}} to {{name}}?",
+      "payoutBody": "The request is already approved ({{coins}} Coins). The transfer goes to their Stripe Connect account.",
+      "payoutButton": "Pay",
+      "rejectTitle": "Decline {{name}}'s withdrawal ({{amount}})?",
+      "rejectBody": "The {{coins}} Coins go back to their balance.",
+      "rejectButton": "Decline"
+    },
+    "error": {
+      "admin_required": "Platform admins only.",
+      "not_found": "Request not found.",
+      "not_pending": "This request has already been decided.",
+      "not_reserved": "Old request with no Coins reserved: it can only be declined.",
+      "not_approved": "This request is not approved, or its transfer is already under way.",
+      "below_minimum": "Amount under €1: request closed, Coins returned.",
+      "connect_required": "Stripe Connect account missing or incomplete: request closed, Coins returned.",
+      "payouts_disabled": "Payouts are disabled on this Stripe account: request closed, Coins returned.",
+      "account_unreadable": "The Stripe account could not be read: request closed, Coins returned.",
+      "stripe_refused": "Stripe refused the transfer: request closed, Coins returned.",
+      "stripe_uncertain": "Stripe gave no clear answer: the request must be checked in Stripe.",
+      "unknown": "unknown error"
     }
   }
 }

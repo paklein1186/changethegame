@@ -59,7 +59,7 @@ const AdminOrganizations = lazy(() => import("./pages/admin/AdminOrganizations")
 const AdminContentQuests = lazy(() => import("./pages/admin/AdminContentQuests"));
 const AdminContentServices = lazy(() => import("./pages/admin/AdminContentServices"));
 const AdminEconomyBookings = lazy(() => import("./pages/admin/AdminEconomyBookings"));
-const AdminEconomyPayments = lazy(() => import("./pages/admin/AdminEconomyPayments"));
+const AdminPayments = lazy(() => import("./pages/admin/AdminPayments"));
 const AdminEconomyCommissions = lazy(() => import("./pages/admin/AdminEconomyCommissions"));
 const AdminEconomyXp = lazy(() => import("./pages/admin/AdminEconomyXp"));
 const AdminEconomyAgentBilling = lazy(() => import("./pages/admin/AdminEconomyAgentBilling"));
@@ -413,7 +413,7 @@ const App = () => (
                   <Route path="content/services" element={<Suspense fallback={null}><AdminContentServices /></Suspense>} />
                   <Route path="content/reports" element={<Suspense fallback={null}><AdminModeration /></Suspense>} />
                   <Route path="economy/bookings" element={<Suspense fallback={null}><AdminEconomyBookings /></Suspense>} />
-                  <Route path="economy/payments" element={<Suspense fallback={null}><AdminEconomyPayments /></Suspense>} />
+                  <Route path="economy/payments" element={<Suspense fallback={null}><AdminPayments /></Suspense>} />
                   <Route path="economy/commissions" element={<Suspense fallback={null}><AdminEconomyCommissions /></Suspense>} />
                   <Route path="economy/xp" element={<Suspense fallback={null}><AdminEconomyXp /></Suspense>} />
                   <Route path="economy/notifications" element={<Suspense fallback={null}><AdminCommunications /></Suspense>} />
