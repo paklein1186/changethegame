@@ -50,7 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useGuildById, useGuildMembersWithProfiles, useServicesForGuild, useQuestsForGuild, useAchievementsForQuests, usePublicProfile } from "@/hooks/useEntityQueries";
 import { formatDistanceToNow } from "date-fns";
 import { SocialLinksDisplay } from "@/components/SocialLinks";
-import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
+import { isAdmin as checkIsGlobalAdmin, useUserRoles } from "@/lib/admin";
 import { EntityJoinButton } from "@/components/EntityJoinButton";
 import { EntityFollowersCount } from "@/components/FollowersDialog";
 import { GuildKanbanBoard } from "@/components/guild/GuildKanbanBoard";
@@ -336,8 +336,10 @@ export default function GuildDetail() {
   const { data: guild } = useGuildById(id);
   const currentUser = useCurrentUser();
   const [params] = useSearchParams();
-  // Même règle que la page : admin de la guilde (guild_members.role = ADMIN).
-  const canAdminister = !!currentUser.id && (guild?.guild_members || []).some((gm: any) => gm.user_id === currentUser.id && gm.role === "ADMIN");
+  // Admin de la guilde (guild_members.role = ADMIN), ou admin de la plateforme comme pour les quêtes (PA, 2026-12-15).
+  const { isAdmin: isPlatformAdmin } = useUserRoles(currentUser.id || undefined);
+  const canAdminister = !!currentUser.id && (isPlatformAdmin
+    || (guild?.guild_members || []).some((gm: any) => gm.user_id === currentUser.id && gm.role === "ADMIN"));
   const mode = previewModeFor(params.get(VIEW_AS_PARAM), canAdminister);
   return (
     <PageShell>
