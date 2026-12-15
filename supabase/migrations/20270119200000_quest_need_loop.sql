@@ -264,8 +264,13 @@ DROP POLICY IF EXISTS "conv_insert_not_need_response" ON public.conversations;
 CREATE POLICY "conv_insert_not_need_response" ON public.conversations AS RESTRICTIVE FOR INSERT TO authenticated, anon
   WITH CHECK (quest_proposal_id IS NULL);
 DROP POLICY IF EXISTS "cp_insert_not_need_response" ON public.conversation_participants;
-CREATE POLICY "cp_insert_not_need_response" ON public.conversation_participants AS RESTRICTIVE FOR INSERT TO authenticated, anon
+-- Pour les comptes : is_need_response_conversation n'est exécutable que par authenticated.
+CREATE POLICY "cp_insert_not_need_response" ON public.conversation_participants AS RESTRICTIVE FOR INSERT TO authenticated
   WITH CHECK (NOT public.is_need_response_conversation(conversation_id));
+-- Pour anon, sans appel de fonction (Postgres vérifie EXECUTE avant de lire la ligne) : aucun ajout de participant.
+DROP POLICY IF EXISTS "cp_insert_anon_refused" ON public.conversation_participants;
+CREATE POLICY "cp_insert_anon_refused" ON public.conversation_participants AS RESTRICTIVE FOR INSERT TO anon
+  WITH CHECK (false);
 
 CREATE OR REPLACE FUNCTION public.keep_conversation_quest_proposal()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
