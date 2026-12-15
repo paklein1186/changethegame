@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { platformCommission } from "../_shared/platform-commission.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,6 +76,7 @@ serve(async (req) => {
     // Look up host's Stripe Connect account for payout routing
     let transferData: { destination: string } | undefined;
     let applicationFee: number | undefined;
+    let feeRate: number | undefined;
     if (event.created_by_user_id) {
       const { data: hostProfile } = await supabaseAdmin
         .from("profiles")
@@ -84,7 +86,10 @@ serve(async (req) => {
 
       if (hostProfile?.stripe_account_id && hostProfile?.stripe_onboarding_complete) {
         transferData = { destination: hostProfile.stripe_account_id };
-        applicationFee = Math.round(priceInCents * 0.10); // 10% platform fee
+        // Commission calculée par la base (platform_commission), jamais un taux écrit ici.
+        const commission = await platformCommission(supabaseAdmin, event.created_by_user_id, priceInCents, event.currency || "EUR");
+        applicationFee = commission.feeCents;
+        feeRate = commission.rate;
         console.log(`[EVENT-CHECKOUT] Routing payout to Connect account ${hostProfile.stripe_account_id}`);
       }
     }
@@ -131,6 +136,8 @@ serve(async (req) => {
           cancelled_at: null,
           refunded_at: null,
           notes: notes || null,
+          platform_fee_cents: applicationFee ?? null,
+          platform_fee_rate: feeRate ?? null,
         })
         .eq("id", existing.id);
     } else {
@@ -142,6 +149,8 @@ serve(async (req) => {
           status: "PENDING",
           payment_status: "REQUIRED",
           notes: notes || null,
+          platform_fee_cents: applicationFee ?? null,
+          platform_fee_rate: feeRate ?? null,
         });
     }
 
