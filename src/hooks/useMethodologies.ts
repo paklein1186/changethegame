@@ -80,6 +80,8 @@ export interface MethodologyDetail extends TranslatableMethodology {
   source_quest_id: string | null;
   publisher_guild_id: string | null;
   publisher_company_id: string | null;
+  /** Guilde qui référence la fiche dans son catalogue (AGORA 2030) ; l'éditrice reste `publisher`. */
+  catalog_guild_id: string | null;
   created_by: string | null;
   current_version: number;
   is_deleted: boolean;
@@ -101,6 +103,8 @@ export interface MethodologyDetail extends TranslatableMethodology {
   practitioners: (PersonLite & { status: PracticeStatus; note: string | null; recognised_at: string | null; show_on_entities: boolean; recognised_by: string | null })[];
   entityUses: { entity_type: "GUILD" | "COMPANY"; entity_id: string; note: string | null; name: string; logo_url: string | null }[];
   publisher: { type: "GUILD" | "COMPANY"; id: string; name: string } | null;
+  /** « Référencée par » : la guilde du catalogue, si elle se lit (non supprimée). */
+  catalogGuild: { id: string; name: string } | null;
 }
 
 /** Les textes d'une méthodologie lue par une jointure, pour methodologyText. */
@@ -152,6 +156,7 @@ export function useMethodology(slug: string | undefined) {
       const companyIds = useRows.filter((u) => u.entity_type === "COMPANY").map((u) => u.entity_id);
       if (m.publisher_guild_id) guildIds.push(m.publisher_guild_id);
       if (m.publisher_company_id) companyIds.push(m.publisher_company_id);
+      if (m.catalog_guild_id) guildIds.push(m.catalog_guild_id);
       const [guilds, companies] = await Promise.all([
         guildIds.length ? supabase.from("guilds").select("id, name, logo_url").in("id", guildIds).eq("is_deleted", false) : Promise.resolve({ data: [] as any[] }),
         companyIds.length ? supabase.from("companies").select("id, name, logo_url").in("id", companyIds).eq("is_deleted", false) : Promise.resolve({ data: [] as any[] }),
@@ -163,9 +168,11 @@ export function useMethodology(slug: string | undefined) {
 
       const publisherKey = m.publisher_guild_id ? `GUILD:${m.publisher_guild_id}` : m.publisher_company_id ? `COMPANY:${m.publisher_company_id}` : null;
       const publisherEntity = publisherKey ? entityName.get(publisherKey) : undefined;
+      const catalogEntity = m.catalog_guild_id ? entityName.get(`GUILD:${m.catalog_guild_id}`) : undefined;
 
       return {
         ...m,
+        catalog_guild_id: m.catalog_guild_id ?? null,
         audiences: m.audiences ?? [],
         topic_ids: (topics.data ?? []).map((t: any) => t.topic_id),
         facets: (facets.data ?? []) as { kind: FacetKind; code: string }[],
@@ -182,6 +189,7 @@ export function useMethodology(slug: string | undefined) {
         publisher: publisherKey && publisherEntity
           ? { type: publisherKey.startsWith("GUILD") ? "GUILD" : "COMPANY", id: publisherKey.split(":")[1], name: publisherEntity.name }
           : null,
+        catalogGuild: m.catalog_guild_id && catalogEntity ? { id: m.catalog_guild_id, name: catalogEntity.name } : null,
       } as MethodologyDetail;
     },
   });
@@ -231,13 +239,21 @@ export function useUserMethodologies(userId: string | undefined) {
 export interface MethodologyActivity { practitioners: number; structures: number }
 
 export interface EntityMethodologies {
+  /**
+   * Celles que la guilde référence dans son catalogue (`catalog_guild_id`, AGORA 2030), sans en être l'éditrice ;
+   * toujours vide pour une organisation.
+   */
+  catalog: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; updated_at?: string | null })[];
   /** Celles que la structure édite (`publisher_guild_id` / `publisher_company_id`). */
   published: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; updated_at?: string | null })[];
   uses: (TranslatableMethodology & { methodology_id: string; slug: string; summary: string | null; note: string | null; updated_at?: string | null })[];
   members: (TranslatableMethodology & { methodology_id: string; slug: string; updated_at?: string | null; people: { user_id: string; name: string | null; avatar_url: string | null; status: PracticeStatus }[] })[];
 }
 
-/** Ce qu'une guilde ou une organisation édite, déclare utiliser, et ce que ses membres pratiquent avec leur accord. */
+/**
+ * Ce qu'une guilde référence dans son catalogue, ce qu'une guilde ou une organisation édite, déclare utiliser, et ce
+ * que ses membres pratiquent avec leur accord.
+ */
 export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId: string | undefined) {
   return useQuery({
     queryKey: METHODOLOGY_KEYS.ofEntity(entityType, entityId ?? ""),
@@ -245,7 +261,11 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
     staleTime: 60_000,
     retry: false,
     queryFn: async (): Promise<EntityMethodologies> => {
-      const [published, uses, members] = await Promise.all([
+      const [catalog, published, uses, members] = await Promise.all([
+        entityType === "GUILD"
+          ? db.from("methodologies").select(`id, slug, title, summary, updated_at, ${TEXT_I18N}`)
+            .eq("catalog_guild_id", entityId).eq("is_deleted", false).order("title").limit(1000)
+          : Promise.resolve({ data: [], error: null }),
         db.from("methodologies").select(`id, slug, title, summary, updated_at, ${TEXT_I18N}`)
           .eq(entityType === "GUILD" ? "publisher_guild_id" : "publisher_company_id", entityId).eq("is_deleted", false)
           .order("title").limit(1000),
@@ -255,6 +275,9 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
       ]);
       if (published.error) throw published.error;
       if (uses.error) throw uses.error;
+      // Le catalogue ne bloque pas le reste : tant que la migration 20270119260000 n'est pas appliquée, la colonne
+      // n'existe pas et le groupe reste vide.
+      const catalogRows = catalog.error ? [] : (catalog.data ?? []);
       const memberRows = (members.data ?? []) as any[];
       // entity_member_methodologies rend le titre de repli : les traductions se lisent sur les fiches (lecture publique).
       const ids = [...new Set(memberRows.map((r) => r.methodology_id))];
@@ -271,6 +294,7 @@ export function useEntityMethodologies(entityType: "GUILD" | "COMPANY", entityId
         grouped.get(r.methodology_id)!.people.push({ user_id: r.user_id, name: r.name, avatar_url: r.avatar_url, status: r.status });
       }
       return {
+        catalog: catalogRows.map((m: any) => ({ ...texts(m), methodology_id: m.id, slug: m.slug, summary: m.summary, updated_at: m.updated_at })),
         published: (published.data ?? []).map((m: any) => ({ ...texts(m), methodology_id: m.id, slug: m.slug, summary: m.summary, updated_at: m.updated_at })),
         uses: (uses.data ?? []).map((u: any) => ({
           ...texts(u.methodologies), methodology_id: u.methodologies.id, slug: u.methodologies.slug,

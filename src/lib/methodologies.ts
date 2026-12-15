@@ -225,3 +225,18 @@ export function canEditMethodology(
   if (isPlatformAdmin || stewardIds.includes(userId)) return true;
   return m.created_by === userId && (m.parent_id !== null || m.detached_from_id !== null);
 }
+
+/**
+ * « Référencée par … » sur la fiche (demande de PA, 2026-12-15) : la guilde qui rassemble la fiche dans son catalogue
+ * (`catalog_guild_id`, AGORA 2030), à côté de l'éditrice, qui reste la source. Le lien ouvre l'onglet Méthodologies de
+ * la guilde. Rien quand la guilde du catalogue est aussi l'éditrice (« Publiée par » le dit déjà) ou ne se lit pas.
+ */
+export function methodologyCatalogMention(m: {
+  catalogGuild: { id: string; name: string } | null;
+  publisher: { type: "GUILD" | "COMPANY"; id: string } | null;
+}): { name: string; href: string } | null {
+  const g = m.catalogGuild;
+  if (!g || !g.name.trim()) return null;
+  if (m.publisher?.type === "GUILD" && m.publisher.id === g.id) return null;
+  return { name: g.name, href: `/guilds/${g.id}?tab=methodologies` };
+}

@@ -14,7 +14,9 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTopics } from "@/hooks/useSupabaseData";
 import { translateTopicName } from "@/lib/entityLabels";
 import { useEntityMethodologies, useMethodologyFacets, useMethodologyList } from "@/hooks/useMethodologies";
-import { entityMethodologyIds, methodologyRelations, parseStructureParam, type MethodologyRelation, type StructureRef } from "@/lib/entityMethodologies";
+import {
+  METHODOLOGY_RELATIONS, entityMethodologyIds, methodologyRelations, parseStructureParam, type MethodologyRelation, type StructureRef,
+} from "@/lib/entityMethodologies";
 import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { MethodologyCard } from "@/components/methodology/MethodologyCard";
 import { MethodologyEditDialog } from "@/components/methodology/MethodologyEditDialog";
@@ -25,14 +27,15 @@ import { methodologyTitle } from "@/lib/methodologyText";
 
 /**
  * Explorer › Méthodologies (`/explore?tab=methodologies`, PA 2026-12-14) : toutes les méthodologies, avec recherche,
- * maisons et taxonomie climat. `?structure=GUILD:<id>` (ou COMPANY) ne garde que celles qu'une structure édite,
- * utilise ou dont ses membres sont praticiens : c'est le « Voir les N » du bloc de sa page.
+ * maisons et taxonomie climat. `?structure=GUILD:<id>` (ou COMPANY) ne garde que celles qu'une structure référence
+ * dans son catalogue (guilde), édite, utilise ou dont ses membres sont praticiens : c'est le « Voir les N » du bloc de
+ * sa page.
  */
 export default function MethodologiesExplore({ bare = false, guild }: {
   bare?: boolean;
   /**
-   * Onglet « Méthodologies » d'une guilde (PA, 2026-12-15) : la même liste, réduite à ses méthodologies (éditées,
-   * employées, pratiquées par ses membres) avec un choix de lien ; ses admins y créent au nom de la guilde.
+   * Onglet « Méthodologies » d'une guilde (PA, 2026-12-15) : la même liste, réduite à ses méthodologies (catalogue,
+   * éditées, employées, pratiquées par ses membres) avec un choix de lien ; ses admins y créent au nom de la guilde.
    */
   guild?: { id: string; name: string; canCreate: boolean };
 }) {
@@ -85,7 +88,7 @@ export default function MethodologiesExplore({ bare = false, guild }: {
     return new Set([...relations].filter(([, r]) => r === relation).map(([id]) => id));
   }, [structure, structureData, relation, relations]);
   const relationCounts = useMemo(() => {
-    const counts: Record<MethodologyRelation, number> = { published: 0, uses: 0, members: 0 };
+    const counts: Record<MethodologyRelation, number> = { catalog: 0, published: 0, uses: 0, members: 0 };
     for (const r of relations.values()) counts[r] += 1;
     return counts;
   }, [relations]);
@@ -132,7 +135,7 @@ export default function MethodologiesExplore({ bare = false, guild }: {
 
       {guild && (
         <div className="mb-4 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("methodologies.guildTab.relation")}>
-          {(["all", "published", "uses", "members"] as const).map((r) => {
+          {(["all", ...METHODOLOGY_RELATIONS] as const).map((r) => {
             const count = r === "all" ? relations.size : relationCounts[r];
             if (r !== "all" && count === 0) return null;
             return (

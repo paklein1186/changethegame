@@ -17159,6 +17159,7 @@
     "variantOf": "Variant of “{{title}}”",
     "detachedFrom": "Derived from “{{title}}”",
     "publishedBy": "Published by {{name}}",
+    "referencedBy": "Listed by {{name}}",
     "fromQuest": "Taken over from a “Methodology” quest:",
     "fromQuestLink": "see the original quest",
     "facets": {
@@ -17265,6 +17266,7 @@
       "weUse": "We use",
       "membersPractise": "Practised by our members",
       "wePublish": "We publish",
+      "catalog": "Catalogue",
       "seeAll_one": "See the methodology",
       "seeAll_other": "See all {{count}} methodologies"
     },
@@ -17317,16 +17319,20 @@
       "methodology_self_recognition": "Another steward must recognise your practice.",
       "methodology_not_declared": "This person has not declared practising this methodology.",
       "methodology_document_invalid": "Invalid document: a title and a web address (or a file) are needed.",
-      "methodology_language_invalid": "Unknown language: French and English only."
+      "methodology_language_invalid": "Unknown language: French and English only.",
+      "methodology_catalog_forbidden": "Only admins of the guild who can edit the card (or platform admins) add it to its catalogue.",
+      "methodology_catalog_taken": "This card is already in another guild's catalogue: its admins must remove it first.",
+      "methodology_catalog_guild_invalid": "This guild does not exist or has been deleted."
     },
     "structureFilter": "Methodologies linked to",
     "seeAlsoInCourses": "Methods that places and practitioners facilitate have their own tab:",
     "guildTab": {
       "title": "{{name}}'s methodologies",
-      "subtitle": "Those the guild publishes, those it uses and those its members practise.",
+      "subtitle": "Those the guild lists in its catalogue, those it publishes, those it uses and those its members practise.",
       "relation": "Link with the guild",
       "relations": {
         "all": "All",
+        "catalog": "Catalogue",
         "published": "Published by the guild",
         "uses": "Used",
         "members": "Practised by its members"

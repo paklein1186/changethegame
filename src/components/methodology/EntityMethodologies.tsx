@@ -12,7 +12,8 @@ import { METHODOLOGIES_TAB_PATH } from "@/lib/exploreTabs";
 import { methodologySummary, methodologyTitle } from "@/lib/methodologyText";
 
 /**
- * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : celles qu'elle édite, celles qu'elle
+ * « Méthodologies » d'une guilde (un lieu est une guilde) ou d'une organisation : pour une guilde, d'abord son catalogue
+ * (les fiches qu'elle référence sans les éditer, `catalog_guild_id` : AGORA 2030), puis celles qu'elle édite, celles qu'elle
  * déclare utiliser (ses admins, depuis la page de la méthodologie), puis celles que ses membres pratiquent, seulement quand la personne
  * a coché « afficher sur les pages de mes structures » (`entity_member_methodologies`). Rien à montrer : rien affiché,
  * sauf pour ses admins (`canCreate`), qui y créent une méthodologie éditée par la structure (create_methodology vérifie).
@@ -48,6 +49,19 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
       {canCreate && (
         <MethodologyEditDialog open={createOpen} onOpenChange={setCreateOpen}
           initialPublisher={{ type: entityType, id: entityId, name: entityName ?? "" }} />
+      )}
+      {data.catalog.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{t("methodologies.entityBlock.catalog")}</p>
+          <ul className="space-y-1">
+            {data.catalog.map((m) => (
+              <li key={m.methodology_id} className="text-sm">
+                <Link to={`/methodologies/${m.slug}`} className="font-medium hover:text-primary">{methodologyTitle(m, i18n.language)}</Link>
+                {methodologySummary(m, i18n.language) && <span className="text-muted-foreground"> — {methodologySummary(m, i18n.language)}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {data.published.length > 0 && (
         <div className="space-y-1.5">

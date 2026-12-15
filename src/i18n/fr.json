@@ -17159,6 +17159,7 @@
     "variantOf": "Variante de « {{title}} »",
     "detachedFrom": "Issue de « {{title}} »",
     "publishedBy": "Publiée par {{name}}",
+    "referencedBy": "Référencée par {{name}}",
     "fromQuest": "Reprise d'une quête « Méthodologie » :",
     "fromQuestLink": "voir la quête d'origine",
     "facets": {
@@ -17265,6 +17266,7 @@
       "weUse": "Nous utilisons",
       "membersPractise": "Pratiquées par nos membres",
       "wePublish": "Nous éditons",
+      "catalog": "Catalogue",
       "seeAll_one": "Voir la méthodologie",
       "seeAll_other": "Voir les {{count}} méthodologies"
     },
@@ -17317,16 +17319,20 @@
       "methodology_self_recognition": "Un·e autre gardien·ne doit reconnaître votre pratique.",
       "methodology_not_declared": "Cette personne n'a pas déclaré pratiquer cette méthodologie.",
       "methodology_document_invalid": "Document invalide : un titre et une adresse web (ou un fichier) sont nécessaires.",
-      "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais."
+      "methodology_language_invalid": "Langue inconnue : seulement le français et l'anglais.",
+      "methodology_catalog_forbidden": "Seuls les admins de la guilde qui peuvent modifier la fiche (ou les admins de la plateforme) la mettent à son catalogue.",
+      "methodology_catalog_taken": "Cette fiche est déjà au catalogue d'une autre guilde : ses admins doivent d'abord l'en retirer.",
+      "methodology_catalog_guild_invalid": "Cette guilde n'existe pas ou a été supprimée."
     },
     "structureFilter": "Méthodologies liées à",
     "seeAlsoInCourses": "Les méthodes que les lieux et les praticien·nes animent ont leur onglet :",
     "guildTab": {
       "title": "Méthodologies de {{name}}",
-      "subtitle": "Celles que la guilde édite, celles qu'elle emploie et celles que ses membres pratiquent.",
+      "subtitle": "Celles que la guilde référence dans son catalogue, celles qu'elle édite, celles qu'elle emploie et celles que ses membres pratiquent.",
       "relation": "Lien avec la guilde",
       "relations": {
         "all": "Toutes",
+        "catalog": "Catalogue",
         "published": "Éditées par la guilde",
         "uses": "Employées",
         "members": "Pratiquées par ses membres"
