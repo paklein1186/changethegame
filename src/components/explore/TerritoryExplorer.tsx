@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   MapPin, Search, X, Brain, Loader2, BarChart3, Layers,
-  Compass, Shield, CircleDot, Building2, Briefcase, GraduationCap,
+  Compass, Shield, Building2, Briefcase, GraduationCap,
   Calendar, Clock, Hash, Play, AlertCircle, Sparkles, RefreshCw,
   TrendingUp, AlertTriangle, Users, Lightbulb,
 } from "lucide-react";
@@ -31,7 +31,7 @@ type TimeFilter = "any" | "active" | "3months" | "12months";
 
 interface UnitItem {
   id: string;
-  type: "quest" | "guild" | "pod" | "company" | "service" | "course";
+  type: "quest" | "guild" | "company" | "service" | "course";
   name: string;
   description?: string;
   territoryId: string;
@@ -44,7 +44,6 @@ interface TerritoryStats {
   territoryName: string;
   quests: number;
   guilds: number;
-  pods: number;
   companies: number;
   services: number;
   courses: number;
@@ -53,7 +52,6 @@ interface TerritoryStats {
 const UNIT_TYPES = [
   { key: "quest", icon: Compass },
   { key: "guild", icon: Shield },
-  { key: "pod", icon: CircleDot },
   { key: "company", icon: Building2 },
   { key: "service", icon: Briefcase },
   { key: "course", icon: GraduationCap },
@@ -142,7 +140,6 @@ export function TerritoryExplorer() {
     const map: Record<string, string> = {
       quest: label("quest.label"),
       guild: label("guild.label"),
-      pod: label("pod.label"),
       company: label("company.label"),
       service: label("service.label_plural"),
       course: label("course.label"),
@@ -154,7 +151,6 @@ export function TerritoryExplorer() {
     const base: Record<string, string> = {
       quest: `/quests/${id}`,
       guild: `/guilds/${id}`,
-      pod: `/pods/${id}`,
       company: `/companies/${id}`,
       service: `/services/${id}`,
       course: `/courses/${id}`,
@@ -180,10 +176,9 @@ export function TerritoryExplorer() {
       else if (timeFilter === "12months") dateFilter = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString();
 
       // Parallel fetch all unit types
-      const [questTerr, guildTerr, podTerr, compTerr, serviceTerr, courseTerr] = await Promise.all([
+      const [questTerr, guildTerr, compTerr, serviceTerr, courseTerr] = await Promise.all([
         supabase.from("quest_territories").select("territory_id, quest_id, quests(id, title, description, created_at, status)").in("territory_id", tIds),
         supabase.from("guild_territories").select("territory_id, guild_id, guilds(id, name, description, created_at, is_deleted)").in("territory_id", tIds),
-        supabase.from("pod_territories").select("territory_id, pod_id, pods(id, name, description, created_at, is_deleted)").in("territory_id", tIds),
         supabase.from("company_territories").select("territory_id, company_id, companies(id, name, description, created_at, is_deleted)").in("territory_id", tIds),
         supabase.from("service_territories").select("territory_id, service_id, services(id, title, description, created_at, is_deleted)").in("territory_id", tIds),
         supabase.from("course_territories").select("territory_id, course_id, courses(id, title, description, created_at, is_deleted)").in("territory_id", tIds),
@@ -191,7 +186,7 @@ export function TerritoryExplorer() {
 
       const units: UnitItem[] = [];
       const statsMap = new Map<string, TerritoryStats>();
-      tIds.forEach(id => statsMap.set(id, { territoryId: id, territoryName: nameMap.get(id) || "", quests: 0, guilds: 0, pods: 0, companies: 0, services: 0, courses: 0 }));
+      tIds.forEach(id => statsMap.set(id, { territoryId: id, territoryName: nameMap.get(id) || "", quests: 0, guilds: 0, companies: 0, services: 0, courses: 0 }));
 
       const addUnit = (type: UnitItem["type"], terrId: string, entity: any, nameField: string) => {
         if (!entity || entity.is_deleted) return;
@@ -199,12 +194,11 @@ export function TerritoryExplorer() {
         if (dateFilter && createdAt < dateFilter) return;
         units.push({ id: entity.id, type, name: entity[nameField] || "Untitled", description: entity.description || "", territoryId: terrId, territoryName: nameMap.get(terrId) || "", createdAt });
         const s = statsMap.get(terrId);
-        if (s) (s as any)[type === "quest" ? "quests" : type === "guild" ? "guilds" : type === "pod" ? "pods" : type === "company" ? "companies" : type === "service" ? "services" : "courses"]++;
+        if (s) (s as any)[type === "quest" ? "quests" : type === "guild" ? "guilds" : type === "company" ? "companies" : type === "service" ? "services" : "courses"]++;
       };
 
       (questTerr.data ?? []).forEach((r: any) => addUnit("quest", r.territory_id, r.quests, "title"));
       (guildTerr.data ?? []).forEach((r: any) => addUnit("guild", r.territory_id, r.guilds, "name"));
-      (podTerr.data ?? []).forEach((r: any) => addUnit("pod", r.territory_id, r.pods, "name"));
       (compTerr.data ?? []).forEach((r: any) => addUnit("company", r.territory_id, r.companies, "name"));
       (serviceTerr.data ?? []).forEach((r: any) => addUnit("service", r.territory_id, r.services, "title"));
       (courseTerr.data ?? []).forEach((r: any) => addUnit("course", r.territory_id, r.courses, "title"));
@@ -500,11 +494,10 @@ export function TerritoryExplorer() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(["quests", "guilds", "pods", "companies", "services", "courses"] as const).map(metric => {
+                    {(["quests", "guilds", "companies", "services", "courses"] as const).map(metric => {
                       const labelMap: Record<string, string> = {
                         quests: unitLabel("quest"),
                         guilds: unitLabel("guild"),
-                        pods: unitLabel("pod"),
                         companies: unitLabel("company"),
                         services: unitLabel("service"),
                         courses: unitLabel("course"),
@@ -523,8 +516,8 @@ export function TerritoryExplorer() {
               </div>
             ) : (
               /* Single territory or aggregate stats */
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {(["quests", "guilds", "pods", "companies", "services", "courses"] as const).map(metric => {
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {(["quests", "guilds", "companies", "services", "courses"] as const).map(metric => {
                   const total = analysisResults.stats.reduce((sum, s) => sum + s[metric], 0);
                   const Icon = UNIT_TYPES.find(u => u.key === metric.replace(/s$/, ""))?.icon || Compass;
                   return (

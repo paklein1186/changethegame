@@ -46,7 +46,7 @@ const STEP_LABELS = ["Goal", "World", "Topics", "Connect", "Account"];
 
 const GOALS = [
   { key: "create", get label() { return i18n.t("uiGuestOnboardingAssistant.launchAProject"); }, icon: Rocket, get desc() { return i18n.t("uiGuestOnboardingAssistant.startAQuestMissionOrCreation"); } },
-  { key: "collaborate", get label() { return i18n.t("uiGuestOnboardingAssistant.findMyPeople"); }, icon: Users, get desc() { return i18n.t("uiGuestOnboardingAssistant.joinAGuildCircleOrPod"); } },
+  { key: "collaborate", get label() { return i18n.t("uiGuestOnboardingAssistant.findMyPeople"); }, icon: Users, get desc() { return i18n.t("uiGuestOnboardingAssistant.joinAGuildOrCircle"); } },
   { key: "learn", get label() { return i18n.t("uiGuestOnboardingAssistant.learnGrow"); }, icon: BookOpen, get desc() { return i18n.t("uiGuestOnboardingAssistant.takeCoursesAttendEvents"); } },
   { key: "offer", get label() { return i18n.t("uiGuestOnboardingAssistant.offerMySkills"); }, icon: Briefcase, get desc() { return i18n.t("uiGuestOnboardingAssistant.publishServicesOrSessions"); } },
   { key: "explore", get label() { return i18n.t("uiGuestOnboardingAssistant.justBrowsing"); }, icon: Compass, get desc() { return i18n.t("uiGuestOnboardingAssistant.seeWhatSPossibleFirst"); } },

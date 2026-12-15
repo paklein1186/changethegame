@@ -48,17 +48,16 @@ export function NotificationSettingsPanel() {
   const { prefs, updatePrefs } = useNotificationPreferences();
   const [pushPermission, setPushPermission] = useState<NotificationPermission | "unsupported">(getPushPermissionState());
 
-  // Lignes des responsables : seulement pour qui gère une guilde, un pod ou une organisation.
+  // Lignes des responsables : seulement pour qui gère une guilde ou une organisation (pods masqués, 2026-12-15).
   const { data: isManager = false } = useQuery({
     queryKey: ["is-unit-admin", uid],
     enabled: !!uid,
     queryFn: async () => {
-      const [gm, pm, cm] = await Promise.all([
+      const [gm, cm] = await Promise.all([
         supabase.from("guild_members").select("id").eq("user_id", uid!).eq("role", "ADMIN").limit(1),
-        supabase.from("pod_members").select("id").eq("user_id", uid!).eq("role", "HOST").limit(1),
         supabase.from("company_members").select("id").eq("user_id", uid!).eq("role", "admin").limit(1),
       ]);
-      return (gm.data?.length ?? 0) > 0 || (pm.data?.length ?? 0) > 0 || (cm.data?.length ?? 0) > 0;
+      return (gm.data?.length ?? 0) > 0 || (cm.data?.length ?? 0) > 0;
     },
     staleTime: 60_000,
   });

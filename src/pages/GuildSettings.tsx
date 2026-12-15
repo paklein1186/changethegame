@@ -100,7 +100,7 @@ const TABS: { key: GuildSettingsTab; label: string; icon: typeof Shield }[] = [
   { key: "access", get label() { return i18n.t("guildSettings.tabs.whoCan"); }, icon: KeyRound },
   { key: "quest-classes", get label() { return i18n.t("questClasses.tab"); }, icon: ClipboardList },
   { key: "quest-proposals", get label() { return i18n.t("guildQuestProposals.tab"); }, icon: Inbox },
-  { key: "defaults", get label() { return i18n.t("uiGuildSettings.questsPodsDefaults"); }, icon: Settings },
+  { key: "defaults", get label() { return i18n.t("uiGuildSettings.questDefaults"); }, icon: Settings },
   { key: "partnerships", get label() { return i18n.t("guildSettings.tabs.partnerships"); }, icon: Handshake },
   { key: "seats", get label() { return i18n.t("guildSettings.tabs.seats"); }, icon: ClipboardList },
   { key: "documents", get label() { return i18n.t("uiGuildSettings.documents"); }, icon: Briefcase },
@@ -1024,7 +1024,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                 </div>
               )}
 
-              {/* ── Quests & Pods Defaults ── */}
+              {/* ── Quest defaults ── */}
               {activeTab === "defaults" && (
                 <div className="space-y-6 max-w-lg">
                   <Section title={t("uiGuildSettings.ocuDefaultForNewQuests")} icon={<Settings className="h-5 w-5" />}>
@@ -1043,7 +1043,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                   <Button onClick={async () => {
                     await supabase.from("guilds").update({ ocu_default_enabled: ocuDefaultEnabled } as any).eq("id", guildId);
                     qc.invalidateQueries({ queryKey: ["guild-settings", guildId] });
-                    toast({ title: t("uiGuildSettings.questPodDefaultsSaved") });
+                    toast({ title: t("uiGuildSettings.questDefaultsSaved") });
                   }}><Save className="h-4 w-4 mr-2" /> {t("uiGuildSettings.saveDefaults")}</Button>
                 </div>
               )}

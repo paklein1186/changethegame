@@ -11,7 +11,6 @@ import { isOwnProposal, proposalDecisionRefusal } from "@/lib/questProposalDecis
 import { needResponseErrorKey, needResponseHref, notifyNeedResponseDecided, questOpenToHelp } from "@/lib/needResponse";
 import { Link } from "react-router-dom";
 import { escrowErrorText, fundQuestCredits } from "@/lib/questEscrow";
-import { calculateCommission, type CommissionRule } from "@/lib/commissionCalc";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -53,19 +52,6 @@ export function QuestProposals({
   const { claimReward } = useXpCredits();
   const { plan } = usePlanLimits();
   const isOwner = currentUser.id === questOwnerId;
-
-  // Commission rules for payout estimates
-  const { data: commissionRules = [] } = useQuery({
-    queryKey: ["commission-rules"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("commission_rules" as any)
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order") as any;
-      return (data ?? []) as CommissionRule[];
-    },
-  });
 
   // Proposals
   const { data: proposals = [] } = useQuery({

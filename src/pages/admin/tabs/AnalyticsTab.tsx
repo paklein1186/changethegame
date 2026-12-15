@@ -19,12 +19,11 @@ function useEntityCounts() {
     queryKey: ["admin-entity-counts"],
     queryFn: async () => {
       const [
-        questsRes, guildsRes, podsRes, servicesRes, bookingsRes, commentsRes,
+        questsRes, guildsRes, servicesRes, bookingsRes, commentsRes,
         coursesRes, companiesRes, territoriesRes, topicsRes,
       ] = await Promise.all([
         supabase.from("quests").select("id", { count: "exact", head: true }).eq("is_deleted", false),
         supabase.from("guilds").select("id", { count: "exact", head: true }).eq("is_deleted", false),
-        supabase.from("pods").select("id", { count: "exact", head: true }).eq("is_deleted", false),
         supabase.from("services").select("id", { count: "exact", head: true }).eq("is_deleted", false),
         supabase.from("bookings").select("id", { count: "exact", head: true }).eq("is_deleted", false),
         supabase.from("comments").select("id", { count: "exact", head: true }).eq("is_deleted", false),
@@ -36,7 +35,6 @@ function useEntityCounts() {
       return {
         quests: questsRes.count ?? 0,
         guilds: guildsRes.count ?? 0,
-        pods: podsRes.count ?? 0,
         services: servicesRes.count ?? 0,
         bookings: bookingsRes.count ?? 0,
         comments: commentsRes.count ?? 0,
@@ -189,7 +187,6 @@ export function AnalyticsTab() {
             <StatCard icon={UsersIcon} label={t("uiAnalyticsTab.totalUsers")} value={realStats?.totalUsers ?? 0} sub={`+${realStats?.recentUsers7d ?? 0} (7d) · +${realStats?.recentUsers30d ?? 0} (30d)`} />
             <StatCard icon={Compass} label={t("uiAnalyticsTab.quests")} value={counts?.quests ?? 0} />
             <StatCard icon={Shield} label={t("uiAnalyticsTab.guilds")} value={counts?.guilds ?? 0} />
-            <StatCard icon={Hash} label={t("uiAnalyticsTab.pods")} value={counts?.pods ?? 0} />
             <StatCard icon={ShoppingBag} label={t("uiAnalyticsTab.services")} value={counts?.services ?? 0} />
             <StatCard icon={CreditCard} label={t("uiAnalyticsTab.bookings")} value={counts?.bookings ?? 0} />
             <StatCard icon={MessageSquare} label={t("uiAnalyticsTab.comments")} value={counts?.comments ?? 0} />

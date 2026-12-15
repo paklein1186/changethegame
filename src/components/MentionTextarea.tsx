@@ -11,6 +11,7 @@ import { Users, Building2, Compass, User } from "lucide-react";
 import { searchPattern } from "@/lib/searchText";
 
 /** Mention types supported by the system */
+// « pod » reste pour lire les anciennes mentions : les pods sont masqués (2026-12-15) et leur lien mène à la quête du pod.
 export type MentionEntityType = "user" | "guild" | "company" | "quest" | "service" | "course" | "event" | "territory" | "pod";
 
 export interface MentionedEntity {

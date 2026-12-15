@@ -9,13 +9,11 @@ export type WallSourceFilter =
   | "GUILD"
   | "QUEST"
   | "COMPANY"
-  | "POD"
   | "COURSE_EVENT";
 
 const TABLE_MAP: Record<string, { table: string; nameCol: string }> = {
   GUILD: { table: "guilds", nameCol: "name" },
   COMPANY: { table: "companies", nameCol: "name" },
-  POD: { table: "pods", nameCol: "name" },
   QUEST: { table: "quests", nameCol: "title" },
   COURSE: { table: "courses", nameCol: "title" },
   SERVICE: { table: "services", nameCol: "title" },
@@ -39,7 +37,6 @@ const LINK_MAP: Record<string, string> = {
   GUILD: "/guilds/",
   COMPANY: "/companies/",
   QUEST: "/quests/",
-  POD: "/pods/",
   COURSE: "/courses/",
   USER: "/users/",
 };
@@ -69,9 +66,8 @@ export function useProfileWallFeed(profileUserId: string | undefined, sourceFilt
       unitContexts.push({ context_type: "USER", context_id: profileUserId });
 
       // Fetch memberships in parallel
-      const [guildsRes, podsRes, companiesRes, questsCreatedRes, questsJoinedRes, coursesRes] = await Promise.all([
+      const [guildsRes, companiesRes, questsCreatedRes, questsJoinedRes, coursesRes] = await Promise.all([
         supabase.from("guild_members").select("guild_id, role").eq("user_id", profileUserId),
-        supabase.from("pod_members").select("pod_id, role").eq("user_id", profileUserId),
         supabase.from("company_members").select("company_id, role").eq("user_id", profileUserId),
         supabase.from("quests").select("id").eq("created_by_user_id", profileUserId).eq("is_deleted", false),
         supabase.from("quest_participants").select("quest_id").eq("user_id", profileUserId),
@@ -83,10 +79,6 @@ export function useProfileWallFeed(profileUserId: string | undefined, sourceFilt
       if (guildIds.length > 0) {
         for (const gid of guildIds) unitContexts.push({ context_type: "GUILD", context_id: gid });
       }
-
-      // Pod memberships
-      const podIds = (podsRes.data ?? []).map((p) => p.pod_id);
-      for (const pid of podIds) unitContexts.push({ context_type: "POD", context_id: pid });
 
       // Company memberships
       const companyIds = (companiesRes.data ?? []).map((c) => c.company_id);
@@ -111,8 +103,6 @@ export function useProfileWallFeed(profileUserId: string | undefined, sourceFilt
         filtered = unitContexts.filter((c) => c.context_type === "USER" || c.context_type === "QUEST");
       } else if (sourceFilter === "COMPANY") {
         filtered = unitContexts.filter((c) => c.context_type === "USER" || c.context_type === "COMPANY");
-      } else if (sourceFilter === "POD") {
-        filtered = unitContexts.filter((c) => c.context_type === "USER" || c.context_type === "POD");
       } else if (sourceFilter === "COURSE_EVENT") {
         filtered = unitContexts.filter((c) => c.context_type === "USER" || c.context_type === "COURSE" || c.context_type === "EVENT");
       }
@@ -150,32 +140,6 @@ export function useProfileWallFeed(profileUserId: string | undefined, sourceFilt
             visibleContexts = visibleContexts.filter((c) => {
               if (c.context_type === "GUILD" && draftGuildIds.has(c.context_id)) {
                 return viewerGuildSet.has(c.context_id);
-              }
-              return true;
-            });
-          }
-        }
-
-        // Similarly check private pods
-        const privatePodIds = filtered.filter((c) => c.context_type === "POD").map((c) => c.context_id);
-        if (privatePodIds.length > 0) {
-          const { data: podInfo } = await supabase
-            .from("pods")
-            .select("id, is_draft")
-            .in("id", privatePodIds);
-          const draftPodIds = new Set((podInfo ?? []).filter((p) => p.is_draft).map((p) => p.id));
-
-          if (draftPodIds.size > 0) {
-            const { data: viewerPods } = await supabase
-              .from("pod_members")
-              .select("pod_id")
-              .eq("user_id", viewerId)
-              .in("pod_id", [...draftPodIds]);
-            const viewerPodSet = new Set((viewerPods ?? []).map((p) => p.pod_id));
-
-            visibleContexts = visibleContexts.filter((c) => {
-              if (c.context_type === "POD" && draftPodIds.has(c.context_id)) {
-                return viewerPodSet.has(c.context_id);
               }
               return true;
             });
@@ -274,9 +238,8 @@ export function useProfileUnitCounts(profileUserId: string | undefined) {
     staleTime: 60_000,
     queryFn: async () => {
       if (!profileUserId) return {};
-      const [guilds, pods, companies, questsC, questsJ, courses] = await Promise.all([
+      const [guilds, companies, questsC, questsJ, courses] = await Promise.all([
         supabase.from("guild_members").select("guild_id", { count: "exact", head: true }).eq("user_id", profileUserId),
-        supabase.from("pod_members").select("pod_id", { count: "exact", head: true }).eq("user_id", profileUserId),
         supabase.from("company_members").select("company_id", { count: "exact", head: true }).eq("user_id", profileUserId),
         supabase.from("quests").select("id", { count: "exact", head: true }).eq("created_by_user_id", profileUserId).eq("is_deleted", false),
         supabase.from("quest_participants").select("quest_id", { count: "exact", head: true }).eq("user_id", profileUserId),
@@ -284,7 +247,6 @@ export function useProfileUnitCounts(profileUserId: string | undefined) {
       ]);
       return {
         guilds: guilds.count ?? 0,
-        pods: pods.count ?? 0,
         companies: companies.count ?? 0,
         quests: (questsC.count ?? 0) + (questsJ.count ?? 0),
         courses: courses.count ?? 0,

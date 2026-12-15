@@ -54,14 +54,6 @@ export const NODE_STYLES: Record<
     labelKey: "graph.node.org",
     icon: "🏢",
   },
-  pod: {
-    color: "hsl(185, 55%, 42%)",
-    glow: "hsla(185, 55%, 42%, 0.4)",
-    size: 3.5,
-    shape: "circle",
-    labelKey: "graph.node.pod",
-    icon: "🔮",
-  },
   natural_system: {
     color: "hsl(142, 60%, 38%)",
     glow: "hsla(142, 60%, 38%, 0.4)",

@@ -44,6 +44,9 @@
 
 - Home guild shortcuts come from `user_guild_favorites` (max 3, DB trigger); unpinning never unfollows, because heavy users follow many guilds and removing a shortcut must not cost a follow.
 
+- Pods (study groups included) are hidden everywhere (PA's decision, 2026-12-15): no screen, search, Explore filter, creation path, Fil row, Pi or assistant tool shows or creates one, and old `/pods/…` links redirect to the pod's quest or « Mon espace » (`PodLegacyRedirect`, `src/lib/hiddenPods.ts`). Their tables and data stay; never reintroduce them without a decision from PA.
+- Organisation admins remove members (`removeCompanyMember`, `src/lib/companyMemberRemoval.ts`, which checks the returned row); `guard_company_member_removal` refuses the contact person and an owner unless another owner removes them. Join applications notify admins only through `notify_join_request` (called by `join_entity`): the old `trg_notify_*_application` triggers were dropped in 20270119190000. Rerun `supabase/tests/company_member_removal_rls.sql` after touching them.
+
 - Derive the guild header's membership-aware follow display through `guildFollowState`; keep this presentation rule tested without changing stored follows.
 
 - A guild's description shows once (« À propos ») and is readable without an account unless the guild is invite-only (`guildDescriptionIsPublic`, PA's decision, 2026-12-11), on its page and in Explorer. A guild with dues (`guildDuesMode` not `none`) has a single entry button, « Adhérer », leading to its dues card, plus « Inscrire ma structure » to `/rejoindre` for euro guilds; never add the free « Rejoindre » back next to it. Euro guilds hide credits and CTG figures on their page (`hidesInternalEconomy`). A visitor sees how many members a guild has only through `guild_member_counts` (a number per guild, nothing for invite-only guilds; PA's decision, 2026-12-11); `guild_members` stays closed to them.
@@ -217,6 +220,10 @@
 - A booking request names the skill the requester picked (`bookings.topic_capability_id`) in `notify_booking`'s request and recap texts and in `data.topic` (PA, 2026-12-14).
 
 - What a signed-in person may write on `bookings` is decided by `bookings_insert_guard` / `bookings_update_guard`, not by the update policies (their column checks compared each column with itself and protected nothing): amount, currency and payment come from the service, payment fields, Stripe ids, service and parties never change from the browser, and the requester can only cancel. Only Stripe functions with the service key confirm a payment.
+
+## Platform commission
+
+- Only the server computes the platform's commission: payment functions get `application_fee_amount` from `platform_commission(seller, cents, currency)` (`_shared/platform-commission.ts`, service key) and refuse the payment without an answer; never write a rate in a function or a screen. A sociétaire is read by `is_cooperative_member` (shares held by the person, not refunded), never by `profiles.is_cooperative_member`, which also counts shares bought for an organisation. Screens show the same calculation (`my_platform_commission` for the signed-in seller, `simulate_platform_commission` for admins; `src/lib/commissionCalc.ts` only reads it). The setting (`platform_commission_settings`: flat, per tier or per bracket, plan and member discounts, floor) is read by admins and changed only by superadmins through `set_platform_commission_settings` (Admin › Commissions); the tiers (`commission_rules`) and plan discounts (`set_plan_commission_discount`) are superadmin-only too. The commission kept is stored in `platform_fee_cents` / `platform_fee_rate` (bookings, course purchases, event attendees), written by the service key only (`guard_platform_fee_columns`). Dues, shares, credits, subscriptions and escrows carry no commission. Rerun `supabase/tests/platform_commission.sql` after touching it.
 
 ## Courses
 

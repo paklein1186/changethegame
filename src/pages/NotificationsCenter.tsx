@@ -141,7 +141,6 @@ const typeCategories: { label: string; types: NotificationType[] }[] = [
   { get label() { return i18n.t("uiNotificationsCenter.quests"); }, types: [NotificationType.QUEST_CREATED, NotificationType.QUEST_UPDATED, NotificationType.QUEST_UPDATE, NotificationType.QUEST_COMPLETED, NotificationType.QUEST_COMMENT, NotificationType.QUEST_UPVOTE] },
   { get label() { return i18n.t("uiNotificationsCenter.comments"); }, types: [NotificationType.COMMENT, NotificationType.UPVOTE] },
   { get label() { return i18n.t("uiNotificationsCenter.guilds"); }, types: [NotificationType.GUILD_MEMBER_ADDED, NotificationType.GUILD_ROLE_CHANGED, NotificationType.GUILD_QUEST_CREATED, NotificationType.INVITE] },
-  { get label() { return i18n.t("uiNotificationsCenter.pods"); }, types: [NotificationType.POD_CREATED, NotificationType.POD_MESSAGE] },
   { get label() { return i18n.t("uiNotificationsCenter.bookings"); }, types: [NotificationType.BOOKING, NotificationType.BOOKING_REQUESTED, NotificationType.BOOKING_CONFIRMED, NotificationType.BOOKING_CANCELLED, NotificationType.BOOKING_UPDATED, NotificationType.BOOKING_REQUIRES_PAYMENT] },
   { get label() { return i18n.t("uiNotificationsCenter.social"); }, types: [NotificationType.FOLLOWER_NEW, NotificationType.FOLLOWER_ACTIVITY] },
   { get label() { return i18n.t("uiNotificationsCenter.xpAchievements"); }, types: [NotificationType.XP_GAINED, NotificationType.ACHIEVEMENT_UNLOCKED] },

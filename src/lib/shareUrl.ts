@@ -70,7 +70,6 @@ export type ShareEntityType =
   | "course"
   | "profile"
   | "territory"
-  | "pod"
   | "topic";
 
 const ROUTE_MAP: Record<ShareEntityType, string> = {
@@ -82,7 +81,6 @@ const ROUTE_MAP: Record<ShareEntityType, string> = {
   course: "/courses",
   profile: "/users",
   territory: "/territories",
-  pod: "/pods",
   topic: "/topics",
 };
 

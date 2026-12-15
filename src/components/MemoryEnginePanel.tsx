@@ -13,7 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 
 interface MemoryEnginePanelProps {
-  entityType: "GUILD" | "QUEST" | "POD" | "TERRITORY";
+  entityType: "GUILD" | "QUEST" | "TERRITORY";
   entityId: string;
   entityName: string;
   /** If provided, "Save to Docs" saves into this guild's docs */

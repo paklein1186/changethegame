@@ -3,7 +3,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Combined grid showing:
  *  - Active quests (filterable by nature: idea / achievement / ongoing / mission)
- *  - Community entities (guilds, pods, companies)
+ *  - Community entities (guilds, companies)
  *  - Natural entities (natural systems)
  * Shown on the main portal tab above the tabbed area.
  * ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Compass, Shield, CircleDot, Building2, Leaf, TreePine,
+  Compass, Shield, Building2, Leaf, TreePine,
   Users, Search, Plus, Zap, Target, Lightbulb, Layers,
   Star,
 } from "lucide-react";
@@ -49,7 +49,7 @@ interface EntityItem {
   name: string;
   description?: string | null;
   avatar_url?: string | null;
-  type: "guild" | "pod" | "company" | "natural_system";
+  type: "guild" | "company" | "natural_system";
 }
 
 /* ── Hooks ── */
@@ -60,7 +60,7 @@ function useTerritoryQuestsAndEntities(territoryId: string) {
       const { getAllTerritoryIds } = await import("@/lib/territoryIds");
       const ids = await getAllTerritoryIds(territoryId);
 
-      const [questsRes, guildsRes, podsRes, companiesRes, nsRes, nsLinksRes] = await Promise.all([
+      const [questsRes, guildsRes, companiesRes, nsRes, nsLinksRes] = await Promise.all([
         (supabase
           .from("quest_territories" as any)
           .select("quest_id, is_hidden, quests(id, title, description, status, quest_nature, reward_xp)") as any)
@@ -71,12 +71,6 @@ function useTerritoryQuestsAndEntities(territoryId: string) {
         supabase
           .from("guild_territories")
           .select("guild_id, guilds(id, name, description, avatar_url)")
-          .in("territory_id", ids)
-          .limit(20),
-
-        (supabase
-          .from("pod_territories" as any)
-          .select("pod_id, pods(id, name, description)") as any)
           .in("territory_id", ids)
           .limit(20),
 
@@ -134,10 +128,6 @@ function useTerritoryQuestsAndEntities(territoryId: string) {
           type: "guild" as const,
           avatar_url: r.guilds?.avatar_url,
         })).filter(Boolean),
-        ...(podsRes.data ?? []).map((r: any) => ({
-          ...r.pods,
-          type: "pod" as const,
-        })).filter(Boolean),
         ...(companiesRes.data ?? []).map((r: any) => ({
           ...r.companies,
           type: "company" as const,
@@ -171,7 +161,6 @@ const QUEST_NATURE_CONFIG: Record<string, { key: string; icon: React.ElementType
 /* ── Entity type config ── */
 const ENTITY_CONFIG: Record<string, { icon: React.ElementType; color: string; prefix: string; key: string }> = {
   guild: { icon: Shield, color: "text-amber-500", prefix: "/guilds", key: "guild" },
-  pod: { icon: CircleDot, color: "text-blue-500", prefix: "/pods", key: "pod" },
   company: { icon: Building2, color: "text-slate-500", prefix: "/companies", key: "org" },
   natural_system: { icon: TreePine, color: "text-green-500", prefix: "/natural-systems", key: "nature" },
 };

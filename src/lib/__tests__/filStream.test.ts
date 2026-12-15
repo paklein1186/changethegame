@@ -145,6 +145,14 @@ describe("dedupeFilItems", () => {
     const p2 = item({ kind: "post", item_key: "post:2" });
     expect(dedupeFilItems([p1, p2])).toHaveLength(2);
   });
+
+  it("hides every pod row: pods are hidden everywhere (PA, 2026-12-15)", () => {
+    const joined = item({ action: "pod_joined", target_type: "pod", target_id: "pd1" });
+    const followed = item({ action: "followed", target_type: "POD", target_id: "pd1" });
+    const post = item({ kind: "post", item_key: "post:pod", action: "POD", place_type: "POD", place_id: "pd1" });
+    const kept = item({ action: "guild_joined", ...guild });
+    expect(dedupeFilItems([joined, followed, post, kept])).toEqual([kept]);
+  });
 });
 
 describe("groupFilItems", () => {

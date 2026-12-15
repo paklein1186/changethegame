@@ -137,10 +137,10 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                   <div className="space-y-1 text-xs text-muted-foreground">
                     {[
                       ["Comment upvoted", "+1 XP"], ["Event registered", "+1 XP"], ["Post created", "+2 XP"],
-                      ["Joined a guild/pod/company", "+2 XP"], ["Course enrolled", "+2 XP"], ["Booking attended", "+2 XP"],
+                      ["Joined a guild/company", "+2 XP"], ["Course enrolled", "+2 XP"], ["Booking attended", "+2 XP"],
                       ["Endorsement received", "+3 XP"], ["Proposal submitted", "+3 XP"],
                       ["Quest created/published", "+5 XP"], ["Event created", "+5 XP"],
-                      ["Pod participated", "+10 XP"], ["Course completed", "+10 XP"],
+                      ["Course completed", "+10 XP"],
                       ["Booking completed", "+10–15 XP"], ["Achievement received", "+20 XP"], ["Referral reward", "+50 XP"],
                     ].map(([action, reward]) => (
                       <div key={action} className="flex justify-between px-2 py-1 rounded hover:bg-muted/50">
@@ -155,7 +155,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                   <div className="space-y-1 text-xs text-muted-foreground">
                     {[
                       ["Governance vote cast", "+3 XP", "+5 $CTG"], ["Moderation resolved", "+10 XP", "+5 $CTG"],
-                      ["Pod hosted", "+20 XP", "+8 $CTG"], ["Stewardship territory", "+15 XP", "+5 $CTG"],
+                      ["Stewardship territory", "+15 XP", "+5 $CTG"],
                       ["Stewardship house", "+25 XP", "+8 $CTG"],
                     ].map(([action, xp, ctg]) => (
                       <div key={action} className="flex justify-between px-2 py-1 rounded hover:bg-muted/50">

@@ -26,8 +26,8 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import ReactMarkdown from "react-markdown";
 
-const ENTITY_LABELS: Record<string, string> = { GUILD: "Guild", QUEST: "Quest", POD: "Pod", COMPANY: "Company", TERRITORY: "Territory", COURSE: "Course", EVENT: "Event" };
-const ENTITY_ROUTES: Record<string, string> = { GUILD: "/guilds", QUEST: "/quests", POD: "/pods", COMPANY: "/companies", COURSE: "/courses" };
+const ENTITY_LABELS: Record<string, string> = { GUILD: "Guild", QUEST: "Quest", COMPANY: "Company", TERRITORY: "Territory", COURSE: "Course", EVENT: "Event" };
+const ENTITY_ROUTES: Record<string, string> = { GUILD: "/guilds", QUEST: "/quests", COMPANY: "/companies", COURSE: "/courses" };
 const REPORT_REASONS = [
   { value: "INAPPROPRIATE", get label() { return i18n.t("uiMyStarredExcerpts.inappropriate"); } },
   { value: "HARASSMENT", get label() { return i18n.t("uiMyStarredExcerpts.harassment"); } },
@@ -63,6 +63,8 @@ export function StarredExcerptsList() {
         .select("*, unit_chat_threads!inner(entity_type, entity_id)")
         .eq("created_by_user_id", user.id)
         .eq("is_deleted", false)
+        // Pods masqués (décision de PA du 2026-12-15) : les extraits de leurs discussions ne s'affichent plus.
+        .neq("unit_chat_threads.entity_type", "POD")
         .order("created_at", { ascending: false });
       if (!data?.length) return [];
 
@@ -79,7 +81,6 @@ export function StarredExcerptsList() {
         try {
           if (type === "GUILD") { const { data: g } = await supabase.from("guilds").select("name").eq("id", id).single(); if (g) nameMap[key] = g.name; }
           else if (type === "QUEST") { const { data: q } = await supabase.from("quests").select("title").eq("id", id).single(); if (q) nameMap[key] = q.title; }
-          else if (type === "POD") { const { data: p } = await supabase.from("pods").select("name").eq("id", id).single(); if (p) nameMap[key] = p.name; }
           else if (type === "COMPANY") { const { data: c } = await supabase.from("companies").select("name").eq("id", id).single(); if (c) nameMap[key] = c.name; }
           else if (type === "COURSE") { const { data: c } = await supabase.from("courses").select("title").eq("id", id).single(); if (c) nameMap[key] = c.title; }
         } catch { /* skip */ }

@@ -29,6 +29,9 @@ describe("notificationSettingsThemes", () => {
       for (const th of NOTIFICATION_THEMES) if (th.emailHintKey) expect(n[th.emailHintKey]).toBeTruthy();
     }
   });
+  it("aucune ligne pour les pods, masqués partout (décision de PA du 2026-12-15)", () => {
+    expect(rowKeys.some((k) => k.includes("pod"))).toBe(false);
+  });
   it("les pistes ont leur thème, avec un e-mail regroupé", () => {
     const th = NOTIFICATION_THEMES.find((t) => t.id === "opportunities");
     expect(th?.rows.map((r) => r.key)).toEqual(["notify_opportunity_matches"]);

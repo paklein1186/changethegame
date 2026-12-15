@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { isPodActivity } from "@/lib/hiddenPods";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -22,7 +23,6 @@ const ACTION_META: Record<string, { label: string; icon: typeof History; color: 
   quest_highlighted: { get label() { return i18n.t("uiActivityHistoryTab.highlightedAQuest"); }, icon: Swords, color: "text-yellow-500", revertable: true },
   guild_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedAGuild"); }, icon: UserPlus, color: "text-purple-500" },
   company_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedACompany"); }, icon: UserPlus, color: "text-indigo-500" },
-  pod_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedAPod"); }, icon: UserPlus, color: "text-teal-500" },
   followed: { get label() { return i18n.t("uiActivityHistoryTab.followed"); }, icon: Heart, color: "text-pink-400", revertable: true },
   course_enrolled: { get label() { return i18n.t("uiActivityHistoryTab.enrolledInACourse"); }, icon: FileText, color: "text-cyan-500" },
   event_registered: { get label() { return i18n.t("uiActivityHistoryTab.registeredForAnEvent"); }, icon: FileText, color: "text-emerald-500" },
@@ -48,7 +48,8 @@ export function ActivityHistoryTab() {
         .eq("actor_user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(200);
-      return data ?? [];
+      // Pods masqués (décision de PA du 2026-12-15) : leurs lignes restent en base, l'historique ne les montre plus.
+      return (data ?? []).filter((a) => !isPodActivity(a));
     },
     enabled: !!user?.id,
   });

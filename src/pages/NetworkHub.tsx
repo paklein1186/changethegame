@@ -7,7 +7,7 @@ import { translateTopicName } from "@/lib/entityLabels";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import {
   Users, Building2, Shield, MapPin, Sparkles, Compass,
-  Loader2, Globe, Plus, CircleDot, Briefcase, Settings,
+  Loader2, Globe, Plus, Briefcase, Settings,
   ArrowRight, Hash, Trophy,
   LayoutDashboard, LayoutGrid,
 } from "lucide-react";
@@ -28,7 +28,7 @@ import LeaderboardTab from "@/components/LeaderboardTab";
 import NetworkDashboardTab from "@/components/network/NetworkDashboardTab";
 import TerritoryTopicLeaderboard from "@/components/network/TerritoryTopicLeaderboard";
 import {
-  useMyGuildMemberships, useMyCompanyMemberships, useMyPodMemberships,
+  useMyGuildMemberships, useMyCompanyMemberships,
   usePeopleInOrbit, useMyTerritories, useMyTopics, useTerritoryActivity,
   useFollowedUsersMap,
 } from "@/hooks/useNetworkData";
@@ -67,7 +67,7 @@ const NETWORK_DEFAULT_TABS = ["overview", "dashboard", "people", "entities", "te
 /** « Suivis » et « Activité » ont rejoint le Fil (audit du 11/12) : leurs anciennes adresses y mènent. */
 const MOVED_TO_FEED: Record<string, string> = { following: "/feed?view=following", activity: "/feed?view=activity" };
 
-function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeople, loadingGuilds, loadingPods, loadingCompanies, overviewSections, guildMemberships, companyMemberships, podMemberships, myTerritories, myTopics, territoryActivity, label, entitySub, setEntitySub, currentUser, persona }: any) {
+function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeople, loadingGuilds, loadingCompanies, overviewSections, guildMemberships, companyMemberships, myTerritories, myTopics, territoryActivity, label, entitySub, setEntitySub, currentUser, persona }: any) {
   const { orderedTabs, saveOrder, resetOrder, isCustomized } = useTabOrder("network_hub", NETWORK_DEFAULT_TABS);
   const isCreativeOrHybrid = persona === "CREATIVE" || persona === "HYBRID";
 
@@ -124,19 +124,17 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
           {([
             ["all", "All", totalEntities],
             ["guilds", label("guild.label"), guildMemberships.length],
-            ["pods", label("pod.label"), podMemberships.length],
             ["companies", "Traditional Organizations", companyMemberships.length],
           ] as [string, string, number][]).map(([key, lbl, count]) => (
             <Button key={key} variant={entitySub === key ? "default" : "outline"} size="sm" onClick={() => setEntitySub(key)} className="text-xs">{lbl} ({count})</Button>
           ))}
         </div>
-        {(loadingGuilds || loadingPods || loadingCompanies) && (
+        {(loadingGuilds || loadingCompanies) && (
           <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
         )}
-        {!(loadingGuilds || loadingPods || loadingCompanies) && (
+        {!(loadingGuilds || loadingCompanies) && (
           <div className="space-y-8">
             {(entitySub === "all" || entitySub === "guilds") && <GuildsTab memberships={guildMemberships} loading={false} label={label} />}
-            {(entitySub === "all" || entitySub === "pods") && <PodsTab memberships={podMemberships} loading={false} label={label} />}
             {(entitySub === "all" || entitySub === "companies") && <CompaniesTab memberships={companyMemberships} loading={false} />}
           </div>
         )}
@@ -170,7 +168,6 @@ export default function NetworkHub() {
 
   const { data: guildMemberships = [], isLoading: loadingGuilds } = useMyGuildMemberships(currentUser.id);
   const { data: companyMemberships = [], isLoading: loadingCompanies } = useMyCompanyMemberships(currentUser.id);
-  const { data: podMemberships = [], isLoading: loadingPods } = useMyPodMemberships(currentUser.id);
   const { data: people = [], isLoading: loadingPeople } = usePeopleInOrbit(currentUser.id);
   const { data: myTerritories = [], isLoading: loadingTerritories } = useMyTerritories(currentUser.id);
   const { data: myTopics = [], isLoading: loadingTopics } = useMyTopics(currentUser.id);
@@ -181,8 +178,8 @@ export default function NetworkHub() {
   const isLoading = loadingGuilds || loadingCompanies || loadingPeople || loadingTerritories;
 
   // Persona-aware section ordering
-  const [entitySub, setEntitySub] = useState<"all" | "guilds" | "pods" | "companies">("all");
-  const totalEntities = guildMemberships.length + podMemberships.length + companyMemberships.length;
+  const [entitySub, setEntitySub] = useState<"all" | "guilds" | "companies">("all");
+  const totalEntities = guildMemberships.length + companyMemberships.length;
 
   const overviewSections = useMemo(() => {
     const sections = ["people", "guilds", "companies", "territories", "ai"];
@@ -212,12 +209,10 @@ export default function NetworkHub() {
         isLoading={isLoading}
         loadingPeople={loadingPeople}
         loadingGuilds={loadingGuilds}
-        loadingPods={loadingPods}
         loadingCompanies={loadingCompanies}
         overviewSections={overviewSections}
         guildMemberships={guildMemberships}
         companyMemberships={companyMemberships}
-        podMemberships={podMemberships}
         myTerritories={myTerritories}
         myTopics={myTopics}
         territoryActivity={territoryActivity}
@@ -457,38 +452,6 @@ function CompaniesTab({ memberships, loading }: { memberships: any[]; loading: b
   );
 }
 
-// ─── Pods tab ────────────────────────────────────────────────
-function PodsTab({ memberships, loading, label }: { memberships: any[]; loading: boolean; label: (k: string) => string }) {
-  const { t } = useTranslation();
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
-
-  return (
-    <div className="space-y-6">
-      {memberships.length > 0 ? (
-        <div>
-          <SectionHeader icon={CircleDot} title={`${label("pod.label")} you belong to`} count={memberships.length} />
-          <div className="grid gap-3 md:grid-cols-2">
-            {memberships.map((m: any, i: number) => (
-              <motion.div key={m.podId} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                <Link to={`/pods/${m.podId}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                   <h4 className="font-display font-semibold">{m.pod?.name ?? t("uiNetworkHub.unnamedPod")}</h4>
-                  <Badge variant="secondary" className="text-[10px] capitalize mt-1">{m.role?.toLowerCase()}</Badge>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <EmptyState icon={CircleDot} message={`You haven't joined any ${label("pod.label").toLowerCase()} yet.`} cta={`Explore ${label("pod.label").toLowerCase()}`} to="/explore?tab=pods" />
-      )}
-
-      <div className="pt-2">
-        <Button variant="outline" asChild><Link to="/explore?tab=pods">{t("uiNetworkHub.discoverMore")} {label("pod.label").toLowerCase()} <ArrowRight className="h-4 w-4 ml-1" /></Link></Button>
-      </div>
-    </div>
-  );
-}
-
 // ─── Territories tab ─────────────────────────────────────────
 function TerritoriesTab({ territories, topics, activity, loadingT, loadingH }: { territories: any[]; topics: any[]; activity: any; loadingT: boolean; loadingH: boolean }) {
   const { t } = useTranslation();
@@ -540,7 +503,7 @@ function TerritoriesTab({ territories, topics, activity, loadingT, loadingH }: {
 
 // ─── Shared card components ──────────────────────────────────
 function PersonCard({ person, index, isFollowed = false }: { person: any; index: number; isFollowed?: boolean }) {
-  const { sharedGuilds, sharedCompanies, sharedPods, sharedQuests } = person.shared;
+  const { sharedGuilds, sharedCompanies, sharedQuests } = person.shared;
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.03 }}>
       <Link to={`/users/${person.user_id}`} className="relative group flex items-center gap-3 rounded-xl border border-border bg-card p-3 hover:border-primary/30 transition-all">
@@ -555,7 +518,6 @@ function PersonCard({ person, index, isFollowed = false }: { person: any; index:
           <div className="flex flex-wrap gap-1 mt-1">
             {sharedGuilds > 0 && <Badge variant="secondary" className="text-[9px]">{sharedGuilds} guild{sharedGuilds > 1 ? "s" : ""}</Badge>}
             {sharedCompanies > 0 && <Badge variant="secondary" className="text-[9px]">{sharedCompanies} company</Badge>}
-            {sharedPods > 0 && <Badge variant="secondary" className="text-[9px]">{sharedPods} pod{sharedPods > 1 ? "s" : ""}</Badge>}
             {sharedQuests > 0 && <Badge variant="secondary" className="text-[9px]">{sharedQuests} quest{sharedQuests > 1 ? "s" : ""}</Badge>}
           </div>
         </div>
