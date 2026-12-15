@@ -25,7 +25,7 @@ import { CreateAgentDialog } from "@/components/agent/CreateAgentDialog";
 type Msg = { role: "user" | "assistant"; content: string };
 
 interface UnitAgentsTabProps {
-  unitType: "guild" | "pod" | "quest";
+  unitType: "guild" | "quest";
   unitId: string;
   unitName: string;
   isAdmin: boolean;

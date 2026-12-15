@@ -21,19 +21,17 @@ async function userContext(userId: string) {
   const s = sb();
 
   // Fetch user's own profile & memberships
-  const [profile, topics, territories, guilds, quests, services, pods] = await Promise.all([
+  const [profile, topics, territories, guilds, quests, services] = await Promise.all([
     s.from("profiles").select("name, persona_type, xp, xp_level, bio, headline").eq("user_id", userId).single(),
     s.from("user_topics").select("topics(id,name)").eq("user_id", userId),
     s.from("user_territories").select("territory_id, territories(id,name)").eq("user_id", userId),
     s.from("guild_members").select("guild_id, guilds(id,name,description)").eq("user_id", userId).limit(10),
     s.from("quest_participants").select("quest_id, quests(id,title,status,description)").eq("user_id", userId).limit(10),
     s.from("services").select("id,title,description").eq("provider_user_id", userId).eq("is_deleted", false).limit(10),
-    s.from("pod_members").select("pod_id, pods(id,name,description)").eq("user_id", userId).limit(10),
   ]);
 
   const userGuildIds = (guilds.data ?? []).map((g: any) => g.guild_id).filter(Boolean);
   const userQuestIds = (quests.data ?? []).map((q: any) => q.quest_id).filter(Boolean);
-  const userPodIds = (pods.data ?? []).map((p: any) => p.pod_id).filter(Boolean);
   const userTopicIds = (topics.data ?? []).map((t: any) => t.topics?.id).filter(Boolean);
   const userTerritoryIds = (territories.data ?? []).map((t: any) => t.territories?.id).filter(Boolean);
 
@@ -56,14 +54,6 @@ async function userContext(userId: string) {
       .limit(15)
   );
 
-  // Candidate pods (not joined)
-  candidatePromises.push(
-    s.from("pods").select("id,name,description")
-      .eq("is_deleted", false)
-      .not("id", "in", userPodIds.length ? `(${userPodIds.join(",")})` : "(00000000-0000-0000-0000-000000000000)")
-      .limit(10)
-  );
-
   // Candidate services (from other users)
   candidatePromises.push(
     s.from("services").select("id,title,description,provider_user_id")
@@ -80,7 +70,7 @@ async function userContext(userId: string) {
       .limit(20)
   );
 
-  const [candidateGuilds, candidateQuests, candidatePods, candidateServices, candidateUsers] =
+  const [candidateGuilds, candidateQuests, candidateServices, candidateUsers] =
     await Promise.all(candidatePromises);
 
   return {
@@ -90,10 +80,8 @@ async function userContext(userId: string) {
     userGuilds: (guilds.data ?? []).map((g: any) => g.guilds).filter(Boolean),
     userQuests: (quests.data ?? []).map((q: any) => q.quests).filter(Boolean),
     userServices: services.data ?? [],
-    userPods: (pods.data ?? []).map((p: any) => p.pods).filter(Boolean),
     candidateGuilds: candidateGuilds.data ?? [],
     candidateQuests: candidateQuests.data ?? [],
-    candidatePods: candidatePods.data ?? [],
     candidateServices: candidateServices.data ?? [],
     candidateUsers: candidateUsers.data ?? [],
   };
@@ -177,13 +165,12 @@ You will receive a matchType and context containing:
 Your job is to find the BEST MATCHES among the candidates. Only recommend items from the candidate lists. Include their actual IDs so users can navigate to them.
 
 ## matchType = "user"
-Recommend quests, guilds, pods, collaborators and services the user should connect with (that they are NOT already part of).
+Recommend quests, guilds, collaborators and services the user should connect with (that they are NOT already part of).
 Output:
 {
   "summary": "Brief personalized intro explaining the matching logic (2 sentences)",
   "quests": [{"id":"<actual-uuid>","title":"...","reason":"..."}],
   "guilds": [{"id":"<actual-uuid>","name":"...","reason":"..."}],
-  "pods": [{"id":"<actual-uuid>","name":"...","reason":"..."}],
   "collaborators": [{"id":"<actual-user-uuid>","description":"Person name — why they complement this user","reason":"..."}],
   "services": [{"id":"<actual-uuid>","title":"...","reason":"..."}]
 }

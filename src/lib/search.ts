@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { foldSearch, searchOr } from "@/lib/searchText";
 
-export type SearchResultType = "USER" | "GUILD" | "QUEST" | "POD" | "SERVICE" | "COMPANY" | "TERRITORY";
+export type SearchResultType = "USER" | "GUILD" | "QUEST" | "SERVICE" | "COMPANY" | "TERRITORY";
 
 export interface SearchResult {
   type: SearchResultType;
@@ -78,14 +78,13 @@ export async function globalSearch(
   const db = supabase as any;
 
   // Every source is queried at the same time: the dialog used to wait for eight round trips in a row.
-  const [blocks, users, guilds, quests, pods, services, companies, territories] = await Promise.all([
+  const [blocks, users, guilds, quests, services, companies, territories] = await Promise.all([
     currentUserId
       ? db.from("user_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)
       : Promise.resolve({ data: [] }),
     db.from("profiles_public").select("user_id, name, headline, avatar_url").or(searchOr(["name", "headline"], term)).limit(20),
     db.from("guilds").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["name", "description"], term)).limit(20),
     db.from("quests").select("id, title, description, cover_image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["title", "description"], term)).limit(20),
-    db.from("pods").select("id, name, description, image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["name", "description"], term)).limit(20),
     db.from("services").select("id, title, description, price_amount, image_url").eq("is_deleted", false).eq("is_draft", false).or(searchOr(["title", "description"], term)).limit(20),
     db.from("companies").select("id, name, description, logo_url, banner_url").eq("is_deleted", false).or(searchOr(["name", "description"], term)).limit(20),
     searchTerritories(term).then((data) => ({ data })),
@@ -118,10 +117,7 @@ export async function globalSearch(
     if (questKeep && !questKeep.has(quest.id)) continue;
     results.push({ type: "QUEST", id: quest.id, title: quest.title, subtitle: quest.description ?? undefined, url: `/quests/${quest.id}`, imageUrl: quest.cover_image_url ?? undefined });
   }
-  // Pods, companies and territories have no topic / territory filter (unchanged behaviour).
-  for (const p of pods.data ?? []) {
-    results.push({ type: "POD", id: p.id, title: p.name, subtitle: p.description ?? undefined, url: `/pods/${p.id}`, imageUrl: p.image_url ?? undefined });
-  }
+  // Companies and territories have no topic / territory filter (unchanged behaviour). Pods are hidden (PA, 2026-12-15).
   for (const s of services.data ?? []) {
     if (serviceKeep && !serviceKeep.has(s.id)) continue;
     if (filters?.priceMin !== undefined && (s.price_amount ?? 0) < filters.priceMin) continue;

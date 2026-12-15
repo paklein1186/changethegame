@@ -38,14 +38,13 @@ export function AgentFiche({ agent }: { agent: any }) {
         : { data: [] as any[] };
       return {
         guilds: guilds ?? [],
-        pods: rows.filter((r) => r.unit_type === "pod").length,
         quests: rows.filter((r) => r.unit_type === "quest").length,
       };
     },
   });
 
   const hasScope = (scope?.topics.length ?? 0) + (scope?.territories.length ?? 0) > 0;
-  const hasUsage = (usage?.guilds.length ?? 0) + (usage?.pods ?? 0) + (usage?.quests ?? 0) > 0;
+  const hasUsage = (usage?.guilds.length ?? 0) + (usage?.quests ?? 0) > 0;
   if (!agent.purpose && !agent.long_description && allVariables.length === 0 && !hasScope && !hasUsage) return null;
 
   return (
@@ -116,9 +115,9 @@ export function AgentFiche({ agent }: { agent: any }) {
               {usage!.guilds.map((g: any) => (
                 <Link key={g.id} to={`/guilds/${g.id}`}><Badge variant="outline" className="text-xs hover:border-primary/40">{g.name}</Badge></Link>
               ))}
-              {(usage!.pods > 0 || usage!.quests > 0) && (
+              {usage!.quests > 0 && (
                 <span className="text-xs text-muted-foreground">
-                  {t("agentFiche.podsQuests", { pods: usage!.pods, quests: usage!.quests })}
+                  {t("agentFiche.questsCount", { count: usage!.quests })}
                 </span>
               )}
             </div>

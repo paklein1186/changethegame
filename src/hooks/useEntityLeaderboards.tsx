@@ -16,7 +16,6 @@ export interface TerritoryLeaderboardEntry {
   name: string;
   quest_count: number;
   guild_count: number;
-  pod_count: number;
   company_count: number;
   total_score: number;
 }
@@ -78,10 +77,9 @@ export function useTerritoryLeaderboard() {
 
       const tIds = territories.map((t) => t.id);
 
-      const [quests, guilds, pods, companies] = await Promise.all([
+      const [quests, guilds, companies] = await Promise.all([
         supabase.from("quest_territories").select("territory_id").in("territory_id", tIds),
         supabase.from("guild_territories").select("territory_id").in("territory_id", tIds),
-        supabase.from("pod_territories").select("territory_id").in("territory_id", tIds),
         supabase.from("company_territories").select("territory_id").in("territory_id", tIds),
       ]);
 
@@ -92,15 +90,13 @@ export function useTerritoryLeaderboard() {
         .map((t) => {
           const qc = count(quests.data, t.id);
           const gc = count(guilds.data, t.id);
-          const pc = count(pods.data, t.id);
           const cc = count(companies.data, t.id);
           return {
             ...t,
             quest_count: qc,
             guild_count: gc,
-            pod_count: pc,
             company_count: cc,
-            total_score: qc * 5 + gc * 4 + pc * 3 + cc * 2,
+            total_score: qc * 5 + gc * 4 + cc * 2,
           };
         })
         .filter((t) => t.total_score > 0)

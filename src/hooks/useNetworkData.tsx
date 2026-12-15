@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Fetches all relational network data for the current user:
- * - guilds/companies/pods they belong to
+ * - guilds/companies they belong to (pods are hidden since 2026-12-15)
  * - co-members (people in their orbit)
  * - territories & houses (topics)
  */
@@ -49,27 +49,6 @@ export function useMyCompanyMemberships(userId: string) {
   });
 }
 
-export function useMyPodMemberships(userId: string) {
-  return useQuery({
-    queryKey: ["network-pods", userId],
-    queryFn: async () => {
-      if (!userId) return [];
-      const { data, error } = await supabase
-        .from("pod_members")
-        .select("pod_id, role, pods(id, name, description, image_url)")
-        .eq("user_id", userId);
-      if (error) throw error;
-      return (data ?? []).map((m: any) => ({
-        podId: m.pod_id,
-        role: m.role,
-        pod: m.pods,
-      })).filter((m: any) => m.pod);
-    },
-    enabled: !!userId,
-    staleTime: 60_000,
-  });
-}
-
 export function useMyQuestParticipation(userId: string) {
   return useQuery({
     queryKey: ["network-quest-participation", userId],
@@ -88,7 +67,7 @@ export function useMyQuestParticipation(userId: string) {
 }
 
 /**
- * People in my orbit: co-members of guilds, companies, pods.
+ * People in my orbit: co-members of guilds, companies, quests.
  * Deduplicates and counts shared entities.
  */
 export function usePeopleInOrbit(userId: string) {
@@ -98,29 +77,27 @@ export function usePeopleInOrbit(userId: string) {
       if (!userId) return [];
 
       // Get all entity IDs user belongs to + followed users
-      const [guildMems, compMems, podMems, questParts, followedUsers] = await Promise.all([
+      const [guildMems, compMems, questParts, followedUsers] = await Promise.all([
         supabase.from("guild_members").select("guild_id").eq("user_id", userId),
         supabase.from("company_members").select("company_id").eq("user_id", userId),
-        supabase.from("pod_members").select("pod_id").eq("user_id", userId),
         supabase.from("quest_participants").select("quest_id").eq("user_id", userId),
         supabase.from("follows").select("target_id").eq("follower_id", userId).eq("target_type", "USER"),
       ]);
 
       const guildIds = (guildMems.data ?? []).map(g => g.guild_id);
       const companyIds = (compMems.data ?? []).map(c => c.company_id);
-      const podIds = (podMems.data ?? []).map(p => p.pod_id);
       const questIds = (questParts.data ?? []).map(q => q.quest_id);
       const followedUserIds = new Set((followedUsers.data ?? []).map(f => f.target_id));
 
       // Find co-members
-      const connections = new Map<string, { sharedGuilds: number; sharedCompanies: number; sharedPods: number; sharedQuests: number; isFollowed: boolean }>();
+      const connections = new Map<string, { sharedGuilds: number; sharedCompanies: number; sharedQuests: number; isFollowed: boolean }>();
 
       const ensureConnection = (uid: string) => {
         if (uid === userId) return;
-        if (!connections.has(uid)) connections.set(uid, { sharedGuilds: 0, sharedCompanies: 0, sharedPods: 0, sharedQuests: 0, isFollowed: followedUserIds.has(uid) });
+        if (!connections.has(uid)) connections.set(uid, { sharedGuilds: 0, sharedCompanies: 0, sharedQuests: 0, isFollowed: followedUserIds.has(uid) });
       };
 
-      const addConnection = (uid: string, type: "sharedGuilds" | "sharedCompanies" | "sharedPods" | "sharedQuests") => {
+      const addConnection = (uid: string, type: "sharedGuilds" | "sharedCompanies" | "sharedQuests") => {
         if (uid === userId) return;
         ensureConnection(uid);
         connections.get(uid)![type]++;
@@ -137,7 +114,6 @@ export function usePeopleInOrbit(userId: string) {
       const fetches = [];
       if (guildIds.length > 0) fetches.push(supabase.from("guild_members").select("user_id").in("guild_id", guildIds).then(r => (r.data ?? []).forEach(m => addConnection(m.user_id, "sharedGuilds"))));
       if (companyIds.length > 0) fetches.push(supabase.from("company_members").select("user_id").in("company_id", companyIds).then(r => (r.data ?? []).forEach(m => addConnection(m.user_id, "sharedCompanies"))));
-      if (podIds.length > 0) fetches.push(supabase.from("pod_members").select("user_id").in("pod_id", podIds).then(r => (r.data ?? []).forEach(m => addConnection(m.user_id, "sharedPods"))));
       if (questIds.length > 0) fetches.push(supabase.from("quest_participants").select("user_id").in("quest_id", questIds).then(r => (r.data ?? []).forEach(m => addConnection(m.user_id, "sharedQuests"))));
 
       await Promise.all(fetches);
@@ -157,7 +133,7 @@ export function usePeopleInOrbit(userId: string) {
           ...p,
           shared: c,
           isFollowed: c.isFollowed,
-          totalShared: c.sharedGuilds + c.sharedCompanies + c.sharedPods + c.sharedQuests + (c.isFollowed ? 1 : 0),
+          totalShared: c.sharedGuilds + c.sharedCompanies + c.sharedQuests + (c.isFollowed ? 1 : 0),
         };
       }).sort((a, b) => b.totalShared - a.totalShared);
     },

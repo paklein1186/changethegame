@@ -1,7 +1,7 @@
 import i18n from "@/i18n/config";
 import { useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Search, Filter, Users, Shield, Compass, Briefcase, Building2, Boxes, Loader2, MapPin } from "lucide-react";
+import { Search, Filter, Users, Shield, Compass, Briefcase, Building2, Loader2, MapPin } from "lucide-react";
 import { UnitCoverImage, type UnitType } from "@/components/UnitCoverImage";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,6 @@ const TYPE_META: Record<SearchResultType, { label: string; icon: typeof Users; c
   USER: { get label() { return i18n.t("uiSearchPage.users"); }, icon: Users, color: "text-blue-600" },
   GUILD: { get label() { return i18n.t("uiSearchPage.guilds"); }, icon: Shield, color: "text-emerald-600" },
   QUEST: { get label() { return i18n.t("uiSearchPage.quests"); }, icon: Compass, color: "text-amber-600" },
-  POD: { get label() { return i18n.t("uiSearchPage.pods"); }, icon: Boxes, color: "text-violet-600" },
   SERVICE: { get label() { return i18n.t("uiSearchPage.services"); }, icon: Briefcase, color: "text-rose-600" },
   COMPANY: { get label() { return i18n.t("uiSearchPage.companies"); }, icon: Building2, color: "text-cyan-600" },
   TERRITORY: { get label() { return i18n.t("uiSearchPage.territories"); }, icon: MapPin, color: "text-orange-600" },

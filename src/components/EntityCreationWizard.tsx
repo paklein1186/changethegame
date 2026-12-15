@@ -1,11 +1,10 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { translateTopicName } from "@/lib/entityLabels";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Shield, CircleDot, Building2, ChevronRight, ChevronLeft, Sparkles,
+  Shield, Building2, ChevronRight, ChevronLeft, Sparkles,
   Loader2, MapPin, Hash, Lock, Users, Eye, ArrowRight, Check, Globe, PenLine
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,19 +19,20 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useTopics, useTerritories, useCreateGuild, useCreatePod, useQuests } from "@/hooks/useSupabaseData";
+import { useTopics, useTerritories, useCreateGuild } from "@/hooks/useSupabaseData";
 import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { SearchableTagPicker } from "@/components/SearchableTagPicker";
 import { AddTerritoryDialog } from "@/components/AddTerritoryDialog";
 import { SUGGESTED_DEFAULT_ROLES } from "@/lib/permissions";
-import { GuildType, GuildJoinPolicy, PodType, CompanySize } from "@/types/enums";
+import { GuildType, GuildJoinPolicy, CompanySize } from "@/types/enums";
 import { normalizeUrl } from "@/components/SocialLinks";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { matchesSearch } from "@/lib/searchText";
 
-type EntityKind = "guild" | "pod" | "company";
+// Pas de pod : ils sont masqués (décision de PA du 2026-12-15).
+type EntityKind = "guild" | "company";
 
 interface EntityCreationWizardProps {
   open: boolean;
@@ -55,7 +55,6 @@ const STEP_LABEL_KEYS: Record<Step, string> = {
 
 const KIND_CONFIG: Record<EntityKind, { icon: typeof Shield; labelKey: string; descKey: string; color: string }> = {
   guild: { icon: Shield, labelKey: "wizard.guild", descKey: "wizard.guildDesc", color: "text-emerald-600" },
-  pod: { icon: CircleDot, labelKey: "wizard.pod", descKey: "wizard.podDesc", color: "text-blue-600" },
   company: { icon: Building2, labelKey: "wizard.company", descKey: "wizard.companyDesc", color: "text-amber-600" },
 };
 
@@ -67,14 +66,11 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
   const qc = useQueryClient();
   const { data: topicsData } = useTopics();
   const { data: territoriesData } = useTerritories();
-  const { data: questsData } = useQuests();
   const createGuildMut = useCreateGuild();
   const guildGate = usePlanExtraGate("guild", { lazy: true });
-  const createPodMut = useCreatePod();
 
   const topics = topicsData ?? [];
   const territories = territoriesData ?? [];
-  const quests = questsData ?? [];
 
   // Wizard state
   const [kind, setKind] = useState<EntityKind | null>(initialKind ?? null);
@@ -93,10 +89,6 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
   const [description, setDescription] = useState("");
   // Guild-specific
   const [guildType, setGuildType] = useState<GuildType>(GuildType.GUILD);
-  // Pod-specific
-  const [podType, setPodType] = useState<PodType>(PodType.STUDY_POD);
-  const [questId, setQuestId] = useState("none");
-  const [podTopicId, setPodTopicId] = useState("none");
   // Company-specific
   const [orgType, setOrgType] = useState("");
   const [companySize, setCompanySize] = useState<CompanySize>(CompanySize.SME);
@@ -116,8 +108,7 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
     setStep(initialKind ? "source" : "kind");
     setName(""); setMission(""); setDescription("");
     setSourceUrl(""); setScraping(false); setScraped(false);
-    setGuildType(GuildType.GUILD); setPodType(PodType.STUDY_POD);
-    setQuestId("none"); setPodTopicId("none");
+    setGuildType(GuildType.GUILD);
     setOrgType(""); setCompanySize(CompanySize.SME);
     setSelectedTopicIds([]); setSelectedTerritoryIds([]);
     setScrapedTopicIds([]); setScrapedTerritoryIds([]);
@@ -134,9 +125,6 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
   // Step navigation
   const getSteps = (): Step[] => {
     if (!kind) return ["kind"];
-    if (kind === "pod") {
-      return ["kind", "source", "details", "policy", "review"];
-    }
     return ["kind", "source", "details", "classify", "policy", "branding", "review"];
   };
 
@@ -348,26 +336,6 @@ Respond ONLY in this exact JSON format, no markdown:
         toast({ title: t("uiEntityCreationWizard.guildCreated"), description: `${name} is ready.` });
         handleOpenChange(false);
         navigate(`/guilds/${guild.id}`);
-      } else if (kind === "pod") {
-        const pod = await createPodMut.mutateAsync({
-          name: name.trim(),
-          description: (description || mission).trim() || undefined,
-          type: podType,
-          questId: podType === PodType.QUEST_POD && questId !== "none" ? questId : undefined,
-          topicId: podType === PodType.STUDY_POD && podTopicId !== "none" ? podTopicId : undefined,
-          startDate: undefined,
-          endDate: undefined,
-          isDraft,
-        });
-        await supabase.from("pods").update({
-          join_policy: joinPolicy as any,
-          universe_visibility: universeVisibility,
-          image_url: logoUrl || null,
-        }).eq("id", pod.id);
-
-        toast({ title: t("uiEntityCreationWizard.podCreated"), description: `${name} is ready.` });
-        handleOpenChange(false);
-        navigate(`/pods/${pod.id}`);
       } else if (kind === "company") {
         const { data: newCompany, error } = await supabase
           .from("companies")
@@ -549,44 +517,6 @@ Respond ONLY in this exact JSON format, no markdown:
                   </SelectContent>
                 </Select>
               </div>
-            )}
-            {kind === "pod" && (
-              <>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">{t("uiEntityCreationWizard.podType")}</label>
-                  <Select value={podType} onValueChange={v => setPodType(v as PodType)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={PodType.QUEST_POD}>{t("uiEntityCreationWizard.questPod")}</SelectItem>
-                      <SelectItem value={PodType.STUDY_POD}>{t("uiEntityCreationWizard.studyPod")}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                {podType === PodType.QUEST_POD && (
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">{t("uiEntityCreationWizard.linkedQuest")}</label>
-                    <Select value={questId} onValueChange={setQuestId}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">{t("uiEntityCreationWizard.noQuest")}</SelectItem>
-                        {quests.map(q => <SelectItem key={q.id} value={q.id}>{q.title}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-                {podType === PodType.STUDY_POD && (
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">{t("uiEntityCreationWizard.topicFocus")}</label>
-                    <Select value={podTopicId} onValueChange={setPodTopicId}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">{t("uiEntityCreationWizard.noTopic")}</SelectItem>
-                        {topics.map(topic => <SelectItem key={topic.id} value={topic.id}>{translateTopicName(topic.name, t)}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-              </>
             )}
             {kind === "company" && (
               <div className="grid grid-cols-2 gap-3">

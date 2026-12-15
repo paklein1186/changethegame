@@ -577,7 +577,7 @@ export type Database = {
           id: string
           platform_share: number
           type: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -591,7 +591,7 @@ export type Database = {
           id?: string
           platform_share?: number
           type: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           agent_id?: string
@@ -604,7 +604,7 @@ export type Database = {
           id?: string
           platform_share?: number
           type?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1337,7 +1337,7 @@ export type Database = {
           quest_id: string | null
           source: string | null
           type: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1348,7 +1348,7 @@ export type Database = {
           quest_id?: string | null
           source?: string | null
           type: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           amount?: number
@@ -1358,7 +1358,7 @@ export type Database = {
           quest_id?: string | null
           source?: string | null
           type?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1420,6 +1420,8 @@ export type Database = {
           is_deleted: boolean
           notes: string | null
           payment_status: string | null
+          platform_fee_cents: number | null
+          platform_fee_rate: number | null
           provider_guild_id: string | null
           provider_user_id: string | null
           requested_date_time: string | null
@@ -1445,6 +1447,8 @@ export type Database = {
           is_deleted?: boolean
           notes?: string | null
           payment_status?: string | null
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           provider_guild_id?: string | null
           provider_user_id?: string | null
           requested_date_time?: string | null
@@ -1469,6 +1473,8 @@ export type Database = {
           is_deleted?: boolean
           notes?: string | null
           payment_status?: string | null
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           provider_guild_id?: string | null
           provider_user_id?: string | null
           requested_date_time?: string | null
@@ -2002,6 +2008,7 @@ export type Database = {
           fiat_backing_amount: number | null
           fiat_currency: string | null
           id: string
+          idempotency_key: string | null
           quest_id: string | null
           related_entity_id: string | null
           related_entity_type: string | null
@@ -2016,6 +2023,7 @@ export type Database = {
           fiat_backing_amount?: number | null
           fiat_currency?: string | null
           id?: string
+          idempotency_key?: string | null
           quest_id?: string | null
           related_entity_id?: string | null
           related_entity_type?: string | null
@@ -2029,6 +2037,7 @@ export type Database = {
           fiat_backing_amount?: number | null
           fiat_currency?: string | null
           id?: string
+          idempotency_key?: string | null
           quest_id?: string | null
           related_entity_id?: string | null
           related_entity_type?: string | null
@@ -2048,6 +2057,8 @@ export type Database = {
           currency: string
           id: string
           processed_at: string | null
+          refunded_at: string | null
+          reserved_at: string | null
           reviewed_at: string | null
           reviewed_by_user_id: string | null
           status: string
@@ -2066,6 +2077,8 @@ export type Database = {
           currency?: string
           id?: string
           processed_at?: string | null
+          refunded_at?: string | null
+          reserved_at?: string | null
           reviewed_at?: string | null
           reviewed_by_user_id?: string | null
           status?: string
@@ -2083,6 +2096,8 @@ export type Database = {
           currency?: string
           id?: string
           processed_at?: string | null
+          refunded_at?: string | null
+          reserved_at?: string | null
           reviewed_at?: string | null
           reviewed_by_user_id?: string | null
           status?: string
@@ -3477,6 +3492,8 @@ export type Database = {
           created_at: string
           currency: string | null
           id: string
+          platform_fee_cents: number | null
+          platform_fee_rate: number | null
           status: string
           stripe_payment_intent_id: string | null
           user_id: string
@@ -3488,6 +3505,8 @@ export type Database = {
           created_at?: string
           currency?: string | null
           id?: string
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           status?: string
           stripe_payment_intent_id?: string | null
           user_id: string
@@ -3498,6 +3517,8 @@ export type Database = {
           created_at?: string
           currency?: string | null
           id?: string
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           status?: string
           stripe_payment_intent_id?: string | null
           user_id?: string
@@ -4734,6 +4755,49 @@ export type Database = {
         }
         Relationships: []
       }
+      entity_invitations: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_id: string
+          entity_type: string
+          expires_at: string
+          id: string
+          invited_user_id: string | null
+          revoked_at: string | null
+          token_hash: string | null
+          used_at: string | null
+          used_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          entity_id: string
+          entity_type: string
+          expires_at: string
+          id?: string
+          invited_user_id?: string | null
+          revoked_at?: string | null
+          token_hash?: string | null
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_id?: string
+          entity_type?: string
+          expires_at?: string
+          id?: string
+          invited_user_id?: string | null
+          revoked_at?: string | null
+          token_hash?: string | null
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: []
+      }
       entity_member_roles: {
         Row: {
           created_at: string
@@ -5317,7 +5381,7 @@ export type Database = {
           booking_id: string | null
           created_at: string
           currency: string | null
-          from_user_id: string
+          from_user_id: string | null
           id: string
           metadata: Json | null
           to_guild_id: string | null
@@ -5330,7 +5394,7 @@ export type Database = {
           booking_id?: string | null
           created_at?: string
           currency?: string | null
-          from_user_id: string
+          from_user_id?: string | null
           id?: string
           metadata?: Json | null
           to_guild_id?: string | null
@@ -5342,7 +5406,7 @@ export type Database = {
           booking_id?: string | null
           created_at?: string
           currency?: string | null
-          from_user_id?: string
+          from_user_id?: string | null
           id?: string
           metadata?: Json | null
           to_guild_id?: string | null
@@ -6162,6 +6226,8 @@ export type Database = {
           name: string | null
           notes: string | null
           payment_status: string
+          platform_fee_cents: number | null
+          platform_fee_rate: number | null
           refunded_at: string | null
           registered_at: string
           status: string
@@ -6179,6 +6245,8 @@ export type Database = {
           name?: string | null
           notes?: string | null
           payment_status?: string
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           refunded_at?: string | null
           registered_at?: string
           status?: string
@@ -6195,6 +6263,8 @@ export type Database = {
           name?: string | null
           notes?: string | null
           payment_status?: string
+          platform_fee_cents?: number | null
+          platform_fee_rate?: number | null
           refunded_at?: string | null
           registered_at?: string
           status?: string
@@ -9747,6 +9817,43 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_commission_settings: {
+        Row: {
+          apply_plan_discount: boolean
+          commission_mode: string
+          discount_stacking: string
+          flat_percent: number
+          floor_percent: number
+          id: boolean
+          member_discount_percent: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          apply_plan_discount?: boolean
+          commission_mode?: string
+          discount_stacking?: string
+          flat_percent?: number
+          floor_percent?: number
+          id?: boolean
+          member_discount_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          apply_plan_discount?: boolean
+          commission_mode?: string
+          discount_stacking?: string
+          flat_percent?: number
+          floor_percent?: number
+          id?: boolean
+          member_discount_percent?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       pod_applications: {
         Row: {
           admin_note: string | null
@@ -10979,12 +11086,17 @@ export type Database = {
       quest_funding: {
         Row: {
           amount: number
+          campaign_id: string | null
           created_at: string
           currency: string | null
+          debit_transaction_id: string | null
           funder_user_id: string | null
           id: string
           quest_id: string
+          refund_transaction_id: string | null
+          refunded_amount: number | null
           refunded_at: string | null
+          request_id: string | null
           status: string
           type: string
           updated_at: string
@@ -10992,29 +11104,46 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount?: number
+          campaign_id?: string | null
           created_at?: string
           currency?: string | null
+          debit_transaction_id?: string | null
           funder_user_id?: string | null
           id?: string
           quest_id: string
+          refund_transaction_id?: string | null
+          refunded_amount?: number | null
           refunded_at?: string | null
+          request_id?: string | null
           status?: string
           type?: string
           updated_at?: string
         }
         Update: {
           amount?: number
+          campaign_id?: string | null
           created_at?: string
           currency?: string | null
+          debit_transaction_id?: string | null
           funder_user_id?: string | null
           id?: string
           quest_id?: string
+          refund_transaction_id?: string | null
+          refunded_amount?: number | null
           refunded_at?: string | null
+          request_id?: string | null
           status?: string
           type?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "quest_funding_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "quest_campaigns"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "quest_funding_quest_id_fkey"
             columns: ["quest_id"]
@@ -11815,6 +11944,8 @@ export type Database = {
           created_at: string
           created_by_user_id: string
           credit_budget: number
+          credit_budget_debited: number
+          credit_budget_settled: number
           credit_reward: number
           ctg_budget: number
           ctg_escrow: number
@@ -11893,6 +12024,8 @@ export type Database = {
           created_at?: string
           created_by_user_id: string
           credit_budget?: number
+          credit_budget_debited?: number
+          credit_budget_settled?: number
           credit_reward?: number
           ctg_budget?: number
           ctg_escrow?: number
@@ -11970,6 +12103,8 @@ export type Database = {
           created_at?: string
           created_by_user_id?: string
           credit_budget?: number
+          credit_budget_debited?: number
+          credit_budget_settled?: number
           credit_reward?: number
           ctg_budget?: number
           ctg_escrow?: number
@@ -12893,6 +13028,9 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          invited_by_user_id: string | null
+          kind: string
+          motivation: string | null
           note: string | null
           requester_user_id: string
           reviewed_at: string | null
@@ -12905,6 +13043,9 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          invited_by_user_id?: string | null
+          kind?: string
+          motivation?: string | null
           note?: string | null
           requester_user_id: string
           reviewed_at?: string | null
@@ -12916,6 +13057,9 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          invited_by_user_id?: string | null
+          kind?: string
+          motivation?: string | null
           note?: string | null
           requester_user_id?: string
           reviewed_at?: string | null
@@ -14880,6 +15024,65 @@ export type Database = {
           },
         ]
       }
+      xp_reward_claims: {
+        Row: {
+          actor_id: string | null
+          claim_key: string
+          created_at: string
+          credits: number
+          entity_id: string
+          id: string
+          kind: string
+          reward_type: string
+          user_id: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          claim_key: string
+          created_at?: string
+          credits?: number
+          entity_id: string
+          id?: string
+          kind: string
+          reward_type: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          actor_id?: string | null
+          claim_key?: string
+          created_at?: string
+          credits?: number
+          entity_id?: string
+          id?: string
+          kind?: string
+          reward_type?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      xp_reward_scale: {
+        Row: {
+          amount: number
+          updated_at: string
+          xp_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          updated_at?: string
+          xp_type: string
+        }
+        Update: {
+          amount?: number
+          updated_at?: string
+          xp_type?: string
+        }
+        Relationships: []
+      }
       xp_transactions: {
         Row: {
           amount_xp: number
@@ -15135,6 +15338,33 @@ export type Database = {
         Returns: undefined
       }
       accept_skill_nuance: { Args: { p_id: string }; Returns: undefined }
+      account_deletion_apply: {
+        Args: {
+          p_action: string
+          p_column: string
+          p_table: string
+          p_value: string
+        }
+        Returns: number
+      }
+      account_deletion_blockers: {
+        Args: { p_user?: string }
+        Returns: {
+          entity_id: string
+          entity_type: string
+          kind: string
+          label: string
+        }[]
+      }
+      account_deletion_plan: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action: string
+          column_name: string
+          step: number
+          table_name: string
+        }[]
+      }
       activate_guild_quest_proposal: {
         Args: { p_decided_by: string; p_note?: string; p_proposal_id: string }
         Returns: string
@@ -15166,6 +15396,29 @@ export type Database = {
           p_url?: string
         }
         Returns: string
+      }
+      admin_coin_withdrawals: {
+        Args: { p_limit?: number }
+        Returns: {
+          admin_note: string
+          amount_fiat: number
+          amount_tokens: number
+          avatar_url: string
+          completed_at: string
+          connect_ready: boolean
+          created_at: string
+          currency: string
+          current_rate: number
+          id: string
+          processed_at: string
+          refunded: boolean
+          reserved: boolean
+          reviewed_at: string
+          reviewer_name: string
+          status: string
+          user_id: string
+          user_name: string
+        }[]
       }
       admin_company_duplicates: {
         Args: Record<PropertyKey, never>
@@ -15253,6 +15506,10 @@ export type Database = {
         Args: { _affiliation_id: string }
         Returns: undefined
       }
+      assign_territory_steward: {
+        Args: { p_territory_id: string; p_user_id: string }
+        Returns: string
+      }
       assistant_can_propose: {
         Args: {
           p_guild_id: string
@@ -15295,6 +15552,10 @@ export type Database = {
       }
       can_manage_methodology_stewards: {
         Args: { p_methodology_id: string; p_user: string }
+        Returns: boolean
+      }
+      can_manage_territory_stewards: {
+        Args: { p_territory: string; p_user: string }
         Returns: boolean
       }
       can_mark_opportunity_done: {
@@ -15350,6 +15611,14 @@ export type Database = {
         Args: { p_guild_id: string; p_message?: string }
         Returns: undefined
       }
+      claim_coin_withdrawal: {
+        Args: { p_withdrawal_id: string }
+        Returns: Json
+      }
+      claim_xp_reward: {
+        Args: { p_entity_id: string; p_kind: string }
+        Returns: Json
+      }
       cleanup_old_rate_limits: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -15358,6 +15627,15 @@ export type Database = {
         Args: { p_quest_id: string; p_remaining?: string }
         Returns: Json
       }
+      coin_withdrawal_notify: {
+        Args: { p_sender: string; p_withdrawal_id: string }
+        Returns: boolean
+      }
+      coin_withdrawal_release: {
+        Args: { p_withdrawal_id: string }
+        Returns: boolean
+      }
+      coins_eur_rate: { Args: Record<PropertyKey, never>; Returns: number }
       college_holder_shares: {
         Args: { p_company: string; p_user: string }
         Returns: number
@@ -15422,6 +15700,10 @@ export type Database = {
           tbl: string
           type_col: string
         }[]
+      }
+      complete_coin_withdrawal: {
+        Args: { p_transfer_id: string; p_withdrawal_id: string }
+        Returns: Json
       }
       compute_contribution_fmv: {
         Args: {
@@ -15502,6 +15784,15 @@ export type Database = {
         Args: { _quest_id: string }
         Returns: undefined
       }
+      create_entity_invitation: {
+        Args: {
+          p_days?: number
+          p_entity_id: string
+          p_entity_type: string
+          p_user_id?: string
+        }
+        Returns: Json
+      }
       create_join_entity: {
         Args: { p_confirm_new?: boolean; p_guild_id: string; p_new: Json }
         Returns: Json
@@ -15535,9 +15826,22 @@ export type Database = {
         }
         Returns: Json
       }
+      credit_coins_topup: {
+        Args: {
+          p_checkout_session_id: string
+          p_coins: number
+          p_eur: number
+          p_user_id: string
+        }
+        Returns: Json
+      }
       decide_affiliation: {
         Args: { p_accept: boolean; p_id: string; p_reason?: string }
         Returns: undefined
+      }
+      decide_coin_withdrawal: {
+        Args: { p_approve: boolean; p_note?: string; p_withdrawal_id: string }
+        Returns: Json
       }
       decide_company_claim: {
         Args: { p_accept: boolean; p_id: string }
@@ -15571,6 +15875,15 @@ export type Database = {
         }
         Returns: string
       }
+      decide_join_application: {
+        Args: {
+          p_application_id: string
+          p_approve: boolean
+          p_entity_type: string
+          p_note?: string
+        }
+        Returns: Json
+      }
       decide_quest_join: {
         Args: { p_accept: boolean; p_request_id: string }
         Returns: undefined
@@ -15578,6 +15891,10 @@ export type Database = {
       decide_quest_proposal: {
         Args: { p_actor?: string; p_decision: string; p_proposal_id: string }
         Returns: Json
+      }
+      decide_territory_stewardship: {
+        Args: { p_approve: boolean; p_request_id: string }
+        Returns: string
       }
       decision_poll_allows: {
         Args: { p_action: string; p_poll_id: string; p_user_id: string }
@@ -15725,6 +16042,15 @@ export type Database = {
       entity_edit_table: { Args: { p_type: string }; Returns: string }
       entity_has_seats: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
+        Returns: boolean
+      }
+      entity_invitation_hash: { Args: { p_token: string }; Returns: string }
+      entity_join_add_member: {
+        Args: { p_id: string; p_type: string; p_user: string }
+        Returns: undefined
+      }
+      entity_join_admin: {
+        Args: { p_id: string; p_type: string; p_user: string }
         Returns: boolean
       }
       entity_kind: {
@@ -15908,6 +16234,10 @@ export type Database = {
           quest_id: string
         }[]
       }
+      fail_coin_withdrawal: {
+        Args: { p_note?: string; p_withdrawal_id: string }
+        Returns: Json
+      }
       feed_post_allows: {
         Args: { p_action?: string; p_post_id: string; p_user_id: string }
         Returns: boolean
@@ -16063,6 +16393,15 @@ export type Database = {
       finish_integration_org: {
         Args: { p_company_id: string; p_created: Json; p_draft_id: string }
         Returns: string
+      }
+      fund_quest_credits: {
+        Args: {
+          p_amount: number
+          p_campaign_id: string
+          p_quest_id: string
+          p_request_id: string
+        }
+        Returns: Json
       }
       fund_quest_escrow: {
         Args: {
@@ -16611,10 +16950,15 @@ export type Database = {
         }[]
       }
       integration_uuid: { Args: { p: string }; Returns: string }
+      invite_territory_steward: {
+        Args: { p_territory_id: string; p_user_id: string }
+        Returns: string
+      }
       is_company_admin: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
       }
+      is_cooperative_member: { Args: { p_user: string }; Returns: boolean }
       is_demo_feve_viewer: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -16641,6 +16985,10 @@ export type Database = {
         Returns: boolean
       }
       is_platform_superadmin: { Args: { _user_id: string }; Returns: boolean }
+      is_pod_host: {
+        Args: { _pod_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_quest_admin: {
         Args: { _quest_id: string; _user_id: string }
         Returns: boolean
@@ -16660,6 +17008,19 @@ export type Database = {
       is_quest_member: {
         Args: { _quest_id: string; _uid: string }
         Returns: boolean
+      }
+      is_territory_steward: {
+        Args: { p_territory: string; p_user: string }
+        Returns: boolean
+      }
+      join_entity: {
+        Args: {
+          p_answers?: Json
+          p_entity_id: string
+          p_entity_type: string
+          p_invite_token?: string
+        }
+        Returns: Json
       }
       join_quest: {
         Args: {
@@ -16983,6 +17344,10 @@ export type Database = {
           valid_until: string
         }[]
       }
+      my_platform_commission: {
+        Args: { p_amount_cents: number; p_currency?: string }
+        Returns: Json
+      }
       my_quest_access: { Args: { p_quest_id: string }; Returns: Json }
       my_quest_access_levels: {
         Args: { p_quest_ids: string[] }
@@ -17274,10 +17639,46 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
+      pay_xp_reward: {
+        Args: {
+          p_actor: string
+          p_amount?: number
+          p_currency: string
+          p_entity: string
+          p_escrow_quest?: string
+          p_key: string
+          p_kind: string
+          p_legacy?: boolean
+          p_rel_id?: string
+          p_rel_type?: string
+          p_source?: string
+          p_territory?: string
+          p_type: string
+          p_user: string
+        }
+        Returns: Json
+      }
+      perform_account_deletion: { Args: { p_user: string }; Returns: Json }
       pi_news: { Args: Record<PropertyKey, never>; Returns: Json }
       pi_news_mark_seen: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      platform_commission: {
+        Args: { p_amount_cents: number; p_currency?: string; p_seller: string }
+        Returns: Json
+      }
+      platform_commission_compute: {
+        Args: {
+          p_amount_cents: number
+          p_flat_percent: number
+          p_floor_percent: number
+          p_member_discount_percent: number
+          p_mode: string
+          p_plan_discount_percent: number
+          p_stacking: string
+        }
+        Returns: Json
       }
       platform_pending_actions: {
         Args: Record<PropertyKey, never>
@@ -17538,13 +17939,7 @@ export type Database = {
         Args: { _guild_id: string; _user_id: string }
         Returns: undefined
       }
-      refund_quest_funding: {
-        Args: { _quest_id: string }
-        Returns: {
-          refunded_count: number
-          refunded_total: number
-        }[]
-      }
+      refund_quest_funding: { Args: { _quest_id: string }; Returns: Json }
       reject_quest_affiliation: {
         Args: { _affiliation_id: string }
         Returns: undefined
@@ -17583,6 +17978,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: string
       }
+      request_coin_withdrawal: {
+        Args: { p_amount_tokens: number }
+        Returns: Json
+      }
       request_company_claim: {
         Args: { p_company_id: string; p_message?: string }
         Returns: undefined
@@ -17619,6 +18018,14 @@ export type Database = {
           p_link_type: string
           p_quest_id: string
         }
+        Returns: string
+      }
+      request_territory_stewardship: {
+        Args: { p_motivation?: string; p_territory_id: string }
+        Returns: string
+      }
+      respond_territory_stewardship_invitation: {
+        Args: { p_accept: boolean; p_request_id: string }
         Returns: string
       }
       restore_quest_coins_escrow: {
@@ -17776,6 +18183,37 @@ export type Database = {
         Args: { p_outcome_id: string }
         Returns: undefined
       }
+      set_plan_commission_discount: {
+        Args: { p_percent: number; p_plan_id: string }
+        Returns: number
+      }
+      set_platform_commission_settings: {
+        Args: {
+          p_apply_plan_discount: boolean
+          p_commission_mode: string
+          p_discount_stacking: string
+          p_flat_percent: number
+          p_floor_percent: number
+          p_member_discount_percent: number
+        }
+        Returns: {
+          apply_plan_discount: boolean
+          commission_mode: string
+          discount_stacking: string
+          flat_percent: number
+          floor_percent: number
+          id: boolean
+          member_discount_percent: number
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "platform_commission_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_practice_visibility: {
         Args: { p_methodology_id: string; p_show: boolean }
         Returns: undefined
@@ -17835,6 +18273,15 @@ export type Database = {
             Returns: undefined
           }
       share_profile_signals: { Args: { p_signals: Json }; Returns: Json }
+      simulate_platform_commission: {
+        Args: {
+          p_amount_cents: number
+          p_is_member?: boolean
+          p_plan_discount_percent?: number
+          p_settings?: Json
+        }
+        Returns: Json
+      }
       site_host: { Args: { _url: string }; Returns: string }
       site_quest_decision: {
         Args: {
@@ -17922,9 +18369,30 @@ export type Database = {
           top_topics: string[]
         }[]
       }
+      territory_has_steward: { Args: { p_territory: string }; Returns: boolean }
       territory_highlights: {
         Args: { p_limit?: number; p_territory_id: string }
         Returns: Json
+      }
+      territory_needs: {
+        Args: {
+          p_category?: string
+          p_limit?: number
+          p_offset?: number
+          p_territory_id: string
+          p_within?: string
+        }
+        Returns: Json
+      }
+      territory_stewardship_grant: {
+        Args: {
+          p_note: string
+          p_request_id: string
+          p_tag: string
+          p_territory: string
+          p_user: string
+        }
+        Returns: undefined
       }
       transfer_credits: {
         Args: {

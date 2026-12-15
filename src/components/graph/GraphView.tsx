@@ -11,7 +11,7 @@ import {
 import { GraphFilters, type FilterState } from "./GraphFilters";
 
 export type GraphViewProps = {
-  centerType: "user" | "guild" | "quest" | "territory" | "org" | "pod";
+  centerType: "user" | "guild" | "quest" | "territory" | "org";
   centerId: string;
   height?: number;
 };
@@ -54,7 +54,7 @@ export function GraphView({ centerType, centerId, height = 600 }: GraphViewProps
   const { data, isLoading, error } = useGraphData(centerType, centerId);
 
   const [filters, setFilters] = useState<FilterState>({
-    nodeTypes: { user: true, guild: true, quest: true, territory: true, org: true, pod: true },
+    nodeTypes: { user: true, guild: true, quest: true, territory: true, org: true },
     relationTypes: {
       follows: true, member_of: true, steward_of: true, quest_owner: true,
       partner: true, funds: true, trust: true, located_in: true,

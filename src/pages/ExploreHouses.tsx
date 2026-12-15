@@ -233,25 +233,6 @@ function useFilteredCompanies(topicIds: string[], matchAll: boolean) {
   });
 }
 
-function useFilteredPods(topicIds: string[], matchAll: boolean) {
-  return useQuery({
-    queryKey: ["houses-pods", topicIds, matchAll],
-    enabled: topicIds.length > 0,
-    queryFn: async () => {
-      if (matchAll && topicIds.length > 1) return [];
-      const { data } = await supabase
-        .from("pods")
-        .select("id, name, description, type, image_url")
-        .in("topic_id", topicIds)
-        .eq("is_deleted", false)
-        .eq("is_draft", false)
-        .limit(PAGE_SIZE);
-      return data ?? [];
-    },
-    staleTime: 30_000,
-  });
-}
-
 // ─── Component ──────────────────────────────────────────────
 
 interface Props {
@@ -332,7 +313,6 @@ export default function ExploreHouses({ bare }: Props) {
   const { data: services, isLoading: servicesLoading } = useFilteredServices(selectedIds, matchAll);
   const { data: courses, isLoading: coursesLoading } = useFilteredCourses(selectedIds, matchAll);
   const { data: users, isLoading: usersLoading } = useFilteredUsers(selectedIds, matchAll);
-  const { data: pods, isLoading: podsLoading } = useFilteredPods(selectedIds, matchAll);
   const { data: companies, isLoading: companiesLoading } = useFilteredCompanies(selectedIds, matchAll);
 
   const hasSelection = selectedIds.length > 0;
@@ -501,7 +481,6 @@ export default function ExploreHouses({ bare }: Props) {
             <TabsTrigger value="quests">{t("uiExploreHouses.quests")} {quests?.length ? `(${quests.length})` : ""}</TabsTrigger>
             <TabsTrigger value="users">{t("uiExploreHouses.users")} {users?.length ? `(${users.length})` : ""}</TabsTrigger>
             <TabsTrigger value="guilds">{t("uiExploreHouses.guilds")} {guilds?.length ? `(${guilds.length})` : ""}</TabsTrigger>
-            <TabsTrigger value="pods">{t("uiExploreHouses.pods")} {pods?.length ? `(${pods.length})` : ""}</TabsTrigger>
             <TabsTrigger value="services">{t("uiExploreHouses.services")} {services?.length ? `(${services.length})` : ""}</TabsTrigger>
             <TabsTrigger value="courses">{t("uiExploreHouses.courses")} {courses?.length ? `(${courses.length})` : ""}</TabsTrigger>
             <TabsTrigger value="companies">{t("uiExploreHouses.companies")} {companies?.length ? `(${companies.length})` : ""}</TabsTrigger>
@@ -602,20 +581,6 @@ export default function ExploreHouses({ bare }: Props) {
                 <div className="p-4">
                   <h4 className="font-display font-semibold">{g.name}</h4>
                   <p className="text-sm text-muted-foreground line-clamp-1">{g.description}</p>
-                </div>
-              </Link>
-            )} />
-          </TabsContent>
-
-          {/* Pods */}
-          <TabsContent value="pods" className="mt-6">
-            <EntityGrid items={pods} loading={podsLoading} empty="No pods found for these Topics." renderItem={(p: any) => (
-              <Link key={p.id} to={`/pods/${p.id}`} className="block rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all">
-                <UnitCoverImage type="POD" imageUrl={p.image_url} name={p.name} height="h-24" />
-                <div className="p-4">
-                  <h4 className="font-display font-semibold">{p.name}</h4>
-                  <p className="text-sm text-muted-foreground line-clamp-1">{p.description}</p>
-                  <Badge variant="outline" className="text-[10px] mt-2 capitalize">{p.type?.toLowerCase().replace(/_/g, " ")}</Badge>
                 </div>
               </Link>
             )} />

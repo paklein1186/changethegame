@@ -313,12 +313,12 @@ const TOOLS = [
     type: "function",
     function: {
       name: "search_platform",
-      description: "Semantic search across EVERYTHING on the platform: guilds, quests (with their open needs), organisations, pods, services, courses, AI agents, territories, topics and member profiles. Understands meaning, not just keywords — use it to advise someone on their path: which guild or quest to join, which people to meet, which service, course or agent could help, what already exists around a theme or place. Returns items with a ready-made markdown link. Prefer it over search_site for any advice or discovery question; call it several times with different angles when useful.",
+      description: "Semantic search across EVERYTHING on the platform: guilds, quests (with their open needs), organisations, services, courses, AI agents, territories, topics and member profiles. Understands meaning, not just keywords — use it to advise someone on their path: which guild or quest to join, which people to meet, which service, course or agent could help, what already exists around a theme or place. Returns items with a ready-made markdown link. Prefer it over search_site for any advice or discovery question; call it several times with different angles when useful.",
       parameters: {
         type: "object",
         properties: {
           query: { type: "string", description: "What to look for, in natural language (any language). Be specific: a need, a theme, a place, a skill." },
-          types: { type: "array", items: { type: "string", enum: ["guild", "quest", "company", "pod", "service", "course", "agent", "territory", "topic", "profile"] }, description: "Optional: restrict to these kinds of items" },
+          types: { type: "array", items: { type: "string", enum: ["guild", "quest", "company", "service", "course", "agent", "territory", "topic", "profile"] }, description: "Optional: restrict to these kinds of items" },
           limit: { type: "number", description: "Max results (default 8, up to 15)" },
         },
         required: ["query"],
@@ -395,7 +395,7 @@ const TOOLS = [
     type: "function",
     function: {
       name: "list_my_active_agents",
-      description: "List the AI agents currently active (attached) in the user's guilds, quests and pods. Use this to know what specialized help is already available to the user before answering yourself, or to point them to the right agent.",
+      description: "List the AI agents currently active (attached) in the user's guilds and quests. Use this to know what specialized help is already available to the user before answering yourself, or to point them to the right agent.",
       parameters: { type: "object", properties: {}, required: [] },
     },
   },
@@ -411,7 +411,7 @@ const TOOLS = [
           question: { type: "string", description: "Self-contained question to ask the agent" },
           deep: { type: "boolean", description: "true ONLY when the user explicitly asks for an in-depth, thorough analysis: the agent then uses a bigger model and costs more credits. Default: false." },
           agent_id: { type: "string", description: "Optional, from list_my_active_agents" },
-          unit_type: { type: "string", enum: ["guild", "pod", "quest"], description: "Optional, from list_my_active_agents" },
+          unit_type: { type: "string", enum: ["guild", "quest"], description: "Optional, from list_my_active_agents" },
           unit_id: { type: "string", description: "Optional, from list_my_active_agents" },
         },
         required: ["question"],
@@ -423,17 +423,15 @@ const TOOLS = [
 // =====================================================================
 // Tool execution
 // =====================================================================
-/** Agents active in the guilds, pods and quests the user belongs to. */
+/** Agents active in the guilds and quests the user belongs to (pods are hidden since 2026-12-15). */
 async function listActiveAgents(sb: any, userId: string) {
-  const [guildMemberships, podMemberships, questMemberships] = await Promise.all([
+  const [guildMemberships, questMemberships] = await Promise.all([
     sb.from("guild_members").select("guild_id, guilds(id, name)").eq("user_id", userId),
-    sb.from("pod_members").select("pod_id, pods(id, name)").eq("user_id", userId),
     sb.from("quest_participants").select("quest_id, quests(id, title)").eq("user_id", userId),
   ]);
 
   const units: { unit_type: string; unit_id: string; unit_name: string }[] = [
     ...((guildMemberships.data || []) as any[]).filter((m) => m.guilds).map((m) => ({ unit_type: "guild", unit_id: m.guild_id, unit_name: m.guilds.name })),
-    ...((podMemberships.data || []) as any[]).filter((m) => m.pods).map((m) => ({ unit_type: "pod", unit_id: m.pod_id, unit_name: m.pods.name })),
     ...((questMemberships.data || []) as any[]).filter((m) => m.quests).map((m) => ({ unit_type: "quest", unit_id: m.quest_id, unit_name: m.quests.title })),
   ];
   if (units.length === 0) return [];
@@ -461,15 +459,14 @@ async function listActiveAgents(sb: any, userId: string) {
 }
 
 const SEARCH_LABELS: Record<string, string> = {
-  guild: "Guilde", quest: "Quête", company: "Organisation", pod: "Pod", service: "Service", course: "Cours",
+  guild: "Guilde", quest: "Quête", company: "Organisation", service: "Service", course: "Cours",
   agent: "Agent IA", territory: "Territoire", topic: "Thème", profile: "Membre",
 };
 
-/** Keys « type:id » of the private items this user may see (their guilds, quests, organisations, pods, services). */
+/** Keys « type:id » of the private items this user may see (their guilds, quests, organisations, services). */
 async function allowedSearchKeys(sb: any, userId: string): Promise<string[]> {
-  const [guilds, pods, parts, owned, companies, services, ownGuilds] = await Promise.all([
+  const [guilds, parts, owned, companies, services, ownGuilds] = await Promise.all([
     sb.from("guild_members").select("guild_id").eq("user_id", userId),
-    sb.from("pod_members").select("pod_id").eq("user_id", userId),
     sb.from("quest_participants").select("quest_id").eq("user_id", userId),
     sb.from("quests").select("id").eq("created_by_user_id", userId),
     sb.from("company_members").select("company_id").eq("user_id", userId),
@@ -479,7 +476,6 @@ async function allowedSearchKeys(sb: any, userId: string): Promise<string[]> {
   const keys = new Set<string>();
   for (const r of guilds.data ?? []) keys.add(`guild:${r.guild_id}`);
   for (const r of ownGuilds.data ?? []) keys.add(`guild:${r.id}`);
-  for (const r of pods.data ?? []) keys.add(`pod:${r.pod_id}`);
   for (const r of parts.data ?? []) keys.add(`quest:${r.quest_id}`);
   for (const r of owned.data ?? []) keys.add(`quest:${r.id}`);
   for (const r of companies.data ?? []) keys.add(`company:${r.company_id}`);
@@ -1246,11 +1242,11 @@ async function executeToolCall(
           : wanted ? normAgentName(a.agent_name ?? "").includes(wanted) : false);
       if (!matches.length) {
         return {
-          error: "No active agent matches. The agent must be attached to a guild, pod or quest the user belongs to.",
+          error: "No active agent matches. The agent must be attached to a guild or quest the user belongs to.",
           available_agents: [...new Set(available.map((a) => a.agent_name).filter(Boolean))],
         };
       }
-      // Prefer the space the user is looking at, then guild, quest, pod.
+      // Prefer the space the user is looking at, then guild, quest.
       const rank = (a: any) => (pageCtx?.id && pageCtx.id === a.unit_id ? 0 : a.unit_type === "guild" ? 1 : a.unit_type === "quest" ? 2 : 3);
       matches = [...matches].sort((x, y) => rank(x) - rank(y));
       const target = matches[0];
@@ -1386,7 +1382,7 @@ MULTILINGUAL RULES:
 const ROUTING_PROMPT = `
 
 ## ADVISING WITH THE WHOLE PLATFORM
-You can search everything on the platform with search_platform: guilds, quests and their open needs, organisations, pods, services, courses, AI agents, territories, topics and member profiles. Use it whenever someone asks where to start, what to join, who to meet, what exists around a theme or a place, or how to move forward on their path.
+You can search everything on the platform with search_platform: guilds, quests and their open needs, organisations, services, courses, AI agents, territories, topics and member profiles. Use it whenever someone asks where to start, what to join, who to meet, what exists around a theme or a place, or how to move forward on their path.
 - Search first, advise second. Run 2–3 searches from different angles when the need is broad (the person's interest, their place, the skill they seek), then propose a short, prioritised path: what to look at first, then next steps.
 - EVERY item you mention must be a markdown link built from the tool result (use the \`link\` field, e.g. [Trois-Tiers](/guilds/…)). Never write a bare name for something you found, never invent a link, and never mention an item that is not in the results.
 - For people, say why they match (shared themes, place, skills) in one line and link their profile. Do not reveal anything beyond what the result shows.

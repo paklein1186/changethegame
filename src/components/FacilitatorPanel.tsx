@@ -15,7 +15,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 
 interface FacilitatorPanelProps {
-  entityType: "GUILD" | "POD";
+  entityType: "GUILD";
   entityId: string;
   entityName: string;
   isAdmin: boolean;

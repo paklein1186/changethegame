@@ -9,7 +9,7 @@ import { announce } from "@/lib/notifyRpc";
  * applique les plafonds et écrit les textes (clés notif.*).
  */
 
-/** Une publication qu'on vient d'écrire (mur d'une personne, guilde, organisation, pod, quête, fil). */
+/** Une publication qu'on vient d'écrire (mur d'une personne, guilde, organisation, quête, fil). */
 export const notifyFeedPost = (postId: string) => announce("notify_feed_post", { p_post_id: postId });
 
 /** Une nouvelle de quête publiée (pas un brouillon) par son équipe. */
@@ -23,9 +23,6 @@ export const notifyQuestProposal = (proposalId: string) => announce("notify_ques
 
 /** Un service qu'on vient de proposer : ses abonnés. */
 export const notifyServiceCreated = (serviceId: string) => announce("notify_service_created", { p_service_id: serviceId });
-
-/** Un message qu'on vient d'écrire dans la discussion d'un pod. */
-export const notifyPodMessage = (messageId: string) => announce("notify_pod_message", { p_message_id: messageId });
 
 /** Un vote qu'on vient d'enregistrer sur une décision. */
 export const notifyDecisionVote = (pollId: string) => announce("notify_decision_vote", { p_poll_id: pollId });

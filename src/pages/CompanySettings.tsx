@@ -60,6 +60,7 @@ import { SiteCodeManager } from "@/components/website/SiteCodeManager";
 import { FeedpointVisibilitySettings } from "@/components/website/FeedpointVisibilitySettings";
 import { useTranslation } from "react-i18next";
 import { translateCompanySize } from "@/lib/entityLabels";
+import { removalErrorKey, removeCompanyMember } from "@/lib/companyMemberRemoval";
 
 const TABS = [
   { key: "identity", get label() { return i18n.t("uiCompanySettings.identityProfile"); }, icon: Shield },
@@ -200,8 +201,10 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
       const admins = members.filter((m: any) => m.role === "admin" || m.role === "ADMIN" || m.role === "owner");
       if (admins.length <= 1) { toast({ title: t("uiCompanySettings.cannotRemoveTheLastAdmin"), variant: "destructive" }); return; }
     }
-    await supabase.from("company_members").delete().eq("id", memberId);
+    // La base refuse le contact et les propriétaires (garde), et ce que la règle n'autorise pas sans erreur : on lit la ligne retournée.
+    const removal = await removeCompanyMember(memberId);
     qc.invalidateQueries({ queryKey: ["company-members", companyId] });
+    if ("reason" in removal) { toast({ title: t(removalErrorKey(removal.reason)), variant: "destructive" }); return; }
     toast({ title: t("uiCompanySettings.memberExcluded") });
   };
 

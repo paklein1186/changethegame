@@ -16,8 +16,8 @@ import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboa
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Compass, CircleDot, Zap, Building2, Shield, Users } from "lucide-react";
-import { useUserQuestParticipations, useUserPodMemberships, useUserServices, useMyDrafts, useUserGuildMemberships } from "@/hooks/useEntityQueries";
+import { Compass, Zap, Building2, Shield } from "lucide-react";
+import { useUserQuestParticipations, useUserServices, useMyDrafts, useUserGuildMemberships } from "@/hooks/useEntityQueries";
 import { useUserPinnedQuests } from "@/hooks/useUserPinnedQuests";
 import { QuestStarButton } from "@/components/QuestStarButton";
 import { useWorkCompanies } from "@/hooks/useWorkCompanies";
@@ -39,7 +39,6 @@ import { resolveTab } from "@/lib/tabAliases";
 
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import guildPattern from "@/assets/patterns/guild-pattern.jpg";
-import podPattern from "@/assets/patterns/pod-pattern.jpg";
 import servicePattern from "@/assets/patterns/service-pattern.jpg";
 import companyPattern from "@/assets/patterns/company-pattern.jpg";
 
@@ -70,12 +69,11 @@ export default function WorkHub() {
   const { label, persona } = usePersona();
 
   const { data: myQuests, isLoading: questsLoading } = useUserQuestParticipations(currentUser.id || undefined);
-  const { data: myPods, isLoading: podsLoading } = useUserPodMemberships(currentUser.id || undefined);
   const { data: myServices } = useUserServices(currentUser.id || undefined);
   const { data: drafts, isLoading: draftsLoading } = useMyDrafts(currentUser.id || undefined, tab === "drafts");
   const { data: myGuilds, isLoading: guildsLoading } = useUserGuildMemberships(currentUser.id || undefined);
   const { data: myCompanies, isLoading: companiesLoading } = useWorkCompanies(currentUser.id || undefined);
-  const teamsLoading = guildsLoading || companiesLoading || podsLoading;
+  const teamsLoading = guildsLoading || companiesLoading;
   const { data: pinnedQuests } = useUserPinnedQuests(currentUser.id || undefined);
   const pinnedSet = useMemo(() => new Set((pinnedQuests || []).map((p) => p.quest_id)), [pinnedQuests]);
   const pinnedAtMap = useMemo(() => {
@@ -102,12 +100,11 @@ export default function WorkHub() {
   }, [questsList, pinnedSet, pinnedAtMap]);
   const ideasList = sortedQuestsList.filter((qp: any) => (qp.quests?.quest_nature as string) === "IDEA");
   const nonIdeaQuests = sortedQuestsList.filter((qp: any) => (qp.quests?.quest_nature as string) !== "IDEA");
-  const podsList = myPods || [];
   const servicesList = myServices || [];
   const guildsList = myGuilds || [];
   const companiesList = myCompanies || [];
-  const teamsList = [...guildsList.map((g: any) => ({ ...g, _type: "guild" })), ...companiesList.map((c: any) => ({ ...c, _type: "company" })), ...podsList.map((p: any) => ({ ...p, _type: "pod" }))];
-  const totalDrafts = (drafts?.quests?.length || 0) + (drafts?.guilds?.length || 0) + (drafts?.pods?.length || 0) + (drafts?.services?.length || 0);
+  const teamsList = [...guildsList.map((g: any) => ({ ...g, _type: "guild" })), ...companiesList.map((c: any) => ({ ...c, _type: "company" }))];
+  const totalDrafts = (drafts?.quests?.length || 0) + (drafts?.guilds?.length || 0) + (drafts?.services?.length || 0);
 
   // Check if tabs are overflowing
   useEffect(() => {
@@ -225,7 +222,7 @@ export default function WorkHub() {
           </div>
         </TabsContent>
 
-        {/* ── Pods ── */}
+        {/* ── Équipes : guildes et organisations (pods masqués, décision de PA du 2026-12-15) ── */}
         <TabsContent value="teams">
           <div className="flex justify-end mb-3">
             <Button size="sm" variant="outline" asChild><Link to="/me/companies"><Building2 className="h-4 w-4 mr-1" /> {t("work.createOrganisation")}</Link></Button>
@@ -237,15 +234,14 @@ export default function WorkHub() {
           <div className="grid gap-3 md:grid-cols-2">
             {teamsList.map((item: any, i: number) => {
               const isGuild = item._type === "guild";
-              const isCompany = item._type === "company";
-              const name = isGuild ? item.guilds?.name : isCompany ? item.company?.name : item.pods?.name;
-              const id = isGuild ? item.guild_id : isCompany ? item.companyId : item.pod_id;
-              const route = isGuild ? `/guilds/${id}` : isCompany ? `/companies/${id}` : `/pods/${id}`;
-              const TypeIcon = isGuild ? Shield : isCompany ? Building2 : Users;
-              const typeLabel = isGuild ? label("guild.label") : isCompany ? "Trad. Org" : label("pod.label");
-              const role = isGuild ? item.role : isCompany ? item.role : item.role;
-              const imgSrc = isGuild ? item.guilds?.logo_url : isCompany ? item.company?.logo_url : item.pods?.image_url;
-              const fallback = isGuild ? guildPattern : isCompany ? companyPattern : podPattern;
+              const name = isGuild ? item.guilds?.name : item.company?.name;
+              const id = isGuild ? item.guild_id : item.companyId;
+              const route = isGuild ? `/guilds/${id}` : `/companies/${id}`;
+              const TypeIcon = isGuild ? Shield : Building2;
+              const typeLabel = isGuild ? label("guild.label") : "Trad. Org";
+              const role = item.role;
+              const imgSrc = isGuild ? item.guilds?.logo_url : item.company?.logo_url;
+              const fallback = isGuild ? guildPattern : companyPattern;
               if (!name) return null;
               return (
                 <motion.div key={`${item._type}-${id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
@@ -342,27 +338,6 @@ export default function WorkHub() {
                             <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{g.description}</p>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {(drafts?.pods || []).length > 0 && (
-              <div>
-                <h3 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.podDrafts")}</h3>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {(drafts?.pods || []).map((p: any, i: number) => (
-                    <motion.div key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                      <Link to={`/pods/${p.id}`} className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 hover:border-amber-500/50 transition-all">
-                        <Thumb src={p.image_url} fallback={podPattern} alt={p.name} />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between mb-1">
-                            <h4 className="font-display font-semibold truncate">{p.name}</h4>
-                            <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
-                          </div>
-                          <p className="text-sm text-muted-foreground line-clamp-1">{p.description}</p>
                         </div>
                       </Link>
                     </motion.div>

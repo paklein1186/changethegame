@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Sparkles, Compass, Shield, CircleDot, Users, Briefcase,
+  Sparkles, Compass, Shield, Users, Briefcase,
   Loader2, AlertCircle, RefreshCw, Lightbulb, Coins, Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,6 @@ export function MatchmakerPanel({ matchType, userId, guildId, questId, compact }
         <div className="space-y-3">
           <MatchSection icon={Compass} title={t("matchmaker.recommendedQuests")} items={data.quests} labelKey="title" routePrefix="/quests" />
           <MatchSection icon={Shield} title={t("matchmaker.recommendedGuilds")} items={data.guilds} labelKey="name" routePrefix="/guilds" />
-          <MatchSection icon={CircleDot} title={t("matchmaker.recommendedPods")} items={data.pods} labelKey="name" routePrefix="/pods" />
           <MatchSection icon={Users} title={t("matchmaker.collaborators")} items={data.collaborators} labelKey="description" routePrefix="/profile" />
           <MatchSection icon={Briefcase} title={t("matchmaker.servicesToExplore")} items={data.services} labelKey="title" routePrefix="/services" />
         </div>

@@ -8,19 +8,16 @@ import { kindState, type PlanExtraKind, type PlanUsage } from "@/lib/subscriptio
 // Le coût d'une création au-delà du plan vient de la base (my_plan_usage) ; ces valeurs ne servent qu'avant sa réponse.
 export const EXTRA_QUEST_CREDIT_COST = CREDIT_COSTS.EXTRA_QUEST_CREATION;
 export const EXTRA_GUILD_CREDIT_COST = 5;
-export const EXTRA_POD_CREDIT_COST = CREDIT_COSTS.EXTRA_POD_CREATION;
 export const EXTRA_COURSE_CREDIT_COST = 8;
 
 // Legacy aliases
 export const EXTRA_QUEST_XP_COST = EXTRA_QUEST_CREDIT_COST;
 export const EXTRA_GUILD_XP_COST = EXTRA_GUILD_CREDIT_COST;
-export const EXTRA_POD_XP_COST = EXTRA_POD_CREDIT_COST;
 
 interface PlanLimits {
   freeQuestsPerWeek: number;
   maxGuildMemberships: number | null;
   maxGuildsCreated: number | null;
-  maxPods: number | null;
   maxServicesActive: number | null;
   maxCourses: number | null;
   xpMultiplier: number;
@@ -48,7 +45,6 @@ const DEFAULT_PLAN: PlanLimits = {
   freeQuestsPerWeek: 2,
   maxGuildMemberships: null,
   maxGuildsCreated: 1,
-  maxPods: 1,
   maxServicesActive: null,
   maxCourses: 1,
   xpMultiplier: 1.0,
@@ -75,7 +71,6 @@ const SUPERADMIN_PLAN: PlanLimits = {
   freeQuestsPerWeek: Infinity,
   maxGuildMemberships: null,
   maxGuildsCreated: null,
-  maxPods: null,
   maxServicesActive: null,
   maxCourses: null,
   xpMultiplier: 2.0,
@@ -104,7 +99,6 @@ function toPlanLimits(p: any): PlanLimits {
     freeQuestsPerWeek: p.free_quests_per_week ?? 2,
     maxGuildMemberships: p.max_guild_memberships ?? null,
     maxGuildsCreated: p.max_guilds_created ?? null,
-    maxPods: p.max_pods ?? null,
     maxServicesActive: p.max_services_active ?? null,
     maxCourses: p.max_courses ?? null,
     xpMultiplier: Number(p.xp_multiplier) || 1.0,
@@ -148,7 +142,6 @@ export function usePlanLimits({ enabled = true }: { enabled?: boolean } = {}) {
   const [userCredits, setUserCredits] = useState(0);
   const [userCtgBalance, setUserCtgBalance] = useState(0);
   const [userLevel, setUserLevel] = useState(1);
-  const [podCount, setPodCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
@@ -208,11 +201,6 @@ export function usePlanLimits({ enabled = true }: { enabled?: boolean } = {}) {
   const extraQuestCost = quest.cost || EXTRA_QUEST_CREDIT_COST;
   const canAffordExtraQuest = !questLimitReached || userCredits >= extraQuestCost;
 
-  // Les pods sont masqués par un autre chantier : leur limite reste celle d'avant, affichée seulement.
-  const bypassPods = isSuperAdmin || inGracePeriod;
-  const podLimitReached = bypassPods ? false : (effectivePlan.maxPods !== null && podCount >= effectivePlan.maxPods);
-  const canAffordExtraPod = bypassPods || userCredits >= EXTRA_POD_CREDIT_COST;
-
   /** Achète une création au-delà du plan (une demande = un débit au plus). */
   const buyExtra = useCallback(async (kind: PlanExtraKind): Promise<BuyExtraResult> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -225,22 +213,6 @@ export function usePlanLimits({ enabled = true }: { enabled?: boolean } = {}) {
     await fetchData();
     return { ok: true, status: (data as { status: "bought" | "already" | "available" | "not_needed" }).status };
   }, [fetchData]);
-
-  /**
-   * Dépense de crédits connue de la base (`spend_user_credits`, vrai débit, montant contrôlé par type). Sert encore au
-   * pod en plus ; les créations au-delà du plan passent par `buyExtra`.
-   */
-  const spendCredits = useCallback(async (amount: number, type: string, source?: string, entityType?: string, entityId?: string) => {
-    if (!userId) return false;
-    if (isSuperAdmin || inGracePeriod) return true;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.rpc as any)("spend_user_credits", {
-      _amount: amount, _type: type, _source: source ?? null, _related_entity_type: entityType ?? null, _related_entity_id: entityId ?? null,
-    });
-    if (error) return false;
-    await fetchData();
-    return true;
-  }, [userId, isSuperAdmin, inGracePeriod, fetchData]);
 
   return {
     plan: effectivePlan,
@@ -265,14 +237,8 @@ export function usePlanLimits({ enabled = true }: { enabled?: boolean } = {}) {
     extraGuildCost: guild.cost || EXTRA_GUILD_CREDIT_COST,
     courseCreationLimitReached: !isSuperAdmin && course.reached,
     extraCourseCost: course.cost || EXTRA_COURSE_CREDIT_COST,
-    // Pod limits
-    podCount,
-    setPodCount,
-    podLimitReached,
-    canAffordExtraPod,
     // Actions
     buyExtra,
-    spendCredits,
     refresh: fetchData,
   };
 }

@@ -22,6 +22,7 @@ import { publicOrigin } from "@/lib/shareUrl";
 import { digestSelection, diversifyFirst } from "@/lib/digestSelection";
 import { DIGEST_MODES, type DigestMode } from "@/lib/digestNeeds";
 import { DigestNeeds } from "@/components/opportunities/DigestNeeds";
+import { useOfferHelp } from "@/hooks/useOfferHelp";
 
 const DIGEST_MODE_KEY = "ctg.digest-mode";
 const readDigestMode = (): DigestMode => {
@@ -180,6 +181,13 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
     },
     onError: () => toast.error(t("matchOpportunities.feedbackFailed")),
   });
+
+  // « Je peux aider » : sur un besoin écrit, le formulaire de réponse (fiche d'apport que les responsables traitent) ;
+  // sur un besoin supposé ou une proposition de la plateforme, le retour personnel sur la correspondance.
+  const offerHelpOnNeed = useOfferHelp((matchId) => feedback.mutate({ id: matchId, verdict: "help" }));
+  const offerHelp = (o: Opportunity) => (o.direction === "you_can_help"
+    ? offerHelpOnNeed(o.match_id, o.need_kind)
+    : feedback.mutate({ id: o.match_id, verdict: "help" }));
 
   // « Demander » : message direct, prérempli et modifiable, à la personne (ou aux admins de la guilde).
   const openAsk = (o: Opportunity) => {
@@ -386,7 +394,7 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
                     opportunity.my_verdict === "help" ? (
                       <span className="inline-flex items-center px-1 text-xs font-medium text-primary">{t("matchOpportunities.helpOffered")}</span>
                     ) : (
-                      <Button size="sm" variant="outline" disabled={feedback.isPending} onClick={() => feedback.mutate({ id: opportunity.match_id, verdict: "help" })}>
+                      <Button size="sm" variant="outline" disabled={feedback.isPending} onClick={() => offerHelp(opportunity)}>
                         <HandHeart className="mr-1 h-3.5 w-3.5" /> {t("matchOpportunities.iCanHelp")}
                       </Button>
                     )
@@ -456,7 +464,7 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
                                 <Check className="h-3.5 w-3.5" /> {t("matchOpportunities.confirmOffer")}
                               </Button>
                             )}
-                            <Button size="sm" className="h-7 text-xs gap-1" disabled={feedback.isPending} onClick={() => feedback.mutate({ id: o.match_id, verdict: "help" })}>
+                            <Button size="sm" className="h-7 text-xs gap-1" disabled={feedback.isPending} onClick={() => offerHelp(o)}>
                               <HandHeart className="h-3.5 w-3.5" /> {t("matchOpportunities.iCanHelp")}
                             </Button>
                             <Button size="sm" variant="ghost" className="h-7 text-xs" disabled={feedback.isPending} onClick={() => feedback.mutate({ id: o.match_id, verdict: "later" })} title={t("matchOpportunities.later")}>

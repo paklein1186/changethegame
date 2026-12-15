@@ -1,6 +1,6 @@
 // Construit et tient à jour l'index de recherche sémantique de la plateforme (table search_index).
 //
-// Chaque élément (guilde, quête, entité, pod, service, cours, agent, territoire, thème, profil) devient un
+// Chaque élément (guilde, quête, entité, service, cours, agent, territoire, thème, profil) devient un
 // document texte + un vecteur. Seuls les documents dont le contenu a changé sont ré-embeddés (empreinte), les
 // éléments supprimés ou non publiables sont retirés. Les droits d'accès sont notés sur chaque document
 // (audience) et appliqués à la recherche, jamais ici.
@@ -102,16 +102,10 @@ const collectors: Record<string, Collector> = {
     }));
   },
 
-  async pod(sb) {
-    const rows = await fetchAll((a, b) => sb.from("pods")
-      .select("id, name, description, type, updated_at, topics(name), pod_territories(territories(name))")
-      .eq("is_deleted", false).eq("is_draft", false).order("id").range(a, b));
-    return rows.map((p) => ({
-      entity_type: "pod", entity_id: p.id, title: clean(p.name, 200), url: `${SITE}/pods/${p.id}`,
-      audience: "private" as const, source_updated_at: p.updated_at,
-      topics: p.topics?.name ? [p.topics.name] : [], territories: names(p.pod_territories, "territories"),
-      body: join([clean(p.description), `Type : ${p.type}`]),
-    }));
+  // Pods masqués partout (décision de PA du 2026-12-15) : aucun document, donc la synchronisation retire de l'index
+  // ceux qui y étaient. Les pods restent en base.
+  async pod() {
+    return [];
   },
 
   async service(sb) {

@@ -13,7 +13,7 @@ import { createInvitation, type JoinEntityType } from "@/lib/joinEntity";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/integrations/supabase/client";
 
-type EntityType = "guild" | "pod" | "quest" | "company";
+type EntityType = "guild" | "quest" | "company";
 
 interface Props {
   entityType: EntityType;
@@ -24,7 +24,7 @@ interface Props {
 }
 
 /**
- * Inviter dans une guilde, un pod ou une organisation : la base enregistre l'invitation (create_entity_invitation),
+ * Inviter dans une guilde, une quête ou une organisation : la base enregistre l'invitation (create_entity_invitation),
  * nominative pour une personne choisie, ou un lien à usage unique (jeton, 14 jours) pour le lien copié et l'e-mail.
  * C'est elle qui permet ensuite d'entrer, même sur invitation seulement (join_entity). Une quête garde son lien
  * simple : on y entre par son cadre (join_quest).

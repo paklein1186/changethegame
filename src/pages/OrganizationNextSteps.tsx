@@ -35,7 +35,7 @@ const ACTIONS = [
   {
     icon: Users,
     get title() { return i18n.t("uiOrganizationNextSteps.requestMatchmaking"); },
-    get desc() { return i18n.t("uiOrganizationNextSteps.findGuildsUsersOrPodsAligned"); },
+    get desc() { return i18n.t("uiOrganizationNextSteps.findGuildsOrUsersAligned"); },
     link: (id: string) => `/companies/${id}?tab=ai-chat`,
     color: "text-purple-500",
     bgColor: "bg-purple-500/10",

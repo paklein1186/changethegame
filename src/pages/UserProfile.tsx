@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
   ArrowLeft, Zap, MapPin, Hash, UserPlus, UserMinus,
-  Briefcase, Shield, Compass, CircleDot, Pencil, Users, Ban,
+  Briefcase, Shield, Compass, Pencil, Users, Ban,
   Plus, ExternalLink, Sparkles, Settings, Globe, Twitter, Linkedin, Instagram, Building2, Map as MapIcon, Star,
 } from "lucide-react";
 import { CurrencyIcon } from "@/components/CurrencyIcon";
@@ -241,9 +241,9 @@ function TerritoryLine({ territories }: { territories: any[] }) {
 
 // ─── Activity Summary ──────────────────────────────────────
 function ActivitySummary({
-  name, questsCreated, questsJoined, guilds, pods, companies, services, topics, territories, persona,
+  name, questsCreated, questsJoined, guilds, companies, services, topics, territories, persona,
 }: {
-  name: string; questsCreated: any[]; questsJoined: any[]; guilds: any[]; pods: any[];
+  name: string; questsCreated: any[]; questsJoined: any[]; guilds: any[];
   companies: any[]; services: any[]; topics: any[]; territories: any[]; persona: PersonaType;
 }) {
   const sentences: string[] = [];
@@ -254,7 +254,6 @@ function ActivitySummary({
     const parts: string[] = [];
     if (questsCreated.length > 0) parts.push(`${questsCreated.length} quest${questsCreated.length > 1 ? "s" : ""}`);
     if (guilds.length > 0) parts.push(`${guilds.length} guild${guilds.length > 1 ? "s" : ""}`);
-    if (pods.length > 0) parts.push(`${pods.length} pod${pods.length > 1 ? "s" : ""}`);
     if (companies.length > 0) parts.push(`${companies.length} organization${companies.length > 1 ? "s" : ""}`);
     sentences.push(`${name} is actively involved in ${parts.join(", ")}.`);
   }
@@ -347,7 +346,7 @@ function UserProfileInner() {
   };
 
   const {
-    profile, topics, territories, guilds, pods, companies,
+    profile, topics, territories, guilds, companies,
     questsCreated, questsJoined, proposals, fundedQuests, services, pausedServiceCount,
     isLoading, isError,
   } = useProfileData(id);
@@ -402,7 +401,6 @@ function UserProfileInner() {
 
   // Filter masked items from profile data (only for visitors, not own profile)
   const filteredGuilds = guilds.filter((g: any) => !isMasked("GUILD", g.guildId));
-  const filteredPods = pods.filter((p: any) => !isMasked("POD", p.podId));
   const filteredCompanies = companies.filter((c: any) => !isMasked("COMPANY", c.companyId));
   const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
   const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
@@ -523,7 +521,7 @@ function UserProfileInner() {
   const persona = profile.personaType;
   const canSeePrivate = isOwnProfile || viewerIsAdmin;
   const serviceLabel = getLabel("service.label_plural", persona);
-  const totalEntities = filteredGuilds.length + filteredPods.length + filteredCompanies.length;
+  const totalEntities = filteredGuilds.length + filteredCompanies.length;
 
   return (
     <PageShell>
@@ -748,19 +746,6 @@ function UserProfileInner() {
                       </div>
                     </Link>
                   ))}
-                  {filteredPods.slice(0, 2).map((pm: any) => (
-                    <Link key={pm.id} to={`/pods/${pm.podId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9 rounded-lg">
-                          <AvatarFallback><CircleDot className="h-4 w-4" /></AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <h4 className="font-display font-semibold text-sm truncate">{pm.pod?.name}</h4>
-                          <p className="text-[10px] text-muted-foreground capitalize">{t("uiUserProfile.pod")} {pm.role?.toLowerCase()}</p>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
                   {filteredCompanies.slice(0, 2).map((cm: any) => (
                     <Link key={cm.id} to={`/companies/${cm.companyId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
                       <div className="flex items-center gap-3">
@@ -786,7 +771,6 @@ function UserProfileInner() {
               questsCreated={filteredQuestsCreated}
               questsJoined={filteredQuestsJoined}
               guilds={filteredGuilds}
-              pods={filteredPods}
               companies={filteredCompanies}
               services={filteredServices}
               topics={topics}
@@ -803,7 +787,6 @@ function UserProfileInner() {
               {filteredGuilds.length > 0 && <StatCard icon={Shield} label={t("uiUserProfile.guilds")} count={filteredGuilds.length} onClick={() => setListDialog("guilds")} />}
               {followedGuildsCount > 0 && <StatCard icon={Shield} label={t("uiUserProfile.guildsFollowed")} count={followedGuildsCount} onClick={() => setFollowedEntityDialog("GUILD")} />}
               {followedQuestsCount > 0 && <StatCard icon={Compass} label={t("uiUserProfile.questsFollowed")} count={followedQuestsCount} onClick={() => setFollowedEntityDialog("QUEST")} />}
-              {filteredPods.length > 0 && <StatCard icon={CircleDot} label={t("uiUserProfile.pods")} count={filteredPods.length} onClick={() => setListDialog("pods")} />}
               {filteredCompanies.length > 0 && <StatCard icon={Building2} label={t("uiUserProfile.organizations")} count={filteredCompanies.length} onClick={() => setListDialog("companies")} />}
               {filteredServices.length > 0 && <StatCard icon={Briefcase} label={serviceLabel} count={filteredServices.length} onClick={() => setListDialog("services")} />}
             </div>
@@ -963,26 +946,6 @@ function UserProfileInner() {
             </section>
 
             <section>
-              <h3 className="font-display font-semibold mb-3">{t("uiUserProfile.pods2")}{pods.length})</h3>
-              <EntityGrid items={pods} emptyMsg="Not part of any pods yet." renderItem={(pm: any) => (
-                <Link key={pm.id} to={`/pods/${pm.podId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10 rounded-lg">
-                      <AvatarFallback><CircleDot className="h-4 w-4" /></AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0">
-                      <h4 className="font-display font-semibold truncate">{pm.pod?.name}</h4>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <Badge variant="secondary" className="text-[10px] capitalize">{pm.role?.toLowerCase()}</Badge>
-                        <Badge variant="outline" className="text-[10px] capitalize">{pm.pod?.type?.toLowerCase().replace(/_/g, " ")}</Badge>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              )} />
-            </section>
-
-            <section>
               <h3 className="font-display font-semibold mb-3">{t("uiUserProfile.organizations2")}{companies.length})</h3>
               <EntityGrid items={companies} emptyMsg="Not part of any organizations yet." renderItem={(cm: any) => (
                 <Link key={cm.id} to={`/companies/${cm.companyId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
@@ -1071,21 +1034,18 @@ function UserProfileInner() {
             listDialog === "quests-created" ? t("uiUserProfile.questsCreated2") :
             listDialog === "quests-joined" ? t("uiUserProfile.questsJoined2") :
             listDialog === "guilds" ? t("uiUserProfile.guilds") :
-            listDialog === "pods" ? t("uiUserProfile.pods") :
             listDialog === "companies" ? t("uiUserProfile.organizations") :
             listDialog === "services" ? serviceLabel : ""
           }
           icon={
             listDialog === "quests-created" || listDialog === "quests-joined" ? Compass :
             listDialog === "guilds" ? Shield :
-            listDialog === "pods" ? CircleDot :
             listDialog === "companies" ? Building2 : Briefcase
           }
           items={
             listDialog === "quests-created" ? filteredQuestsCreated.map((q: any) => ({ id: q.id, name: q.title, imageUrl: q.cover_image_url, subtitle: (q.status || "draft").toLowerCase().replace(/_/g, " "), link: `/quests/${q.id}` })) :
             listDialog === "quests-joined" ? filteredQuestsJoined.map((qm: any) => ({ id: qm.questId || qm.quest_id || qm.quest?.id, name: qm.quest?.title || "Quest", imageUrl: qm.quest?.cover_image_url, link: `/quests/${qm.questId || qm.quest_id || qm.quest?.id}` })) :
             listDialog === "guilds" ? filteredGuilds.map((gm: any) => ({ id: gm.guildId, name: gm.guild?.name || "Guild", imageUrl: gm.guild?.logo_url, subtitle: gm.role?.toLowerCase(), link: `/guilds/${gm.guildId}` })) :
-            listDialog === "pods" ? filteredPods.map((pm: any) => ({ id: pm.podId, name: pm.pod?.name || "Pod", subtitle: pm.role?.toLowerCase(), link: `/pods/${pm.podId}` })) :
             listDialog === "companies" ? filteredCompanies.map((cm: any) => ({ id: cm.companyId, name: cm.company?.name || "Organization", imageUrl: cm.company?.logo_url, subtitle: cm.role?.toLowerCase(), link: `/companies/${cm.companyId}` })) :
             listDialog === "services" ? filteredServices.map((s: any) => ({ id: s.id, name: s.title, imageUrl: s.image_url, subtitle: s.price_amount != null ? (s.price_amount === 0 ? t("uiUserProfile.free") : formatPrice(s.price_amount, s.price_currency, i18n.language) ?? undefined) : undefined, link: `/services/${s.id}` })) :
             []

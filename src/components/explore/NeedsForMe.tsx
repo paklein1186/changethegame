@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { fetchOpportunities, opportunitiesQueryKey } from "@/components/opportunities/OpportunitiesPanel";
 import { capabilityLabel } from "@/lib/capabilityText";
 import { selectNeedsForMe } from "@/lib/needsForMe";
+import { useOfferHelp } from "@/hooks/useOfferHelp";
 
 const FIRST = 6;
 
@@ -74,6 +75,9 @@ export function NeedsForMe({ userId, onWiden }: { userId: string; onWiden: (scop
     },
     onError: () => toast.error(t("matchOpportunities.feedbackFailed")),
   });
+
+  // « Je peux aider » : un besoin écrit ouvre le formulaire de réponse (fiche d'apport), un besoin supposé garde le retour personnel.
+  const offerHelp = useOfferHelp((matchId) => feedback.mutate({ id: matchId, verdict: "help" }));
 
   const skillsHref = `/users/${userId}?tab=competences`;
 
@@ -173,7 +177,7 @@ export function NeedsForMe({ userId, onWiden }: { userId: string; onWiden: (scop
                           <span className="text-xs font-medium text-primary">{t("matchOpportunities.helpOffered")}</span>
                         ) : (
                           <Button size="sm" className="h-7 text-xs gap-1" disabled={feedback.isPending}
-                            onClick={() => feedback.mutate({ id: n.matchId, verdict: "help" })}>
+                            onClick={() => offerHelp(n.matchId, n.kind)}>
                             <HandHeart className="h-3.5 w-3.5" /> {t("matchOpportunities.iCanHelp")}
                           </Button>
                         )}

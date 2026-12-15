@@ -30,7 +30,6 @@ export const NOTIFICATION_THEMES: NotificationTheme[] = [
     rows: [
       { key: "notify_invitations_to_units", labelKey: "invitations" },
       { key: "notify_new_join_requests_guilds", labelKey: "joinRequestsGuilds", managersOnly: true },
-      { key: "notify_new_join_requests_pods", labelKey: "joinRequestsPods", managersOnly: true },
       { key: "notify_new_partnership_requests", labelKey: "partnershipRequests", managersOnly: true },
     ],
   },
@@ -90,7 +89,7 @@ export const PLATFORM_ALERT_KEYS: { key: PrefKey; labelKey: string }[] = [
   { key: "notify_system_errors", labelKey: "errors" },
 ];
 
-/** Thèmes montrés à une personne : les lignes des responsables seulement si elle gère une guilde, un pod ou une organisation. */
+/** Thèmes montrés à une personne : les lignes des responsables seulement si elle gère une guilde ou une organisation. */
 export function themesFor(isManager: boolean): NotificationTheme[] {
   return NOTIFICATION_THEMES
     .map((th) => ({ ...th, rows: th.rows.filter((r) => isManager || !r.managersOnly) }))

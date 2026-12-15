@@ -7,7 +7,7 @@ export default function CompaniesInfoPage() {
     <ContentPageShell title={t("pages.companiesInfo.title")} subtitle={t("pages.companiesInfo.subtitle")}>
       <ContentSection title={t("uiCompaniesInfoPage.traditionalOrganizationsInChangethegame")}>
         <p>{t("uiCompaniesInfoPage.traditionalOrganizationsRepresentTheProfessionalWorld")}</p>
-        <ContentList items={[t("uiCompaniesInfoPage.attachYourselfToAnOrganization"), t("uiCompaniesInfoPage.createOrJoinOrganizationQuests"), t("uiCompaniesInfoPage.offerServicesAsAnOrganization"), t("uiCompaniesInfoPage.buildTeamsAndPods")]} />
+        <ContentList items={[t("uiCompaniesInfoPage.attachYourselfToAnOrganization"), t("uiCompaniesInfoPage.createOrJoinOrganizationQuests"), t("uiCompaniesInfoPage.offerServicesAsAnOrganization"), t("uiCompaniesInfoPage.buildTeams")]} />
       </ContentSection>
 
       <ContentCTA links={[
