@@ -35,6 +35,7 @@ import { GraphView } from "@/components/graph/GraphView";
 import { BioregionMembersSection } from "@/components/territory/BioregionMembersSection";
 import { PiContextSetter } from "@/components/assistant/PiContextSetter";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { useTerritoryDetail, useTerritoryStats } from "@/hooks/useTerritoryDetail";
 import { fetchBalancesIfMine } from "@/lib/profileBalances";
 
@@ -114,6 +115,7 @@ function useTerritoryAncestors(territoryId: string | undefined) {
   });
 }
 
+// Un nombre, lisible sans compte (territory_member_count) : user_territories reste fermé aux visiteurs.
 function useTerritoryMemberCount(territoryId: string | undefined) {
   return useQuery({
     queryKey: ["territory-member-count", territoryId],
@@ -122,14 +124,9 @@ function useTerritoryMemberCount(territoryId: string | undefined) {
     queryFn: async () => {
       const { getAllTerritoryIds } = await import("@/lib/territoryIds");
       const ids = await getAllTerritoryIds(territoryId!);
-
-      // Count distinct users across all related territories
-      const { data } = await supabase
-        .from("user_territories")
-        .select("user_id")
-        .in("territory_id", ids);
-      const uniqueUsers = new Set((data ?? []).map((r: any) => r.user_id));
-      return uniqueUsers.size;
+      const { data, error } = await supabase.rpc("territory_member_count" as never, { p_territory_ids: ids } as never);
+      if (error) throw error;
+      return Number(data ?? 0);
     },
   });
 }
@@ -210,29 +207,16 @@ function useTerritoryNaturalSystemCount(territoryId: string | undefined) {
   });
 }
 
+// Nom et photo des stewards, lisibles sans compte (territory_public_stewards) : trust_edges reste fermé aux visiteurs.
 function useTerritoryPortalStewards(territoryId: string | undefined) {
   return useQuery({
     queryKey: ["territory-portal-stewards", territoryId],
     enabled: !!territoryId,
     staleTime: 300_000,
     queryFn: async () => {
-      const { data: edges } = await (supabase
-        .from("trust_edges")
-        .select("from_node_id") as any)
-        .eq("to_node_id", territoryId!)
-        .eq("edge_type", "stewardship")
-        .eq("status", "active")
-        .limit(10);
-
-      const stewardIds = (edges ?? []).map((e: any) => e.from_node_id);
-      if (stewardIds.length === 0) return [];
-
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("user_id, name, avatar_url")
-        .in("user_id", stewardIds);
-
-      return (profiles ?? []) as Array<{ user_id: string; name: string; avatar_url: string | null }>;
+      const { data, error } = await supabase.rpc("territory_public_stewards" as never, { p_territory_id: territoryId } as never);
+      if (error) throw error;
+      return ((data ?? []) as unknown) as Array<{ user_id: string; name: string; avatar_url: string | null }>;
     },
   });
 }
@@ -275,6 +259,7 @@ export default function TerritoryPortal() {
   const tab = searchParams.get("tab") || "portal";
 
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const { data: territory, isLoading } = useTerritoryDetail(id);
   useDocumentTitle(territory?.name);
@@ -401,7 +386,11 @@ export default function TerritoryPortal() {
           <TerritoryStewardInvitation territoryId={resolvedId!} territoryName={territory.name} userId={currentUser.id} />
         )}
 
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <Tabs value={tab} onValueChange={(v) => {
+          // Sans compte, on voit le résumé ; les autres onglets demandent l'inscription (comme guildes, quêtes, organisations).
+          if (!isAuthenticated && v !== "portal") { setAuthPromptOpen(true); return; }
+          setTab(v);
+        }} className="w-full">
           <TabsList className={cn("w-full justify-start overflow-x-auto", "scrollbar-none")}>
             <TabsTrigger value="portal" className="gap-1.5">
               <Globe className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.portal")}
@@ -537,6 +526,7 @@ export default function TerritoryPortal() {
           currentUserId={currentUser.id}
         />
       )}
+      <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel="explore this territory" />
     </PageShell>
   );
 }
