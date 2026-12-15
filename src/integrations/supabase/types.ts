@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -8099,7 +8099,6 @@ export type Database = {
       methodologies: {
         Row: {
           audiences: string[]
-          catalog_guild_id: string | null
           cover_image_url: string | null
           created_at: string
           created_by: string | null
@@ -8126,7 +8125,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           audiences?: string[]
-          catalog_guild_id?: string | null
           cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
@@ -8152,7 +8150,6 @@ export type Database = {
         }
         Update: {
           audiences?: string[]
-          catalog_guild_id?: string | null
           cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
@@ -8177,13 +8174,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "methodologies_catalog_guild_id_fkey"
-            columns: ["catalog_guild_id"]
-            isOneToOne: false
-            referencedRelation: "guilds"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "methodologies_detached_from_id_fkey"
             columns: ["detached_from_id"]
@@ -15810,7 +15800,6 @@ export type Database = {
       create_methodology: {
         Args: {
           p_audiences?: string[]
-          p_catalog_guild_id?: string
           p_cover_image_url?: string
           p_description?: string
           p_facets?: Json
@@ -18177,10 +18166,6 @@ export type Database = {
           p_role_codes: string[]
         }
         Returns: Json
-      }
-      set_methodology_catalog: {
-        Args: { p_guild_id: string; p_methodology_id: string }
-        Returns: boolean
       }
       set_methodology_deleted: {
         Args: { p_deleted: boolean; p_methodology_id: string }
