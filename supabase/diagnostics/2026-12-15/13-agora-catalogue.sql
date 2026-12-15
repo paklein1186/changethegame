@@ -13,7 +13,7 @@ checks(ordre, controle, attendu, obtenu) AS (
      WHERE table_schema = 'public' AND table_name = 'methodologies' AND column_name = 'catalog_guild_id')
   UNION ALL
   SELECT 2, 'clé étrangère vers guilds (ON DELETE SET NULL)', 'guilds/n',
-    (SELECT c.confrelid::regclass::text || '/' || c.confdeltype FROM pg_constraint c
+    (SELECT c.confrelid::regclass::text || '/' || c.confdeltype::text FROM pg_constraint c
      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
      WHERE c.conrelid = 'public.methodologies'::regclass AND c.contype = 'f' AND a.attname = 'catalog_guild_id' LIMIT 1)
   UNION ALL
