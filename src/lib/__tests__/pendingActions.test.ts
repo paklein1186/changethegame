@@ -29,6 +29,11 @@ describe("pendingHref", () => {
     expect(pendingHref(row({ kind: "link_quest", context_type: "QUEST", context_id: "q" }))).toBe("/quests/q/settings?tab=register");
   });
 
+  it("sends a co-host request to the Quests tab of the organisation asked", () => {
+    expect(pendingHref(row({ kind: "quest_cohost", context_type: "GUILD", context_id: "g" }))).toBe("/guilds/g?tab=quests");
+    expect(pendingHref(row({ kind: "quest_cohost", context_type: "COMPANY", context_id: "c" }))).toBe("/companies/c?tab=quests");
+  });
+
   it("opens the integration draft itself", () => {
     expect(pendingHref(row({ kind: "integration_draft", first_id: "d1" }))).toBe("/integrer/d1");
   });

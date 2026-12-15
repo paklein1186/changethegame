@@ -5792,7 +5792,9 @@
     "coHostedWith": "co-organisée avec",
     "guild": "Guilde",
     "coHostAdded": "Co-hôte ajouté",
-    "company": "Entreprise"
+    "company": "Entreprise",
+    "coHostRequested": "Demande envoyée",
+    "coHostRequestedHint": "La structure co-organisera la quête une fois que ses admins auront accepté."
   },
   "uiQuestExploreTab": {
     "failedToGenerateSummary": "Impossible de générer le résumé",
@@ -15159,7 +15161,9 @@
       "need_response_invitation_one": "{{count}} invitation à répondre ensemble à un besoin",
       "need_response_invitation_other": "{{count}} invitations à répondre ensemble à des besoins",
       "quest_escrow_remainder_one": "{{count}} reste de séquestre à distribuer ou rendre",
-      "quest_escrow_remainder_other": "{{count}} restes de séquestre à distribuer ou rendre"
+      "quest_escrow_remainder_other": "{{count}} restes de séquestre à distribuer ou rendre",
+      "quest_cohost_one": "{{count}} quête propose à votre structure de la co-organiser",
+      "quest_cohost_other": "{{count}} quêtes proposent à votre structure de les co-organiser"
     },
     "actions": {
       "booking": "Répondre",
@@ -15180,7 +15184,8 @@
       "territory_steward": "Décider",
       "territory_steward_invitation": "Répondre",
       "need_response_invitation": "Répondre",
-      "quest_escrow_remainder": "Décider"
+      "quest_escrow_remainder": "Décider",
+      "quest_cohost": "Répondre"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -15867,6 +15872,18 @@
     "questEscrowCreditsDistributed": {
       "title": "Crédits reçus",
       "body": "« {{quest}} » : {{credits}} crédits vous sont versés depuis le séquestre de la quête"
+    },
+    "questCohostRequested": {
+      "title": "Co-organiser « {{quest}} » ?",
+      "body": "{{actor}} propose à {{entity}} de co-organiser la quête « {{quest}} » : à accepter ou refuser"
+    },
+    "questCohostAccepted": {
+      "title": "Co-organisation acceptée",
+      "body": "{{entity}} co-organise maintenant la quête « {{quest}} »"
+    },
+    "questCohostDeclined": {
+      "title": "Co-organisation refusée",
+      "body": "{{entity}} ne co-organise pas la quête « {{quest}} »"
     }
   },
   "guildDelete": {

@@ -36,8 +36,10 @@ export function QuestCoHostsManager({
 
   const handleAdd = async (entityType: "GUILD" | "COMPANY", entityId: string) => {
     try {
-      await addCoHost.mutateAsync({ questId, entityType, entityId });
-      toast({ title: t("uiQuestCoHosts.coHostAdded") });
+      const outcome = await addCoHost.mutateAsync({ questId, entityType, entityId });
+      toast(outcome === "added"
+        ? { title: t("uiQuestCoHosts.coHostAdded") }
+        : { title: t("uiQuestCoHosts.coHostRequested"), description: t("uiQuestCoHosts.coHostRequestedHint") });
     } catch (err: any) {
       toast({ title: t("uiQuestCoHosts.failedToAddCoHost"), description: err.message, variant: "destructive" });
     }

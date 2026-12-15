@@ -5792,7 +5792,9 @@
     "coHostedWith": "co-hosted with",
     "guild": "Guild",
     "coHostAdded": "Co-host added",
-    "company": "Company"
+    "company": "Company",
+    "coHostRequested": "Request sent",
+    "coHostRequestedHint": "The organisation will co-host the quest once its admins accept."
   },
   "uiQuestExploreTab": {
     "failedToGenerateSummary": "Failed to generate summary",
@@ -15159,7 +15161,9 @@
       "need_response_invitation_one": "{{count}} invitation to respond to a need together",
       "need_response_invitation_other": "{{count}} invitations to respond to needs together",
       "quest_escrow_remainder_one": "{{count}} escrow remainder to distribute or return",
-      "quest_escrow_remainder_other": "{{count}} escrow remainders to distribute or return"
+      "quest_escrow_remainder_other": "{{count}} escrow remainders to distribute or return",
+      "quest_cohost_one": "{{count}} quest offers your organisation to co-host it",
+      "quest_cohost_other": "{{count}} quests offer your organisation to co-host them"
     },
     "actions": {
       "booking": "Answer",
@@ -15180,7 +15184,8 @@
       "territory_steward": "Decide",
       "territory_steward_invitation": "Answer",
       "need_response_invitation": "Answer",
-      "quest_escrow_remainder": "Decide"
+      "quest_escrow_remainder": "Decide",
+      "quest_cohost": "Answer"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -15867,6 +15872,18 @@
     "questEscrowCreditsDistributed": {
       "title": "Credits received",
       "body": "“{{quest}}”: {{credits}} credits are paid to you from the quest's escrow"
+    },
+    "questCohostRequested": {
+      "title": "Co-host “{{quest}}”?",
+      "body": "{{actor}} offers {{entity}} to co-host the quest “{{quest}}”: accept or decline"
+    },
+    "questCohostAccepted": {
+      "title": "Co-hosting accepted",
+      "body": "{{entity}} now co-hosts the quest “{{quest}}”"
+    },
+    "questCohostDeclined": {
+      "title": "Co-hosting declined",
+      "body": "{{entity}} does not co-host the quest “{{quest}}”"
     }
   },
   "guildDelete": {
