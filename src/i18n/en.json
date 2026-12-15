@@ -9218,7 +9218,8 @@
     "tabOrganizations": "Organisations",
     "tabDuplicates": "Duplicates",
     "tabShares": "Payments and shares",
-    "tabWithdrawals": "Coins withdrawals"
+    "tabWithdrawals": "Coins withdrawals",
+    "tabEscrows": "Escrows"
   },
   "uiAgentActivityTab": {
     "activityFeed": "Activity Feed",
@@ -15271,12 +15272,16 @@
       "escrow_insufficient": "The quest's escrow is not enough for these amounts.",
       "direct_write": "The escrow only changes through funding or a distribution.",
       "campaign_closed": "This campaign no longer accepts contributions.",
-      "not_owner": "Only the person who created the quest, or a platform admin, refunds its funders.",
-      "not_cancelled": "Cancel the quest before refunding its funders."
+      "not_owner": "Only the quest's leads, or a platform admin, refund its funders.",
+      "not_cancelled": "Cancel the quest before refunding its funders.",
+      "no_remainder": "This quest has no escrow remainder to decide.",
+      "remainder_decided": "The escrow remainder has already been distributed or returned.",
+      "not_closed": "The quest must be completed to decide on its escrow remainder.",
+      "self_recipient": "You cannot pay yourself credits from the escrow."
     },
     "contributeTitle": "Contribute credits to “{{title}}”",
     "contributeButton": "Contribute {{amount}} credits",
-    "contributeHint": "The credits are debited from your balance and go to the quest's escrow. If the quest is cancelled, they are returned to you from what remains in the escrow.",
+    "contributeHint": "The credits are debited from your balance and go to the quest's escrow. If the quest is cancelled, or if a remainder is not distributed at its closure, they are returned to you pro rata from what remains in the escrow.",
     "funded": "{{amount}} credits added to the quest's escrow",
     "cancelFailed": "Cancelling the quest failed",
     "refundFunders_one": "{{credits}} credits returned to {{count}} funder.",
@@ -15284,7 +15289,34 @@
     "refundCreator": "{{credits}} budget credits returned to the person who created the quest.",
     "refundNotCovered": "{{credits}} credits could not be returned: they had already been paid out from the escrow.",
     "refundEscrowLeft": "{{credits}} credits remain in the escrow: no recorded debit matches them.",
-    "refundNothing": "Nothing to refund."
+    "refundNothing": "Nothing to refund.",
+    "remainder": {
+      "title": "Escrow remainder: {{credits}} credits",
+      "body_one": "To distribute to contributors or return before {{date}} ({{count}} day left). Without a choice, they will be returned to the funders and the creator's budget, pro rata.",
+      "body_other": "To distribute to contributors or return before {{date}} ({{count}} days left). Without a choice, they will be returned to the funders and the creator's budget, pro rata.",
+      "unbacked": "{{credits}} of these credits have no recorded debit: they can pay contributors but are never returned.",
+      "otherCurrencies": "{{coins}} Coins and {{ctg}} $CTG also remain in the escrow: they are distributed from the Distribution tab.",
+      "distribute": "Distribute to contributors",
+      "return": "Return to funders",
+      "noRecipients": "No contributor can receive credits (contributor or above, or a verified contribution).",
+      "readOnly": "The quest's leads decide.",
+      "returnTitle": "Return the escrow remainder?",
+      "returnBody": "{{credits}} credits go back to the funders and the creator's budget, pro rata to what each contributed. This choice is final.",
+      "returnConfirm": "Return",
+      "distributeTitle": "Distribute the escrow remainder",
+      "distributeBody": "{{credits}} credits in escrow. Enter a whole number per person; what you do not distribute is returned to the funders, pro rata. This choice is final.",
+      "splitEqually": "Split equally",
+      "amountFor": "Credits for {{name}}",
+      "wholeCredits": "Enter whole numbers of credits.",
+      "totals": "{{total}} distributed out of {{escrow}}; {{rest}} returned to the funders.",
+      "distributeConfirm": "Distribute",
+      "cancel": "Cancel",
+      "failed": "The escrow remainder was not processed",
+      "distributedTitle": "Escrow remainder distributed",
+      "returnedTitle": "Escrow remainder returned",
+      "distributedLine_one": "{{credits}} credits paid to {{count}} contributor.",
+      "distributedLine_other": "{{credits}} credits paid to {{count}} contributors."
+    }
   },
   "guildQuestNeeds": {
     "title": "Quest needs ({{count}})",
@@ -15385,7 +15417,9 @@
       "territory_steward_one": "{{count}} stewardship request for your territory",
       "territory_steward_other": "{{count}} stewardship requests for your territory",
       "territory_steward_invitation_one": "{{count}} invitation to join a territory's stewards",
-      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards"
+      "territory_steward_invitation_other": "{{count}} invitations to join a territory's stewards",
+      "quest_escrow_remainder_one": "{{count}} escrow remainder to distribute or return",
+      "quest_escrow_remainder_other": "{{count}} escrow remainders to distribute or return"
     },
     "actions": {
       "booking": "Answer",
@@ -15403,7 +15437,8 @@
       "assistant_proposal": "Publish",
       "entity_edit": "Decide",
       "territory_steward": "Decide",
-      "territory_steward_invitation": "Answer"
+      "territory_steward_invitation": "Answer",
+      "quest_escrow_remainder": "Decide"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -16042,6 +16077,26 @@
     "coinWithdrawalFailed": {
       "title": "Withdrawal not paid",
       "body": "The transfer for your withdrawal of {{coins}} Coins could not go out: the Coins are back in your balance"
+    },
+    "coinWithdrawalRequested": {
+      "title": "Coins withdrawal to decide",
+      "body": "{{name}} requests a Coins withdrawal: to approve or decline"
+    },
+    "questEscrowRemainderOpen": {
+      "title": "Escrow remainder of “{{quest}}”",
+      "body": "{{credits}} credits remain in the escrow: distribute them to contributors or return them before {{date}}. Without a choice, they will be returned to the funders."
+    },
+    "questEscrowRemainderReminder": {
+      "title": "5 days left for the escrow of “{{quest}}”",
+      "body": "{{credits}} credits remain in the escrow: without a choice before {{date}}, they will be returned to the funders."
+    },
+    "questEscrowRefunded": {
+      "title": "Credits returned",
+      "body": "“{{quest}}”: {{credits}} credits are returned to you from the quest's escrow"
+    },
+    "questEscrowCreditsDistributed": {
+      "title": "Credits received",
+      "body": "“{{quest}}”: {{credits}} credits are paid to you from the quest's escrow"
     }
   },
   "guildDelete": {
@@ -17745,7 +17800,13 @@
       "payoutButton": "Pay",
       "rejectTitle": "Decline {{name}}'s withdrawal ({{amount}})?",
       "rejectBody": "The {{coins}} Coins go back to their balance.",
-      "rejectButton": "Decline"
+      "rejectButton": "Decline",
+      "mark_paidTitle": "Mark {{name}}'s withdrawal ({{amount}}) as paid?",
+      "mark_paidBody": "Only if the transfer exists in Stripe. The {{coins}} Coins stay debited and the person is notified.",
+      "mark_paidButton": "Mark as paid",
+      "mark_failedTitle": "Mark {{name}}'s withdrawal ({{amount}}) as failed?",
+      "mark_failedBody": "Only if no transfer exists in Stripe. The {{coins}} Coins return to their balance and the person is notified.",
+      "mark_failedButton": "Mark as failed"
     },
     "error": {
       "admin_required": "Platform admins only.",
@@ -17759,7 +17820,49 @@
       "account_unreadable": "The Stripe account could not be read: request closed, Coins returned.",
       "stripe_refused": "Stripe refused the transfer: request closed, Coins returned.",
       "stripe_uncertain": "Stripe gave no clear answer: the request must be checked in Stripe.",
-      "unknown": "unknown error"
+      "unknown": "unknown error",
+      "own_request": "Nobody decides on their own withdrawal request.",
+      "superadmin_required": "Superadmins only.",
+      "note_required": "Say what you checked in Stripe (at least 10 characters).",
+      "invalid_transfer": "Invalid transfer ID: letters, digits, “_” or “-”.",
+      "not_processing": "This request no longer awaits a check."
+    },
+    "ownRequest": "Your own request: another admin decides it.",
+    "superadminOnly": "Only a superadmin can close it by hand, after checking Stripe.",
+    "markPaid": "Mark as paid",
+    "markFailed": "Mark as failed (return the Coins)",
+    "markedPaid": "{{name}}: request closed as paid.",
+    "markedFailed": "{{name}}: request closed as failed, the Coins are returned.",
+    "manuallyResolved": "closed by hand after checking Stripe",
+    "checkNoteLabel": "What you checked in Stripe (required)",
+    "checkNotePlaceholder": "For example: transfer found in Stripe on 15/12, status paid",
+    "checkNoteHint": "At least 10 characters. The note stays in the history; Stripe IDs are masked there.",
+    "transferLabel": "Transfer ID (optional)",
+    "transferHint": "Kept in the database for reconciliation, never shown again."
+  },
+  "uiAdminEscrows": {
+    "title": "Quest credit escrows",
+    "intro": "Read only. The backed part matches recorded debits (funding and publication budgets); it is returned to funders on cancellation or at closure. The unbacked part was filled before 15/12/2026 without a debit: it stays in the escrow, only pays for the quest's work and is never refunded.",
+    "loadFailed": "The escrows could not be loaded. Reload the page.",
+    "none": "No quest has credits in escrow.",
+    "totals_one": "{{count}} quest: {{escrow}} credits in escrow, {{backed}} backed and {{unbacked}} unbacked.",
+    "totals_other": "{{count}} quests: {{escrow}} credits in escrow, {{backed}} backed and {{unbacked}} unbacked.",
+    "colQuest": "Quest",
+    "colStatus": "Status",
+    "colEscrow": "Escrow",
+    "colBacked": "Backed",
+    "colUnbacked": "Unbacked",
+    "colRemainder": "Remainder at closure",
+    "deleted": "deleted",
+    "questStatus": {
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "remainder": {
+      "pending": "to decide before {{date}}",
+      "distributed": "distributed",
+      "returned": "returned",
+      "auto_returned": "returned at the deadline"
     }
   }
 }

@@ -21,7 +21,8 @@ export type PendingKind =
   | "assistant_proposal"
   | "entity_edit"
   | "territory_steward"
-  | "territory_steward_invitation";
+  | "territory_steward_invitation"
+  | "quest_escrow_remainder";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -37,6 +38,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "quest_escrow_remainder",
   "entity_edit",
   "territory_steward",
   "territory_steward_invitation",
@@ -95,6 +97,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "territory_steward_invitation":
       // La personne invitée répond en haut de la page du territoire, sur tous les onglets.
       return `/territories/${id}`;
+    case "quest_escrow_remainder":
+      // Le cadre « Reste du séquestre », en haut de la page de la quête close.
+      return `/quests/${id}#escrow-remainder`;
   }
 }
 

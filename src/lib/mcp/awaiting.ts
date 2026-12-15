@@ -17,6 +17,7 @@ export const PENDING_LABELS: Record<string, string> = {
   booking: "service requests to accept or decline",
   guild_application: "applications to a guild to decide",
   quest_proposal: "quests proposed to a guild to activate or decline",
+  quest_escrow_remainder: "credits left in the escrow of a closed quest, to distribute to contributors or return before the deadline",
   entity_edit: "changes suggested to a page the user manages, to accept or decline",
   territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
   territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",

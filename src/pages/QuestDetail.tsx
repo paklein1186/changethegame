@@ -103,6 +103,7 @@ import { QuestLivingTab } from "@/components/living/QuestLivingTab";
 import { ExternalLinksPanel, type ExternalLinkItem } from "@/components/guild/ExternalLinksPanel";
 import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
+import { QuestEscrowRemainderCard } from "@/components/quest/QuestEscrowRemainderCard";
 import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
 import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
@@ -707,6 +708,9 @@ export default function QuestDetail() {
           )}
         </div>
       )}
+
+      {/* Reste du séquestre en crédits d'une quête close : 30 jours pour le distribuer ou le rendre. */}
+      {canAdministerQuest && String(quest.status) === "COMPLETED" && <QuestEscrowRemainderCard questId={quest.id} />}
 
       {quest.cover_image_url && (
         <div className="w-full h-48 md:h-64 rounded-xl overflow-hidden mb-6">

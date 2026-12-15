@@ -120,4 +120,44 @@ describe("Admin › Paiements › Retraits de Coins", () => {
     await waitFor(() => expect(toasts.error).toHaveBeenCalled());
     expect(sb.invoke).not.toHaveBeenCalled();
   });
+
+  it("sa propre demande : boutons grisés, avec l'explication", async () => {
+    const mine = { ...ROWS[0], id: "w-mine", own_request: true };
+    sb.rpc.mockImplementation(async (name: string) => (name === "admin_coin_withdrawals" ? { data: [mine], error: null } : { data: null, error: null }));
+    renderPage();
+    const row = await screen.findByTestId("withdrawal-w-mine");
+    expect(within(row).getByRole("button", { name: fr.uiAdminCoinWithdrawals.approve })).toBeDisabled();
+    expect(within(row).getByRole("button", { name: fr.uiAdminCoinWithdrawals.reject })).toBeDisabled();
+    expect(within(row).getByText(fr.uiAdminCoinWithdrawals.ownRequest)).toBeInTheDocument();
+  });
+
+  it("virement incertain : un·e superadmin le marque versé avec une note obligatoire et l'identifiant facultatif", async () => {
+    const stuck = { ...ROWS[3], can_mark: true };
+    sb.rpc.mockImplementation(async (name: string) => {
+      if (name === "admin_coin_withdrawals") return { data: [stuck], error: null };
+      if (name === "mark_coin_withdrawal_paid") return { data: { id: "w-stuck", status: "completed" }, error: null };
+      return { data: null, error: { message: "inattendu" } };
+    });
+    renderPage();
+    const row = await screen.findByTestId("withdrawal-w-stuck");
+    fireEvent.click(within(row).getByRole("button", { name: fr.uiAdminCoinWithdrawals.markPaid }));
+    const confirm = await screen.findByRole("button", { name: fr.uiAdminCoinWithdrawals.confirm.mark_paidButton });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(fr.uiAdminCoinWithdrawals.checkNoteLabel), { target: { value: "Virement trouvé dans Stripe, payé" } });
+    fireEvent.change(screen.getByLabelText(fr.uiAdminCoinWithdrawals.transferLabel), { target: { value: "tr_123" } });
+    expect(confirm).not.toBeDisabled();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(sb.rpc).toHaveBeenCalledWith("mark_coin_withdrawal_paid", {
+      p_withdrawal_id: "w-stuck", p_note: "Virement trouvé dans Stripe, payé", p_transfer_id: "tr_123",
+    }));
+    await waitFor(() => expect(toasts.success).toHaveBeenCalled());
+    expect(sb.invoke).not.toHaveBeenCalled();
+  });
+
+  it("virement incertain : sans droit de le clore, aucun bouton", async () => {
+    renderPage();
+    const row = await screen.findByTestId("withdrawal-w-stuck");
+    expect(within(row).queryByRole("button")).toBeNull();
+    expect(within(row).getByText(fr.uiAdminCoinWithdrawals.superadminOnly)).toBeInTheDocument();
+  });
 });

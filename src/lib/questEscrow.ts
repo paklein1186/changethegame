@@ -14,8 +14,13 @@ import { supabase } from "@/integrations/supabase/client";
  * Le séquestre en crédits (quests.escrow_credits) a ses deux fonctions sœurs :
  * - fund_quest_credits : tout compte connecté apporte des crédits à une campagne en crédits active de la quête
  *   (débit réel de son solde, transaction, ligne quest_funding, somme levée et séquestre d'un bloc) ;
- * - refund_quest_funding : la personne qui a créé une quête annulée (ou un·e admin de la plateforme) rend ce qui a
- *   réellement été débité, aux financeurs puis le budget de publication, au plus le séquestre, une seule fois.
+ * - refund_quest_funding : les responsables d'une quête annulée (ou un·e admin de la plateforme) rendent ce qui a
+ *   réellement été débité, aux financeurs et au budget de publication, au prorata quand le séquestre ne couvre plus
+ *   tout, une seule fois (20270119230000).
+ *
+ * À la clôture, le reste du séquestre en crédits attend 30 jours le choix des responsables (quest_escrow_remainder,
+ * decide_quest_escrow_remainder) : distribuer aux contributeur·ices, ce qui n'est pas distribué étant rendu au
+ * prorata, ou tout rendre. Sans choix, la base le rend d'elle-même à l'échéance.
  */
 
 export type EscrowCurrency = "coins" | "ctg";
@@ -50,7 +55,7 @@ export function escrowErrorKey(message: string | null | undefined): string | nul
 const ESCROW_ERRORS = new Set([
   "sign_in", "invalid_request", "invalid_amount", "not_lead", "balance_insufficient", "invalid_recipients",
   "duplicate_recipient", "not_member", "escrow_insufficient", "direct_write", "campaign_closed", "not_owner",
-  "not_cancelled",
+  "not_cancelled", "no_remainder", "remainder_decided", "not_closed", "self_recipient",
 ]);
 
 /** Le message à montrer : traduit quand la base l'a nommé, le message réel sinon. */
@@ -168,4 +173,136 @@ export async function refundQuestFunding(questId: string): Promise<EscrowResult<
   const { data, error } = await supabase.rpc("refund_quest_funding" as any, { _quest_id: questId });
   if (error) return { data: null, error: error.message };
   return { data: readRefundResult(data), error: null };
+}
+
+// ─── Reste du séquestre à la clôture (20270119230000) ────────────────────────────────────────────────────────────
+
+/** Une personne que la base accepte comme bénéficiaire (règle de distribute_quest_escrow, jamais soi-même). */
+export interface RemainderRecipient {
+  user_id: string;
+  name: string;
+  avatar_url: string | null;
+}
+
+/** Ce que quest_escrow_remainder rend à l'écran de la quête. */
+export interface RemainderState {
+  status: "none" | "pending" | "distributed" | "returned" | "auto_returned";
+  deadline: string | null;
+  escrow_credits: number;
+  backed: number;
+  unbacked: number;
+  coins_escrow: number;
+  ctg_escrow: number;
+  can_decide: boolean;
+  recipients: RemainderRecipient[];
+}
+
+const REMAINDER_STATUSES = new Set(["none", "pending", "distributed", "returned", "auto_returned"]);
+
+/** La réponse de la base, lue sans faire confiance à sa forme. */
+export function readRemainderState(data: unknown): RemainderState {
+  const r = (data ?? {}) as Record<string, unknown>;
+  const status = REMAINDER_STATUSES.has(String(r.status)) ? (String(r.status) as RemainderState["status"]) : "none";
+  const recipients = Array.isArray(r.recipients) ? r.recipients : [];
+  return {
+    status,
+    deadline: typeof r.deadline === "string" ? r.deadline : null,
+    escrow_credits: toCount(r.escrow_credits),
+    backed: toCount(r.backed),
+    unbacked: toCount(r.unbacked),
+    coins_escrow: toCount(r.coins_escrow),
+    ctg_escrow: toCount(r.ctg_escrow),
+    can_decide: r.can_decide === true,
+    recipients: recipients
+      .map((x) => (x ?? {}) as Record<string, unknown>)
+      .filter((x) => typeof x.user_id === "string")
+      .map((x) => ({ user_id: String(x.user_id), name: String(x.name ?? "—"), avatar_url: typeof x.avatar_url === "string" ? x.avatar_url : null })),
+  };
+}
+
+/** Le reste attend une décision : séquestre non vide et statut « pending ». */
+export const remainderOpen = (s: RemainderState) => s.status === "pending" && s.escrow_credits > 0;
+
+/** Jours entiers restant avant l'échéance (0 le jour même ou après). */
+export function remainderDaysLeft(deadline: string | null, now: Date = new Date()): number {
+  if (!deadline) return 0;
+  const ms = new Date(deadline).getTime() - now.getTime();
+  return Number.isFinite(ms) && ms > 0 ? Math.ceil(ms / 86_400_000) : 0;
+}
+
+/** Répartit `total` crédits entiers à parts égales ; les premiers reçoivent le crédit de reste. */
+export function splitEqually(total: number, ids: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  const n = ids.length;
+  const t = Math.max(0, Math.floor(total));
+  if (n === 0) return out;
+  const base = Math.floor(t / n);
+  ids.forEach((id, i) => { out[id] = base + (i < t - base * n ? 1 : 0); });
+  return out;
+}
+
+const WHOLE_CREDITS = /^[0-9]{1,9}$/;
+
+/**
+ * Les montants saisis, prêts pour la base : entiers positifs seulement (une case vide vaut 0), leur total, et
+ * `invalid` dès qu'une saisie n'est pas un entier positif ou nul.
+ */
+export function remainderRecipientsPayload(amounts: Record<string, string | number>): {
+  recipients: { user_id: string; credits: number }[];
+  total: number;
+  invalid: boolean;
+} {
+  let invalid = false;
+  const recipients: { user_id: string; credits: number }[] = [];
+  for (const [user_id, raw] of Object.entries(amounts)) {
+    const text = String(raw ?? "").trim();
+    if (text === "") continue;
+    if (!WHOLE_CREDITS.test(text)) { invalid = true; continue; }
+    const credits = Number(text);
+    if (credits > 0) recipients.push({ user_id, credits });
+  }
+  return { recipients, total: recipients.reduce((sum, r) => sum + r.credits, 0), invalid };
+}
+
+/** Ce que decide_quest_escrow_remainder a fait. */
+export interface RemainderDecision extends RefundResult {
+  distributed: number;
+  recipients: number;
+}
+
+export function readRemainderDecision(data: unknown): RemainderDecision {
+  const r = (data ?? {}) as Record<string, unknown>;
+  return { ...readRefundResult(data), distributed: toCount(r.distributed), recipients: toCount(r.recipients) };
+}
+
+/** Les phrases à montrer après la décision : la distribution, puis le remboursement. */
+export function remainderSummaryLines(r: RemainderDecision): { key: string; params: Record<string, number> }[] {
+  const lines: { key: string; params: Record<string, number> }[] = [];
+  if (r.distributed > 0) lines.push({ key: "questEscrow.remainder.distributedLine", params: { credits: r.distributed, count: r.recipients } });
+  const refund = refundSummaryLines(r).filter((l) => !(l.key === "questEscrow.refundNothing" && lines.length > 0));
+  return [...lines, ...refund];
+}
+
+/** Distribuer (puis rendre le reste) ou tout rendre. La base vérifie qui décide, les bénéficiaires et les montants. */
+export async function decideEscrowRemainder(args: {
+  questId: string;
+  choice: "return" | "distribute";
+  recipients: { user_id: string; credits: number }[];
+  requestId: string;
+}): Promise<EscrowResult<RemainderDecision>> {
+  const { data, error } = await supabase.rpc("decide_quest_escrow_remainder" as any, {
+    p_quest_id: args.questId,
+    p_choice: args.choice,
+    p_recipients: args.choice === "distribute" ? args.recipients : null,
+    p_request_id: args.requestId,
+  });
+  if (error) return { data: null, error: error.message };
+  return { data: readRemainderDecision(data), error: null };
+}
+
+/** L'état du reste du séquestre d'une quête (responsables et admins de la plateforme). */
+export async function fetchRemainderState(questId: string): Promise<EscrowResult<RemainderState>> {
+  const { data, error } = await supabase.rpc("quest_escrow_remainder" as any, { p_quest_id: questId });
+  if (error) return { data: null, error: error.message };
+  return { data: readRemainderState(data), error: null };
 }
