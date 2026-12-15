@@ -21,7 +21,9 @@ export type PendingKind =
   | "assistant_proposal"
   | "entity_edit"
   | "territory_steward"
-  | "territory_steward_invitation";
+  | "territory_steward_invitation"
+  | "need_response"
+  | "need_response_invitation";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -37,9 +39,11 @@ export const PENDING_ORDER: PendingKind[] = [
   "booking",
   "guild_application",
   "quest_proposal",
+  "need_response",
   "entity_edit",
   "territory_steward",
   "territory_steward_invitation",
+  "need_response_invitation",
   "role_request",
   "affiliation",
   "claim",
@@ -95,6 +99,12 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "territory_steward_invitation":
       // La personne invitée répond en haut de la page du territoire, sur tous les onglets.
       return `/territories/${id}`;
+    case "need_response":
+      // Une réponse : sa fiche, où l'on accepte ou refuse ; plusieurs dans la même quête : ses contributions.
+      return a.total === 1 ? `/apports/${a.first_id}` : `/quests/${id}?tab=explore`;
+    case "need_response_invitation":
+      // La fiche de l'apport, où la personne invitée accepte ou refuse (la plus récente s'il y en a plusieurs).
+      return `/apports/${a.first_id}`;
   }
 }
 

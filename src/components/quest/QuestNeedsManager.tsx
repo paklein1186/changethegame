@@ -51,8 +51,16 @@ interface NeedForm {
   status: string;
   /** Besoin public : visible sur la face d'une quête réservée (membres de la guilde, suivi). */
   is_public: boolean;
+  /** Le commanditaire exige un échange découverte (visio) avant d'accepter une réponse (PA, 2026-12-15). */
+  requires_discovery_call: boolean;
+  /** Où l'on parle des réponses : message de groupe privé (par défaut) ou un salon de la quête. */
+  response_channel: "conversation" | "room";
+  response_room_id: string;
 }
-const emptyForm: NeedForm = { title: "", description: "", category: "GENERAL", status: "OPEN", is_public: false };
+const emptyForm: NeedForm = {
+  title: "", description: "", category: "GENERAL", status: "OPEN", is_public: false,
+  requires_discovery_call: false, response_channel: "conversation", response_room_id: "",
+};
 
 interface QuestNeedsManagerProps {
   questId: string;
@@ -111,6 +119,17 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
     enabled: !!questId,
   });
 
+  // Salons de la quête, que le commanditaire peut choisir pour parler des réponses à un besoin.
+  const { data: rooms = [] } = useQuery({
+    queryKey: ["quest-rooms", questId],
+    enabled: !!questId && canEdit && !readOnly,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("discussion_rooms").select("id, name")
+        .eq("scope_type", "QUEST").eq("scope_id", questId).order("sort_order");
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<NeedForm>(emptyForm);
@@ -130,6 +149,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       category: need.category || "GENERAL",
       status: need.status || "OPEN",
       is_public: !!need.is_public,
+      requires_discovery_call: !!need.requires_discovery_call,
+      response_channel: need.response_channel === "room" ? "room" : "conversation",
+      response_room_id: need.response_room_id ?? "",
     });
     setDialogOpen(true);
   };
@@ -143,6 +165,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
       category: form.category,
       status: form.status,
       is_public: form.is_public,
+      requires_discovery_call: form.requires_discovery_call,
+      response_channel: form.response_channel === "room" && form.response_room_id ? "room" : "conversation",
+      response_room_id: form.response_channel === "room" && form.response_room_id ? form.response_room_id : null,
     };
     if (editingId) {
       const { error } = await supabase.from("quest_needs" as any).update(payload).eq("id", editingId);
@@ -304,6 +329,37 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly = false }: Q
               </span>
               <Switch checked={form.is_public} onCheckedChange={(v) => setForm(f => ({ ...f, is_public: v }))} />
             </label>
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <p className="text-sm font-medium">{t("needResponse.settings.title")}</p>
+              <label className="flex items-center justify-between gap-3">
+                <span>
+                  <span className="block text-sm">{t("needResponse.settings.discoveryCall")}</span>
+                  <span className="block text-xs text-muted-foreground">{t("needResponse.settings.discoveryCallHint")}</span>
+                </span>
+                <Switch checked={form.requires_discovery_call}
+                  onCheckedChange={(v) => setForm(f => ({ ...f, requires_discovery_call: v }))} />
+              </label>
+              <div>
+                <label className="text-sm mb-1 block">{t("needResponse.settings.channel")}</label>
+                <Select value={form.response_channel}
+                  onValueChange={(v) => setForm(f => ({ ...f, response_channel: v === "room" ? "room" : "conversation" }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="conversation">{t("needResponse.settings.channelConversation")}</SelectItem>
+                    <SelectItem value="room" disabled={rooms.length === 0}>{t("needResponse.settings.channelRoom")}</SelectItem>
+                  </SelectContent>
+                </Select>
+                {rooms.length === 0 && <p className="mt-1 text-xs text-muted-foreground">{t("needResponse.settings.noRoom")}</p>}
+              </div>
+              {form.response_channel === "room" && rooms.length > 0 && (
+                <Select value={form.response_room_id} onValueChange={(v) => setForm(f => ({ ...f, response_room_id: v }))}>
+                  <SelectTrigger aria-label={t("needResponse.settings.room")}><SelectValue placeholder={t("needResponse.settings.roomPlaceholder")} /></SelectTrigger>
+                  <SelectContent>
+                    {rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>{t("uiQuestNeedsManager.cancel")}</Button>
