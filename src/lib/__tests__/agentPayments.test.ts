@@ -39,4 +39,10 @@ describe("paiement des agents", () => {
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.spend_user_coins\(integer, text, text, text, text\) FROM PUBLIC, anon/);
     expect(sql).toMatch(/WHERE user_id = _user_id AND coalesce\(coins_balance, 0\) >= _amount/);
   });
+
+  it("la boutique de crédits n'affiche que ce qui s'achète vraiment", () => {
+    const code = read("src/pages/CreditShopPage.tsx");
+    expect(code).toMatch(/extraQuestCost, extraGuildCost, extraCourseCost/);
+    expect(code).not.toMatch(/BOOST_|FEATURE_QUEST|ENABLE_AI_PRO|REDUCE_COMMISSION/);
+  });
 });
