@@ -16300,6 +16300,15 @@ export type Database = {
         Args: { p_action: string; p_poll_id: string; p_user_id: string }
         Returns: boolean
       }
+      decision_poll_manager: {
+        Args: {
+          p_audience: string
+          p_guild_id: string
+          p_role_ids: string[]
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       decision_poll_quest_id: { Args: { _poll_id: string }; Returns: string }
       declare_entity_use: {
         Args: {
@@ -17180,6 +17189,14 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
         Returns: boolean
       }
+      guild_action_allows: {
+        Args: { _action: string; _guild_id: string; _user_id: string }
+        Returns: boolean
+      }
+      guild_action_min_level: {
+        Args: { _action: string; _guild_id: string }
+        Returns: number
+      }
       guild_activity: {
         Args: {
           p_cap?: number
@@ -17764,6 +17781,7 @@ export type Database = {
           unread_count: number
         }[]
       }
+      my_guild_action_rights: { Args: { p_guild_id: string }; Returns: Json }
       my_guilds_activity: {
         Args: { p_days?: number }
         Returns: {

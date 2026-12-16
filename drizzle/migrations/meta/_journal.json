@@ -1450,6 +1450,13 @@
       "when": 1797369215318,
       "tag": "0206_territory_public_people",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1797406203871,
+      "tag": "0207_guild_action_levels",
+      "breakpoints": true
     }
   ]
 }
