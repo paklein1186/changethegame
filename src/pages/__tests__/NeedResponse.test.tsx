@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Base simulée : need_response_detail rend la fiche préparée par le test ; chaque appel est noté.
 let detail: any = null;
+let rights = { read: true, write: true };
 const calls: { fn: string; args: any }[] = [];
 const rpc = vi.fn(async (fn: string, args: any) => {
   calls.push({ fn, args });
@@ -13,6 +14,8 @@ const rpc = vi.fn(async (fn: string, args: any) => {
   if (fn === "schedule_need_discovery_call") return { data: { call_url: "https://meet.jit.si/ctg-x", scheduled_at: args.p_at }, error: null };
   if (fn === "set_need_response_shares") return { data: { reconfirm: ["r-b"] }, error: null };
   if (fn === "decide_quest_proposal") return { data: { status: args.p_decision === "accept" ? "ACCEPTED" : "REJECTED" }, error: null };
+  if (fn === "can_access_quest") return { data: rights.read, error: null };
+  if (fn === "quest_accepts_writes") return { data: rights.write, error: null };
   return { data: "ok", error: null };
 });
 vi.mock("@/integrations/supabase/client", () => ({
@@ -20,6 +23,9 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: (fn: string, args: any) => rpc(fn, args),
     from: () => { const b: any = { select: () => b, filter: () => b, eq: () => b, limit: () => b, then: (ok: any) => Promise.resolve({ data: [], error: null }).then(ok) }; return b; },
   },
+}));
+vi.mock("@/components/CommentThread", () => ({
+  CommentThread: ({ targetType, targetId, readOnly }: any) => <div data-testid="thread">{`${targetType}:${targetId}:${readOnly ? "lecture" : "écriture"}`}</div>,
 }));
 vi.mock("@/components/PageShell", () => ({ PageShell: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ id: "me" }) }));
@@ -54,7 +60,7 @@ const renderPage = () => render(
 const called = (fn: string) => calls.filter((c) => c.fn === fn);
 
 describe("Fiche d'apport", () => {
-  beforeEach(() => { calls.length = 0; detail = null; });
+  beforeEach(() => { calls.length = 0; detail = null; rights = { read: true, write: true }; });
 
   it("la personne invitée accepte ou décline par la base, rien ne l'engage avant", async () => {
     detail = base({ role: "invited", my_responder_id: "r-me", porteuse: { user_id: "a", name: "Ana", avatar_url: null },
@@ -66,6 +72,31 @@ describe("Fiche d'apport", () => {
     expect(screen.queryByText("needResponse.accept")).toBeNull();
     fireEvent.click(screen.getByText("needResponse.joinAction"));
     await waitFor(() => expect(called("answer_need_coresponder_invitation")[0]?.args).toEqual({ p_responder_id: "r-me", p_accept: true }));
+  });
+
+  it("la discussion publique est celle de l'apport dans la quête, et se commente depuis la fiche", async () => {
+    detail = base();
+    renderPage();
+    expect((await screen.findByTestId("thread")).textContent).toBe("QUEST_PROPOSAL:p1:écriture");
+    expect(screen.getByText("needResponse.publicHint")).toBeTruthy();
+    expect(called("quest_accepts_writes")[0].args).toEqual({ _quest_id: "q1", _user_id: "me" });
+  });
+
+  it("quête en lecture seule : la discussion se lit sans champ d'écriture", async () => {
+    rights = { read: true, write: false };
+    detail = base();
+    renderPage();
+    expect((await screen.findByTestId("thread")).textContent).toBe("QUEST_PROPOSAL:p1:lecture");
+    expect(screen.getByText("needResponse.publicReadOnly")).toBeTruthy();
+  });
+
+  it("sans accès au contenu de la quête, la discussion ne s'affiche pas", async () => {
+    rights = { read: false, write: false };
+    detail = base();
+    renderPage();
+    await waitFor(() => expect(called("quest_accepts_writes")).toHaveLength(1));
+    expect(screen.queryByTestId("thread")).toBeNull();
+    expect(screen.queryByText("needResponse.publicTitle")).toBeNull();
   });
 
   it("la porteuse ouvre la conversation privée de la réponse", async () => {

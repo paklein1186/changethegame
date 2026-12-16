@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { NeedResponsePublicThread } from "@/components/needs/NeedResponsePublicThread";
 import { CoResponderPicker, type PickedPerson } from "@/components/needs/CoResponderPicker";
 import {
   NEED_RESPONSE_STEPS, acceptBlockers, activeResponders, evenShares, needResponseErrorKey, needResponseStep,
@@ -324,6 +325,9 @@ export default function NeedResponse() {
             </div>
           </section>
         )}
+
+        {/* En parler au grand jour : le fil affiché sous l'apport dans la quête */}
+        <NeedResponsePublicThread proposalId={d.proposal.id} questId={d.quest.id} userId={currentUser.id} />
 
         {/* Décider */}
         {pending && d.can_decide && (

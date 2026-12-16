@@ -17937,7 +17937,10 @@
     },
     "myShare": "Votre part proposée : {{share}} % des crédits demandés",
     "sharesReconfirm_one": "{{count}} co-répondant doit réaccepter sa nouvelle part",
-    "sharesReconfirm_other": "{{count}} co-répondants doivent réaccepter leur nouvelle part"
+    "sharesReconfirm_other": "{{count}} co-répondants doivent réaccepter leur nouvelle part",
+    "publicTitle": "Discussion publique",
+    "publicHint": "Vos commentaires s’affichent aussi sous cet apport, dans la quête : toutes les personnes qui voient son contenu peuvent les lire et y répondre.",
+    "publicReadOnly": "Vous pouvez lire cette discussion, mais pas y écrire : la quête est terminée, ou vous la suivez en lecture seule."
   },
   "planExtra": {
     "title": "Au-delà de votre plan",

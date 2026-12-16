@@ -17937,7 +17937,10 @@
     },
     "myShare": "Your proposed share: {{share}}% of the requested credits",
     "sharesReconfirm_one": "{{count}} co-responder must accept their new share again",
-    "sharesReconfirm_other": "{{count}} co-responders must accept their new share again"
+    "sharesReconfirm_other": "{{count}} co-responders must accept their new share again",
+    "publicTitle": "Public discussion",
+    "publicHint": "Your comments also appear under this contribution in the quest: everyone who can see its content can read and reply to them.",
+    "publicReadOnly": "You can read this discussion but not write in it: the quest is closed, or you follow it as read-only."
   },
   "planExtra": {
     "title": "Beyond your plan",

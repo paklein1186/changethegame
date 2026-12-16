@@ -34,9 +34,11 @@ import {
 interface CommentThreadProps {
   targetType: CommentTargetType;
   targetId: string;
+  /** Lire sans écrire : ni champ, ni « Répondre » (la base refuserait l'envoi). */
+  readOnly?: boolean;
 }
 
-export function CommentThread({ targetType, targetId }: CommentThreadProps) {
+export function CommentThread({ targetType, targetId, readOnly = false }: CommentThreadProps) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { toast } = useToast();
@@ -319,7 +321,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
                 <Button variant="ghost" size="sm" className={`h-7 px-2 ${voted ? "text-primary" : "text-muted-foreground hover:text-primary"}`} onClick={() => handleUpvote(comment.id)}>
                   <ThumbsUp className="h-3.5 w-3.5 mr-1" fill={voted ? "currentColor" : "none"} />{comment.upvote_count}
                 </Button>
-                {!isReply && (
+                {!isReply && !readOnly && (
                   <Button variant="ghost" size="sm" className="h-7 px-2 text-muted-foreground hover:text-primary" onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}>
                     <MessageSquare className="h-3.5 w-3.5 mr-1" />{t("uiCommentThread.reply")}
                   </Button>
@@ -397,7 +399,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
     <div className="space-y-4">
       {topLevel.length === 0 && deletedTopLevel.length === 0 && <p className="text-sm text-muted-foreground italic py-4">{t("uiCommentThread.noCommentsYetStartTheConversation")}</p>}
       {[...deletedTopLevel, ...topLevel].map((comment) => renderComment(comment))}
-      <div className="pt-4 border-t border-border">
+      {!readOnly && <div className="pt-4 border-t border-border">
         <div className="flex gap-3">
           <Avatar className="h-8 w-8 mt-1"><AvatarImage src={currentUser.avatarUrl} /><AvatarFallback>{currentUser.name[0]}</AvatarFallback></Avatar>
           <div className="flex-1">
@@ -433,7 +435,7 @@ export function CommentThread({ targetType, targetId }: CommentThreadProps) {
             </div>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Delete confirmation dialog */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
