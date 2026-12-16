@@ -290,7 +290,8 @@ export function MentionTextarea({
       {showSuggestions && dropdownPos && createPortal(
         <div
           ref={dropdownRef}
-          className="fixed z-[9999] w-72 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover shadow-lg"
+          // pointer-events-auto : dans un panneau modal, le reste de la page ne reçoit plus les touches.
+          className="pointer-events-auto fixed z-[9999] w-72 max-h-56 overflow-y-auto rounded-lg border border-border bg-popover shadow-lg"
           style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
         >
           {loading && suggestions.length === 0 && (

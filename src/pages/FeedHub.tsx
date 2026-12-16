@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageShell } from "@/components/PageShell";
 import { DestinationPostComposer } from "@/components/feed/DestinationPostComposer";
+import { PostComposerSheet } from "@/components/feed/PostComposerSheet";
 import { PostCard } from "@/components/feed/PostCard";
 import { FeedSortControl, type FeedSortMode } from "@/components/feed/FeedSortControl";
 import { FeedDisplayToggle, type FeedDisplayMode } from "@/components/feed/FeedDisplayToggle";
@@ -12,6 +13,7 @@ import { PostTile } from "@/components/feed/PostTile";
 import { QuestNewsCard } from "@/components/feed/QuestNewsCard";
 import { FilGroupRow, FilInteractionRow, FilNewEntityCard, FilNewQuestCard } from "@/components/feed/FilEntries";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePostUpvotes } from "@/hooks/usePostUpvote";
 import { useFilStream, useLinkedPost } from "@/hooks/useFilStream";
 import { sortPosts } from "@/lib/feedSort";
@@ -19,7 +21,7 @@ import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import type { FeedPostWithAttachments } from "@/hooks/useFeedPosts";
 import type { NewsItem } from "@/lib/networkNews";
 import {
-  FIL_KIND_FILTERS, filSearchFromState, filStateFromSearch, groupFilItems, onlyPosts, toggleFilKind,
+  FIL_KIND_FILTERS, countFilFilters, filSearchFromState, filStateFromSearch, groupFilItems, onlyPosts, toggleFilKind,
   type FilFilters, type FilItem, type FilKindFilter, type FilScope,
 } from "@/lib/filStream";
 import { ChevronDown, Loader2, SlidersHorizontal, Hash, MapPin, Rss, X } from "lucide-react";
@@ -28,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 /** Une nouvelle de quête du Fil, sous la forme que lit `QuestNewsCard`. */
@@ -43,12 +46,14 @@ const asNews = (item: FilItem): NewsItem => ({
  * chronologique, lu par `fil_stream` page par page ; filtres de portée (Partout / Mes suivis), de sorte, de source,
  * de thèmes, de territoires et recherche. Les anciennes vues (`?view=following|activity`) mènent aux filtres
  * correspondants, `?post=` à la publication.
+ * Sur téléphone, l'écran va aux contenus (PA, 2026-12-16) : « Poster » et l'icône des filtres ouvrent des panneaux.
  */
 export default function FeedHub() {
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.feed"));
   const { session } = useAuth();
   const isLoggedIn = !!session;
+  const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const { scope: urlScope, kinds } = filStateFromSearch(searchParams);
   // « Mes suivis » demande un compte.
@@ -153,6 +158,13 @@ export default function FeedHub() {
     setSearchInput("");
   };
 
+  // Sur téléphone la portée, les sortes et la recherche sont aussi dans le panneau : on les compte et on les efface.
+  const filterCount = countFilFilters({ ...filters, search: searchInput });
+  const clearEverything = () => {
+    clearFilters();
+    setState({ scope: "all", kinds: [...FIL_KIND_FILTERS] });
+  };
+
   const gridMode = postsOnly && displayMode !== "list";
   const gridClasses: Record<Exclude<FeedDisplayMode, "list">, string> = {
     small: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3",
@@ -182,126 +194,182 @@ export default function FeedHub() {
     }
   };
 
+  // Les mêmes réglages servent la page sur ordinateur et le panneau « Filtres » sur téléphone.
+  const scopeAndKinds = (
+    <div className="flex flex-wrap items-center gap-2">
+      {isLoggedIn && (
+        <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setState({ scope: v as FilScope })}
+          className="justify-start" aria-label={t("fil.scope.label")}>
+          <ToggleGroupItem value="all" size="sm">{t("fil.scope.all")}</ToggleGroupItem>
+          <ToggleGroupItem value="following" size="sm">{t("fil.scope.following")}</ToggleGroupItem>
+        </ToggleGroup>
+      )}
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("fil.kinds.label")}>
+        {FIL_KIND_FILTERS.map((kind) => (
+          <Button key={kind} size="sm" variant={kinds.includes(kind) ? "default" : "outline"} className="h-7 text-xs"
+            aria-pressed={kinds.includes(kind)} onClick={() => setState({ kinds: toggleFilKind(kinds, kind) })}>
+            {t(`fil.kinds.${kind}`)}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+  const searchField = (
+    <div className="relative flex-1 min-w-[200px]">
+      <Input placeholder={t("fil.search")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} className="h-9 text-sm pl-3 pr-8" />
+      {searchInput && (
+        <button className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchInput("")} aria-label={t("filters.clear")}>
+          <X className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      )}
+    </div>
+  );
+  const detailedFilters = (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("fil.filters.where")}</p>
+          <Select value={sourceFilter} onValueChange={setSourceFilter}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {SOURCE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("filters.contentType")}</p>
+          <Select value={contentTypeFilter} onValueChange={setContentTypeFilter}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {CONTENT_TYPE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {contentTypeFilter !== "all" && <p className="mt-1 text-[11px] text-muted-foreground">{t("fil.filters.mediaPostsOnly")}</p>}
+        </div>
+      </div>
+
+      {topics.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><Hash className="h-3 w-3" /> {t("filters.topics")}</p>
+            {selectedTopicIds.length > 0 && (
+              <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTopicIds([])}>{t("filters.clear")}</Button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {topics.map((topic) => (
+              <Badge key={topic.id} variant={selectedTopicIds.includes(topic.id) ? "default" : "outline"} className="cursor-pointer text-xs"
+                onClick={() => toggle(setSelectedTopicIds, topic.id)}>
+                {topic.name}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {territories.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t("filters.territories")}</p>
+            {selectedTerritoryIds.length > 0 && (
+              <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTerritoryIds([])}>{t("filters.clear")}</Button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {territories.map((territory) => (
+              <Badge key={territory.id} variant={selectedTerritoryIds.includes(territory.id) ? "default" : "outline"} className="cursor-pointer text-xs"
+                onClick={() => toggle(setSelectedTerritoryIds, territory.id)}>
+                {territory.name}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <PageShell>
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-primary shadow-playful">
-            <Rss className="h-5 w-5 text-primary-foreground" />
+      <div className="max-w-3xl mx-auto space-y-3 md:space-y-6">
+        {isMobile ? (
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-lg font-bold">{t("feed.title")}</h1>
+            <div className="flex items-center gap-2">
+              {isLoggedIn && <PostComposerSheet />}
+              <Button
+                variant="outline" size="icon" className="relative h-9 w-9" onClick={() => setFiltersOpen(true)}
+                aria-label={filterCount > 0 ? t("fil.filters.openActive", { count: filterCount }) : t("fil.filters.open")}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                {filterCount > 0 && (
+                  <Badge className="absolute -right-1.5 -top-1.5 h-4 min-w-4 justify-center px-1 py-0 text-[10px]">{filterCount}</Badge>
+                )}
+              </Button>
+            </div>
+            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+              {/* Sans focus automatique : le clavier ne doit pas s'ouvrir sur la recherche. */}
+              <SheetContent side="bottom" className="flex max-h-[85dvh] flex-col gap-0 rounded-t-xl p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
+                <SheetHeader className="px-4 pb-3 pt-4 text-left">
+                  <SheetTitle>{t("filters.filters")}</SheetTitle>
+                  <SheetDescription className="sr-only">{t("fil.filters.description")}</SheetDescription>
+                </SheetHeader>
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4">
+                  {searchField}
+                  {scopeAndKinds}
+                  {postsOnly && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <FeedDisplayToggle value={displayMode} onChange={setDisplayMode} />
+                      <FeedSortControl value={sortMode} onChange={setSortMode} />
+                    </div>
+                  )}
+                  {detailedFilters}
+                </div>
+                <div className="flex gap-2 border-t border-border p-4">
+                  <Button variant="outline" className="flex-1" onClick={clearEverything} disabled={filterCount === 0}>{t("filters.clearAll")}</Button>
+                  <Button className="flex-1" onClick={() => setFiltersOpen(false)}>{t("fil.filters.show")}</Button>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
-          <div>
-            <h1 className="text-xl font-bold">{t("feed.title")}</h1>
-            <p className="text-sm text-muted-foreground">{t("fil.subtitle")}</p>
-          </div>
-        </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-primary shadow-playful">
+                <Rss className="h-5 w-5 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold">{t("feed.title")}</h1>
+                <p className="text-sm text-muted-foreground">{t("fil.subtitle")}</p>
+              </div>
+            </div>
 
-        {isLoggedIn && <DestinationPostComposer />}
+            {isLoggedIn && <DestinationPostComposer />}
 
-        <div className="space-y-3">
-          {/* Portée et sortes */}
-          <div className="flex flex-wrap items-center gap-2">
-            {isLoggedIn && (
-              <ToggleGroup type="single" value={scope} onValueChange={(v) => v && setState({ scope: v as FilScope })}
-                className="justify-start" aria-label={t("fil.scope.label")}>
-                <ToggleGroupItem value="all" size="sm">{t("fil.scope.all")}</ToggleGroupItem>
-                <ToggleGroupItem value="following" size="sm">{t("fil.scope.following")}</ToggleGroupItem>
-              </ToggleGroup>
-            )}
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("fil.kinds.label")}>
-              {FIL_KIND_FILTERS.map((kind) => (
-                <Button key={kind} size="sm" variant={kinds.includes(kind) ? "default" : "outline"} className="h-7 text-xs"
-                  aria-pressed={kinds.includes(kind)} onClick={() => setState({ kinds: toggleFilKind(kinds, kind) })}>
-                  {t(`fil.kinds.${kind}`)}
+            <div className="space-y-3">
+              {scopeAndKinds}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {searchField}
+                <Button variant="outline" size="sm" onClick={() => setFiltersOpen(!filtersOpen)} className={cn(filtersOpen && "bg-muted")}>
+                  <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" />
+                  {t("filters.filters")}
+                  {activeFilterCount > 0 && <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">{activeFilterCount}</Badge>}
                 </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 min-w-[200px]">
-              <Input placeholder={t("fil.search")} value={searchInput} onChange={(e) => setSearchInput(e.target.value)} className="h-9 text-sm pl-3 pr-8" />
-              {searchInput && (
-                <button className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setSearchInput("")} aria-label={t("filters.clear")}>
-                  <X className="h-3.5 w-3.5 text-muted-foreground" />
-                </button>
-              )}
-            </div>
-            <Button variant="outline" size="sm" onClick={() => setFiltersOpen(!filtersOpen)} className={cn(filtersOpen && "bg-muted")}>
-              <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" />
-              {t("filters.filters")}
-              {activeFilterCount > 0 && <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">{activeFilterCount}</Badge>}
-            </Button>
-            {activeFilterCount > 0 && (
-              <Button variant="ghost" size="sm" className="text-xs h-7" onClick={clearFilters}>{t("filters.clearAll")}</Button>
-            )}
-            {postsOnly && <FeedDisplayToggle value={displayMode} onChange={setDisplayMode} />}
-            {postsOnly && <FeedSortControl value={sortMode} onChange={setSortMode} />}
-          </div>
-
-          <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
-            <CollapsibleContent className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("fil.filters.where")}</p>
-                  <Select value={sourceFilter} onValueChange={setSourceFilter}>
-                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {SOURCE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <p className="text-xs font-medium mb-1.5 text-muted-foreground">{t("filters.contentType")}</p>
-                  <Select value={contentTypeFilter} onValueChange={setContentTypeFilter}>
-                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {CONTENT_TYPE_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  {contentTypeFilter !== "all" && <p className="mt-1 text-[11px] text-muted-foreground">{t("fil.filters.mediaPostsOnly")}</p>}
-                </div>
+                {activeFilterCount > 0 && (
+                  <Button variant="ghost" size="sm" className="text-xs h-7" onClick={clearFilters}>{t("filters.clearAll")}</Button>
+                )}
+                {postsOnly && <FeedDisplayToggle value={displayMode} onChange={setDisplayMode} />}
+                {postsOnly && <FeedSortControl value={sortMode} onChange={setSortMode} />}
               </div>
 
-              {topics.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><Hash className="h-3 w-3" /> {t("filters.topics")}</p>
-                    {selectedTopicIds.length > 0 && (
-                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTopicIds([])}>{t("filters.clear")}</Button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {topics.map((topic) => (
-                      <Badge key={topic.id} variant={selectedTopicIds.includes(topic.id) ? "default" : "outline"} className="cursor-pointer text-xs"
-                        onClick={() => toggle(setSelectedTopicIds, topic.id)}>
-                        {topic.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {territories.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t("filters.territories")}</p>
-                    {selectedTerritoryIds.length > 0 && (
-                      <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTerritoryIds([])}>{t("filters.clear")}</Button>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {territories.map((territory) => (
-                      <Badge key={territory.id} variant={selectedTerritoryIds.includes(territory.id) ? "default" : "outline"} className="cursor-pointer text-xs"
-                        onClick={() => toggle(setSelectedTerritoryIds, territory.id)}>
-                        {territory.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </CollapsibleContent>
-          </Collapsible>
-        </div>
+              <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
+                <CollapsibleContent className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
+                  {detailedFilters}
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          </>
+        )}
 
         {linkedPost && !posts.has(linkedPost.id) && <div className="space-y-4">{renderPost(linkedPost)}</div>}
 
@@ -317,6 +385,9 @@ export default function FeedHub() {
               <Rss className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
               <p className="text-muted-foreground mb-1">{scope === "following" ? t("fil.emptyFollowing") : t("fil.empty")}</p>
               <p className="text-xs text-muted-foreground">{t("feed.tryAdjusting")}</p>
+              {isMobile && filterCount > 0 && (
+                <Button variant="outline" size="sm" className="mt-3" onClick={clearEverything}>{t("filters.clearAll")}</Button>
+              )}
             </div>
           ) : (
             <div className={gridMode ? gridClasses[displayMode as Exclude<FeedDisplayMode, "list">] : "space-y-3"}>

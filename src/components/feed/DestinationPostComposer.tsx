@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { PostComposer } from "@/components/feed/PostComposer";
+import { PostComposer, type PostDraftState } from "@/components/feed/PostComposer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { User, Users, Building2, MessageSquare } from "lucide-react";
 
@@ -14,7 +14,12 @@ type Destination = {
   icon: React.ReactNode;
 };
 
-export function DestinationPostComposer() {
+interface DestinationPostComposerProps {
+  onPosted?: () => void;
+  onDraftChange?: (state: PostDraftState) => void;
+}
+
+export function DestinationPostComposer({ onPosted, onDraftChange }: DestinationPostComposerProps = {}) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const userId = currentUser.id;
@@ -99,6 +104,8 @@ export function DestinationPostComposer() {
           key={`${selected.contextType}-${selected.contextId}`}
           contextType={selected.contextType}
           contextId={selected.contextId}
+          onPosted={onPosted}
+          onDraftChange={onDraftChange}
         />
       )}
     </div>

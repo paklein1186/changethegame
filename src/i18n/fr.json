@@ -1103,7 +1103,12 @@
     },
     "filters": {
       "where": "Où",
-      "mediaPostsOnly": "Ce filtre ne garde que les publications."
+      "mediaPostsOnly": "Ce filtre ne garde que les publications.",
+      "open": "Ouvrir les filtres",
+      "openActive_one": "Ouvrir les filtres ({{count}} actif)",
+      "openActive_other": "Ouvrir les filtres ({{count}} actifs)",
+      "description": "Choisir ce que montre le Fil",
+      "show": "Voir le Fil"
     },
     "place": {
       "discussion": "Discussion",
@@ -1167,6 +1172,15 @@
       "new_quest_other": "{{count}} nouvelles quêtes",
       "other_one": "{{count}} action",
       "other_other": "{{count}} actions"
+    },
+    "post": {
+      "open": "Poster",
+      "title": "Nouvelle publication",
+      "description": "Écrire et publier dans le Fil",
+      "discardTitle": "Abandonner cette publication ?",
+      "discardText": "Ce que vous avez écrit ou ajouté sera perdu.",
+      "keepWriting": "Continuer à écrire",
+      "discard": "Abandonner"
     }
   },
   "filters": {
