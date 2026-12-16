@@ -19187,6 +19187,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      topic_overview: {
+        Args: { p_limit?: number; p_topic_id: string }
+        Returns: Json
+      }
       transfer_credits: {
         Args: {
           _amount: number
