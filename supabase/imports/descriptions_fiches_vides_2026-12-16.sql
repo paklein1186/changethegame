@@ -1,7 +1,8 @@
 -- Présentations des fiches sans un mot de description (demande de PA, 2026-12-16). Script de données, à exécuter une fois.
 -- Textes courts écrits d'après le site de chaque structure, ou une source publique nommée en fin de texte.
 -- N'écrit que si la description est encore vide et la fiche non supprimée : rejouable, n'écrase jamais un texte saisi.
--- 52 guildes et 44 organisations. Les fiches sans source fiable restent vides (aucune phrase type).
+-- 52 guildes, 44 organisations et 9 quêtes. Les textes des quêtes ne reprennent que leurs propres tâches et besoins.
+-- Les fiches sans source fiable restent vides (aucune phrase type).
 -- Aucune autre colonne n'est modifiée.
 BEGIN;
 
@@ -399,6 +400,29 @@ Source : ulteria.fr')
 ) AS v(id, texte)
 WHERE c.id = v.id AND coalesce(btrim(c.description), '') = '' AND NOT coalesce(c.is_deleted, false);
 
+UPDATE public.quests q SET description = v.texte
+FROM (VALUES
+  -- Nourrir capitalisation SPW
+  ('77268306-7fcf-4f47-988a-330c75a7c54f'::uuid, 'Rédiger une fiche de capitalisation pour le Service public de Wallonie (SPW) : rassembler notes, retours de terrain et indicateurs, en tirer les apprentissages clés, mettre le document en forme, puis le faire valider et archiver. La quête suit aussi la clôture de l’appel à projets « Tiers-lieux ruraux wallons », dans lequel Trois-Tiers a accompagné 22 tiers-lieux.'),
+  -- Make SfL 2026 happen, preparatory sprint
+  ('71e6cf43-4914-4a8f-bb0b-9bad60a34325'::uuid, 'Preparatory sprint for Spaces for Life 2026: review the budget and conditions, plan the event (access, schedule), secure sponsoring, and update the website and presentation deck.'),
+  -- Sponsoring leads
+  ('f8223a02-c9a3-4605-b1b2-520664f199ed'::uuid, 'Find sponsors for Spaces for Life, the European learning network on viable impact real estate: gather leads and contact potential partners, including in Belgium.'),
+  -- Onboard an agent to help us
+  ('f36a6549-d523-4fab-8a02-882b8393d3fc'::uuid, 'Set up a digital agent to support the daily work of Trois-Tiers: identify the main friction points it should solve, build and host it, give it a voice that fits the guild’s values, then test it with a small group.'),
+  -- Reach out to more potential guilds
+  ('ce23f450-0d9f-4cee-910c-5bde2244b592'::uuid, 'Contact networks and organisations that could have their guild on Changethegame, and add them to the platform. Each subtask follows one of them.'),
+  -- Debug existing features
+  ('40b2da4e-55f6-4021-8386-456fed022be8'::uuid, 'Fix and clarify what already exists on Changethegame: onboarding, XP and credits, e-mail sending and settings, Google Calendar sync, and the ways to support quests with credits or money.'),
+  -- Reach out to stakeholders for 5th of March and build up
+  ('fe418005-6688-4098-8ac9-755e4c87b046'::uuid, 'Contact Spaces for Life stakeholders ahead of 5 March 2026: an e-mail to the whole list to announce the date and ask three questions, then individual messages inviting people to fill in the form.'),
+  -- 10 POC & Protoyping
+  ('9d9ccdd8-8c99-460b-ae4c-aec353d6637f'::uuid, 'Try Changethegame in real conditions through ten proofs of concept and prototypes: present the tool to networks and organisations, and find a territorial actor (NGO, foundation or local authority) ready to host a pilot.'),
+  -- Kick-off a school for storytellers and scenarists with biophilic practices
+  ('14a4ab8d-9c82-45e6-b2d0-e62d5f55dc13'::uuid, 'An idea looking for someone to carry it: a school for storytellers and scriptwriters with biophilic practices. Its initiator has no room to lead it for now and is looking for a person or collective ready to take it on.')
+) AS v(id, texte)
+WHERE q.id = v.id AND coalesce(btrim(q.description), '') = '' AND NOT coalesce(q.is_deleted, false);
+
 COMMIT;
 
 -- Contrôle : fiches non supprimées encore sans description.
@@ -406,4 +430,7 @@ SELECT 'guildes' AS fiches, count(*) FILTER (WHERE coalesce(btrim(description), 
 FROM public.guilds WHERE NOT coalesce(is_deleted, false)
 UNION ALL
 SELECT 'organisations', count(*) FILTER (WHERE coalesce(btrim(description), '') = ''), count(*)
-FROM public.companies WHERE NOT coalesce(is_deleted, false);
+FROM public.companies WHERE NOT coalesce(is_deleted, false)
+UNION ALL
+SELECT 'quêtes', count(*) FILTER (WHERE coalesce(btrim(description), '') = ''), count(*)
+FROM public.quests WHERE NOT coalesce(is_deleted, false);
