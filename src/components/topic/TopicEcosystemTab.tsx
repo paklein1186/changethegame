@@ -12,6 +12,7 @@ import {
   Users, Search, User,
 } from "lucide-react";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
+import { highlightExcerpt } from "@/lib/territoryHighlights";
 import { matchesSearch } from "@/lib/searchText";
 
 interface Props {
@@ -141,7 +142,7 @@ export function TopicEcosystemTab({ topicId }: Props) {
                     <div className="min-w-0 flex-1">
                       <h4 className="font-display font-semibold text-sm truncate">{item[section.nameField]}</h4>
                       {item.description && (
-                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{item.description}</p>
+                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{highlightExcerpt(item.description)}</p>
                       )}
                     </div>
                   </div>

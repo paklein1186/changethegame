@@ -52,7 +52,7 @@ export default function TopicHouse() {
 
   const isCreativeUniverse = persona === "CREATIVE";
   const TopicIcon = topic?.slug ? getTopicIcon(topic.slug) : (isCreativeUniverse ? Sparkles : Hash);
-  const typeLabel = isCreativeUniverse ? "House" : "Topic";
+  const typeLabel = t(isCreativeUniverse ? "uiTopicHouse.typeHouse" : "uiTopicHouse.typeTopic");
 
   const quests = (topicQuests || []).filter((q: any) => !q.is_draft);
   const guilds = (topicGuilds || []).filter((g: any) => !g.is_draft);
@@ -78,25 +78,27 @@ export default function TopicHouse() {
 
         {/* Header */}
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-              <TopicIcon className="h-6 w-6 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-display font-bold text-foreground">{translateTopicName(topic.name, t)}</h1>
-                <Badge variant="secondary" className="text-xs">{typeLabel}</Badge>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <TopicIcon className="h-6 w-6 text-primary" />
               </div>
-              <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                {quests.length > 0 && (
-                  <span className="flex items-center gap-1"><Compass className="h-3 w-3" /> {quests.length} quests</span>
-                )}
-                {guilds.length > 0 && (
-                  <span className="flex items-center gap-1"><Shield className="h-3 w-3" /> {guilds.length} guilds</span>
-                )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h1 className="text-2xl break-words min-w-0 font-display font-bold text-foreground">{translateTopicName(topic.name, t)}</h1>
+                  <Badge variant="secondary" className="text-xs">{typeLabel}</Badge>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-muted-foreground">
+                  {quests.length > 0 && (
+                    <span className="flex items-center gap-1"><Compass className="h-3 w-3" /> {t("uiTopicHouse.quests", { count: quests.length })}</span>
+                  )}
+                  {guilds.length > 0 && (
+                    <span className="flex items-center gap-1"><Shield className="h-3 w-3" /> {t("uiTopicHouse.guilds", { count: guilds.length })}</span>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="ml-auto shrink-0 flex items-center gap-2">
+            <div className="shrink-0 flex items-center gap-2">
               <Button
                 size="sm"
                 variant={isFollowing ? "secondary" : "default"}
@@ -120,7 +122,7 @@ export default function TopicHouse() {
           </TabsList>
 
           <TabsContent value="overview" className="mt-6">
-            <TopicOverviewTab topicId={topic.id} topicName={topic.name} />
+            <TopicOverviewTab topicId={topic.id} topicName={translateTopicName(topic.name, t)} />
           </TabsContent>
 
           <TabsContent value="ecosystem" className="mt-6">

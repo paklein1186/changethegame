@@ -306,7 +306,7 @@ export function QuestProposals({
   return (
     <div className="space-y-6">
       {/* ── Quest Needs ────────────────────────────────── */}
-      <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-5 space-y-3">
         <h3 className="font-display font-semibold flex items-center gap-2 text-sm">
           <Lightbulb className="h-4 w-4 text-primary" /> {t("uiQuestProposals.whatThisQuestNeeds")}
         </h3>

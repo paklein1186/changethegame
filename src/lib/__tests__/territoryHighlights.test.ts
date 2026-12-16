@@ -26,6 +26,12 @@ describe("highlightExcerpt", () => {
     expect(out).not.toMatch(/\s…$/);
     expect(long.startsWith(out.slice(0, -1))).toBe(true);
   });
+  it("shows the text, not the markdown", () => {
+    expect(highlightExcerpt("The **Praxis Hub** is a [sanctuary](https://x.y) for *care*.")).toBe("The Praxis Hub is a sanctuary for care.");
+    expect(highlightExcerpt("# Titre\n- un point")).toBe("Titre un point");
+    expect(highlightExcerpt("Un gras **coupé par la base")).toBe("Un gras coupé par la base");
+    expect(highlightExcerpt("5 * 3 et snake_case_name")).toBe("5 * 3 et snake_case_name");
+  });
   it("shows nothing for an empty or placeholder description", () => {
     expect(highlightExcerpt(null)).toBe("");
     expect(highlightExcerpt("   \n ")).toBe("");
