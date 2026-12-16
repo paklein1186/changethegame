@@ -33,9 +33,22 @@ export function highlightChip(item: { active?: boolean | null; awaiting_claim?: 
   return null;
 }
 
+/** Les descriptions s'écrivent en markdown : une carte montre le texte, pas les « ** » ni les « # ». */
+export function withoutMarkdown(text: string): string {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(?:#{1,6}|>|[-*+])\s+/gm, "")
+    .replace(/(\*\*|__|~~)(?=\S)([\s\S]*?\S)\1/g, "$2")
+    .replace(/(^|[\s(«"'])\*(?=\S)([^*\n]*\S)\*(?=$|[\s).,;:!?»"'])/gm, "$1$2")
+    .replace(/`([^`\n]+)`/g, "$1")
+    // Une description coupée par la base peut laisser un gras ouvert.
+    .replace(/\*\*/g, "");
+}
+
 /** Une ligne de présentation : la première phrase, coupée à un mot près au-delà de `max` caractères. */
 export function highlightExcerpt(text: string | null | undefined, max = 140): string {
-  const flat = cleanDescription(text).replace(/\s+/g, " ").trim();
+  const flat = withoutMarkdown(cleanDescription(text)).replace(/\s+/g, " ").trim();
   if (!flat) return "";
   const sentence = flat.match(/^.+?[.!?…](?=\s|$)/)?.[0] ?? flat;
   if (sentence.length <= max) return sentence;

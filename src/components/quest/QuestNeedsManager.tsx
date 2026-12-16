@@ -273,9 +273,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
               <div
                 key={need.id}
                 id={needAnchor(need.id)}
-                className={`rounded-lg border bg-card p-3 flex items-start gap-3 scroll-mt-24 ${targetNeed === needAnchor(need.id) ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+                className={`rounded-lg border bg-card p-3 flex flex-wrap sm:flex-nowrap items-start gap-3 scroll-mt-24 ${targetNeed === needAnchor(need.id) ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
               >
-                <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex-1 min-w-[12rem] space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-sm">{need.title}</span>
                     <Badge variant="outline" className={`text-xs ${statusColors[need.status] ?? ""}`}>

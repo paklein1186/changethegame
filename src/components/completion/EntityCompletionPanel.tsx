@@ -87,7 +87,7 @@ export function EntityCompletionPanel({ type, id, name, description, imageUrl, w
   const icon = { presentation: PenLine, picture: ImageIcon, first_need: Target } as const;
 
   return (
-    <section ref={ref} aria-labelledby={`completion-${id}`} className="rounded-2xl border border-primary/25 bg-primary/[0.03] p-4">
+    <section ref={ref} aria-labelledby={`completion-${id}`} className="rounded-2xl border border-primary/25 bg-primary/[0.03] p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 id={`completion-${id}`} className="font-display font-semibold">{t("entityCompletion.title")}</h3>
@@ -113,7 +113,7 @@ export function EntityCompletionPanel({ type, id, name, description, imageUrl, w
                 {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
               </button>
               {isOpen && (
-                <div className="border-t border-border p-3">
+                <div className="border-t border-border p-2 sm:p-3">
                   {s === "picture" && <PictureStep type={type} current={imageUrl ?? ""} website={websiteUrl ?? ""} autoStart={asked === "picture"} onSave={save} />}
                   {s === "presentation" && <PresentationStep type={type} name={name} current={description ?? ""} website={websiteUrl ?? ""}
                     language={i18n.language} autoStart={asked === "presentation"} onSave={save} />}
