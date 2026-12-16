@@ -97,6 +97,17 @@ export function onlyPosts(kinds: FilKindFilter[]): boolean {
   return kinds.length === 1 && kinds[0] === "posts";
 }
 
+/** Combien de filtres écartent quelque chose du Fil : sur téléphone, c'est le seul signe qu'un filtre est actif. */
+export function countFilFilters(filters: FilFilters): number {
+  return (filters.scope === "following" ? 1 : 0)
+    + (filters.kinds.length < FIL_KIND_FILTERS.length ? 1 : 0)
+    + (filters.search.trim() ? 1 : 0)
+    + (filters.source ? 1 : 0)
+    + (filters.media ? 1 : 0)
+    + filters.topicIds.length
+    + filters.territoryIds.length;
+}
+
 export async function fetchFilPage(filters: FilFilters, cursor: { before: string; beforeKey: string } | null): Promise<FilItem[]> {
   const { data, error } = await (supabase as any).rpc("fil_stream", {
     p_scope: filters.scope,

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 import {
-  FIL_KIND_FILTERS, FIL_PAGE_SIZE, dedupeFilItems, filActionKey, filGroupKey, filSearchFromState, filStateFromSearch,
+  DEFAULT_FIL_FILTERS, FIL_KIND_FILTERS, FIL_PAGE_SIZE, countFilFilters, dedupeFilItems, filActionKey, filGroupKey, filSearchFromState, filStateFromSearch,
   filTargetLink, groupFilItems, nextFilCursor, onlyPosts, toggleFilKind, type FilItem,
 } from "../filStream";
 
@@ -206,5 +206,20 @@ describe("links and labels", () => {
     expect(filActionKey({ action: "followed", target_type: "user" })).toBe("fil.action.followed_user");
     expect(filActionKey({ action: "followed", target_type: "guild" })).toBe("fil.action.followed");
     expect(filActionKey({ action: "subtask_deleted", target_type: "subtask" })).toBe("fil.action.other");
+  });
+});
+
+describe("active filters", () => {
+  it("counts nothing on the default Fil, a blank search included", () => {
+    expect(countFilFilters(DEFAULT_FIL_FILTERS)).toBe(0);
+    expect(countFilFilters({ ...DEFAULT_FIL_FILTERS, search: "  " })).toBe(0);
+  });
+
+  it("counts every filter that hides something, scope, kinds and search included", () => {
+    expect(countFilFilters({ ...DEFAULT_FIL_FILTERS, scope: "following" })).toBe(1);
+    expect(countFilFilters({
+      scope: "following", kinds: ["posts", "quests"], search: "eau", source: "GUILD", media: "image",
+      topicIds: ["a", "b"], territoryIds: ["c"],
+    })).toBe(8);
   });
 });

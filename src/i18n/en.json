@@ -1103,7 +1103,12 @@
     },
     "filters": {
       "where": "Where",
-      "mediaPostsOnly": "This filter keeps posts only."
+      "mediaPostsOnly": "This filter keeps posts only.",
+      "open": "Open filters",
+      "openActive_one": "Open filters ({{count}} active)",
+      "openActive_other": "Open filters ({{count}} active)",
+      "description": "Choose what the Feed shows",
+      "show": "See the Feed"
     },
     "place": {
       "discussion": "Discussion",
@@ -1167,6 +1172,15 @@
       "new_quest_other": "{{count}} new quests",
       "other_one": "{{count}} action",
       "other_other": "{{count}} actions"
+    },
+    "post": {
+      "open": "Post",
+      "title": "New post",
+      "description": "Write and publish to the Feed",
+      "discardTitle": "Discard this post?",
+      "discardText": "What you wrote or added will be lost.",
+      "keepWriting": "Keep writing",
+      "discard": "Discard"
     }
   },
   "filters": {

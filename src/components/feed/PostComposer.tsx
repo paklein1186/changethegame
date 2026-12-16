@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { compressImage } from "@/lib/compressImage";
 import { MentionTextarea, extractMentionIds, extractAllMentions, type MentionedUser } from "@/components/MentionTextarea";
@@ -56,9 +56,15 @@ interface PostComposerProps {
   initialTopicIds?: string[];
   /** Discussion room ID */
   roomId?: string;
+  /** Après une publication réussie (fermer le panneau qui contient le champ). */
+  onPosted?: () => void;
+  /** Où en est la saisie : un panneau ne se ferme pas sur un brouillon sans prévenir, ni pendant l'envoi. */
+  onDraftChange?: (state: PostDraftState) => void;
 }
 
-export function PostComposer({ contextType, contextId, showVisibilityPicker = false, initialTerritoryIds, initialTopicIds, roomId }: PostComposerProps) {
+export type PostDraftState = "empty" | "draft" | "sending";
+
+export function PostComposer({ contextType, contextId, showVisibilityPicker = false, initialTerritoryIds, initialTopicIds, roomId, onPosted, onDraftChange }: PostComposerProps) {
   const { t } = useTranslation();
   const currentUser = useCurrentUser();
 
@@ -89,6 +95,9 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
   const docRef = useRef<HTMLInputElement>(null);
 
   const canSubmit = content.trim() || files.length > 0 || link;
+
+  const draftState: PostDraftState = uploading ? "sending" : canSubmit ? "draft" : "empty";
+  useEffect(() => { onDraftChange?.(draftState); }, [draftState, onDraftChange]);
 
   const addFiles = (fileList: FileList | null, forceType?: "IMAGE" | "DOCUMENT") => {
     if (!fileList) return;
@@ -254,6 +263,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
       setSelectedTopicIds([]);
       setVisibility("public");
       toast.success(t("postComposer.toast.published"));
+      onPosted?.();
     } catch (err: any) {
       toast.error(err.message || t("postComposer.toast.publishFailed"));
     } finally {
@@ -277,7 +287,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
             </>
           )}
         </Avatar>
-        <div className="flex-1 space-y-3">
+        <div className="flex-1 min-w-0 space-y-3">
           <PostAsSelector value={postAs} onChange={setPostAs} />
           <MentionTextarea
             value={content}
@@ -305,7 +315,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
                     <img src={f.previewUrl} alt="" className="w-full h-full object-cover" />
                     <button
                       onClick={() => removeFile(f.idx)}
-                      className="absolute top-1 right-1 h-6 w-6 rounded-full bg-background/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-1 right-1 h-6 w-6 rounded-full bg-background/80 flex items-center justify-center md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -404,7 +414,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
       </div>
 
       {/* Action bar */}
-      <div className="flex items-center justify-between border-t border-border pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <div className="flex gap-1">
           <Button
             variant="ghost"
@@ -434,7 +444,7 @@ export function PostComposer({ contextType, contextId, showVisibilityPicker = fa
             <Link2 className="h-4 w-4 mr-1" /> {t("postComposer.link")}
           </Button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {showVisibilityPicker && (
             <Select value={visibility} onValueChange={setVisibility}>
               <SelectTrigger className="h-8 w-[140px] text-xs">

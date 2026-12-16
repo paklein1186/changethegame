@@ -17,7 +17,7 @@ const modes: { key: FeedSortMode; label: string; icon: React.ReactNode }[] = [
 
 export function FeedSortControl({ value, onChange }: FeedSortControlProps) {
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/30 p-1">
+    <div className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-muted/30 p-1">
       {modes.map((m) => (
         <Button
           key={m.key}
