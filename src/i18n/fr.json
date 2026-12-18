@@ -5168,7 +5168,8 @@
       "text": "Après la validation, votre assistant pourra suivre ce réseau et ses projets (site, actualités, et les outils que vous lui branchez) et vous proposer ce qui est nouveau. Rien n'est publié sans vous par défaut.",
       "ready": "Veille préparée : installez-la dans votre assistant",
       "install": "Installer",
-      "failed": "La veille n'a pas pu être préparée"
+      "failed": "La veille n'a pas pu être préparée",
+      "readyPaused": "Veille préparée en pause : vous en avez déjà 3 actives. Reprenez-la à la place d'une autre."
     },
     "form": {
       "quete": "Une quête (mission)",
@@ -16838,7 +16839,9 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "delete": "Supprimer",
-      "deleted": "Veille supprimée"
+      "deleted": "Veille supprimée",
+      "limitHint": "{{count}} veilles actives au plus : mettez-en une en pause pour en reprendre une autre.",
+      "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci."
     }
   },
   "methodologyProposals": {

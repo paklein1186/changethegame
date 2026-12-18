@@ -5168,7 +5168,8 @@
       "text": "After validation, your assistant can follow this network and its projects (website, news, and the tools you connect) and propose what is new. Nothing is published without you by default.",
       "ready": "Watch prepared: install it in your assistant",
       "install": "Install",
-      "failed": "The watch could not be prepared"
+      "failed": "The watch could not be prepared",
+      "readyPaused": "Watch prepared as paused: you already have 3 active. Resume it in place of another."
     },
     "form": {
       "quete": "A quest (mission)",
@@ -16838,7 +16839,9 @@
       "pause": "Pause",
       "resume": "Resume",
       "delete": "Delete",
-      "deleted": "Watch deleted"
+      "deleted": "Watch deleted",
+      "limitHint": "{{count}} active watches at most: pause one to resume another.",
+      "activeLimit": "You already have {{count}} active watches: pause one before resuming this one."
     }
   },
   "methodologyProposals": {

@@ -1,4 +1,4 @@
--- Veille de l'assistant (20270115150000_assistant_watch.sql).
+-- Veille de l'assistant (20270115150000_assistant_watch.sql, limite 20270119400000_assistant_watch_limits.sql).
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/assistant_watch.sql
 -- Transaction annulée à la fin : rien n'est écrit. S'arrête sur « ÉCHEC … ».
 BEGIN;
@@ -89,5 +89,25 @@ SELECT pg_temp.expect('personne ne lit la veille d''un autre',
   pg_temp.ask('f9f00000-0000-4000-8000-000000000002', $q$SELECT count(*)::text FROM public.assistant_watches$q$), '0');
 SELECT pg_temp.expect('personne n''écrit une veille au nom d''un autre',
   pg_temp.ask('f9f00000-0000-4000-8000-000000000002', $q$INSERT INTO public.assistant_watches (user_id, label, guild_id) VALUES ('f9f00000-0000-4000-8000-000000000001', 'X', 'f9f00000-0000-4000-8000-0000000000b1') RETURNING 'ok'$q$), '42501');
+
+
+-- 3 veilles actives au plus, sans limite pour les superadmins ; une veille en pause libère sa place (20270119400000).
+SELECT pg_temp.expect('2e veille active',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$INSERT INTO public.assistant_watches (label, guild_id) VALUES ('Deux', 'f9f00000-0000-4000-8000-0000000000b1') RETURNING 'ok'$q$), 'ok');
+SELECT pg_temp.expect('3e veille active',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$INSERT INTO public.assistant_watches (label, guild_id) VALUES ('Trois', 'f9f00000-0000-4000-8000-0000000000b1') RETURNING 'ok'$q$), 'ok');
+SELECT pg_temp.expect('une 4e veille active est refusée',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$INSERT INTO public.assistant_watches (label, guild_id) VALUES ('Quatre', 'f9f00000-0000-4000-8000-0000000000b1') RETURNING 'ok'$q$), '54000');
+SELECT pg_temp.expect('une 4e veille en pause passe',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$INSERT INTO public.assistant_watches (label, guild_id, active) VALUES ('Quatre', 'f9f00000-0000-4000-8000-0000000000b1', false) RETURNING 'ok'$q$), 'ok');
+SELECT pg_temp.expect('la reprendre est refusé tant que 3 sont actives',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$UPDATE public.assistant_watches SET active = true WHERE label = 'Quatre' RETURNING 'ok'$q$), '54000');
+SELECT pg_temp.expect('mettre une veille en pause',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$UPDATE public.assistant_watches SET active = false WHERE label = 'Deux' RETURNING 'ok'$q$), 'ok');
+SELECT pg_temp.expect('libère la place',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000001', $q$UPDATE public.assistant_watches SET active = true WHERE label = 'Quatre' RETURNING 'ok'$q$), 'ok');
+INSERT INTO public.user_roles (user_id, role) VALUES ('f9f00000-0000-4000-8000-000000000003', 'superadmin');
+SELECT pg_temp.expect('un superadmin n''a pas de limite',
+  pg_temp.ask('f9f00000-0000-4000-8000-000000000003', $q$WITH ins AS (INSERT INTO public.assistant_watches (label, guild_id) SELECT 'Super ' || n, 'f9f00000-0000-4000-8000-0000000000b1' FROM generate_series(1, 12) n RETURNING 1) SELECT count(*)::text FROM ins$q$), '12');
 
 ROLLBACK;
