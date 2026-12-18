@@ -9045,6 +9045,33 @@ export type Database = {
           },
         ]
       }
+      need_suggestion_optouts: {
+        Row: {
+          decided_at: string
+          decided_by: string | null
+          quest_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          decided_at?: string
+          decided_by?: string | null
+          quest_id: string
+        }
+        Update: {
+          decided_at?: string
+          decided_by?: string | null
+          quest_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "need_suggestion_optouts_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: true
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       need_suggestions: {
         Row: {
           category: string
@@ -15895,6 +15922,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      assistant_watch_active_limit: {
+        Args: { p_user: string }
+        Returns: number
+      }
       backfill_quest_ctg_escrow: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -17823,6 +17854,19 @@ export type Database = {
           ref_name: string
           started_at: string
           steps: Json
+        }[]
+      }
+      my_need_suggestions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          created_at: string
+          id: string
+          kind: string
+          label: string
+          priority: number
+          quest_id: string
+          reason: string
         }[]
       }
       my_occupied_seats: {
