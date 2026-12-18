@@ -28,7 +28,7 @@ import {
   type ActorMatch, type Holder, type OrgMatch, type ProjectDecision, type ProjectMatch,
 } from "@/lib/integration/plan";
 import { actorTargets, addsNeeds, applyIntegration, type IntegrationSelection } from "@/lib/integration/apply";
-import { watchFromDossier } from "@/lib/assistantWatch";
+import { isWatchLimitError, watchFromDossier } from "@/lib/assistantWatch";
 import { neighbours, nextToReview, orderDrafts, type DraftNavRow } from "@/lib/integration/navigation";
 import { PAGE_FIELDS, pageChanges, pagePatch, proposedPage, type PageField, type PageValues } from "@/lib/integration/pageUpdate";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -352,10 +352,13 @@ function DraftReview({ draftId }: { draftId: string }) {
         ? { action: { label: t(guildId ? "integrationReview.nav.openGuild" : "integrationReview.nav.openCompany"), onClick: () => navigate(created) }, duration: 12000 }
         : undefined);
       if (prepareWatch) {
-        const { error: watchError } = await (supabase as any).from("assistant_watches")
-          .insert({ ...watchFromDossier(dossier, guildId, questIds), user_id: userId });
+        const watch = { ...watchFromDossier(dossier, guildId, questIds), user_id: userId };
+        let { error: watchError } = await (supabase as any).from("assistant_watches").insert(watch);
+        // Déjà 3 veilles actives : celle-ci est préparée en pause, à reprendre à la place d'une autre.
+        const paused = !!watchError && isWatchLimitError(watchError);
+        if (paused) ({ error: watchError } = await (supabase as any).from("assistant_watches").insert({ ...watch, active: false }));
         if (watchError) toast.error(t("integrationReview.watch.failed"), { description: watchError.message });
-        else toast.success(t("integrationReview.watch.ready"), {
+        else toast.success(t(paused ? "integrationReview.watch.readyPaused" : "integrationReview.watch.ready"), {
           action: { label: t("integrationReview.watch.install"), onClick: () => navigate("/work?tab=assistant") },
           duration: 12000,
         });

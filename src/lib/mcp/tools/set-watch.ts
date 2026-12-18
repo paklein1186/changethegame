@@ -1,7 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { supabaseForToken } from "../supabase";
-import { cadenceCron, cleanSources, watchPrompt } from "../../assistantWatch";
+import { cadenceCron, cleanSources, isWatchLimitError, watchPrompt } from "../../assistantWatch";
 
 const SITE = "https://changethegame.xyz";
 
@@ -9,7 +9,7 @@ export default defineTool({
   name: "set_watch",
   title: "Set up a watch on the user's projects",
   description:
-    "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat…) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you « lance ma veille » when they want. Pass active false to pause a watch.",
+    "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat…) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you « lance ma veille » when they want. Pass active false to pause a watch. A person has 3 active watches at most (platform superadmins have no limit); a paused watch does not count, so pause one to make room.",
   inputSchema: {
     watch_id: z.string().uuid().optional().describe("To change an existing watch (from get_watch); leave out to create one."),
     label: z.string().trim().min(1).max(120).optional().describe("A short name, e.g. the network's name. Required to create."),
@@ -41,6 +41,9 @@ export default defineTool({
       if (!label) return { content: [{ type: "text", text: "Give the watch a label." }], isError: true };
       if (!guild_id && !(quest_ids ?? []).length) return { content: [{ type: "text", text: "Follow a guild or at least one quest." }], isError: true };
       result = await client.from("assistant_watches").insert({ ...fields, user_id: userId }).select("*");
+    }
+    if (result.error && isWatchLimitError(result.error)) {
+      return { content: [{ type: "text", text: "The user already has 3 active watches, the limit. Ask which one to pause (set_watch with that watch_id and active false), then try again; or create this one with active false." }], isError: true };
     }
     if (result.error) return { content: [{ type: "text", text: result.error.message }], isError: true };
     const row = Object((result.data ?? [])[0] ?? null);

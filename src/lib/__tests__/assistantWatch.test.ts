@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cadenceCron, cleanSources, watchPrompt } from "../assistantWatch";
+import { cadenceCron, cleanSources, isWatchLimitError, watchPrompt } from "../assistantWatch";
 
 describe("assistantWatch", () => {
   it("propose un rythme par cadence", () => {
@@ -26,5 +26,18 @@ describe("assistantWatch", () => {
     expect(p).toContain("log_watch_run avec watch_id w1");
     expect(p).toContain("interne");
     expect(p).toContain("conversations passées");
+  });
+
+  it("la consigne demande de vraies recherches, même sans quête suivie", () => {
+    const p = watchPrompt({ id: "w1", label: "Réseau" });
+    expect(p).toContain("recherche web");
+    expect(p).toContain("aucune quête");
+  });
+
+  it("reconnaît le refus d'une 4e veille active", () => {
+    expect(isWatchLimitError({ message: "3 veilles actives au plus : mettez-en une en pause", hint: "active_limit" })).toBe(true);
+    expect(isWatchLimitError({ message: "x", hint: "active_limit" })).toBe(true);
+    expect(isWatchLimitError({ message: "Guilde introuvable" })).toBe(false);
+    expect(isWatchLimitError(null)).toBe(false);
   });
 });

@@ -1648,6 +1648,10 @@ import { z as z20 } from "npm:zod@^3.25.76";
 
 // src/lib/assistantWatch.ts
 var ANY5 = () => JSON.parse("null");
+function isWatchLimitError(error = ANY5()) {
+  const e = Object(error ?? {});
+  return e.hint === "active_limit" || /veilles actives au plus/i.test(String(e.message ?? ""));
+}
 function cadenceCron(cadence = "hebdomadaire") {
   if (cadence === "quotidienne") return "0 8 * * *";
   if (cadence === "mensuelle") return "0 8 1 * *";
@@ -1674,6 +1678,7 @@ function watchPrompt(watch = ANY5()) {
     "",
     `1. Appelle l'outil changethegame get_watch avec watch_id ${watch.id} : il donne les qu\xEAtes et la guilde suivies, les sources, ce qui est d\xE9j\xE0 sur changethegame, ce qui a d\xE9j\xE0 \xE9t\xE9 propos\xE9 et la date du dernier passage.`,
     "2. Parcours tout ce que tu peux lire : les sources list\xE9es, le web public (site et actualit\xE9s du r\xE9seau, des projets, des partenaires, appels \xE0 projets), et les connecteurs que j'ai branch\xE9s (messagerie, Drive, Slack, Notion, agenda\u2026) dans la limite de ce que la veille indique. Ne garde que ce qui est nouveau depuis le dernier passage. Si ton client te permet de chercher dans nos conversations pass\xE9es, regarde aussi celles depuis le dernier passage qui parlent de ces qu\xEAtes ou de ce r\xE9seau, et ignore tout le reste.",
+    "Fais vraiment ces recherches \xE0 chaque passage, m\xEAme si le pr\xE9c\xE9dent n'a rien trouv\xE9 : au moins une recherche web sur le nom du r\xE9seau et une par qu\xEAte suivie, en plus des sources. Si une source refuse la lecture, cherche la m\xEAme information ailleurs (recherche web, r\xE9seaux sociaux publics, pages des partenaires) et dis dans la note ce qui est rest\xE9 illisible. Si la veille ne suit aucune qu\xEAte, cherche d'abord les projets en cours du r\xE9seau : chacun peut devenir un \xAB projet \xBB propos\xE9 \xE0 la guilde.",
     "3. Ne retiens que les \xE9l\xE9ments probants : un besoin ou une ressource r\xE9els, un \xE9v\xE9nement dat\xE9, un r\xE9sultat, un financement obtenu, un nouveau partenaire, une t\xE2che concr\xE8te, un nouveau projet du r\xE9seau, un nouvel acteur. Rien de sp\xE9culatif, rien d'invent\xE9, toujours avec la source. Pour un acteur, cherche-le d'abord avec find_existing.",
     "4. Envoie-les avec propose_quest_items, origin \xAB veille \xBB : sur la qu\xEAte concern\xE9e (quest_id) ou, pour un nouveau projet ou un acteur du r\xE9seau, sur la guilde (guild_id). Marque source_visibility \xAB interne \xBB tout ce qui vient d'un e-mail, d'un drive, d'une messagerie, de nos conversations ou d'un document priv\xE9, et ne recopie de ces sources que le strict n\xE9cessaire.",
     "5. Si un \xE9l\xE9ment montre ce que je sais faire (une mission men\xE9e, une intervention, une publication), lis list_my_skills puis envoie-le avec propose_my_skills, origin \xAB veille \xBB : comme preuve d'une de mes comp\xE9tences (match \xAB same \xBB, avec une ligne de preuve), sinon comme nuance (\xAB refines \xBB) s'il la pr\xE9cise, et comme nouvelle comp\xE9tence seulement si aucune ne la couvre. Ne cr\xE9e jamais un doublon d'une comp\xE9tence que j'ai d\xE9j\xE0.",
@@ -1687,7 +1692,7 @@ var SITE5 = "https://changethegame.xyz";
 var set_watch_default = defineTool24({
   name: "set_watch",
   title: "Set up a watch on the user's projects",
-  description: "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat\u2026) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you \xAB lance ma veille \xBB when they want. Pass active false to pause a watch.",
+  description: "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat\u2026) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you \xAB lance ma veille \xBB when they want. Pass active false to pause a watch. A person has 3 active watches at most (platform superadmins have no limit); a paused watch does not count, so pause one to make room.",
   inputSchema: {
     watch_id: z20.string().uuid().optional().describe("To change an existing watch (from get_watch); leave out to create one."),
     label: z20.string().trim().min(1).max(120).optional().describe("A short name, e.g. the network's name. Required to create."),
@@ -1718,6 +1723,9 @@ var set_watch_default = defineTool24({
       if (!label) return { content: [{ type: "text", text: "Give the watch a label." }], isError: true };
       if (!guild_id && !(quest_ids ?? []).length) return { content: [{ type: "text", text: "Follow a guild or at least one quest." }], isError: true };
       result = await client.from("assistant_watches").insert({ ...fields, user_id: userId }).select("*");
+    }
+    if (result.error && isWatchLimitError(result.error)) {
+      return { content: [{ type: "text", text: "The user already has 3 active watches, the limit. Ask which one to pause (set_watch with that watch_id and active false), then try again; or create this one with active false." }], isError: true };
     }
     if (result.error) return { content: [{ type: "text", text: result.error.message }], isError: true };
     const row = Object((result.data ?? [])[0] ?? null);

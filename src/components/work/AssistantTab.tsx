@@ -18,7 +18,7 @@ import {
   AUTO_KINDS, applyProposal, appliedHref, autoKinds, dismissProposal, invitationText, markInvited,
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
-import { cadenceCron, watchPrompt, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
+import { cadenceCron, isWatchLimitError, watchPrompt, WATCH_ACTIVE_LIMIT, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
 
@@ -197,6 +197,7 @@ export function AssistantTab({ userId }: { userId: string }) {
 
   const updateWatch = async (w: AssistantWatch, patch: Partial<AssistantWatch>) => {
     const { error } = await db.from("assistant_watches").update(patch).eq("id", w.id).select("id");
+    if (error && isWatchLimitError(error)) { toast.error(t("assistantTab.watches.activeLimit", { count: WATCH_ACTIVE_LIMIT })); return; }
     if (error) { toast.error(t("assistantTab.failed"), { description: error.message }); return; }
     qc.invalidateQueries({ queryKey: ["assistant-watches", userId] });
   };
@@ -333,6 +334,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
         <h3 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h3>
         <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
+        <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
         {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
           <ul className="space-y-3">
             {watches.map((w) => (
