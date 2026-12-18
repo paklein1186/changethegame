@@ -1366,7 +1366,7 @@
       {
         "name": "set_watch",
         "title": "Set up a watch on the user's projects",
-        "description": "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat…) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you « lance ma veille » when they want. Pass active false to pause a watch.",
+        "description": "Create or change a watch: what a scheduled task in the user's own assistant should follow (a guild, some of its quests, web sources, and in plain words which connected sources it may read: mailbox, drive, chat…) and how often. Offer it once a network or its projects are on changethegame (after an integration dossier is validated, or when the user asks to keep a quest up to date). The result gives the scheduled task to install in the user's assistant (name, cron, prompt): if your client can create scheduled tasks, offer to create it with exactly that prompt; otherwise tell the user to ask you « lance ma veille » when they want. Pass active false to pause a watch. A person has 3 active watches at most (platform superadmins have no limit); a paused watch does not count, so pause one to make room.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
