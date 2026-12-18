@@ -42,6 +42,9 @@ const OPEN_NEED = new Set(["OPEN", "ACTIVE", "IN_PROGRESS"]);
 // exclues, leurs besoins ne trouvaient personne). Même liste que QUEST_STATUSES_OPEN_TO_HELP (src/lib/needResponse.ts) ;
 // qui voit quoi reste décidé par get_opportunities (can_access_quest) et les pings (quest_access_level).
 const OPEN_QUEST = new Set(["OPEN", "OPEN_FOR_PROPOSALS", "ACTIVE", "IN_PROGRESS"]);
+// Besoins supposés en attente par quête (PA, 2026-12-18 : 10 par quête en faisaient 800 à relire). La base le
+// garantit aussi (guard_need_suggestion_limit).
+const NEEDS_PER_QUEST = 5;
 const DONE_TASK = new Set(["DONE", "COMPLETED"]);
 
 // ── utilitaires ──────────────────────────────────────────────────────────────────────────────────
@@ -129,7 +132,8 @@ Rules:
 - Concrete labels (3–7 words) someone could answer, e.g. "Agronomist for soil diagnosis", "Access to 2 ha of farmland".
 - reason: one sentence explaining why the project needs it.
 - priority: 1 = blocking now, 2 = needed soon, 3 = useful later.
-- Do not repeat the existing needs. At most 4 explicit and 6 implied needs.
+- Do not repeat the existing needs nor the ones already proposed, even reworded.
+- At most 5 needs in total, the most important first: explicit needs before implied ones.
 - Write in the language of the project description.`;
 
 const TRANSLATE_SYSTEM = `You translate the "what I can offer" capabilities of changethegame members (territorial cooperation:
@@ -526,7 +530,13 @@ serve(async (req) => {
       ? liveQuests.filter((q: any) => q.id === target.questId)
       : mode === "all" ? liveQuests : [];
     let questsDone = 0;
+    // Quêtes dont les responsables ont arrêté les suggestions : jamais analysées (« Proposer d'autres besoins » lève l'arrêt).
+    const { data: optRows } = questTargets.length
+      ? await sb.from("need_suggestion_optouts").select("quest_id")
+      : { data: [] };
+    const optedOut = new Set((optRows ?? []).map((r: any) => r.quest_id));
     for (const q of questTargets) {
+      if (optedOut.has(q.id)) continue;
       const existingNeeds = needsByQuest.get(q.id) ?? [];
       const tasks = tasksByQuest.get(q.id) ?? [];
       const terrNames = questTerr.filter((t: any) => t.quest_id === q.id).map((t: any) => terrById.get(t.territory_id)?.name).filter(Boolean);
@@ -543,6 +553,9 @@ serve(async (req) => {
       }
       questsDone++;
       try {
+        // Ce qui a déjà été proposé : ajouté ou écarté, à ne pas reproposer, même reformulé.
+        const { data: prevRows } = await sb.from("need_suggestions").select("id, label, status").eq("quest_id", q.id);
+        const decided = (prevRows ?? []).filter((r: any) => r.status !== "suggested").map((r: any) => String(r.label));
         // Besoins de projets comparables (même sens dans l'index de recherche).
         let comparable: string[] = [];
         const { data: idx } = await sb.from("search_index").select("embedding").eq("entity_type", "quest").eq("entity_id", q.id).maybeSingle();
@@ -559,6 +572,7 @@ serve(async (req) => {
           terrNames.length ? `PLACE: ${terrNames.join(", ")}` : "",
           themeNames.length ? `THEMES: ${themeNames.join(", ")}` : "",
           existingNeeds.length ? `EXISTING NEEDS (do not repeat): ${existingNeeds.map((n: any) => n.title).join("; ")}` : "",
+          decided.length ? `ALREADY PROPOSED, ADDED OR DISMISSED (do not repeat or reword): ${decided.slice(-40).join("; ")}` : "",
           comparable.length ? `NEEDS OF COMPARABLE PROJECTS: ${comparable.join("; ")}` : "",
         ].filter(Boolean).join("\n"), "report_needs", {
           type: "object",
@@ -581,20 +595,26 @@ serve(async (req) => {
           required: ["needs"],
         });
         const existingTitles = new Set(existingNeeds.map((n: any) => String(n.title).toLowerCase().trim()));
-        const found: any[] = (res.needs ?? []).filter((n: any) => n?.label && NEED_CATEGORIES.includes(n.category) && !existingTitles.has(String(n.label).toLowerCase().trim())).slice(0, 10);
-        const { data: prevRows } = await sb.from("need_suggestions").select("id, label, status").eq("quest_id", q.id);
+        const found: any[] = (res.needs ?? [])
+          .filter((n: any) => n?.label && NEED_CATEGORIES.includes(n.category) && !existingTitles.has(String(n.label).toLowerCase().trim()))
+          .sort((a: any, b: any) => Number(b.kind === "explicit") - Number(a.kind === "explicit") || (a.priority ?? 2) - (b.priority ?? 2))
+          .slice(0, NEEDS_PER_QUEST);
         const prevByLabel = new Map<any, any>((prevRows ?? []).map((r: any) => [String(r.label).toLowerCase(), r]));
-        const keep = new Set<string>();
-        for (const n of found) {
-          const label = clip(n.label, 90);
-          keep.add(label.toLowerCase());
-          const fields = { category: n.category, kind: n.kind === "explicit" ? "explicit" : "implied", reason: clip(n.reason, 300), priority: [1, 2, 3].includes(n.priority) ? n.priority : 2, updated_at: new Date().toISOString() };
-          const prev = prevByLabel.get(label.toLowerCase());
-          if (!prev) { await sb.from("need_suggestions").insert({ quest_id: q.id, label, ...fields }); report.needs_suggested++; }
-          else if (prev.status === "suggested") await sb.from("need_suggestions").update(fields).eq("id", prev.id);
-        }
+        const keep = new Set(found.map((n: any) => clip(n.label, 90).toLowerCase()));
+        // Les suggestions que l'analyse ne reprend plus partent d'abord, pour laisser leur place aux nouvelles.
         const stale = (prevRows ?? []).filter((r: any) => r.status === "suggested" && !keep.has(String(r.label).toLowerCase())).map((r: any) => r.id);
         if (stale.length) await sb.from("need_suggestions").delete().in("id", stale);
+        for (const n of found) {
+          const label = clip(n.label, 90);
+          const fields = { category: n.category, kind: n.kind === "explicit" ? "explicit" : "implied", reason: clip(n.reason, 300), priority: [1, 2, 3].includes(n.priority) ? n.priority : 2, updated_at: new Date().toISOString() };
+          const prev = prevByLabel.get(label.toLowerCase());
+          if (!prev) {
+            // La base ignore une ligne au-delà de 5 (guard_need_suggestion_limit) : ne compter que ce qui est écrit.
+            const { data: ins } = await sb.from("need_suggestions").insert({ quest_id: q.id, label, ...fields }).select("id");
+            if ((ins ?? []).length) report.needs_suggested++;
+          }
+          else if (prev.status === "suggested") await sb.from("need_suggestions").update(fields).eq("id", prev.id);
+        }
         await sb.from("capability_runs").upsert({ owner_type: "quest", owner_id: q.id, evidence_hash: hash, inferred_at: new Date().toISOString() });
         report.quests_analysed++;
       } catch (e) {

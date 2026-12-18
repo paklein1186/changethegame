@@ -5017,7 +5017,7 @@
   },
   "needSuggestions": {
     "title": "Besoins détectés pour cette quête",
-    "subtitle": "D'après la description, les tâches et des projets comparables. Ajoutez les bons à vos besoins : ils seront rapprochés des personnes qui peuvent aider.",
+    "subtitle": "D'après la description, les tâches et des projets comparables, 5 au plus. Ajoutez les bons à vos besoins : ils seront rapprochés des personnes qui peuvent aider.",
     "detect": "Détecter les besoins",
     "detecting": "Analyse en cours…",
     "detected": "{{count}} nouveaux besoins proposés.",
@@ -5031,7 +5031,14 @@
     "addAll": "Tout ajouter ({{count}})",
     "addedAll_one": "{{count}} besoin ajouté à la quête.",
     "addedAll_other": "{{count}} besoins ajoutés à la quête.",
-    "addedPartly": "{{added}} ajoutés, {{failed}} non ajoutés : réessayez pour ceux qui restent."
+    "addedPartly": "{{added}} ajoutés, {{failed}} non ajoutés : réessayez pour ceux qui restent.",
+    "moreQuestion": "Besoin écarté. D'autres suggestions pour cette quête ?",
+    "more": "Proposer d'autres",
+    "stop": "Ne plus suggérer",
+    "stoppedDone": "L'assistant ne proposera plus de besoins pour cette quête.",
+    "stopped": "Vous avez arrêté les suggestions de besoins pour cette quête.",
+    "resume": "Reprendre les suggestions",
+    "renew": "Écarter le reste et proposer d'autres"
   },
   "integrationReview": {
     "nav": {

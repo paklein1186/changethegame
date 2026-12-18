@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Plus, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { acceptNeedSuggestions, groupAssumedNeeds, type AssumedNeed } from "@/lib/assumedNeeds";
+import { acceptNeedSuggestions, groupAssumedNeeds, proposeMoreNeeds, stopNeedSuggestions, type AssumedNeed } from "@/lib/assumedNeeds";
 
 const db = supabase as any;
 const SHOWN = 5;
@@ -15,6 +15,8 @@ const SHOWN = 5;
 /**
  * Mon espace › Mon assistant : tous les besoins supposés qui attendent l'avis de la personne, quête par quête
  * (PA, 2026-12-14). L'assistant les a détectés ; chacun s'ajoute ou s'écarte, ou toute une quête d'un coup.
+ * Seulement les quêtes qu'elle mène (my_need_suggestions, PA 2026-12-18 : un admin plateforme en voyait ~800),
+ * 5 au plus par quête, et après un besoin écarté : en proposer d'autres ou ne plus suggérer.
  */
 export function AssumedNeedsReview({ userId }: { userId: string }) {
   const { t } = useTranslation();
@@ -27,9 +29,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
   const { data } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const { data: rows } = await db.from("need_suggestions")
-        .select("id, quest_id, label, category, kind, reason, priority").eq("status", "suggested")
-        .order("created_at", { ascending: false }).limit(2000);
+      const { data: rows } = await db.rpc("my_need_suggestions");
       const groups = groupAssumedNeeds((rows ?? []) as AssumedNeed[]);
       const ids = groups.map((g) => g.questId);
       const titles: Record<string, string> = {};
@@ -51,6 +51,19 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     qc.invalidateQueries({ queryKey: ["need-suggestions", questId] });
     qc.invalidateQueries({ queryKey: ["quest-needs", questId] });
     qc.invalidateQueries({ queryKey: ["pi-news"] });
+    qc.invalidateQueries({ queryKey: ["need-suggestions-stopped", questId] });
+  };
+  const more = async (questId: string, dismissRest = false) => {
+    setBusy(`more:${questId}`);
+    try { toast.success(t("needSuggestions.detected", { count: await proposeMoreNeeds(db, questId, { dismissRest }) })); }
+    catch { toast.error(t("needSuggestions.failed")); }
+    setBusy(null);
+    refresh(questId);
+  };
+  const stop = async (questId: string) => {
+    try { await stopNeedSuggestions(db, questId, userId); toast.success(t("needSuggestions.stoppedDone")); }
+    catch { toast.error(t("needSuggestions.failed")); }
+    refresh(questId);
   };
   const accept = async (n: AssumedNeed) => {
     setBusy(n.id);
@@ -71,7 +84,13 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     setBusy(ids.length > 1 ? questId : ids[0]);
     const { data: done, error } = await db.from("need_suggestions").update({ status: "dismissed" }).in("id", ids).select("id");
     setBusy(null);
-    if (error || !done?.length) toast.error(t("needSuggestions.failed")); else refresh(questId);
+    if (error || !done?.length) { toast.error(t("needSuggestions.failed")); return; }
+    refresh(questId);
+    if (ids.length === 1) toast(t("needSuggestions.moreQuestion"), {
+      action: { label: t("needSuggestions.more"), onClick: () => void more(questId) },
+      cancel: { label: t("needSuggestions.stop"), onClick: () => void stop(questId) },
+      duration: 10000,
+    });
   };
 
   return (
@@ -130,6 +149,12 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                       onClick={() => void dismiss(g.items.map((n) => n.id), g.questId)}>
                       {t("assumedNeedsReview.dismissAll")}
                     </Button>
+                    <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" disabled={busy === `more:${g.questId}`}
+                      onClick={() => void more(g.questId, true)}>
+                      {busy === `more:${g.questId}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                      {busy === `more:${g.questId}` ? t("needSuggestions.detecting") : t("needSuggestions.renew")}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void stop(g.questId)}>{t("needSuggestions.stop")}</Button>
                     <Link to={`/quests/${g.questId}?tab=work`} className="text-xs text-primary hover:underline">{t("assumedNeedsReview.openQuest")}</Link>
                   </div>
                 </div>
