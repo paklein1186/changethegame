@@ -5017,7 +5017,7 @@
   },
   "needSuggestions": {
     "title": "Needs detected for this quest",
-    "subtitle": "From the description, the tasks and comparable projects. Add the right ones to your needs: they will be matched with people who can help.",
+    "subtitle": "From the description, the tasks and comparable projects, 5 at most. Add the right ones to your needs: they will be matched with people who can help.",
     "detect": "Detect needs",
     "detecting": "Analysing…",
     "detected": "{{count}} new needs suggested.",
@@ -5031,7 +5031,14 @@
     "addAll": "Add all ({{count}})",
     "addedAll_one": "{{count}} need added to the quest.",
     "addedAll_other": "{{count}} needs added to the quest.",
-    "addedPartly": "{{added}} added, {{failed}} not added: try again for the rest."
+    "addedPartly": "{{added}} added, {{failed}} not added: try again for the rest.",
+    "moreQuestion": "Need dismissed. Other suggestions for this quest?",
+    "more": "Suggest others",
+    "stop": "Stop suggesting",
+    "stoppedDone": "The assistant will no longer suggest needs for this quest.",
+    "stopped": "You stopped need suggestions for this quest.",
+    "resume": "Resume suggestions",
+    "renew": "Dismiss the rest and suggest others"
   },
   "integrationReview": {
     "nav": {
