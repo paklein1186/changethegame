@@ -211,6 +211,11 @@ body.player>*:not(#playerView):not(#toast){display:none!important}
 .pv-opts{display:grid;gap:10px}.pv-opt{all:unset;cursor:pointer;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border:3px solid transparent;border-radius:16px;padding:14px;font-size:17px;line-height:1.3}
 .pv-opt i{font-style:normal;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}.pv-opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.pv-opt[disabled]{opacity:.55;cursor:default}
 .pv-ok{color:var(--v);font-weight:600}.pv-closed{color:#b5452a;font-weight:700}
+body[data-style=nuit]{background:linear-gradient(180deg,#0c1430,#1d2a4d)}
+body[data-style=carte],body[data-style=aquarelle]{background:linear-gradient(180deg,#efe4c8,#e6d6b0)}
+body[data-style=plan]{background:#13325a}
+body.paper:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .47 0 0 0 0 .35 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.vignette #world{-webkit-mask-image:radial-gradient(ellipse at 45% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse at 45% 50%,#000 55%,transparent 100%)}
 @media(max-width:640px){.tools button{font-size:12.5px;padding:0 8px;min-height:34px}.ch2{grid-template-columns:1fr}body.audience #panel{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.card,.bar i{transition:none}.dl{animation:none}}
 </style>

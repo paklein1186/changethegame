@@ -555,7 +555,7 @@ function renderShare(){world.focus(S.sc.id);const arr=Object.values(S.contrib).s
  <div class="row"><button class="btn" id="b">${esc(L(UI.real))}</button></div>`;bindHow();$('#b').onclick=next}
 
 // ================= world =================
-const world=window.makeWorld({S,L,$,stateOf:id=>loadP().states[id]});
+const world=window.__ctgWorld=window.makeWorld({S,L,$,stateOf:id=>loadP().states[id]});
 {const pr=loadP();const seen={};pr.links.slice(-30).forEach(([a,b])=>{const k=[a,b].sort().join();if(a!==b&&!seen[k]){seen[k]=1;world.link(a,b,false)}})}
 {let l=2;try{l=+localStorage.getItem('ctg-level')||2}catch(e){}S.level=l;S.arcade=l===3;const b=$('#arcadeBtn');b.textContent=(fr()?'Niveau : ':'Level: ')+L(LVLN[l]);b.setAttribute('aria-pressed',l===3)}
 S.flow=['home'];renderHud();render();
