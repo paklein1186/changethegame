@@ -172,7 +172,7 @@ function gate(fx){const gv=S.sc.gov;if(!gv)return null;
  return null}
 const govHtml=g=>g?`<div class="gov ${g.ok?'ok':'ko'}"><b>${esc(L(S.sc.gov.label))}</b> ${esc(L(g.txt))}</div>`:'';
 
-function renderHud(){
+function renderHud(){{const lb=$('#arcadeBtn');if(lb&&S.level)lb.textContent=(fr()?'Niveau : ':'Level: ')+L(LVLN[S.level])}
  const gh=$('#gauges');gh.hidden=!S.sc||!S.role;
  gh.innerHTML=(()=>{const base=GK.map(k=>{const gl=goal(k);const ok=S.g[k]>=gl.t;return `<div class="g${S.lastD[k]?' bump':''}" style="color:${GC[k]}" role="button" tabindex="0" data-k="${k}"><b><span>${esc(L(GN[k]))}${S.lastD[k]?`<span class="dl" style="color:${GC[k]}">${S.lastD[k]>0?'+':''}${S.lastD[k]}</span>`:''}</span><span>${S.g[k]}<small>/${gl.t}${ok?' ✓':''}</small></span></b><div class="bar"><i style="width:${S.g[k]}%;background:${GC[k]}"></i><u style="left:${gl.t}%"></u></div>${k==='v'?`<em>${esc(L(vState(S.g.v)))}</em>`:''}</div>`}).join('');const rx=RX();return base+(rx&&S.me!=null?`<div class="meb" role="button" tabindex="0" id="meBar"><span>🎯 ${esc(L(rx.goal.t))}</span><div class="bar"><i style="width:${S.me}%;background:#8a6bd1"></i><u style="left:${ME_T}%"></u></div><b>${S.me}/${ME_T}</b><span class="tr" id="trBadge" title="${fr()?'Confiance du réseau':'Network trust'}">🤝 ${S.trust??50}</span></div>`:'')})();
  const tr=[];if(S.role){const r=S.sc.roles.find(x=>x.id===S.role);const rx=RX();tr.push(`<span class="chip t" title="${rx?esc(L(rx.talent.d)):''}">✨ ${esc(L(rx?rx.talent.t:r.talent))}</span>`);
