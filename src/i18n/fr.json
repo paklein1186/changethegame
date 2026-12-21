@@ -18168,6 +18168,8 @@
     "onQuest": "Vous êtes sur un vrai projet, publié par ses porteurs. Ses besoins sont listés plus bas : « Je peux aider » vous met en relation avec eux, comme dans le jeu.",
     "onTerritory": "Voici un vrai territoire : ses groupes, ses lieux, ses organisations et ses projets ouverts. Créez votre profil pour vous placer sur sa carte.",
     "onMethod": "Cette méthode est en licence ouverte : vous pouvez l'utiliser librement et voir qui la pratique près de chez vous.",
-    "onOther": "Ici, tout est réel : des projets ouverts, des groupes de pairs et des territoires qui coopèrent."
+    "onOther": "Ici, tout est réel : des projets ouverts, des groupes de pairs et des territoires qui coopèrent.",
+    "titleMember": "Bon retour ! Ce que vous avez vécu dans le jeu existe ici, pour de vrai.",
+    "gotIt": "Compris"
   }
 }

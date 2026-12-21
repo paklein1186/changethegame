@@ -31,7 +31,7 @@ function stored(): GameArrival | null {
 
 export function GameArrivalCard() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [arrival, setArrival] = useState<GameArrival | null>(stored);
@@ -45,13 +45,16 @@ export function GameArrivalCard() {
     setMin(false);
   }, [location.search]);
 
-  if (!arrival || user || location.pathname.startsWith("/signup") || location.pathname.startsWith("/login")) return null;
+  // Wait for the session before deciding: a member used to see the card flash and vanish once their session loaded.
+  if (loading || !arrival || location.pathname.startsWith("/signup") || location.pathname.startsWith("/login")) return null;
+  const member = !!user;
+  const close = () => { setArrival(null); try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(HIDE); } catch { /* private mode */ } };
 
   const back = location.pathname + location.search.replace(/([?&])(from|gt|gr|ge)=[^&]*/g, "$1").replace(/[?&]+$/, "");
   const join = () => navigate(`/signup?redirect=${encodeURIComponent(back)}`);
   const minimize = () => { setMin(true); try { sessionStorage.setItem(HIDE, "1"); } catch { /* private mode */ } };
 
-  if (min) {
+  if (min && !member) {
     return (
       <button
         type="button"
@@ -65,13 +68,13 @@ export function GameArrivalCard() {
 
   return (
     <div className="fixed inset-x-3 bottom-3 z-40 sm:inset-x-auto sm:left-4 sm:bottom-4 sm:w-[380px] rounded-2xl border border-primary/30 bg-background/95 p-4 shadow-2xl backdrop-blur">
-      <button type="button" onClick={minimize} aria-label={t("gameArrival.later")} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
+      <button type="button" onClick={member ? close : minimize} aria-label={t("gameArrival.later")} className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
         <X className="h-4 w-4" />
       </button>
       <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
         <Gamepad2 className="h-4 w-4" /> {t("gameArrival.kicker")}
       </div>
-      <p className="pr-6 text-base font-bold leading-snug">{t("gameArrival.title")}</p>
+      <p className="pr-6 text-base font-bold leading-snug">{t(member ? "gameArrival.titleMember" : "gameArrival.title")}</p>
       {arrival.territory && (
         <p className="mt-1 text-sm text-muted-foreground">
           {t("gameArrival.summary", { role: arrival.role || "—", territory: arrival.territory, ending: arrival.ending || "—" })}
@@ -83,11 +86,19 @@ export function GameArrivalCard() {
           : location.pathname.startsWith("/methodologies/") ? "gameArrival.onMethod"
           : "gameArrival.onOther")}
       </p>
-      <p className="mt-2 text-sm text-muted-foreground">{t("gameArrival.body")}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" onClick={join}>{t("gameArrival.join")}</Button>
-        <Button size="sm" variant="ghost" onClick={minimize}>{t("gameArrival.later")}</Button>
-      </div>
+      {member ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" onClick={close}>{t("gameArrival.gotIt")}</Button>
+        </div>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-muted-foreground">{t("gameArrival.body")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" onClick={join}>{t("gameArrival.join")}</Button>
+            <Button size="sm" variant="ghost" onClick={minimize}>{t("gameArrival.later")}</Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

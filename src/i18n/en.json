@@ -18168,6 +18168,8 @@
     "onQuest": "You are on a real project, published by the people behind it. Its needs are listed below: \"I can help\" puts you in touch with them, just like in the game.",
     "onTerritory": "This is a real territory: its groups, places, organisations and open projects. Create your profile to put yourself on its map.",
     "onMethod": "This method is open-licensed: use it freely and see who practises it near you.",
-    "onOther": "Everything here is real: open projects, peer groups and territories that cooperate."
+    "onOther": "Everything here is real: open projects, peer groups and territories that cooperate.",
+    "titleMember": "Welcome back! What you lived in the game exists here, for real.",
+    "gotIt": "Got it"
   }
 }
