@@ -373,7 +373,7 @@ function renderReal(){const p=$('#panel');document.body.classList.add('real');co
  p.innerHTML=`<div class="kick">${fr()?'Fin de la simulation':'End of the simulation'}</div><h1>${fr()?'Maintenant, le réel.':'Now, the real thing.'}</h1>
  <p>${esc(L(sc.fiction))} ${fr()?'La carte derrière s\'éteint : c\'était une maquette.':'The map behind fades: it was a model.'}</p>
  <h3>${fr()?'Des projets réels proches de votre parcours':'Real projects close to your path'}</h3>
- <div class="real">${rm.map(({it,m})=>{const src=m.length&&S.flagSrc[m[0]]?L(S.flagSrc[m[0]]):null;return `<a class="realcard" href="${it.u.startsWith('https://')?esc(it.u):'#'}"><span class="pill">${it.k==='method'?(fr()?'Méthode libre':'Free method'):(fr()?'Projet':'Project')}</span><b>${esc(it.t)}</b><small>${src?`${fr()?'Proche de votre choix':'Close to your choice'} « ${esc(src)} »`:(fr()?'Proche de ce territoire':'Close to this territory')}</small></a>`}).join('')}</div>
+ <div class="real">${rm.map(({it,m})=>{const src=m.length&&S.flagSrc[m[0]]?L(S.flagSrc[m[0]]):null;return `<a class="realcard" href="${it.u.startsWith('https://')?esc(it.u):'#'}"><span class="pill">${it.k==='method'?(fr()?'Méthode libre':'Free method'):(fr()?'Projet':'Project')}</span>${placeOf(it)?`<span class="pill o">📍 ${esc(placeOf(it))}</span>`:''}<b>${esc(it.t)}</b><small>${src?`${fr()?'Proche de votre choix':'Close to your choice'} « ${esc(src)} »`:(fr()?'Proche de ce territoire':'Close to this territory')}</small></a>`}).join('')}</div>
  ${used.length?`<p><b>${fr()?'Ce que vous avez utilisé existe sur ChangeTheGame, sous ces noms :':'What you used exists on ChangeTheGame, under these names:'}</b></p><div class="used">${used.map(g=>`<button type="button" class="term" data-k="${g.id}">${esc(L(g.w))} → ${esc(L(g.p))}</button>`).join('')}</div>`:''}
  ${homeHtml()}<div class="realband"><div class="kick">changethegame.xyz</div><h2>${fr()?'À vous de jouer, pour de vrai':'Your turn, for real'}</h2><p style="margin:0 0 10px">${fr()?"Inscription gratuite. Vous pouvez aussi juste regarder d'abord.":'Free to join. You can also just look around first.'}</p>
  <div class="row"><a class="btn" href="${role.invite.h}">${esc(L(role.invite.t))}</a><a class="btn alt" href="https://changethegame.xyz/integrer">${esc(L(UI.integ))}</a><a class="btn alt" href="https://changethegame.xyz/initiative?pour=communaute">${esc(L(UI.territory))}</a><a class="btn alt" href="https://changethegame.xyz/explore">${esc(L(UI.explore))}</a></div></div>
@@ -519,6 +519,12 @@ function renderPub(){if(!S.q)S.q=initQuest();if(!S.q)return next();world.focus(S
   world.fx(open?'banners':'crowd',null,L(S.q.t));sfx('good');S.log.push({s:T('Projet ouvert','Open project'),t:open?T('Publié ouvertement','Published openly'):T('Entre initiés','Among insiders'),d});
   $('#panel').innerHTML=`<div class="kick">${fr()?'Projet ouvert':'Open project'}</div><h2 class="conseq">${open?(fr()?'Le projet est en ligne. Les premières réponses arrivent.':'The project is live. First replies are coming in.'):(fr()?'Le projet circule de bouche à oreille.':'The project spreads by word of mouth.')}</h2>${fxChips(d)}${trustLine()}${questHtml()}<div class="row"><button class="btn" id="b">${esc(L(UI.next))}</button></div>`;$('#b').onclick=next})}
 function fillChance(){return 0.14+(S.pub?0.14:0)+S.g.c/400+(S.trust??50)/400+(S.level===1?0.1:0)}
+const PLACE={FR:T('France','France'),BE:T('Belgique','Belgium'),ES:T('Espagne','Spain'),EU:T('Europe','Europe'),WW:T('Monde entier','Worldwide'),'Wallonie':T('Wallonie','Wallonia'),'Province de Liège':T('Province de Liège','Liège Province')};
+function placeOf(it){if(!it.pl||!it.pl.length)return '';return it.pl.map(x=>PLACE[x]?L(PLACE[x]):x).join(' · ')}
+function realOpp(it){const pl=placeOf(it);const href=it.u.startsWith('https://')?esc(it.u):'#';
+ const where=it.k==='method'?(fr()?'Méthode en licence ouverte, utilisée sur le terrain':'Open-licence method used in the field'):pl?`📍 ${esc(pl)}`:(fr()?'Projet en cours sur la plateforme':'Ongoing project on the platform');
+ return `<a class="realopp" href="${href}" target="_blank" rel="noopener"><span class="ro-h"><img src="ctg-logo.png" alt="" width="26" height="26"><span class="ro-brand"><b>changethegame</b><small>Territorial cooperation</small></span><em class="spark">✦ ${fr()?'Donnée réelle':'Real data'}</em></span>
+ <span class="ro-k">${fr()?'Opportunité':'Opportunity'}</span><b class="ro-t">${esc(it.t)}</b><small class="ro-w">${where}. ${fr()?'Ce n\'est pas du jeu : cela existe vraiment.':'Not part of the game: this really exists.'} →</small></a>`}
 function renderPt(){if(!S.q)S.q=initQuest();if(!S.q)return next();S.ptN++;world.focus(S.sc.id);const q=S.q;const news=[];
  // départs
  q.needs.forEach(n=>{if(n.by&&q.stage!=='done'&&Math.random()<(((S.trust??50)<40||S.g.c<30)?0.22:0.05)){news.push(`⚠ ${esc(L(n.by.who))} ${fr()?'se retire':'pulls out'} : « ${esc(L(n.t))} » ${fr()?'est de nouveau à pourvoir.':'is open again.'}`);n.by=null}});
@@ -534,7 +540,7 @@ function renderPt(){if(!S.q)S.q=initQuest();if(!S.q)return next();S.ptN++;world.
  const done=()=>q.needs.every(n=>n.by);
  const render=(msg)=>{$('#panel').innerHTML=`<div class="kick">${fr()?'Le point du jour':'Today\'s update'}</div>
   <div class="digest"><b>🔔 ${fr()?'Résumé du jour · par l\'assistant':'Daily summary · by the assistant'}</b>
-  ${op?`<p>✦ <b>${fr()?'Opportunité':'Opportunity'}</b> : <a href="${op.it.u.startsWith('https://')?esc(op.it.u):'#'}" target="_blank" rel="noopener">${esc(op.it.t)}</a> <small>(${fr()?'réel':'real'})</small></p>`:''}
+  ${op?realOpp(op.it):''}
   ${cf&&!cand.by?`<p>✦ <b>${fr()?'Quelqu\'un pour vous':'Someone for you'}</b> : ${esc(L(cf.who))}${cf.from!==S.sc.id?` (${esc(scName(cf.from))})`:''} ${fr()?'peut apporter':'can provide'} « ${esc(L(cand.t))} ».</p>`:''}
   <p>⚠ <b>${fr()?'À surveiller':'Watch out'}</b> : ${esc(L(GN[low]))} ${S.g[low]}/${goal(low).t}. ${fr()?'S\'il reste bas, attention à':'If it stays low, beware'} « ${esc(L(risk.title))} ».</p></div>
   ${ritual}${news.length?`<p class="note">${news.join('<br>')}</p>`:''}${msg||''}${questHtml()}
