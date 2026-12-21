@@ -35,7 +35,9 @@ const tools=document.querySelector('.tools');
 if(tools){['soundBtn','langBtn','arcadeBtn','audBtn','lbBtn'].forEach(id=>document.getElementById(id)?.classList.add('opt'));
  const m=document.createElement('button');m.type='button';m.id='moreBtn';m.textContent='⋯';m.setAttribute('aria-expanded','false');m.setAttribute('aria-label',fr()?'Plus de réglages':'More settings');
  m.onclick=()=>{const o=tools.classList.toggle('open');m.setAttribute('aria-expanded',o)};tools.appendChild(m);
- tools.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&b.id!=='langBtn'&&mq.matches)setTimeout(()=>{tools.classList.remove('open');m.setAttribute('aria-expanded','false')},250)})}
+ tools.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&b.id!=='langBtn'&&matchMedia('(max-width:1180px)').matches)setTimeout(()=>{tools.classList.remove('open');m.setAttribute('aria-expanded','false')},250)})}
+// Hauteur réelle de la barre du haut (jauges + outils), pour que l'encart ne passe jamais dessous
+const hud=document.getElementById('hud');if(hud&&window.ResizeObserver){const upd=()=>document.documentElement.style.setProperty('--hudh',Math.ceil(hud.getBoundingClientRect().bottom)+'px');new ResizeObserver(upd).observe(hud);upd()}
 grip();set('mid');
 window.__ctgSheet={set,get:()=>state};
 })();

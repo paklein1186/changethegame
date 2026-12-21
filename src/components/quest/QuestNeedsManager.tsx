@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
 import { needSignupLink } from "@/lib/territoryNeeds";
+import { NeedTitle, NeedDescription } from "@/components/quest/NeedText";
 import { HandHeart } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
@@ -277,7 +278,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
               >
                 <div className="flex-1 min-w-[12rem] space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium text-sm">{need.title}</span>
+                    <NeedTitle needId={need.id} text={need.title} />
                     <Badge variant="outline" className={`text-xs ${statusColors[need.status] ?? ""}`}>
                       {NEED_STATUSES.find(s => s.value === need.status)?.label ?? need.status}
                     </Badge>
@@ -287,7 +288,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                     {need.is_public && <Badge variant="outline" className="text-xs">{t("questRegister.publicNeed")}</Badge>}
                   </div>
                   {need.description && (
-                    <p className="text-xs text-muted-foreground leading-relaxed">{need.description}</p>
+                    <NeedDescription needId={need.id} text={need.description} />
                   )}
                 </div>
                 {!readOnly && canEdit && (

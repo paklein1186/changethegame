@@ -77,7 +77,13 @@ export function GameArrivalCard() {
           {t("gameArrival.summary", { role: arrival.role || "—", territory: arrival.territory, ending: arrival.ending || "—" })}
         </p>
       )}
-      <p className="mt-2 text-sm">{t("gameArrival.body")}</p>
+      <p className="mt-2 text-sm font-medium">
+        {t(location.pathname.startsWith("/quests/") ? "gameArrival.onQuest"
+          : location.pathname.startsWith("/territories/") ? "gameArrival.onTerritory"
+          : location.pathname.startsWith("/methodologies/") ? "gameArrival.onMethod"
+          : "gameArrival.onOther")}
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("gameArrival.body")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" onClick={join}>{t("gameArrival.join")}</Button>
         <Button size="sm" variant="ghost" onClick={minimize}>{t("gameArrival.later")}</Button>
