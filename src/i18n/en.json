@@ -18156,5 +18156,14 @@
     "save": "Save",
     "saved": "Entry mode saved",
     "failed": "The entry mode was not saved"
+  },
+  "gameArrival": {
+    "pill": "From the game · create my profile",
+    "kicker": "Welcome from the Territory game",
+    "title": "What you lived in the game exists here, for real.",
+    "summary": "You played {{role}} in \"{{territory}}\": {{ending}}.",
+    "body": "Open projects, peer groups, matchmaking between territories: create your profile in two minutes to put yourself on the map and get your first suggestions.",
+    "join": "Create my profile",
+    "later": "Look around first"
   }
 }

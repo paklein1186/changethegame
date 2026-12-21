@@ -18156,5 +18156,14 @@
     "save": "Enregistrer",
     "saved": "Mode d'entrée enregistré",
     "failed": "Le mode d'entrée n'a pas été enregistré"
+  },
+  "gameArrival": {
+    "pill": "Vous venez du jeu · créer mon profil",
+    "kicker": "Bienvenue depuis le Jeu des territoires",
+    "title": "Ce que vous avez vécu dans le jeu existe ici, pour de vrai.",
+    "summary": "Vous avez joué {{role}} à « {{territory}} » : {{ending}}.",
+    "body": "Projets ouverts, groupes de pairs, mise en relation entre territoires : créez votre profil en deux minutes pour vous placer sur la carte et recevoir vos premières propositions.",
+    "join": "Créer mon profil",
+    "later": "Regarder d'abord"
   }
 }

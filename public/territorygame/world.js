@@ -212,7 +212,7 @@ window.makeWorld=function(ctx){
   R.setPixelRatio(st.pr);resize();if(st.edges)buildEdges();showEdges(!!st.edges);toToon(!!st.toon);forceNight=!!st.night;
   document.body.classList.toggle('paper',!!st.paper);document.body.classList.toggle('vignette',!!st.vignette);document.body.dataset.style=STY;try{localStorage.setItem('ctg-style',STY)}catch(e){}};
  api.jump=()=>{tgt.copy(want.p);dist=Math.min(200,want.d*zoomMul)};
- api.snapshot=()=>{try{return R.domElement.toDataURL('image/jpeg',0.85)}catch(e){return null}};
+ api.snapshot=()=>{try{return R.domElement.toDataURL('image/png')}catch(e){return null}};
  // ---------- labels ----------
  const labels=SC.map(s=>{const d=document.createElement('div');d.className='callout zl';document.body.appendChild(d);return {d,s}});
  api.refresh=()=>{};

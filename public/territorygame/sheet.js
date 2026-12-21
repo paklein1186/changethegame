@@ -32,7 +32,7 @@ panel.addEventListener('click',e=>{if(state==='peek'&&!e.target.closest('.grip')
 document.getElementById('zoomBtn')?.addEventListener('click',()=>{if(!mq.matches)return;setTimeout(()=>{const over=/Territoire|Territory/.test(document.getElementById('zoomBtn').textContent);set(over?'peek':'mid')},60)});
 // Barre d'outils : sur téléphone, les réglages secondaires passent derrière « ⋯ »
 const tools=document.querySelector('.tools');
-if(tools){['soundBtn','langBtn','arcadeBtn','audBtn'].forEach(id=>document.getElementById(id)?.classList.add('opt'));
+if(tools){['soundBtn','langBtn','arcadeBtn','audBtn','lbBtn'].forEach(id=>document.getElementById(id)?.classList.add('opt'));
  const m=document.createElement('button');m.type='button';m.id='moreBtn';m.textContent='⋯';m.setAttribute('aria-expanded','false');m.setAttribute('aria-label',fr()?'Plus de réglages':'More settings');
  m.onclick=()=>{const o=tools.classList.toggle('open');m.setAttribute('aria-expanded',o)};tools.appendChild(m);
  tools.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&b.id!=='langBtn'&&mq.matches)setTimeout(()=>{tools.classList.remove('open');m.setAttribute('aria-expanded','false')},250)})}
