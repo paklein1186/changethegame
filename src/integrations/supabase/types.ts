@@ -14181,6 +14181,40 @@ export type Database = {
           },
         ]
       }
+      territorygame_scores: {
+        Row: {
+          best: NonNullable<Json>
+          created_at: string
+          player_id: string
+          plays: number
+          pseudo: string
+          secret_hash: string
+          total: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          best?: NonNullable<Json>
+          created_at?: string
+          player_id: string
+          plays?: number
+          pseudo: string
+          secret_hash: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          best?: NonNullable<Json>
+          created_at?: string
+          player_id?: string
+          plays?: number
+          pseudo?: string
+          secret_hash?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       topic_features: {
         Row: {
           added_by_user_id: string
@@ -19230,6 +19264,28 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      territorygame_submit: {
+        Args: {
+          p_end: string
+          p_player: string
+          p_pseudo: string
+          p_role: string
+          p_score: number
+          p_secret: string
+          p_territory: string
+        }
+        Returns: number
+      }
+      territorygame_top: {
+        Args: { p_limit?: number; p_player?: string }
+        Returns: {
+          me: boolean
+          pseudo: string
+          rank: number
+          territories: number
+          total: number
+        }[]
       }
       topic_overview: {
         Args: { p_limit?: number; p_topic_id: string }
