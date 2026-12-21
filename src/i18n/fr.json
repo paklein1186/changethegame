@@ -18170,6 +18170,11 @@
     "onMethod": "Cette méthode est en licence ouverte : vous pouvez l'utiliser librement et voir qui la pratique près de chez vous.",
     "onOther": "Ici, tout est réel : des projets ouverts, des groupes de pairs et des territoires qui coopèrent.",
     "titleMember": "Bon retour ! Ce que vous avez vécu dans le jeu existe ici, pour de vrai.",
-    "gotIt": "Compris"
+    "gotIt": "Compris",
+    "closeProjects": "Des vrais projets proches de votre partie",
+    "profileTitle": "Mettre votre partie sur votre profil ?",
+    "profileAdd": "Ajouter à mon profil",
+    "profileSaved": "C'est ajouté à votre profil : vos propositions en tiendront compte.",
+    "profileFailed": "L'ajout n'a pas fonctionné. Réessayez depuis votre profil."
   }
 }

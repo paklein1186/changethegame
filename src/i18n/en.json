@@ -18170,6 +18170,11 @@
     "onMethod": "This method is open-licensed: use it freely and see who practises it near you.",
     "onOther": "Everything here is real: open projects, peer groups and territories that cooperate.",
     "titleMember": "Welcome back! What you lived in the game exists here, for real.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "closeProjects": "Real projects close to your game",
+    "profileTitle": "Put your game on your profile?",
+    "profileAdd": "Add to my profile",
+    "profileSaved": "Added to your profile: your suggestions will take it into account.",
+    "profileFailed": "That did not work. Try again from your profile."
   }
 }

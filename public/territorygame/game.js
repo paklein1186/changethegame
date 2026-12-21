@@ -203,17 +203,17 @@ const ARC_EVENTS=[
  {id:'arc_coop',neg:0,cond:s=>s.arc.coop>=2&&domArc()==='coop',title:T('La force du nombre','Strength in numbers'),text:T('Votre projet attire : de nouveaux bénévoles arrivent d\'eux-mêmes.','Your project draws people in: new volunteers arrive on their own.'),fx:{c:5,e:10},vis:'crowd',
   opts:[{t:T('Leur confier des petites tâches','Give them small tasks'),fx:{c:5},w:T('Chacun trouve sa place. Le projet change d\'échelle.','Everyone finds their place. The project scales up.'),vis:'crowd'}],ctg:T('Les petites tâches permettent à chacun de contribuer à son rythme.','Small tasks let everyone contribute at their own pace.')}];
 function resetRun(){Object.assign(S,{role:null,flags:{},jokers:1,talents:[],tokens:[],evDone:[],lastNeg:false,combo:false,ending:null,negCount:0,jokerUsed:0,usedT:[],score:null,fresh:[],lastD:{},arc:{coop:0,fast:0,clash:0},syn:[],flagSrc:{},log:[],gaveFund:0,drifted:{},costWhy:null,q:null,contrib:{},guild:null,guildUsed:0,trustD:0,pub:false,ptN:0,fundUsed:0,digestShown:[]});document.body.classList.remove('real')}
-function startSc(id,roleId,ch){HIST.length=0;const sc=SCENARIOS.find(s=>s.id===id);S.sc=sc;resetRun();S.g={...sc.start};S.ch=ch===2&&sc.ch2?2:1;
+function startSc(id,roleId,ch,quick){HIST.length=0;const sc=SCENARIOS.find(s=>s.id===id);S.sc=sc;resetRun();S.g={...sc.start};S.ch=ch===2&&sc.ch2?2:1;
  if(!sc._arcs){sc.events=sc.events.concat(ARC_EVENTS);sc._arcs=1}
  const p=loadP();S.trust=p.trust;
  if(S.ch===2){const st=p.states[id]||sc.start;GK.forEach(k=>S.g[k]=Math.max(15,Math.min(80,(st[k]||40)-15)));(p.flags[id]||[]).forEach(f=>{S.flags[f]=1;S.flagSrc[f]=T('ce que vous avez construit au chapitre 1','what you built in chapter 1')});
   S.flow=['intro0','intro1','goals','role','guild','a0','pub','syn','ev','a1','pt','syn','ev','a2','pt','ev','crisis','end','share','real']}
  else S.flow=[...(p.seenAbout?[]:['about']),'intro0','intro1','goals','role','guild','a0','pub','syn','a1','pt','ev','a2','syn','combo','pt','irl','ev','shared','pt','ev','crisis','end','share','real'];
- world.select(id);S.step=0;renderHud();ambient();
+ world.select(id);S.step=0;renderHud();ambient();track(quick?'quick_start':'start',{v:S.ch===2?'ch2':'ch1',once:false});
  if(roleId){S.step=S.flow.indexOf('role');pickRole(roleId)}else render()}
 function goHome(){stopTimer();S.sc=null;resetRun();S.flow=['home'];S.step=0;world.select(null);renderHud();ambient();render()}
 function next(){stopTimer();sfx('click');S.step++;render()}
-function render(){const st0=S.flow[S.step];if(st0!=='home'&&!['end','share','real'].includes(st0)){if(!HIST.length||HIST[HIST.length-1].step!==S.step){const {sc,...rest}=S;HIST.push({step:S.step,data:JSON.stringify(rest)})}}else HIST.length=0;touched=false;if(st0!=='real')document.body.classList.remove('real');_render();addBack()}
+function render(){const st0=S.flow[S.step];if(st0!=='home'&&!['end','share','real'].includes(st0)){if(!HIST.length||HIST[HIST.length-1].step!==S.step){const {sc,...rest}=S;HIST.push({step:S.step,data:JSON.stringify(rest)})}}else HIST.length=0;touched=false;if(st0!=='real')document.body.classList.remove('real');if(st0!=='home')track('step',{step:st0});_render();addBack()}
 const HIST=[];let touched=false;
 function restoreSnap(h){const d=JSON.parse(h.data);const sc=S.sc;Object.keys(d).forEach(k=>S[k]=d[k]);S.sc=sc;S.step=h.step;renderHud()}
 function goBack(){stopTimer();if(touched){restoreSnap(HIST[HIST.length-1])}else{HIST.pop();if(!HIST.length)return;restoreSnap(HIST[HIST.length-1])}touched=false;_render();addBack()}
@@ -229,6 +229,8 @@ const credit=()=>`<p class="credit">${fr()?'Une simulation ludique, préambule d
 function renderHome(){const pr=loadP();world.focus('region');
  $('#panel').innerHTML=`<div class="kick">ChangeTheGame</div><h1>${fr()?'La péninsule des six territoires':'The peninsula of six territories'}</h1>
  <p>${fr()?"Six territoires, six façons de s'organiser, six défis. Incarnez un habitant, faites des choix, nouez des alliances entre territoires : le paysage change sous vos yeux.":'Six territories, six ways of organising, six challenges. Play a local, make choices, forge alliances between territories: the landscape changes before your eyes.'}</p>
+ <button class="btn quick" id="quickBtn" type="button">🎲 ${fr()?'Jouer tout de suite':'Play right now'}<small>${fr()?'Un territoire et un rôle au hasard, premier choix dans 10 secondes':'A random territory and role, first choice in 10 seconds'}</small></button>
+ <p class="why" style="margin-top:10px">${fr()?'Ou choisissez votre territoire :':'Or pick your territory:'}</p>
  <div class="cards">${SCENARIOS.map((s,i)=>{const q=pr.sc[s.id];const st=pr.states[s.id];return `<button class="card" data-i="${i}"><div class="sc"><span style="background:${s.color}"></span><div><b>${esc(L(s.title))}</b> <span class="pill">${esc(L(s.gov.label))}</span><small>${esc(L(s.hook))}</small><small style="color:var(--accent);font-weight:600">${q.roles.length}/4 ${fr()?'rôles':'roles'} · ${q.ends.length}/4 ${esc(L(UI.found))}${st?` · ${fr()?'vivant':'nature'} ${st.v}`:''}</small></div></div></button>`}).join('')}</div>
  ${pr.links.length?`<p class="why">${fr()?'Liens tissés entre territoires au fil de vos parties':'Links woven between territories over your games'} : ${pr.links.length}. ${fr()?'Un territoire déjà relié devient un « partenaire connu » : ses offres réussissent à coup sûr.':'A territory you have linked with becomes a "known partner": its offers always succeed.'}</p>`:''}
  <h3 style="margin-top:14px">${fr()?'Chapitre 2 · Tenir dans la durée':'Chapter 2 · Making it last'}</h3><p class="why">${fr()?'Se débloque en atteignant 3 objectifs au chapitre 1 du territoire.':'Unlocks by reaching 3 targets in the territory\'s chapter 1.'}</p>
@@ -243,6 +245,7 @@ function renderHome(){const pr=loadP();world.focus('region');
  document.querySelectorAll('#panel [data-l]').forEach(b=>b.onclick=()=>{setLevel(+b.dataset.l);renderHome()});
  $('#howBtn').onclick=()=>openPop(aboutHtml(true));$('#offersHome').onclick=()=>openPop(offersHtml());
  document.querySelectorAll('#panel [data-c2]').forEach(b=>b.onclick=()=>{auInit();startSc(b.dataset.c2,null,2)});
+ $('#quickBtn').onclick=()=>{auInit();const sc=SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)];const r=sc.roles[Math.floor(Math.random()*sc.roles.length)];const pr2=loadP();pr2.seenAbout=1;saveP(pr2);startSc(sc.id,r.id,1,true)};
  $('#campBtn').onclick=()=>{auInit();const p2=loadP();if(!p2.camp.on){p2.camp={on:true,done:[],score:0,best:p2.camp.best||0};saveP(p2)}const nx=SCENARIOS.find(s=>!p2.camp.done.includes(s.id));if(nx)startSc(nx.id)};
  renderLB('lbHome')}
 function aboutHtml(full){const f=fr();
@@ -357,7 +360,7 @@ function renderEnd(){const p=$('#panel');document.body.classList.remove('real');
  const pr=loadP();const q=pr.sc[id];pr.states[id]={...S.g};
  if(S.ch===2){pr.ch2ends[id]=[...new Set([...(pr.ch2ends[id]||[]),k])]}else{if(!q.ends.includes(k))q.ends.push(k);if(!q.roles.includes(S.role))q.roles.push(S.role);pr.flags[id]=Object.keys(S.flags);if(n>=3)pr.ch2open[id]=1;
   if(pr.camp.on&&!pr.camp.done.includes(id)&&S.score==null){pr.camp.done.push(id);pr.camp.score+=GK.reduce((a,x)=>a+S.g[x],0)+60*n+S.syn.length*15}}
- if(S.score==null){world.ending(k);sfx('end');S.meOk=S.me!=null&&S.me>=ME_T;S.score=GK.reduce((a,x)=>a+S.g[x],0)+60*n+S.syn.length*15+(S.meOk?50:0)+(S.q&&S.q.stage==='done'?40:0)+(S.level===3?60:S.level===1?-40:0);const bk=S.ch===2?id+'2':id;pr.trust=S.trust??pr.trust;if(S.guild){pr.guilds[S.guild]=pr.guilds[S.guild]||{plays:0};pr.guilds[S.guild].plays++}S.best=S.score>(pr.best[bk]?.s||0);if(S.best)pr.best[bk]={s:S.score,role:S.role,end:k};
+ if(S.score==null){track('end',{v:k,once:false});world.ending(k);sfx('end');S.meOk=S.me!=null&&S.me>=ME_T;S.score=GK.reduce((a,x)=>a+S.g[x],0)+60*n+S.syn.length*15+(S.meOk?50:0)+(S.q&&S.q.stage==='done'?40:0)+(S.level===3?60:S.level===1?-40:0);const bk=S.ch===2?id+'2':id;pr.trust=S.trust??pr.trust;if(S.guild){pr.guilds[S.guild]=pr.guilds[S.guild]||{plays:0};pr.guilds[S.guild].plays++}S.best=S.score>(pr.best[bk]?.s||0);if(S.best)pr.best[bk]={s:S.score,role:S.role,end:k};
   const fresh=BADGES.filter(b=>!pr.badges.includes(b.id)&&b.t(S,pr));fresh.forEach(b=>pr.badges.push(b.id));S.fresh=fresh}
  saveP(pr);const role=S.sc.roles.find(r=>r.id===S.role);const good=k==='tri'||k==='fra';const arc=domArc();
  p.innerHTML=`<div class="kick">${S.ch===2?(fr()?'Chapitre 2 · ':'Chapter 2 · '):''}${esc(L(UI.ending))}</div><h1>${esc(L(ENDN[k]))}</h1>${S.ch===2?stepsHtml(4,4):stepsHtml(6)}
@@ -397,7 +400,7 @@ function renderReal(){const p=$('#panel');document.body.classList.add('real');co
  bindHome();nextRole&&($('#nr').onclick=()=>startSc(sc.id,nextRole.id));ch2ok&&($('#c2').onclick=()=>startSc(sc.id,S.role,2));campNext&&pr.camp.on&&$('#campNext')&&($('#campNext').onclick=()=>startSc(campNext.id));$('#offersBtn').onclick=()=>openPop(offersHtml());nextSc&&($('#ns').onclick=()=>startSc(nextSc.id));$('#map').onclick=goHome;bindContact()}
 
 // ---------- share card ----------
-async function shareCard(){const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+async function shareCard(){track('share');const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
  x.fillStyle='#1f3d2e';x.fillRect(0,0,1080,1350);{const sk=x.createLinearGradient(0,0,0,760);sk.addColorStop(0,'#cfe3e6');sk.addColorStop(1,'#f2e4cf');x.fillStyle=sk;x.fillRect(0,0,1080,760)}
  const wasOver=world.isOver&&world.isOver();if(world.overview&&!wasOver){world.overview();world.jump&&world.jump()}await new Promise(r=>setTimeout(r,250));const snap=world.snapshot();if(world.overview&&!wasOver)world.overview();if(snap){await new Promise(res=>{const im=new Image();im.onload=()=>{const r=Math.max(1080/im.width,700/im.height);const w=im.width*r,h=im.height*r;x.drawImage(im,(1080-w)/2,(700-h)/2,w,h);res()};im.onerror=res;im.src=snap})}
  const gr=x.createLinearGradient(0,450,0,760);gr.addColorStop(0,'rgba(31,61,46,0)');gr.addColorStop(1,'rgba(31,61,46,1)');x.fillStyle=gr;x.fillRect(0,450,1080,310);
@@ -430,11 +433,17 @@ function openShare(blob){const url=SHARE_URL(),txt=shareText(),u=encodeURICompon
 
 // ---------- palmarès & contact (db) ----------
 const NET={db:null,uid:null,sb:null,lb:null,err:null};
+// Mesure anonyme (site autonome seulement) : un identifiant de session tiré au hasard, des noms d'étapes, rien d'autre.
+const TSID=(()=>{try{let v=sessionStorage.getItem('ctg-tsid');if(!v){v=crypto.randomUUID?crypto.randomUUID():'7a6e0000-0000-4000-8000-'+Date.now().toString(16).padStart(12,'0').slice(-12);sessionStorage.setItem('ctg-tsid',v)}return v}catch(e){return null}})();
+const TQ=[];const TSEEN=new Set();
+function track(ev,o){o=o||{};if(!TSID)return;const terr=o.t!==undefined?o.t:(S.sc?(S.ch===2?S.sc.id+'2':S.sc.id):null);const k=ev+':'+terr+':'+(o.step||'')+':'+(o.v||'');if(o.once!==false&&TSEEN.has(k))return;TSEEN.add(k);
+ const a={p_session:TSID,p_event:ev,p_territory:terr,p_step:o.step||null,p_lang:S.lang==='en'?'en':'fr',p_level:S.level||null,p_value:o.v||null};if(NET.sb)NET.sb.rpc('territorygame_track',a).then(()=>{},()=>{});else if(TQ.length<50)TQ.push(a)}
+function flushTrack(){if(!NET.sb)return;while(TQ.length){NET.sb.rpc('territorygame_track',TQ.shift()).then(()=>{},()=>{})}}
 function sbPlayer(){try{let v=JSON.parse(localStorage.getItem('ctg-player')||'null');if(!v||!v.id||!v.secret){const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');v={id:crypto.randomUUID?crypto.randomUUID():'00000000-0000-4000-8000-'+rnd().slice(0,12),secret:rnd()};localStorage.setItem('ctg-player',JSON.stringify(v))}return v}catch(e){return null}}
 async function sbLoad(){if(!NET.sb)return;try{const me=sbPlayer();const {data,error}=await NET.sb.rpc('territorygame_top',{p_limit:50,p_player:me?me.id:null});if(error)throw error;NET.lb=(data||[]).map(r=>({pseudo:r.pseudo,total:r.total,terr:r.territories,me:r.me}));renderLB('lbHome');renderLB('lbEnd');renderLB('lbPop')}catch(e){NET.err='sb';NET.sb=null;renderLB('lbHome');renderLB('lbEnd')}}
 (async()=>{try{const use=window.claude?.use;if(use){const [db,user]=await Promise.all([use('db'),use('user')]);NET.db=db;NET.uid=user?await user.id():null;
  if(db){db.collection('scores').orderBy('total','desc').limit(50).onSnapshot(snap=>{NET.lb=snap.docs.map(d=>{const r=d.data();return {pseudo:r.pseudo,total:r.total,terr:Object.keys(r.best||{}).filter(x=>x.length===1).length,me:d.id===NET.uid}});renderLB('lbHome');renderLB('lbEnd')},e=>{NET.err=e&&e.code;renderLB('lbHome')});return}}
- const cfg=window.LIVE_SUPABASE;if(cfg&&window.supabase&&window.supabase.createClient){NET.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false}});await sbLoad()}}catch(e){}})();
+ const cfg=window.LIVE_SUPABASE;if(cfg&&window.supabase&&window.supabase.createClient){NET.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false}});flushTrack();await sbLoad()}}catch(e){}})();
 function renderLB(id){const el=document.getElementById(id);if(!el)return;if(!NET.db&&!NET.sb){el.innerHTML='';return}
  const rows=(NET.lb||[]).map((r,i)=>`<tr${r.me?' class="me"':''}><td>${i+1}</td><td>${esc(String(r.pseudo||'—').slice(0,24))}</td><td>${Number(r.total)||0}</td><td>${Number(r.terr)||0}/${SCENARIOS.length}</td></tr>`).join('');
  el.innerHTML=`<h3 style="margin-top:14px">${fr()?'Palmarès':'Leaderboard'}</h3>${rows?`<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>${fr()?'Joueur':'Player'}</th><th>${fr()?'Total':'Total'}</th><th>${fr()?'Territoires':'Territories'}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="why">${fr()?'Pas encore de score. Soyez le premier !':'No scores yet. Be the first!'}</p>`}`}
@@ -447,7 +456,7 @@ function renderSubmit(){const el=$('#lbSubmit');if(!el)return;const can=(NET.db&
   if(NET.sb){const me=sbPlayer();if(!me){msg.textContent=fr()?'Impossible sans stockage local.':'Not possible without local storage.';return}
    const {data,error}=await NET.sb.rpc('territorygame_submit',{p_player:me.id,p_secret:me.secret,p_pseudo:pseudo,p_territory:bk,p_score:Math.max(0,Math.min(1200,S.score|0)),p_role:S.role,p_end:S.ending});
    if(error){msg.textContent=/rate_limited/.test(error.message)?(fr()?'Un instant : réessayez dans quelques secondes.':'One moment: try again in a few seconds.'):(fr()?"Le score n'a pas pu être inscrit.":'The score could not be posted.');return}
-   msg.textContent=(fr()?'Score inscrit ! Vous êtes ':'Score posted! You are ')+'#'+data+'.';await sbLoad();return}
+   track('lb_submit');msg.textContent=(fr()?'Score inscrit ! Vous êtes ':'Score posted! You are ')+'#'+data+'.';await sbLoad();return}
   const ref=NET.db.doc('scores/'+NET.uid);try{const snap=await ref.get();const cur=snap.exists?{...snap.data()}:{best:{}};const best={...(cur.best||{})};
    if(!best[bk]||best[bk].s<S.score)best[bk]={s:S.score,role:S.role,end:S.ending};const total=Object.values(best).reduce((a,b)=>a+(b.s||0),0);
    await ref.set({pseudo,best,total,at:Date.now()});msg.textContent=fr()?'Score inscrit !':'Score posted!'}catch(e){msg.textContent=fr()?"Votre accès ne permet pas d'inscrire un score ici.":'Your access does not allow posting a score here.'}};
@@ -543,7 +552,7 @@ function realOpp(it){const pl=placeOf(it);const href=it.u.startsWith('https://')
  <div class="ro-cta"><a class="btn ro-btn" href="${CTG}/signup" target="_blank" rel="noopener">${fr()?'Rejoindre ChangeTheGame':'Join ChangeTheGame'}</a><small>${fr()?"S'ouvre dans un nouvel onglet. Votre partie continue ici.":'Opens in a new tab. Your game carries on here.'}</small></div></section>`}
 function ctgHead(tag){return `<div class="ro-h"><img src="ctg-logo.png" alt="" width="28" height="28"><span class="ro-brand"><b>changethegame</b><small>${fr()?'Plateforme de coopération territoriale':'Territorial cooperation platform'}</small></span><em class="spark">✦ ${tag||(fr()?'Pour de vrai':'For real')}</em></div>`}
 function irlMap(){return `<ul class="irlmap">${[[fr()?'Votre projet ouvert':'Your open project',fr()?'une quête, avec ses besoins publics':'a quest, with its public needs'],[fr()?'Les propositions de l\'assistant':'The assistant\'s suggestions',fr()?'la mise en relation automatique':'automatic matchmaking'],[fr()?'Votre groupe de pairs':'Your peer group',fr()?'une guilde, entre lieux et métiers':'a guild, across places and trades'],[fr()?'Les autres territoires':'The other territories',fr()?'de vrais territoires, sur une carte':'real territories, on a map']].map(([a,b])=>`<li><span>${a}</span><b>→ ${b}</b></li>`).join('')}</ul>`}
-function showDone(d2,cont){const q=S.q;world.focus(S.sc.id);const who=q.needs.map(n=>n.by).filter(Boolean);
+function showDone(d2,cont){track('project_done');const q=S.q;world.focus(S.sc.id);const who=q.needs.map(n=>n.by).filter(Boolean);
  $('#panel').innerHTML=`<div class="kick">🎉 ${fr()?'Projet accompli':'Project completed'}</div><h1>${esc(L(q.t))}</h1>
  <p class="conseq">${fr()?'Les quatre besoins sont remplis. Personne n\'y serait arrivé seul.':'All four needs are met. Nobody could have done it alone.'}</p>${fxChips(d2)}
  <ul class="donelist">${q.needs.map(n=>`<li><span>${KIND_ICON[n.k]||'✓'} ${esc(L(n.t))}</span><b>✓ ${n.by?esc(L(n.by.who)):''}${n.by&&n.by.from&&n.by.from!==S.sc.id?` <small>(${esc(scName(n.by.from))})</small>`:''}</b></li>`).join('')}</ul>
@@ -559,7 +568,7 @@ function renderIrl(){const pr=loadP();pr.irl=(pr.irl||0)+1;saveP(pr);if(pr.irl>3
  $('#panel').innerHTML=`<div class="kick">${fr()?'Pause · hors jeu':'Break · outside the game'}</div><section class="realopp irlbox big">${irlBody()}${homeHtml()}</section>
  <div class="row"><button class="btn" id="b" type="button">${fr()?'Continuer la partie':'Keep playing'}</button></div>`;
  bindHome();$('#b').onclick=next}
-function openIrl(){openPop(`<section class="realopp irlbox">${irlBody()}${homeHtml()}</section>`);bindHome()}
+function openIrl(){track('irl_open',{once:false});openPop(`<section class="realopp irlbox">${irlBody()}${homeHtml()}</section>`);bindHome()}
 function renderPt(){if(!S.q)S.q=initQuest();if(!S.q)return next();S.ptN++;world.focus(S.sc.id);const q=S.q;const news=[];
  // départs
  q.needs.forEach(n=>{if(n.by&&q.stage!=='done'&&Math.random()<(((S.trust??50)<40||S.g.c<30)?0.22:0.05)){news.push(`⚠ ${esc(L(n.by.who))} ${fr()?'se retire':'pulls out'} : « ${esc(L(n.t))} » ${fr()?'est de nouveau à pourvoir.':'is open again.'}`);n.by=null}});
@@ -605,11 +614,15 @@ function renderShare(){world.focus(S.sc.id);const arr=Object.values(S.contrib).s
 const world=window.__ctgWorld=window.makeWorld({S,L,$,stateOf:id=>loadP().states[id]});
 {const pr=loadP();const seen={};pr.links.slice(-30).forEach(([a,b])=>{const k=[a,b].sort().join();if(a!==b&&!seen[k]){seen[k]=1;world.link(a,b,false)}})}
 {let l=2;try{l=+localStorage.getItem('ctg-level')||2}catch(e){}S.level=l;S.arcade=l===3;const b=$('#arcadeBtn');b.textContent=(fr()?'Niveau : ':'Level: ')+L(LVLN[l]);b.setAttribute('aria-pressed',l===3)}
-S.flow=['home'];renderHud();render();
+S.flow=['home'];renderHud();render();track('visit',{t:null});
 
 // Liens vers la plateforme : nouvel onglet (la partie reste ouverte) et contexte du jeu pour l'accueil dédié
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;let u;try{u=new URL(a.href)}catch(_){return}
  if(!/(^|\.)changethegame\.(xyz|fr)$/.test(u.hostname))return;u.searchParams.set('from','territorygame');u.searchParams.set('lang',S.lang);
  if(S.sc){u.searchParams.set('gt',L(S.sc.title));const r=S.role&&S.sc.roles.find(x=>x.id===S.role);if(r)u.searchParams.set('gr',L(r.name));u.searchParams.set('ge',S.ending?L(ENDN[S.ending]):(fr()?'partie en cours':'game in progress'))}
+ if(TSID)u.searchParams.set('gs',TSID);if(S.sc)u.searchParams.set('gsc',S.sc.id);
+ const ids=(window.COUNTRIES||[]).filter(c=>homeSel().includes(c.c)).map(c=>c.id).slice(0,3);if(ids.length)u.searchParams.set('gti',ids.join(','));
+ if(S.sc){const qs=realMatches().map(x=>x.it).filter(it=>it.k==='quest').map(it=>(it.u.match(/quests\/([0-9a-f-]{36})/)||[])[1]).filter(Boolean);const uq=[...new Set(qs)].slice(0,3);if(uq.length)u.searchParams.set('gq',uq.join(','))}
+ track('real_click',{v:(u.pathname.split('/')[1]||'home').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,30)||'home',once:false});
  a.href=u.toString();a.target='_blank';a.rel='noopener'},true);
 }
