@@ -13115,6 +13115,8 @@
     "guilds": "Guildes"
   },
   "uiAdminCommunityUsers": {
+    "loadFailed": "La liste n'a pas pu être chargée : la base ne répond pas.",
+    "retry": "Réessayer",
     "failedToDeleteUser": "Impossible de supprimer l'utilisateur",
     "searchByNameOrEmail": "Rechercher par nom ou e-mail…",
     "name": "Nom",

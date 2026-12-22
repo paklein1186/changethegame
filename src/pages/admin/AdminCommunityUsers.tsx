@@ -37,13 +37,15 @@ export default function AdminCommunityUsers() {
   const currentUser = useCurrentUser();
   const { isSuperAdmin } = useUserRoles(currentUser.id);
 
-  const { data: profiles = [] } = useQuery({
+  const { data: profiles = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-community-users"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("user_id, name, avatar_url, role, xp, contribution_index, created_at")
         .order("created_at", { ascending: false });
+      // Une lecture qui échoue n'est pas une liste vide : l'écran le dit.
+      if (error) throw error;
       return attachEmails(data);
     },
   });
@@ -165,7 +167,18 @@ export default function AdminCommunityUsers() {
             {sorted.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                  {t("uiAdminCommunityUsers.noUsersFound")}
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin inline" />
+                  ) : isError ? (
+                    <span className="inline-flex items-center gap-3 text-destructive">
+                      {t("uiAdminCommunityUsers.loadFailed")}
+                      <Button variant="outline" size="sm" onClick={() => refetch()}>
+                        {t("uiAdminCommunityUsers.retry")}
+                      </Button>
+                    </span>
+                  ) : (
+                    t("uiAdminCommunityUsers.noUsersFound")
+                  )}
                 </TableCell>
               </TableRow>
             )}

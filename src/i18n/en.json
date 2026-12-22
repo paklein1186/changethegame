@@ -13115,6 +13115,8 @@
     "guilds": "Guilds"
   },
   "uiAdminCommunityUsers": {
+    "loadFailed": "The list could not be loaded: the database is not answering.",
+    "retry": "Retry",
     "failedToDeleteUser": "Failed to delete user",
     "searchByNameOrEmail": "Search by name or email…",
     "name": "Name",
