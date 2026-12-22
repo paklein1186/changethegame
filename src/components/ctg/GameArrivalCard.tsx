@@ -65,7 +65,7 @@ function track(arrival: GameArrival, event: "platform_arrival" | "platform_membe
   try { if (localStorage.getItem(flag)) return; localStorage.setItem(flag, "1"); } catch { /* private mode */ }
   supabase.rpc("territorygame_track", {
     p_session: arrival.session, p_event: event, p_territory: arrival.scenario ?? undefined,
-  }).then(() => undefined, () => undefined);
+  }).then((): void => {}, (): void => {});
 }
 
 export function GameArrivalCard() {
