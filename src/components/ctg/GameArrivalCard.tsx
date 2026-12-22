@@ -63,9 +63,9 @@ function track(arrival: GameArrival, event: "platform_arrival" | "platform_membe
   if (!arrival.session) return;
   const flag = `ctg-game-track-${event}-${arrival.session}`;
   try { if (localStorage.getItem(flag)) return; localStorage.setItem(flag, "1"); } catch { /* private mode */ }
-  (supabase.rpc as unknown as (fn: string, args: Record<string, unknown>) => Promise<unknown>)("territorygame_track", {
-    p_session: arrival.session, p_event: event, p_territory: arrival.scenario ?? null,
-  }).catch(() => undefined);
+  supabase.rpc("territorygame_track", {
+    p_session: arrival.session, p_event: event, p_territory: arrival.scenario ?? undefined,
+  }).then(() => undefined, () => undefined);
 }
 
 export function GameArrivalCard() {

@@ -14181,6 +14181,46 @@ export type Database = {
           },
         ]
       }
+      territorygame_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: number
+          lang: string | null
+          level: number | null
+          session_id: string
+          step: string | null
+          territory: string | null
+          user_id: string | null
+          value: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: never
+          lang?: string | null
+          level?: number | null
+          session_id: string
+          step?: string | null
+          territory?: string | null
+          user_id?: string | null
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: never
+          lang?: string | null
+          level?: number | null
+          session_id?: string
+          step?: string | null
+          territory?: string | null
+          user_id?: string | null
+          value?: string | null
+        }
+        Relationships: []
+      }
       territorygame_scores: {
         Row: {
           best: NonNullable<Json>
@@ -19265,6 +19305,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      territorygame_funnel: {
+        Args: { p_days?: number }
+        Returns: {
+          detail: string
+          event: string
+          sessions: number
+        }[]
+      }
       territorygame_submit: {
         Args: {
           p_end: string
@@ -19286,6 +19334,18 @@ export type Database = {
           territories: number
           total: number
         }[]
+      }
+      territorygame_track: {
+        Args: {
+          p_event: string
+          p_lang?: string
+          p_level?: number
+          p_session: string
+          p_step?: string
+          p_territory?: string
+          p_value?: string
+        }
+        Returns: boolean
       }
       topic_overview: {
         Args: { p_limit?: number; p_topic_id: string }
