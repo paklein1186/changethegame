@@ -208,7 +208,7 @@ function startSc(id,roleId,ch,quick){HIST.length=0;const sc=SCENARIOS.find(s=>s.
  const p=loadP();S.trust=p.trust;
  if(S.ch===2){const st=p.states[id]||sc.start;GK.forEach(k=>S.g[k]=Math.max(15,Math.min(80,(st[k]||40)-15)));(p.flags[id]||[]).forEach(f=>{S.flags[f]=1;S.flagSrc[f]=T('ce que vous avez construit au chapitre 1','what you built in chapter 1')});
   S.flow=['intro0','intro1','goals','role','guild','a0','pub','syn','ev','a1','pt','syn','ev','a2','pt','ev','crisis','end','share','real']}
- else S.flow=[...(p.seenAbout?[]:['about']),'intro0','intro1','goals','role','guild','a0','pub','syn','a1','pt','ev','a2','syn','combo','pt','irl','ev','shared','pt','ev','crisis','end','share','real'];
+ else S.flow=[...(p.seenAbout?[]:['about']),...sc.intro.map((_,i)=>'intro'+i),'goals','role','guild','a0','pub','syn','a1','pt','ev','a2','syn','combo','pt','irl','ev','shared','pt','ev','crisis','end','share','real'];
  world.select(id);S.step=0;renderHud();ambient();track(quick?'quick_start':'start',{v:S.ch===2?'ch2':'ch1',once:false});
  if(roleId){S.step=S.flow.indexOf('role');pickRole(roleId)}else render()}
 function goHome(){stopTimer();S.sc=null;resetRun();S.flow=['home'];S.step=0;world.select(null);renderHud();ambient();render()}
