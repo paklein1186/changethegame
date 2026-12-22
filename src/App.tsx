@@ -69,6 +69,7 @@ const AdminSystemGovernance = lazy(() => import("./pages/admin/AdminSystemGovern
 const AdminStewardship = lazy(() => import("./pages/admin/AdminStewardship"));
 const AdminSystemAudit = lazy(() => import("./pages/admin/AdminSystemAudit"));
 const AdminFeatureToggles = lazy(() => import("./pages/admin/AdminFeatureToggles"));
+const AdminTerritoryGame = lazy(() => import("./pages/admin/AdminTerritoryGame"));
 const AdminSuperMode = lazy(() => import("./pages/admin/AdminSuperMode"));
 const AdminFeatureSuggestions = lazy(() => import("./pages/admin/AdminFeatureSuggestions"));
 const AdminDistributionConcerns = lazy(() => import("./pages/admin/AdminDistributionConcerns"));
@@ -424,6 +425,7 @@ const App = () => (
                   <Route path="system/governance" element={<Suspense fallback={null}><AdminSystemGovernance /></Suspense>} />
                   <Route path="system/audit" element={<Suspense fallback={null}><AdminSystemAudit /></Suspense>} />
                   <Route path="system/feature-toggles" element={<Suspense fallback={null}><AdminFeatureToggles /></Suspense>} />
+                  <Route path="system/territory-game" element={<Suspense fallback={null}><AdminTerritoryGame /></Suspense>} />
                   <Route path="system/super-mode" element={<Suspense fallback={null}><AdminSuperMode /></Suspense>} />
                   <Route path="content/feature-suggestions" element={<Suspense fallback={null}><AdminFeatureSuggestions /></Suspense>} />
                   {/* Anciennes adresses du super admin (lot 3) : vers la page et l'onglet d'aujourd'hui. */}

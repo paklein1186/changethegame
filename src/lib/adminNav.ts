@@ -1,5 +1,5 @@
 import {
-  Bell, Bot, Building2, ClipboardList, Compass, CreditCard, Flag, Image as ImageIcon, Lightbulb, Scale, ScrollText,
+  Bell, Bot, Building2, ClipboardList, Compass, CreditCard, Flag, Gamepad2, Image as ImageIcon, Lightbulb, Scale, ScrollText,
   Shield, ShieldAlert, ShoppingBag, Sprout, Star, ToggleLeft, Users, Wallet, Landmark, Megaphone, Coins, Percent, CalendarCheck,
 } from "lucide-react";
 
@@ -61,6 +61,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { to: "/admin/system/feature-toggles", labelKey: "uiAdminLayout.navFeatures", icon: ToggleLeft, superadminOnly: true },
       { to: "/admin/system/governance", labelKey: "uiAdminLayout.navGovernance", icon: Coins, superadminOnly: true },
       { to: "/admin/system/audit", labelKey: "uiAdminLayout.navAudit", icon: ScrollText, superadminOnly: true },
+      { to: "/admin/system/territory-game", labelKey: "uiAdminLayout.navTerritoryGame", icon: Gamepad2 },
     ],
   },
 ];
