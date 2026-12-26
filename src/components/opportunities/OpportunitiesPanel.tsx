@@ -432,18 +432,18 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
                   <p className="text-sm text-foreground/90 leading-snug">{sentence(o)}</p>
                   {reason && <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{reason}</p>}
                   <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${o.need_category}`, o.need_category)}</Badge>
-                    {o.need_kind === "implied" && <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>}
+                    <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${o.need_category}`, o.need_category)}</Badge>
+                    {o.need_kind === "implied" && <Badge variant="secondary" className="text-[11px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>}
                     {o.capability_status !== "confirmed" && (
-                      <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.suggestedHint")}>
+                      <Badge variant="secondary" className="text-[11px]" title={t("matchOpportunities.suggestedHint")}>
                         {o.direction === "you_can_help" ? t("matchOpportunities.unconfirmedOffer") : t("matchOpportunities.suggested")}
                       </Badge>
                     )}
                     {o.done && (
-                      <Badge className="text-[10px] gap-1 bg-emerald-600 hover:bg-emerald-600"><CircleCheckBig className="h-3 w-3" /> {t("matchOpportunities.done")}</Badge>
+                      <Badge className="text-[11px] gap-1 bg-emerald-600 hover:bg-emerald-600"><CircleCheckBig className="h-3 w-3" /> {t("matchOpportunities.done")}</Badge>
                     )}
                     {(o.territory_names ?? []).slice(0, 2).map((p) => (
-                      <span key={p} className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"><MapPin className="h-3 w-3" />{p}</span>
+                      <span key={p} className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3" />{p}</span>
                     ))}
                     <div className="ml-auto flex flex-wrap items-center justify-end gap-1 max-w-full">
                       {o.done ? (

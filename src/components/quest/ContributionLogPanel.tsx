@@ -62,7 +62,7 @@ function ContributionTypeBadge({ type }: { type: string }) {
   const cfg = CONTRIBUTION_TYPES.find((c) => c.value === type);
   if (cfg) {
     return (
-      <Badge variant="outline" className="text-[10px] gap-1">
+      <Badge variant="outline" className="text-[11px] gap-1">
         {cfg.icon} {t(`contributionLog.types.${cfg.key}.label`)}
       </Badge>
     );
@@ -70,7 +70,7 @@ function ContributionTypeBadge({ type }: { type: string }) {
   const legacy = LEGACY_TYPE_LABELS[type] ?? LEGACY_TYPE_LABELS.other;
   const LIcon = legacy.icon;
   return (
-    <Badge variant="outline" className={`text-[10px] gap-0.5 ${legacy.color}`}>
+    <Badge variant="outline" className={`text-[11px] gap-0.5 ${legacy.color}`}>
       <LIcon className="h-2.5 w-2.5" />
       {t(`contributionLog.legacyTypes.${legacy.key}`)}
     </Badge>
@@ -159,19 +159,19 @@ export function ContributionLogPanel({
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="rounded-md bg-muted/50 p-2">
                 <p className="text-lg font-bold text-primary">{uniqueContributors}</p>
-                <p className="text-[10px] text-muted-foreground">{t("contributionLog.stats.contributors")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.contributors")}</p>
               </div>
               <div className="rounded-md bg-muted/50 p-2">
                 <p className="text-lg font-bold text-primary">{contributions.length}</p>
-                <p className="text-[10px] text-muted-foreground">{t("contributionLog.stats.contributions")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.contributions")}</p>
               </div>
               <div className="rounded-md bg-muted/50 p-2">
                 <p className="text-lg font-bold text-primary">{totalXp}</p>
-                <p className="text-[10px] text-muted-foreground">{t("contributionLog.stats.xpEarned")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.xpEarned")}</p>
               </div>
               <div className="rounded-md bg-emerald-500/5 p-2">
                 <p className="text-lg font-bold text-emerald-600">{totalWeightedUnits}</p>
-                <p className="text-[10px] text-muted-foreground">{t("contributionLog.stats.weightedUnits")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.weightedUnits")}</p>
               </div>
             </div>
           )}
@@ -192,21 +192,21 @@ export function ContributionLogPanel({
                     <div key={c.id} className="flex items-start gap-2 rounded-md border border-border bg-card p-2 group">
                       <Avatar className="h-7 w-7 mt-0.5">
                         <AvatarImage src={c.profile?.avatar_url ?? undefined} />
-                        <AvatarFallback className="text-[10px]">{c.profile?.name?.[0] ?? "?"}</AvatarFallback>
+                        <AvatarFallback className="text-[11px]">{c.profile?.name?.[0] ?? "?"}</AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-sm font-medium truncate">{personName(c.profile, t)}</span>
                           <ContributionTypeBadge type={c.contribution_type} />
                           {c.status === "verified" && (
-                            <Badge className="bg-emerald-500/10 text-emerald-600 border-0 text-[10px]">{t("contributionLog.verified")}</Badge>
+                            <Badge className="bg-emerald-500/10 text-emerald-600 border-0 text-[11px]">{t("contributionLog.verified")}</Badge>
                           )}
                           {c.status === "logged" && (Date.now() - new Date(c.created_at).getTime()) / 86400000 >= 14 && (
-                            <Badge variant="outline" className="text-amber-600 border-amber-400 text-[10px]">{t("contributionLog.autoVerifiedSoon")}</Badge>
+                            <Badge variant="outline" className="text-amber-600 border-amber-400 text-[11px]">{t("contributionLog.autoVerifiedSoon")}</Badge>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground truncate">{c.title}</p>
-                        <div className="flex items-center gap-2 mt-0.5 flex-wrap text-[10px] text-muted-foreground">
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap text-[11px] text-muted-foreground">
                           <ContributionSummaryLine log={c} />
                           {fmv > 0 && (
                             <span className="font-medium text-primary">{t("contributionLog.fmvLabel", { amount: fmv.toFixed(2) })}</span>
@@ -236,7 +236,7 @@ export function ContributionLogPanel({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-6 text-[10px] opacity-0 group-hover:opacity-100"
+                          className="h-6 text-[11px] opacity-0 group-hover:opacity-100"
                           onClick={() => verifyContribution(c.id)}
                         >
                           {t("contributionLog.verify")}
@@ -252,7 +252,7 @@ export function ContributionLogPanel({
           {/* Value Pie */}
           <ValuePieChart questId={questId} />
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t("contributionLog.footerNote")}
           </p>
         </>

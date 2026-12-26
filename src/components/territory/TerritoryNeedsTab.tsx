@@ -50,7 +50,7 @@ function NeedCard({ need, territoryId, compact = false }: { need: TerritoryNeed;
     <li className="rounded-xl border border-border bg-card p-4 flex flex-col gap-2 min-w-0" data-testid="territory-need">
       <div className="flex items-start justify-between gap-2">
         <p className="font-medium text-sm text-foreground leading-snug">{need.title}</p>
-        <Badge variant="outline" className="text-[10px] shrink-0">{t(`matchOpportunities.category.${need.category}`, need.category)}</Badge>
+        <Badge variant="outline" className="text-[11px] shrink-0">{t(`matchOpportunities.category.${need.category}`, need.category)}</Badge>
       </div>
       {excerpt && <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{excerpt}</p>}
       <p className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">

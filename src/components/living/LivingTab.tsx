@@ -56,23 +56,23 @@ function NaturalSystemCard({ system, codepSource }: { system: LinkedNaturalSyste
         <CardContent className="p-3 flex-1 min-w-0">
           <h4 className="font-display font-semibold text-sm truncate">{system.name}</h4>
           <div className="flex flex-wrap gap-1 mt-1">
-            <Badge variant="outline" className="text-[10px] gap-1 py-0">
+            <Badge variant="outline" className="text-[11px] gap-1 py-0">
               {KINGDOM_ICONS[system.kingdom] || <Leaf className="h-3 w-3" />}
               {KINGDOM_LABELS[system.kingdom]}
             </Badge>
-            <Badge variant="secondary" className="text-[10px] py-0">
+            <Badge variant="secondary" className="text-[11px] py-0">
               {SYSTEM_TYPE_LABELS[system.system_type]}
             </Badge>
           </div>
           {desc && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">{desc}</p>}
           <div className="flex items-center gap-1.5 mt-1.5">
             {system.linked_via === "quest" && (
-              <Badge className="text-[9px] bg-primary/10 text-primary border-0 py-0">
+              <Badge className="text-[11px] bg-primary/10 text-primary border-0 py-0">
                 <Link2 className="h-2.5 w-2.5 mr-0.5" /> {t("uiLivingTab.viaQuests")}
               </Badge>
             )}
             {codepSource && codepSource !== "direct" && (
-              <Badge variant="outline" className="text-[9px] py-0 text-muted-foreground">
+              <Badge variant="outline" className="text-[11px] py-0 text-muted-foreground">
                 {CODEP_LABELS[codepSource] || codepSource}
               </Badge>
             )}

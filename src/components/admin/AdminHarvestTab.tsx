@@ -201,13 +201,13 @@ export function AdminHarvestTab() {
                         </TableCell>
                         <TableCell>
                           {isLive ? (
-                            <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 text-[10px]">{t("uiAdminHarvestTab.live")}</Badge>
+                            <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 text-[11px]">{t("uiAdminHarvestTab.live")}</Badge>
                           ) : ended ? (
-                            <Badge variant="secondary" className="text-[10px]">{t("uiAdminHarvestTab.ended")}</Badge>
+                            <Badge variant="secondary" className="text-[11px]">{t("uiAdminHarvestTab.ended")}</Badge>
                           ) : w.is_active ? (
-                            <Badge variant="outline" className="text-[10px] border-emerald-300 text-emerald-600">{t("uiAdminHarvestTab.scheduled")}</Badge>
+                            <Badge variant="outline" className="text-[11px] border-emerald-300 text-emerald-600">{t("uiAdminHarvestTab.scheduled")}</Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[10px]">{t("uiAdminHarvestTab.inactive")}</Badge>
+                            <Badge variant="outline" className="text-[11px]">{t("uiAdminHarvestTab.inactive")}</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">

@@ -37,7 +37,7 @@ export function CTGEstimateBlock({ subtaskCount }: { subtaskCount: number }) {
         <Sprout className="h-4 w-4" />
         ~{estimate} $CTG
       </p>
-      <p className="text-[10px] text-muted-foreground">{t("uiCTGIntegrationWidgets.earnedOnVerifiedCompletion")}</p>
+      <p className="text-[11px] text-muted-foreground">{t("uiCTGIntegrationWidgets.earnedOnVerifiedCompletion")}</p>
     </div>
   );
 }

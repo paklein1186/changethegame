@@ -60,11 +60,11 @@ export function GuildMembershipIncome({ guildId }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-border p-3 text-center">
             <p className="text-2xl font-bold">🟩 {data?.coins ?? 0}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildMembershipIncome.coinsReceived")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildMembershipIncome.coinsReceived")}</p>
           </div>
           <div className="rounded-lg border border-border p-3 text-center">
             <p className="text-2xl font-bold">🔷 {data?.credits ?? 0}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildMembershipIncome.creditsReceived")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildMembershipIncome.creditsReceived")}</p>
           </div>
         </div>
 
@@ -76,10 +76,10 @@ export function GuildMembershipIncome({ guildId }: Props) {
               <div key={t.id} className="flex items-center justify-between gap-2 text-sm border-b border-border/50 pb-1.5 last:border-0">
                 <div className="min-w-0">
                   <p className="truncate">{t.name}</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     {t.created_at ? format(new Date(t.created_at), "d MMM yyyy") : ""}
                     {" · "}
-                    <Badge variant="secondary" className="text-[9px]">{TYPE_LABELS[t.type] ?? t.type}</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{TYPE_LABELS[t.type] ?? t.type}</Badge>
                   </p>
                 </div>
                 <span className="font-medium whitespace-nowrap">

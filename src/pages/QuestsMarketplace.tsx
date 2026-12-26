@@ -219,11 +219,11 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
                     return terrs.length > 0 ? (
                       <div className="flex flex-wrap gap-1 mb-2">
                         {terrs.slice(0, 2).map((t: any) => (
-                          <Badge key={t.id} variant="outline" className="text-[10px] px-1.5 py-0">
+                          <Badge key={t.id} variant="outline" className="text-[11px] px-1.5 py-0">
                             <MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}
                           </Badge>
                         ))}
-                        {terrs.length > 2 && <span className="text-[10px] text-muted-foreground">+{terrs.length - 2}</span>}
+                        {terrs.length > 2 && <span className="text-[11px] text-muted-foreground">+{terrs.length - 2}</span>}
                       </div>
                     ) : null;
                   })()}
@@ -253,17 +253,17 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
                     return (
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {creditBudget > 0 && (
-                          <Badge variant="secondary" className="text-[10px] gap-0.5">
+                          <Badge variant="secondary" className="text-[11px] gap-0.5">
                             <CurrencyIcon currency="credits" className="h-3 w-3" /> {creditBudget} {t("uiQuestsMarketplace.credits")}
                           </Badge>
                         )}
                         {ctg > 0 && (
-                          <Badge variant="secondary" className="text-[10px] gap-0.5 border-emerald-500/30 text-emerald-600">
+                          <Badge variant="secondary" className="text-[11px] gap-0.5 border-emerald-500/30 text-emerald-600">
                             🌱 {ctg} $CTG
                           </Badge>
                         )}
                         {fiat > 0 && (
-                          <Badge variant="secondary" className="text-[10px] gap-0.5">
+                          <Badge variant="secondary" className="text-[11px] gap-0.5">
                             <CreditCard className="h-3 w-3 text-primary" /> {fiat}€
                           </Badge>
                         )}
@@ -274,7 +274,7 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
                     <span>{(quest as any).guilds?.name}</span>
                     <div className="flex gap-1.5 flex-wrap items-center">
                       {(quest as any)._subtasks && (quest as any)._subtasks.total > 0 && (
-                        <Badge variant="secondary" className="text-[10px] gap-0.5">
+                        <Badge variant="secondary" className="text-[11px] gap-0.5">
                           <ListChecks className="h-3 w-3" />
                           {(quest as any)._subtasks.done}/{(quest as any)._subtasks.total}
                         </Badge>

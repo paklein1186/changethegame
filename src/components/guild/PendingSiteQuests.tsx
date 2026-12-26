@@ -53,7 +53,7 @@ export function PendingSiteQuests({ guildId, isAdmin }: { guildId: string; isAdm
         <h4 className="font-display font-semibold text-sm flex items-center gap-2">
           <Hourglass className="h-4 w-4 text-sky-600" />
           {t("uiPendingSiteQuests.title")}
-          <Badge variant="outline" className="text-[10px] text-sky-700 border-sky-300">{pending.length}</Badge>
+          <Badge variant="outline" className="text-[11px] text-sky-700 border-sky-300">{pending.length}</Badge>
         </h4>
         <p className="text-xs text-muted-foreground">{t("uiPendingSiteQuests.intro")}</p>
         <div className="space-y-2">

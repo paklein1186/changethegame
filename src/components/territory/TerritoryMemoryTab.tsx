@@ -175,7 +175,7 @@ export function TerritoryMemoryTab({ territoryId, territoryName, isMember }: Pro
                     <CollapsibleTrigger className="flex items-center gap-2 w-full text-left py-2 hover:text-primary transition-colors">
                       <span className="text-base">{meta.icon}</span>
                       <span className="text-sm font-semibold">{meta.label}</span>
-                      <Badge variant="secondary" className="text-[10px] ml-1">{items.length}</Badge>
+                      <Badge variant="secondary" className="text-[11px] ml-1">{items.length}</Badge>
                       <ChevronDown className={`h-4 w-4 ml-auto text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                     </CollapsibleTrigger>
                     <CollapsibleContent>
@@ -242,11 +242,11 @@ function MemoryEntryCard({
           <p className="text-xs text-muted-foreground mt-1 line-clamp-3 whitespace-pre-line">{entry.content}</p>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <Badge variant="outline" className="text-[10px] gap-1">
+          <Badge variant="outline" className="text-[11px] gap-1">
             <VisIcon className="h-3 w-3" /> {vis.label}
           </Badge>
           {entry.ai_score > 0 && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {t("uiTerritoryMemoryTab.score")} {Math.round(entry.ai_score)}
             </Badge>
           )}
@@ -254,12 +254,12 @@ function MemoryEntryCard({
       </div>
       <div className="flex flex-wrap gap-1 mt-2">
         {usedInSummary && (
-          <Badge className="text-[10px] bg-primary/10 text-primary border-0 gap-0.5">
+          <Badge className="text-[11px] bg-primary/10 text-primary border-0 gap-0.5">
             <CheckCircle2 className="h-2.5 w-2.5" /> {t("uiTerritoryMemoryTab.usedInAiSummary")}
           </Badge>
         )}
         {entry.tags?.length > 0 && entry.tags.map(tag => (
-          <Badge key={tag} variant="secondary" className="text-[10px]">
+          <Badge key={tag} variant="secondary" className="text-[11px]">
             <Tag className="h-2.5 w-2.5 mr-0.5" /> {tag}
           </Badge>
         ))}

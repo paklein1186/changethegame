@@ -570,7 +570,7 @@ export function CreateAgentDialog({ open, onOpenChange, userId, defaultOwner, at
                 return (
                   <div key={i} className="rounded-lg border border-border p-2.5 space-y-2">
                     <div className="flex gap-2 items-center">
-                      <Badge variant={v.kind === "data" ? "secondary" : "outline"} className="text-[10px] shrink-0">
+                      <Badge variant={v.kind === "data" ? "secondary" : "outline"} className="text-[11px] shrink-0">
                         {v.kind === "data" ? t("agentForm.kindData") : t("agentForm.kindInput")}
                       </Badge>
                       <Input value={v.name} onChange={(e) => patch({ name: e.target.value })} placeholder={t("agentForm.variableName")} className="font-mono text-xs" />

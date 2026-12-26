@@ -258,7 +258,7 @@ function KanbanView({ quests }: { quests: any[] }) {
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                 {col.label}
               </span>
-              <Badge variant="secondary" className="text-[10px] ml-auto h-4 min-w-[1.25rem] justify-center">
+              <Badge variant="secondary" className="text-[11px] ml-auto h-4 min-w-[1.25rem] justify-center">
                 {items.length}
               </Badge>
             </div>
@@ -278,23 +278,23 @@ function KanbanView({ quests }: { quests: any[] }) {
                   )}
                   <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                     {q.reward_xp != null && (
-                      <Badge className="bg-primary/10 text-primary border-0 text-[10px]">{q.reward_xp} XP</Badge>
+                      <Badge className="bg-primary/10 text-primary border-0 text-[11px]">{q.reward_xp} XP</Badge>
                     )}
                     {q.monetization_type && (
-                      <Badge variant="secondary" className="text-[10px] capitalize">{q.monetization_type.toLowerCase()}</Badge>
+                      <Badge variant="secondary" className="text-[11px] capitalize">{q.monetization_type.toLowerCase()}</Badge>
                     )}
                     {(q as any).ocu_enabled && (
-                      <Badge className="bg-amber-500/10 text-amber-700 border-amber-500/20 border text-[10px]">
+                      <Badge className="bg-amber-500/10 text-amber-700 border-amber-500/20 border text-[11px]">
                         🧮 OCU
                       </Badge>
                     )}
                     {Number((q as any).coins_budget ?? (q as any).coin_budget) > 0 && (
-                      <Badge className="bg-teal-500/10 text-teal-700 border-teal-500/20 border text-[10px]">
+                      <Badge className="bg-teal-500/10 text-teal-700 border-teal-500/20 border text-[11px]">
                         🟩
                       </Badge>
                     )}
                     {Number((q as any).ctg_budget) > 0 && (
-                      <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 border text-[10px]">
+                      <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 border text-[11px]">
                         🌱
                       </Badge>
                     )}

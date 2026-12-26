@@ -125,7 +125,7 @@ export function DigestNeeds({ mode, seed, initialCount, expanded, onCount }: {
             </Link>
             {n.description && <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-muted-foreground">{n.description}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-              <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
+              <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
               {place && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{place}</span>}
               <span className="inline-flex items-center gap-0.5">{mode === "popular" && <Users className="h-3 w-3" />}{meta}</span>
             </div>

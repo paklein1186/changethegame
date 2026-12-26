@@ -220,7 +220,7 @@ export function NotionEditor({
                     <TooltipTrigger asChild>
                       <Avatar className="h-6 w-6 border-2 border-card ring-0">
                         <AvatarFallback
-                          className="text-[9px] font-bold text-white"
+                          className="text-[11px] font-bold text-white"
                           style={{ backgroundColor: u.color }}
                         >
                           {u.name.slice(0, 2).toUpperCase()}
@@ -231,7 +231,7 @@ export function NotionEditor({
                   </Tooltip>
                 ))}
                 {activeUsers.length > 5 && (
-                  <span className="text-[10px] text-muted-foreground ml-2">+{activeUsers.length - 5}</span>
+                  <span className="text-[11px] text-muted-foreground ml-2">+{activeUsers.length - 5}</span>
                 )}
               </div>
             </TooltipProvider>

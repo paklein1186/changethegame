@@ -143,21 +143,21 @@ export function CreditTransfersMonitor() {
           <CardContent className="p-4 flex flex-col items-center text-center gap-1">
             <CurrencyIcon currency="credits" className="h-5 w-5" />
             <p className="text-xl font-bold">{loadingBalances ? "…" : totalCreditsInCirculation.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiCreditTransfersMonitor.totalInCirculationTop50")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiCreditTransfersMonitor.totalInCirculationTop50")}</p>
           </CardContent>
         </Card>
         <Card className="border-border/50 bg-muted/30">
           <CardContent className="p-4 flex flex-col items-center text-center gap-1">
             <Users className="h-5 w-5 text-blue-500" />
             <p className="text-xl font-bold">{loadingBalances ? "…" : topBalances.length}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiCreditTransfersMonitor.usersWithBalance")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiCreditTransfersMonitor.usersWithBalance")}</p>
           </CardContent>
         </Card>
         <Card className="border-border/50 bg-muted/30">
           <CardContent className="p-4 flex flex-col items-center text-center gap-1">
             <ArrowRightLeft className="h-5 w-5 text-amber-500" />
             <p className="text-xl font-bold">{loadingTx ? "…" : recentTx.length}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiCreditTransfersMonitor.recentTransactions")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiCreditTransfersMonitor.recentTransactions")}</p>
           </CardContent>
         </Card>
       </div>
@@ -192,7 +192,7 @@ export function CreditTransfersMonitor() {
                       <tr key={p.user_id} className="border-b last:border-0 hover:bg-muted/30">
                         <td className="p-3">
                           <p className="font-medium truncate max-w-[180px]">{p.name || "—"}</p>
-                          <p className="text-[10px] text-muted-foreground truncate max-w-[180px]">{p.email}</p>
+                          <p className="text-[11px] text-muted-foreground truncate max-w-[180px]">{p.email}</p>
                         </td>
                         <td className="p-3 text-right font-mono font-semibold">
                           {(p.credits_balance || 0).toLocaleString()}
@@ -230,18 +230,18 @@ export function CreditTransfersMonitor() {
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <p className="font-medium text-xs truncate">{profile?.name || tx.user_id.slice(0, 8)}</p>
-                            <p className="text-[10px] text-muted-foreground truncate">{tx.source || tx.type.replace(/_/g, " ").toLowerCase()}</p>
+                            <p className="text-[11px] text-muted-foreground truncate">{tx.source || tx.type.replace(/_/g, " ").toLowerCase()}</p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span className={`font-mono text-sm font-semibold ${tx.amount > 0 ? "text-emerald-600" : "text-red-500"}`}>
                               {tx.amount > 0 ? "+" : ""}{tx.amount}
                             </span>
-                            <Badge variant={typeBadgeColor(tx.type) as any} className="text-[9px] px-1.5">
+                            <Badge variant={typeBadgeColor(tx.type) as any} className="text-[11px] px-1.5">
                               {tx.type.replace(/_/g, " ")}
                             </Badge>
                           </div>
                         </div>
-                        <p className="text-[9px] text-muted-foreground mt-1">
+                        <p className="text-[11px] text-muted-foreground mt-1">
                           {format(new Date(tx.created_at), "MMM d, HH:mm")}
                           {tx.related_entity_type && (
                             <span> · {tx.related_entity_type}</span>

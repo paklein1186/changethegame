@@ -34,7 +34,7 @@ export function ValueIndicators({ coins, ctg, credits, xp, compact, onNavigate }
           >
             <CurrencyIcon currency="coins" className="h-3 w-3" colorClassName="text-current" />
             <span className="font-semibold">{coins.toLocaleString()}</span>
-            {!compact && <span className="text-[10px] opacity-70">coins</span>}
+            {!compact && <span className="text-[11px] opacity-70">coins</span>}
           </Link>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="text-xs">
@@ -52,7 +52,7 @@ export function ValueIndicators({ coins, ctg, credits, xp, compact, onNavigate }
           >
             <CurrencyIcon currency="ctg" className="h-3 w-3" colorClassName="text-current" />
             <span className="font-semibold">{ctg.toLocaleString()}</span>
-            {!compact && <span className="text-[10px] opacity-70">$CTG</span>}
+            {!compact && <span className="text-[11px] opacity-70">$CTG</span>}
           </Link>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="text-xs">
@@ -70,7 +70,7 @@ export function ValueIndicators({ coins, ctg, credits, xp, compact, onNavigate }
           >
             <CurrencyIcon currency="credits" className="h-3 w-3 relative z-10" colorClassName="text-current" />
             <span className="font-semibold relative z-10">{credits.toLocaleString()}</span>
-            {!compact && <span className="text-[10px] opacity-70 relative z-10">cr</span>}
+            {!compact && <span className="text-[11px] opacity-70 relative z-10">cr</span>}
             <span
               className="absolute inset-y-0 left-0 bg-cyan-200/40 dark:bg-cyan-700/20 transition-all duration-500"
               style={{ width: `${creditsPct}%` }}
@@ -92,7 +92,7 @@ export function ValueIndicators({ coins, ctg, credits, xp, compact, onNavigate }
           >
             <CurrencyIcon currency="xp" className="h-3 w-3 relative z-10" colorClassName="text-current" />
             <span className="font-semibold relative z-10">{xp.toLocaleString()}</span>
-            {!compact && <span className="text-[10px] opacity-70 relative z-10">XP</span>}
+            {!compact && <span className="text-[11px] opacity-70 relative z-10">XP</span>}
             <span
               className="absolute inset-y-0 left-0 bg-violet-200/40 dark:bg-violet-700/20 transition-all duration-500"
               style={{ width: `${xpPct}%` }}

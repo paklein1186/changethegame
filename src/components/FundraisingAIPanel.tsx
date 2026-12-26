@@ -161,15 +161,15 @@ export function FundraisingAIPanel({ quest }: FundraisingAIPanelProps) {
           <h4 className="text-sm font-semibold">{t("uiFundraisingAIPanel.creditsEurConversion")}</h4>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="p-2 rounded-md bg-muted/50">
-              <p className="text-[10px] text-muted-foreground">{t("uiFundraisingAIPanel.budget")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiFundraisingAIPanel.budget")}</p>
               <p className="text-sm font-bold">€{results.convert.credit_budget_eur?.toFixed(2)}</p>
             </div>
             <div className="p-2 rounded-md bg-muted/50">
-              <p className="text-[10px] text-muted-foreground">{t("uiFundraisingAIPanel.fundingGoal")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiFundraisingAIPanel.fundingGoal")}</p>
               <p className="text-sm font-bold">€{results.convert.funding_goal_eur?.toFixed(2)}</p>
             </div>
             <div className="p-2 rounded-md bg-muted/50">
-              <p className="text-[10px] text-muted-foreground">{t("uiFundraisingAIPanel.fiatCredits")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiFundraisingAIPanel.fiatCredits")}</p>
               <p className="text-sm font-bold">{results.convert.fiat_price_credits} Cr</p>
             </div>
           </div>

@@ -321,7 +321,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                         </CardDescription>
                       </div>
                     </div>
-                    <Badge variant="outline" className={`text-[10px] ${impactClass}`}>
+                    <Badge variant="outline" className={`text-[11px] ${impactClass}`}>
                       {t("guildRituals.impactBadge", { value: config?.governanceImpact || "—" })}
                     </Badge>
                   </div>
@@ -349,7 +349,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                   {/* Program segments preview */}
                   {ritual.program_segments && Array.isArray(ritual.program_segments) && (ritual.program_segments as any[]).length > 0 && (
                     <div className="border-t border-border pt-2">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">{t("guildRituals.program")}</p>
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">{t("guildRituals.program")}</p>
                       <div className="space-y-0.5">
                         {(ritual.program_segments as any[]).slice(0, 4).map((seg: any, i: number) => (
                           <div key={i} className="flex items-center justify-between text-xs">
@@ -358,7 +358,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                           </div>
                         ))}
                         {(ritual.program_segments as any[]).length > 4 && (
-                          <p className="text-[10px] text-muted-foreground">{t("guildRituals.moreSegments", { count: (ritual.program_segments as any[]).length - 4 })}</p>
+                          <p className="text-[11px] text-muted-foreground">{t("guildRituals.moreSegments", { count: (ritual.program_segments as any[]).length - 4 })}</p>
                         )}
                       </div>
                     </div>
@@ -541,7 +541,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                                       <TooltipTrigger asChild>
                                         <Avatar className="h-6 w-6 border-2 border-background">
                                           <AvatarImage src={profile?.avatar_url} />
-                                          <AvatarFallback className="text-[9px]">
+                                          <AvatarFallback className="text-[11px]">
                                             {(profile?.name || "?").charAt(0).toUpperCase()}
                                           </AvatarFallback>
                                         </Avatar>
@@ -551,7 +551,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                                   );
                                 })}
                                 {attending.length > 8 && (
-                                  <span className="text-[10px] text-muted-foreground ml-1.5">+{attending.length - 8}</span>
+                                  <span className="text-[11px] text-muted-foreground ml-1.5">+{attending.length - 8}</span>
                                 )}
                               </div>
                             </div>
@@ -609,7 +609,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                                 <TooltipTrigger asChild>
                                   <Avatar className="h-5 w-5 border border-background">
                                     <AvatarImage src={profile?.avatar_url} />
-                                    <AvatarFallback className="text-[8px]">
+                                    <AvatarFallback className="text-[11px]">
                                       {(profile?.name || "?").charAt(0).toUpperCase()}
                                     </AvatarFallback>
                                   </Avatar>
@@ -619,7 +619,7 @@ export function GuildRitualsTab({ guildId, questId, isAdmin, isMember }: Props) 
                             );
                           })}
                           {attendees.length > 10 && (
-                            <span className="text-[10px] text-muted-foreground ml-1.5">+{attendees.length - 10}</span>
+                            <span className="text-[11px] text-muted-foreground ml-1.5">+{attendees.length - 10}</span>
                           )}
                         </div>
                       )}

@@ -109,10 +109,10 @@ export default function AgentPermissionsTab({ agent }: Props) {
                         {item.label}
                       </span>
                       {item.note && !allowed && (
-                        <span className="text-[10px] text-muted-foreground ml-2">({item.note})</span>
+                        <span className="text-[11px] text-muted-foreground ml-2">({item.note})</span>
                       )}
                     </div>
-                    <Badge variant={allowed ? "default" : "secondary"} className="text-[9px]">
+                    <Badge variant={allowed ? "default" : "secondary"} className="text-[11px]">
                       ≥{item.threshold}
                     </Badge>
                   </div>

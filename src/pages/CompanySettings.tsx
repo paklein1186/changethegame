@@ -443,7 +443,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
                                      <Badge variant="secondary" className="text-xs gap-1"><Crown className="h-3 w-3" /> {t("uiCompanySettings.admin")}</Badge>
                                    )}
                                    {getRolesForUser(m.user_id).map((r: any) => (
-                                     <Badge key={r.id} className="text-[10px] h-5 text-white border-0" style={{ backgroundColor: r.color }}>{r.name}</Badge>
+                                     <Badge key={r.id} className="text-[11px] h-5 text-white border-0" style={{ backgroundColor: r.color }}>{r.name}</Badge>
                                    ))}
                                 </div>
                                 <p className="text-xs text-muted-foreground">{t("uiCompanySettings.joined")} {formatDistanceToNow(new Date(m.joined_at), { addSuffix: true })}</p>

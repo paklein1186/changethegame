@@ -486,7 +486,7 @@ export function PiChat({ className }: PiChatProps) {
                 {msg.meta?.createdEntities?.length ? (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {msg.meta.createdEntities.map((e) => (
-                      <Badge key={e.id} variant="outline" className="text-[10px] cursor-pointer hover:bg-primary/10"
+                      <Badge key={e.id} variant="outline" className="text-[11px] cursor-pointer hover:bg-primary/10"
                         onClick={() => { closePiPanel(); navigate(entityRoute(e.type, e.id)); }}>
                         ✨ {entityLabel(e.type)}
                       </Badge>
@@ -496,7 +496,7 @@ export function PiChat({ className }: PiChatProps) {
 
                 {msg.meta?.undoable && (
                   <div className="mt-2">
-                    <Button size="sm" variant="outline" className="h-6 text-[10px] gap-1">
+                    <Button size="sm" variant="outline" className="h-6 text-[11px] gap-1">
                       <Undo2 className="h-3 w-3" /> {t("pi.undo")}
                     </Button>
                   </div>
@@ -557,13 +557,13 @@ export function PiChat({ className }: PiChatProps) {
         />
 
         <div className="flex items-center justify-between mt-1 px-1">
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t("pi.sendHint")}
           </p>
           {hasMessages && (
             <button
               onClick={startNewConversation}
-              className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+              className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
             >
               <RotateCcw className="h-3 w-3" /> {t("pi.newConversation")}
             </button>

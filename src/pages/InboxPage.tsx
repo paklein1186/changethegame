@@ -97,7 +97,7 @@ function EnrichmentCards({ data, onAccept }: { data: any; onAccept: (field: stri
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
           <div className="flex items-center justify-between mb-1.5">
             <p className="text-xs font-semibold flex items-center gap-1"><Briefcase className="h-3 w-3" /> {t("uiInboxPage.suggestedHeadline")}</p>
-            <Button size="sm" variant="outline" className="h-6 text-[10px] px-2" onClick={() => onAccept("headline", data.headline)}>
+            <Button size="sm" variant="outline" className="h-6 text-[11px] px-2" onClick={() => onAccept("headline", data.headline)}>
               <Check className="h-3 w-3 mr-1" /> {t("uiInboxPage.accept")}
             </Button>
           </div>
@@ -111,8 +111,8 @@ function EnrichmentCards({ data, onAccept }: { data: any; onAccept: (field: stri
           {Object.entries(data.bioVariants).map(([key, value]) => (
             <div key={key} className="mb-2 last:mb-0">
               <div className="flex items-center justify-between mb-0.5">
-                <span className="text-[10px] font-medium uppercase text-muted-foreground">{key}</span>
-                <Button size="sm" variant="outline" className="h-5 text-[10px] px-1.5" onClick={() => onAccept("bio", value)}>
+                <span className="text-[11px] font-medium uppercase text-muted-foreground">{key}</span>
+                <Button size="sm" variant="outline" className="h-5 text-[11px] px-1.5" onClick={() => onAccept("bio", value)}>
                   {t("uiInboxPage.useThis")}
                 </Button>
               </div>
@@ -152,7 +152,7 @@ function EnrichmentCards({ data, onAccept }: { data: any; onAccept: (field: stri
               <div>
                 <p className="text-sm font-medium">{q.title}</p>
                 <p className="text-xs text-muted-foreground">{q.description}</p>
-                <Badge variant="outline" className="text-[10px] mt-1">{q.type === "completed" ? t("uiInboxPage.pastAchievement") : t("uiInboxPage.openProject")}</Badge>
+                <Badge variant="outline" className="text-[11px] mt-1">{q.type === "completed" ? t("uiInboxPage.pastAchievement") : t("uiInboxPage.openProject")}</Badge>
               </div>
             </div>
           ))}
@@ -165,7 +165,7 @@ function EnrichmentCards({ data, onAccept }: { data: any; onAccept: (field: stri
           {data.detectedOrganizations.map((org: any, i: number) => (
             <div key={i} className="text-xs mb-1.5 last:mb-0">
               <span className="font-medium">{org.name}</span> — {org.role}
-              {org.isCurrent && <Badge variant="secondary" className="text-[9px] ml-1.5">{t("uiInboxPage.current")}</Badge>}
+              {org.isCurrent && <Badge variant="secondary" className="text-[11px] ml-1.5">{t("uiInboxPage.current")}</Badge>}
             </div>
           ))}
         </div>
@@ -536,7 +536,7 @@ export default function InboxPage() {
                           <AvatarFallback>{conv.is_group ? <Users className="h-4 w-4" /> : (avatar?.name?.[0] ?? "?")}</AvatarFallback>
                         </Avatar>
                         {conv.unread_count > 0 && (
-                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">
                             {conv.unread_count > 9 ? "9+" : conv.unread_count}
                           </span>
                         )}
@@ -548,7 +548,7 @@ export default function InboxPage() {
                             {getConversationName(conv)}
                           </p>
                           {conv.last_message && (
-                            <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
+                            <span className="text-[11px] text-muted-foreground shrink-0 ml-2">
                               {formatDistanceToNow(new Date(conv.last_message.created_at), { addSuffix: false })}
                             </span>
                           )}
@@ -675,11 +675,11 @@ export default function InboxPage() {
                           {!isOwn && (
                             <Avatar className={cn("h-7 w-7 shrink-0 mt-1", isPulseMsg && "ring-2 ring-green-500/30")}>
                               {isPulseMsg ? (
-                                <AvatarFallback className="text-[10px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
+                                <AvatarFallback className="text-[11px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
                               ) : (
                                 <>
                                   <AvatarImage src={msg.sender?.avatar_url ?? undefined} />
-                                  <AvatarFallback className="text-[10px]">{msg.sender?.name?.[0] ?? "?"}</AvatarFallback>
+                                  <AvatarFallback className="text-[11px]">{msg.sender?.name?.[0] ?? "?"}</AvatarFallback>
                                 </>
                               )}
                             </Avatar>
@@ -712,7 +712,7 @@ export default function InboxPage() {
                                 : "bg-muted rounded-bl-md"
                             )}>
                               {!isOwn && (activeConv?.is_group || (msg as any).sender_label) && (
-                                <p className="text-[10px] font-medium opacity-70 mb-0.5">
+                                <p className="text-[11px] font-medium opacity-70 mb-0.5">
                                   {(msg as any).sender_label || personName(msg.sender, t)}
                                   {(msg as any).sender_label && <span className="ml-1 text-primary">{t("uiInboxPage.official")}</span>}
                                 </p>
@@ -754,7 +754,7 @@ export default function InboxPage() {
                                           <FileText className="h-4 w-4 shrink-0" />
                                           <div className="min-w-0 flex-1">
                                             <p className="text-xs font-medium truncate">{msg.attachment_name}</p>
-                                            {msg.attachment_size && <p className="text-[10px] opacity-70">{formatFileSize(msg.attachment_size)}</p>}
+                                            {msg.attachment_size && <p className="text-[11px] opacity-70">{formatFileSize(msg.attachment_size)}</p>}
                                           </div>
                                         </a>
                                       )}
@@ -767,7 +767,7 @@ export default function InboxPage() {
                                   )}
                                 </>
                               )}
-                              <p className={cn("text-[10px] mt-1", isOwn ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                              <p className={cn("text-[11px] mt-1", isOwn ? "text-primary-foreground/60" : "text-muted-foreground")}>
                                 {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}
                               </p>
                             </div>
@@ -793,7 +793,7 @@ export default function InboxPage() {
                     {pulseLoading && isPulseActive && (
                       <div className="flex gap-2 justify-start">
                         <Avatar className="h-7 w-7 shrink-0 mt-1 ring-2 ring-green-500/30">
-                          <AvatarFallback className="text-[10px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
+                          <AvatarFallback className="text-[11px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
                         </Avatar>
                         <div className="rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 flex items-center gap-2">
                           <Loader2 className="h-3.5 w-3.5 animate-spin text-green-600" />

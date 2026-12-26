@@ -103,7 +103,7 @@ export function TerritoryAIAnalyst({ territoryId, territoryName }: Props) {
                 <ReactMarkdown>{response}</ReactMarkdown>
               </div>
             </ScrollArea>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="text-[11px] text-muted-foreground mt-2">
               {t("uiTerritoryAIAnalyst.basedOnTerritoryMemoryEntriesAnd")}
             </p>
             <div className="flex justify-end mt-1">

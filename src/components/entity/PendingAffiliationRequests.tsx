@@ -94,7 +94,7 @@ export function PendingAffiliationRequests({ entityType, entityId, isAdmin }: Pr
         <h4 className="font-display font-semibold text-sm flex items-center gap-2">
           <Link2 className="h-4 w-4 text-amber-600" />
           {t("uiPendingAffiliationRequests.pendingQuestAffiliations")}
-          <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-300">{requests.length}</Badge>
+          <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-300">{requests.length}</Badge>
         </h4>
         <div className="space-y-2">
           {requests.map((req) => (

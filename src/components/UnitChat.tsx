@@ -391,7 +391,7 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-muted/30">
         <Bot className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium">{agentLabel}</span>
-        <Badge variant="secondary" className="text-[10px] ml-auto">{t("uiUnitChat.aiAssisted")}</Badge>
+        <Badge variant="secondary" className="text-[11px] ml-auto">{t("uiUnitChat.aiAssisted")}</Badge>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
@@ -400,7 +400,7 @@ export function UnitChat({ entityType, entityId, entityName }: UnitChatProps) {
           <TabsTrigger value="insights" className="text-xs gap-1"><Sparkles className="h-3 w-3" /> {t("uiUnitChat.aiInsights")}</TabsTrigger>
           <TabsTrigger value="starred" className="text-xs gap-1">
             <Star className="h-3 w-3" /> {t("uiUnitChat.starred")}
-            {starredExcerpts.length > 0 && <Badge variant="secondary" className="text-[9px] h-4 px-1 ml-0.5">{starredExcerpts.length}</Badge>}
+            {starredExcerpts.length > 0 && <Badge variant="secondary" className="text-[11px] h-4 px-1 ml-0.5">{starredExcerpts.length}</Badge>}
           </TabsTrigger>
         </TabsList>
 
@@ -604,7 +604,7 @@ function MessageBubble({ msg, agentLabel, isOwn, onCreatePoll, onStarMessage }: 
       <div className={`max-w-[80%] space-y-1.5 ${isOwn && !isAgent ? "items-end" : ""}`}>
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium">{senderName}</span>
-          <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}</span>
+          <span className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}</span>
           {showActions && (
             <button onClick={() => onStarMessage(msg.message_text)} className="text-muted-foreground hover:text-accent transition-colors" title={t("uiUnitChat.starThisMessage")}>
               <Star className="h-3 w-3" />
@@ -647,7 +647,7 @@ function AIInsightCard({ msg, onStar }: { msg: ChatMessage; onStar: (text: strin
           <span className="text-sm font-medium truncate">{firstLine || t("uiUnitChat.aiResponse")}</span>
         </button>
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}</span>
+          <span className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}</span>
           <button onClick={() => onStar(msg.message_text)} className="text-muted-foreground hover:text-accent transition-colors" title={t("uiUnitChat.starExcerpt2")}><Star className="h-3 w-3" /></button>
         </div>
       </div>
@@ -680,7 +680,7 @@ function StarredExcerptCard({ excerpt, currentUserId, onUpvote, onReport, onDele
             <ThumbsUp className="h-3 w-3" />
             {excerpt.upvotes_count > 0 && <span>{excerpt.upvotes_count}</span>}
           </button>
-          <Badge variant="outline" className="text-[9px]">{excerpt.is_from_agent ? t("uiUnitChat.agent") : `${excerpt.profiles?.name || "user"}`}</Badge>
+          <Badge variant="outline" className="text-[11px]">{excerpt.is_from_agent ? t("uiUnitChat.agent") : `${excerpt.profiles?.name || "user"}`}</Badge>
           {/* Actions menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -702,13 +702,13 @@ function StarredExcerptCard({ excerpt, currentUserId, onUpvote, onReport, onDele
 
       {(excerpt.tags as string[]).length > 0 && (
         <div className="flex flex-wrap gap-1 pl-5">
-          {(excerpt.tags as string[]).map((tag, i) => <Badge key={i} variant="secondary" className="text-[9px]">{tag}</Badge>)}
+          {(excerpt.tags as string[]).map((tag, i) => <Badge key={i} variant="secondary" className="text-[11px]">{tag}</Badge>)}
         </div>
       )}
 
       {excerpt.pendingReports && excerpt.pendingReports > 0 ? (
         <div className="pl-5">
-          <Badge variant="destructive" className="text-[9px]">{excerpt.pendingReports} {t("uiUnitChat.pendingReportS")}</Badge>
+          <Badge variant="destructive" className="text-[11px]">{excerpt.pendingReports} {t("uiUnitChat.pendingReportS")}</Badge>
         </div>
       ) : null}
 
@@ -720,8 +720,8 @@ function StarredExcerptCard({ excerpt, currentUserId, onUpvote, onReport, onDele
       )}
 
       <div className="flex items-center gap-2 pl-5">
-        <Avatar className="h-4 w-4"><AvatarImage src={excerpt.profiles?.avatar_url || undefined} /><AvatarFallback className="text-[8px]">{excerpt.profiles?.name?.charAt(0) || "?"}</AvatarFallback></Avatar>
-        <span className="text-[10px] text-muted-foreground">{excerpt.profiles?.name || t("uiUnitChat.user")} · {formatDistanceToNow(new Date(excerpt.created_at), { addSuffix: true })}</span>
+        <Avatar className="h-4 w-4"><AvatarImage src={excerpt.profiles?.avatar_url || undefined} /><AvatarFallback className="text-[11px]">{excerpt.profiles?.name?.charAt(0) || "?"}</AvatarFallback></Avatar>
+        <span className="text-[11px] text-muted-foreground">{excerpt.profiles?.name || t("uiUnitChat.user")} · {formatDistanceToNow(new Date(excerpt.created_at), { addSuffix: true })}</span>
       </div>
     </div>
   );

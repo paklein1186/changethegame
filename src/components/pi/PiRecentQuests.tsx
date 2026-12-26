@@ -60,7 +60,7 @@ export function PiRecentQuests() {
             <span className="text-sm font-medium text-foreground line-clamp-1 flex-1">
               {q.title}
             </span>
-            <Badge variant="outline" className="text-[10px] shrink-0 capitalize">
+            <Badge variant="outline" className="text-[11px] shrink-0 capitalize">
               {q.status?.toLowerCase()}
             </Badge>
           </div>

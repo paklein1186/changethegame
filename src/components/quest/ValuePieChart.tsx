@@ -77,7 +77,7 @@ export function ValuePieChart({ questId }: Props) {
 
           {/* Table */}
           <div className="space-y-1.5">
-            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 text-[10px] text-muted-foreground font-medium border-b border-border pb-1">
+            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 text-[11px] text-muted-foreground font-medium border-b border-border pb-1">
               <span>{t("uiValuePieChart.contributor")}</span>
               <span className="text-right">{t("uiValuePieChart.units")}</span>
               <span className="text-right">{t("uiValuePieChart.share")}</span>
@@ -89,12 +89,12 @@ export function ValuePieChart({ questId }: Props) {
                   <div className="w-2 h-2 rounded-full shrink-0" style={{ background: COLORS[i % COLORS.length] }} />
                   <Avatar className="h-5 w-5">
                     <AvatarImage src={e.profile?.avatar_url ?? undefined} />
-                    <AvatarFallback className="text-[8px]">{e.profile?.name?.[0]}</AvatarFallback>
+                    <AvatarFallback className="text-[11px]">{e.profile?.name?.[0]}</AvatarFallback>
                   </Avatar>
                   <span className="truncate">{personName(e.profile, t)}</span>
                 </div>
                 <span className="text-right text-muted-foreground">{e.weighted_units}</span>
-                <Badge variant="outline" className="text-[10px] justify-end">{(e.share_percent * 100).toFixed(1)}%</Badge>
+                <Badge variant="outline" className="text-[11px] justify-end">{(e.share_percent * 100).toFixed(1)}%</Badge>
                 <span className="text-right font-medium text-amber-600">{e.coins_awarded}</span>
               </div>
             ))}

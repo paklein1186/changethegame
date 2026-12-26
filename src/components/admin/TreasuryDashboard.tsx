@@ -144,7 +144,7 @@ export function TreasuryDashboard() {
 
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <h4 className="text-sm font-semibold">{t("uiTreasuryDashboard.allocationModelAppliedToSurplus")}</h4>
-          <span className="text-[10px] rounded-full border border-border px-2 py-0.5 text-muted-foreground">{t("cooperativeSurplus.proposal")}</span>
+          <span className="text-[11px] rounded-full border border-border px-2 py-0.5 text-muted-foreground">{t("cooperativeSurplus.proposal")}</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {allocationItems.map((item) => (
@@ -152,7 +152,7 @@ export function TreasuryDashboard() {
               <CardContent className="p-4 flex flex-col items-center text-center gap-1">
                 <item.icon className={`h-5 w-5 ${item.color}`} />
                 <p className="text-xl font-bold">{item.percent}%</p>
-                <p className="text-[10px] text-muted-foreground leading-tight">{item.label}</p>
+                <p className="text-[11px] text-muted-foreground leading-tight">{item.label}</p>
               </CardContent>
             </Card>
           ))}
@@ -208,7 +208,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: React.ElementType
       <CardContent className="p-4 flex flex-col items-center text-center gap-1">
         <Icon className={`h-5 w-5 ${color}`} />
         <p className="text-xl font-bold">{value}</p>
-        <p className="text-[10px] text-muted-foreground leading-tight">{label}</p>
+        <p className="text-[11px] text-muted-foreground leading-tight">{label}</p>
       </CardContent>
     </Card>
   );
@@ -278,7 +278,7 @@ function CommonsWalletAdmin({ userId, pulsing, setPulsing, qc }: { userId?: stri
               {pulsing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
               {t("uiTreasuryDashboard.triggerCommonsPulse")}
             </Button>
-            <p className="text-[10px] text-muted-foreground">{t("uiTreasuryDashboard.distributePoolToRecentContributors")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiTreasuryDashboard.distributePoolToRecentContributors")}</p>
           </CardContent>
         </Card>
       </div>

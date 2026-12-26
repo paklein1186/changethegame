@@ -26,8 +26,8 @@ export function GuildAdherentBadge({ guild, userId }: { guild: any; userId: stri
   const { data: adherents } = useGuildAdherents(guild.id);
   if (!offers || !adherents) return null;
   return adherents.has(userId) || guild.created_by_user_id === userId ? (
-    <Badge className="text-[10px] px-1.5 py-0">{t("uiGuildAdherentBadge.adherent")}</Badge>
+    <Badge className="text-[11px] px-1.5 py-0">{t("uiGuildAdherentBadge.adherent")}</Badge>
   ) : (
-    <Badge variant="outline" className="text-[10px] px-1.5 py-0">{t("uiGuildAdherentBadge.observateur")}</Badge>
+    <Badge variant="outline" className="text-[11px] px-1.5 py-0">{t("uiGuildAdherentBadge.observateur")}</Badge>
   );
 }

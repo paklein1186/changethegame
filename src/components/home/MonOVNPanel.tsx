@@ -158,28 +158,28 @@ export function MonOVNPanel({ userId }: Props) {
             <CardContent className="p-4 text-center">
               <CurrencyIcon currency="xp" className="h-4 w-4 mx-auto mb-1" />
               <p className="text-2xl font-bold text-primary">{Math.round(data.totalXp)}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiMonOVNPanel.xpTotal")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.xpTotal")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
               <CurrencyIcon currency="weight" className="h-4 w-4 mx-auto mb-1" />
               <p className="text-2xl font-bold text-primary">{data.totalWu.toFixed(1)}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiMonOVNPanel.weightedUnits")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.weightedUnits")}</p>
             </CardContent>
           </Card>
           <Card className="border-emerald-500/20">
             <CardContent className="p-4 text-center">
               <CurrencyIcon currency="coins" className="h-4 w-4 mx-auto mb-1" />
               <p className="text-2xl font-bold text-emerald-600">{data.totalTokens.toFixed(0)}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiMonOVNPanel.coinsReceived")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.coinsReceived")}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
               <CalendarCheck className="h-4 w-4 text-primary mx-auto mb-1" />
               <p className="text-2xl font-bold text-primary">{data.recentCount}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiMonOVNPanel.contributionsThisMonth")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.contributionsThisMonth")}</p>
             </CardContent>
           </Card>
         </div>
@@ -217,7 +217,7 @@ export function MonOVNPanel({ userId }: Props) {
         <CardContent>
           {data.last5.length > 0 ? (
             <div className="space-y-1.5">
-              <div className="grid grid-cols-[auto_1fr_auto_auto] gap-3 text-[10px] text-muted-foreground font-medium border-b border-border pb-1">
+              <div className="grid grid-cols-[auto_1fr_auto_auto] gap-3 text-[11px] text-muted-foreground font-medium border-b border-border pb-1">
                 <span>{t("uiMonOVNPanel.date")}</span>
                 <span>{t("uiMonOVNPanel.quest")}</span>
                 <span>{t("uiMonOVNPanel.type")}</span>
@@ -225,7 +225,7 @@ export function MonOVNPanel({ userId }: Props) {
               </div>
               {data.last5.map((c: any, i: number) => (
                 <div key={i} className="grid grid-cols-[auto_1fr_auto_auto] gap-3 items-center text-xs">
-                  <span className="text-muted-foreground text-[10px] whitespace-nowrap">
+                  <span className="text-muted-foreground text-[11px] whitespace-nowrap">
                     {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: enUS })}
                   </span>
                   {c.quest_id ? (
@@ -235,7 +235,7 @@ export function MonOVNPanel({ userId }: Props) {
                   ) : (
                     <span className="truncate text-muted-foreground">{c.title || "—"}</span>
                   )}
-                  <Badge variant="secondary" className="text-[9px] capitalize">{c.contribution_type?.replace(/_/g, " ") || "—"}</Badge>
+                  <Badge variant="secondary" className="text-[11px] capitalize">{c.contribution_type?.replace(/_/g, " ") || "—"}</Badge>
                   <span className="text-right font-medium">{Number(c.weighted_units || 0).toFixed(1)}</span>
                 </div>
               ))}

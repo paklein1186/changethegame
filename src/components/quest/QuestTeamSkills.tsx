@@ -35,7 +35,7 @@ export function QuestTeamSkills({ questId }: { questId: string }) {
   };
   const person = (s: TeamSkill) => (
     <li key={`${s.user_id}:${s.capability_id}`} className="flex items-center gap-2 text-sm">
-      <Avatar className="h-5 w-5"><AvatarImage src={s.avatar_url ?? undefined} /><AvatarFallback className="text-[9px]">{(s.name ?? "?").slice(0, 1)}</AvatarFallback></Avatar>
+      <Avatar className="h-5 w-5"><AvatarImage src={s.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{(s.name ?? "?").slice(0, 1)}</AvatarFallback></Avatar>
       <Link to={`/users/${s.user_id}`} className="font-medium hover:text-primary">{s.name ?? t("questTeamSkills.someone")}</Link>
       <span className="text-muted-foreground">·</span>
       <span className="min-w-0 truncate">{capabilityLabel(s, i18n.language)}</span>

@@ -17,7 +17,7 @@ import { format, subDays, startOfWeek, differenceInWeeks, parseISO } from "date-
 import { useMemo } from "react";
 
 const LiveLabel = () => (
-  <Badge variant="outline" className="text-[9px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">
+  <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">
     LIVE
   </Badge>
 );
@@ -445,9 +445,9 @@ export function DeepAnalyticsSection() {
               <div className="flex flex-wrap gap-3 mt-4">
                 {retentionData.map((c) => (
                   <div key={c.month} className="text-center px-3 py-2 rounded-lg border border-border bg-muted/30">
-                    <p className="text-[10px] text-muted-foreground">{c.month}</p>
+                    <p className="text-[11px] text-muted-foreground">{c.month}</p>
                     <p className="text-lg font-bold text-primary">{c.rate}%</p>
-                    <p className="text-[10px] text-muted-foreground">{c.retained}/{c.signups}</p>
+                    <p className="text-[11px] text-muted-foreground">{c.retained}/{c.signups}</p>
                   </div>
                 ))}
               </div>
@@ -471,11 +471,11 @@ export function DeepAnalyticsSection() {
                 <div className="flex items-end gap-3">
                   <div>
                     <p className="text-2xl font-bold text-primary">{g.thisWeek}</p>
-                    <p className="text-[10px] text-muted-foreground">{t("uiDeepAnalyticsSection.thisWeek")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("uiDeepAnalyticsSection.thisWeek")}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-lg text-muted-foreground">{g.lastWeek}</p>
-                    <p className="text-[10px] text-muted-foreground">{t("uiDeepAnalyticsSection.lastWeek")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("uiDeepAnalyticsSection.lastWeek")}</p>
                   </div>
                   <Badge
                     variant="outline"

@@ -196,17 +196,17 @@ export function CreateRitualDialog({ open, onOpenChange, guildId, questId, onCre
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm">{cfg.label}</p>
-                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{cfg.subtitle}</p>
+                        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{cfg.subtitle}</p>
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{cfg.description}</p>
                         <div className="flex items-center gap-2 mt-2">
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-[11px]">
                             <Clock className="h-2.5 w-2.5 mr-0.5" /> {cfg.defaultDuration}′
                           </Badge>
-                          <Badge variant="outline" className={`text-[10px] ${impactClass}`}>
+                          <Badge variant="outline" className={`text-[11px] ${impactClass}`}>
                             {cfg.governanceImpact}
                           </Badge>
                           {cfg.defaultXp > 0 && (
-                            <Badge variant="outline" className="text-[10px] text-primary">
+                            <Badge variant="outline" className="text-[11px] text-primary">
                               +{cfg.defaultXp} XP
                             </Badge>
                           )}
@@ -397,7 +397,7 @@ export function CreateRitualDialog({ open, onOpenChange, guildId, questId, onCre
                       {accessRoles.map((roleId) => {
                         const role = entityRoles.find((r: any) => r.id === roleId);
                         return role ? (
-                          <Badge key={roleId} variant="outline" className="text-[10px]">
+                          <Badge key={roleId} variant="outline" className="text-[11px]">
                             <span className="w-2 h-2 rounded-full mr-1 inline-block" style={{ backgroundColor: role.color || "hsl(var(--primary))" }} />
                             {role.name}
                           </Badge>

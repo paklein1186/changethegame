@@ -54,7 +54,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
             <div className="rounded-lg border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/30 p-3 text-xs text-muted-foreground space-y-1">
               <p><strong className="text-foreground">{t("uiXpLadderModal.xp")}</strong> {t("uiXpLadderModal.permanentIndividualNonTransferable")}</p>
               <p><strong className="text-foreground">🌱 $CTG</strong> {t("uiXpLadderModal.circulatoryCollectiveTransferableFades1Month")}</p>
-              <p className="text-[10px] pt-1 border-t border-border">{t("uiXpLadderModal.xpTracks")} <em>{t("uiXpLadderModal.whoYouAre")}</em>{t("uiXpLadderModal.ctgTracks")} <em>{t("uiXpLadderModal.whatYouProduceForTheCommons")}</em>.</p>
+              <p className="text-[11px] pt-1 border-t border-border">{t("uiXpLadderModal.xpTracks")} <em>{t("uiXpLadderModal.whoYouAre")}</em>{t("uiXpLadderModal.ctgTracks")} <em>{t("uiXpLadderModal.whatYouProduceForTheCommons")}</em>.</p>
             </div>
 
             {currentLevel != null && currentXp != null && (
@@ -81,7 +81,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                         <span>{next.minXp} XP</span>
                       </div>
                       <Progress value={Math.min(progress, 100)} className="h-2" />
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[11px] text-muted-foreground">
                         {next.minXp - currentXp} {t("uiXpLadderModal.xpTo")} {LEVEL_LABELS[next.level]}
                       </p>
                     </div>
@@ -114,9 +114,9 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                           <span className="text-sm font-medium">
                             Lv{level} – {LEVEL_LABELS[level]}
                           </span>
-                          <span className="text-[10px] text-muted-foreground">{minXp.toLocaleString()} XP</span>
+                          <span className="text-[11px] text-muted-foreground">{minXp.toLocaleString()} XP</span>
                           {isActive && (
-                            <span className="text-[10px] font-medium text-primary">{t("uiXpLadderModal.you")}</span>
+                            <span className="text-[11px] font-medium text-primary">{t("uiXpLadderModal.you")}</span>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">{LEVEL_DESCRIPTIONS[level]}</p>
@@ -222,7 +222,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1.5">
+                  <p className="text-[11px] text-muted-foreground mt-1.5">
                     {t("uiXpLadderModal.20BonusWhenCollaboratingInA")}
                   </p>
                 </div>

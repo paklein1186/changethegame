@@ -129,7 +129,7 @@ export function TopicEcosystemTab({ topicId }: Props) {
           <h3 className="font-display text-sm font-semibold flex items-center gap-2 text-muted-foreground">
             <section.icon className="h-4 w-4" />
             {section.label}
-            <Badge variant="outline" className="text-[10px] ml-1">{section.items.length}</Badge>
+            <Badge variant="outline" className="text-[11px] ml-1">{section.items.length}</Badge>
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {section.items.map((item: any) => (
@@ -159,7 +159,7 @@ export function TopicEcosystemTab({ topicId }: Props) {
           <h3 className="font-display text-sm font-semibold flex items-center gap-2 text-muted-foreground">
             <Users className="h-4 w-4" />
             {t("uiTopicEcosystemTab.people")}
-            <Badge variant="outline" className="text-[10px] ml-1">{people.length}</Badge>
+            <Badge variant="outline" className="text-[11px] ml-1">{people.length}</Badge>
           </h3>
 
           {people.length > 6 && (
