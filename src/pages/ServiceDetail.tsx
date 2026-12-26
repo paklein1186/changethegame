@@ -1,4 +1,6 @@
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
+import { euros } from "@/lib/euros";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -328,10 +330,11 @@ export default function ServiceDetail() {
           {svc.duration_minutes && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {svc.duration_minutes} min</span>}
           {svc.price_amount != null && (
             <>
-              <Badge className="bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 border border-teal-200 dark:border-teal-800">
-                {svc.price_amount === 0 ? t("uiServiceDetail.free") : `🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins`}
+              {/* Un visiteur voit le prix en euros ; les Coins restent aux personnes connectées (décision de PA du 26/12). */}
+              <Badge variant="outline" className="font-medium">
+                {svc.price_amount === 0 ? t("uiServiceDetail.free") : showsInternalEconomy({ signedIn: !!currentUser.id }) ? `${toCoins(svc.price_amount).toLocaleString()} Coins` : euros(svc.price_amount)}
               </Badge>
-              {svc.price_amount > 0 && <span className="text-[11px] text-muted-foreground">≈ €{svc.price_amount}</span>}
+              {svc.price_amount > 0 && showsInternalEconomy({ signedIn: !!currentUser.id }) && <span className="text-[11px] text-muted-foreground">≈ {euros(svc.price_amount)}</span>}
             </>
           )}
           {(svc as any).service_type === "service_mission" && <Badge variant="outline" className="text-xs"><Briefcase className="h-3 w-3 mr-1" />{t("uiServiceDetail.mission")}</Badge>}

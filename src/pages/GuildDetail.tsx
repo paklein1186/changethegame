@@ -1,4 +1,5 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { notifText } from "@/lib/notificationText";
 import { GuildMemberSectors } from "@/components/guild/GuildMemberSectors";
 import { NewsSection } from "@/components/feed/NewsSection";
@@ -486,7 +487,8 @@ function GuildDetailView() {
   const followState = guildFollowState(isFollowing, isMember, isAdmin);
   const descriptionPublic = guildDescriptionIsPublic(guild.join_policy);
   const duesMode = guildDuesMode(guild);
-  const hideEconomy = hidesInternalEconomy(guild);
+  // Guilde en euros : cachée à tous ; visiteur : XP, $CTG et Coins cachés partout (décision de PA du 26/12).
+  const hideEconomy = !showsInternalEconomy({ signedIn: !!currentUser.id, euroGuild: hidesInternalEconomy(guild) });
   const openDues = () => {
     setActiveTab("overview");
     window.setTimeout(() => document.getElementById(DUES_ANCHOR)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -840,8 +842,8 @@ function GuildDetailView() {
             </div>
           </div>
 
-          {/* Governance Model Card */}
-          {(() => {
+          {/* Governance Model Card : parle de contributions pondérées, donc d'économie interne. */}
+          {!hideEconomy && (() => {
             const govModels: Record<string, { label: string; description: string }> = {
               "1h1v": { label: t("uiGuildDetail.1Human1Vote"), description: t("uiGuildDetail.equalEveryMemberHasOneVote") },
               soft_log: { label: t("uiGuildDetail.softLogarithmic"), description: t("uiGuildDetail.logarithmicSoftContributionsInfluenceVotesBut") },

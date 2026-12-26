@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from "react";
+import { isShowcaseQuest } from "@/lib/showcaseQuests";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -122,11 +123,12 @@ function useActiveQuests() {
     queryFn: async () => {
       const { data: quests } = await supabase
         .from("quests")
-        .select("id, title, cover_image_url")
+        .select("id, title, cover_image_url, description, guild_id")
         .eq("is_deleted", false)
         .eq("is_draft", false)
+        .not("cover_image_url", "is", null)
         .order("updated_at", { ascending: false })
-        .limit(60);
+        .limit(120);
 
       if (!quests?.length) return [];
       const ids = quests.map((q) => q.id);
@@ -143,8 +145,10 @@ function useActiveQuests() {
         .map((q) => {
           const p = count(participants.data, q.id);
           const u = count(updates.data, q.id);
-          return { ...q, participants: p, updates: u, score: p * 3 + u * 2 };
+          return { id: q.id, title: q.title, cover_image_url: q.cover_image_url, participants: p, updates: u, score: p * 3 + u * 2, keep: isShowcaseQuest(q, p) };
         })
+        .filter((q) => q.keep)
+        .map(({ keep: _keep, ...q }) => q)
         .sort((a, b) => b.score - a.score)
         .slice(0, 20);
     },
