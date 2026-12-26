@@ -12,7 +12,7 @@ import { TerritoryPick, type PickedPlace } from "@/components/start/TerritoryPic
 import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
-  addSkill, cleanLinkedinUrl, CV_MAX, hasSomething, readPendingSkills, savePendingSkills, SKILL_MAX, SKILLS_FINISH_PATH, SKILLS_MAX,
+  addSkill, cleanLinkedinUrl, clearPendingSkills, CV_MAX, hasSomething, readPendingSkills, savePendingSkills, SKILL_MAX, SKILLS_FINISH_PATH, SKILLS_MAX,
 } from "@/lib/skillsStart";
 
 /**
@@ -34,7 +34,8 @@ export default function SkillsStart() {
 
   const linkedinBad = linkedinUrl.trim() !== "" && !cleanLinkedinUrl(linkedinUrl);
   const pushDraft = () => { setSkills((l) => addSkill(l, draft)); setDraft(""); };
-  const ready = hasSomething({ skills, linkedinUrl, cvText }) && !linkedinBad;
+  // Une compétence tapée sans Entrée compte aussi : « Continuer » restait grisé alors qu'elle était écrite.
+  const ready = hasSomething({ skills: draft.trim() ? addSkill(skills, draft) : skills, linkedinUrl, cvText }) && !linkedinBad;
 
   const goOn = () => {
     const all = draft.trim() ? addSkill(skills, draft) : skills;
@@ -101,7 +102,11 @@ export default function SkillsStart() {
             <TerritoryPick value={territory} onChange={setTerritory} />
 
             <div className="flex items-center justify-between gap-3">
-              <Link to="/home" className="text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="mr-1 inline h-3.5 w-3.5" />{t("initiativeStart.back")}</Link>
+              {session ? (
+                <Link to="/" onClick={clearPendingSkills} className="text-sm text-muted-foreground hover:text-foreground">{t("initiativeStart.notNow")}</Link>
+              ) : (
+                <Link to="/home" className="text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="mr-1 inline h-3.5 w-3.5" />{t("initiativeStart.back")}</Link>
+              )}
               <Button onClick={goOn} disabled={!ready}>{t("initiativeStart.continue")}<ArrowRight className="ml-1.5 h-4 w-4" /></Button>
             </div>
           </section>

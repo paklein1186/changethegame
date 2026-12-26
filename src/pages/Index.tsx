@@ -4,6 +4,8 @@ import { Navigate } from "react-router-dom";
 import HomeFeed from "./HomeFeed";
 import { readPortal } from "@/lib/portal";
 import { pendingStartPath } from "@/lib/pendingStart";
+import { useEffect } from "react";
+import { clearPostAuthRedirect, readPostAuthRedirect } from "@/lib/postAuthRedirect";
 
 export default function Index() {
   const { session, user, loading } = useAuth();
@@ -32,5 +34,15 @@ export default function Index() {
     return <Navigate to="/onboarding" replace />;
   }
 
+  // Retour de Google ou du lien de confirmation (qui reviennent sur la racine) : la page d'où la personne est partie.
+  const back = readPostAuthRedirect();
+  if (back && back !== "/") return <RedirectOnce to={back} />;
+
   return <HomeFeed />;
+}
+
+/** Suit le retour demandé puis l'oublie (après le rendu : un double rendu ne doit pas le perdre). */
+function RedirectOnce({ to }: { to: string }) {
+  useEffect(() => { clearPostAuthRedirect(); }, []);
+  return <Navigate to={to} replace />;
 }

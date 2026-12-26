@@ -39,7 +39,8 @@ export interface GameArrival {
   questIds?: string[];
 }
 
-const clean = (v: string | null) => (v ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 80);
+// Sans caractères de contrôle ni chevrons (même effet que l'ancienne expression, que le lint refusait).
+const clean = (v: string | null) => [...(v ?? "")].filter((c) => c.charCodeAt(0) > 31 && c !== "<" && c !== ">").join("").slice(0, 80);
 const ids = (v: string | null) => (v ?? "").split(",").filter((x) => UUID.test(x)).slice(0, 3);
 
 export function readGameArrival(search: string): GameArrival | null {
