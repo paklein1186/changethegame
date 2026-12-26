@@ -52,7 +52,7 @@ function ActorAvatar({ item, size = "h-7 w-7" }: { item: FilItem; size?: string 
     <Link to={`/users/${item.actor_id}`} className="shrink-0">
       <Avatar className={size}>
         <AvatarImage src={item.actor_avatar || undefined} />
-        <AvatarFallback className="text-[10px]">{item.actor_name?.[0]?.toUpperCase() || "?"}</AvatarFallback>
+        <AvatarFallback className="text-[11px]">{item.actor_name?.[0]?.toUpperCase() || "?"}</AvatarFallback>
       </Avatar>
     </Link>
   );
@@ -93,7 +93,7 @@ export function FilInteractionRow({ item }: { item: FilItem }) {
         {item.excerpt && item.action === "comment_created" && (
           <p className="mt-1 line-clamp-2 border-l-2 border-border pl-2 text-xs text-muted-foreground">{postExcerpt(plain(item.excerpt), 200)}</p>
         )}
-        <span className="text-[10px] text-muted-foreground">{ago(item.created_at)}</span>
+        <span className="text-[11px] text-muted-foreground">{ago(item.created_at)}</span>
       </div>
       <ActorAvatar item={item} />
     </div>
@@ -143,7 +143,7 @@ export function FilNewEntityCard({ item }: { item: FilItem }) {
         <p className="flex items-center gap-1 text-xs text-primary"><Sparkles className="h-3 w-3" />{t(filEntityKey(item.action))}</p>
         <h3 className="truncate text-sm font-semibold">{item.title}</h3>
         {item.excerpt && <p className="line-clamp-2 text-xs text-muted-foreground">{postExcerpt(item.excerpt, 180)}</p>}
-        <p className="mt-0.5 text-[10px] text-muted-foreground">
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
           {item.actor_name ? t("fil.newEntity.by", { name: item.actor_name }) + " · " : ""}{ago(item.created_at)}
         </p>
       </div>
@@ -182,7 +182,7 @@ export function FilGroupRow({ groupKind, items, renderItem }: { groupKind: strin
             {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             {open ? t("fil.group.hide") : t("fil.group.show", { count: items.length })}
           </button>
-          <span className="ml-2 text-[10px] text-muted-foreground">{ago(first.created_at)}</span>
+          <span className="ml-2 text-[11px] text-muted-foreground">{ago(first.created_at)}</span>
         </div>
         {isInteraction && <ActorAvatar item={first} />}
       </div>

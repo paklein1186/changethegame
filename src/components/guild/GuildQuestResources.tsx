@@ -62,7 +62,7 @@ export function GuildQuestResources({ guildId, quests }: { guildId: string; ques
           <li key={r.id} className="rounded-lg border border-border bg-card p-4 flex flex-col gap-2">
             <div className="flex items-start justify-between gap-2">
               <p className="font-medium text-sm">{r.title}</p>
-              <Badge variant="outline" className="text-[10px] shrink-0">{t(`questResources.kinds.${r.kind}`)}</Badge>
+              <Badge variant="outline" className="text-[11px] shrink-0">{t(`questResources.kinds.${r.kind}`)}</Badge>
             </div>
             {r.description && <p className="text-xs text-muted-foreground line-clamp-2">{r.description}</p>}
             <p className="text-[11px] text-muted-foreground">

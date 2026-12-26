@@ -83,19 +83,19 @@ export function PiActionCard({
         {/* Badges */}
         <div className="flex items-center gap-1.5 shrink-0">
           {effortMinutes != null && (
-            <span className="flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">
+            <span className="flex items-center gap-0.5 text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground">
               <Clock className="h-2.5 w-2.5" />
               {effortMinutes}m
             </span>
           )}
           {xpReward != null && xpReward > 0 && (
-            <span className="flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-accent/10 text-accent">
+            <span className="flex items-center gap-0.5 text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-accent/10 text-accent">
               <Sparkles className="h-2.5 w-2.5" />
               +{xpReward}
             </span>
           )}
           {trustReward != null && trustReward > 0 && (
-            <span className="flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
+            <span className="flex items-center gap-0.5 text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-primary/10 text-primary">
               <Zap className="h-2.5 w-2.5" />
               +{trustReward}
             </span>
@@ -109,7 +109,7 @@ export function PiActionCard({
 
       {/* Unlock condition */}
       {isLocked && unlockCondition && (
-        <p className="text-[10px] text-warning mt-2 flex items-center gap-1">
+        <p className="text-[11px] text-warning mt-2 flex items-center gap-1">
           <Lock className="h-2.5 w-2.5" />
           {unlockCondition}
         </p>

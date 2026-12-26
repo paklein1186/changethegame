@@ -268,7 +268,7 @@ function ChatBody({
                 {/* Proposed actions awaiting confirmation */}
                 {msg.pendingConfirmation && msg.proposedActions && msg.proposedActions.length > 0 && (
                   <div className="mt-2 space-y-1.5">
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                       {t("uiConversationGuide.proposedActions")}
                     </p>
                     {msg.proposedActions.map((a, i) => (
@@ -303,7 +303,7 @@ function ChatBody({
                       <Badge
                         key={e.id}
                         variant="outline"
-                        className="text-[10px] cursor-pointer hover:bg-primary/10"
+                        className="text-[11px] cursor-pointer hover:bg-primary/10"
                         onClick={() => navigate(entityRoute(e.type, e.id))}
                       >
                         {t("uiConversationGuide.new")} {entityLabel(e.type)}
@@ -317,7 +317,7 @@ function ChatBody({
                       <Badge
                         key={e.id}
                         variant="outline"
-                        className="text-[10px] cursor-pointer hover:bg-primary/10"
+                        className="text-[11px] cursor-pointer hover:bg-primary/10"
                         onClick={() => navigate(entityRoute(e.type, e.id))}
                       >
                         {t("uiConversationGuide.updated")} {entityLabel(e.type)}
@@ -326,7 +326,7 @@ function ChatBody({
                   </div>
                 )}
                 {msg.meta?.links && msg.meta.links.length > 0 && (
-                  <div className="text-[10px] text-muted-foreground mt-1">
+                  <div className="text-[11px] text-muted-foreground mt-1">
                     {msg.meta.links.map((l, i) => (
                       <span key={i}>
                         🔗 {entityLabel(l.fromType)} → {l.relation} → {entityLabel(l.toType)}
@@ -350,7 +350,7 @@ function ChatBody({
                       >
                         <span className="flex-1">{choice.label}</span>
                         {choice.meta && (
-                          <span className="text-[10px] text-muted-foreground shrink-0">{choice.meta}</span>
+                          <span className="text-[11px] text-muted-foreground shrink-0">{choice.meta}</span>
                         )}
                       </button>
                     ))}
@@ -363,7 +363,7 @@ function ChatBody({
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-6 text-[10px] gap-1"
+                      className="h-6 text-[11px] gap-1"
                       onClick={() => onUndo(msg.id)}
                     >
                       <Undo2 className="h-3 w-3" /> {t("uiConversationGuide.undo")}
@@ -684,7 +684,7 @@ export default function ConversationGuide({
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
           <span className="font-semibold text-sm">Pi</span>
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0">
             {CONTEXT_BADGES[contextType]}
           </Badge>
         </div>

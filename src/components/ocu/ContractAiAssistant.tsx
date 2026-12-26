@@ -194,7 +194,7 @@ export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, conte
               {gaps.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {gaps.map((g, i) => (
-                    <Badge key={i} variant="outline" className="text-[10px]">{g}</Badge>
+                    <Badge key={i} variant="outline" className="text-[11px]">{g}</Badge>
                   ))}
                 </div>
               )}
@@ -211,20 +211,20 @@ export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, conte
                     <div key={q.id} className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         {q.topic && (
-                          <Badge variant="secondary" className="text-[10px]">
+                          <Badge variant="secondary" className="text-[11px]">
                             {TOPIC_LABELS[q.topic] ?? q.topic}
                           </Badge>
                         )}
                       </div>
                       <p className="text-xs font-medium">{q.question}</p>
-                      {q.why && <p className="text-[10px] text-muted-foreground">{q.why}</p>}
+                      {q.why && <p className="text-[11px] text-muted-foreground">{q.why}</p>}
                       {!!q.suggestions?.length && (
                         <div className="flex flex-wrap gap-1">
                           {q.suggestions.map((s, i) => (
                             <button
                               key={i}
                               type="button"
-                              className="text-[10px] rounded-full border border-border px-2 py-0.5 hover:bg-muted"
+                              className="text-[11px] rounded-full border border-border px-2 py-0.5 hover:bg-muted"
                               onClick={() => setDrafts((p) => ({ ...p, [q.id]: s }))}
                             >
                               {s}
@@ -267,7 +267,7 @@ export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, conte
                   {mode === "edit" ? t("uiContractAiAssistant.updateContractWithAi") : t("uiContractAiAssistant.generateContract")}
                 </Button>
               </div>
-              <p className="text-[10px] text-muted-foreground text-right">
+              <p className="text-[11px] text-muted-foreground text-right">
                 {t("uiContractAiAssistant.theGeneratedTextReplacesTheEditor")}
               </p>
             </>

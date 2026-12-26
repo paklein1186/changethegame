@@ -241,7 +241,7 @@ export function CTGWalletSection() {
               <p className="text-xs font-medium text-muted-foreground">
                 {t("uiCTGWalletSection.monthlyFade")}{DEMURRAGE_RATE_PERCENT})
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {t("uiCTGWalletSection.returnsToCommonsPool")}
               </p>
             </div>
@@ -249,7 +249,7 @@ export function CTGWalletSection() {
               <p className="text-sm font-bold text-destructive">
                 −{estimateFade(balance)} $CTG
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {t("uiCTGWalletSection.nextCycle")}
               </p>
             </div>
@@ -316,7 +316,7 @@ export function CTGWalletSection() {
                     <p className={`text-sm font-bold ${isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
                       {isPositive ? "+" : ""}{Number(tx.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[11px] text-muted-foreground">
                       {formatDistanceToNow(new Date(tx.created_at), { addSuffix: true })}
                     </p>
                   </div>
@@ -343,7 +343,7 @@ export function CTGWalletSection() {
         <h3 className="font-semibold text-sm flex items-center gap-2">
           <Info className="h-4 w-4 text-muted-foreground" /> {t("uiCTGWalletSection.howToEarnCtg")}
           <Tooltip><TooltipTrigger asChild>
-            <Badge variant="outline" className="text-[10px] cursor-help">{t("uiCTGWalletSection.xp")}</Badge>
+            <Badge variant="outline" className="text-[11px] cursor-help">{t("uiCTGWalletSection.xp")}</Badge>
           </TooltipTrigger>
           <TooltipContent className="max-w-[220px] text-xs">
             {t("uiCTGWalletSection.xpIsPermanentReputationCtgIs")}
@@ -415,7 +415,7 @@ export function CTGWalletSection() {
 function StatCard({ label, value, color }: { label: string; value: string | number; color?: string }) {
   return (
     <div className="rounded-lg border border-border p-3 text-center">
-      <p className="text-[10px] text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className={`text-lg font-bold ${color || ""}`}>
         {typeof value === "number" ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) : value}
       </p>
@@ -570,7 +570,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean; onOpe
                 rows={2} placeholder={t("uiCTGWalletSection.whatSThisFor")}
                 className="mt-1"
               />
-              <p className="text-[10px] text-muted-foreground text-right">{note.length}/200</p>
+              <p className="text-[11px] text-muted-foreground text-right">{note.length}/200</p>
             </div>
           </div>
         )}

@@ -16,7 +16,7 @@ function RoleBadge({ link }: { link: QuestEntityLink }) {
 function UnconfirmedBadge() {
   const { t } = useTranslation();
   return (
-    <Badge variant="outline" className="text-[10px] font-normal" title={t("questLinks.unconfirmedHint")}>
+    <Badge variant="outline" className="text-[11px] font-normal" title={t("questLinks.unconfirmedHint")}>
       {t("questLinks.unconfirmed")}
     </Badge>
   );

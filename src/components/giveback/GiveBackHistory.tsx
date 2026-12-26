@@ -79,7 +79,7 @@ export function GiveBackHistory() {
               </div>
               <div className="text-right">
                 <p className="text-sm font-bold text-primary">+{d.amount_credits}</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {new Date(d.created_at).toLocaleDateString()}
                 </p>
               </div>
@@ -138,7 +138,7 @@ export function GuildGiveBackReceived({ guildId }: { guildId: string }) {
               </div>
               <div className="text-right">
                 <p className="text-sm font-bold text-primary">+{d.amount_credits}</p>
-                <p className="text-[10px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</p>
+                <p className="text-[11px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</p>
               </div>
             </div>
           ))}
@@ -193,7 +193,7 @@ export function PlatformGiveBackAdmin() {
               </div>
               <div className="text-right">
                 <p className="text-sm font-bold text-primary">+{d.amount_credits}</p>
-                <p className="text-[10px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</p>
+                <p className="text-[11px] text-muted-foreground">{new Date(d.created_at).toLocaleDateString()}</p>
               </div>
             </div>
           ))}

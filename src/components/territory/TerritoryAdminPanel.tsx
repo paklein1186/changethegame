@@ -243,14 +243,14 @@ function MemberManagementSection({ territoryId }: SectionProps) {
         <div key={m.user_id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
           <Avatar className="h-8 w-8">
             <AvatarImage src={m.avatar_url ?? undefined} />
-            <AvatarFallback className="text-[10px]">{m.name?.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-[11px]">{m.name?.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground truncate">{m.name}</p>
             <p className="text-[11px] text-muted-foreground truncate">{m.headline ?? m.persona_type}</p>
           </div>
           {m.xp_total && (
-            <Badge variant="outline" className="text-[10px] shrink-0">
+            <Badge variant="outline" className="text-[11px] shrink-0">
               <Zap className="h-3 w-3 mr-1 text-amber-500" />
               {m.xp_total} XP
             </Badge>
@@ -310,12 +310,12 @@ function QuestCurationSection({ territoryId, territoryName }: SectionProps) {
         <div key={q.id} className={cn("flex items-center gap-3 p-2.5 rounded-lg border border-border/60", q.is_hidden && "opacity-50")}>
           <Compass className="h-4 w-4 text-primary shrink-0" />
           <span className="text-sm flex-1 truncate">{q.title}</span>
-          <Badge variant="outline" className="text-[10px] mr-2">{q.status}</Badge>
+          <Badge variant="outline" className="text-[11px] mr-2">{q.status}</Badge>
           <Button
             size="sm"
             variant={q.is_hidden ? "destructive" : "outline"}
             onClick={() => toggleHidden(q.id, q.is_hidden)}
-            className="text-[10px] h-6 px-2"
+            className="text-[11px] h-6 px-2"
           >
             {q.is_hidden ? t("territoryAdmin.questCuration.hidden") : t("territoryAdmin.questCuration.visible")}
           </Button>
@@ -388,14 +388,14 @@ function StewardDelegationSection({ territoryId }: SectionProps) {
             <div key={s.from_id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/40 text-xs">
               <Avatar className="h-6 w-6 shrink-0">
                 <AvatarImage src={s.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[9px]">{s.name?.charAt(0) ?? "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{s.name?.charAt(0) ?? "?"}</AvatarFallback>
               </Avatar>
               <span className="text-foreground">{s.name}</span>
               {s.tags?.includes("pioneer") && (
-                <Badge className="text-[9px] h-4 bg-amber-500/15 text-amber-600 border-amber-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.pioneer")}</Badge>
+                <Badge className="text-[11px] h-4 bg-amber-500/15 text-amber-600 border-amber-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.pioneer")}</Badge>
               )}
               {s.tags?.includes("co-steward") && (
-                <Badge className="text-[9px] h-4 bg-blue-500/15 text-blue-600 border-blue-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.coSteward")}</Badge>
+                <Badge className="text-[11px] h-4 bg-blue-500/15 text-blue-600 border-blue-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.coSteward")}</Badge>
               )}
             </div>
           ))}
@@ -567,7 +567,7 @@ function AdminSectionCard({
               <div className="flex items-center gap-2">
                 <CardTitle className="text-sm">{t(section.titleKey)}</CardTitle>
                 {locked && (
-                  <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                  <Badge variant="outline" className="text-[11px] text-muted-foreground">
                     lvl {section.minXpLevel}+
                   </Badge>
                 )}
@@ -641,7 +641,7 @@ export function TerritoryAdminPanel({
             <div
               key={lvl}
               className={cn(
-                "text-[10px] px-2 py-0.5 rounded-full border",
+                "text-[11px] px-2 py-0.5 rounded-full border",
                 currentUserXpLevel >= lvl
                   ? "bg-success/10 text-success border-success/30"
                   : "bg-muted text-muted-foreground border-border"

@@ -18494,5 +18494,30 @@
   "taskSources": {
     "myQuest": "My quest",
     "collaborator": "Collaborator"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "REQUESTED": "Requested",
+    "PENDING_PAYMENT": "Awaiting payment",
+    "ACCEPTED": "Accepted",
+    "CONFIRMED": "Confirmed",
+    "DECLINED": "Declined",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled",
+    "REJECTED": "Rejected",
+    "WITHDRAWN": "Withdrawn",
+    "DISPUTED": "Disputed",
+    "IN_PROGRESS": "In progress",
+    "DONE": "Done",
+    "TODO": "To do",
+    "BACKLOG": "Backlog",
+    "OPEN": "Open",
+    "ACTIVE": "Active",
+    "MET": "Met",
+    "DRAFT": "Draft",
+    "EXPIRED": "Expired",
+    "PAID": "Paid",
+    "APPROVED": "Approved",
+    "FAILED": "Failed"
   }
 }

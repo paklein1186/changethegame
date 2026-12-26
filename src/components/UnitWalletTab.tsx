@@ -173,7 +173,7 @@ export function UnitWalletTab({ unitType, unitId, unitName, creditsBalance }: Un
                   <p className={`text-sm font-bold ${tx.amount > 0 ? "text-primary" : "text-destructive"}`}>
                     {tx.amount > 0 ? "+" : ""}{tx.amount}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     {new Date(tx.created_at).toLocaleDateString()}
                   </p>
                 </div>

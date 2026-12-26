@@ -108,7 +108,7 @@ export default function MyAgents() {
                             {agent.name}
                           </Link>
                           <div className="flex items-center gap-1 mt-1">
-                            <Badge variant="outline" className="text-[10px]">{agent.category}</Badge>
+                            <Badge variant="outline" className="text-[11px]">{agent.category}</Badge>
                             <AgentSourceBadge agentSource={agent.agent_source} healthStatus={agent.health_status} />
                           </div>
                         </div>
@@ -164,7 +164,7 @@ export default function MyAgents() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-sm truncate">{agent.name}</p>
-                          <Badge variant="outline" className="text-[10px]">{agent.category}</Badge>
+                          <Badge variant="outline" className="text-[11px]">{agent.category}</Badge>
                         </div>
                         <Button
                           size="sm"

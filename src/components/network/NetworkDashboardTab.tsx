@@ -30,7 +30,7 @@ function SectionShell({ icon: Icon, title, count, children, emptyMsg }: {
     <section className="space-y-3">
       <h3 className="font-display font-semibold flex items-center gap-2 text-base">
         <Icon className="h-4.5 w-4.5 text-primary" /> {title}
-        {count > 0 && <Badge variant="secondary" className="text-[10px]">{count}</Badge>}
+        {count > 0 && <Badge variant="secondary" className="text-[11px]">{count}</Badge>}
       </h3>
       {count === 0 ? (
         <p className="text-sm text-muted-foreground py-4 text-center">{emptyMsg}</p>
@@ -238,7 +238,7 @@ function EntityChip({ entityType, entityId, entityName, logoUrl }: { entityType:
     <Link to={entityPath(entityType, entityId)} className="inline-flex items-center gap-1.5 text-xs bg-muted/50 rounded-full px-2 py-0.5 hover:bg-muted transition-colors">
       <Avatar className="h-4 w-4">
         <AvatarImage src={logoUrl || undefined} />
-        <AvatarFallback className="text-[8px]">{entityName[0]}</AvatarFallback>
+        <AvatarFallback className="text-[11px]">{entityName[0]}</AvatarFallback>
       </Avatar>
       <span className="font-medium truncate max-w-[120px]">{entityName}</span>
     </Link>
@@ -402,7 +402,7 @@ export default function NetworkDashboardTab() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{t("uiNetworkDashboardTab.reportOn")} {r.target_type?.toLowerCase()}</p>
                 <p className="text-xs text-muted-foreground line-clamp-1">{r.reason || t("uiNetworkDashboardTab.noReasonProvided")}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
               </div>
               <Button size="sm" variant="outline" className="text-xs h-7 ml-2" asChild>
                 <Link to={`/admin?tab=reports`}><Eye className="h-3 w-3 mr-1" /> {t("uiNetworkDashboardTab.review")}</Link>
@@ -414,7 +414,7 @@ export default function NetworkDashboardTab() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{t("uiNetworkDashboardTab.flaggedExcerpt")}</p>
                 <p className="text-xs text-muted-foreground line-clamp-1">{r.starred_excerpts?.content || t("uiNetworkDashboardTab.contentFlagged")}</p>
-                <p className="text-[10px] text-muted-foreground mt-0.5">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
               </div>
               <EntityChip
                 entityType={r.starred_excerpts?.unit_chat_threads?.entity_type || "guild"}
@@ -444,9 +444,9 @@ export default function NetworkDashboardTab() {
                 <p className="text-sm font-medium">{d.question}</p>
                 <div className="flex items-center gap-2 mt-1">
                   {d.entity && <EntityChip entityType={d.entity.entityType} entityId={d.entity_id} entityName={d.entity.entityName} logoUrl={d.entity.logoUrl} />}
-                  <Badge variant="outline" className="text-[10px]">{d.decision_type}</Badge>
+                  <Badge variant="outline" className="text-[11px]">{d.decision_type}</Badge>
                   {d.closes_at && (
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       closes {formatDistanceToNow(new Date(d.closes_at), { addSuffix: true })}
                     </span>
                   )}
@@ -512,7 +512,7 @@ function PendingApplicationsSection({ apps, currentUserId }: { apps: PendingApp[
                 </Link>
                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                   <EntityChip entityType={app.entityType} entityId={app.entityId} entityName={app.entityName} logoUrl={app.entityLogo} />
-                  <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(app.created_at), { addSuffix: true })}</span>
+                  <span className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(app.created_at), { addSuffix: true })}</span>
                 </div>
               </div>
               <div className="flex gap-1.5 flex-shrink-0">
@@ -624,7 +624,7 @@ function PendingPartnershipsSection({ partnerships }: { partnerships: any[] }) {
               <div className="flex items-center gap-2 flex-wrap">
                 <Avatar className="h-6 w-6">
                   <AvatarImage src={p.fromEntityLogo || undefined} />
-                  <AvatarFallback className="text-[8px]">{p.fromEntityName?.[0] || "?"}</AvatarFallback>
+                  <AvatarFallback className="text-[11px]">{p.fromEntityName?.[0] || "?"}</AvatarFallback>
                 </Avatar>
                 <span className="text-sm font-medium">{p.fromEntityName}</span>
                 <span className="text-xs text-muted-foreground">→</span>
@@ -633,10 +633,10 @@ function PendingPartnershipsSection({ partnerships }: { partnerships: any[] }) {
                 )}
               </div>
               {p.partnership_type && (
-                <Badge variant="outline" className="text-[10px] mt-1">{p.partnership_type}</Badge>
+                <Badge variant="outline" className="text-[11px] mt-1">{p.partnership_type}</Badge>
               )}
               {p.notes && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.notes}</p>}
-              <p className="text-[10px] text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground mt-0.5">
                 {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
               </p>
             </div>

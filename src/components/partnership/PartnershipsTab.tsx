@@ -77,11 +77,11 @@ export function PartnershipsTab({ entityType, entityId, isAdmin }: Props) {
               {entity?.name ?? t("uiPartnershipsTab.unknown")}
             </Link>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Badge variant="outline" className="text-[10px]">{(entity?.type ?? "") === "COMPANY" ? t("uiPartnershipsTab.tradOrg") : (entity?.type ?? "").toLowerCase()}</Badge>
+              <Badge variant="outline" className="text-[11px]">{(entity?.type ?? "") === "COMPANY" ? t("uiPartnershipsTab.tradOrg") : (entity?.type ?? "").toLowerCase()}</Badge>
               {p.partnership_type && p.partnership_type !== "ALLY" && (
-                <Badge variant="secondary" className="text-[10px] capitalize">{p.partnership_type.toLowerCase()}</Badge>
+                <Badge variant="secondary" className="text-[11px] capitalize">{p.partnership_type.toLowerCase()}</Badge>
               )}
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-[11px] text-muted-foreground">
                 {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })}
               </span>
             </div>

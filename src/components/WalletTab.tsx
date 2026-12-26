@@ -302,7 +302,7 @@ export function WalletTab() {
           <ValueTile icon={<CurrencyIcon currency="credits" className="h-5 w-5" />} label={<span className="inline-flex items-center gap-1">{t("uiWalletTab.platformCredits")} <HintTooltip {...HINTS.tooltips.creditFade} /></span>} emoji="🔷"
             value={limits.userCredits}
             tooltip={t("uiWalletTab.nonMonetaryUtilityCreditsForPlatform")}>
-            <p className="text-[10px] text-muted-foreground mt-1">{t("uiWalletTab.utilityFuel")}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{t("uiWalletTab.utilityFuel")}</p>
           </ValueTile>
 
           {/* $CTG Token (🟡) */}
@@ -328,8 +328,8 @@ export function WalletTab() {
             value={totalShares} tooltip={ECONOMY_LABELS.sharesNature}>
             {(profileShares as any)?.is_cooperative_member ? (
               <div className="flex gap-1 mt-1 flex-wrap">
-                {((profileShares as any)?.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-[9px] px-1 py-0">{t("shareClasses.A.holder")}</Badge>}
-                {((profileShares as any)?.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-[9px] px-1 py-0">{t("uiWalletTab.member")}</Badge>}
+                {((profileShares as any)?.total_shares_a ?? 0) > 0 && <Badge variant="default" className="text-[11px] px-1 py-0">{t("shareClasses.A.holder")}</Badge>}
+                {((profileShares as any)?.total_shares_b ?? 0) > 0 && <Badge variant="secondary" className="text-[11px] px-1 py-0">{t("uiWalletTab.member")}</Badge>}
               </div>
             ) : (
               <Button variant="ghost" size="sm" className="w-full mt-1 text-xs p-0 h-auto" asChild>
@@ -432,12 +432,12 @@ export function WalletTab() {
                         <p className="text-[11px] text-muted-foreground">
                           ≈ €{(opt.coins * COIN_EUR_RATE).toFixed(0)}
                         </p>
-                        <p className="text-[10px] font-medium text-teal-600 dark:text-teal-400">{opt.label}</p>
+                        <p className="text-[11px] font-medium text-teal-600 dark:text-teal-400">{opt.label}</p>
                         {topupLoading === opt.coins && <Loader2 className="h-3 w-3 animate-spin mx-auto mt-1" />}
                       </button>
                     ))}
                   </div>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground">
                     {t("uiWalletTab.coinsAreFiatBackedUsedFor")}
                   </p>
                 </div>
@@ -460,7 +460,7 @@ export function WalletTab() {
                     {withdrawals.map((w: any) => (
                       <div key={w.id} className="flex items-center justify-between py-1.5 px-2 rounded bg-muted/30 text-xs">
                         <span>{w.amount_tokens} {t("uiWalletTab.coins")}{w.amount_fiat}</span>
-                        <Badge variant={w.status === "completed" ? "default" : "secondary"} className="text-[10px]">
+                        <Badge variant={w.status === "completed" ? "default" : "secondary"} className="text-[11px]">
                           {withdrawalStatusKey(w.status) ? t(withdrawalStatusKey(w.status)!) : w.status}
                         </Badge>
                       </div>
@@ -522,7 +522,7 @@ export function WalletTab() {
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
                       <p className="text-xs text-muted-foreground mb-1">{t("uiWalletTab.nextMonthlyFade")}</p>
                       <p className="text-lg font-bold text-amber-600">−{estimateFade(limits.userCredits)}</p>
-                      <p className="text-[10px] text-muted-foreground">{DEMURRAGE_RATE_PERCENT} of {limits.userCredits}</p>
+                      <p className="text-[11px] text-muted-foreground">{DEMURRAGE_RATE_PERCENT} of {limits.userCredits}</p>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
                       <p className="text-xs text-muted-foreground mb-1">{t("uiWalletTab.projectedBalance")}</p>
@@ -691,7 +691,7 @@ function ValueTile({
           {value !== undefined && (
             <p className="text-xl font-bold mt-1">{value}</p>
           )}
-          {subValue && <p className="text-[10px] text-muted-foreground">{subValue}</p>}
+          {subValue && <p className="text-[11px] text-muted-foreground">{subValue}</p>}
           {children}
         </div>
       </TooltipTrigger>
@@ -746,7 +746,7 @@ function TxList({ loading, items, labels }: { loading: boolean; items: any[]; la
             <p className={`text-sm font-bold ${tx.amount > 0 ? "text-primary" : "text-destructive"}`}>
               {tx.amount > 0 ? "+" : ""}{tx.amount}
             </p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {new Date(tx.created_at).toLocaleDateString()}
             </p>
           </div>

@@ -108,18 +108,18 @@ function ReportCard({ report, onAction }: { report: any; onAction: (action: "REV
           <span className="text-sm font-medium truncate">{excerptTitle}</span>
         </button>
         <div className="flex items-center gap-1.5 shrink-0">
-          <Badge variant={report.status === "PENDING" ? "destructive" : "secondary"} className="text-[9px]">{report.status}</Badge>
-          <Badge variant="outline" className="text-[9px]">{report.reason}</Badge>
+          <Badge variant={report.status === "PENDING" ? "destructive" : "secondary"} className="text-[11px]">{report.status}</Badge>
+          <Badge variant="outline" className="text-[11px]">{report.reason}</Badge>
         </div>
       </div>
 
       <div className="flex items-center gap-2 pl-5">
-        <span className="text-[10px] text-muted-foreground">{t("uiAdminExcerptReports.reportedBy")}</span>
+        <span className="text-[11px] text-muted-foreground">{t("uiAdminExcerptReports.reportedBy")}</span>
         <Avatar className="h-4 w-4">
           <AvatarImage src={report.reporterProfile?.avatar_url || undefined} />
-          <AvatarFallback className="text-[8px]">{report.reporterProfile?.name?.charAt(0) || "?"}</AvatarFallback>
+          <AvatarFallback className="text-[11px]">{report.reporterProfile?.name?.charAt(0) || "?"}</AvatarFallback>
         </Avatar>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {report.reporterProfile?.name || t("uiAdminExcerptReports.user")} · {formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}
         </span>
       </div>
@@ -129,7 +129,7 @@ function ReportCard({ report, onAction }: { report: any; onAction: (action: "REV
       {expanded && excerpt && (
         <div className="pl-5 pt-1 prose prose-sm max-w-none dark:prose-invert text-sm bg-muted/30 rounded-lg p-2">
           {excerpt.excerpt_text?.slice(0, 300)}
-          {excerpt.is_deleted && <Badge variant="destructive" className="text-[9px] ml-2">{t("uiAdminExcerptReports.deleted")}</Badge>}
+          {excerpt.is_deleted && <Badge variant="destructive" className="text-[11px] ml-2">{t("uiAdminExcerptReports.deleted")}</Badge>}
         </div>
       )}
 

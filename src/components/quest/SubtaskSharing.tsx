@@ -66,9 +66,9 @@ export function SubtaskSharing({ questId, subtask, userId, canManage, questClose
   };
 
   const badge = subtask.visibility === "ouverte"
-    ? <Badge variant="outline" className="text-[10px] gap-1 border-primary/40 text-primary" title={t("questTasks.openHint")}><Users className="h-2.5 w-2.5" />{t("questTasks.open")}</Badge>
+    ? <Badge variant="outline" className="text-[11px] gap-1 border-primary/40 text-primary" title={t("questTasks.openHint")}><Users className="h-2.5 w-2.5" />{t("questTasks.open")}</Badge>
     : subtask.visibility === "interne"
-      ? <Badge variant="outline" className="text-[10px] gap-1" title={t("questTasks.internalHint")}><Lock className="h-2.5 w-2.5" />{t("questTasks.internal")}</Badge>
+      ? <Badge variant="outline" className="text-[11px] gap-1" title={t("questTasks.internalHint")}><Lock className="h-2.5 w-2.5" />{t("questTasks.internal")}</Badge>
       : null;
 
   return (

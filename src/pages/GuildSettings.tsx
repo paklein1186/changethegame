@@ -724,7 +724,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
                             />
                             <span className="text-sm text-muted-foreground">× FMV</span>
                             {((guild as any).cash_multiplier ?? 2) !== 2 && (
-                              <Badge variant="secondary" className="text-[10px]">
+                              <Badge variant="secondary" className="text-[11px]">
                                 {t("uiGuildSettings.slicingPieDefaultIs2")}
                               </Badge>
                             )}

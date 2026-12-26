@@ -151,7 +151,7 @@ export function QuestEscrowRemainderCard({ questId }: { questId: string }) {
                   <li key={r.user_id} className="flex items-center gap-3">
                     <Avatar className="h-7 w-7">
                       {r.avatar_url && <AvatarImage src={r.avatar_url} alt="" />}
-                      <AvatarFallback className="text-[10px]">{r.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{r.name.slice(0, 2).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <span className="flex-1 truncate text-sm">{r.name}</span>
                     <Input className="h-8 w-24 text-right tabular-nums" inputMode="numeric" aria-label={t("questEscrow.remainder.amountFor", { name: r.name })}

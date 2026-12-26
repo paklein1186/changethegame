@@ -211,7 +211,7 @@ export default function AgentBillingTab({ agentId, agentCreatorId }: Props) {
                             </td>
                             <td className="text-right py-1.5 px-2 font-semibold">{Number(r.amount).toFixed(2)}</td>
                             <td className="text-center py-1.5 px-2">
-                              <Badge variant="outline" className="text-[10px]">{r.currency || "credits"}</Badge>
+                              <Badge variant="outline" className="text-[11px]">{r.currency || "credits"}</Badge>
                             </td>
                             <td className="text-center py-1.5 px-2">{r.share_pct ?? "—"}%</td>
                             <td className="py-1.5 pl-2">
@@ -343,11 +343,11 @@ export default function AgentBillingTab({ agentId, agentCreatorId }: Props) {
                 {usage.map((r: any) => (
                   <tr key={r.id} className="border-b border-border/50">
                     <td className="py-1.5 pr-2">
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[11px]">
                         {r.monetized_action_types?.code || "—"}
                       </Badge>
                       {r.billed_from_plan && (
-                        <Badge variant="secondary" className="text-[10px] ml-1">plan</Badge>
+                        <Badge variant="secondary" className="text-[11px] ml-1">plan</Badge>
                       )}
                     </td>
                     <td className="text-right py-1.5 px-2">{Number(r.base_price).toFixed(1)}</td>

@@ -374,11 +374,11 @@ function UserSection({
                 )}
               </div>
               <div className="text-right shrink-0">
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-[11px]">
                   {entry.value.toLocaleString()} {unitLabel}
                 </Badge>
                 {entry.secondary && (
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{entry.secondary}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{entry.secondary}</p>
                 )}
               </div>
             </Link>
@@ -503,7 +503,7 @@ function EntitySection({
                   <p className="text-[11px] text-muted-foreground truncate">{entry.secondary}</p>
                 )}
               </div>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {entry.value} {unitLabel}
               </Badge>
             </Link>
@@ -586,7 +586,7 @@ function TerritorySection({
                 )}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <Badge variant="secondary" className="text-[10px]">{t.value} pts</Badge>
+                <Badge variant="secondary" className="text-[11px]">{t.value} pts</Badge>
               </div>
             </Link>
           ))}

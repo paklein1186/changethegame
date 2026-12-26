@@ -113,7 +113,7 @@ export default function AdminAgentBillingDashboard() {
                         {(agg?.byAgent?.[b.agent_id] ?? 0).toFixed(1)}
                       </td>
                       <td className="text-center py-1.5">
-                        <Badge variant={b.is_active ? "default" : "destructive"} className="text-[10px]">
+                        <Badge variant={b.is_active ? "default" : "destructive"} className="text-[11px]">
                           {b.is_active ? t("uiAdminAgentBillingDashboard.active") : t("uiAdminAgentBillingDashboard.paused")}
                         </Badge>
                       </td>
@@ -142,7 +142,7 @@ export default function AdminAgentBillingDashboard() {
                     <td className="py-1.5 font-mono">{at.code}</td>
                     <td className="py-1.5">{at.label}</td>
                     <td className="text-right py-1.5 font-semibold">{at.base_price}</td>
-                    <td className="py-1.5"><Badge variant="outline" className="text-[10px]">{at.default_sensitivity}</Badge></td>
+                    <td className="py-1.5"><Badge variant="outline" className="text-[11px]">{at.default_sensitivity}</Badge></td>
                   </tr>
                 ))}
               </tbody>

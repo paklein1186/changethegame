@@ -68,7 +68,7 @@ export function PathSelector({ onPathSelected, className }: PathSelectorProps) {
                 <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                   {path.description}
                 </p>
-                <p className="text-[10px] text-primary/70 mt-1.5 italic">{path.forWho}</p>
+                <p className="text-[11px] text-primary/70 mt-1.5 italic">{path.forWho}</p>
               </div>
               {isSelected && saving && <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />}
               {isSelected && !saving && <Check className="h-4 w-4 text-primary shrink-0" />}

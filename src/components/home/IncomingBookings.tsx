@@ -79,7 +79,7 @@ export function IncomingBookings({ userId }: IncomingBookingsProps) {
         <h2 className="font-display text-lg font-semibold flex items-center gap-2">
           <Briefcase className="h-5 w-5 text-primary" /> {t("uiIncomingBookings.bookingRequests")}
           {pending.length > 0 && (
-            <Badge variant="default" className="text-[10px] px-1.5 py-0">{pending.length} pending</Badge>
+            <Badge variant="default" className="text-[11px] px-1.5 py-0">{pending.length} pending</Badge>
           )}
         </h2>
         <Link to="/work?tab=bookings" className="text-xs text-muted-foreground hover:text-primary flex items-center gap-0.5">
@@ -101,7 +101,7 @@ export function IncomingBookings({ userId }: IncomingBookingsProps) {
             >
               <Avatar className="h-8 w-8 shrink-0">
                 <AvatarImage src={b.requester?.avatar_url} />
-                <AvatarFallback className="text-[10px]">{b.requester?.name?.charAt(0) || "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{b.requester?.name?.charAt(0) || "?"}</AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <Link to={`/bookings/${b.id}`} className="text-sm font-medium hover:text-primary transition-colors truncate block">
@@ -121,7 +121,7 @@ export function IncomingBookings({ userId }: IncomingBookingsProps) {
                   </Button>
                 </div>
               ) : (
-                <Badge className="bg-primary/10 text-primary border-0 text-[10px] shrink-0">{t("uiIncomingBookings.accepted")}</Badge>
+                <Badge className="bg-primary/10 text-primary border-0 text-[11px] shrink-0">{t("uiIncomingBookings.accepted")}</Badge>
               )}
             </motion.div>
           );

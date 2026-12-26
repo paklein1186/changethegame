@@ -388,8 +388,8 @@ function CourseForm({ course }: { course: CourseRow | null }) {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{lesson.title}</p>
                     <div className="flex gap-1.5 mt-0.5">
-                      {lesson.is_preview && <Badge variant="outline" className="text-[10px]"><Eye className="h-2.5 w-2.5 mr-0.5" />{t("uiCourseCreate.preview")}</Badge>}
-                      {lesson.video_url && <Badge variant="secondary" className="text-[10px]"><Video className="h-2.5 w-2.5 mr-0.5" />{t("uiCourseCreate.video")}</Badge>}
+                      {lesson.is_preview && <Badge variant="outline" className="text-[11px]"><Eye className="h-2.5 w-2.5 mr-0.5" />{t("uiCourseCreate.preview")}</Badge>}
+                      {lesson.video_url && <Badge variant="secondary" className="text-[11px]"><Video className="h-2.5 w-2.5 mr-0.5" />{t("uiCourseCreate.video")}</Badge>}
                     </div>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => openLessonDialog(lesson)} className="h-7 text-xs">{t("uiCourseCreate.edit")}</Button>

@@ -390,7 +390,7 @@ function TerritoryDistribution({
             <Link key={bucket.id} to={`/territories/${bucket.id}?tab=ecosystem`}>
               <Badge
                 variant="outline"
-                className="text-[10px] gap-1 hover:bg-muted/60 transition-colors cursor-pointer"
+                className="text-[11px] gap-1 hover:bg-muted/60 transition-colors cursor-pointer"
               >
                 {bucket.name}
                 <span className="text-muted-foreground">{bucket.count} · {pct}%</span>
@@ -399,7 +399,7 @@ function TerritoryDistribution({
           );
         })}
         {distribution.unmapped > 0 && (
-          <Badge variant="outline" className="text-[10px] gap-1 text-muted-foreground">
+          <Badge variant="outline" className="text-[11px] gap-1 text-muted-foreground">
             {t("ecosystemTab.direct")} · {distribution.unmapped}
           </Badge>
         )}
@@ -437,7 +437,7 @@ function TopicFilterBar({
         <Tag className="h-3.5 w-3.5 text-muted-foreground" />
         <span className="text-xs font-medium text-muted-foreground">{t("ecosystemTab.filterByTopics")}</span>
         {selectedTopicIds.size > 0 && (
-          <button onClick={onClear} className="text-[10px] text-primary hover:underline">
+          <button onClick={onClear} className="text-[11px] text-primary hover:underline">
             {t("ecosystemTab.clear")}
           </button>
         )}
@@ -456,7 +456,7 @@ function TopicFilterBar({
           <button
             key={topic.id}
             onClick={() => onToggle(topic.id)}
-            className={`px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${
+            className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
               selectedTopicIds.has(topic.id)
                 ? "bg-primary text-primary-foreground border-primary"
                 : "bg-background text-muted-foreground border-border hover:border-primary/50"
@@ -468,7 +468,7 @@ function TopicFilterBar({
         {filtered.length > 12 && (
           <button
             onClick={() => setShowAll(!showAll)}
-            className="text-[10px] text-primary hover:underline px-1"
+            className="text-[11px] text-primary hover:underline px-1"
           >
             {showAll ? t("ecosystemTab.showLess") : t("ecosystemTab.moreCount", { count: filtered.length - 12 })}
           </button>
@@ -567,7 +567,7 @@ function PeopleSection({
         <h3 className="text-sm font-semibold text-foreground">{t("ecosystemTab.people")}</h3>
         <Badge variant="secondary" className="text-xs">{people.length}</Badge>
         {filtered.length !== people.length && (
-          <span className="text-[10px] text-muted-foreground">{t("ecosystemTab.shownCount", { count: filtered.length })}</span>
+          <span className="text-[11px] text-muted-foreground">{t("ecosystemTab.shownCount", { count: filtered.length })}</span>
         )}
       </div>
 
@@ -627,7 +627,7 @@ function PeopleSection({
               onCheckedChange={setClusterByTopic}
               className="h-4 w-7"
             />
-            <span className="text-[10px] text-muted-foreground">{t("ecosystemTab.clusterByTopic")}</span>
+            <span className="text-[11px] text-muted-foreground">{t("ecosystemTab.clusterByTopic")}</span>
           </div>
         )}
       </div>
@@ -644,7 +644,7 @@ function PeopleSection({
               <div className="flex items-center gap-1.5">
                 <Tag className="h-3 w-3 text-primary" />
                 <span className="text-xs font-semibold text-foreground">{topic!.name}</span>
-                <Badge variant="secondary" className="text-[10px]">{members.length}</Badge>
+                <Badge variant="secondary" className="text-[11px]">{members.length}</Badge>
               </div>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {members.map(person => (
@@ -682,11 +682,11 @@ function PersonCard({ person, isFollowed = false }: { person: TerritoryPerson; i
             <p className="text-xs text-muted-foreground truncate">{person.headline}</p>
           )}
           <div className="flex items-center gap-1.5 mt-0.5">
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">
+            <Badge variant="outline" className="text-[11px] px-1.5 py-0 capitalize">
               {person.persona_type}
             </Badge>
             {person.location && (
-              <span className="text-[10px] text-muted-foreground truncate">{person.location}</span>
+              <span className="text-[11px] text-muted-foreground truncate">{person.location}</span>
             )}
           </div>
         </div>
@@ -767,7 +767,7 @@ export function TerritoryEcosystemTab({ territoryId }: Props) {
           <Network className="h-3.5 w-3.5 text-primary" />
           <span className="text-xs font-medium text-foreground">{t("ecosystemTab.includeNested")}</span>
           {includeNested && descendantIds && descendantIds.length > 1 && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {t("ecosystemTab.subTerritoriesCount", { count: descendantIds.length - 1 })}
             </Badge>
           )}

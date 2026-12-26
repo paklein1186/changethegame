@@ -173,7 +173,7 @@ export function AnalyticsTab() {
   const loading = loadingReal || loadingCounts;
 
   const LiveLabel = () => (
-    <Badge variant="outline" className="text-[9px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">LIVE</Badge>
+    <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">LIVE</Badge>
   );
 
   return (
@@ -342,7 +342,7 @@ function StatCard({ icon: Icon, label, value, sub }: { icon: typeof UsersIcon; l
         <span className="text-xs text-muted-foreground">{label}</span>
       </div>
       <p className="text-2xl font-bold text-primary">{value}</p>
-      {sub && <p className="text-[10px] text-muted-foreground mt-0.5">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }

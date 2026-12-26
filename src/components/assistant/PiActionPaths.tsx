@@ -118,7 +118,7 @@ export function PiActionPaths({ onPromptSelect, onClose, userEntities }: PiActio
                         )}
                       </span>
                       {action.kind === "prompt" && (
-                        <span className="mt-0.5 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-medium text-primary">Pi</span>
+                        <span className="mt-0.5 shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">Pi</span>
                       )}
                     </button>
                   </li>

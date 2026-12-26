@@ -65,11 +65,11 @@ export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) 
                     className="w-full bg-primary/60 rounded-t-sm transition-all"
                     style={{ height: `${(val / 1000) * 100}%` }}
                   />
-                  <span className="text-[9px] text-muted-foreground">{i === 0 ? t("uiCreditEconomyPage.now") : `M${i}`}</span>
+                  <span className="text-[11px] text-muted-foreground">{i === 0 ? t("uiCreditEconomyPage.now") : `M${i}`}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2 text-center">
+            <p className="text-[11px] text-muted-foreground mt-2 text-center">
               {t("creditEconomyPage.fadeResult", { remaining: decay[12], percent: Math.round((1 - decay[12] / 1000) * 100) })}
             </p>
           </div>
@@ -91,7 +91,7 @@ export default function CreditEconomyPage({ embedded }: { embedded?: boolean }) 
           <div className="rounded-lg border border-border bg-card p-4">
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <p className="text-xs font-semibold text-foreground">{t("creditEconomyPage.treasuryAllocation")}</p>
-              <Badge variant="outline" className="text-[10px]">{t("cooperativeSurplus.proposal")}</Badge>
+              <Badge variant="outline" className="text-[11px]">{t("cooperativeSurplus.proposal")}</Badge>
             </div>
             <div className="space-y-2">
               {TREASURY_POOLS.map((pool) => (

@@ -219,14 +219,14 @@ export function QuestRegisterSettings({ questId }: { questId: string }) {
                     <div className="min-w-0 flex-1 basis-40">
                       <p className="text-sm font-medium truncate">{r.deleted ? deletedAccountLabel(t) : r.name ?? t("questRegister.unnamed")}</p>
                       <div className="flex flex-wrap gap-1 mt-0.5">
-                        {isCreator && <Badge variant="secondary" className="text-[10px]">{t("questRegister.creator")}</Badge>}
+                        {isCreator && <Badge variant="secondary" className="text-[11px]">{t("questRegister.creator")}</Badge>}
                         {shown === "legacy" && (
-                          <Badge variant="outline" className="text-[10px]" title={t("questRegister.legacyHint")}>
+                          <Badge variant="outline" className="text-[11px]" title={t("questRegister.legacyHint")}>
                             {t("questRegister.legacy", { level: levelLabel(effectiveRegisterLevel(r)) })}
                           </Badge>
                         )}
-                        {pending && <Badge variant="outline" className="text-[10px]">{t("questRegister.pending")}</Badge>}
-                        {registerExpired(r.ends_at) && <Badge variant="outline" className="text-[10px] text-destructive">{t("questRegister.expired")}</Badge>}
+                        {pending && <Badge variant="outline" className="text-[11px]">{t("questRegister.pending")}</Badge>}
+                        {registerExpired(r.ends_at) && <Badge variant="outline" className="text-[11px] text-destructive">{t("questRegister.expired")}</Badge>}
                       </div>
                     </div>
                     <Select value={level} onValueChange={(v) => setEdits((e) => ({ ...e, [r.user_id]: { ...e[r.user_id], level: v as RegisterLevel } }))}>

@@ -56,7 +56,7 @@ export function PiRecentConversations() {
                 {formatDistanceToNow(new Date(c.updated_at), { addSuffix: true, locale: dateFnsLocale })}
               </span>
               {c.model_id && (
-                <span className="text-[10px] text-muted-foreground/70">
+                <span className="text-[11px] text-muted-foreground/70">
                   · {MODEL_LABELS[c.model_id] || c.model_id}
                 </span>
               )}

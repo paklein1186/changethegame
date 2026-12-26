@@ -68,7 +68,7 @@ export default function AdminFeatureToggles() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-sm">{flag.label}</span>
-                      <Badge variant="outline" className="text-[10px] font-mono">
+                      <Badge variant="outline" className="text-[11px] font-mono">
                         {flag.key}
                       </Badge>
                     </div>

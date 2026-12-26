@@ -56,7 +56,7 @@ export function PiFloatingButton() {
     >
       <Sparkles className="h-4 w-4" />
       {badgeCount > 0 && !isOpen && (
-        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground px-1 text-[9px] font-bold shadow-sm animate-in fade-in zoom-in">
+        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground px-1 text-[11px] font-bold shadow-sm animate-in fade-in zoom-in">
           {badgeCount}
         </span>
       )}

@@ -31,7 +31,7 @@ export function AgentSourceBadge({
     <span className="inline-flex items-center gap-1.5">
       <Badge
         variant="outline"
-        className={`${colorClass} ${size === "sm" ? "text-[10px] px-1.5 py-0" : "text-xs px-2 py-0.5"} font-medium`}
+        className={`${colorClass} ${size === "sm" ? "text-[11px] px-1.5 py-0" : "text-xs px-2 py-0.5"} font-medium`}
       >
         {label}
       </Badge>
@@ -39,7 +39,7 @@ export function AgentSourceBadge({
         <span className="inline-flex items-center gap-1">
           <span className={`inline-block h-2 w-2 rounded-full ${health.color}`} />
           {health.label && (
-            <span className="text-[10px] text-destructive font-medium">{health.label}</span>
+            <span className="text-[11px] text-destructive font-medium">{health.label}</span>
           )}
         </span>
       )}

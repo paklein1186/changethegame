@@ -156,9 +156,9 @@ export function NeedsForMe({ userId, onWiden }: { userId: string; onWiden: (scop
                         <div className="min-w-0">
                           <p className="text-sm font-medium leading-snug">{n.label}</p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
+                            <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
                             {n.kind === "implied" && (
-                              <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>
+                              <Badge variant="secondary" className="text-[11px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>
                             )}
                           </div>
                         </div>

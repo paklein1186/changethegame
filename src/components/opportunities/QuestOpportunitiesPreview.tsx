@@ -59,7 +59,7 @@ export function QuestOpportunitiesPreview({ questId }: { questId: string }) {
               <div className="flex min-w-0 items-center gap-2">
                 <Avatar className="h-6 w-6 shrink-0">
                   <AvatarImage src={o.helper_avatar ?? undefined} />
-                  <AvatarFallback className="text-[10px]">{(o.helper_name ?? "?").slice(0, 1)}</AvatarFallback>
+                  <AvatarFallback className="text-[11px]">{(o.helper_name ?? "?").slice(0, 1)}</AvatarFallback>
                 </Avatar>
                 <p className="min-w-0 text-sm leading-snug">
                   <Link to={helperUrl(o)} className="font-medium text-foreground hover:text-primary">{o.helper_name ?? "?"}</Link>{" "}

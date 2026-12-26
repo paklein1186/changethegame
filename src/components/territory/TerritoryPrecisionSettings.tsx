@@ -109,10 +109,10 @@ export function TerritoryPrecisionSettings({ territoryId }: Props) {
               <span className="text-lg">{opt.icon}</span>
               <div className="flex-1">
                 <p className="text-xs font-medium text-foreground">{opt.label}</p>
-                <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
+                <p className="text-[11px] text-muted-foreground">{opt.desc}</p>
               </div>
               {precision === opt.value && (
-                <Badge variant="default" className="text-[9px] px-1.5">{t("uiTerritoryPrecisionSettings.active")}</Badge>
+                <Badge variant="default" className="text-[11px] px-1.5">{t("uiTerritoryPrecisionSettings.active")}</Badge>
               )}
             </button>
           ))}
@@ -154,7 +154,7 @@ export function TerritoryPrecisionSettings({ territoryId }: Props) {
       <div className="flex items-center justify-between py-2">
         <div>
           <p className="text-xs font-medium text-foreground">{t("uiTerritoryPrecisionSettings.autoExpandPerimeter")}</p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             {t("uiTerritoryPrecisionSettings.fallbackToBroaderLevelsWhenNo")}
           </p>
         </div>

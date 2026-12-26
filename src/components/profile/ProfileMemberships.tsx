@@ -45,7 +45,7 @@ export function ProfileMemberships({ userId }: { userId: string }) {
               <div className="min-w-0">
                 <h4 className="truncate font-display font-semibold">{m.guild_name}</h4>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <Badge className="text-[10px]">{t("profileMemberships.badge")}</Badge>
+                  <Badge className="text-[11px]">{t("profileMemberships.badge")}</Badge>
                   {m.ends_at && <span>{t("profileMemberships.until", { date: new Date(m.ends_at).toLocaleDateString(i18n.language) })}</span>}
                 </div>
               </div>

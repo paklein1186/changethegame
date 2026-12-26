@@ -109,7 +109,7 @@ export function NsLiveConfigEditor({ open, onOpenChange, naturalSystemId, curren
                 className="font-mono text-xs"
                 placeholder='{ "external_field": "internal_metric" }'
               />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 {t("uiNsLiveConfigEditor.mapsExternalJsonFieldPathsTo")}
               </p>
             </div>

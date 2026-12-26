@@ -206,7 +206,7 @@ export function GuildContributionMap({ guildId }: Props) {
                             <div className="flex items-center gap-2">
                               <Avatar className="h-6 w-6">
                                 <AvatarImage src={c.avatarUrl ?? undefined} />
-                                <AvatarFallback className="text-[10px]">{c.name?.[0]}</AvatarFallback>
+                                <AvatarFallback className="text-[11px]">{c.name?.[0]}</AvatarFallback>
                               </Avatar>
                               <span className="font-medium truncate max-w-[120px]">{c.name}</span>
                             </div>
@@ -214,7 +214,7 @@ export function GuildContributionMap({ guildId }: Props) {
                           <td className="px-3 py-2 text-right font-medium text-primary">{c.totalFmv}</td>
                           <td className="px-3 py-2 text-right font-bold">{c.guildPct.toFixed(1)}%</td>
                           <td className="px-3 py-2 text-right">
-                            <Badge variant="secondary" className="text-[10px]">{c.questCount}</Badge>
+                            <Badge variant="secondary" className="text-[11px]">{c.questCount}</Badge>
                           </td>
                         </tr>
                       </TooltipTrigger>

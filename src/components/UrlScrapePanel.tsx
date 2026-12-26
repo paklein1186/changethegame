@@ -184,7 +184,7 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
                     return (
                       <span
                         key={t}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                           matched
                             ? "border-primary bg-primary/10 text-primary"
                             : "border-border text-muted-foreground"
@@ -211,7 +211,7 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
                     return (
                       <span
                         key={t}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                           matched
                             ? "border-accent bg-accent/10 text-accent-foreground"
                             : "border-border text-muted-foreground"

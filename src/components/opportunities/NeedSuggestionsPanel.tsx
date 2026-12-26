@@ -139,8 +139,8 @@ export function NeedSuggestionsPanel({ questId, autoDetect = false }: { questId:
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium break-words">
                         {s.label}{" "}
-                        <Badge variant="outline" className="text-[10px] ml-1">{t(`matchOpportunities.category.${s.category}`, s.category)}</Badge>
-                        {s.priority === 1 && <Badge className="text-[10px] ml-1">{t("needSuggestions.urgent")}</Badge>}
+                        <Badge variant="outline" className="text-[11px] ml-1">{t(`matchOpportunities.category.${s.category}`, s.category)}</Badge>
+                        {s.priority === 1 && <Badge className="text-[11px] ml-1">{t("needSuggestions.urgent")}</Badge>}
                       </p>
                       {s.reason && <p className="text-xs text-muted-foreground mt-0.5">{s.reason}</p>}
                     </div>

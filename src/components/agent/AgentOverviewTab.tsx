@@ -110,7 +110,7 @@ export default function AgentOverviewTab({ agent, isOwner, isAdmin }: Props) {
               <div className="flex items-center gap-3 mt-3 flex-wrap">
                 <Badge variant="outline">{agent.category}</Badge>
                 {agent.skills?.map((s: string) => (
-                  <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
+                  <Badge key={s} variant="secondary" className="text-[11px]">{s}</Badge>
                 ))}
               </div>
 
@@ -121,7 +121,7 @@ export default function AgentOverviewTab({ agent, isOwner, isAdmin }: Props) {
                   <Link to={`/users/${ownerProfile.user_id}`} className="flex items-center gap-1.5 hover:text-foreground transition-colors">
                     <Avatar className="h-5 w-5">
                       <AvatarImage src={ownerProfile.avatar_url ?? undefined} />
-                      <AvatarFallback className="text-[8px]">{ownerProfile.name?.[0]}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{ownerProfile.name?.[0]}</AvatarFallback>
                     </Avatar>
                     <span>{ownerProfile.name}</span>
                   </Link>
@@ -143,28 +143,28 @@ export default function AgentOverviewTab({ agent, isOwner, isAdmin }: Props) {
           <CardContent className="p-4 text-center">
             <Shield className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className={`text-2xl font-bold ${level.color}`}>{trust.toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground">{t("agentOverview.trustScore", { level: t(`agentOverview.levels.${level.key}`) })}</p>
+            <p className="text-[11px] text-muted-foreground">{t("agentOverview.trustScore", { level: t(`agentOverview.levels.${level.key}`) })}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <Zap className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold">{agent.cost_per_use}</p>
-            <p className="text-[10px] text-muted-foreground">{t("agentOverview.creditsPerAction")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("agentOverview.creditsPerAction")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <Activity className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold">{agent.usage_count}</p>
-            <p className="text-[10px] text-muted-foreground">{t("agentOverview.totalInteractions")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("agentOverview.totalInteractions")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <TrendingUp className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold">{trustScore ? Number(trustScore.xp_level).toFixed(0) : 0}</p>
-            <p className="text-[10px] text-muted-foreground">{t("agentOverview.xpLevel")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("agentOverview.xpLevel")}</p>
           </CardContent>
         </Card>
       </div>
@@ -226,7 +226,7 @@ export default function AgentOverviewTab({ agent, isOwner, isAdmin }: Props) {
               {recentUsage.map((u: any) => (
                 <div key={u.id} className="flex items-center justify-between text-xs border-b border-border/50 pb-2 last:border-0">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px]">{u.monetized_action_types?.code || t("agentOverview.action")}</Badge>
+                    <Badge variant="outline" className="text-[11px]">{u.monetized_action_types?.code || t("agentOverview.action")}</Badge>
                     {u.resource_type && <span className="text-muted-foreground">{u.resource_type}</span>}
                   </div>
                   <div className="flex items-center gap-2">

@@ -17,13 +17,13 @@ const SECTION_ICONS: Record<NetworkSection, typeof Network> = {
 function RoleChip({ role }: { role: NetworkRole }) {
   const { t } = useTranslation();
   const label = t(`guildNetwork.relations.${role.relation}`, { defaultValue: role.relation });
-  if (!role.questId) return <Badge variant="outline" className="text-[10px] font-normal">{label}</Badge>;
+  if (!role.questId) return <Badge variant="outline" className="text-[11px] font-normal">{label}</Badge>;
   const text = role.via === "their_quest"
     ? t("guildNetwork.ofTheirQuest", { role: label.toLocaleLowerCase(), quest: role.questTitle ?? "" })
     : t("guildNetwork.forQuest", { role: label, quest: role.questTitle ?? "" });
   return (
     <Link to={`/quests/${role.questId}`} onClick={(e) => e.stopPropagation()}>
-      <Badge variant="outline" className="text-[10px] font-normal hover:border-primary/40" title={role.unconfirmed ? t("questLinks.unconfirmedHint") : undefined}>
+      <Badge variant="outline" className="text-[11px] font-normal hover:border-primary/40" title={role.unconfirmed ? t("questLinks.unconfirmedHint") : undefined}>
         {text}{role.unconfirmed && ` · ${t("guildNetwork.unconfirmed")}`}
       </Badge>
     </Link>
@@ -90,7 +90,7 @@ export function GuildNetworkStructures({ guildId, isAdmin, sections }: {
                   </Link>
                   <div className="flex flex-wrap gap-1">
                     {s.roles.filter((r) => r.relation !== "holder").map((r, i) => <RoleChip key={i} role={r} />)}
-                    {s.toConfirm && <Badge variant="secondary" className="text-[10px] font-normal">{t("guildNetwork.toConfirm")}</Badge>}
+                    {s.toConfirm && <Badge variant="secondary" className="text-[11px] font-normal">{t("guildNetwork.toConfirm")}</Badge>}
                   </div>
                   {isAdmin && s.canJoinNetwork && (
                     <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 text-xs" disabled={busy === `${s.type}:${s.id}`} onClick={() => addAsMember(s)}>
@@ -127,7 +127,7 @@ export function GuildQuestPeople({ people }: { people: NetworkPerson[] }) {
               <div className="flex flex-wrap gap-1 mt-0.5">
                 {p.quests.map((q) => (
                   <Link key={q.id} to={`/quests/${q.id}`}>
-                    <Badge variant="outline" className="text-[10px] font-normal hover:border-primary/40">{t("guildNetwork.inQuest", { quest: q.title })}</Badge>
+                    <Badge variant="outline" className="text-[11px] font-normal hover:border-primary/40">{t("guildNetwork.inQuest", { quest: q.title })}</Badge>
                   </Link>
                 ))}
               </div>

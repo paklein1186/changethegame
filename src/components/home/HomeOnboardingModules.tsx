@@ -246,7 +246,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
                 <Sparkles className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">01</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">01</p>
                 <h2 className="font-display text-lg font-semibold text-foreground">{t("uiHomeOnboarding.enrichTitle")}</h2>
                 <p className="text-sm text-muted-foreground mt-1">{t("uiHomeOnboarding.enrichDescription")}</p>
               </div>
@@ -264,7 +264,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">02</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">02</p>
               <h2 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-primary" /> {t("uiHomeOnboarding.territoriesTitle")}
               </h2>
@@ -296,7 +296,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
                       <p className="text-[11px] text-muted-foreground mt-1.5 truncate">
                         {territory.parent_name || territory.level || t("uiHomeOnboarding.territory")}
                       </p>
-                      <div className="flex items-center gap-2 mt-2 text-[10px] text-muted-foreground">
+                      <div className="flex items-center gap-2 mt-2 text-[11px] text-muted-foreground">
                         <span>{territory.quests} {t("uiHomeOnboarding.quests")}</span>
                         <span>·</span>
                         <span>{territory.entities} {t("uiHomeOnboarding.collectives")}</span>
@@ -312,7 +312,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
             <div>
-              {numbered && <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>}
+              {numbered && <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">03</p>}
               <h2 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
                 <Star className="h-4 w-4 text-primary" /> {t("uiHomeOnboarding.guildsTitle")}
               </h2>
@@ -369,7 +369,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
                         </Avatar>
                         <div className="min-w-0">
                           <Link to={`/guilds/${guild.id}`} className="text-sm font-medium truncate block hover:text-primary">{guild.name}</Link>
-                          <span className="text-[10px] text-muted-foreground">{guild.memberCount} {t("uiHomeOnboarding.members")}</span>
+                          <span className="text-[11px] text-muted-foreground">{guild.memberCount} {t("uiHomeOnboarding.members")}</span>
                         </div>
                       </div>
                       <Button
@@ -429,7 +429,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
                     <AvatarFallback><Users className="h-3.5 w-3.5" /></AvatarFallback>
                   </Avatar>
                   <span className="text-sm truncate flex-1">{guild.name}</span>
-                  <span className="text-[10px] text-muted-foreground">{guild.isMember ? t("uiHomeOnboarding.member") : t("uiHomeOnboarding.following")}</span>
+                  <span className="text-[11px] text-muted-foreground">{guild.isMember ? t("uiHomeOnboarding.member") : t("uiHomeOnboarding.following")}</span>
                   {pendingGuildId === guild.id
                     ? <Loader2 className="h-4 w-4 animate-spin" />
                     : <Star className={`h-4 w-4 ${isFavorite ? "fill-current text-primary" : "text-muted-foreground"}`} />}
@@ -454,7 +454,7 @@ export function HomeOnboardingModules({ userId, guildsOnly = false }: Props) {
                         <div key={guild.id} className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent/40">
                           <Avatar className="h-7 w-7 rounded-md shrink-0">
                             {logo && <AvatarImage src={logo} />}
-                            <AvatarFallback className="rounded-md text-[10px] font-semibold">{guildInitials(guild.name)}</AvatarFallback>
+                            <AvatarFallback className="rounded-md text-[11px] font-semibold">{guildInitials(guild.name)}</AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1">
                             <Link to={`/guilds/${guild.id}`} className="block truncate text-sm hover:text-primary" onClick={() => setPickerOpen(false)}>{guild.name}</Link>

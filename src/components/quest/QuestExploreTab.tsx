@@ -142,7 +142,7 @@ export function QuestExploreTab({
                 <Sparkles className="h-5 w-5 text-primary mt-0.5 shrink-0" />
                 <div>
                   <p className="text-sm leading-relaxed">{aiSummary}</p>
-                  {isSummaryTranslated && <p className="text-[10px] text-muted-foreground mt-1 italic">{t("uiQuestExploreTab.autoTranslated")}</p>}
+                  {isSummaryTranslated && <p className="text-[11px] text-muted-foreground mt-1 italic">{t("uiQuestExploreTab.autoTranslated")}</p>}
                 </div>
               </div>
               {isOwner && (
@@ -202,7 +202,7 @@ export function QuestExploreTab({
                 <Avatar className="h-9 w-9"><AvatarImage src={host.logo_url ?? undefined} /><AvatarFallback>{host.name?.[0]}</AvatarFallback></Avatar>
                 <div>
                   <p className="text-sm font-medium">{host.name}</p>
-                  <Badge variant="outline" className="text-[10px] capitalize">{host.role === "PRIMARY" ? t("uiQuestExploreTab.host") : t("uiQuestExploreTab.coHost")}</Badge>
+                  <Badge variant="outline" className="text-[11px] capitalize">{host.role === "PRIMARY" ? t("uiQuestExploreTab.host") : t("uiQuestExploreTab.coHost")}</Badge>
                 </div>
               </Link>
             ))}
@@ -353,7 +353,7 @@ export function QuestExploreTab({
                   <Avatar className="h-7 w-7"><AvatarImage src={p.user?.avatar_url} /><AvatarFallback>{p.user?.name?.[0]}</AvatarFallback></Avatar>
                   <div>
                     <span className="text-xs font-medium">{p.user?.name}</span>
-                    <Badge variant="secondary" className="text-[10px] capitalize ml-1.5">{p.role.toLowerCase()}</Badge>
+                    <Badge variant="secondary" className="text-[11px] capitalize ml-1.5">{p.role.toLowerCase()}</Badge>
                   </div>
                 </Link>
               ))}
@@ -371,7 +371,7 @@ export function QuestExploreTab({
                 <div className="flex flex-wrap gap-2">
                   {nonParticipantFollowers.slice(0, 6).map((f) => (
                     <Link key={f.user_id} to={`/users/${f.user_id}`} className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 hover:border-primary/30 transition-all">
-                      <Avatar className="h-6 w-6"><AvatarImage src={f.avatar_url ?? undefined} /><AvatarFallback className="text-[10px]">{f.name?.[0]}</AvatarFallback></Avatar>
+                      <Avatar className="h-6 w-6"><AvatarImage src={f.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{f.name?.[0]}</AvatarFallback></Avatar>
                       <span className="text-xs font-medium">{f.name}</span>
                     </Link>
                   ))}
@@ -403,21 +403,21 @@ export function QuestExploreTab({
                   <div className="rounded-lg border border-border bg-background p-3">
                     <p className="text-xs text-muted-foreground font-medium">{t("uiQuestExploreTab.ctgReward")}</p>
                     <p className="text-lg font-bold text-primary">{quest.credit_reward} $CTG</p>
-                    <p className="text-[10px] text-muted-foreground">{t("uiQuestExploreTab.perParticipantOnCompletion")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("uiQuestExploreTab.perParticipantOnCompletion")}</p>
                   </div>
                 )}
                 {Number((quest as any).coins_budget ?? 0) > 0 && (
                   <div className="rounded-lg border border-border bg-background p-3">
                     <p className="text-xs text-muted-foreground font-medium">{t("uiQuestExploreTab.coinsPool")}</p>
                     <p className="text-lg font-bold">{Number((quest as any).coins_escrow ?? 0).toLocaleString()} {t("uiQuestExploreTab.coins")}</p>
-                    <p className="text-[10px] text-muted-foreground">{t("uiQuestExploreTab.inEscrow")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("uiQuestExploreTab.inEscrow")}</p>
                   </div>
                 )}
                 {Number((quest as any).ctg_budget ?? 0) > 0 && (
                   <div className="rounded-lg border border-border bg-background p-3">
                     <p className="text-xs text-muted-foreground font-medium">{t("uiQuestExploreTab.ctgPool")}</p>
                     <p className="text-lg font-bold">{Number((quest as any).ctg_escrow ?? 0).toLocaleString()} $CTG</p>
-                    <p className="text-[10px] text-muted-foreground">{t("uiQuestExploreTab.frozenInEscrow")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("uiQuestExploreTab.frozenInEscrow")}</p>
                   </div>
                 )}
               </div>

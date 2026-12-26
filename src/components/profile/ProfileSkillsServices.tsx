@@ -26,7 +26,7 @@ export function ProfileSkillsServices({ userId, name, isOwner, showSkills, servi
     return p === "free" ? t("profileOffers.free") : p;
   };
   const stateBadge = (o: Offer) => !isOwner || o.state === "bookable" ? null : (
-    <Badge variant="outline" className="shrink-0 border-amber-500/40 text-[10px] text-amber-700 dark:text-amber-400">
+    <Badge variant="outline" className="shrink-0 border-amber-500/40 text-[11px] text-amber-700 dark:text-amber-400">
       {t(`profileOffers.state.${o.state}`)}
     </Badge>
   );
