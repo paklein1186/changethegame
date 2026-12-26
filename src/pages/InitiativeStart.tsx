@@ -34,10 +34,12 @@ export default function InitiativeStart() {
   const door: InitiativeDoor = params.get("pour") === "communaute" ? "community" : "initiative";
   useDocumentTitle(t(`initiativeStart.${door}.pageTitle`));
   const kinds = KINDS_BY_DOOR[door];
+  // Porte « organisation » de l'accueil : la structure juridique est déjà choisie.
+  const preKind: InitiativeKind | null = params.get("pour") === "organisation" ? "structure" : null;
 
   const saved = useMemo(() => readPendingInitiative(), []);
   const [step, setStep] = useState<Step>("what");
-  const [kind, setKind] = useState<InitiativeKind | null>(saved && kinds.includes(saved.kind) ? saved.kind : null);
+  const [kind, setKind] = useState<InitiativeKind | null>(saved && kinds.includes(saved.kind) ? saved.kind : preKind);
   const [name, setName] = useState(saved?.name ?? "");
   const [pitch, setPitch] = useState(saved?.pitch ?? "");
   const [territory, setTerritory] = useState<{ id: string; name: string } | null>(

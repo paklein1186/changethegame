@@ -41,7 +41,7 @@ describe("AboutBrief", () => {
     expect(hrefOf("metaHome.doors.initiative.title")).toBe("/home/initiative");
     expect(hrefOf("metaHome.doors.territory.title")).toBe("/home/territoire");
     expect(hrefOf("metaHome.doors.contributor.title")).toBe("/competences");
-    expect(hrefOf("metaHome.doors.organization.title")).toBe("/landing/organization");
+    expect(hrefOf("metaHome.doors.organization.title")).toBe("/initiative?pour=organisation");
     expect(hrefOf("metaHome.doors.explorer.title")).toBe("/explore");
   });
 

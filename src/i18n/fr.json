@@ -9002,7 +9002,8 @@
     "preferencesSavedAutomatically2": "Préférences enregistrées automatiquement",
     "referralHistory": "Historique des parrainages",
     "signedUp": "Inscrit ✓",
-    "waiting": "En attente"
+    "waiting": "En attente",
+    "openJourneys": "Voir mes parcours"
   },
   "uiSignup": {
     "youExampleCom": "vous@exemple.com"
@@ -18494,6 +18495,14 @@
   "taskSources": {
     "myQuest": "Ma quête",
     "collaborator": "Contributeur·ice"
+  },
+  "spaceGroups": {
+    "tasks": "Tâches",
+    "quests": "Quêtes",
+    "teams": "Structures",
+    "services": "Services et agenda",
+    "wallet": "Portefeuille",
+    "more": "Plus"
   },
   "entityTabs": {
     "about": "À propos",

@@ -23,7 +23,6 @@ import { GameArrivalCard } from "@/components/ctg/GameArrivalCard";
 import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
-import Onboarding from "./pages/Onboarding";
 import OnboardingStart from "./pages/OnboardingStart";
 import InitiativeStart from "./pages/InitiativeStart";
 import InitiativeFinish from "./pages/InitiativeFinish";
@@ -128,16 +127,10 @@ import LegalHub from "./pages/LegalHub";
 import ContactPage from "./pages/ContactPage";
 import LegalLegacyRedirect from "./components/LegalLegacyRedirect";
 import AboutDocumentTitle from "./components/AboutDocumentTitle";
-import CreativeLanding from "./pages/CreativeLanding";
-import HybridLanding from "./pages/HybridLanding";
-import ImpactLanding from "./pages/ImpactLanding";
 import HomeLanding from "./pages/HomeLanding";
 import MetaHome from "./pages/MetaHome";
 import IntegrateNetwork from "./pages/IntegrateNetwork";
-import BrowseLanding from "./pages/BrowseLanding";
 import OrganizationsLanding from "./pages/OrganizationsLanding";
-const OrganizationLanding = lazy(() => import("./pages/OrganizationLanding"));
-import OrganizationOnboarding from "./pages/OrganizationOnboarding";
 import OrganizationNextSteps from "./pages/OrganizationNextSteps";
 import ProfileEnrichment from "./pages/ProfileEnrichment";
 import SharesPage from "./pages/SharesPage";
@@ -270,13 +263,12 @@ const App = () => (
                 <Route path="/home/territoire" element={<HomeLanding mode="territory" />} />
                 {/* Les six pages de « Je contribue » : la porte mène maintenant à /competences (revue des chemins du 11/12). */}
                 <Route path="/welcome" element={<Navigate to="/home" replace />} />
-                <Route path="/landing/creative" element={<CreativeLanding />} />
-                <Route path="/landing/hybrid" element={<HybridLanding />} />
-                <Route path="/landing/impact" element={<ImpactLanding />} />
-                <Route path="/landing/browse" element={<BrowseLanding />} />
-                <Route path="/landing/organization" element={<OrganizationLanding />} />
+                {/* Anciennes pages vitrines et ancien parcours organisation (décision de PA du 26/12) : la porte
+                    « organisation » mène à /initiative, les autres à l'accueil, qui a ses portes. */}
+                <Route path="/landing/organization" element={<Navigate to="/initiative?pour=organisation" replace />} />
+                <Route path="/landing/*" element={<Navigate to="/" replace />} />
                 <Route path="/organizations" element={<OrganizationsLanding />} />
-                <Route path="/onboarding/organization" element={<RequireAuth><OrganizationOnboarding /></RequireAuth>} />
+                <Route path="/onboarding/organization" element={<Navigate to="/initiative?pour=organisation" replace />} />
                 <Route path="/organizations/:id/next-steps" element={<RequireAuth><OrganizationNextSteps /></RequireAuth>} />
                 <Route path="/error/:code" element={<ErrorPage />} />
                 <Route path="/explore" element={<ExploreHub />} />
@@ -378,7 +370,8 @@ const App = () => (
                 <Route path="/initiative/creer" element={<RequireAuth><InitiativeFinish /></RequireAuth>} />
                 <Route path="/competences" element={<SkillsStart />} />
                 <Route path="/competences/creer" element={<RequireAuth><SkillsFinish /></RequireAuth>} />
-                <Route path="/onboarding/complet" element={<RequireAuth><Onboarding /></RequireAuth>} />
+                {/* Ancien questionnaire détaillé retiré : « Mes parcours » demande photo, territoire et centres d'intérêt. */}
+                <Route path="/onboarding/complet" element={<Navigate to={JOURNEYS_HREF} replace />} />
                 <Route path="/feed" element={<RequireAuth><FeedHub /></RequireAuth>} />
                 <Route path="/work" element={<RequireAuth><WorkHub /></RequireAuth>} />
                 {/* « Mon espace » (/work) réunit les affaires de la personne ; les anciennes pages mènent à leur onglet. */}

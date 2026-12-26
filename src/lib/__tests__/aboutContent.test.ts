@@ -36,7 +36,7 @@ describe("les cinq portes de la home", () => {
       initiative: "/home/initiative",
       territory: "/home/territoire",
       contributor: "/competences",
-      organization: "/landing/organization",
+      organization: "/initiative?pour=organisation",
       explorer: "/explore",
     });
     for (const d of HOME_DOORS) expect(startForPosture(d.posture, null, null)).not.toBeNull();

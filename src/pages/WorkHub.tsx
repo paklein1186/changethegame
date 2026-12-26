@@ -6,8 +6,9 @@ import { Briefcase, FileEdit, Plus, ListTodo, Calendar, Lightbulb, Scale, Gradua
 import { AssistantTab } from "@/components/work/AssistantTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useTabOrder } from "@/hooks/useTabOrder";
-import { SortableTabsList, type TabDefinition } from "@/components/SortableTabsList";
+import { type TabDefinition } from "@/components/SortableTabsList";
+import { cn } from "@/lib/utils";
+import { SPACE_GROUPS, spaceGroupOf } from "@/lib/spaceTabs";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
@@ -63,8 +64,6 @@ export default function WorkHub() {
   // Un ancien nom (?tab=guilds, ovn…) mène à l'onglet qui le contient, un nom inconnu aux tâches (src/lib/tabAliases.ts).
   const tab = resolveTab("work", searchParams.get("tab")).tab;
   const setTab = (t: string) => setSearchParams({ tab: t });
-  const [showMore, setShowMore] = useState(true);
-  const tabsListRef = useRef<HTMLDivElement>(null);
   const currentUser = useCurrentUser();
   const { label, persona } = usePersona();
 
@@ -106,17 +105,6 @@ export default function WorkHub() {
   const teamsList = [...guildsList.map((g: any) => ({ ...g, _type: "guild" })), ...companiesList.map((c: any) => ({ ...c, _type: "company" }))];
   const totalDrafts = (drafts?.quests?.length || 0) + (drafts?.guilds?.length || 0) + (drafts?.services?.length || 0);
 
-  // Check if tabs are overflowing
-  useEffect(() => {
-    const checkOverflow = () => {
-      if (tabsListRef.current) {
-        setShowMore(tabsListRef.current.scrollWidth > tabsListRef.current.clientWidth);
-      }
-    };
-    checkOverflow();
-    window.addEventListener("resize", checkOverflow);
-    return () => window.removeEventListener("resize", checkOverflow);
-  }, []);
 
   return (
     <PageShell>
@@ -145,7 +133,7 @@ export default function WorkHub() {
             { value: "drafts", label: <>{t("tabs.drafts")} ({drafts ? totalDrafts : "…"})</> },
             { value: "assistant", label: <><Bot className="h-3.5 w-3.5 sm:mr-1" /> <span className="hidden sm:inline">{t("assistantTab.tab")}</span></> },
           ];
-          return <WorkTabsListInner tabs={workTabs} />;
+          return <SpaceTabsList tabs={workTabs} active={tab} onSelect={setTab} />;
         })()}
 
         {/* ── Tasks ── */}
@@ -384,7 +372,6 @@ export default function WorkHub() {
   );
 }
 
-const WORK_DEFAULT_TABS = ["tasks", "quests", "teams", "services", "bookings", "calendar", "courses", "wallet", "contributions", "starred", "drafts", "assistant"];
 
 function WorkListLoading() {
   return <div className="grid gap-3 md:grid-cols-2" aria-busy="true">
@@ -393,11 +380,54 @@ function WorkListLoading() {
   </div>;
 }
 
-function WorkTabsListInner({ tabs }: { tabs: TabDefinition[] }) {
-  const { orderedTabs, saveOrder, resetOrder, isCustomized } = useTabOrder("work_hub", WORK_DEFAULT_TABS);
+/** Libellés des sous-onglets : du texte, jamais une icône seule (8 onglets n'avaient qu'une icône sur téléphone). */
+const SUB_TAB_LABELS: Record<string, string> = {
+  tasks: "tabs.tasks", quests: "work.myQuests", ideas: "uiWorkHub.ideas", drafts: "tabs.drafts", teams: "tabs.myEntities",
+  services: "work.services", bookings: "tabs.bookings", calendar: "uiWorkHub.calendar", courses: "work.courses",
+  wallet: "work.wallet", contributions: "uiWorkHub.contributions", starred: "work.starred", assistant: "assistantTab.tab",
+};
+
+/**
+ * Six onglets, puis les sous-onglets du groupe choisi (src/lib/spaceTabs.ts). Les libellés des sous-onglets restent
+ * ceux d'avant ; le contenu reste rangé par `?tab=`.
+ */
+function SpaceTabsList({ tabs, active, onSelect }: { tabs: TabDefinition[]; active: string; onSelect: (tab: string) => void }) {
+  const { t } = useTranslation();
+  const group = spaceGroupOf(active);
+  const byKey = new Map(tabs.map((d) => [d.value, d]));
   return (
-    <div className="group/tabs mb-6">
-      <SortableTabsList tabs={tabs} orderedKeys={orderedTabs} onReorder={saveOrder} onReset={resetOrder} isCustomized={isCustomized} />
+    <div className="mb-6 space-y-2">
+      <div role="tablist" aria-label={t("work.title")} className="flex gap-1 overflow-x-auto scrollbar-none border-b border-border">
+        {SPACE_GROUPS.map((g) => {
+          const selected = g.key === group.key;
+          return (
+            <button
+              key={g.key}
+              role="tab"
+              aria-selected={selected}
+              onClick={() => onSelect(selected ? active : g.tabs[0])}
+              className={cn(
+                "shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors",
+                selected ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t(`spaceGroups.${g.key}`)}
+            </button>
+          );
+        })}
+      </div>
+      {group.tabs.length > 1 && (
+        <div className="flex flex-wrap gap-1.5">
+          {group.tabs.map((key) => {
+            if (!byKey.has(key)) return null;
+            return (
+              <Button key={key} size="sm" variant={key === active ? "secondary" : "ghost"} className="h-8 text-xs" onClick={() => onSelect(key)}>
+                {t(SUB_TAB_LABELS[key])}
+              </Button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

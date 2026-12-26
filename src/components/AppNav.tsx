@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import i18n from "@/i18n/config";
 import { useState } from "react";
 import { CTGBalanceBadge } from "@/components/CTGBalanceBadge";
@@ -72,6 +73,21 @@ function LanguageSwitcherInline() {
   );
 }
 
+/** Une icône de la barre avec son compteur et un libellé pour les lecteurs d'écran. */
+function NavCountLink({ to, label, count, children }: { to: string; label: string; count: number; children: ReactNode }) {
+  return (
+    <Link to={to} aria-label={count > 0 ? `${label} (${count})` : label} title={label}
+      className="relative flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+      {children}
+      {count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground">
+          {count > 9 ? "9+" : count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 function ThemeToggleButton() {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
@@ -81,6 +97,7 @@ function ThemeToggleButton() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className="flex items-center justify-center h-9 w-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
       title={isDark ? t("uiAppNav.switchToLightMode") : t("uiAppNav.switchToDarkMode")}
+      aria-label={isDark ? t("uiAppNav.switchToLightMode") : t("uiAppNav.switchToDarkMode")}
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
@@ -199,7 +216,9 @@ export function AppNav() {
                     );
                   })}
 
-                  {/* Theme toggle */}
+                  {/* Cloche et enveloppe dans la barre (audit design du 26/12) : elles étaient cachées dans l'avatar. */}
+                  <NavCountLink to="/notifications" label={t("nav.notifications")} count={unreadCount}><Bell className="h-4 w-4" /></NavCountLink>
+                  <NavCountLink to="/inbox" label={t("nav.messages")} count={unreadMessages}><Mail className="h-4 w-4" /></NavCountLink>
                   <ThemeToggleButton />
 
 
@@ -211,11 +230,6 @@ export function AppNav() {
                           <AvatarImage src={user?.avatarUrl} />
                           <AvatarFallback className="text-xs">{user?.name?.[0] || "?"}</AvatarFallback>
                         </Avatar>
-                        {(unreadCount + unreadMessages) > 0 && (
-                          <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground shadow-sm">
-                            {(unreadCount + unreadMessages) > 9 ? "9+" : unreadCount + unreadMessages}
-                          </span>
-                        )}
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 bg-popover z-50">
@@ -475,21 +489,22 @@ export function AppNav() {
             })}
 
 
-            {/* Me tab */}
+            {/* Messages à la place de « Réglages » (audit design du 26/12) : l'avatar du haut mène déjà aux réglages,
+                deux avatars menaient à deux endroits différents. */}
             <Link
-              to="/me"
+              to="/inbox"
               className={cn(
-                "flex flex-col items-center justify-center flex-1 gap-0.5 text-[11px] font-medium transition-colors",
-                pathname.startsWith("/me")
-                  ? "text-primary"
-                  : "text-muted-foreground"
+                "relative flex flex-col items-center justify-center flex-1 gap-0.5 text-[11px] font-medium transition-colors",
+                pathname.startsWith("/inbox") ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <Avatar className={cn("h-5 w-5", pathname.startsWith("/me") && "ring-1.5 ring-primary")}>
-                <AvatarImage src={user?.avatarUrl} />
-                <AvatarFallback className="text-[11px]">{user?.name?.[0] || "?"}</AvatarFallback>
-              </Avatar>
-              <span className="leading-none">{t("nav.me")}</span>
+              <Mail className="h-5 w-5" />
+              {unreadMessages > 0 && (
+                <span className="absolute top-1 right-1/4 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground">
+                  {unreadMessages > 9 ? "9+" : unreadMessages}
+                </span>
+              )}
+              <span className="leading-none">{t("nav.messages")}</span>
             </Link>
           </div>
         </nav>
