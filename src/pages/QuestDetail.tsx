@@ -1,4 +1,6 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { euros } from "@/lib/euros";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { QUEST_OPPORTUNITIES_ANCHOR } from "@/components/opportunities/QuestOpportunitiesPreview";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
@@ -529,6 +531,8 @@ function QuestDetailView() {
     isGlobalAdmin: realGlobalAdmin,
   });
   const { isLoggedIn, isOwner, isParticipant, isCollaborator, isGuildAdmin, isCompanyAdmin, isLead } = viewer;
+  // Un visiteur ne voit que les euros et le bénévolat : XP, $CTG et Coins restent aux personnes connectées.
+  const showEconomy = showsInternalEconomy({ signedIn: isLoggedIn });
   const canAdministerQuest = viewer.canAdminister;
   const mainTabs = questMainTabs(viewer);
   const moreItems = questMoreItems(viewer, { completed: quest.status === "COMPLETED", cancelled: quest.status === "CANCELLED" });
@@ -769,6 +773,13 @@ function QuestDetailView() {
               const coinsAvail = Number((quest as any).coins_escrow ?? (quest as any).coins_budget ?? 0);
               const ctgAvail = Number((quest as any).ctg_escrow ?? (quest as any).ctg_budget ?? (quest as any).credit_budget ?? quest.credit_reward ?? 0);
               const fiatPrice = quest.price_fiat > 0 ? quest.price_fiat / 100 : 0;
+              if (coinsAvail > 0 && !showEconomy) {
+                return (
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-foreground">
+                    <CreditCard className="h-5 w-5" /> ≈ {euros(coinsAvail * coinsRate)}
+                  </span>
+                );
+              }
               if (coinsAvail > 0) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
@@ -777,7 +788,7 @@ function QuestDetailView() {
                   </span>
                 );
               }
-              if (ctgAvail > 0) {
+              if (ctgAvail > 0 && showEconomy) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-emerald-600">
                     🌱 {ctgAvail.toLocaleString()} $CTG
@@ -787,7 +798,7 @@ function QuestDetailView() {
               if (fiatPrice > 0) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
-                    <CreditCard className="h-5 w-5" /> €{fiatPrice.toFixed(2)}
+                    <CreditCard className="h-5 w-5" /> {euros(fiatPrice)}
                   </span>
                 );
               }
@@ -797,7 +808,14 @@ function QuestDetailView() {
         </div>
 
         {/* Mission Budget & Economy Bar */}
-        {((quest as any).mission_budget_min || (quest as any).mission_budget_max || quest.credit_reward > 0 || (quest as any).credit_budget > 0) && (
+        {!showEconomy && ((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
+          <div className="rounded-lg border border-border bg-muted/30 p-4 mb-4">
+            <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.missionBudget")}</p>
+            <p className="text-lg font-bold">{euros((quest as any).mission_budget_min ?? 0)} – {euros((quest as any).mission_budget_max ?? 0)}</p>
+            <p className="text-[11px] text-muted-foreground">{t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
+          </div>
+        )}
+        {showEconomy && ((quest as any).mission_budget_min || (quest as any).mission_budget_max || quest.credit_reward > 0 || (quest as any).credit_budget > 0) && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 mb-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
               <div>
@@ -876,7 +894,7 @@ function QuestDetailView() {
             guild && <Link to={`/guilds/${guild.id}`} className="hover:text-primary transition-colors">{guild.name}</Link>
           )}
           <span>·</span><span>{t("uiQuestDetail.by")} <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
-          {creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
+          {showEconomy && creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
           <span>·</span>
           <Badge variant="outline" className="capitalize">{t(`questStatus.${quest.status}`, { defaultValue: quest.status.toLowerCase().replace(/_/g, " ") })}</Badge>
           {quest.price_fiat > 0 && (

@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { isProfileSparse } from "@/lib/homeOnboarding";
 import { selectProfileHighlights } from "@/lib/profileHighlights";
@@ -616,8 +617,11 @@ function UserProfileInner() {
           {/* Row 2: XP + Topics + Territories — full width, aligned under name */}
           <div className="space-y-3 border-t border-border pt-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <XpWidget xp={profile.xp} xpRecent12m={profile.xpRecent12m} level={profile.xpLevel} userId={profile.userId} />
-              <ProfileCTGStats userId={profile.userId} isOwnProfile={isOwnProfile} />
+              {/* XP et $CTG : pour les personnes connectées seulement (décision de PA du 26/12). */}
+              {showsInternalEconomy({ signedIn: !!currentUser.id }) && <>
+                <XpWidget xp={profile.xp} xpRecent12m={profile.xpRecent12m} level={profile.xpLevel} userId={profile.userId} />
+                <ProfileCTGStats userId={profile.userId} isOwnProfile={isOwnProfile} />
+              </>}
             </div>
 
             {(() => {
