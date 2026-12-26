@@ -87,7 +87,7 @@ export function QuestResources({ questId, userId, isAdmin, isMember }: {
     <li className="flex items-start gap-3 rounded-lg border border-border/70 p-3">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">
-          {r.title} <Badge variant="outline" className="ml-1 text-[10px]">{t(`questResources.kinds.${r.kind}`)}</Badge>
+          {r.title} <Badge variant="outline" className="ml-1 text-[11px]">{t(`questResources.kinds.${r.kind}`)}</Badge>
         </p>
         {r.description && <p className="text-xs text-muted-foreground mt-0.5 whitespace-pre-line">{r.description}</p>}
         {r.offered_by && (

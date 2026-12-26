@@ -53,7 +53,7 @@ export default function AdminLayout() {
     <nav className="flex flex-col gap-1 py-4 px-3">
       {visibleClusters.map((cluster) => (
         <div key={cluster.label} className="mb-2">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-3 mb-1">
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold px-3 mb-1">
             {cluster.label}
           </p>
           {cluster.items.map((item) => (

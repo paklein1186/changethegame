@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { toneClass } from "@/lib/statusTone";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -43,12 +44,6 @@ export const NEED_STATUSES = [
   { value: "ACTIVE", get label() { return i18n.t("uiQuestNeedsManager.active"); } },
   { value: "MET", get label() { return i18n.t("uiQuestNeedsManager.met"); } },
 ];
-
-const statusColors: Record<string, string> = {
-  OPEN: "bg-primary/10 text-primary border-primary/30",
-  ACTIVE: "bg-amber-500/10 text-amber-700 border-amber-500/30",
-  MET: "bg-green-500/10 text-green-700 border-green-500/30",
-};
 
 interface NeedForm {
   title: string;
@@ -279,7 +274,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                 <div className="flex-1 min-w-[12rem] space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <NeedTitle needId={need.id} text={need.title} />
-                    <Badge variant="outline" className={`text-xs ${statusColors[need.status] ?? ""}`}>
+                    <Badge variant="outline" className={`text-xs ${toneClass(need.status === "ACTIVE" ? "warning" : need.status)}`}>
                       {NEED_STATUSES.find(s => s.value === need.status)?.label ?? need.status}
                     </Badge>
                     {cat && (

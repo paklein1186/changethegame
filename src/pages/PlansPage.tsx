@@ -142,7 +142,7 @@ export default function PlansPage() {
             <ToggleGroupItem value="month" className="px-4">{t("plansOffer.monthly")}</ToggleGroupItem>
             <ToggleGroupItem value="year" className="px-4">
               {t("plansOffer.yearly")}
-              {freeMonths > 0 && <Badge variant="secondary" className="ml-2 text-[10px]">{t("plansOffer.freeMonths", { count: freeMonths })}</Badge>}
+              {freeMonths > 0 && <Badge variant="secondary" className="ml-2 text-[11px]">{t("plansOffer.freeMonths", { count: freeMonths })}</Badge>}
             </ToggleGroupItem>
           </ToggleGroup>
           {isMember && <p className="text-xs text-primary">{t("plansOffer.memberNote")}</p>}
@@ -201,7 +201,7 @@ export default function PlansPage() {
                           </span>
                         </div>
                         {memberPrice && price.discountPercent > 0 && (
-                          <Badge variant="outline" className="mt-1 text-[10px] border-primary/40 text-primary">
+                          <Badge variant="outline" className="mt-1 text-[11px] border-primary/40 text-primary">
                             {t("plansOffer.memberPrice", { percent: price.discountPercent })}
                           </Badge>
                         )}

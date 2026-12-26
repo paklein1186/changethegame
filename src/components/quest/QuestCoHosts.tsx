@@ -78,7 +78,7 @@ export function QuestCoHostsManager({
                   </Avatar>
                   <div>
                     <p className="text-sm font-medium">{p.name}</p>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {p.entityType === "GUILD" ? <Shield className="h-2.5 w-2.5 mr-0.5" /> : <Building2 className="h-2.5 w-2.5 mr-0.5" />}
                       {p.entityType === "GUILD" ? t("uiQuestCoHosts.guild") : t("uiQuestCoHosts.company")}
                     </Badge>
@@ -115,7 +115,7 @@ export function QuestHostsDisplay({ hosts }: { hosts: ResolvedHost[] }) {
         <a href={primary.entity_type === "GUILD" ? `/guilds/${primary.entity_id}` : `/companies/${primary.entity_id}`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
           <Avatar className="h-5 w-5">
             <AvatarImage src={primary.logo_url ?? undefined} />
-            <AvatarFallback className="text-[8px]">{primary.name[0]}</AvatarFallback>
+            <AvatarFallback className="text-[11px]">{primary.name[0]}</AvatarFallback>
           </Avatar>
           <span className="font-medium">{primary.name}</span>
         </a>

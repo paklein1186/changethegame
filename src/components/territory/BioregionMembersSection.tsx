@@ -64,7 +64,7 @@ export function BioregionMembersSection({ bioregionId }: { bioregionId: string }
       <div className="flex items-center gap-2">
         <MapPin className="h-4 w-4 text-primary" />
         <h3 className="text-sm font-semibold text-foreground">{t("uiBioregionMembersSection.territoriesInThisBioregion")}</h3>
-        <Badge variant="secondary" className="text-[10px]">{members.length}</Badge>
+        <Badge variant="secondary" className="text-[11px]">{members.length}</Badge>
       </div>
       <div className="flex flex-wrap gap-2">
         {members.map(m => (
@@ -75,7 +75,7 @@ export function BioregionMembersSection({ bioregionId }: { bioregionId: string }
           >
             <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="font-medium">{m.name}</span>
-            <Badge variant="outline" className="text-[9px] ml-1">{m.level}</Badge>
+            <Badge variant="outline" className="text-[11px] ml-1">{m.level}</Badge>
           </Link>
         ))}
       </div>

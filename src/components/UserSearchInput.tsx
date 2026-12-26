@@ -87,7 +87,7 @@ export function UserSearchInput({ onSelect, placeholder = "Search by name…", e
             >
               <Avatar className="h-6 w-6">
                 <AvatarImage src={user.avatar_url || undefined} />
-                <AvatarFallback className="text-[9px] bg-primary/5 text-primary">
+                <AvatarFallback className="text-[11px] bg-primary/5 text-primary">
                   {user.display_name?.[0]?.toUpperCase() || <User className="h-3 w-3" />}
                 </AvatarFallback>
               </Avatar>

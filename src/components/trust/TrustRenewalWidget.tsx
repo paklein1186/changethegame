@@ -146,7 +146,7 @@ export function TrustRenewalWidget() {
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
           <RefreshCw className="h-4 w-4 text-amber-500" />
           {t("uiTrustRenewalWidget.trustAttestationRenewals")}
-          <Badge variant="secondary" className="text-[10px]">{totalCount}</Badge>
+          <Badge variant="secondary" className="text-[11px]">{totalCount}</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -208,19 +208,19 @@ function RenewalEdgeRow({ edge, acting, onRenew, onRetract, variant }: {
     }`}>
       <Avatar className="h-8 w-8 shrink-0">
         <AvatarImage src={edge.targetAvatarUrl ?? undefined} />
-        <AvatarFallback className="text-[10px]">{edge.targetName?.[0] ?? "?"}</AvatarFallback>
+        <AvatarFallback className="text-[11px]">{edge.targetName?.[0] ?? "?"}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{edge.targetName}</p>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <Badge variant="outline" className="text-[9px] px-1 py-0 h-4">
+          <Badge variant="outline" className="text-[11px] px-1 py-0 h-4">
             {NODE_TYPE_LABELS[edge.to_node_type] ?? edge.to_node_type}
           </Badge>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[11px] text-muted-foreground">
             {edge.score}★ · {edge.last_confirmed_at ? formatDistanceToNow(new Date(edge.last_confirmed_at), { addSuffix: true }) : t("uiTrustRenewalWidget.neverConfirmed")}
           </span>
           {(edge.tags ?? []).filter(t => !t.startsWith("__")).slice(0, 2).map(t => (
-            <Badge key={t} variant="outline" className="text-[9px] px-1 py-0 h-3.5">{t}</Badge>
+            <Badge key={t} variant="outline" className="text-[11px] px-1 py-0 h-3.5">{t}</Badge>
           ))}
         </div>
       </div>

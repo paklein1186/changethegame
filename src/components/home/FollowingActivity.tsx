@@ -314,12 +314,12 @@ export function FollowingActivity() {
                     {item.contextName && (
                       <>
                         <span className="text-muted-foreground text-xs">{t("uiFollowingActivity.inContext")}</span>
-                        <Badge variant="secondary" className="text-[10px] shrink-0">
+                        <Badge variant="secondary" className="text-[11px] shrink-0">
                           {item.contextName}
                         </Badge>
                       </>
                     )}
-                    <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                    <span className="text-[11px] text-muted-foreground ml-auto shrink-0">
                       {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
                     </span>
                   </div>
@@ -343,11 +343,11 @@ export function FollowingActivity() {
                     {ACTION_LABELS[item.action_type || ""]?.label || item.action_type}
                   </span>
                   {item.target_name && (
-                    <Badge variant="secondary" className="text-[10px] shrink-0 max-w-[180px] truncate">
+                    <Badge variant="secondary" className="text-[11px] shrink-0 max-w-[180px] truncate">
                       {item.target_name}
                     </Badge>
                   )}
-                  <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                  <span className="text-[11px] text-muted-foreground ml-auto shrink-0">
                     {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
                   </span>
                 </div>
@@ -399,7 +399,7 @@ function GroupedFollowCard({ entries }: { entries: NetworkItem[] }) {
             >
               {t("followActivity.peopleCount", { count: entries.length })}
             </button>
-            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
+            <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
               {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
             </span>
           </div>

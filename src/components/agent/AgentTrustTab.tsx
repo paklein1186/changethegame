@@ -92,7 +92,7 @@ export default function AgentTrustTab({ agent }: Props) {
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full" style={{ background: COLORS[i] }} />
                     <span>{c.name}</span>
-                    <Badge variant="secondary" className="text-[9px]">{c.weight}</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{c.weight}</Badge>
                   </div>
                   <span className="font-medium">{c.raw.toFixed(1)} → {c.value.toFixed(1)} pts</span>
                 </div>

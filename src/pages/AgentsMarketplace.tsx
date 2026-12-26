@@ -172,7 +172,7 @@ export default function AgentsMarketplace({ bare }: { bare?: boolean }) {
         {activeFilterCount > 0 && (
           <button
             onClick={() => { setCategory("all"); setSourceFilter("all"); setBillingFilter("all"); }}
-            className="text-[10px] ml-2 px-2 py-0.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+            className="text-[11px] ml-2 px-2 py-0.5 rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
           >
             {t("uiAgentsMarketplace.clear")} {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""}
           </button>
@@ -211,13 +211,13 @@ export default function AgentsMarketplace({ bare }: { bare?: boolean }) {
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">{agent.name}</h3>
                       {isHired && (
-                        <Badge className="text-[10px] bg-primary/10 text-primary border-primary/30 px-1.5 py-0 shrink-0">
+                        <Badge className="text-[11px] bg-primary/10 text-primary border-primary/30 px-1.5 py-0 shrink-0">
                           <CheckCircle className="h-3 w-3 mr-0.5" /> {t("uiAgentsMarketplace.hired")}
                         </Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 mt-1">
-                      <Badge variant="outline" className={`text-[10px] ${CATEGORY_COLORS[agent.category] || ""}`}>{agent.category}</Badge>
+                      <Badge variant="outline" className={`text-[11px] ${CATEGORY_COLORS[agent.category] || ""}`}>{agent.category}</Badge>
                       <AgentSourceBadge agentSource={agent.agent_source} healthStatus={agent.health_status} />
                     </div>
                   </div>
@@ -226,9 +226,9 @@ export default function AgentsMarketplace({ bare }: { bare?: boolean }) {
                 <div className="flex items-center justify-between">
                   <div className="flex gap-1 flex-wrap">
                     {agent.skills?.slice(0, 2).map((s: string) => (
-                      <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
+                      <Badge key={s} variant="secondary" className="text-[11px]">{s}</Badge>
                     ))}
-                    {agent.skills?.length > 2 && <Badge variant="secondary" className="text-[10px]">+{agent.skills.length - 2}</Badge>}
+                    {agent.skills?.length > 2 && <Badge variant="secondary" className="text-[11px]">+{agent.skills.length - 2}</Badge>}
                   </div>
                   <div className="flex flex-col items-end gap-0.5 text-xs text-muted-foreground">
                     {Number(agent.hire_price ?? 0) > 0 && (

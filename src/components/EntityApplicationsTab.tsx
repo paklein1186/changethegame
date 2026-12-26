@@ -220,7 +220,7 @@ export function EntityApplicationsTab({ entityType, entityId, entityName, curren
                     {selectedApp.applicant?.name || t("uiEntityApplicationsTab.unknownUser")}
                   </Link>
                   {selectedApp.applicant?.headline && <p className="text-xs text-muted-foreground">{selectedApp.applicant.headline}</p>}
-                  {selectedApp.applicant?.xp != null && <Badge variant="secondary" className="text-[10px] mt-1">{selectedApp.applicant.xp} XP</Badge>}
+                  {selectedApp.applicant?.xp != null && <Badge variant="secondary" className="text-[11px] mt-1">{selectedApp.applicant.xp} XP</Badge>}
                 </div>
               </div>
 

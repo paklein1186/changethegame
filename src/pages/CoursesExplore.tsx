@@ -100,7 +100,7 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
                   <div className="flex items-center gap-2 mb-2">
                     <Badge className="bg-cyan-500/10 text-cyan-700 border-0 text-xs">{t("methodologyQuests.badge")}</Badge>
                     {quest.access_mode === "members" && (
-                      <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("methodologyQuests.membersOnly")}</Badge>
+                      <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("methodologyQuests.membersOnly")}</Badge>
                     )}
                   </div>
                   <h3 className="font-display font-semibold line-clamp-2 mb-1">{quest.title}</h3>
@@ -131,11 +131,11 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
                     ) : (
                       <Badge className="bg-primary/10 text-primary border-0 text-xs">€{course.price_amount}</Badge>
                     )}
-                    {course.level && <Badge variant="outline" className="text-[10px] capitalize">{course.level.toLowerCase()}</Badge>}
+                    {course.level && <Badge variant="outline" className="text-[11px] capitalize">{course.level.toLowerCase()}</Badge>}
                   </div>
                   <h3 className="font-display font-semibold line-clamp-2 mb-1">{course.title}</h3>
                   {!isLoggedIn && (
-                    <p className="text-[10px] text-muted-foreground italic">{t("uiCoursesExplore.logInToEnroll")}</p>
+                    <p className="text-[11px] text-muted-foreground italic">{t("uiCoursesExplore.logInToEnroll")}</p>
                   )}
                   {isLoggedIn && (
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -147,8 +147,8 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
                   )}
                   {cTopics.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
-                      {cTopics.slice(0, 5).map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-[10px]">{translateTopicName(topic.name, t)}</Badge>)}
-                      {cTopics.length > 5 && <Badge variant="secondary" className="text-[10px] text-muted-foreground">+{cTopics.length - 5}</Badge>}
+                      {cTopics.slice(0, 5).map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-[11px]">{translateTopicName(topic.name, t)}</Badge>)}
+                      {cTopics.length > 5 && <Badge variant="secondary" className="text-[11px] text-muted-foreground">+{cTopics.length - 5}</Badge>}
                     </div>
                   )}
                 </div>

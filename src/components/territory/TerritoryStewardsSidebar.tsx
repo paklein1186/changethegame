@@ -119,7 +119,7 @@ export function TerritoryStewardsSidebar({
         <Shield className="h-4 w-4 text-primary" />
         <h3 className="text-sm font-semibold text-foreground">{t("stewardsSidebar.title")}</h3>
         {stewards.length > 0 && (
-          <Badge variant="secondary" className="text-[10px] ml-auto">{stewards.length}</Badge>
+          <Badge variant="secondary" className="text-[11px] ml-auto">{stewards.length}</Badge>
         )}
       </div>
 
@@ -135,7 +135,7 @@ export function TerritoryStewardsSidebar({
             >
               <Avatar className="h-7 w-7">
                 <AvatarImage src={s.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[10px]">{s.name?.charAt(0) ?? "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{s.name?.charAt(0) ?? "?"}</AvatarFallback>
               </Avatar>
               <span className="text-xs font-medium text-foreground truncate">{s.name}</span>
             </Link>
@@ -180,7 +180,7 @@ export function TerritoryStewardsSidebar({
             <div key={req.id} className="flex items-center gap-2 rounded-lg bg-muted/30 px-2 py-1.5">
               <Avatar className="h-6 w-6">
                 <AvatarImage src={req.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[9px]">{req.name?.charAt(0)}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{req.name?.charAt(0)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium truncate">{req.name}</p>

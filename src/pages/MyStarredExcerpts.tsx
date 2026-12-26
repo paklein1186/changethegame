@@ -205,7 +205,7 @@ export function StarredExcerptsList() {
           return (
             <div key={key} className="mb-6">
               <div className="flex items-center gap-2 mb-2">
-                <Badge variant="outline" className="text-[10px]">{entityLabel}</Badge>
+                <Badge variant="outline" className="text-[11px]">{entityLabel}</Badge>
                 <span className="text-sm font-semibold">{first.entityName}</span>
                 {route && (
                   <Button variant="ghost" size="sm" className="text-xs h-6 px-2" onClick={() => navigate(`${route}/${first.entityId}`)}>
@@ -270,8 +270,8 @@ function PersonalExcerptItem({ excerpt, onDelete, onUpvote, onReport }: { excerp
             <ThumbsUp className="h-3 w-3" />
             {(excerpt.upvotes_count || 0) > 0 && <span>{excerpt.upvotes_count}</span>}
           </button>
-          <Badge variant="outline" className="text-[9px]">{excerpt.is_from_agent ? t("uiMyStarredExcerpts.agent") : t("uiMyStarredExcerpts.human")}</Badge>
-          <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(excerpt.created_at), { addSuffix: true })}</span>
+          <Badge variant="outline" className="text-[11px]">{excerpt.is_from_agent ? t("uiMyStarredExcerpts.agent") : t("uiMyStarredExcerpts.human")}</Badge>
+          <span className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(excerpt.created_at), { addSuffix: true })}</span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><button className="text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-3.5 w-3.5" /></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="text-xs">
@@ -284,7 +284,7 @@ function PersonalExcerptItem({ excerpt, onDelete, onUpvote, onReport }: { excerp
 
       {(excerpt.tags as string[]).length > 0 && (
         <div className="flex flex-wrap gap-1 pl-5">
-          {(excerpt.tags as string[]).map((tag: string, i: number) => <Badge key={i} variant="secondary" className="text-[9px]">{tag}</Badge>)}
+          {(excerpt.tags as string[]).map((tag: string, i: number) => <Badge key={i} variant="secondary" className="text-[11px]">{tag}</Badge>)}
         </div>
       )}
 

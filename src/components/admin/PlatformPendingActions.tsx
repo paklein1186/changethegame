@@ -77,7 +77,7 @@ function ItemRow({ kind, item }: { kind: PendingKind; item: PlatformPendingItem 
           {[detail, ago].filter(Boolean).join(" · ")}
         </p>
       </Link>
-      {item.severity === "high" && <Badge variant="destructive" className="shrink-0 text-[10px]">{t("uiAdminPending.severityHigh")}</Badge>}
+      {item.severity === "high" && <Badge variant="destructive" className="shrink-0 text-[11px]">{t("uiAdminPending.severityHigh")}</Badge>}
       {isDecided(kind) && <ClaimActions item={item} kind={kind} />}
     </li>
   );

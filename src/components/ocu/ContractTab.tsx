@@ -504,7 +504,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
                 <h3 className="font-display font-semibold text-sm">{contract.title}</h3>
-                <Badge variant="outline" className={`text-[10px] ${contractStatus.className}`}>
+                <Badge variant="outline" className={`text-[11px] ${contractStatus.className}`}>
                   {t(contractStatus.key)}
                 </Badge>
               </div>
@@ -538,24 +538,24 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                   <div key={sig.id} className="flex items-center gap-2 text-sm">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={sig.profile?.avatar_url} />
-                      <AvatarFallback className="text-[10px]">{sig.profile?.name?.[0] ?? "?"}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{sig.profile?.name?.[0] ?? "?"}</AvatarFallback>
                     </Avatar>
                     <span className="font-medium text-xs">{sig.profile?.name ?? t("contract.unknown")}</span>
                     {sig.signed_at ? (
-                      <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30 gap-0.5">
+                      <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30 gap-0.5">
                         <Check className="h-2.5 w-2.5" /> {t("contract.signedOn", { date: format(new Date(sig.signed_at), "MMM d") })}
                       </Badge>
                     ) : sig.rejected_at ? (
                       <div className="flex items-center gap-1">
-                        <Badge variant="outline" className="text-[10px] bg-red-500/10 text-red-700 border-red-500/30 gap-0.5">
+                        <Badge variant="outline" className="text-[11px] bg-red-500/10 text-red-700 border-red-500/30 gap-0.5">
                           <X className="h-2.5 w-2.5" /> {t("contract.declined")}
                         </Badge>
                         {sig.rejection_note && (
-                          <span className="text-[10px] text-muted-foreground italic">"{sig.rejection_note}"</span>
+                          <span className="text-[11px] text-muted-foreground italic">"{sig.rejection_note}"</span>
                         )}
                       </div>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/30 gap-0.5">
+                      <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30 gap-0.5">
                         <Clock className="h-2.5 w-2.5" /> {t("contract.pending")}
                       </Badge>
                     )}
@@ -581,7 +581,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                   <Button variant="outline" size="sm" className="h-8 text-xs gap-1" onClick={handleJoinAsSignatory} disabled={saving}>
                     <Plus className="h-3 w-3" /> {t("contract.joinAsSignatory")}
                   </Button>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="text-[11px] text-muted-foreground mt-1">
                     {t("contract.joinAsSignatoryHint")}
                   </p>
                 </div>
@@ -608,7 +608,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                       <CollapsibleTrigger className="flex items-center gap-2 w-full text-left text-xs p-2 rounded-md hover:bg-muted/50 transition-colors">
                         <ChevronDown className="h-3 w-3 text-muted-foreground" />
                         <span className="font-medium">{t("contract.amendmentNumber", { number: a.amendment_number })}</span>
-                        <Badge variant="outline" className={`text-[10px] ${aStatus.className}`}>{t(aStatus.key)}</Badge>
+                        <Badge variant="outline" className={`text-[11px] ${aStatus.className}`}>{t(aStatus.key)}</Badge>
                         <span className="text-muted-foreground ml-auto">{formatDistanceToNow(new Date(a.proposed_at), { addSuffix: true })}</span>
                       </CollapsibleTrigger>
                       <CollapsibleContent className="px-2 pb-2">
@@ -616,7 +616,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                           className="prose prose-sm dark:prose-invert max-w-none rounded border border-border bg-muted/30 p-3 mt-1"
                           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((a.content as any)?.html ?? "") }}
                         />
-                        <div className="text-[10px] text-muted-foreground mt-1">
+                        <div className="text-[11px] text-muted-foreground mt-1">
                           {t("contract.votes", {
                             accept: aVotes.filter((v) => v.vote === "accept").length,
                             reject: aVotes.filter((v) => v.vote === "reject").length,
@@ -674,7 +674,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                   onChange={(e) => setContractBody(e.target.value)}
                   className="text-xs mt-1 font-mono min-h-[300px]"
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-[11px] text-muted-foreground mt-1">
                   {t("contract.aiAssistantHint")}
                 </p>
               </div>
@@ -684,7 +684,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
               {!isEditing && (
               <div>
                 <label className="text-xs font-medium">{t("contract.signatoriesSelectLabel")}</label>
-                <p className="text-[10px] text-muted-foreground mb-2">{t("contract.signatoriesSelectHint")}</p>
+                <p className="text-[11px] text-muted-foreground mb-2">{t("contract.signatoriesSelectHint")}</p>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {questMembers.map((m: any) => (
                     <label key={m.user_id} className="flex items-center gap-2 text-xs cursor-pointer">
@@ -698,13 +698,13 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                       />
                       <Avatar className="h-5 w-5">
                         <AvatarImage src={m.avatar_url} />
-                        <AvatarFallback className="text-[8px]">{m.name?.[0]}</AvatarFallback>
+                        <AvatarFallback className="text-[11px]">{m.name?.[0]}</AvatarFallback>
                       </Avatar>
                       {m.name}
                     </label>
                   ))}
                   {questMembers.length === 0 && (
-                    <p className="text-[10px] text-muted-foreground">{t("contract.noQuestMembers")}</p>
+                    <p className="text-[11px] text-muted-foreground">{t("contract.noQuestMembers")}</p>
                   )}
                 </div>
               </div>

@@ -48,7 +48,7 @@ function PersonChip({ person, suffix }: { person: PersonLite; suffix?: React.Rea
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs">
       <Link to={`/users/${person.user_id}`} className="inline-flex items-center gap-1.5 font-medium hover:text-primary">
-        <Avatar className="h-5 w-5"><AvatarImage src={person.avatar_url ?? undefined} /><AvatarFallback className="text-[9px]">{person.name?.[0] ?? "?"}</AvatarFallback></Avatar>
+        <Avatar className="h-5 w-5"><AvatarImage src={person.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{person.name?.[0] ?? "?"}</AvatarFallback></Avatar>
         {person.name ?? "—"}
       </Link>
       {suffix}

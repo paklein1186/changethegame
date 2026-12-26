@@ -129,7 +129,7 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
                 </span>
               )}
               {c.difficulty && (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-[11px]">
                   {t(`peerReview.difficultyLabels.${c.difficulty}`, { defaultValue: c.difficulty })}
                 </Badge>
               )}

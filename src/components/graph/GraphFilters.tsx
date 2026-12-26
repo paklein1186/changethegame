@@ -38,7 +38,7 @@ export function GraphFilters({ filters, onChange, nodeCount, edgeCount }: GraphF
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           {nodeCount !== undefined && <span>{t("graph.nodesCount", { count: nodeCount })}</span>}
           {edgeCount !== undefined && <span>{t("graph.edgesCount", { count: edgeCount })}</span>}
-          <span className="text-[10px] opacity-60">{t("graph.hint")}</span>
+          <span className="text-[11px] opacity-60">{t("graph.hint")}</span>
         </div>
       )}
 

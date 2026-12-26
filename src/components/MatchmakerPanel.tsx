@@ -161,7 +161,7 @@ function MatchSection({ icon: Icon, title, items, labelKey, extraKey, routePrefi
                   <p className="text-sm font-medium">{(item as any)[labelKey]}</p>
                   <p className="text-xs text-muted-foreground">{item.reason}</p>
                   {extraKey && (item as any)[extraKey] && (
-                    <Badge variant="secondary" className="text-[10px] mt-1">{(item as any)[extraKey]}</Badge>
+                    <Badge variant="secondary" className="text-[11px] mt-1">{(item as any)[extraKey]}</Badge>
                   )}
                 </div>
               </Wrapper>

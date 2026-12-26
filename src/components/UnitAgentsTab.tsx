@@ -210,11 +210,11 @@ export function UnitAgentsTab({ unitType, unitId, unitName, isAdmin, parentGuild
                   <h4 className="font-medium text-sm group-hover:text-primary transition-colors">
                     {ua.agents?.name}
                   </h4>
-                  <Badge variant="outline" className="text-[10px] mt-0.5">
+                  <Badge variant="outline" className="text-[11px] mt-0.5">
                     {ua.agents?.category}
                   </Badge>
                   {ua.inherited && (
-                    <Badge variant="secondary" className="text-[10px] mt-0.5 ml-1">{t("agentsUi.fromGuild")}</Badge>
+                    <Badge variant="secondary" className="text-[11px] mt-0.5 ml-1">{t("agentsUi.fromGuild")}</Badge>
                   )}
                   <FreeForYouBadge ua={ua} unitLevel={freeForMe(ua)} userId={user?.id} />
                   <AgentSourceBadge agentSource={ua.agents?.agent_source} healthStatus={ua.agents?.health_status} />
@@ -310,7 +310,7 @@ function FreeForYouBadge({ ua, unitLevel, userId }: { ua: any; unitLevel: boolea
   const owner = useOwnerFree(ua.agents, userId);
   if (unitLevel !== true && !owner) return null;
   return (
-    <Badge className="text-[10px] mt-0.5 ml-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" variant="outline">{t("agentsUi.freeForYou")}</Badge>
+    <Badge className="text-[11px] mt-0.5 ml-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" variant="outline">{t("agentsUi.freeForYou")}</Badge>
   );
 }
 
@@ -493,7 +493,7 @@ export function UnitAgentChat({ agent, unitType, unitId, unitName, freeForMe }: 
       <div className="p-3 border-b border-border flex items-center gap-2">
         <Bot className="h-5 w-5 text-primary" />
         <span className="font-semibold text-sm">{agent.name}</span>
-        <Badge variant="secondary" className="text-[10px] ml-auto">
+        <Badge variant="secondary" className="text-[11px] ml-auto">
           {t("agentsUi.contextBadge", { name: unitName })}
         </Badge>
       </div>

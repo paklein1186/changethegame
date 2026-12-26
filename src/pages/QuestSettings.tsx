@@ -1189,7 +1189,7 @@ function CampaignSection({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{c.title || `${label} campaign`}</span>
-                      <Badge variant="outline" className={`text-[10px] ${statusStyle(statusLabel)}`}>
+                      <Badge variant="outline" className={`text-[11px] ${statusStyle(statusLabel)}`}>
                         {statusLabel}
                       </Badge>
                     </div>

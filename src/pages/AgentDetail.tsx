@@ -430,7 +430,7 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
       <div className="p-4 border-b border-border flex items-center gap-2">
         <Bot className="h-5 w-5 text-primary" />
         <span className="font-semibold">{agentName}</span>
-        <Badge variant="secondary" className="text-[10px] ml-auto">
+        <Badge variant="secondary" className="text-[11px] ml-auto">
           <Zap className="h-3 w-3 mr-0.5" />
           {billingCurrency === "free" ? t("uiAgentDetail.free") : `${costPerUse} ${billingCurrency}/msg`}
         </Badge>
@@ -496,7 +496,7 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
       <div className="border-t border-border">
         {contextualPages.length > 0 && (
           <div className="px-4 pt-3 flex flex-wrap gap-1.5">
-            <span className="text-[10px] text-muted-foreground mr-1 self-center">{t("uiAgentDetail.explorer")}</span>
+            <span className="text-[11px] text-muted-foreground mr-1 self-center">{t("uiAgentDetail.explorer")}</span>
             {contextualPages.map((page) => (
               <Link
                 key={page.path}

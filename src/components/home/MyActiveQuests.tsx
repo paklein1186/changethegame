@@ -34,7 +34,7 @@ function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
               <p className="truncate text-xs text-muted-foreground">{[q.guild_name, reason].filter(Boolean).join(" · ")}</p>
             )}
           </div>
-          <Badge variant="secondary" className="shrink-0 text-[10px]">{t(`homeQuests.level.${questLevelKey(q.my_level)}`)}</Badge>
+          <Badge variant="secondary" className="shrink-0 text-[11px]">{t(`homeQuests.level.${questLevelKey(q.my_level)}`)}</Badge>
         </div>
         <ul className="mt-3 space-y-1.5 text-xs">
           {q.next_task_title ? (

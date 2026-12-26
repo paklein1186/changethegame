@@ -270,8 +270,8 @@ export default function EventDetail() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{reg.profile?.name || reg.name || t("uiEventDetail.unknown")}</p>
                 <div className="flex gap-1.5 mt-0.5">
-                  <Badge variant="outline" className="text-[10px] capitalize">{reg.status.toLowerCase()}</Badge>
-                  {reg.payment_status !== "NONE" && <Badge variant="secondary" className="text-[10px] capitalize">{reg.payment_status.toLowerCase()}</Badge>}
+                  <Badge variant="outline" className="text-[11px] capitalize">{reg.status.toLowerCase()}</Badge>
+                  {reg.payment_status !== "NONE" && <Badge variant="secondary" className="text-[11px] capitalize">{reg.payment_status.toLowerCase()}</Badge>}
                 </div>
               </div>
               {canManage && reg.status === "PENDING" && (

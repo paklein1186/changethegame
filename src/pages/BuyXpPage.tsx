@@ -206,7 +206,7 @@ export default function BuyXpPage() {
               </Button>
             </div>
 
-            <p className="text-[10px] text-muted-foreground mt-3">
+            <p className="text-[11px] text-muted-foreground mt-3">
               {t("uiBuyXpPage.max50OfBalancePerTransaction")}
             </p>
           </motion.div>
@@ -222,7 +222,7 @@ export default function BuyXpPage() {
               className="rounded-xl border border-border bg-card p-6 text-center relative overflow-hidden"
             >
               {bundle.code === "CREATOR_300" && (
-                <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground text-[10px]">{t("uiBuyXpPage.popular")}</Badge>
+                <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground text-[11px]">{t("uiBuyXpPage.popular")}</Badge>
               )}
               <Package className="h-8 w-8 mx-auto mb-3 text-primary" />
               <h3 className="font-display text-lg font-bold">{bundle.label}</h3>

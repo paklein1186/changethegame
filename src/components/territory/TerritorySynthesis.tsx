@@ -151,7 +151,7 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
                         <Link to={`/users/${generatorProfile.user_id}`} className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
                           <Avatar className="h-4 w-4">
                             <AvatarImage src={generatorProfile.avatar_url ?? undefined} />
-                            <AvatarFallback className="text-[8px]">{generatorProfile.name?.[0]}</AvatarFallback>
+                            <AvatarFallback className="text-[11px]">{generatorProfile.name?.[0]}</AvatarFallback>
                           </Avatar>
                           <span className="font-medium">{generatorProfile.name}</span>
                         </Link>
@@ -246,7 +246,7 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>{t("uiTerritorySynthesis.entries", { count: c.entry_count })}</span>
                     {c.total_ai_score > 0 && (
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                      <Badge variant="secondary" className="text-[11px] px-1.5 py-0">
                         {t("uiTerritorySynthesis.score")} {Math.round(c.total_ai_score)}
                       </Badge>
                     )}

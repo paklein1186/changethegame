@@ -108,17 +108,17 @@ export function TopTrustedMembers({ memberIds, relevantTags, maxDisplay = 5 }: P
           >
             <Avatar className="h-7 w-7">
               <AvatarImage src={m.avatarUrl ?? undefined} />
-              <AvatarFallback className="text-[10px]">{m.name[0]}</AvatarFallback>
+              <AvatarFallback className="text-[11px]">{m.name[0]}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium truncate">{m.name}</p>
               <div className="flex items-center gap-1">
                 {m.topTags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-[9px] px-1 py-0 h-3.5">{tag}</Badge>
+                  <Badge key={tag} variant="outline" className="text-[11px] px-1 py-0 h-3.5">{tag}</Badge>
                 ))}
               </div>
             </div>
-            <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+            <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
               <Shield className="h-3 w-3" />
               {m.score}
             </span>

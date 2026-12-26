@@ -90,7 +90,7 @@ export function ReportConcernDialog({
               placeholder={t("uiReportConcernDialog.whatSeemsUnfairAboutThisDistribution")}
               rows={4}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">{reason.length}/30 min characters</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{reason.length}/30 min characters</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -118,7 +118,7 @@ export function ReportConcernDialog({
             </div>
           </div>
 
-          <p className="text-[10px] text-muted-foreground border-t border-border pt-2">
+          <p className="text-[11px] text-muted-foreground border-t border-border pt-2">
             {t("uiReportConcernDialog.yourReportIsConfidentialQuestAdmins")}
           </p>
         </div>

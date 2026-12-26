@@ -205,7 +205,7 @@ export default function AdminEconomyXp() {
                 </Table>
               </div>
               <p className="text-xs text-muted-foreground mt-3">
-                {t("uiAdminEconomyXp.thresholdsAreDefinedIn")} <code className="text-[10px] bg-muted px-1 py-0.5 rounded">{t("uiAdminEconomyXp.srcLibXpcreditsconfigTs")}</code> {t("uiAdminEconomyXp.andTheDatabaseFunction")} <code className="text-[10px] bg-muted px-1 py-0.5 rounded">grant_user_xp</code>{t("uiAdminEconomyXp.bothMustBeUpdatedTogether")}
+                {t("uiAdminEconomyXp.thresholdsAreDefinedIn")} <code className="text-[11px] bg-muted px-1 py-0.5 rounded">{t("uiAdminEconomyXp.srcLibXpcreditsconfigTs")}</code> {t("uiAdminEconomyXp.andTheDatabaseFunction")} <code className="text-[11px] bg-muted px-1 py-0.5 rounded">grant_user_xp</code>{t("uiAdminEconomyXp.bothMustBeUpdatedTogether")}
               </p>
             </CardContent>
           </Card>

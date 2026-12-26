@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -14,17 +15,6 @@ import { notifyBooking } from "@/lib/bookingNotification";
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { GiveBackModal } from "@/components/giveback/GiveBackModal";
-
-const statusColors: Record<string, string> = {
-  PENDING: "bg-warning/10 text-warning",
-  REQUESTED: "bg-warning/10 text-warning",
-  PENDING_PAYMENT: "bg-amber-500/10 text-amber-600",
-  CONFIRMED: "bg-primary/10 text-primary",
-  ACCEPTED: "bg-primary/10 text-primary",
-  DECLINED: "bg-destructive/10 text-destructive",
-  COMPLETED: "bg-emerald-500/10 text-emerald-600",
-  CANCELLED: "bg-muted text-muted-foreground",
-};
 
 export default function MyBookings({ bare }: { bare?: boolean }) {
   const { t } = useTranslation();
@@ -99,7 +89,7 @@ export default function MyBookings({ bare }: { bare?: boolean }) {
                 <div>
                   <Link to={`/bookings/${b.id}`} className="font-display font-semibold hover:text-primary transition-colors">{svc?.title ?? t("uiMyBookings.booking")}</Link>
                 </div>
-                <Badge className={`${statusColors[b.status] || ""} border-0 capitalize`}>{b.status.toLowerCase().replace(/_/g, " ")}</Badge>
+                <StatusBadge status={b.status} />
               </div>
 
               {/* Requester info */}
@@ -107,7 +97,7 @@ export default function MyBookings({ bare }: { bare?: boolean }) {
                 <div className="flex items-center gap-2 mb-2">
                   <Avatar className="h-6 w-6">
                     <AvatarImage src={requester.avatar_url || undefined} />
-                    <AvatarFallback className="text-[10px]">{requester.name?.charAt(0) || "?"}</AvatarFallback>
+                    <AvatarFallback className="text-[11px]">{requester.name?.charAt(0) || "?"}</AvatarFallback>
                   </Avatar>
                   <span className="text-sm text-muted-foreground">
                     {t("uiMyBookings.requestedBy")} <Link to={`/users/${b.requester_id}`} className="font-medium text-foreground hover:text-primary">{requester.name}</Link>

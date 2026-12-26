@@ -113,9 +113,9 @@ function LieuBlock({ userId, guildId, name, needs }: { userId: string; guildId: 
           return (
             <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-[10px]">{t("assistantTab.kinds.besoin")}</Badge>
-                {p.payload.category && <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
-                {p.source_visibility === "interne" && <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
+                <Badge variant="secondary" className="text-[11px]">{t("assistantTab.kinds.besoin")}</Badge>
+                {p.payload.category && <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
+                {p.source_visibility === "interne" && <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
               </div>
               <div>
                 <p className="text-sm font-medium">{p.payload.title}</p>

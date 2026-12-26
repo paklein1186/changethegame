@@ -74,7 +74,7 @@ export function EntityPicker({ kinds, onPick, excludeIds = [], label }: {
                 onClick={() => { onPick(e); setOpen(false); setText(""); }}>
                 <span className="min-w-0 flex-1 truncate">{e.name}</span>
                 {e.detail && <span className="shrink-0 text-xs text-muted-foreground">{e.kind === "quest" ? t(`integrationReview.pick.status.${e.detail}`, e.detail) : e.detail}</span>}
-                {kinds.length > 1 && <Badge variant="outline" className="shrink-0 text-[10px]">{t(`integrationReview.pick.kind.${e.kind}`)}</Badge>}
+                {kinds.length > 1 && <Badge variant="outline" className="shrink-0 text-[11px]">{t(`integrationReview.pick.kind.${e.kind}`)}</Badge>}
               </button>
             </li>
           ))}

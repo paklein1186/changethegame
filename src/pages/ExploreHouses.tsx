@@ -495,7 +495,7 @@ export default function ExploreHouses({ bare }: Props) {
                 <div className="p-4">
                   <h4 className="font-display font-semibold text-sm">{q.title}</h4>
                   <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{q.description}</p>
-                  <Badge variant="secondary" className="text-[10px] mt-2">{q.reward_xp} XP</Badge>
+                  <Badge variant="secondary" className="text-[11px] mt-2">{q.reward_xp} XP</Badge>
                 </div>
               </Link>
             )} />
@@ -550,8 +550,8 @@ export default function ExploreHouses({ bare }: Props) {
                   <h4 className="font-display font-semibold">{q.title}</h4>
                   <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{q.description}</p>
                   <div className="flex gap-2 mt-2">
-                    <Badge variant="secondary" className="text-[10px]">{q.reward_xp} XP</Badge>
-                    <Badge variant="outline" className="text-[10px] capitalize">{q.status?.toLowerCase().replace(/_/g, " ")}</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{q.reward_xp} XP</Badge>
+                    <Badge variant="outline" className="text-[11px] capitalize">{q.status?.toLowerCase().replace(/_/g, " ")}</Badge>
                   </div>
                 </div>
               </Link>
@@ -568,7 +568,7 @@ export default function ExploreHouses({ bare }: Props) {
                     <p className="font-semibold text-sm truncate group-hover:text-primary transition-colors">{u.name}</p>
                     {u.headline && <p className="text-xs text-muted-foreground truncate mt-0.5">{u.headline}</p>}
                   </div>
-                  {u.xp > 0 && <Badge variant="secondary" className="text-[10px]">{u.xp} XP</Badge>}
+                  {u.xp > 0 && <Badge variant="secondary" className="text-[11px]">{u.xp} XP</Badge>}
                 </div>
               </Link>
             )} />
@@ -595,7 +595,7 @@ export default function ExploreHouses({ bare }: Props) {
                 <div className="p-4">
                   <h4 className="font-display font-semibold">{s.title}</h4>
                   <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{s.description}</p>
-                  {s.price_amount != null && <Badge variant="secondary" className="text-[10px] mt-2">{s.price_amount} {s.price_currency}</Badge>}
+                  {s.price_amount != null && <Badge variant="secondary" className="text-[11px] mt-2">{s.price_amount} {s.price_currency}</Badge>}
                 </div>
               </Link>
             )} />
@@ -609,7 +609,7 @@ export default function ExploreHouses({ bare }: Props) {
                 <div className="p-4">
                   <h4 className="font-display font-semibold">{c.title}</h4>
                   <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{c.description}</p>
-                  <Badge variant="outline" className="text-[10px] mt-2 capitalize">{c.level}</Badge>
+                  <Badge variant="outline" className="text-[11px] mt-2 capitalize">{c.level}</Badge>
                 </div>
               </Link>
             )} />
@@ -623,7 +623,7 @@ export default function ExploreHouses({ bare }: Props) {
                 <div className="p-4">
                   <h4 className="font-display font-semibold">{c.name}</h4>
                   <p className="text-sm text-muted-foreground line-clamp-1">{c.description}</p>
-                  {c.sector && <Badge variant="outline" className="text-[10px] mt-2 capitalize">{c.sector}</Badge>}
+                  {c.sector && <Badge variant="outline" className="text-[11px] mt-2 capitalize">{c.sector}</Badge>}
                 </div>
               </Link>
             )} />
