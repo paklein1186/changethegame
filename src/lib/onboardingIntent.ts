@@ -10,7 +10,7 @@ export type Intent = (typeof INTENTS)[number];
 
 const DESTINATIONS: Record<Intent, string> = {
   join_guild: "/explore?tab=guilds",
-  register_org: "/onboarding/organization",
+  register_org: "/initiative?pour=organisation",
   claim: "/explore?tab=guilds",
   network: "/integrer",
   join_quest: "/explore?tab=quests",
@@ -54,7 +54,7 @@ export function startForPosture(posture: Posture | null, askedIntent: string | n
     case "initiative": return { redirect: "/initiative" };
     case "territory": return { redirect: "/initiative?pour=communaute" };
     case "contributor": return { redirect: "/competences" };
-    case "organization": return { intent: "register_org" };
+    case "organization": return { redirect: "/initiative?pour=organisation" };
     case "explorer": return { intent: "discover" };
     default: return null;
   }

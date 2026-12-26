@@ -38,7 +38,7 @@ function readGuestContext(): { persona?: string; is_org_rep?: boolean; interest_
 
 /**
  * Inscription par l'intention (décision de PA, 11/12) : « Qu'est-ce qui vous amène ? », puis langues, territoire et
- * centres d'intérêt, et l'on arrive sur le parcours choisi. Le profil détaillé reste sur /onboarding/complet.
+ * centres d'intérêt, et l'on arrive sur le parcours choisi. L'ancien profil détaillé (/onboarding/complet) mène à « Mes parcours ».
  */
 export default function OnboardingStart() {
   const { t, i18n } = useTranslation();
@@ -294,10 +294,6 @@ export default function OnboardingStart() {
           </div>
         </div>
 
-        <p className="mt-10 text-center text-xs text-muted-foreground">
-          {t("onboardingStart.fullProfileHint")}{" "}
-          <Link to="/onboarding/complet" className="underline hover:text-primary">{t("onboardingStart.fullProfileLink")}</Link>
-        </p>
       </div>
     </div>
   );

@@ -9002,7 +9002,8 @@
     "preferencesSavedAutomatically2": "Preferences saved automatically",
     "referralHistory": "Referral History",
     "signedUp": "Signed up ✓",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "openJourneys": "See my journeys"
   },
   "uiSignup": {
     "youExampleCom": "you@example.com"
@@ -18494,5 +18495,13 @@
   "taskSources": {
     "myQuest": "My quest",
     "collaborator": "Collaborator"
+  },
+  "spaceGroups": {
+    "tasks": "Tasks",
+    "quests": "Quests",
+    "teams": "Organisations",
+    "services": "Services and calendar",
+    "wallet": "Wallet",
+    "more": "More"
   }
 }

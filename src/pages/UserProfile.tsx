@@ -1,3 +1,4 @@
+import { JOURNEYS_HREF } from "@/lib/journeys";
 import i18n from "@/i18n/config";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { isProfileSparse } from "@/lib/homeOnboarding";
@@ -858,7 +859,7 @@ function UserProfileInner() {
               <div className="rounded-xl border border-dashed border-primary/30 p-4 text-center bg-primary/5">
                 <p className="text-sm text-foreground mb-2">{t("uiUserProfile.tellUsWhyYouReHere")}</p>
                 <Button size="sm" asChild>
-                  <Link to="/onboarding/complet"><Sparkles className="h-4 w-4 mr-1" /> {t("uiUserProfile.takeTheQuiz")}</Link>
+                  <Link to={JOURNEYS_HREF}><Sparkles className="h-4 w-4 mr-1" /> {t("uiUserProfile.takeTheQuiz")}</Link>
                 </Button>
               </div>
             )}

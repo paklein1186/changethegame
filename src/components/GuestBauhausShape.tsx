@@ -11,7 +11,7 @@ import { Pause, Play } from "lucide-react";
  * on screens wide enough to appreciate it (desktop/tablet only).
  * Only shown on guest landing routes.
  */
-const GUEST_ROUTES = ["/welcome", "/landing/creative", "/landing/impact", "/landing/hybrid", "/landing/browse"];
+const GUEST_ROUTES = ["/welcome"];
 
 export const BauhausPausedContext = createContext(false);
 

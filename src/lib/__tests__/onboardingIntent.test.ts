@@ -4,7 +4,7 @@ import { destinationAfterOnboarding, isIntent, profileFromIntent, startForPostur
 describe("onboarding by intention", () => {
   it("opens the journey matching the intention", () => {
     expect(destinationAfterOnboarding("network", null)).toBe("/integrer");
-    expect(destinationAfterOnboarding("register_org", null)).toBe("/onboarding/organization");
+    expect(destinationAfterOnboarding("register_org", null)).toBe("/initiative?pour=organisation");
     expect(destinationAfterOnboarding("join_quest", null)).toBe("/explore?tab=quests");
     expect(destinationAfterOnboarding(null, null)).toBe("/");
   });
@@ -31,7 +31,7 @@ describe("onboarding by intention", () => {
     expect(startForPosture("initiative", null, null)).toEqual({ redirect: "/initiative" });
     expect(startForPosture("territory", null, null)).toEqual({ redirect: "/initiative?pour=communaute" });
     expect(startForPosture("contributor", null, null)).toEqual({ redirect: "/competences" });
-    expect(startForPosture("organization", null, null)).toEqual({ intent: "register_org" });
+    expect(startForPosture("organization", null, null)).toEqual({ redirect: "/initiative?pour=organisation" });
     expect(startForPosture("explorer", null, null)).toEqual({ intent: "discover" });
     expect(startForPosture(null, null, null)).toBeNull();
   });

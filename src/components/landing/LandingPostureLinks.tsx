@@ -7,7 +7,7 @@ const DOORS: { posture: Exclude<Posture, "explorer">; to: string; icon: typeof S
   { posture: "initiative", to: "/home/initiative", icon: Sprout },
   { posture: "territory", to: "/home/territoire", icon: Landmark },
   { posture: "contributor", to: "/competences", icon: HandHelping },
-  { posture: "organization", to: "/landing/organization", icon: Building2 },
+  { posture: "organization", to: "/initiative?pour=organisation", icon: Building2 },
 ];
 
 /**

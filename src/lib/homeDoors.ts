@@ -9,7 +9,7 @@ export const HOME_DOORS = [
   { key: "initiative", posture: "initiative", to: "/home/initiative", primary: true },
   { key: "territory", posture: "territory", to: "/home/territoire", primary: true },
   { key: "contributor", posture: "contributor", to: "/competences", primary: false },
-  { key: "organization", posture: "organization", to: "/landing/organization", primary: false },
+  { key: "organization", posture: "organization", to: "/initiative?pour=organisation", primary: false },
   { key: "explorer", posture: "explorer", to: "/explore", primary: false },
 ] as const satisfies readonly { key: string; posture: Posture; to: string; primary: boolean }[];
 
