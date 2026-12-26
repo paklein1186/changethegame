@@ -503,7 +503,7 @@ export function WorkCalendarTab() {
                       type="button"
                       onClick={() => evt.type === "booking" ? navigate(`/bookings/${evt.entityId}`) : setSelectedEvent(evt)}
                       className={`text-[11px] rounded px-1 py-0.5 truncate cursor-pointer flex items-center gap-0.5 text-left w-full hover:opacity-80 transition-opacity ${
-                        evt.type === "external" ? "bg-secondary/60 text-secondary-foreground" : evt.type === "booking" ? "bg-emerald-500/10 text-emerald-700" : evt.type === "ritual" ? "bg-primary/10 text-primary" : "bg-accent text-accent-foreground"
+                        evt.type === "external" ? "bg-secondary/60 text-secondary-foreground" : evt.type === "booking" ? "bg-success/10 text-success-foreground" : evt.type === "ritual" ? "bg-primary/10 text-primary" : "bg-accent text-accent-foreground"
                       }`}
                       title={`${evt.title} — ${format(new Date(evt.date), "HH:mm")} (${evt.entityName})`}
                     >
@@ -542,8 +542,8 @@ export function WorkCalendarTab() {
                   <CardContent className="p-4 flex flex-col gap-3">
                     {/* Header row */}
                     <div className="flex items-start gap-3">
-                      <div className={`p-2.5 rounded-xl shrink-0 ${evt.type === "external" ? "bg-secondary/60" : evt.type === "booking" ? "bg-emerald-500/10" : evt.type === "ritual" ? "bg-primary/10" : "bg-accent"}`}>
-                        <Icon className={`h-5 w-5 ${evt.type === "external" ? "text-secondary-foreground" : evt.type === "booking" ? "text-emerald-600" : evt.type === "ritual" ? "text-primary" : "text-accent-foreground"}`} />
+                      <div className={`p-2.5 rounded-xl shrink-0 ${evt.type === "external" ? "bg-secondary/60" : evt.type === "booking" ? "bg-success/10" : evt.type === "ritual" ? "bg-primary/10" : "bg-accent"}`}>
+                        <Icon className={`h-5 w-5 ${evt.type === "external" ? "text-secondary-foreground" : evt.type === "booking" ? "text-success-foreground" : evt.type === "ritual" ? "text-primary" : "text-accent-foreground"}`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate">{evt.title}</p>

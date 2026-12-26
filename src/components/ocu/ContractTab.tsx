@@ -33,8 +33,8 @@ interface Props {
 
 const STATUS_KEYS: Record<string, { key: string; className: string }> = {
   draft: { key: "contract.status.draft", className: "bg-muted text-muted-foreground border-border" },
-  pending_signatures: { key: "contract.status.pendingSignatures", className: "bg-amber-500/10 text-amber-700 border-amber-500/30" },
-  active: { key: "contract.status.active", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+  pending_signatures: { key: "contract.status.pendingSignatures", className: "bg-warning/10 text-warning-foreground border-warning/30" },
+  active: { key: "contract.status.active", className: "bg-success/10 text-success-foreground border-success/30" },
   amended: { key: "contract.status.amended", className: "bg-primary/10 text-primary border-primary/30" },
 };
 
@@ -542,12 +542,12 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                     </Avatar>
                     <span className="font-medium text-xs">{sig.profile?.name ?? t("contract.unknown")}</span>
                     {sig.signed_at ? (
-                      <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30 gap-0.5">
+                      <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30 gap-0.5">
                         <Check className="h-2.5 w-2.5" /> {t("contract.signedOn", { date: format(new Date(sig.signed_at), "MMM d") })}
                       </Badge>
                     ) : sig.rejected_at ? (
                       <div className="flex items-center gap-1">
-                        <Badge variant="outline" className="text-[11px] bg-red-500/10 text-red-700 border-red-500/30 gap-0.5">
+                        <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/30 gap-0.5">
                           <X className="h-2.5 w-2.5" /> {t("contract.declined")}
                         </Badge>
                         {sig.rejection_note && (
@@ -555,7 +555,7 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                         )}
                       </div>
                     ) : (
-                      <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30 gap-0.5">
+                      <Badge variant="outline" className="text-[11px] bg-warning/10 text-warning-foreground border-warning/30 gap-0.5">
                         <Clock className="h-2.5 w-2.5" /> {t("contract.pending")}
                       </Badge>
                     )}
@@ -598,10 +598,10 @@ export function ContractTab({ quest, isAdmin, onEnableOCU }: Props) {
                   const myVote = aVotes.find((v) => v.user_id === currentUser?.id);
                   const isSignatory = signatories.some((s: any) => s.user_id === currentUser?.id);
                   const aStatus = a.status === "accepted"
-                    ? { key: "contract.status.accepted", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" }
+                    ? { key: "contract.status.accepted", className: "bg-success/10 text-success-foreground border-success/30" }
                     : a.status === "rejected"
-                    ? { key: "contract.status.rejected", className: "bg-red-500/10 text-red-700 border-red-500/30" }
-                    : { key: "contract.status.proposed", className: "bg-amber-500/10 text-amber-700 border-amber-500/30" };
+                    ? { key: "contract.status.rejected", className: "bg-destructive/10 text-destructive border-destructive/30" }
+                    : { key: "contract.status.proposed", className: "bg-warning/10 text-warning-foreground border-warning/30" };
 
                   return (
                     <Collapsible key={a.id}>

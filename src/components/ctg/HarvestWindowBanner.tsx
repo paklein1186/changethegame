@@ -58,26 +58,26 @@ export function HarvestWindowBanner() {
 
   return (
     <div className={cn(
-      "relative w-full px-4 py-2.5 text-sm font-medium text-center",
+ "relative w-full px-4 py-2.5 text-sm font-medium text-center",
       "bg-gradient-to-r from-amber-100 via-amber-50 to-emerald-100",
       "dark:from-amber-900/30 dark:via-amber-950/20 dark:to-emerald-900/30",
-      "text-amber-900 dark:text-amber-200",
-      "border-b border-amber-200/60 dark:border-amber-800/40",
+      "text-warning-foreground ",
+      "border-b border-warning/60 ",
       "animate-fade-in"
     )}>
       <div className="flex items-center justify-center gap-2 flex-wrap">
-        <Sprout className="h-4 w-4 text-emerald-600 dark:text-emerald-400 animate-pulse" />
+        <Sprout className="h-4 w-4 text-success-foreground animate-pulse" />
         <span>
           🌾 <strong>{t("uiHarvestWindowBanner.harvestWindow")}</strong> {window.label} {t("uiHarvestWindowBanner.allCtgContributionsEarn")}{" "}
-          <strong className="text-emerald-700 dark:text-emerald-300">{window.multiplier}×</strong>
+          <strong className="text-success-foreground ">{window.multiplier}×</strong>
         </span>
-        <span className="inline-flex items-center gap-1 bg-amber-200/60 dark:bg-amber-800/40 rounded-full px-2 py-0.5 text-xs font-mono">
+        <span className="inline-flex items-center gap-1 bg-warning/60 rounded-full px-2 py-0.5 text-xs font-mono">
           ⏱ {timeLeft}
         </span>
       </div>
       <button
         onClick={handleDismiss}
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-amber-200/50 dark:hover:bg-amber-800/30 transition-colors"
+        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-warning/50 transition-colors"
         aria-label={t("uiHarvestWindowBanner.dismiss")}
       >
         <X className="h-3.5 w-3.5" />

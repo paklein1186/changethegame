@@ -93,7 +93,7 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
           </h2>
           <p className="text-sm text-muted-foreground mb-3">{t("methodologyQuests.subtitle")}</p>
           <div className={gridClassName}>
-            {methodologies.map((quest) => (
+ {methodologies.map((quest) => (
               <Link key={quest.id} to={`/quests/${quest.id}`} className="group block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all">
                 <UnitCoverImage type="QUEST" imageUrl={quest.cover_image_url} name={quest.title} height="h-40" />
                 <div className="p-4">
@@ -117,7 +117,7 @@ export default function CoursesExplore({ bare }: { bare?: boolean }) {
       {!isLoading && filtered.length === 0 && <p className="text-muted-foreground">{t("uiCoursesExplore.noCoursesMatchYourFilters")}</p>}
 
       <div className={gridClassName}>
-        {filtered.map((course, i) => {
+ {filtered.map((course, i) => {
           const cTopics = ((course as any).course_topics ?? []).map((ct: any) => ct.topics).filter(Boolean);
           const enrollCount = (course as any).course_enrollments?.length ?? 0;
           return (

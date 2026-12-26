@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 export type Priority = "HIGH" | "MEDIUM" | "LOW" | "NONE";
 
 export const PRIORITY_CONFIG: Record<Priority, { label: string; color: string; iconColor: string }> = {
-  HIGH: { get label() { return i18n.t("uiPriorityPicker.high"); }, color: "text-red-500", iconColor: "text-red-500" },
-  MEDIUM: { get label() { return i18n.t("uiPriorityPicker.medium"); }, color: "text-amber-500", iconColor: "text-amber-500" },
+  HIGH: { get label() { return i18n.t("uiPriorityPicker.high"); }, color: "text-destructive", iconColor: "text-destructive" },
+  MEDIUM: { get label() { return i18n.t("uiPriorityPicker.medium"); }, color: "text-warning-foreground", iconColor: "text-warning-foreground" },
   LOW: { get label() { return i18n.t("uiPriorityPicker.low"); }, color: "text-blue-400", iconColor: "text-blue-400" },
   NONE: { get label() { return i18n.t("uiPriorityPicker.none"); }, color: "text-muted-foreground/40", iconColor: "text-muted-foreground/40" },
 };
@@ -40,7 +40,7 @@ export function PriorityPicker({ value, onChange, size = "sm", disabled }: Prior
           size="icon"
           disabled={disabled}
           className={cn(
-            size === "sm" ? "h-6 w-6" : "h-7 w-7",
+ size === "sm" ? "h-6 w-6" : "h-7 w-7",
             config.iconColor,
             "hover:bg-accent/50"
           )}

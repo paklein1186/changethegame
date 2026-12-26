@@ -31,7 +31,7 @@ const ToggleGroupItem = React.forwardRef<
     <ToggleGroupPrimitive.Item
       ref={ref}
       className={cn(
-        toggleVariants({
+ toggleVariants({
           variant: context.variant || variant,
           size: context.size || size,
         }),

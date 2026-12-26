@@ -460,7 +460,7 @@ export function CreateTrustEdgeDialog({
                   type="url"
                 />
                 {preCheck?.isReciprocalRecent && !evidenceUrl && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                  <p className="text-xs text-warning-foreground flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3" />
                     {t("uiCreateTrustEdgeDialog.reciprocalTrustDetectedAddEvidenceTo")}
                   </p>

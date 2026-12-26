@@ -30,7 +30,7 @@ function BufferedTimeInput({ value, onSave, className }: { value: string; onSave
       type="time"
       value={displayed}
       className={className}
-      onFocus={() => { setFocused(true); setLocal(value); }}
+ onFocus={() => { setFocused(true); setLocal(value); }}
       onChange={(e) => setLocal(e.target.value)}
       onBlur={() => { setFocused(false); if (local !== value) onSave(local); }}
     />
@@ -46,7 +46,7 @@ function BufferedDateInput({ value, onSave, className }: { value: string; onSave
       type="date"
       value={displayed}
       className={className}
-      onFocus={() => { setFocused(true); setLocal(value); }}
+ onFocus={() => { setFocused(true); setLocal(value); }}
       onChange={(e) => setLocal(e.target.value)}
       onBlur={() => { setFocused(false); if (local !== value) onSave(local); }}
     />

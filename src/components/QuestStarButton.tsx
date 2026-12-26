@@ -80,14 +80,14 @@ export function QuestStarButton({
       disabled={disabled || mutation.isPending}
       title={pinned ? t("uiQuestStarButton.unstarHighlighted") : t("uiQuestStarButton.starToHighlightMax5")}
       className={cn(
-        "inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-accent transition-colors shrink-0",
+ "inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-accent transition-colors shrink-0",
         className
       )}
     >
       <Star
         className={cn(
-          "h-4 w-4 transition-colors",
-          pinned ? "fill-amber-400 text-amber-500" : "text-muted-foreground hover:text-amber-500"
+ "h-4 w-4 transition-colors",
+          pinned ? "fill-warning text-warning-foreground" : "text-muted-foreground hover:text-warning-foreground"
         )}
       />
     </button>

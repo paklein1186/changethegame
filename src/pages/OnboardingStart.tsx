@@ -181,7 +181,7 @@ export default function OnboardingStart() {
                     aria-checked={on}
                     onClick={() => setIntent(key)}
                     className={cn(
-                      "flex items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
+ "flex items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
                       on ? "border-primary bg-primary/5" : "border-border hover:border-primary/40",
                       key === "discover" && "sm:col-span-2",
                     )}

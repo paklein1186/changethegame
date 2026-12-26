@@ -42,8 +42,8 @@ const healthKey = (v: number) =>
 
 const MATCH_LEVEL_CONFIG: Record<string, { key: string; color: string; icon: string }> = {
   STRICT_MATCH: { key: "strict", color: "bg-blue-500/15 text-blue-600 border-blue-500/30", icon: "🎯" },
-  PERIMETER_MATCH: { key: "perimeter", color: "bg-amber-500/15 text-amber-600 border-amber-500/30", icon: "📐" },
-  BIOREGIONAL_MATCH: { key: "bioregional", color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30", icon: "🌍" },
+  PERIMETER_MATCH: { key: "perimeter", color: "bg-warning/15 text-warning-foreground border-warning/30", icon: "📐" },
+  BIOREGIONAL_MATCH: { key: "bioregional", color: "bg-success/15 text-success-foreground border-success/30", icon: "🌍" },
 };
 
 const DATASET_TYPE_ICONS: Record<string, typeof TreePine> = {
@@ -249,7 +249,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
               </Badge>
             )}
             {indicators?.eco_region && (
-              <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+              <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30">
                 🌿 {indicators.eco_region.eco_region_name}
               </Badge>
             )}
@@ -306,7 +306,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
       {/* ═══ SECTION 2: ENVIRONMENTAL INDICATORS ═══ */}
       <section className="space-y-4">
         <h3 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
-          <Database className="h-4 w-4 text-emerald-600" /> {t("livingDashboard.environmentalIndicators")}
+          <Database className="h-4 w-4 text-success-foreground" /> {t("livingDashboard.environmentalIndicators")}
           <span className="text-muted-foreground font-normal text-sm">{t("livingDashboard.datasetsCount", { count: matches?.length ?? 0 })}</span>
         </h3>
 
@@ -429,7 +429,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                         <circle cx="18" cy="18" r="15.9" fill="none" className="stroke-muted" strokeWidth="3" />
                         <circle cx="18" cy="18" r="15.9" fill="none"
                           className={cn(
-                            d.avg_health_index < 30 ? "stroke-destructive" :
+ d.avg_health_index < 30 ? "stroke-destructive" :
                             d.avg_health_index < 60 ? "stroke-warning" :
                             d.avg_health_index < 80 ? "stroke-accent" : "stroke-success"
                           )}
@@ -548,7 +548,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
 
 /* ─── Dataset status card ─── */
 const STATUS_CONFIG: Record<string, { key: string; className: string }> = {
-  ok: { key: "live", className: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" },
+  ok: { key: "live", className: "bg-success/15 text-success-foreground border-success/30" },
   unavailable: { key: "unavailable", className: "bg-destructive/15 text-destructive border-destructive/30" },
   no_data: { key: "noData", className: "bg-muted text-muted-foreground border-border" },
 };

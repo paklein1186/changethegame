@@ -117,11 +117,11 @@ export function StripeConnectSection() {
               </div>
             </div>
             {isComplete ? (
-              <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+              <Badge className="bg-success/10 text-success-foreground ">
                 <CheckCircle className="h-3 w-3 mr-1" /> {t("uiStripeConnectSection.connected")}
               </Badge>
             ) : isConnected ? (
-              <Badge variant="secondary" className="text-amber-700 dark:text-amber-400">
+              <Badge variant="secondary" className="text-warning-foreground ">
                 <AlertTriangle className="h-3 w-3 mr-1" /> {t("uiStripeConnectSection.onboardingIncomplete")}
               </Badge>
             ) : (
@@ -132,11 +132,11 @@ export function StripeConnectSection() {
           {isComplete && (
             <div className="text-sm text-muted-foreground space-y-1">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                <CheckCircle className="h-3.5 w-3.5 text-success-foreground" />
                 <span>{t("uiStripeConnectSection.chargesEnabled")}</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                <CheckCircle className="h-3.5 w-3.5 text-success-foreground" />
                 <span>{t("uiStripeConnectSection.payoutsEnabled")}</span>
               </div>
             </div>

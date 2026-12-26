@@ -3,7 +3,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("rounded-2xl border bg-card text-card-foreground shadow-card transition-all duration-200 hover:shadow-card-hover", className)} {...props} />
+  // L'ombre ne grandit au survol que si la carte se clique (onClick, ou dans un lien) : sinon elle promet une action
+  // qui n'existe pas (audit design du 26/12).
+  <div ref={ref} className={cn("rounded-2xl border bg-card text-card-foreground shadow-card transition-shadow duration-200 [a:hover>&]:shadow-card-hover", props.onClick && "cursor-pointer hover:shadow-card-hover", className)} {...props} />
 ));
 Card.displayName = "Card";
 

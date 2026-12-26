@@ -97,7 +97,7 @@ export function LanguageSettingsTab() {
               key={lang.code}
               onClick={() => toggleLang(lang.code)}
               className={cn(
-                "w-full flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all",
+ "w-full flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all",
                 localCodes.includes(lang.code)
                   ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border hover:border-primary/30"

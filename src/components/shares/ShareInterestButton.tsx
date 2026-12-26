@@ -24,7 +24,7 @@ export function ShareInterestButton({ shareClass, quantity, variant, size, class
 export function SharePurchaseClosedNote({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
   return (
-    <div className={`rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm ${className}`} role="note">
+    <div className={`rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm ${className}`} role="note">
       <p className="font-semibold text-foreground">{t("shareInterest.closedTitle")}</p>
       <p className="text-muted-foreground mt-1">{t("shareInterest.closedBody")}</p>
     </div>

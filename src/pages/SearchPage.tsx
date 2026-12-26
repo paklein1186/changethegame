@@ -21,8 +21,8 @@ import { translateTopicName } from "@/lib/entityLabels";
 
 const TYPE_META: Record<SearchResultType, { label: string; icon: typeof Users; color: string }> = {
   USER: { get label() { return i18n.t("uiSearchPage.users"); }, icon: Users, color: "text-blue-600" },
-  GUILD: { get label() { return i18n.t("uiSearchPage.guilds"); }, icon: Shield, color: "text-emerald-600" },
-  QUEST: { get label() { return i18n.t("uiSearchPage.quests"); }, icon: Compass, color: "text-amber-600" },
+  GUILD: { get label() { return i18n.t("uiSearchPage.guilds"); }, icon: Shield, color: "text-success-foreground" },
+  QUEST: { get label() { return i18n.t("uiSearchPage.quests"); }, icon: Compass, color: "text-warning-foreground" },
   SERVICE: { get label() { return i18n.t("uiSearchPage.services"); }, icon: Briefcase, color: "text-rose-600" },
   COMPANY: { get label() { return i18n.t("uiSearchPage.companies"); }, icon: Building2, color: "text-cyan-600" },
   TERRITORY: { get label() { return i18n.t("uiSearchPage.territories"); }, icon: MapPin, color: "text-orange-600" },

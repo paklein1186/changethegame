@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 const STATUS_OPTIONS = ["NEW", "REVIEWED", "IMPLEMENTED", "DISMISSED"] as const;
 const STATUS_COLORS: Record<string, string> = {
   NEW: "bg-blue-500/10 text-blue-600 border-blue-200",
-  REVIEWED: "bg-amber-500/10 text-amber-600 border-amber-200",
-  IMPLEMENTED: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
+  REVIEWED: "bg-warning/10 text-warning-foreground border-warning/30",
+  IMPLEMENTED: "bg-success/10 text-success-foreground border-success/30",
   DISMISSED: "bg-muted text-muted-foreground border-border",
 };
 
@@ -65,7 +65,7 @@ export default function AdminFeatureSuggestions() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h1 className="text-xl font-display font-bold flex items-center gap-2">
-          <Lightbulb className="h-5 w-5 text-amber-500" />
+          <Lightbulb className="h-5 w-5 text-warning-foreground" />
           {t("uiAdminFeatureSuggestions.featureSuggestionsIdeas")}
         </h1>
         <div className="flex gap-2">
@@ -116,7 +116,7 @@ export default function AdminFeatureSuggestions() {
                     </Badge>
                     <Badge variant="outline" className="text-[11px]">{s.persona_at_time}</Badge>
                     <Badge variant="outline" className="text-[11px]">{s.source}</Badge>
-                    {s.user_explicit && <Badge variant="outline" className="text-[11px] border-amber-300 text-amber-600">explicit</Badge>}
+                    {s.user_explicit && <Badge variant="outline" className="text-[11px] border-warning/30 text-warning-foreground">explicit</Badge>}
                     {s.interpreted_action_type && (
                       <Badge variant="outline" className="text-[11px]">{s.interpreted_action_type}</Badge>
                     )}
@@ -194,7 +194,7 @@ export default function AdminFeatureSuggestions() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[11px] h-6 px-2 text-emerald-600"
+                        className="text-[11px] h-6 px-2 text-success-foreground"
                         onClick={() => updateMutation.mutate({ id: s.id, status: "REVIEWED" })}
                       >
                         <Check className="h-3 w-3 mr-1" /> {t("uiAdminFeatureSuggestions.markReviewed")}

@@ -64,9 +64,9 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     key: "ctg",
     emoji: "🌱",
     get label() { return i18n.t("uiEconomyOnboarding.ctgContributionToken"); },
-    color: "bg-emerald-100 dark:bg-emerald-950/40",
-    textColor: "text-emerald-700 dark:text-emerald-300",
-    borderColor: "border-emerald-200 dark:border-emerald-800",
+    color: "bg-success/10 ",
+    textColor: "text-success-foreground ",
+    borderColor: "border-success/30 ",
     badge: "Commons token",
     tagline: "Earned by doing, not by buying.",
     howEarned: "Completing quests & subtasks, governance votes, meetings, mentorship, documentation",
@@ -320,7 +320,7 @@ export function EconomyModal({ open, onClose, persona = "UNSET", mode = "full" }
                     key={i}
                     onClick={() => setStep(i)}
                     className={cn(
-                      "h-1.5 rounded-full transition-all",
+ "h-1.5 rounded-full transition-all",
                       i === step ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30"
                     )}
                   />

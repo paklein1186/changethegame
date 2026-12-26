@@ -124,7 +124,7 @@ export function BountyBoard() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 mb-1">
-        <Pin className="h-4 w-4 text-amber-600" />
+        <Pin className="h-4 w-4 text-warning-foreground" />
         <h3 className="font-display text-sm font-semibold">{t("uiBountyBoard.bountyBoard")}</h3>
         <Badge variant="secondary" className="text-[11px]">{bounties.length} active</Badge>
       </div>
@@ -141,14 +141,14 @@ export function BountyBoard() {
             key={bounty.id}
             className={`rounded-xl border overflow-hidden transition-all ${
               isClaimed
-                ? "border-emerald-200 dark:border-emerald-800/40 opacity-75"
-                : "border-amber-200/60 dark:border-amber-800/40 hover:shadow-md"
+                ? "border-success/30  opacity-75"
+                : "border-warning/60  hover:shadow-md"
             }`}
           >
             {/* Header gradient */}
             <div className={`px-4 py-2.5 ${
               isClaimed
-                ? "bg-emerald-50 dark:bg-emerald-950/30"
+                ? "bg-success/10 "
                 : "bg-gradient-to-r from-amber-50 to-emerald-50 dark:from-amber-950/20 dark:to-emerald-950/20"
             }`}>
               <div className="flex items-center justify-between gap-2">
@@ -157,7 +157,7 @@ export function BountyBoard() {
                   <h4 className="text-sm font-semibold truncate">{bounty.title}</h4>
                 </div>
                 <Badge
-                  className="shrink-0 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-700 shadow-[0_0_8px_rgba(16,185,129,0.15)]"
+                  className="shrink-0 bg-success/10 text-success-foreground border-success/30  shadow-[0_0_8px_rgba(16,185,129,0.15)]"
                 >
                   <Sprout className="h-3 w-3 mr-1" />
                   {bounty.ctg_reward} $CTG
@@ -181,7 +181,7 @@ export function BountyBoard() {
 
               <div className="flex justify-end">
                 {isClaimed ? (
-                  <Badge variant="outline" className="text-xs text-emerald-600 dark:text-emerald-400 border-emerald-300 dark:border-emerald-700">
+                  <Badge variant="outline" className="text-xs text-success-foreground border-success/30 ">
                     <Check className="h-3 w-3 mr-1" />
                     {claim?.verified ? t("uiBountyBoard.verified") : t("uiBountyBoard.claimedPendingVerification")}
                   </Badge>
@@ -190,7 +190,7 @@ export function BountyBoard() {
                     size="sm"
                     onClick={() => handleClaim(bounty)}
                     disabled={!!claiming}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+                    className="bg-success hover:bg-success text-white gap-1.5"
                   >
                     {claiming === bounty.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

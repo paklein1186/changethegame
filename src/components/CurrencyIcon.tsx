@@ -17,13 +17,13 @@ const CURRENCY_MAP: Record<CurrencyType, CurrencyConfig> = {
     icon: CircleDollarSign,
     get label() { return i18n.t("uiCurrencyIcon.coins"); },
     get tooltip() { return i18n.t("uiCurrencyIcon.coinsFiatBackedMissionCurrency1"); },
-    colorClass: "text-amber-600 dark:text-amber-400",
+    colorClass: "text-warning-foreground ",
   },
   ctg: {
     icon: Sprout,
     label: "$CTG",
     get tooltip() { return i18n.t("uiCurrencyIcon.ctgEarnedByContributingToThe"); },
-    colorClass: "text-emerald-600 dark:text-emerald-400",
+    colorClass: "text-success-foreground ",
   },
   credits: {
     icon: Zap,
@@ -64,7 +64,7 @@ export function CurrencyIcon({
   const Icon = config.icon;
   const iconEl = (
     <Icon className={cn(colorClassName ?? config.colorClass, className)} {...props} />
-  );
+ );
 
   if (!showTooltip) return iconEl;
 

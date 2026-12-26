@@ -48,7 +48,7 @@ const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
   TODO: "bg-muted text-muted-foreground",
   IN_PROGRESS: "bg-primary/10 text-primary",
-  DONE: "bg-emerald-500/10 text-emerald-600",
+  DONE: "bg-success/10 text-success-foreground",
 };
 
 // ── Today's Goals (resets daily at 9am) ──
@@ -1006,7 +1006,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
             </Badge>
           )}
           {todayGoals.size > 0 && (
-            <Badge variant="outline" className="text-xs ml-1 border-amber-400/50 text-amber-600">
+            <Badge variant="outline" className="text-xs ml-1 border-warning/50 text-warning-foreground">
               ☀ {todayGoals.size} today
             </Badge>
           )}
@@ -1089,7 +1089,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                 key={ent.id}
                 onClick={() => toggleEntityFilter(ent.id)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all",
+ "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all",
                   active
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-foreground"
@@ -1152,8 +1152,8 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span className="flex flex-col items-center gap-0.5 cursor-help">
-                        <Sun className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-amber-500" />
-                        <span className="text-[11px] text-amber-500 font-medium leading-none">{t("uiMyTaskBoard.today")}</span>
+                        <Sun className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-warning-foreground" />
+                        <span className="text-[11px] text-warning-foreground font-medium leading-none">{t("uiMyTaskBoard.today")}</span>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="top" className="text-xs">
@@ -1207,7 +1207,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                 }
 
                 rows.push(
-                <tr key={key} className={cn("border-t border-border group hover:bg-accent/30 transition-colors", todayGoals.has(key) && "bg-amber-500/5")}>
+                <tr key={key} className={cn("border-t border-border group hover:bg-accent/30 transition-colors", todayGoals.has(key) && "bg-warning/5")}>
                   <td className="px-1.5 sm:px-3 py-1.5 sm:py-2.5">
                     <Checkbox
                       checked={task.workState === "DONE"}
@@ -1220,7 +1220,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                       checked={todayGoals.has(key)}
                       onCheckedChange={() => toggleTodayGoal(key, task.source === "personal" ? "personal_task" : task.source === "quest" ? "quest" : "quest_subtask", task.id)}
                       className={cn(
-                        "h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-sm border-amber-400/60 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500",
+ "h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-sm border-warning/60 data-[state=checked]:bg-warning data-[state=checked]:border-warning",
                       )}
                     />
                   </td>
@@ -1247,7 +1247,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                       <div className="flex items-center gap-1">
                         <span
                           className={cn(
-                            "text-xs sm:text-sm cursor-pointer line-clamp-2 break-words",
+ "text-xs sm:text-sm cursor-pointer line-clamp-2 break-words",
                             task.workState === "DONE" && "line-through text-muted-foreground",
                           )}
                           onDoubleClick={() => startEditing(task)}
@@ -1318,7 +1318,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                       onValueChange={(v) => handleStatusChange(task, v)}
                     >
                       <SelectTrigger className={cn(
-                        "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
+ "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
                         STATUS_COLORS[task.workState] || STATUS_COLORS.TODO,
                       )}>
                         <span className="flex items-center justify-center md:hidden">
@@ -1424,7 +1424,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
               );
             }
             return (
-              <div key={key} className={cn("rounded-lg border border-border p-3 flex items-start gap-2 group", todayGoals.has(key) && "bg-amber-500/5")}>
+              <div key={key} className={cn("rounded-lg border border-border p-3 flex items-start gap-2 group", todayGoals.has(key) && "bg-warning/5")}>
                 <Checkbox
                   checked={task.workState === "DONE"}
                   onCheckedChange={(checked) => handleCheckboxToggle(task, !!checked)}
@@ -1436,7 +1436,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                 </div>
                 <Select value={task.workState} onValueChange={(v) => handleStatusChange(task, v)}>
                   <SelectTrigger className={cn(
-                    "h-7 w-8 text-[11px] font-medium px-1.5 py-0 border-none shadow-none rounded-full [&>svg:last-child]:hidden",
+ "h-7 w-8 text-[11px] font-medium px-1.5 py-0 border-none shadow-none rounded-full [&>svg:last-child]:hidden",
                     STATUS_COLORS[task.workState] || STATUS_COLORS.TODO,
                   )}>
                     <span className="flex items-center justify-center">
@@ -1640,7 +1640,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   </div>
                   <Slider min={0} max={15} step={1} value={[convertCtgPercent]} onValueChange={([v]) => setConvertCtgPercent(v)} />
                 </div>
-                <p className="text-sm font-bold text-emerald-600">
+                <p className="text-sm font-bold text-success-foreground">
                   {t("uiMyTaskBoard.contributorShare")} {100 - convertGuildPercent - convertTerritoryPercent - convertCtgPercent}%
                 </p>
               </div>

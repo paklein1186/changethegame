@@ -308,7 +308,7 @@ export default function MethodologyDetail() {
               <Languages className="h-3.5 w-3.5" />
               {reading.shownIn && <span>{t(`methodologies.translation.shownIn.${reading.shownIn}`)}</span>}
               {reading.toReview && (
-                <Badge variant="outline" className="border-amber-500/40 text-amber-700" title={t("methodologies.translation.toReviewHint")}>
+                <Badge variant="outline" className="border-warning/40 text-warning-foreground" title={t("methodologies.translation.toReviewHint")}>
                   {t("methodologies.translation.toReview")}
                 </Badge>
               )}
@@ -445,7 +445,7 @@ export default function MethodologyDetail() {
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <PersonChip person={p} />
                   {p.status === "recognised"
-                    ? <Badge className="bg-emerald-500/10 text-emerald-700 border-0 gap-1"><BadgeCheck className="h-3 w-3" />{t("methodologies.practitioners.recognised")}</Badge>
+                    ? <Badge className="bg-success/10 text-success-foreground border-0 gap-1"><BadgeCheck className="h-3 w-3" />{t("methodologies.practitioners.recognised")}</Badge>
                     : <Badge variant="outline">{t("methodologies.practitioners.declared")}</Badge>}
                   {p.note && <span className="text-xs text-muted-foreground">{p.note}</span>}
                 </div>

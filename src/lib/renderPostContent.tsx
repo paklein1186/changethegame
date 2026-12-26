@@ -146,7 +146,7 @@ function renderWithUrls(
         target="_blank"
         rel="noopener noreferrer"
         className={
-          options?.onDark
+ options?.onDark
             ? "underline decoration-white/40 hover:decoration-white text-white/90 break-all"
             : "text-primary underline decoration-primary/40 hover:decoration-primary break-all"
         }

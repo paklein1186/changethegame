@@ -315,10 +315,10 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
 
         {/* Contract governance warning */}
         {activeContract && (
-          <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-600 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 p-2.5 text-xs">
+            <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground mt-0.5 shrink-0" />
             <div>
-              <span className="font-medium text-amber-700">{t("distributeCompensation.activeContract", { title: activeContract.title })}</span>
+              <span className="font-medium text-warning-foreground">{t("distributeCompensation.activeContract", { title: activeContract.title })}</span>
               <p className="text-muted-foreground mt-0.5">
                 {t("distributeCompensation.contractHint")}
               </p>
@@ -355,8 +355,8 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
                         </div>
                       </td>
                       <td className="p-2 text-right text-primary font-medium">{c.total_fmv.toFixed(0)}</td>
-                      <td className="p-2 text-right text-emerald-600">{c.total_compensated.toFixed(0)}</td>
-                      <td className="p-2 text-right text-amber-600">{c.remaining.toFixed(0)}</td>
+                      <td className="p-2 text-right text-success-foreground">{c.total_compensated.toFixed(0)}</td>
+                      <td className="p-2 text-right text-warning-foreground">{c.remaining.toFixed(0)}</td>
                       <td className="p-2">
                         <Progress value={c.pct_compensated} className="h-1.5" />
                       </td>

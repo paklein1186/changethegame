@@ -169,9 +169,9 @@ export function QuestAffiliationsTab({ questId, quest }: Props) {
   const statusBadge = (status: string) => {
     switch (status) {
       case "PENDING":
-        return <Badge variant="outline" className="text-[11px] gap-1 text-amber-600 border-amber-300"><Clock className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.pending")}</Badge>;
+        return <Badge variant="outline" className="text-[11px] gap-1 text-warning-foreground border-warning/30"><Clock className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.pending")}</Badge>;
       case "APPROVED":
-        return <Badge variant="outline" className="text-[11px] gap-1 text-emerald-600 border-emerald-300"><CheckCircle2 className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.approved")}</Badge>;
+        return <Badge variant="outline" className="text-[11px] gap-1 text-success-foreground border-success/30"><CheckCircle2 className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.approved")}</Badge>;
       case "REJECTED":
         return <Badge variant="outline" className="text-[11px] gap-1 text-destructive border-destructive/30"><XCircle className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.declined")}</Badge>;
       default:

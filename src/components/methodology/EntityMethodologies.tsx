@@ -104,7 +104,7 @@ export function EntityMethodologies({ entityType, entityId, entityName, canCreat
                     <Avatar className="h-4 w-4"><AvatarImage src={p.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{p.name?.[0] ?? "?"}</AvatarFallback></Avatar>
                     {p.name ?? "—"}
                     {p.status === "recognised" && (
-                      <Badge className="h-4 px-1 bg-emerald-500/10 text-emerald-700 border-0" title={t("methodologies.practitioners.recognised")}>
+                      <Badge className="h-4 px-1 bg-success/10 text-success-foreground border-0" title={t("methodologies.practitioners.recognised")}>
                         <BadgeCheck className="h-3 w-3" />
                       </Badge>
                     )}

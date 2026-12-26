@@ -25,8 +25,8 @@ interface Props {
 
 const MATCH_LEVEL_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
   STRICT_MATCH: { get label() { return i18n.t("uiEnvironmentalDataOverview.strict"); }, color: "bg-blue-500/15 text-blue-600 border-blue-500/30", icon: "🎯" },
-  PERIMETER_MATCH: { get label() { return i18n.t("uiEnvironmentalDataOverview.perimeter"); }, color: "bg-amber-500/15 text-amber-600 border-amber-500/30", icon: "📐" },
-  BIOREGIONAL_MATCH: { get label() { return i18n.t("uiEnvironmentalDataOverview.bioregional"); }, color: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30", icon: "🌍" },
+  PERIMETER_MATCH: { get label() { return i18n.t("uiEnvironmentalDataOverview.perimeter"); }, color: "bg-warning/15 text-warning-foreground border-warning/30", icon: "📐" },
+  BIOREGIONAL_MATCH: { get label() { return i18n.t("uiEnvironmentalDataOverview.bioregional"); }, color: "bg-success/15 text-success-foreground border-success/30", icon: "🌍" },
 };
 
 const DATASET_TYPE_ICONS: Record<string, typeof TreePine> = {
@@ -37,7 +37,7 @@ const DATASET_TYPE_ICONS: Record<string, typeof TreePine> = {
 };
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  ok: { get label() { return i18n.t("uiEnvironmentalDataOverview.live"); }, className: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30" },
+  ok: { get label() { return i18n.t("uiEnvironmentalDataOverview.live"); }, className: "bg-success/15 text-success-foreground border-success/30" },
   unavailable: { get label() { return i18n.t("uiEnvironmentalDataOverview.unavailable"); }, className: "bg-destructive/15 text-destructive border-destructive/30" },
   no_data: { get label() { return i18n.t("uiEnvironmentalDataOverview.noData"); }, className: "bg-muted text-muted-foreground border-border" },
 };
@@ -84,8 +84,8 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
       {/* Header */}
       <div className="flex items-center justify-between">
         <button onClick={() => setExpanded(!expanded)} className="flex items-center gap-2 group">
-          <div className="h-9 w-9 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-            <Database className="h-4.5 w-4.5 text-emerald-600" />
+          <div className="h-9 w-9 rounded-xl bg-success/15 flex items-center justify-center">
+            <Database className="h-4.5 w-4.5 text-success-foreground" />
           </div>
           <div className="text-left">
             <h3 className="font-display text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
@@ -118,7 +118,7 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
               </Badge>
             )}
             {indicators?.eco_region && (
-              <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+              <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30">
                 🌿 {indicators.eco_region.eco_region_code}
               </Badge>
             )}

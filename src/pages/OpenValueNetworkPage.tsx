@@ -118,7 +118,7 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
               {t("ovnPage.liveTitle")}
             </h2>
             <Badge variant="outline" className="text-[11px] border-primary/30 text-primary">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-success mr-1 animate-pulse" />
               {t("ovnPage.liveLabel")}
             </Badge>
           </div>
@@ -277,7 +277,7 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
                   <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                     <span>{format(new Date(q.created_at), "dd MMM yyyy")}</span>
                     {q.coins_budget > 0 && (
-                      <Badge variant="outline" className="text-[11px] border-emerald-500/30 text-emerald-600">
+                      <Badge variant="outline" className="text-[11px] border-success/30 text-success-foreground">
                         🟩 {q.coins_budget}
                       </Badge>
                     )}

@@ -17,19 +17,19 @@ import {
 
 const ACTION_META: Record<string, { label: string; icon: typeof History; color: string; revertable?: boolean }> = {
   post_created: { get label() { return i18n.t("uiActivityHistoryTab.createdAPost"); }, icon: FileText, color: "text-blue-500", revertable: true },
-  comment_created: { get label() { return i18n.t("uiActivityHistoryTab.commented"); }, icon: MessageSquare, color: "text-green-500", revertable: true },
+  comment_created: { get label() { return i18n.t("uiActivityHistoryTab.commented"); }, icon: MessageSquare, color: "text-success-foreground", revertable: true },
   post_upvoted: { get label() { return i18n.t("uiActivityHistoryTab.upvotedAPost"); }, icon: Heart, color: "text-pink-500", revertable: true },
   quest_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedAQuest"); }, icon: Swords, color: "text-orange-500", revertable: true },
-  quest_highlighted: { get label() { return i18n.t("uiActivityHistoryTab.highlightedAQuest"); }, icon: Swords, color: "text-yellow-500", revertable: true },
+  quest_highlighted: { get label() { return i18n.t("uiActivityHistoryTab.highlightedAQuest"); }, icon: Swords, color: "text-warning-foreground", revertable: true },
   guild_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedAGuild"); }, icon: UserPlus, color: "text-purple-500" },
   company_joined: { get label() { return i18n.t("uiActivityHistoryTab.joinedACompany"); }, icon: UserPlus, color: "text-indigo-500" },
   followed: { get label() { return i18n.t("uiActivityHistoryTab.followed"); }, icon: Heart, color: "text-pink-400", revertable: true },
   course_enrolled: { get label() { return i18n.t("uiActivityHistoryTab.enrolledInACourse"); }, icon: FileText, color: "text-cyan-500" },
-  event_registered: { get label() { return i18n.t("uiActivityHistoryTab.registeredForAnEvent"); }, icon: FileText, color: "text-emerald-500" },
-  quest_deleted: { get label() { return i18n.t("uiActivityHistoryTab.deletedAQuest"); }, icon: Trash2, color: "text-red-500", revertable: true },
-  subtask_deleted: { get label() { return i18n.t("uiActivityHistoryTab.deletedASubtask"); }, icon: Trash2, color: "text-red-400" },
-  subtask_completed: { get label() { return i18n.t("uiActivityHistoryTab.completedASubtask"); }, icon: CheckSquare, color: "text-green-600" },
-  quest_funded: { get label() { return i18n.t("uiActivityHistoryTab.fundedAQuest"); }, icon: Coins, color: "text-emerald-600" },
+  event_registered: { get label() { return i18n.t("uiActivityHistoryTab.registeredForAnEvent"); }, icon: FileText, color: "text-success-foreground" },
+  quest_deleted: { get label() { return i18n.t("uiActivityHistoryTab.deletedAQuest"); }, icon: Trash2, color: "text-destructive", revertable: true },
+  subtask_deleted: { get label() { return i18n.t("uiActivityHistoryTab.deletedASubtask"); }, icon: Trash2, color: "text-destructive" },
+  subtask_completed: { get label() { return i18n.t("uiActivityHistoryTab.completedASubtask"); }, icon: CheckSquare, color: "text-success-foreground" },
+  quest_funded: { get label() { return i18n.t("uiActivityHistoryTab.fundedAQuest"); }, icon: Coins, color: "text-success-foreground" },
 };
 
 export function ActivityHistoryTab() {

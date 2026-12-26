@@ -159,7 +159,7 @@ export function AdminBountiesTab() {
                     <TableRow key={b.id}>
                       <TableCell className="font-medium text-sm max-w-[200px] truncate">{b.title}</TableCell>
                       <TableCell><Badge variant="outline" className="text-[11px]">{b.action_type}</Badge></TableCell>
-                      <TableCell className="text-right font-semibold text-emerald-600 dark:text-emerald-400">{b.ctg_reward}</TableCell>
+                      <TableCell className="text-right font-semibold text-success-foreground ">{b.ctg_reward}</TableCell>
                       <TableCell className="text-right">{b.claimed_slots}/{b.total_slots}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{format(new Date(b.ends_at), "dd/MM/yy HH:mm")}</TableCell>
                       <TableCell>

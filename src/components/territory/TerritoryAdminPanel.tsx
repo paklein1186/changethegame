@@ -251,7 +251,7 @@ function MemberManagementSection({ territoryId }: SectionProps) {
           </div>
           {m.xp_total && (
             <Badge variant="outline" className="text-[11px] shrink-0">
-              <Zap className="h-3 w-3 mr-1 text-amber-500" />
+              <Zap className="h-3 w-3 mr-1 text-warning-foreground" />
               {m.xp_total} XP
             </Badge>
           )}
@@ -392,7 +392,7 @@ function StewardDelegationSection({ territoryId }: SectionProps) {
               </Avatar>
               <span className="text-foreground">{s.name}</span>
               {s.tags?.includes("pioneer") && (
-                <Badge className="text-[11px] h-4 bg-amber-500/15 text-amber-600 border-amber-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.pioneer")}</Badge>
+                <Badge className="text-[11px] h-4 bg-warning/15 text-warning-foreground border-warning/30 ml-auto">{t("territoryAdmin.stewardDelegation.pioneer")}</Badge>
               )}
               {s.tags?.includes("co-steward") && (
                 <Badge className="text-[11px] h-4 bg-blue-500/15 text-blue-600 border-blue-500/30 ml-auto">{t("territoryAdmin.stewardDelegation.coSteward")}</Badge>
@@ -448,7 +448,7 @@ function EconomyToolsSection({ territoryId, territoryName, currentUserXpLevel }:
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+      <div className="rounded-xl border border-warning/20 bg-warning/5 p-3">
         <p className="text-xs text-muted-foreground">
           {t("territoryAdmin.economyTools.warning")}
         </p>
@@ -558,7 +558,7 @@ function AdminSectionCard({
         <CardHeader className="pb-3 pt-4 px-4">
           <div className="flex items-center gap-3">
             <div className={cn(
-              "h-9 w-9 rounded-lg flex items-center justify-center shrink-0",
+ "h-9 w-9 rounded-lg flex items-center justify-center shrink-0",
               locked ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
             )}>
               {locked ? <Lock className="h-4 w-4" /> : <Icon className="h-4.5 w-4.5" />}
@@ -633,7 +633,7 @@ export function TerritoryAdminPanel({
       {/* XP ladder hint */}
       <div className="rounded-xl bg-muted/30 border border-border/40 p-3">
         <div className="flex items-center gap-2 mb-2">
-          <Trophy className="h-3.5 w-3.5 text-amber-500" />
+          <Trophy className="h-3.5 w-3.5 text-warning-foreground" />
           <span className="text-xs font-medium text-foreground">{t("territoryAdmin.xpLadderHint")}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -641,7 +641,7 @@ export function TerritoryAdminPanel({
             <div
               key={lvl}
               className={cn(
-                "text-[11px] px-2 py-0.5 rounded-full border",
+ "text-[11px] px-2 py-0.5 rounded-full border",
                 currentUserXpLevel >= lvl
                   ? "bg-success/10 text-success border-success/30"
                   : "bg-muted text-muted-foreground border-border"

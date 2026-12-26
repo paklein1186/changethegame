@@ -117,7 +117,7 @@ export function PiPanel() {
             exit={{ x: "-100%" }}
             transition={{ type: "spring", stiffness: 400, damping: 35 }}
             className={cn(
-              "fixed z-[56] top-0 bottom-0 left-0 flex flex-col bg-card border-r border-border",
+ "fixed z-[56] top-0 bottom-0 left-0 flex flex-col bg-card border-r border-border",
               isFullscreen ? "w-screen" : "",
               !isFullscreen && "shadow-[4px_0_12px_rgba(0,0,0,0.06)]"
             )}
@@ -158,7 +158,7 @@ export function PiPanel() {
             {/* Collapsible: Recent Quests */}
             <div
               className={cn(
-                "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
+ "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
                 questsOpen ? "max-h-[300px]" : "max-h-[36px]"
               )}
             >
@@ -176,7 +176,7 @@ export function PiPanel() {
             {/* Collapsible: Recent Conversations */}
             <div
               className={cn(
-                "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
+ "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
                 convsOpen ? "max-h-[300px]" : "max-h-[36px]"
               )}
             >

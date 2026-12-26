@@ -220,7 +220,7 @@ export function NeedsExplore() {
             aria-checked={scope === value}
             onClick={() => setScope(value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all",
+ "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium border transition-all",
               scope === value
                 ? "bg-primary text-primary-foreground border-primary"
                 : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",

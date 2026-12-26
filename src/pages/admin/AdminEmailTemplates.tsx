@@ -334,7 +334,7 @@ export default function AdminEmailTemplates() {
                 key={t.key}
                 onClick={() => setSelectedKey(t.key)}
                 className={cn(
-                  "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
+ "w-full text-left px-3 py-2 rounded-lg text-sm transition-colors",
                   (selectedKey ?? templates[0]?.key) === t.key
                     ? "bg-primary text-primary-foreground"
                     : "hover:bg-muted text-muted-foreground hover:text-foreground"

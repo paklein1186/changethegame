@@ -43,18 +43,18 @@ export function CTGBalanceBadge({ balance, lifetimeEarned = 0, size = "md", show
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center rounded-full font-medium transition-all",
+ "inline-flex items-center rounded-full font-medium transition-all",
         sizeClasses[size],
         isEmpty
           ? "bg-muted text-muted-foreground"
-          : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-        glowing && "ring-2 ring-emerald-400/60 shadow-[0_0_12px_rgba(16,185,129,0.4)] animate-pulse",
+          : "bg-success/10 text-success-foreground  ",
+        glowing && "ring-2 ring-success/60 shadow-[0_0_12px_rgba(16,185,129,0.4)] animate-pulse",
         onClick && "cursor-pointer hover:opacity-80",
         !onClick && "cursor-default",
       )}
     >
       <span className={iconSize[size]}>{tier.icon}</span>
-      {isEmpty ? (
+ {isEmpty ? (
         <span className="whitespace-nowrap">
           0 <span className="font-normal opacity-75">$CTG</span>
         </span>

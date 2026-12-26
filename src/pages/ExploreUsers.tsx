@@ -455,7 +455,7 @@ function UserCardGrid({ users, isLoggedIn }: { users: ExploreUser[]; isLoggedIn:
 
   return (
     <div className={gridClassName}>
-      {users.map((u) => (
+ {users.map((u) => (
         <UserCard key={u.id} user={u} isLoggedIn={isLoggedIn} isFollowed={followedIds.has(u.user_id)} trustSummary={trustMap?.[u.user_id]} />
       ))}
     </div>

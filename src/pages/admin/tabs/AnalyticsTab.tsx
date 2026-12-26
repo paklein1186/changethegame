@@ -173,7 +173,7 @@ export function AnalyticsTab() {
   const loading = loadingReal || loadingCounts;
 
   const LiveLabel = () => (
-    <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">LIVE</Badge>
+    <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-success-foreground border-success bg-success/10 ">LIVE</Badge>
   );
 
   return (

@@ -209,7 +209,7 @@ export function MyServicesPanel({ userId }: { userId: string }) {
                   </Badge>
                 </div>
               </div>
-              <Badge className={svc.is_active ? "bg-emerald-500/10 text-emerald-600 border-0" : "bg-muted text-muted-foreground border-0"}>
+              <Badge className={svc.is_active ? "bg-success/10 text-success-foreground border-0" : "bg-muted text-muted-foreground border-0"}>
                 {svc.is_active ? t("uiMyServicesPanel.active") : t("uiMyServicesPanel.paused")}
               </Badge>
             </div>

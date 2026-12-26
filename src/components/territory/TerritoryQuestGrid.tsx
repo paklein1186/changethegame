@@ -152,17 +152,17 @@ function useTerritoryQuestsAndEntities(territoryId: string) {
 
 /* ── Quest nature config ── */
 const QUEST_NATURE_CONFIG: Record<string, { key: string; icon: React.ElementType; color: string }> = {
-  IDEA: { key: "idea", icon: Lightbulb, color: "text-yellow-500" },
+  IDEA: { key: "idea", icon: Lightbulb, color: "text-warning-foreground" },
   ACHIEVEMENT: { key: "achievement", icon: Star, color: "text-violet-500" },
   ONGOING_PROJECT: { key: "project", icon: Layers, color: "text-blue-500" },
-  MISSION: { key: "mission", icon: Target, color: "text-red-500" },
+  MISSION: { key: "mission", icon: Target, color: "text-destructive" },
 };
 
 /* ── Entity type config ── */
 const ENTITY_CONFIG: Record<string, { icon: React.ElementType; color: string; prefix: string; key: string }> = {
-  guild: { icon: Shield, color: "text-amber-500", prefix: "/guilds", key: "guild" },
+  guild: { icon: Shield, color: "text-warning-foreground", prefix: "/guilds", key: "guild" },
   company: { icon: Building2, color: "text-slate-500", prefix: "/companies", key: "org" },
-  natural_system: { icon: TreePine, color: "text-green-500", prefix: "/natural-systems", key: "nature" },
+  natural_system: { icon: TreePine, color: "text-success-foreground", prefix: "/natural-systems", key: "nature" },
 };
 
 const QUEST_NATURE_FILTERS = ["all", "IDEA", "ACHIEVEMENT", "ONGOING_PROJECT", "MISSION"] as const;
@@ -195,7 +195,7 @@ function QuestCard({ quest }: { quest: QuestItem }) {
               </Badge>
             )}
             {quest.reward_xp && quest.reward_xp > 0 && (
-              <span className="ml-auto flex items-center gap-0.5 text-[11px] text-amber-500 font-medium">
+              <span className="ml-auto flex items-center gap-0.5 text-[11px] text-warning-foreground font-medium">
                 <Zap className="h-3 w-3" /> {quest.reward_xp} XP
               </span>
             )}
@@ -291,7 +291,7 @@ export function TerritoryQuestGrid({
                 key={f}
                 onClick={() => setQuestFilter(f)}
                 className={cn(
-                  "inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-all",
+ "inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-all",
                   questFilter === f
                     ? "bg-primary text-primary-foreground border-primary"
                     : "border-border hover:border-primary/50 text-muted-foreground hover:text-foreground"
@@ -372,7 +372,7 @@ export function TerritoryQuestGrid({
       {naturalEntities.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <Leaf className="h-4 w-4 text-green-500" />
+            <Leaf className="h-4 w-4 text-success-foreground" />
             <h2 className="text-sm font-semibold text-foreground">{t("questGrid.naturalSystems")}</h2>
             <Badge variant="secondary" className="text-[11px]">{naturalEntities.length}</Badge>
           </div>

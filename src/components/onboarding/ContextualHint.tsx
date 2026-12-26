@@ -151,14 +151,14 @@ export function SectionBanner({
       titleClass: "text-foreground",
     },
     tip: {
-      wrapper: "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50",
-      icon: <Lightbulb className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />,
-      titleClass: "text-amber-900 dark:text-amber-200",
+      wrapper: "bg-warning/10  border-warning/30 ",
+      icon: <Lightbulb className="h-5 w-5 text-warning-foreground shrink-0 mt-0.5" />,
+      titleClass: "text-warning-foreground ",
     },
     economy: {
-      wrapper: "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/50",
+      wrapper: "bg-success/10  border-success/30 ",
       icon: <span className="text-lg shrink-0 mt-0.5">🌱</span>,
-      titleClass: "text-emerald-900 dark:text-emerald-200",
+      titleClass: "text-success-foreground ",
     },
   }[variant];
 
@@ -166,7 +166,7 @@ export function SectionBanner({
     <FrenchTextOverlay>
     <div
       className={cn(
-        "relative flex items-start gap-3 rounded-lg border p-4 my-4",
+ "relative flex items-start gap-3 rounded-lg border p-4 my-4",
         variantStyles.wrapper,
         className
       )}
@@ -213,7 +213,7 @@ export function HintTooltip({ content, learnMore, className }: HintTooltipProps)
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "inline-flex items-center justify-center h-4 w-4 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-colors",
+ "inline-flex items-center justify-center h-4 w-4 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-colors",
             className
           )}
           aria-label={t("uiContextualHint.moreInfo")}
@@ -264,7 +264,7 @@ export function EmptyHint({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center text-center py-12 px-6 rounded-xl border border-dashed border-border bg-muted/30",
+ "flex flex-col items-center justify-center text-center py-12 px-6 rounded-xl border border-dashed border-border bg-muted/30",
         className
       )}
     >

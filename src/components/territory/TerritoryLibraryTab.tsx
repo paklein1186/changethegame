@@ -236,7 +236,7 @@ function ExcerptCard({
         </div>
       )}
       <div className={cn(
-        "prose prose-sm dark:prose-invert max-w-none leading-[1.8] prose-headings:text-sm prose-headings:font-semibold prose-headings:mt-4 prose-headings:mb-2 prose-p:text-foreground/85 prose-p:mb-3 prose-li:text-foreground/85 prose-li:mb-1 prose-strong:text-foreground/90 prose-ul:my-2 prose-ol:my-2 prose-blockquote:border-primary/30 prose-blockquote:bg-primary/[0.03] prose-blockquote:rounded-lg prose-blockquote:py-1 prose-blockquote:px-3",
+ "prose prose-sm dark:prose-invert max-w-none leading-[1.8] prose-headings:text-sm prose-headings:font-semibold prose-headings:mt-4 prose-headings:mb-2 prose-p:text-foreground/85 prose-p:mb-3 prose-li:text-foreground/85 prose-li:mb-1 prose-strong:text-foreground/90 prose-ul:my-2 prose-ol:my-2 prose-blockquote:border-primary/30 prose-blockquote:bg-primary/[0.03] prose-blockquote:rounded-lg prose-blockquote:py-1 prose-blockquote:px-3",
         fullMode ? "text-[0.9rem]" : "text-sm"
       )}>
         <ReactMarkdown>{text || ""}</ReactMarkdown>
@@ -289,7 +289,7 @@ function ExcerptCard({
         onClick={(e) => { e.stopPropagation(); onUpvote(); }}
         disabled={upvotePending}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+ "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
           isUpvoted
             ? "bg-primary/10 text-primary border border-primary/30"
             : "bg-muted text-muted-foreground hover:bg-accent border border-transparent"
@@ -309,7 +309,7 @@ function ExcerptCard({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         className={cn(
-          "rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/20 transition-colors",
+ "rounded-2xl border border-border bg-card overflow-hidden hover:border-primary/20 transition-colors",
           isLong && "cursor-pointer"
         )}
         onClick={() => isLong && setExpanded(true)}
@@ -408,7 +408,7 @@ function ExcerptCard({
               onClick={onUpvote}
               disabled={upvotePending}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all",
+ "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all",
                 isUpvoted
                   ? "bg-primary/10 text-primary border border-primary/30"
                   : "bg-muted text-muted-foreground hover:bg-accent border border-transparent"

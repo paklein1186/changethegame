@@ -189,7 +189,7 @@ export function TerritoryStewardsSidebar({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0 text-green-600 hover:text-green-700"
+                className="h-6 w-6 p-0 text-success-foreground hover:text-success-foreground"
                 onClick={() => decideMutation.mutate({ requestId: req.id, approve: true })}
                 disabled={decideMutation.isPending}
               >

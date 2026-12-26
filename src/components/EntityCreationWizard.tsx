@@ -54,8 +54,8 @@ const STEP_LABEL_KEYS: Record<Step, string> = {
 };
 
 const KIND_CONFIG: Record<EntityKind, { icon: typeof Shield; labelKey: string; descKey: string; color: string }> = {
-  guild: { icon: Shield, labelKey: "wizard.guild", descKey: "wizard.guildDesc", color: "text-emerald-600" },
-  company: { icon: Building2, labelKey: "wizard.company", descKey: "wizard.companyDesc", color: "text-amber-600" },
+  guild: { icon: Shield, labelKey: "wizard.guild", descKey: "wizard.guildDesc", color: "text-success-foreground" },
+  company: { icon: Building2, labelKey: "wizard.company", descKey: "wizard.companyDesc", color: "text-warning-foreground" },
 };
 
 export function EntityCreationWizard({ open, onOpenChange, initialKind }: EntityCreationWizardProps) {
@@ -394,7 +394,7 @@ Respond ONLY in this exact JSON format, no markdown:
                   key={k}
                   onClick={() => selectKind(k)}
                   className={cn(
-                    "w-full flex items-start gap-4 p-4 rounded-xl border transition-all text-left",
+ "w-full flex items-start gap-4 p-4 rounded-xl border transition-all text-left",
                     kind === k ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/30 hover:shadow-sm"
                   )}
                 >
@@ -613,7 +613,7 @@ Respond ONLY in this exact JSON format, no markdown:
                     key={opt.value}
                     onClick={() => setJoinPolicy(opt.value)}
                     className={cn(
-                      "w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left",
+ "w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left",
                       joinPolicy === opt.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                     )}
                   >
@@ -751,7 +751,7 @@ Respond ONLY in this exact JSON format, no markdown:
             <div
               key={s}
               className={cn(
-                "h-1.5 rounded-full transition-all",
+ "h-1.5 rounded-full transition-all",
                 i <= currentIndex ? "bg-primary" : "bg-muted",
                 s === step ? "w-6" : "w-1.5"
               )}

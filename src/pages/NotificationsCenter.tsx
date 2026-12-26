@@ -258,7 +258,7 @@ export default function NotificationsCenter() {
                 key={f}
                 onClick={() => setReadFilter(f as any)}
                 className={cn(
-                  "px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors capitalize whitespace-nowrap",
+ "px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors capitalize whitespace-nowrap",
                   readFilter === f ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"
                 )}
               >
@@ -338,7 +338,7 @@ export default function NotificationsCenter() {
                     to={link}
                     onClick={() => markAsRead(notification.id)}
                     className={cn(
-                      "flex items-start gap-4 rounded-xl border p-4 transition-all hover:shadow-sm",
+ "flex items-start gap-4 rounded-xl border p-4 transition-all hover:shadow-sm",
                       notification.isRead
                         ? "border-border bg-card"
                         : "border-primary/20 bg-primary/5"
@@ -373,7 +373,7 @@ export default function NotificationsCenter() {
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "shrink-0 h-8 w-8 p-0",
+ "shrink-0 h-8 w-8 p-0",
                         notification.isRead
                           ? "text-primary/40 cursor-default"
                           : "text-muted-foreground hover:text-primary"

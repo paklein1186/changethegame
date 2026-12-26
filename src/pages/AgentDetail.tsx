@@ -209,7 +209,7 @@ export default function AgentDetail() {
                   <div>
                     <h1 className="text-xl font-bold flex items-center gap-2">
                       {agent.name}
-                      {agent.is_featured && <Star className="h-4 w-4 text-amber-500 fill-amber-500" />}
+                      {agent.is_featured && <Star className="h-4 w-4 text-warning-foreground fill-warning" />}
                     </h1>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="outline" className="text-xs">{agent.category}</Badge>

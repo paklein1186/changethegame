@@ -163,11 +163,11 @@ export function QuestWorkTab({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{t("questWork.compensated")}</p>
-              <p className="text-lg font-bold text-green-600">€{compensated.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+              <p className="text-lg font-bold text-success-foreground">€{compensated.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{t("questWork.remaining")}</p>
-              <p className={`text-lg font-bold ${remaining > 0 ? "text-amber-600" : "text-green-600"}`}>
+              <p className={`text-lg font-bold ${remaining > 0 ? "text-warning-foreground" : "text-success-foreground"}`}>
                 €{remaining.toLocaleString(undefined, { maximumFractionDigits: 0 })}
               </p>
             </div>
@@ -290,7 +290,7 @@ export function QuestWorkTab({
                     (contractData as any).status === "pending_signatures" ? "outline" :
                     "secondary"
                   }
-                  className={`text-xs ${(contractData as any).status === "pending_signatures" ? "border-amber-500 text-amber-600" : ""}`}
+                  className={`text-xs ${(contractData as any).status === "pending_signatures" ? "border-warning text-warning-foreground" : ""}`}
                 >
                   {(contractData as any).status === "active" ? t("questWork.contractStatus.active") :
                    (contractData as any).status === "pending_signatures" ? t("questWork.contractStatus.pendingSignatures") :
@@ -381,10 +381,10 @@ export function QuestWorkTab({
         <AccordionItem value="rewards" className="rounded-xl border border-border bg-card px-4">
           <AccordionTrigger className="hover:no-underline">
             <div className="flex items-center gap-3">
-              <Trophy className="h-5 w-5 text-amber-500" />
+              <Trophy className="h-5 w-5 text-warning-foreground" />
               <span className="font-display font-semibold">{t("questWork.rewardsEarned")}</span>
               {quest.status === "COMPLETED" && (
-                <Badge className="bg-green-600 text-white text-xs">{t("questWork.distributed")}</Badge>
+                <Badge className="bg-success text-white text-xs">{t("questWork.distributed")}</Badge>
               )}
             </div>
           </AccordionTrigger>
@@ -427,8 +427,8 @@ export function QuestWorkTab({
 
               {/* Rewards Status */}
               {quest.status === "COMPLETED" ? (
-                <div className="rounded-lg border border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-800 p-4 space-y-2">
-                  <p className="text-sm font-medium text-green-700 dark:text-green-400">{t("questWork.rewardsDistributedToAll")}</p>
+                <div className="rounded-lg border border-success/30 bg-success/10 p-4 space-y-2">
+                  <p className="text-sm font-medium text-success-foreground ">{t("questWork.rewardsDistributedToAll")}</p>
                   {quest.credit_reward > 0 && (
                     <p className="text-xs text-muted-foreground">{t("questWork.perParticipant", { amount: quest.credit_reward })}</p>
                   )}

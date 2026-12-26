@@ -100,12 +100,12 @@ export default function CourseDetail() {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               {course.is_free ? (
-                <Badge className="bg-green-500/10 text-green-600 border-0">{t("uiCourseDetail.free")}</Badge>
+                <Badge className="bg-success/10 text-success-foreground border-0">{t("uiCourseDetail.free")}</Badge>
               ) : (
                 <Badge className="bg-primary/10 text-primary border-0">{euros(course.price_amount)}</Badge>
               )}
               {course.level && <Badge variant="outline" className="capitalize">{course.level.toLowerCase()}</Badge>}
-              {!course.is_published && <Badge variant="outline" className="text-amber-600 border-amber-500/30">{t("uiCourseDetail.draft")}</Badge>}
+              {!course.is_published && <Badge variant="outline" className="text-warning-foreground border-warning/30">{t("uiCourseDetail.draft")}</Badge>}
             </div>
             <h1 className="font-display text-3xl font-bold mb-1">{course.title}</h1>
             <div className="flex items-center gap-4 text-sm text-muted-foreground mt-3">
@@ -167,7 +167,7 @@ export default function CourseDetail() {
                     <Link to={`/courses/${course.id}/lessons/${lesson.id}`} className="block">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}.</span>
-                        {isDone(lesson.id) ? <CheckCircle className="h-4 w-4 text-green-600 shrink-0" /> : lesson.is_preview ? <Eye className="h-4 w-4 text-muted-foreground shrink-0" /> : <Play className="h-4 w-4 text-primary shrink-0" />}
+                        {isDone(lesson.id) ? <CheckCircle className="h-4 w-4 text-success-foreground shrink-0" /> : lesson.is_preview ? <Eye className="h-4 w-4 text-muted-foreground shrink-0" /> : <Play className="h-4 w-4 text-primary shrink-0" />}
                         <span className="text-sm font-medium flex-1">{lesson.title}</span>
                         {lesson.is_preview && !isEnrolled && <Badge variant="outline" className="text-[11px]">{t("uiCourseDetail.preview")}</Badge>}
                       </div>

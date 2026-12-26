@@ -208,7 +208,7 @@ export default function OrganizationsLanding() {
             <h2 className="font-display text-2xl md:text-3xl font-bold mb-6">{t("uiOrganizationsLanding.governanceTransparency")}</h2>
             <div className="grid gap-4 sm:grid-cols-2 text-left">
               <div className="rounded-xl border border-border bg-card p-4">
-                <Zap className="h-5 w-5 text-amber-500 mb-2" />
+                <Zap className="h-5 w-5 text-warning-foreground mb-2" />
                 <h3 className="font-semibold text-sm mb-1">{t("uiOrganizationsLanding.xpReputation")}</h3>
                 <p className="text-xs text-muted-foreground">{t("uiOrganizationsLanding.nonFinancialReputationEarnedThroughContributions")}</p>
               </div>
@@ -218,7 +218,7 @@ export default function OrganizationsLanding() {
                 <p className="text-xs text-muted-foreground">{t("uiOrganizationsLanding.internalCurrencyForPremiumFeaturesEarned")}</p>
               </div>
               <div className="rounded-xl border border-border bg-card p-4">
-                <Globe className="h-5 w-5 text-emerald-500 mb-2" />
+                <Globe className="h-5 w-5 text-success-foreground mb-2" />
                 <h3 className="font-semibold text-sm mb-1">{t("uiOrganizationsLanding.moneyRealTransactions")}</h3>
                 <p className="text-xs text-muted-foreground">{t("uiOrganizationsLanding.stripePoweredPaymentsForQuestsServices")}</p>
               </div>

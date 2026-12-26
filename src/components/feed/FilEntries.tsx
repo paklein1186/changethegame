@@ -13,16 +13,16 @@ import { deletedAccountLabel } from "@/lib/deletedAccount";
 import { filActionKey, filEntityKey, filPlaceLink, filTargetLink, type FilItem } from "@/lib/filStream";
 
 const ACTION_ICONS: Record<string, { icon: ElementType; color: string }> = {
-  guild_joined: { icon: Shield, color: "text-emerald-500" },
+  guild_joined: { icon: Shield, color: "text-success-foreground" },
   company_joined: { icon: Building2, color: "text-blue-500" },
-  quest_joined: { icon: Compass, color: "text-amber-500" },
-  quest_highlighted: { icon: Star, color: "text-yellow-500" },
+  quest_joined: { icon: Compass, color: "text-warning-foreground" },
+  quest_highlighted: { icon: Star, color: "text-warning-foreground" },
   followed: { icon: UserPlus, color: "text-pink-500" },
   post_upvoted: { icon: Heart, color: "text-rose-500" },
   comment_created: { icon: MessageSquare, color: "text-sky-500" },
   course_enrolled: { icon: GraduationCap, color: "text-indigo-500" },
   event_registered: { icon: CalendarCheck, color: "text-teal-500" },
-  quest_funded: { icon: Compass, color: "text-emerald-600" },
+  quest_funded: { icon: Compass, color: "text-success-foreground" },
 };
 
 const ENTITY_ICONS: Record<string, ElementType> = { place: MapPin, network: Network, company: Landmark, guild: Shield };
@@ -51,7 +51,7 @@ function ActorAvatar({ item, size = "h-7 w-7" }: { item: FilItem; size?: string 
   return (
     <Link to={`/users/${item.actor_id}`} className="shrink-0">
       <Avatar className={size}>
-        <AvatarImage src={item.actor_avatar || undefined} />
+ <AvatarImage src={item.actor_avatar || undefined} />
         <AvatarFallback className="text-[11px]">{item.actor_name?.[0]?.toUpperCase() || "?"}</AvatarFallback>
       </Avatar>
     </Link>
@@ -107,7 +107,7 @@ export function FilNewQuestCard({ item }: { item: FilItem }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Compass className="h-4 w-4 shrink-0 text-amber-500" />
+        <Compass className="h-4 w-4 shrink-0 text-warning-foreground" />
         <p className="min-w-0 flex-1 truncate">
           {item.actor_id ? <><Actor item={item} /> {t("fil.newQuest.by")}</> : t("fil.newQuest.label")}
           {item.place_name && item.place_id && (

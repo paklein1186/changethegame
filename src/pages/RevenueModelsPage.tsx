@@ -92,14 +92,14 @@ export default function RevenueModelsPage({ embedded }: { embedded?: boolean }) 
           </Prose>
 
           <div className="mt-4 space-y-3">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-5 py-4 text-sm leading-relaxed">
+            <div className="rounded-xl border border-success/30 bg-success/5 px-5 py-4 text-sm leading-relaxed">
               <p className="font-semibold text-foreground">{t("uiRevenueModelsPage.coinsAreFiatBackedMissionUnits")}</p>
               <p className="text-muted-foreground mt-1">
                 {t("uiRevenueModelsPage.questCreatorsPreFundACoins")}
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-5 py-4 text-sm leading-relaxed">
+            <div className="rounded-xl border border-success/30 bg-success/5 px-5 py-4 text-sm leading-relaxed">
               <p className="font-semibold text-foreground">{t("uiRevenueModelsPage.ctgIsTheContributionCommonsToken")}</p>
               <p className="text-muted-foreground mt-1">
                 {t("uiRevenueModelsPage.itCanAlsoBePreFunded")}

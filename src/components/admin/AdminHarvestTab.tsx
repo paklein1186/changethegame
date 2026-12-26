@@ -94,19 +94,19 @@ export function AdminHarvestTab() {
     <div className="space-y-6">
       {/* Live status banner */}
       {activeWindow ? (
-        <div className="rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 p-4 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-success/30 bg-success/10  p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🌾</span>
             <div>
-              <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+              <p className="text-sm font-semibold text-success-foreground ">
                 {t("uiAdminHarvestTab.harvestInProgress")} {activeWindow.multiplier}{t("uiAdminHarvestTab.boost")}
               </p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs text-success-foreground ">
                 {activeWindow.label} {t("uiAdminHarvestTab.ends")} {format(new Date(activeWindow.ends_at), "PPP p")}
               </p>
             </div>
           </div>
-          <Badge className="bg-emerald-200 text-emerald-800 dark:bg-emerald-800 dark:text-emerald-200 text-xs">
+          <Badge className="bg-success/20 text-success-foreground text-xs">
             {t("uiAdminHarvestTab.allCtgEmissions")}{activeWindow.multiplier}
           </Badge>
         </div>
@@ -192,7 +192,7 @@ export function AdminHarvestTab() {
                     return (
                       <TableRow key={w.id}>
                         <TableCell className="font-medium text-sm">{w.label}</TableCell>
-                        <TableCell className="text-right font-semibold text-emerald-600 dark:text-emerald-400">{w.multiplier}×</TableCell>
+                        <TableCell className="text-right font-semibold text-success-foreground ">{w.multiplier}×</TableCell>
                         <TableCell className="text-xs text-muted-foreground">
                           {format(new Date(w.starts_at), "dd/MM/yy HH:mm")}
                         </TableCell>
@@ -201,11 +201,11 @@ export function AdminHarvestTab() {
                         </TableCell>
                         <TableCell>
                           {isLive ? (
-                            <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 text-[11px]">{t("uiAdminHarvestTab.live")}</Badge>
+                            <Badge className="bg-success/10 text-success-foreground text-[11px]">{t("uiAdminHarvestTab.live")}</Badge>
                           ) : ended ? (
                             <Badge variant="secondary" className="text-[11px]">{t("uiAdminHarvestTab.ended")}</Badge>
                           ) : w.is_active ? (
-                            <Badge variant="outline" className="text-[11px] border-emerald-300 text-emerald-600">{t("uiAdminHarvestTab.scheduled")}</Badge>
+                            <Badge variant="outline" className="text-[11px] border-success/30 text-success-foreground">{t("uiAdminHarvestTab.scheduled")}</Badge>
                           ) : (
                             <Badge variant="outline" className="text-[11px]">{t("uiAdminHarvestTab.inactive")}</Badge>
                           )}

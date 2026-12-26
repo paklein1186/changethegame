@@ -305,8 +305,8 @@ export function InitiateExitDialog({
               </div>
 
               {needsVote ? (
-                <div className="rounded bg-amber-500/10 border border-amber-500/30 p-2 text-xs">
-                  <p className="font-medium text-amber-700">{t("initiateExit.voteWillDetermine")}</p>
+                <div className="rounded bg-warning/10 border border-warning/30 p-2 text-xs">
+                  <p className="font-medium text-warning-foreground">{t("initiateExit.voteWillDetermine")}</p>
                   <p className="text-muted-foreground mt-1">{t("initiateExit.settlementAfterVote")}</p>
                 </div>
               ) : (
@@ -323,10 +323,10 @@ export function InitiateExitDialog({
 
             {/* Contract warning */}
             {activeContractId && (
-              <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-2.5 text-xs">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/5 p-2.5 text-xs">
+                <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-medium text-amber-700">{t("initiateExit.contractDetected")}</p>
+                  <p className="font-medium text-warning-foreground">{t("initiateExit.contractDetected")}</p>
                   <p className="text-muted-foreground mt-0.5">
                     {t("initiateExit.contractDetectedHint")}
                   </p>

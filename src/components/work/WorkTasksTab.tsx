@@ -51,7 +51,7 @@ const STATUS_COLORS: Record<string, string> = {
   BACKLOG: "bg-muted/60 text-muted-foreground/70",
   TODO: "bg-muted text-muted-foreground",
   IN_PROGRESS: "bg-primary/10 text-primary",
-  DONE: "bg-emerald-500/10 text-emerald-600",
+  DONE: "bg-success/10 text-success-foreground",
 };
 
 type TaskStatus = "BACKLOG" | "TODO" | "IN_PROGRESS" | "DONE";
@@ -924,7 +924,7 @@ export function WorkTasksTab() {
                           <div>
                             <span
                               className={cn(
-                                "text-xs sm:text-sm cursor-pointer hover:text-primary transition-colors line-clamp-2 break-words",
+ "text-xs sm:text-sm cursor-pointer hover:text-primary transition-colors line-clamp-2 break-words",
                                 task.status === "DONE" && "line-through text-muted-foreground",
                               )}
                               onDoubleClick={() => startEditing(task)}
@@ -988,7 +988,7 @@ export function WorkTasksTab() {
                        <td className="px-1.5 md:px-3 py-1.5 md:py-2.5">
                         <Select value={task.status} onValueChange={(v) => handleStatusChange(task, v)} disabled={saving}>
                           <SelectTrigger className={cn(
-                            "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
+ "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
                             STATUS_COLORS[task.status] || STATUS_COLORS.TODO,
                           )}>
                             <span className="flex items-center justify-center md:hidden">

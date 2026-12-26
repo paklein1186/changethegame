@@ -89,12 +89,12 @@ export function PendingAffiliationRequests({ entityType, entityId, isAdmin }: Pr
   if (!isAdmin || isLoading || requests.length === 0) return null;
 
   return (
-    <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800">
+    <Card className="border-warning/30 bg-warning/50 ">
       <CardContent className="p-4 space-y-3">
         <h4 className="font-display font-semibold text-sm flex items-center gap-2">
-          <Link2 className="h-4 w-4 text-amber-600" />
+          <Link2 className="h-4 w-4 text-warning-foreground" />
           {t("uiPendingAffiliationRequests.pendingQuestAffiliations")}
-          <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-300">{requests.length}</Badge>
+          <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30">{requests.length}</Badge>
         </h4>
         <div className="space-y-2">
           {requests.map((req) => (
@@ -115,7 +115,7 @@ export function PendingAffiliationRequests({ entityType, entityId, isAdmin }: Pr
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-7 text-xs text-emerald-600 border-emerald-300 hover:bg-emerald-50"
+                  className="h-7 text-xs text-success-foreground border-success/30 hover:bg-success/10"
                   onClick={() => handleApprove(req.id)}
                   disabled={processing === req.id}
                 >

@@ -43,7 +43,7 @@ export function ViewAsBar({ canAdminister, mode, entity }: {
         </div>
       </div>
       {mode && (
-        <div role="status" className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div role="status" className="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5">
             <p className="text-sm font-medium">{t(`viewAs.banner.${mode}`)}</p>
             <p className="text-xs text-muted-foreground">{t(`viewAs.hint.${mode}.${entity}`)}</p>

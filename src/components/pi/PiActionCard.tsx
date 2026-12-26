@@ -55,7 +55,7 @@ export function PiActionCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       className={cn(
-        "rounded-xl border-l-[3px] bg-card/40 backdrop-blur-sm p-3 transition-all duration-300",
+ "rounded-xl border-l-[3px] bg-card/40 backdrop-blur-sm p-3 transition-all duration-300",
         borderColor,
         isLocked && "opacity-50",
         isReady && "hover:bg-card/60 cursor-pointer",
@@ -67,7 +67,7 @@ export function PiActionCard({
         <div className="flex-1 min-w-0">
           <p
             className={cn(
-              "text-sm font-medium leading-tight",
+ "text-sm font-medium leading-tight",
               isCompleted && "line-through text-muted-foreground"
             )}
           >
@@ -120,7 +120,7 @@ export function PiActionCard({
         size="sm"
         variant={isCompleted ? "outline" : priority === "primary" ? "default" : "secondary"}
         className={cn(
-          "w-full mt-2.5 h-8 text-xs font-medium transition-all duration-300",
+ "w-full mt-2.5 h-8 text-xs font-medium transition-all duration-300",
           isCompleted && "border-accent/30 text-accent pointer-events-none"
         )}
         disabled={isLocked || isInProgress || isCompleted}

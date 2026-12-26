@@ -33,7 +33,7 @@ export function CTGEstimateBlock({ subtaskCount }: { subtaskCount: number }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground font-medium inline-flex items-center gap-1">{t("uiCTGIntegrationWidgets.ctgEstimate")} <HintTooltip {...HINTS.tooltips.questCTG} /></p>
-      <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+      <p className="text-lg font-bold text-success-foreground flex items-center gap-1">
         <Sprout className="h-4 w-4" />
         ~{estimate} $CTG
       </p>
@@ -72,7 +72,7 @@ export function GuildCTGStat({ guildId }: { guildId: string }) {
 
   return (
     <div className="rounded-lg border border-border bg-card p-4 text-center">
-      <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-center gap-1">
+      <p className="text-2xl font-bold text-success-foreground flex items-center justify-center gap-1">
         <Sprout className="h-5 w-5" />
         {Math.round(total * 100) / 100}
       </p>
@@ -112,7 +112,7 @@ export function ProfileCTGStats({
     <div className="flex items-center gap-3">
       {isOwnProfile && (
         <div className="flex items-center gap-1 text-sm">
-          <Sprout className="h-3.5 w-3.5 text-emerald-600" />
+          <Sprout className="h-3.5 w-3.5 text-success-foreground" />
           <span className="font-semibold tabular-nums">{data.balance.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}</span>
           <span className="text-muted-foreground text-xs">$CTG</span>
         </div>

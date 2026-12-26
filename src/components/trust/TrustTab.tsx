@@ -52,7 +52,7 @@ const EDGE_TYPE_LABELS: Record<string, string> = {
 };
 
 const VISIBILITY_BADGE: Record<string, { label: string; className: string }> = {
-  public: { get label() { return i18n.t("uiTrustTab.public"); }, className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+  public: { get label() { return i18n.t("uiTrustTab.public"); }, className: "bg-success/10 text-success-foreground border-success/30" },
   network: { get label() { return i18n.t("uiTrustTab.network"); }, className: "bg-blue-500/10 text-blue-700 border-blue-500/30" },
   private: { get label() { return i18n.t("uiTrustTab.private"); }, className: "bg-muted text-muted-foreground border-border" },
 };
@@ -69,7 +69,7 @@ function FreshnessIndicator({ lastConfirmedAt, createdAt }: { lastConfirmedAt: s
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${isFresh ? "text-emerald-600" : isStale ? "text-orange-500" : "text-muted-foreground"}`}>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${isFresh ? "text-success-foreground" : isStale ? "text-orange-500" : "text-muted-foreground"}`}>
           <Clock className="h-3 w-3" />
           {isFresh ? t("uiTrustTab.fresh") : isStale ? t("uiTrustTab.aging") : t("uiTrustTab.active")}
         </span>
@@ -160,7 +160,7 @@ function TrustSummaryHeader({ edges }: { edges: TrustEdgeRow[] }) {
         <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.topTags")}</p>
       </div>
       <div className="text-center">
-        <p className={`text-2xl font-bold ${freshnessPercent > 70 ? "text-emerald-600" : freshnessPercent > 40 ? "text-amber-600" : "text-orange-500"}`}>
+        <p className={`text-2xl font-bold ${freshnessPercent > 70 ? "text-success-foreground" : freshnessPercent > 40 ? "text-warning-foreground" : "text-orange-500"}`}>
           {freshnessPercent}%
         </p>
         <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.freshness")}</p>
@@ -202,7 +202,7 @@ function TrustEdgeCard({ edge, giver }: { edge: TrustEdgeRow; giver?: GiverProfi
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
                 key={i}
-                className={`h-3.5 w-3.5 ${i < edge.score ? "text-amber-500 fill-amber-500" : "text-muted-foreground/30"}`}
+                className={`h-3.5 w-3.5 ${i < edge.score ? "text-warning-foreground fill-warning" : "text-muted-foreground/30"}`}
               />
             ))}
             <FreshnessIndicator lastConfirmedAt={edge.last_confirmed_at} createdAt={edge.created_at} />

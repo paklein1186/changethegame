@@ -478,11 +478,11 @@ export function QuestPiePanel({ quest, isAdmin, onEnableOCU }: Props) {
                         <td className="px-3 py-2 text-right font-bold">{d.pct.toFixed(1)}%</td>
                         <td className="px-3 py-2 text-right">
                           {d.compensationStatus === "compensated" ? (
-                            <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                            <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30">
                               {t("valuePie.compensated")}
                             </Badge>
                           ) : d.compensationStatus === "partial" ? (
-                            <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                            <Badge variant="outline" className="text-[11px] bg-warning/10 text-warning-foreground border-warning/30">
                               {t("valuePie.partial")}
                             </Badge>
                           ) : (
@@ -537,7 +537,7 @@ export function QuestPiePanel({ quest, isAdmin, onEnableOCU }: Props) {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+                className="text-warning-foreground border-warning/30 hover:bg-warning/10"
                 onClick={() => setFreezeOpen(true)}
               >
                 <Lock className="h-4 w-4 mr-1" /> {t("valuePie.freezePie")}
@@ -557,7 +557,7 @@ export function QuestPiePanel({ quest, isAdmin, onEnableOCU }: Props) {
             </DialogHeader>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setFreezeOpen(false)}>{t("valuePie.cancel")}</Button>
-              <Button onClick={handleFreeze} disabled={freezing} className="bg-amber-600 hover:bg-amber-700">
+              <Button onClick={handleFreeze} disabled={freezing} className="bg-warning hover:bg-warning">
                 {freezing && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
                 {t("valuePie.freezePermanently")}
               </Button>

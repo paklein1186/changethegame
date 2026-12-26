@@ -176,7 +176,7 @@ export default function NeedResponse() {
           <h1 className="text-2xl font-display font-semibold text-balance">{needTitle}</h1>
           {d.need?.description && <p className="text-sm text-muted-foreground whitespace-pre-line">{d.need.description}</p>}
           {d.need && String(d.need.status).toUpperCase() === "MET" && (
-            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/30" variant="outline">{t("needResponse.needMet")}</Badge>
+            <Badge className="bg-success/10 text-success-foreground border-success/30" variant="outline">{t("needResponse.needMet")}</Badge>
           )}
         </header>
 
@@ -335,7 +335,7 @@ export default function NeedResponse() {
             <h2 className="text-base font-semibold">{t("needResponse.decideTitle")}</h2>
             <p className="text-xs text-muted-foreground">{t("needResponse.decideHint")}</p>
             {blockers.length > 0 && (
-              <ul className="list-disc pl-5 text-xs text-amber-700 space-y-0.5">
+              <ul className="list-disc pl-5 text-xs text-warning-foreground space-y-0.5">
                 {blockers.map((b) => <li key={b}>{t(`needResponse.errors.${b}`)}</li>)}
               </ul>
             )}
@@ -355,8 +355,8 @@ export default function NeedResponse() {
 
         {/* Réaliser, reconnaître, pourvoir */}
         {accepted && (
-          <section className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold"><Sparkles className="h-4 w-4 text-emerald-600" /> {t("needResponse.acceptedTitle")}</h2>
+          <section className="rounded-xl border border-success/30 bg-success/5 p-4 space-y-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold"><Sparkles className="h-4 w-4 text-success-foreground" /> {t("needResponse.acceptedTitle")}</h2>
             {(d.role === "porteuse" || d.role === "co") && (
               <p className="text-xs text-muted-foreground">
                 {t("needResponse.registerHint")} <Link to={`/quests/${d.quest.id}`} className="text-primary hover:underline">{t("needResponse.openQuest")}</Link>

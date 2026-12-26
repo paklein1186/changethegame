@@ -46,7 +46,7 @@ export function FeedSection({ contextType, contextId, canPost = true, className,
 
   return (
     <div className={className}>
-      {isLoggedIn && canPost && (
+ {isLoggedIn && canPost && (
         <PostComposer contextType={contextType} contextId={contextId} initialTerritoryIds={initialTerritoryIds} initialTopicIds={initialTopicIds} />
       )}
 
@@ -78,7 +78,7 @@ export function FeedSection({ contextType, contextId, canPost = true, className,
           </div>
         ) : (
           <div className={gridClasses[displayMode]}>
-            {sortedPosts.map((post) => (
+ {sortedPosts.map((post) => (
               <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode} />
             ))}
           </div>

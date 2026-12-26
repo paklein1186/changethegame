@@ -174,7 +174,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
       )}
 
       <div className={gridClassName}>
-        {filtered.map((guild, i) => {
+ {filtered.map((guild, i) => {
           const view = guildCardView(guild, { hideTopicIds: [...activeFilters.topicIds, ...redundantTopicIds], territoryLabel, memberCount: isLoggedIn ? undefined : publicCounts?.get(guild.id) });
           return (
             <motion.div key={guild.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.04 }}>

@@ -75,7 +75,7 @@ export function ProfileWallSection({ profileUserId, isOwnProfile, allowComments 
 
   return (
     <div className={className}>
-      {/* Source filter control */}
+ {/* Source filter control */}
       <div className="flex items-center gap-1.5 flex-wrap mb-4">
         {visibleFilters.map((f) => (
           <Button
@@ -138,7 +138,7 @@ export function ProfileWallSection({ profileUserId, isOwnProfile, allowComments 
            </div>
          ) : (
            <div className={gridClasses[displayMode]}>
-             {sortedPosts.map((post) => (
+ {sortedPosts.map((post) => (
                <PostTile key={post.id} post={post} hasUpvoted={upvotedSet.has(post.id)} size={displayMode} />
              ))}
            </div>

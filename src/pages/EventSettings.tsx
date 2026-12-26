@@ -183,7 +183,7 @@ export default function EventSettings() {
             <Label>{t("uiEventSettings.thisIsAPaidEvent")}</Label>
           </div>
           {hasPaidRegistrations && isPaid && (
-            <p className="text-xs text-amber-600 flex items-center gap-1">
+            <p className="text-xs text-warning-foreground flex items-center gap-1">
               <AlertTriangle className="h-3 w-3" /> {t("uiEventSettings.ticketPriceCannotBeChangedAfter")}
             </p>
           )}
