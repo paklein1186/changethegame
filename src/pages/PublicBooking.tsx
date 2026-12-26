@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { euros } from "@/lib/euros";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -389,7 +390,7 @@ export default function PublicBooking() {
             ) : isLoggedIn ? (
               <>
                 <CalendarClock className="h-4 w-4 mr-2" />
-                {isFree ? t("uiPublicBooking.confirmSession") : `Book & Pay (€${svc.price_amount})`}
+                {isFree ? t("uiPublicBooking.confirmSession") : t("uiPublicBooking.bookAndPay", { price: euros(svc.price_amount) })}
               </>
             ) : (
               <>

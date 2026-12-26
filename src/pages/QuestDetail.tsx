@@ -728,7 +728,7 @@ function QuestDetailView() {
                 {questTimeline.map((ev: any) => (
                   <div key={ev.id} className="flex items-center gap-2 text-xs">
                     <span className="text-muted-foreground w-28 shrink-0">{new Date(ev.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                    <span className="font-medium">{ev.action_type.replace(/_/g, ' ')}</span>
+                    <span className="font-medium">{t(`uiQuestDetail.activityEvent.${ev.action_type}`, { defaultValue: ev.action_type.replace(/_/g, " ").toLowerCase() })}</span>
                     {ev.target_name && <span className="text-muted-foreground truncate">— {ev.target_name}</span>}
                   </div>
                 ))}
@@ -805,7 +805,7 @@ function QuestDetailView() {
                 <p className="text-lg font-bold">
                   🟩 {toCoins((quest as any).mission_budget_min ?? 0).toLocaleString()} – {toCoins((quest as any).mission_budget_max ?? 0).toLocaleString()} {t("uiQuestDetail.coins")}
                 </p>
-                <p className="text-[10px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {(quest as any).payment_type || "INVOICE"}</p>
+                <p className="text-[10px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
               </div>
             )}
             <div>
@@ -875,7 +875,7 @@ function QuestDetailView() {
           ) : (
             guild && <Link to={`/guilds/${guild.id}`} className="hover:text-primary transition-colors">{guild.name}</Link>
           )}
-          <span>·</span><span>by <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
+          <span>·</span><span>{t("uiQuestDetail.by")} <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
           {creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
           <span>·</span>
           <Badge variant="outline" className="capitalize">{t(`questStatus.${quest.status}`, { defaultValue: quest.status.toLowerCase().replace(/_/g, " ") })}</Badge>
@@ -959,7 +959,7 @@ function QuestDetailView() {
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
               const entityPinned = !!(quest as any).pinned_at;
-              const entityLabel = quest.guild_id ? "Guild Work tab" : quest.company_id ? "Organization Work tab" : null;
+              const entityLabel = quest.guild_id ? t("uiQuestDetail.guildWorkTab") : quest.company_id ? t("uiQuestDetail.orgWorkTab") : null;
               const togglePinEntity = async () => {
                 const { error } = await supabase
                   .from("quests")
@@ -1007,7 +1007,7 @@ function QuestDetailView() {
                     )}
                     <DropdownMenuItem onClick={togglePinEntity}>
                       <Star className={`h-4 w-4 mr-2 ${entityPinned ? "text-amber-500 fill-amber-500" : ""}`} />
-                      {entityPinned ? `Remove from ${entityLabel}` : `Feature on ${entityLabel}`}
+                      {entityPinned ? t("uiQuestDetail.removeFromWorkTab", { place: entityLabel }) : t("uiQuestDetail.featureOnWorkTab", { place: entityLabel })}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

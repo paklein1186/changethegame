@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { euros } from "@/lib/euros";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, GraduationCap, Clock, Users, Hash, MapPin, Play, Lock,
@@ -101,7 +102,7 @@ export default function CourseDetail() {
               {course.is_free ? (
                 <Badge className="bg-green-500/10 text-green-600 border-0">{t("uiCourseDetail.free")}</Badge>
               ) : (
-                <Badge className="bg-primary/10 text-primary border-0">€{course.price_amount}</Badge>
+                <Badge className="bg-primary/10 text-primary border-0">{euros(course.price_amount)}</Badge>
               )}
               {course.level && <Badge variant="outline" className="capitalize">{course.level.toLowerCase()}</Badge>}
               {!course.is_published && <Badge variant="outline" className="text-amber-600 border-amber-500/30">{t("uiCourseDetail.draft")}</Badge>}
@@ -126,7 +127,7 @@ export default function CourseDetail() {
               <Button onClick={handleEnroll}><GraduationCap className="h-4 w-4 mr-1" /> {t("uiCourseDetail.enrollForFree")}</Button>
             )}
             {!isCreator && !isEnrolled && !course.is_free && (
-              <Button onClick={handleBuy}><GraduationCap className="h-4 w-4 mr-1" /> {t("uiCourseDetail.buyCourse")}{course.price_amount}</Button>
+              <Button onClick={handleBuy}><GraduationCap className="h-4 w-4 mr-1" /> {t("uiCourseDetail.buyCourseFor", { price: euros(course.price_amount) })}</Button>
             )}
             {isEnrolled && continueLesson && (
               <Button asChild><Link to={continueLesson}><Play className="h-4 w-4 mr-1" /> {t("uiCourseDetail.continueLearning")}</Link></Button>

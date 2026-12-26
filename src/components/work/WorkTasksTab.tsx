@@ -1,4 +1,5 @@
 import { useState } from "react";
+import i18n from "@/i18n/config";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -315,7 +316,7 @@ export function WorkTasksTab() {
     unified.push({
       id: q.id, title: q.title,
       status: q.status === "ACTIVE" ? "IN_PROGRESS" : q.status === "COMPLETED" ? "DONE" : "TODO",
-      source: "quest", sourceLabel: "My Quest", sourceId: q.id, createdAt: q.created_at,
+      source: "quest", sourceLabel: i18n.t("taskSources.myQuest"), sourceId: q.id, createdAt: q.created_at,
       priority: ((q as any).priority as Priority) || "NONE",
       guildId: (q as any).guild_id || null,
       guildName: (q as any).guilds?.name || null,
@@ -331,7 +332,7 @@ export function WorkTasksTab() {
     unified.push({
       id: q.id, title: q.title,
       status: q.status === "ACTIVE" ? "IN_PROGRESS" : "TODO",
-      source: "quest", sourceLabel: "Collaborator", sourceId: q.id, createdAt: q.created_at,
+      source: "quest", sourceLabel: i18n.t("taskSources.collaborator"), sourceId: q.id, createdAt: q.created_at,
       priority: ((q as any).priority as Priority) || "NONE",
       guildId: (q as any).guild_id || null,
       guildName: (q as any).guilds?.name || null,

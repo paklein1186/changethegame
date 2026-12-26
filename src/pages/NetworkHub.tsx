@@ -122,9 +122,9 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
       <TabsContent value="entities" className="mt-0">
         <div className="flex items-center gap-2 mb-5 flex-wrap">
           {([
-            ["all", "All", totalEntities],
+            ["all", t("uiNetworkHub.all"), totalEntities],
             ["guilds", label("guild.label"), guildMemberships.length],
-            ["companies", "Traditional Organizations", companyMemberships.length],
+            ["companies", label("company.label"), companyMemberships.length],
           ] as [string, string, number][]).map(([key, lbl, count]) => (
             <Button key={key} variant={entitySub === key ? "default" : "outline"} size="sm" onClick={() => setEntitySub(key)} className="text-xs">{lbl} ({count})</Button>
           ))}
@@ -248,12 +248,13 @@ function OverviewPeople({ people }: { people: any[] }) {
 }
 
 function OverviewGuilds({ memberships, label }: { memberships: any[]; label: (k: string) => string }) {
+  const { t } = useTranslation();
   const top = memberships.slice(0, 4);
   return (
     <div>
-      <SectionHeader icon={Shield} title={`${label("guild.label")} in your orbit`} count={memberships.length} seeMoreTo="/network?tab=entities" />
+      <SectionHeader icon={Shield} title={t("uiNetworkHub.inYourOrbit", { what: label("guild.label") })} count={memberships.length} seeMoreTo="/network?tab=entities" />
       {top.length === 0 ? (
-        <EmptyState icon={Shield} message={`You haven't joined any ${label("guild.label").toLowerCase()} yet.`} cta={`Explore ${label("guild.label").toLowerCase()}`} to="/explore?tab=entities" />
+        <EmptyState icon={Shield} message={t("uiNetworkHub.noGuildsYet", { what: label("guild.label").toLowerCase() })} cta={t("uiNetworkHub.exploreWhat", { what: label("guild.label").toLowerCase() })} to="/explore?tab=entities" />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {top.map((m, i) => <GuildCard key={m.guildId} membership={m} index={i} />)}
@@ -270,7 +271,7 @@ function OverviewCompanies({ memberships }: { memberships: any[] }) {
     <div>
       <SectionHeader icon={Building2} title={t("uiNetworkHub.traditionalOrganizationsInYourOrbit")} count={memberships.length} seeMoreTo="/network?tab=entities" />
       {top.length === 0 ? (
-        <EmptyState icon={Building2} message={t("uiNetworkHub.noTraditionalOrganizationsLinkedToYour")} cta="Create one" to="/me/companies" />
+        <EmptyState icon={Building2} message={t("uiNetworkHub.noTraditionalOrganizationsLinkedToYour")} cta={t("uiNetworkHub.createOne")} to="/me/companies" />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {top.map((m, i) => <CompanyCard key={m.companyId} membership={m} index={i} />)}
@@ -402,7 +403,7 @@ function GuildsTab({ memberships, loading, label }: { memberships: any[]; loadin
       )}
 
       {memberships.length === 0 && (
-        <EmptyState icon={Shield} message={`You haven't joined any ${label("guild.label").toLowerCase()} yet.`} cta={`Explore ${label("guild.label").toLowerCase()}`} to="/explore?tab=guilds" />
+        <EmptyState icon={Shield} message={t("uiNetworkHub.noGuildsYet", { what: label("guild.label").toLowerCase() })} cta={t("uiNetworkHub.exploreWhat", { what: label("guild.label").toLowerCase() })} to="/explore?tab=guilds" />
       )}
 
       <div className="pt-2">
@@ -441,7 +442,7 @@ function CompaniesTab({ memberships, loading }: { memberships: any[]; loading: b
       )}
 
       {memberships.length === 0 && (
-        <EmptyState icon={Building2} message={t("uiNetworkHub.noTraditionalOrganizationsLinkedToYour")} cta="Create one" to="/me/companies" />
+        <EmptyState icon={Building2} message={t("uiNetworkHub.noTraditionalOrganizationsLinkedToYour")} cta={t("uiNetworkHub.createOne")} to="/me/companies" />
       )}
 
       <div className="flex gap-2 pt-2">

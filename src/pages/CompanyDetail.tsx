@@ -240,7 +240,7 @@ export default function CompanyDetail() {
               {company.sector && <span>{company.sector}</span>}
               {company.size && <><span>·</span><Badge variant="outline">{translateCompanySize(company.size, t)}</Badge></>}
               <span>·</span>
-              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {members.length} members</span>
+              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {t("uiCompanyDetail.memberCount", { count: members.length })}</span>
             </div>
           </div>
           <div className="flex flex-col gap-2 shrink-0">

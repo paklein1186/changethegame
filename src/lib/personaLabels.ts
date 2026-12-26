@@ -278,7 +278,10 @@ export function getLabel(key: string, persona: PersonaType | LexiconMode = "UNSE
   const entry = LABELS[key];
   if (!entry) return key; // safety fallback
   const resolved = resolveMode(persona);
-  return entry[resolved] || entry.DEFAULT;
+  const english = entry[resolved] || entry.DEFAULT;
+  // Traduit dans la langue de l'écran (personaLabel.* dans src/i18n) : ces intitulés restaient en anglais et ne
+  // passaient en français que par la surcouche qui réécrit la page.
+  return i18n.t(`personaLabel.${key.replace(/\./g, "_")}.${resolved}`, { defaultValue: english });
 }
 
 // ── Houses of Art ──────────────────────────────────────────────

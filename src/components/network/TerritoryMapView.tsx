@@ -406,7 +406,7 @@ export function TerritoryMapView({ territories, scrollWheelZoom = true }: Props)
 
       {unmappedCount > 0 && (
         <p className="text-xs text-muted-foreground text-center">
-          {unmappedCount} territor{unmappedCount > 1 ? "ies" : "y"} {t("uiTerritoryMapView.withoutCoordinatesTheyLlAppearOn")}
+          {t("uiTerritoryMapView.unmapped", { count: unmappedCount })}
         </p>
       )}
     </div>

@@ -429,7 +429,7 @@ export default function ServiceDetail() {
                   </div>
                 )}
                 <div><label className="text-sm font-medium mb-1 block">{t("uiServiceDetail.notesOptional")}</label><Textarea value={bookNotes} onChange={e => setBookNotes(e.target.value)} maxLength={500} className="resize-none" /></div>
-                <Button onClick={createBooking} className="w-full" disabled={!chosenSlot}><Send className="h-4 w-4 mr-1" />{requiresApproval ? (isFree ? t("uiServiceDetail.submitRequestFree") : `Submit request (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`) : isFree ? t("uiServiceDetail.confirmFree") : `Book & Pay (🟩 ${toCoins(svc.price_amount).toLocaleString()} Coins)`}</Button>
+                <Button onClick={createBooking} className="w-full" disabled={!chosenSlot}><Send className="h-4 w-4 mr-1" />{requiresApproval ? (isFree ? t("uiServiceDetail.submitRequestFree") : t("uiServiceDetail.submitRequestCoins", { coins: toCoins(svc.price_amount).toLocaleString() })) : isFree ? t("uiServiceDetail.confirmFree") : t("uiServiceDetail.bookAndPayCoins", { coins: toCoins(svc.price_amount).toLocaleString() })}</Button>
               </div>
             </DialogContent>
           </Dialog>

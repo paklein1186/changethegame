@@ -155,9 +155,11 @@ function dayLabel(dateStr: string, t: ReturnType<typeof useTranslation>["t"], la
     const d = parseISO(dateStr);
     if (isToday(d)) return t("notifications.today");
     if (isYesterday(d)) return t("notifications.yesterday");
-    return format(d, "EEEE, MMMM d", { locale: lang === "fr" ? fr : enUS });
+    // « mardi 22 décembre » en français, « Tuesday, December 22 » en anglais (pas « MARDI, DÉCEMBRE 22 »).
+    const label = lang === "fr" ? format(d, "EEEE d MMMM", { locale: fr }) : format(d, "EEEE, MMMM d", { locale: enUS });
+    return label.charAt(0).toUpperCase() + label.slice(1);
   } catch {
-    return "Earlier";
+    return t("notifications.earlier");
   }
 }
 
@@ -304,7 +306,7 @@ export default function NotificationsCenter() {
 
       {groupedRows.map((group) => (
         <div key={group.label} className="mb-6">
-          <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">{group.label}</h2>
+          <h2 className="text-xs font-semibold text-muted-foreground mb-2 px-1">{group.label}</h2>
           <div className="space-y-2">
             {group.rows.map((row, i) => {
               if (row.kind === "bulk") {
