@@ -20,6 +20,7 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
+import { signupFor } from "@/lib/signupFor";
 
 export default function CourseDetail() {
   const { t } = useTranslation();
@@ -49,6 +50,8 @@ export default function CourseDetail() {
   const isDone = (lessonId: string) => !!completedIds?.has(lessonId);
 
   const handleEnroll = async () => {
+    // Sans compte, l'inscription échouait sur un toast rouge : on passe par l'inscription, retour ici ensuite.
+    if (!currentUser.id) { navigate(signupFor(`/courses/${course.id}`)); return; }
     const { error } = await supabase.from("course_enrollments").insert({
       course_id: course.id, user_id: currentUser.id, progress_percent: 0,
     });
@@ -60,6 +63,7 @@ export default function CourseDetail() {
   };
 
   const handleBuy = async () => {
+    if (!currentUser.id) { navigate(signupFor(`/courses/${course.id}`)); return; }
     try {
       const { data: checkoutData, error: checkoutErr } = await supabase.functions.invoke("course-checkout", {
         body: { courseId: course.id },

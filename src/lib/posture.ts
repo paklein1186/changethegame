@@ -32,6 +32,26 @@ export function setPosture(posture: Posture): void {
   }
 }
 
+/**
+ * Oublie la porte choisie une fois qu'elle a servi : gardée sans limite, elle renvoyait vers /initiative ou
+ * /competences à chaque passage par l'onboarding, une boucle pour qui s'était inscrit par un autre chemin.
+ */
+export function clearPosture(): void {
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      const raw = store.getItem(KEY);
+      if (!raw) continue;
+      const ctx = JSON.parse(raw);
+      if (ctx && typeof ctx === "object" && "posture" in ctx) {
+        delete ctx.posture;
+        store.setItem(KEY, JSON.stringify(ctx));
+      }
+    } catch {
+      /* stockage indisponible ou abîmé : rien à oublier */
+    }
+  }
+}
+
 export function getPosture(): Posture | null {
   try {
     const raw = localStorage.getItem(KEY) || sessionStorage.getItem(KEY);

@@ -61,3 +61,12 @@ describe("notifications écrites avec une clé notif.*", () => {
     expect(translateNotificationBody(joined, t)).toBe("Léa demande à rejoindre Ashoka");
   });
 });
+
+describe("rappel de cotisation", () => {
+  it("garde le nom de la guilde des anciens rappels, dans les deux langues", () => {
+    const old = n("GUILD_DUES_REMINDER", "Cotisation de Crakus : à décider", "Votre guilde n'a pas encore de règle de cotisation.");
+    expect(translateNotificationTitle(old, t)).toBe("Cotisation de Crakus à décider");
+    expect(translateNotificationTitle(old, tEn)).toBe("Dues for Crakus to decide");
+    expect(translateNotificationTitle(n("GUILD_DUES_REMINDER", "", ""), t)).toBe("Cotisation à décider");
+  });
+});

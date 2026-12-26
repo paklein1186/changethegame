@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { readPortal } from "@/lib/portal";
 import { pendingStartPath } from "@/lib/pendingStart";
+import { clearPostAuthRedirect, readPostAuthRedirect, savePostAuthRedirect } from "@/lib/postAuthRedirect";
 
 /** Redirects to /login if user is not authenticated, preserving the target page */
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -18,9 +19,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
   if (!session) {
     const target = `${location.pathname}${location.search}${location.hash}`;
-    try {
-      sessionStorage.setItem("postAuthRedirect", target);
-    } catch { /* ignore */ }
+    savePostAuthRedirect(target);
     return <Navigate to={`/login?redirect=${encodeURIComponent(target)}`} replace />;
   }
   return <>{children}</>;
@@ -40,8 +39,8 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     );
   }
   if (session) {
-    // Check for a redirect URL stored in sessionStorage (e.g. from invite links)
-    const storedRedirect = sessionStorage.getItem("postAuthRedirect");
+    // Retour demandé avant la connexion (invitation, « Je peux aider »…), une heure au plus.
+    const storedRedirect = readPostAuthRedirect();
 
     // Connexion depuis un site sœur : retour au consentement, sans l'onboarding complet.
     const portal = readPortal();
@@ -51,7 +50,7 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     // qui n'a plus rien à demander.
     const waiting = pendingStartPath();
     if (waiting) {
-      sessionStorage.removeItem("postAuthRedirect");
+      clearPostAuthRedirect();
       return <Navigate to={waiting} replace />;
     }
 
@@ -61,7 +60,7 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     }
 
     if (storedRedirect) {
-      sessionStorage.removeItem("postAuthRedirect");
+      clearPostAuthRedirect();
       return <Navigate to={storedRedirect} replace />;
     }
 

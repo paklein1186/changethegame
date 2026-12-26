@@ -97,7 +97,6 @@ import IntegrationReview from "./pages/IntegrationReview";
 import MyCompanies from "./pages/MyCompanies";
 import SearchPage from "./pages/SearchPage";
 import ErrorPage from "./pages/ErrorPage";
-import OnboardingChecklist from "./pages/OnboardingChecklist";
 import CourseDetail from "./pages/CourseDetail";
 import CourseCreate from "./pages/CourseCreate";
 import LessonView from "./pages/LessonView";
@@ -433,7 +432,8 @@ const App = () => (
                   <Route path="economy/distribution-concerns" element={<Suspense fallback={null}><AdminDistributionConcerns /></Suspense>} />
                 </Route>
                 <Route path="/search" element={<RequireAuth><SearchPage /></RequireAuth>} />
-                <Route path="/me/onboarding" element={<RequireAuth><OnboardingChecklist /></RequireAuth>} />
+                {/* L'ancienne liste promettait des XP et des crédits jamais versés : « Mes parcours » la remplace. */}
+                <Route path="/me/onboarding" element={<Navigate to={JOURNEYS_HREF} replace />} />
                 <Route path="/courses/new" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/courses/:id/edit" element={<RequireAuth><CourseCreate /></RequireAuth>} />
                 <Route path="/work/courses" element={<Navigate to="/work?tab=courses" replace />} />

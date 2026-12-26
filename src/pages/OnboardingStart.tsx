@@ -15,10 +15,11 @@ import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import { useSpokenLanguages, AVAILABLE_LANGUAGES } from "@/hooks/useSpokenLanguages";
 import { supabase } from "@/integrations/supabase/client";
 import { destinationAfterOnboarding, INTENTS, isIntent, profileFromIntent, startForPosture, type Intent } from "@/lib/onboardingIntent";
-import { getPosture } from "@/lib/posture";
+import { clearPosture, getPosture } from "@/lib/posture";
 import { matchesSearch } from "@/lib/searchText";
 import { uiLanguage } from "@/lib/language";
 import { cn } from "@/lib/utils";
+import { clearPostAuthRedirect, readPostAuthRedirect } from "@/lib/postAuthRedirect";
 
 const ICONS: Record<Intent, typeof Users> = {
   join_guild: Users, register_org: Building2, claim: Flag, network: Network, join_quest: Swords, skills: Sparkles, discover: Compass,
@@ -50,9 +51,14 @@ export default function OnboardingStart() {
   const { data: territories = [] } = useTerritories();
   const { saveSpokenLanguages } = useSpokenLanguages();
 
-  const [pendingRedirect] = useState(() => sessionStorage.getItem("postAuthRedirect"));
+  const [pendingRedirect] = useState(() => readPostAuthRedirect());
   // La porte choisie sur la home répond déjà à la première question.
-  const [fromPosture] = useState(() => startForPosture(getPosture(), searchParams.get("intent"), pendingRedirect));
+  const [fromPosture] = useState(() => {
+    const start = startForPosture(getPosture(), searchParams.get("intent"), pendingRedirect);
+    // La porte ne sert qu'une fois : au passage suivant, l'onboarding pose sa question au lieu de renvoyer au même endroit.
+    if (start && "redirect" in start) clearPosture();
+    return start;
+  });
   const [step, setStep] = useState(fromPosture && "intent" in fromPosture ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [intent, setIntent] = useState<Intent | null>(() => {
@@ -131,7 +137,7 @@ export default function OnboardingStart() {
         localStorage.removeItem("guestOnboardingContext");
         sessionStorage.removeItem("guestOnboardingContext");
       } catch { /* stockage indisponible */ }
-      sessionStorage.removeItem("postAuthRedirect");
+      clearPostAuthRedirect();
 
       // L'alerte « nouvel inscrit » est écrite par la base à la création du profil (alert_admins_new_user).
       supabase.functions.invoke("send-welcome-email", { body: { userId: authUser.id, lang: i18n.language } });
