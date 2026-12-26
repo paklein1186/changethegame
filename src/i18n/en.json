@@ -1357,7 +1357,8 @@
       "milestone_completed": "Milestone reached: {{name}}",
       "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}}: places without a description",
       "GUILD_INBOX_MESSAGE": "Message to the guild",
-      "GUILD_DUES_REMINDER": "Membership dues to decide"
+      "GUILD_DUES_REMINDER": "Membership dues to decide",
+      "guildDuesReminderFor": "Dues for {{name}} to decide"
     },
     "bulkXp": {
       "title": "{{count}} milestones reached",
@@ -16035,6 +16036,10 @@
     "guildLeftPaidPlan": {
       "title": "Membership fee stopped",
       "body": "{{person}} left {{guild}}: the fee you paid for them is stopped, with no further charge"
+    },
+    "guildDuesReminder": {
+      "title": "Dues for {{guild}} to decide",
+      "body": "{{guild}} has no dues rule yet. Choose: no dues, in euros or in Coins. Without dues it stays open and participatory; this reminder stops as soon as you choose."
     }
   },
   "guildDelete": {
