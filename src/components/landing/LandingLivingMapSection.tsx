@@ -18,7 +18,8 @@ interface ActiveEntity {
   name: string;
   logo_url: string | null;
   type: "GUILD" | "COMPANY";
-  members: number;
+  /** Vide quand le nombre n'est pas lisible par ce visiteur : on n'affiche pas « 0 ». */
+  members: number | null;
   quests: number;
   score: number;
 }
@@ -53,9 +54,16 @@ function useActiveEntities() {
       const companies = companiesRes.data ?? [];
       if (!guilds.length && !companies.length) return [];
 
-      const [gMembers, cMembers, gQuests, cQuests] = await Promise.all([
-        supabase.from("guild_members").select("guild_id"),
-        supabase.from("company_members").select("company_id"),
+      // Les membres d'une guilde se comptent par guild_member_counts : guild_members est fermé aux visiteurs, et
+      // l'accueil public affichait « 0 membre » partout (décision de PA du 2026-12-11 sur les compteurs).
+      const guildIds = guilds.map((g) => g.id);
+      const chunks: string[][] = [];
+      for (let i = 0; i < guildIds.length; i += 500) chunks.push(guildIds.slice(i, i + 500));
+      const { data: session } = await supabase.auth.getSession();
+      const [gCounts, cMembers, gQuests, cQuests] = await Promise.all([
+        Promise.all(chunks.map((ids) => supabase.rpc("guild_member_counts", { p_guild_ids: ids }))),
+        // Les membres d'une organisation ne sont lisibles qu'avec un compte : sans compte, pas de chiffre.
+        session.session ? supabase.from("company_members").select("company_id") : Promise.resolve({ data: null }),
         supabase.from("quests").select("guild_id").eq("is_deleted", false).eq("is_draft", false),
         supabase.from("quests").select("owner_id, owner_type").eq("is_deleted", false).eq("is_draft", false),
       ]);
@@ -69,8 +77,9 @@ function useActiveEntities() {
         return m;
       };
 
-      const gm = tally(gMembers.data, "guild_id");
-      const cm = tally(cMembers.data, "company_id");
+      const gm = new Map<string, number>();
+      for (const res of gCounts) for (const r of res.data ?? []) gm.set(r.guild_id, Number(r.member_count) || 0);
+      const cm = cMembers.data ? tally(cMembers.data, "company_id") : null;
       const gq = tally(gQuests.data, "guild_id");
       const cq = tally(
         (cQuests.data ?? []).filter((q: any) => q.owner_type === "COMPANY"),
@@ -83,7 +92,7 @@ function useActiveEntities() {
           name: g.name,
           logo_url: g.logo_url,
           type: "GUILD" as const,
-          members: gm.get(g.id) ?? 0,
+          members: gm.has(g.id) ? gm.get(g.id)! : null,
           quests: gq.get(g.id) ?? 0,
           score: (gm.get(g.id) ?? 0) * 2 + (gq.get(g.id) ?? 0) * 5,
         })),
@@ -92,9 +101,9 @@ function useActiveEntities() {
           name: c.name,
           logo_url: c.logo_url,
           type: "COMPANY" as const,
-          members: cm.get(c.id) ?? 0,
+          members: cm ? cm.get(c.id) ?? 0 : null,
           quests: cq.get(c.id) ?? 0,
-          score: (cm.get(c.id) ?? 0) * 2 + (cq.get(c.id) ?? 0) * 5,
+          score: (cm?.get(c.id) ?? 0) * 2 + (cq.get(c.id) ?? 0) * 5,
         })),
       ];
 
@@ -236,9 +245,11 @@ export function LandingLivingMapSection() {
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">{e.name}</p>
                     <p className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="h-3 w-3" /> {e.members}
-                      </span>
+                      {e.members != null && (
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="h-3 w-3" /> {e.members}
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1">
                         <Swords className="h-3 w-3" /> {e.quests}
                       </span>

@@ -12272,7 +12272,6 @@
     "serviceNotFound": "Service introuvable.",
     "thisServiceHasBeenRemoved": "Ce service a été supprimé.",
     "pleaseSelectATimeSlot": "Choisissez un créneau",
-    "pleaseLogInToBook": "Connectez-vous pour réserver",
     "failedToBook": "Impossible de réserver",
     "thisSlotMayNoLongerBe": "Ce créneau n'est peut-être plus disponible.",
     "paymentLinkCouldNotBeGenerated": "Le lien de paiement n'a pas pu être généré. Vous pourrez payer plus tard depuis vos réservations.",

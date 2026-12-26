@@ -17,6 +17,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ArrowLeft, CalendarDays, MapPin, Video, Users, Euro, Check, X, Clock, Shield, MessageSquare, RefreshCw, Pencil, Settings } from "lucide-react";
 import { format, isPast } from "date-fns";
+import { loginFor } from "@/lib/signupFor";
 
 export default function EventDetail() {
   const { t } = useTranslation();
@@ -199,7 +200,7 @@ export default function EventDetail() {
               )
             )}
             {!isCancelled && !eventPast && !session && (
-              <Button asChild><Link to="/login">{t("uiEventDetail.logInToRegister")}</Link></Button>
+              <Button asChild><Link to={loginFor(`/events/${id}`)}>{t("uiEventDetail.logInToRegister")}</Link></Button>
             )}
             {myReg && (
               <div className="text-right space-y-1">
@@ -296,7 +297,7 @@ export default function EventDetail() {
           ) : (
             <div className="text-center py-8">
               <p className="text-muted-foreground">{t("uiEventDetail.wallAndDiscussionsAreOnlyVisible")}</p>
-              {!session && <Button asChild className="mt-3"><Link to="/login">{t("uiEventDetail.logIn")}</Link></Button>}
+              {!session && <Button asChild className="mt-3"><Link to={loginFor(`/events/${id}`)}>{t("uiEventDetail.logIn")}</Link></Button>}
             </div>
           )}
         </TabsContent>

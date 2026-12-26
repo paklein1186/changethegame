@@ -12272,7 +12272,6 @@
     "serviceNotFound": "Service not found.",
     "thisServiceHasBeenRemoved": "This service has been removed.",
     "pleaseSelectATimeSlot": "Please select a time slot",
-    "pleaseLogInToBook": "Please log in to book",
     "failedToBook": "Failed to book",
     "thisSlotMayNoLongerBe": "This slot may no longer be available.",
     "paymentLinkCouldNotBeGenerated": "Payment link could not be generated. You can pay later from your bookings.",

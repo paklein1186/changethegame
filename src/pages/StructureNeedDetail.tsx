@@ -1,3 +1,4 @@
+import { loginFor } from "@/lib/signupFor";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -114,7 +115,7 @@ export default function StructureNeedDetail() {
         {job.document_url && (
           isGuest ? (
             <Button size="sm" variant="outline" asChild>
-              <Link to="/login"><FileText className="h-3.5 w-3.5 mr-1" /> {t("structureNeeds.loginForDocument")}</Link>
+              <Link to={loginFor(`/needs/${id}`)}><FileText className="h-3.5 w-3.5 mr-1" /> {t("structureNeeds.loginForDocument")}</Link>
             </Button>
           ) : (
             <Button size="sm" variant="outline" asChild>

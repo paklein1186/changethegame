@@ -41,6 +41,7 @@ import { useTrustSummary } from "@/hooks/useTrustSummary";
 import { TrustSummaryBadge } from "@/components/trust/TrustSummaryBadge";
 import { useTranslation } from "react-i18next";
 import { translateTopicName } from "@/lib/entityLabels";
+import { signupFor } from "@/lib/signupFor";
 
 export default function ServiceDetail() {
   const { t, i18n } = useTranslation();
@@ -223,7 +224,8 @@ export default function ServiceDetail() {
   const createBooking = async () => {
     const selectedSlot = chosenSlot;
     if (!selectedSlot) { toast({ title: t(openCalendar ? "skillServices.pickATime" : "uiServiceDetail.pleaseSelectATimeSlot"), variant: "destructive" }); return; }
-    if (!currentUser.id) { toast({ title: t("uiServiceDetail.pleaseLogInToBook"), variant: "destructive" }); return; }
+    // Sans compte : l'inscription, puis retour sur ce service, au lieu d'un toast d'erreur.
+    if (!currentUser.id) { navigate(signupFor(`/services/${svc.id}`)); return; }
     // For online_call free services, auto-confirm. For mission/event, always require approval.
     const autoConfirm = isFree && !requiresApproval;
     const callUrl = autoConfirm ? generateCallUrl(`bk-${Date.now()}`, svc.online_location_type as any) : undefined;
