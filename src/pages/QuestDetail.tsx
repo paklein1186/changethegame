@@ -80,7 +80,6 @@ import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/Quest
 import { QuestLinkedEntities } from "@/components/links/QuestLinkBlocks";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
-import { GuestContentGate } from "@/components/GuestContentGate";
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
@@ -890,13 +889,8 @@ function QuestDetailView() {
         </div>
         {(questTr.description?.text || quest.description) && (
           <div className="rounded-xl border border-border bg-card/50 p-5 w-full max-w-5xl">
-            <GuestContentGate
-              blur
-              previewText={questTr.description?.text || quest.description || ""}
-              previewSentences={3}
-            >
-              <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">{questTr.description?.text || quest.description}</p>
-            </GuestContentGate>
+            {/* Lisible sans compte (décision de PA du 26/12) : si la base renvoie la description, le visiteur peut la lire. */}
+            <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">{questTr.description?.text || quest.description}</p>
             {questTr.description?.isTranslated && (
               <p className="text-[10px] text-muted-foreground mt-1 italic">{t("uiQuestDetail.autoTranslated")}</p>
             )}
@@ -926,7 +920,7 @@ function QuestDetailView() {
         {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
         {!readOnly && <div className="flex items-center gap-3 mt-4 flex-wrap">
             {!isCancelled && (
-              <Button size="sm" variant={isFollowing ? "outline" : "default"} onClick={() => {
+              <Button size="sm" variant="outline" onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("follow this quest"); setAuthPromptOpen(true); return; }
                 toggleFollow();
               }}><Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />{isFollowing ? t("uiQuestDetail.unfollow") : t("uiQuestDetail.follow")}</Button>
@@ -935,7 +929,7 @@ function QuestDetailView() {
               <Button size="sm" variant="outline" disabled><UserPlus className="h-4 w-4 mr-1" />{t("questJoin.pendingShort")}</Button>
             )}
             {!isParticipant && !isCancelled && (isPaidQuest || !myAccess?.pending_request) && (
-              <Button size="sm" variant={isPaidQuest ? "default" : "outline"} onClick={() => {
+              <Button size="sm" onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("join this quest"); setAuthPromptOpen(true); return; }
                 joinQuest();
               }}>
@@ -1065,7 +1059,7 @@ function QuestDetailView() {
       }}>
         <div className="flex items-center gap-1">
           <TabsList>
-            <TabsTrigger value="explore">{t("uiQuestDetail.explore")}</TabsTrigger>
+            <TabsTrigger value="explore">{t("entityTabs.about")}</TabsTrigger>
             {mainTabs.includes("work") && <TabsTrigger value="work"><ListChecks className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.work")}</TabsTrigger>}
             <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.activity")}</TabsTrigger>
           </TabsList>
