@@ -72,7 +72,7 @@ export function SearchableTagPicker({
               variant="outline"
               size="sm"
               type="button"
-              className="h-6 text-[10px] px-2"
+              className="h-6 text-[11px] px-2"
               onClick={onSelectAll}
             >
               {t("uiSearchableTagPicker.selectAll")}
@@ -83,7 +83,7 @@ export function SearchableTagPicker({
               variant="ghost"
               size="sm"
               type="button"
-              className="h-6 text-[10px] px-2"
+              className="h-6 text-[11px] px-2"
               onClick={onClearAll}
               disabled={selectedCount === 0}
             >
@@ -91,7 +91,7 @@ export function SearchableTagPicker({
             </Button>
           )}
           {selectedCount > 0 && (
-            <Badge variant="secondary" className="text-[10px] py-0 px-1.5">
+            <Badge variant="secondary" className="text-[11px] py-0 px-1.5">
               {selectedCount}
             </Badge>
           )}
@@ -150,7 +150,7 @@ export function SearchableTagPicker({
                   {icon}
                   {item.name}
                   {item.subtitle && (
-                    <span className="text-[9px] opacity-60 ml-0.5">({item.subtitle})</span>
+                    <span className="text-[11px] opacity-60 ml-0.5">({item.subtitle})</span>
                   )}
                   {item.suggested && <span className="ml-0.5">✨</span>}
                 </Badge>
@@ -174,7 +174,7 @@ export function SearchableTagPicker({
                     {item.name}
                   </span>
                   {item.subtitle && (
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       ({item.subtitle})
                     </span>
                   )}

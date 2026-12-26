@@ -143,7 +143,7 @@ export function ImageUpload({
                   step={1}
                   className="w-full"
                 />
-                <div className="flex justify-between text-[10px] text-muted-foreground">
+                <div className="flex justify-between text-[11px] text-muted-foreground">
                   <span>{t("uiImageUpload.top")}</span>
                   <span>{t("uiImageUpload.bottom")}</span>
                 </div>

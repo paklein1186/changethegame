@@ -94,22 +94,22 @@ function QuestNaturalSystemCard({ system }: { system: LinkedNaturalSystem }) {
         <CardContent className="p-3 flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-2">
             <h4 className="font-display font-semibold text-sm truncate flex-1">{system.name}</h4>
-            <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 shrink-0", healthColor(health))}>
+            <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(health))}>
               {healthLabel(health)}
             </Badge>
           </div>
           <div className="flex flex-wrap gap-1">
-            <Badge variant="outline" className="text-[10px] gap-1 py-0">
+            <Badge variant="outline" className="text-[11px] gap-1 py-0">
               {KINGDOM_ICONS[system.kingdom] || <Leaf className="h-3 w-3" />}
               {KINGDOM_LABELS[system.kingdom]}
             </Badge>
-            <Badge variant="secondary" className="text-[10px] py-0">
+            <Badge variant="secondary" className="text-[11px] py-0">
               {SYSTEM_TYPE_LABELS[system.system_type]}
             </Badge>
           </div>
           {/* Mini indicators */}
           {externalData && Object.keys(externalData).length > 0 && (
-            <div className="flex gap-2 text-[10px] text-muted-foreground flex-wrap">
+            <div className="flex gap-2 text-[11px] text-muted-foreground flex-wrap">
               {externalData.forest_cover != null && (
                 <span className="flex items-center gap-0.5">
                   <TreePine className="h-2.5 w-2.5" />
@@ -366,14 +366,14 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
                             <span className="font-semibold"> {String(rule.target_value)}</span>
                           )}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           → {rule.reward_amount} {REWARD_LABELS[rule.reward_type] ?? rule.reward_type} · {rule.evaluation_period.replace(/_/g, " ").toLowerCase()}
                         </p>
                       </div>
                       {rule.is_fulfilled ? (
-                        <Badge className="text-[9px] bg-success/15 text-success border-success/30">{t("uiQuestLivingTab.fulfilled")}</Badge>
+                        <Badge className="text-[11px] bg-success/15 text-success border-success/30">{t("uiQuestLivingTab.fulfilled")}</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[9px]">{t("uiQuestLivingTab.active")}</Badge>
+                        <Badge variant="outline" className="text-[11px]">{t("uiQuestLivingTab.active")}</Badge>
                       )}
                       {isOwner && !rule.is_fulfilled && (
                         <Button
@@ -423,8 +423,8 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
                         {evt.narrative_text && (
                           <p className="text-xs text-foreground leading-relaxed">{evt.narrative_text}</p>
                         )}
-                        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                          <Badge variant="outline" className="text-[9px] py-0">
+                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                          <Badge variant="outline" className="text-[11px] py-0">
                             {evt.reward_amount} {evt.reward_type}
                           </Badge>
                           <span>{evt.indicator_name.replace(/_/g, " ")}</span>
@@ -448,7 +448,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="text-center">
               <p className="text-xl font-bold text-primary">{systems.length}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiQuestLivingTab.ecosystems")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.ecosystems")}</p>
             </div>
             <div className="text-center">
               <p className="text-xl font-bold text-emerald-600">
@@ -456,15 +456,15 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
                   ? Math.round(systems.reduce((s, ns) => s + (ns.health_index ?? 0), 0) / systems.length)
                   : "—"}
               </p>
-              <p className="text-[10px] text-muted-foreground">{t("uiQuestLivingTab.avgHealth")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.avgHealth")}</p>
             </div>
             <div className="text-center">
               <p className="text-xl font-bold text-primary">{rules?.length ?? 0}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiQuestLivingTab.impactRules")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.impactRules")}</p>
             </div>
             <div className="text-center">
               <p className="text-xl font-bold text-amber-600">{rules?.filter((r) => r.is_fulfilled).length ?? 0}</p>
-              <p className="text-[10px] text-muted-foreground">{t("uiQuestLivingTab.fulfilled2")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.fulfilled2")}</p>
             </div>
           </div>
         </div>

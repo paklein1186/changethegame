@@ -685,7 +685,7 @@ export function WorkTasksTab() {
           onClick={() => setStatusFilter("all")}
         >
           {t("uiWorkTasksTab.all")}
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-0.5">{unified.length}</Badge>
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-4 ml-0.5">{unified.length}</Badge>
         </Button>
         <Button
           variant={statusFilter === "BACKLOG" ? "default" : "outline"}
@@ -694,7 +694,7 @@ export function WorkTasksTab() {
           onClick={() => setStatusFilter("BACKLOG")}
         >
           {t("uiWorkTasksTab.backlog")}
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-0.5">{backlogCount}</Badge>
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-4 ml-0.5">{backlogCount}</Badge>
         </Button>
         <Button
           variant={statusFilter === "TODO" ? "default" : "outline"}
@@ -703,7 +703,7 @@ export function WorkTasksTab() {
           onClick={() => setStatusFilter("TODO")}
         >
           {t("uiWorkTasksTab.toDoNext")}
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-0.5">{todoCount}</Badge>
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-4 ml-0.5">{todoCount}</Badge>
         </Button>
         <Button
           variant={statusFilter === "IN_PROGRESS" ? "default" : "outline"}
@@ -712,7 +712,7 @@ export function WorkTasksTab() {
           onClick={() => setStatusFilter("IN_PROGRESS")}
         >
           {t("uiWorkTasksTab.inProgress")}
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-0.5">{inProgressCount}</Badge>
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-4 ml-0.5">{inProgressCount}</Badge>
         </Button>
         <Button
           variant={statusFilter === "DONE" ? "default" : "outline"}
@@ -721,7 +721,7 @@ export function WorkTasksTab() {
           onClick={() => setStatusFilter("DONE")}
         >
           {t("uiWorkTasksTab.done")}
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-0.5">{doneCount}</Badge>
+          <Badge variant="secondary" className="text-[11px] px-1.5 py-0 h-4 ml-0.5">{doneCount}</Badge>
         </Button>
       </div>
 
@@ -932,10 +932,10 @@ export function WorkTasksTab() {
                               {task.title}
                             </span>
                             <div className="flex items-center gap-1 mt-0.5">
-                              {task.convertedToQuestId && <Badge variant="outline" className="text-[8px] sm:text-[9px] h-3.5 sm:h-4">{t("uiWorkTasksTab.quest2")}</Badge>}
-                              {task.convertedToSubtaskId && <Badge variant="outline" className="text-[8px] sm:text-[9px] h-3.5 sm:h-4">{t("uiWorkTasksTab.subtask2")}</Badge>}
+                              {task.convertedToQuestId && <Badge variant="outline" className="text-[11px] sm:text-[11px] h-3.5 sm:h-4">{t("uiWorkTasksTab.quest2")}</Badge>}
+                              {task.convertedToSubtaskId && <Badge variant="outline" className="text-[11px] sm:text-[11px] h-3.5 sm:h-4">{t("uiWorkTasksTab.subtask2")}</Badge>}
                               <span className="md:hidden" title={task.source === "personal" ? t("uiWorkTasksTab.personal") : (task.sourceLabel || task.source)}>
-                                <Badge variant="secondary" className="text-[8px] sm:text-[9px] h-3.5 sm:h-4 px-1">
+                                <Badge variant="secondary" className="text-[11px] sm:text-[11px] h-3.5 sm:h-4 px-1">
                                   {task.source === "personal" ? <User className="h-2.5 w-2.5" /> : task.source === "quest" ? <Compass className="h-2.5 w-2.5" /> : <ListChecks className="h-2.5 w-2.5" />}
                                 </Badge>
                               </span>
@@ -946,40 +946,40 @@ export function WorkTasksTab() {
                       <td className="px-3 py-2.5 hidden md:table-cell max-w-[160px]">
                         <div className="flex flex-col gap-0.5">
                           {task.source === "personal" && (
-                            <Badge variant="secondary" className="text-[10px] truncate max-w-full inline-block">{t("uiWorkTasksTab.personal")}</Badge>
+                            <Badge variant="secondary" className="text-[11px] truncate max-w-full inline-block">{t("uiWorkTasksTab.personal")}</Badge>
                           )}
                           {task.source === "quest" && (
                             <>
                               <Link to={`/quests/${task.sourceId || task.id}`} className="hover:underline">
-                                <Badge variant="secondary" className="text-[10px] truncate max-w-full inline-block cursor-pointer">
+                                <Badge variant="secondary" className="text-[11px] truncate max-w-full inline-block cursor-pointer">
                                   {(task.sourceLabel || "Quest").slice(0, 18)}
                                 </Badge>
                               </Link>
                               {task.guildName && task.guildId && (
                                 <Link to={`/guilds/${task.guildId}`} className="hover:underline">
-                                  <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px] cursor-pointer" />
+                                  <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px] cursor-pointer" />
                                 </Link>
                               )}
                               {task.guildName && !task.guildId && (
-                                <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px]" />
+                                <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px]" />
                               )}
                             </>
                           )}
                           {task.source === "subtask" && (
                             <>
                               <Link to={`/quests/${task.questId}`} className="hover:underline" title={task.questTitle || undefined}>
-                                <span className="text-[10px] text-muted-foreground truncate max-w-full cursor-pointer">
+                                <span className="text-[11px] text-muted-foreground truncate max-w-full cursor-pointer">
                                   <Compass className="h-2.5 w-2.5 mr-0.5 inline" />
                                   {(task.questTitle || task.sourceLabel || "Quest").slice(0, 18)}
                                 </span>
                               </Link>
                               {task.guildName && task.guildId && (
                                 <Link to={`/guilds/${task.guildId}`} className="hover:underline">
-                                  <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px] cursor-pointer" />
+                                  <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px] cursor-pointer" />
                                 </Link>
                               )}
                               {task.guildName && !task.guildId && (
-                                <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px]" />
+                                <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px]" />
                               )}
                             </>
                           )}
@@ -988,7 +988,7 @@ export function WorkTasksTab() {
                        <td className="px-1.5 md:px-3 py-1.5 md:py-2.5">
                         <Select value={task.status} onValueChange={(v) => handleStatusChange(task, v)} disabled={saving}>
                           <SelectTrigger className={cn(
-                            "h-7 w-8 md:w-[120px] text-[10px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
+                            "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
                             STATUS_COLORS[task.status] || STATUS_COLORS.TODO,
                           )}>
                             <span className="flex items-center justify-center md:hidden">
@@ -1033,13 +1033,13 @@ export function WorkTasksTab() {
                                     {task.assignees!.slice(0, 3).map((a) => (
                                       <Avatar key={a.user_id} className="h-5 w-5 border border-background">
                                         <AvatarImage src={a.avatar_url ?? undefined} />
-                                        <AvatarFallback className="text-[8px] bg-primary/10 text-primary">
+                                        <AvatarFallback className="text-[11px] bg-primary/10 text-primary">
                                           {a.display_name?.[0]?.toUpperCase() || "?"}
                                         </AvatarFallback>
                                       </Avatar>
                                     ))}
                                     {task.assignees!.length > 3 && (
-                                      <span className="text-[9px] text-muted-foreground ml-1">+{task.assignees!.length - 3}</span>
+                                      <span className="text-[11px] text-muted-foreground ml-1">+{task.assignees!.length - 3}</span>
                                     )}
                                   </div>
                                 ) : (
@@ -1057,7 +1057,7 @@ export function WorkTasksTab() {
                                     <div key={a.user_id} className="flex items-center gap-2">
                                       <Avatar className="h-5 w-5">
                                         <AvatarImage src={a.avatar_url ?? undefined} />
-                                        <AvatarFallback className="text-[8px] bg-primary/10 text-primary">
+                                        <AvatarFallback className="text-[11px] bg-primary/10 text-primary">
                                           {a.display_name?.[0]?.toUpperCase() || "?"}
                                         </AvatarFallback>
                                       </Avatar>
@@ -1200,8 +1200,8 @@ export function WorkTasksTab() {
                     <Hash className="h-3.5 w-3.5" /> {t("uiWorkTasksTab.topics")}
                   </label>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTopics((allTopics ?? []).map((t: any) => t.id))}>{t("uiWorkTasksTab.selectAll")}</Button>
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTopics([])}>{t("uiWorkTasksTab.clear")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTopics((allTopics ?? []).map((t: any) => t.id))}>{t("uiWorkTasksTab.selectAll")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTopics([])}>{t("uiWorkTasksTab.clear")}</Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -1223,8 +1223,8 @@ export function WorkTasksTab() {
                     <MapPin className="h-3.5 w-3.5" /> {t("uiWorkTasksTab.territories")}
                   </label>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTerritories((allTerritories ?? []).map((t: any) => t.id))}>{t("uiWorkTasksTab.selectAll")}</Button>
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTerritories([])}>{t("uiWorkTasksTab.clear")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTerritories((allTerritories ?? []).map((t: any) => t.id))}>{t("uiWorkTasksTab.selectAll")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTerritories([])}>{t("uiWorkTasksTab.clear")}</Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -1298,7 +1298,7 @@ export function WorkTasksTab() {
                   >
                     <p className="text-sm font-medium line-clamp-2">{q.title}</p>
                     {q.guildName && (
-                      <GuildColorLabel name={q.guildName} logoUrl={q.guildLogo} className="text-[10px] mt-1" />
+                      <GuildColorLabel name={q.guildName} logoUrl={q.guildLogo} className="text-[11px] mt-1" />
                     )}
                   </button>
                 ))}

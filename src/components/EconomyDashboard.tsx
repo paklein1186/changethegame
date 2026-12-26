@@ -56,7 +56,7 @@ export function EconomyDashboard() {
           <CardContent className="p-4 flex flex-col items-center text-center gap-1">
             <item.icon className={`h-5 w-5 ${item.color}`} />
             <p className="text-xl font-bold">{item.value.toLocaleString()}</p>
-            <p className="text-[10px] text-muted-foreground leading-tight">{item.label}</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">{item.label}</p>
           </CardContent>
         </Card>
       ))}

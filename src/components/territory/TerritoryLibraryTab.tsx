@@ -165,7 +165,7 @@ function ExcerptCard({
           >
             <Avatar className="h-7 w-7 ring-1 ring-border">
               <AvatarImage src={excerpt.contributor_avatar || undefined} />
-              <AvatarFallback className="text-[9px] bg-primary/5 text-primary">
+              <AvatarFallback className="text-[11px] bg-primary/5 text-primary">
                 {excerpt.contributor_name?.[0]?.toUpperCase() || <User className="h-3 w-3" />}
               </AvatarFallback>
             </Avatar>
@@ -230,7 +230,7 @@ function ExcerptCard({
     <div className="px-5 pb-3">
       {hasSynthesis && (
         <div className="flex items-center gap-1.5 mb-2">
-          <Badge variant="outline" className="text-[9px] gap-1 border-primary/20 text-primary/80 bg-primary/5">
+          <Badge variant="outline" className="text-[11px] gap-1 border-primary/20 text-primary/80 bg-primary/5">
             <Sparkles className="h-2.5 w-2.5" /> {t("uiTerritoryLibraryTab.synthesis")}
           </Badge>
         </div>
@@ -339,7 +339,7 @@ function ExcerptCard({
               >
                 <Avatar className="h-8 w-8 ring-1 ring-border">
                   <AvatarImage src={excerpt.contributor_avatar || undefined} />
-                  <AvatarFallback className="text-[10px] bg-primary/5 text-primary">
+                  <AvatarFallback className="text-[11px] bg-primary/5 text-primary">
                     {excerpt.contributor_name?.[0]?.toUpperCase() || <User className="h-3 w-3" />}
                   </AvatarFallback>
                 </Avatar>
@@ -362,7 +362,7 @@ function ExcerptCard({
           <div className="py-2">
             {hasSynthesis && (
               <div className="flex items-center gap-1.5 mb-3">
-                <Badge variant="outline" className="text-[10px] gap-1 border-primary/20 text-primary/80 bg-primary/5">
+                <Badge variant="outline" className="text-[11px] gap-1 border-primary/20 text-primary/80 bg-primary/5">
                   <Sparkles className="h-2.5 w-2.5" /> {t("uiTerritoryLibraryTab.synthesis")}
                 </Badge>
               </div>

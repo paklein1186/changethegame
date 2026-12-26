@@ -204,7 +204,7 @@ export function GuildDiscussionTab({
                   <Hash className="h-3.5 w-3.5" />
                   {room.name}
                   {room.audience_type !== "MEMBERS" && room.audience_type !== "PUBLIC" && (
-                    <Badge variant="outline" className="text-[9px] px-1 py-0 ml-0.5">
+                    <Badge variant="outline" className="text-[11px] px-1 py-0 ml-0.5">
                       {translateAudienceType(room.audience_type, t)}
                     </Badge>
                   )}
@@ -291,7 +291,7 @@ export function GuildDiscussionTab({
                     </Button>
                   )}
                   {vis !== "public" && (
-                    <Badge variant="outline" className="text-[10px] gap-1 bg-background/80 backdrop-blur-sm">
+                    <Badge variant="outline" className="text-[11px] gap-1 bg-background/80 backdrop-blur-sm">
                       {visInfo && <visInfo.icon className="h-3 w-3" />}
                       {visInfo && t(`guildDiscussion.visibility.${visInfo.key}`)}
                     </Badge>

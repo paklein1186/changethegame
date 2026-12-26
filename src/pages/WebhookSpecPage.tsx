@@ -28,7 +28,7 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
       >
         {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
       </button>
-      <Badge variant="outline" className="absolute bottom-2 right-2 text-[10px]">{language}</Badge>
+      <Badge variant="outline" className="absolute bottom-2 right-2 text-[11px]">{language}</Badge>
     </div>
   );
 }
@@ -229,7 +229,7 @@ export default function WebhookSpecPage() {
         <section className="mb-8">
           <h2 className="text-lg font-bold mb-1">{t("uiWebhookSpecPage.requestFormat")}</h2>
           <p className="text-sm text-muted-foreground mb-3">
-            {t("uiWebhookSpecPage.yourWebhookReceivesA")} <Badge variant="outline" className="text-[10px] mx-0.5">POST</Badge> {t("uiWebhookSpecPage.requestWithTheFollowingJsonBody")}
+            {t("uiWebhookSpecPage.yourWebhookReceivesA")} <Badge variant="outline" className="text-[11px] mx-0.5">POST</Badge> {t("uiWebhookSpecPage.requestWithTheFollowingJsonBody")}
           </p>
           <CodeBlock code={REQUEST_EXAMPLE} language="JSON" />
 
@@ -280,13 +280,13 @@ export default function WebhookSpecPage() {
           <div className="space-y-4">
             <div>
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                <Badge variant="secondary" className="text-[10px]">{t("uiWebhookSpecPage.optionA")}</Badge> {t("uiWebhookSpecPage.jsonResponse")}
+                <Badge variant="secondary" className="text-[11px]">{t("uiWebhookSpecPage.optionA")}</Badge> {t("uiWebhookSpecPage.jsonResponse")}
               </h3>
               <CodeBlock code={RESPONSE_JSON} language="JSON" />
             </div>
             <div>
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                <Badge variant="secondary" className="text-[10px]">{t("uiWebhookSpecPage.optionB")}</Badge> {t("uiWebhookSpecPage.serverSentEventsSse")}
+                <Badge variant="secondary" className="text-[11px]">{t("uiWebhookSpecPage.optionB")}</Badge> {t("uiWebhookSpecPage.serverSentEventsSse")}
               </h3>
               <CodeBlock code={RESPONSE_SSE} language="SSE" />
               <p className="text-xs text-muted-foreground mt-2">

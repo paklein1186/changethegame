@@ -71,10 +71,10 @@ export function HighlightedPostsTiles({ guildId, onViewAll }: HighlightedPostsTi
             <div className="flex items-center gap-2 mb-2">
               <Avatar className="h-6 w-6">
                 <AvatarImage src={post.author?.avatar_url} />
-                <AvatarFallback className="text-[10px]">{post.author?.name?.[0]}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{post.author?.name?.[0]}</AvatarFallback>
               </Avatar>
               <span className="text-xs font-medium truncate">{post.author?.name}</span>
-              <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+              <span className="text-[11px] text-muted-foreground ml-auto shrink-0">
                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
               </span>
             </div>

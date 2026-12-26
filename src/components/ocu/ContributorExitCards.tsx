@@ -56,13 +56,13 @@ export function ContributorExitCards() {
                 <Link to={`/quests/${exit.quest_id}`} className="font-medium text-sm text-primary hover:underline">
                   {exit.quest_title}
                 </Link>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[11px]">
                   {t("exitCards.exitedOn", { date: new Date(exit.exited_at).toLocaleDateString() })}
                 </Badge>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap text-xs">
-                <Badge variant="outline" className={`text-[10px] ${leaverColor}`}>{leaverLabel}</Badge>
+                <Badge variant="outline" className={`text-[11px] ${leaverColor}`}>{leaverLabel}</Badge>
                 <span className="text-muted-foreground">{t(`exitCards.exitTypes.${exit.exit_type}`, { defaultValue: exit.exit_type })}</span>
               </div>
 
@@ -86,7 +86,7 @@ export function ContributorExitCards() {
               </div>
 
               {exit.settlement_status === "pending" && (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {t("exitCards.awaitingDistribution")}
                 </p>
               )}
@@ -98,7 +98,7 @@ export function ContributorExitCards() {
                 </div>
               )}
 
-              <p className="text-[10px] text-muted-foreground italic">
+              <p className="text-[11px] text-muted-foreground italic">
                 {t("exitCards.xpRetainedNote")}
               </p>
             </div>

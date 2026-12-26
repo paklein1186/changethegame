@@ -16,7 +16,7 @@ export function QuestNewsCard({ item, compact = false }: { item: NewsItem; compa
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Avatar className="h-7 w-7">
           {item.author_avatar && <AvatarImage src={item.author_avatar} alt="" />}
-          <AvatarFallback className="text-[10px]">{(item.author_name ?? "?").slice(0, 1)}</AvatarFallback>
+          <AvatarFallback className="text-[11px]">{(item.author_name ?? "?").slice(0, 1)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate"><span className="font-medium text-foreground">{item.author_name ?? t("networkNews.someone")}</span> · {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>

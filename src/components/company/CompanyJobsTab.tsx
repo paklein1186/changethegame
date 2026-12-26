@@ -342,11 +342,11 @@ export function CompanyJobsTab({ companyId, isAdmin }: Props) {
               )}
 
               <div className="flex flex-wrap gap-1">
-                {topics.map((topic: any) => <Badge key={topic.id} variant="outline" className="text-[10px]">{translateTopicName(topic.name, t)}</Badge>)}
-                {territories.map((t: any) => <Badge key={t.id} variant="outline" className="text-[10px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
+                {topics.map((topic: any) => <Badge key={topic.id} variant="outline" className="text-[11px]">{translateTopicName(topic.name, t)}</Badge>)}
+                {territories.map((t: any) => <Badge key={t.id} variant="outline" className="text-[11px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
                 <span>{t("uiCompanyJobsTab.posted")} {formatDistanceToNow(new Date(job.created_at), { addSuffix: true })}</span>
               {job.document_url && (
                   <a

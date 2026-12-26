@@ -301,7 +301,7 @@ export default function OpportunityMap() {
         <p className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-muted-foreground bg-background" /> Personne, guilde ou ressource</p>
         <p className="flex items-center gap-2"><span className="inline-block h-0.5 w-4" style={{ background: colors.projects }} /> Rapprochement (plus foncé = plusieurs)</p>
         <p className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full border border-foreground bg-background" /> {t("uiOpportunityMap.legendGroup")}</p>
-        <p className="flex items-center gap-2"><span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground">9</span> {t("uiOpportunityMap.legendBubble")}</p>
+        <p className="flex items-center gap-2"><span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">9</span> {t("uiOpportunityMap.legendBubble")}</p>
       </details>}
     </div>
 
@@ -317,7 +317,7 @@ export default function OpportunityMap() {
               <td className="p-2"><Link to={l.from.url} className="font-medium hover:text-primary">{l.from.name}</Link><p className="text-muted-foreground">{l.from.territory}</p></td>
               <td className="p-2 font-medium">{l.need}</td>
               <td className="p-2"><Link to={l.to.url} className="font-medium hover:text-primary">{l.to.name}</Link><p className="text-muted-foreground">{helperTypeLabel[l.helperType] ?? t("uiOpportunityMap.ressource")} · {l.to.territory}{l.from.territory === l.to.territory ? " (même territoire)" : ""}</p></td>
-              <td className="p-2 text-muted-foreground"><span className="mr-1 rounded bg-muted px-1 py-0.5 text-[10px]">{directionLabel[l.direction] ?? l.direction}</span>{l.reason}</td>
+              <td className="p-2 text-muted-foreground"><span className="mr-1 rounded bg-muted px-1 py-0.5 text-[11px]">{directionLabel[l.direction] ?? l.direction}</span>{l.reason}</td>
               <td className="p-2 text-right font-semibold">{percent(l.score)}%</td>
             </tr>)}
           </tbody>

@@ -145,10 +145,10 @@ export function QuestActivityTab({
                     <Link to={`/users/${update.author.user_id}`} className="font-medium hover:text-primary">{update.author.name}</Link>
                   ) : null}
                   <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                  <Badge variant="secondary" className="text-[10px] capitalize">{update.type.toLowerCase().replace(/_/g, " ")}</Badge>
-                  {update.pinned && <Badge className="text-[10px] bg-primary/10 text-primary border-0">{t("uiQuestActivityTab.pinned")}</Badge>}
+                  <Badge variant="secondary" className="text-[11px] capitalize">{update.type.toLowerCase().replace(/_/g, " ")}</Badge>
+                  {update.pinned && <Badge className="text-[11px] bg-primary/10 text-primary border-0">{t("uiQuestActivityTab.pinned")}</Badge>}
                   {update.visibility && update.visibility !== "PUBLIC" && (
-                    <Badge variant="outline" className="text-[10px] capitalize">{update.visibility === "FOLLOWERS" ? t("uiQuestActivityTab.followers") : t("uiQuestActivityTab.internal")}</Badge>
+                    <Badge variant="outline" className="text-[11px] capitalize">{update.visibility === "FOLLOWERS" ? t("uiQuestActivityTab.followers") : t("uiQuestActivityTab.internal")}</Badge>
                   )}
                   <span className="text-muted-foreground text-xs">{formatDistanceToNow(new Date(update.created_at), { addSuffix: true })}</span>
                 </div>

@@ -176,7 +176,7 @@ export function AffiliationsReviewStep({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{aff.name}</p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-[11px]">
                     {aff.matchedEntityType === "GUILD"
                       ? getLabel("guild.label_singular", persona)
                       : aff.matchedEntityType === "COMPANY"
@@ -190,11 +190,11 @@ export function AffiliationsReviewStep({
                     const needsApproval = aff.matchedEntityType === "COMPANY" ||
                       (aff.matchedEntityType === "GUILD" && guilds.find(g => g.id === aff.matchedEntityId)?.join_policy !== "OPEN");
                     return needsApproval ? (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                      <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                         <Clock className="h-3 w-3" /> {t("uiAffiliationsReviewStep.applicationSentToAdmins")}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-primary">
+                      <span className="text-[11px] text-primary">
                         {t("uiAffiliationsReviewStep.instantJoin")}
                       </span>
                     );
@@ -267,7 +267,7 @@ export function AffiliationsReviewStep({
                   {svc.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {svc.tags.map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-[10px]">
+                        <Badge key={tag} variant="secondary" className="text-[11px]">
                           {tag}
                         </Badge>
                       ))}

@@ -305,7 +305,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                       <SelectItem key={l.value} value={l.value}>
                         <div className="flex flex-col">
                           <span>{l.label}</span>
-                          <span className="text-[10px] text-muted-foreground">{l.description}</span>
+                          <span className="text-[11px] text-muted-foreground">{l.description}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -323,7 +323,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                       <SelectItem key={g.value} value={g.value}>
                         <div className="flex flex-col">
                           <span>{g.label}</span>
-                          <span className="text-[10px] text-muted-foreground">{g.description}</span>
+                          <span className="text-[11px] text-muted-foreground">{g.description}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -428,19 +428,19 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                 </h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.name2")}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.name2")}</p>
                     <p className="text-sm font-medium">{name}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.level")}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.level")}</p>
                     <p className="text-sm font-medium">{LOCATION_LEVELS.find(l => l.value === level)?.label}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.granularity")}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.granularity")}</p>
                     <p className="text-sm font-medium">{GRANULARITY_OPTIONS.find(g => g.value === granularity)?.label}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.coordinates")}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.coordinates")}</p>
                     <p className="text-sm font-medium">
                       {selectedGeo
                         ? `${parseFloat(selectedGeo.lat).toFixed(3)}, ${parseFloat(selectedGeo.lon).toFixed(3)}`
@@ -450,7 +450,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                   </div>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.placedUnder")}</p>
+                  <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.placedUnder")}</p>
                   <p className="text-sm font-medium">
                     {checkingPlacement
                       ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
@@ -461,7 +461,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                 </div>
                 {description && (
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.description")}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTerritoryCreateWizard.description")}</p>
                     <p className="text-sm text-muted-foreground">{description}</p>
                   </div>
                 )}

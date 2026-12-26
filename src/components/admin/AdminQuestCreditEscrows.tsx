@@ -73,7 +73,7 @@ export default function AdminQuestCreditEscrows() {
                   <TableRow key={row.quest_id} data-testid={`escrow-${row.quest_id}`}>
                     <TableCell>
                       <Link to={`/quests/${row.quest_id}`} className="font-medium text-primary hover:underline">{row.title}</Link>
-                      {row.is_deleted && <Badge variant="outline" className="ml-2 text-[10px]">{t("uiAdminEscrows.deleted")}</Badge>}
+                      {row.is_deleted && <Badge variant="outline" className="ml-2 text-[11px]">{t("uiAdminEscrows.deleted")}</Badge>}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                       {t(`uiAdminEscrows.questStatus.${row.status}`, { defaultValue: row.status })}

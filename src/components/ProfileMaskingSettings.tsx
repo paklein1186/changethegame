@@ -135,7 +135,7 @@ export function ProfileMaskingSettings() {
                 <div className="flex items-center gap-2 min-w-0">
                   <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                   <span className="text-sm truncate">{r.name}</span>
-                  <Badge variant="outline" className="text-[10px] shrink-0">{TYPE_LABELS[r.type]}</Badge>
+                  <Badge variant="outline" className="text-[11px] shrink-0">{TYPE_LABELS[r.type]}</Badge>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => addMask(r)} className="text-xs shrink-0">
                   <EyeOff className="h-3.5 w-3.5 mr-1" /> {t("uiProfileMaskingSettings.hide")}
@@ -158,7 +158,7 @@ export function ProfileMaskingSettings() {
                   <div className="flex items-center gap-2 min-w-0">
                     <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="text-sm truncate">{item.target_name || item.target_id}</span>
-                    <Badge variant="outline" className="text-[10px] shrink-0">{TYPE_LABELS[item.target_type] || item.target_type}</Badge>
+                    <Badge variant="outline" className="text-[11px] shrink-0">{TYPE_LABELS[item.target_type] || item.target_type}</Badge>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => removeMask(item)} className="text-xs text-destructive hover:text-destructive shrink-0">
                     <X className="h-3.5 w-3.5 mr-1" /> {t("uiProfileMaskingSettings.show")}

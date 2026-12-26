@@ -190,12 +190,12 @@ function QuestCard({ quest }: { quest: QuestItem }) {
           )}
           <div className="flex items-center gap-2 pt-1">
             {cfg && (
-              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0", cfg.color)}>
+              <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0", cfg.color)}>
                 {t(`questGrid.questNature.${cfg.key}`)}
               </Badge>
             )}
             {quest.reward_xp && quest.reward_xp > 0 && (
-              <span className="ml-auto flex items-center gap-0.5 text-[10px] text-amber-500 font-medium">
+              <span className="ml-auto flex items-center gap-0.5 text-[11px] text-amber-500 font-medium">
                 <Zap className="h-3 w-3" /> {quest.reward_xp} XP
               </span>
             )}
@@ -218,7 +218,7 @@ function EntityChip({ entity }: { entity: EntityItem }) {
         {entity.avatar_url ? (
           <Avatar className="h-7 w-7 shrink-0">
             <AvatarImage src={entity.avatar_url} />
-            <AvatarFallback className="text-[10px]">{entity.name?.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-[11px]">{entity.name?.charAt(0)}</AvatarFallback>
           </Avatar>
         ) : (
           <div className={cn("h-7 w-7 rounded-lg bg-muted flex items-center justify-center shrink-0", cfg.color)}>
@@ -229,7 +229,7 @@ function EntityChip({ entity }: { entity: EntityItem }) {
           <p className="text-xs font-medium text-foreground truncate group-hover:text-primary transition-colors">
             {entity.name}
           </p>
-          <p className="text-[10px] text-muted-foreground">{t(`questGrid.entityType.${cfg.key}`)}</p>
+          <p className="text-[11px] text-muted-foreground">{t(`questGrid.entityType.${cfg.key}`)}</p>
         </div>
       </div>
     </Link>
@@ -266,7 +266,7 @@ export function TerritoryQuestGrid({
           <div className="flex items-center gap-2">
             <Compass className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold text-foreground">{t("questGrid.quests")}</h2>
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filteredQuests.length}
             </Badge>
           </div>
@@ -342,7 +342,7 @@ export function TerritoryQuestGrid({
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-blue-500" />
             <h2 className="text-sm font-semibold text-foreground">{t("questGrid.community")}</h2>
-            <Badge variant="secondary" className="text-[10px]">{communityEntities.length}</Badge>
+            <Badge variant="secondary" className="text-[11px]">{communityEntities.length}</Badge>
           </div>
           <div className="relative w-36">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
@@ -374,7 +374,7 @@ export function TerritoryQuestGrid({
           <div className="flex items-center gap-2 mb-3">
             <Leaf className="h-4 w-4 text-green-500" />
             <h2 className="text-sm font-semibold text-foreground">{t("questGrid.naturalSystems")}</h2>
-            <Badge variant="secondary" className="text-[10px]">{naturalEntities.length}</Badge>
+            <Badge variant="secondary" className="text-[11px]">{naturalEntities.length}</Badge>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {naturalEntities.map(e => (

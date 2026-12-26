@@ -119,7 +119,7 @@ function AgentRow({ agent, children }: { agent: any; children?: React.ReactNode 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="font-medium text-sm">{agent.name}</h4>
-            {agent.category && <Badge variant="outline" className="text-[10px]">{agent.category}</Badge>}
+            {agent.category && <Badge variant="outline" className="text-[11px]">{agent.category}</Badge>}
             <AgentSourceBadge agentSource={agent.agent_source} healthStatus={agent.health_status} />
           </div>
           {agent.description && (
@@ -179,7 +179,7 @@ export function ProfileAgentsTab({ userId }: { userId: string }) {
         <div className="grid gap-3 md:grid-cols-2">
           {agents.map(({ agent, hired, places }) => (
             <AgentRow key={agent.id} agent={agent}>
-              {hired && <Badge variant="secondary" className="text-[10px] mt-2">{t("profileAgents.hiredBadge")}</Badge>}
+              {hired && <Badge variant="secondary" className="text-[11px] mt-2">{t("profileAgents.hiredBadge")}</Badge>}
               {places.length > 0 && (
                 <ul className="mt-2 space-y-1">
                   {places.map((a) => (

@@ -221,27 +221,27 @@ export function ContributionsDashboard() {
                       <p className="text-xs font-medium truncate">{c.title}</p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                         {c.quest_id && (
-                          <Link to={`/quests/${c.quest_id}`} className="text-[10px] text-primary hover:underline truncate">
+                          <Link to={`/quests/${c.quest_id}`} className="text-[11px] text-primary hover:underline truncate">
                             {c.quest_title ?? t("uiContributionsDashboard.quest")}
                           </Link>
                         )}
                         {c.guild_id && (
                           <Link
                             to={`/guilds/${c.guild_id}`}
-                            className="text-[10px] text-muted-foreground hover:text-primary inline-flex items-center gap-0.5"
+                            className="text-[11px] text-muted-foreground hover:text-primary inline-flex items-center gap-0.5"
                           >
                             <Building2 className="h-2.5 w-2.5" /> {c.guild_name}
                           </Link>
                         )}
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}
                         </span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <Badge variant="outline" className="text-[10px] capitalize">{c.status}</Badge>
+                      <Badge variant="outline" className="text-[11px] capitalize">{c.status}</Badge>
                       {c.weighted_units > 0 && (
-                        <p className="text-[10px] text-muted-foreground mt-0.5">{c.weighted_units.toFixed(1)} Wu</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">{c.weighted_units.toFixed(1)} Wu</p>
                       )}
                     </div>
                   </div>
@@ -268,15 +268,15 @@ export function ContributionsDashboard() {
                     <div className="min-w-0">
                       <p className="text-xs font-medium truncate">{c.title}</p>
                       {c.quest_id && (
-                        <Link to={`/quests/${c.quest_id}?tab=work&section=contract`} className="text-[10px] text-primary hover:underline">
+                        <Link to={`/quests/${c.quest_id}?tab=work&section=contract`} className="text-[11px] text-primary hover:underline">
                           {c.quest_title ?? t("uiContributionsDashboard.quest")}
                         </Link>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <Badge variant="outline" className="text-[10px] capitalize">{c.status}</Badge>
+                      <Badge variant="outline" className="text-[11px] capitalize">{c.status}</Badge>
                       <Badge
-                        className={`text-[10px] border ${
+                        className={`text-[11px] border ${
                           c.signed_at
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
                             : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"

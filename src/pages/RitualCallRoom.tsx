@@ -533,7 +533,7 @@ export default function RitualCallRoom() {
                 <h3 className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1">
                   <FileText className="h-3.5 w-3.5" /> {t("uiRitualCallRoom.sessionNotes")}
                 </h3>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[11px] text-muted-foreground">
                   {notesSaved ? t("uiRitualCallRoom.saved") : t("uiRitualCallRoom.saving")}
                 </span>
               </div>

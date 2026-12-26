@@ -99,7 +99,7 @@ export function GuildMembershipCard({ guild }: Props) {
           step={1}
           onValueChange={(v) => setChosenAmount(v[0])}
         />
-        <div className="flex justify-between text-[10px] text-muted-foreground">
+        <div className="flex justify-between text-[11px] text-muted-foreground">
           <span>🟩 {minFee}</span>
           <span>🟩 {maxFee}</span>
         </div>
@@ -193,14 +193,14 @@ export function GuildMembershipCard({ guild }: Props) {
 
           {guild.membership_benefits_text && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{t("uiGuildMembershipCard.whatYouGet")}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{t("uiGuildMembershipCard.whatYouGet")}</p>
               <p className="text-xs text-foreground">{guild.membership_benefits_text}</p>
             </div>
           )}
 
           {guild.membership_commitments_text && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{t("uiGuildMembershipCard.whatYouCommitTo")}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{t("uiGuildMembershipCard.whatYouCommitTo")}</p>
               <p className="text-xs text-foreground">{guild.membership_commitments_text}</p>
             </div>
           )}

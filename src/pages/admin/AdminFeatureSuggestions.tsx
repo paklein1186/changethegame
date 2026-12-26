@@ -111,27 +111,27 @@ export default function AdminFeatureSuggestions() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-foreground leading-relaxed">{s.original_text}</p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    <Badge variant="outline" className={cn("text-[10px]", STATUS_COLORS[s.status])}>
+                    <Badge variant="outline" className={cn("text-[11px]", STATUS_COLORS[s.status])}>
                       {s.status}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px]">{s.persona_at_time}</Badge>
-                    <Badge variant="outline" className="text-[10px]">{s.source}</Badge>
-                    {s.user_explicit && <Badge variant="outline" className="text-[10px] border-amber-300 text-amber-600">explicit</Badge>}
+                    <Badge variant="outline" className="text-[11px]">{s.persona_at_time}</Badge>
+                    <Badge variant="outline" className="text-[11px]">{s.source}</Badge>
+                    {s.user_explicit && <Badge variant="outline" className="text-[11px] border-amber-300 text-amber-600">explicit</Badge>}
                     {s.interpreted_action_type && (
-                      <Badge variant="outline" className="text-[10px]">{s.interpreted_action_type}</Badge>
+                      <Badge variant="outline" className="text-[11px]">{s.interpreted_action_type}</Badge>
                     )}
                     {s.confidence_score != null && (
-                      <Badge variant="outline" className="text-[10px]">{t("uiAdminFeatureSuggestions.conf")} {Number(s.confidence_score).toFixed(2)}</Badge>
+                      <Badge variant="outline" className="text-[11px]">{t("uiAdminFeatureSuggestions.conf")} {Number(s.confidence_score).toFixed(2)}</Badge>
                     )}
                     {(s.tags ?? []).map((t: string) => (
-                      <Badge key={t} className="text-[10px] bg-primary/10 text-primary border-primary/20">{t}</Badge>
+                      <Badge key={t} className="text-[11px] bg-primary/10 text-primary border-primary/20">{t}</Badge>
                     ))}
                   </div>
                   {s.admin_comment && (
                     <p className="text-xs text-muted-foreground mt-1 italic">💬 {s.admin_comment}</p>
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
                   {(() => { try { return format(parseISO(s.created_at), "PP p"); } catch { return ""; } })()}
                 </span>
               </div>
@@ -157,7 +157,7 @@ export default function AdminFeatureSuggestions() {
                         key={st}
                         variant="outline"
                         size="sm"
-                        className="text-[10px] h-7"
+                        className="text-[11px] h-7"
                         onClick={() =>
                           updateMutation.mutate({
                             id: s.id,
@@ -170,7 +170,7 @@ export default function AdminFeatureSuggestions() {
                         {st}
                       </Button>
                     ))}
-                    <Button variant="ghost" size="sm" className="text-[10px] h-7" onClick={() => setEditingId(null)}>
+                    <Button variant="ghost" size="sm" className="text-[11px] h-7" onClick={() => setEditingId(null)}>
                       {t("uiAdminFeatureSuggestions.cancel")}
                     </Button>
                   </div>
@@ -180,7 +180,7 @@ export default function AdminFeatureSuggestions() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[10px] h-6 px-2"
+                    className="text-[11px] h-6 px-2"
                     onClick={() => {
                       setEditingId(s.id);
                       setEditComment(s.admin_comment || "");
@@ -194,7 +194,7 @@ export default function AdminFeatureSuggestions() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[10px] h-6 px-2 text-emerald-600"
+                        className="text-[11px] h-6 px-2 text-emerald-600"
                         onClick={() => updateMutation.mutate({ id: s.id, status: "REVIEWED" })}
                       >
                         <Check className="h-3 w-3 mr-1" /> {t("uiAdminFeatureSuggestions.markReviewed")}
@@ -202,7 +202,7 @@ export default function AdminFeatureSuggestions() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[10px] h-6 px-2 text-muted-foreground"
+                        className="text-[11px] h-6 px-2 text-muted-foreground"
                         onClick={() => updateMutation.mutate({ id: s.id, status: "DISMISSED" })}
                       >
                         <X className="h-3 w-3 mr-1" /> {t("uiAdminFeatureSuggestions.dismiss")}

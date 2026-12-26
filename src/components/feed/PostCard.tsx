@@ -181,13 +181,13 @@ function EmbeddedPost({ post }: { post: FeedPostWithAttachments }) {
         <Link to={`/users/${post.author_user_id}`}>
           <Avatar className="h-6 w-6">
             <AvatarImage src={post.author?.avatar_url ?? undefined} />
-            <AvatarFallback className="text-[10px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
+            <AvatarFallback className="text-[11px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
           </Avatar>
         </Link>
         <Link to={`/users/${post.author_user_id}`} className="text-xs font-medium hover:underline">
           {personName(post.author, t, t("uiPostCard.unknown"))}
         </Link>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
         </span>
       </div>
@@ -518,7 +518,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
               {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
             </span>
             {post.updated_at !== post.created_at && !editing && (
-              <span className="text-[10px] text-muted-foreground italic">{t("uiPostCard.edited")}</span>
+              <span className="text-[11px] text-muted-foreground italic">{t("uiPostCard.edited")}</span>
             )}
           </div>
           {(post as any).contextName && (
@@ -686,17 +686,17 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
       {post.content && !editing && (
         <div className="space-y-0.5">
           {isTranslating && (
-            <p className="text-[10px] text-muted-foreground italic flex items-center gap-1">
+            <p className="text-[11px] text-muted-foreground italic flex items-center gap-1">
               <Loader2 className="h-2.5 w-2.5 animate-spin" /> {t("uiPostCard.translating")}
             </p>
           )}
           {needsTranslation && isTranslated && !showOriginal && (
-            <button onClick={() => setShowOriginal(true)} className="text-[10px] text-muted-foreground italic hover:text-foreground transition-colors">
+            <button onClick={() => setShowOriginal(true)} className="text-[11px] text-muted-foreground italic hover:text-foreground transition-colors">
               {t("uiPostCard.translatedAutomaticallyShowOriginal")}
             </button>
           )}
           {needsTranslation && showOriginal && isTranslated && (
-            <button onClick={() => setShowOriginal(false)} className="text-[10px] text-muted-foreground italic hover:text-foreground transition-colors">
+            <button onClick={() => setShowOriginal(false)} className="text-[11px] text-muted-foreground italic hover:text-foreground transition-colors">
               {t("uiPostCard.showingOriginalShowTranslation")}
             </button>
           )}
@@ -716,7 +716,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
         <div className="flex flex-wrap gap-1.5">
           {(post.post_territories ?? []).map((pt) => (
             <Link key={pt.territory_id} to={`/territories/${pt.territories?.slug || pt.territory_id}`}>
-              <Badge variant="outline" className="text-[10px] h-5 gap-1 hover:bg-accent transition-colors cursor-pointer">
+              <Badge variant="outline" className="text-[11px] h-5 gap-1 hover:bg-accent transition-colors cursor-pointer">
                 <Globe className="h-2.5 w-2.5" />
                 <TerritoryLabel territory={pt.territories ? { ...pt.territories, id: pt.territory_id } : null} fallback={t("uiPostCard.territory")} />
               </Badge>
@@ -724,7 +724,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
           ))}
           {(post.post_topics ?? []).map((pt) => (
             <Link key={pt.topic_id} to={`/topics/${pt.topics?.slug || pt.topic_id}`}>
-              <Badge variant="outline" className="text-[10px] h-5 gap-1 hover:bg-accent transition-colors cursor-pointer">
+              <Badge variant="outline" className="text-[11px] h-5 gap-1 hover:bg-accent transition-colors cursor-pointer">
                 <Compass className="h-2.5 w-2.5" />
                 {pt.topics?.name || t("uiPostCard.topic")}
               </Badge>

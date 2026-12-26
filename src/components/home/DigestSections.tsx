@@ -14,23 +14,17 @@ const since = () => new Date(Date.now() - 14 * 864e5).toISOString();
 const day = (d: string) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 async function loadSections(uid: string): Promise<Section[]> {
-  const [{ data: gm }, { data: myQuests }] = await Promise.all([
-    db.from("guild_members").select("guild_id").eq("user_id", uid),
-    db.from("quests").select("id,title").or(`owner_id.eq.${uid},created_by_user_id.eq.${uid}`).eq("is_deleted", false),
-  ]);
+  const { data: gm } = await db.from("guild_members").select("guild_id").eq("user_id", uid);
   const guildIds: string[] = (gm ?? []).map((r: any) => r.guild_id);
-  const ownQuestIds: string[] = (myQuests ?? []).map((q: any) => q.id);
   const none = ["00000000-0000-0000-0000-000000000000"];
   const g = guildIds.length ? guildIds : none;
-  const oq = ownQuestIds.length ? ownQuestIds : none;
   const now = new Date().toISOString();
 
   // Publications et nouvelles de quête : module « Nouvelles de mon réseau » (network_news), plus ici (PA, 2026-12-14).
-  const [events, rituals, polls, proposals, trust] = await Promise.all([
+  const [events, rituals, polls, trust] = await Promise.all([
     db.from("guild_events").select("id,title,start_at,guild_id").in("guild_id", g).eq("is_cancelled", false).gte("start_at", now).order("start_at").limit(6),
     db.from("rituals").select("id,title,next_occurrence,guild_id").in("guild_id", g).eq("is_active", true).gte("next_occurrence", now).order("next_occurrence").limit(4),
     db.from("decision_polls").select("id,question,closes_at,entity_id,created_at").eq("entity_type", "GUILD").in("entity_id", g).eq("status", "OPEN").order("created_at", { ascending: false }).limit(6),
-    db.from("quest_proposals").select("id,title,quest_id,created_at").in("quest_id", oq).eq("status", "PENDING").order("created_at", { ascending: false }).limit(6),
     db.from("trust_edges").select("id,edge_type,created_by,created_at").eq("to_node_type", "profile").eq("to_node_id", uid).eq("status", "active").gte("created_at", since()).order("created_at", { ascending: false }).limit(6),
   ]);
 
@@ -41,7 +35,7 @@ async function loadSections(uid: string): Promise<Section[]> {
     ] },
     { id: "decisions", label: "Décisions à rendre", icon: Vote, items: [
       ...(polls.data ?? []).map((p: any) => ({ key: `poll:${p.id}`, title: p.question, sub: p.closes_at ? `Sondage · clôture ${day(p.closes_at)}` : "Sondage ouvert", href: `/guilds/${p.entity_id}`, date: p.created_at })),
-      ...(proposals.data ?? []).map((p: any) => ({ key: `prop:${p.id}`, title: p.title, sub: "Proposition d'aide à valider", href: `/quests/${p.quest_id}`, date: p.created_at })),
+      // Les propositions d'aide à valider sont déjà dans « À traiter » (need_response) : plus de doublon ici.
     ] },
     { id: "trust", get label() { return i18n.t("uiDigestSections.confiance"); }, icon: ShieldCheck, items: (trust.data ?? []).map((t: any) => ({ key: `trust:${t.id}`, title: "Nouvelle attestation reçue", sub: String(t.edge_type).replace(/_/g, " "), href: `/users/${t.created_by}`, date: t.created_at })) },
   ];

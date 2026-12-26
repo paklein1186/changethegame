@@ -157,7 +157,7 @@ function PeopleCard({ icon: Icon, title, hint, empty, people, total }: {
         <div className="flex items-center gap-2">
           <Icon className="h-4 w-4 text-primary" />
           <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-          {total > 0 && <Badge variant="secondary" className="text-[10px] ml-auto">{total}</Badge>}
+          {total > 0 && <Badge variant="secondary" className="text-[11px] ml-auto">{total}</Badge>}
         </div>
         {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
       </div>
@@ -169,7 +169,7 @@ function PeopleCard({ icon: Icon, title, hint, empty, people, total }: {
             <Link key={p.user_id} to={`/users/${p.user_id}`} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-muted/50 transition-colors">
               <Avatar className="h-8 w-8">
                 <AvatarImage src={p.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[10px]">{p.name?.charAt(0) ?? "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{p.name?.charAt(0) ?? "?"}</AvatarFallback>
               </Avatar>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground truncate">{p.name}</span>

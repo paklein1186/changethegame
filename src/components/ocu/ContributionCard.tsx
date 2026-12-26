@@ -30,13 +30,13 @@ function ContributionTypeBadge({ type }: { type: string }) {
   const cfg = CONTRIBUTION_TYPE_CFG[type];
   if (cfg) {
     return (
-      <Badge variant="outline" className="text-[10px] gap-1">
+      <Badge variant="outline" className="text-[11px] gap-1">
         {cfg.icon} {t(`contributionLog.types.${cfg.key}.label`)}
       </Badge>
     );
   }
   return (
-    <Badge variant="outline" className="text-[10px]">
+    <Badge variant="outline" className="text-[11px]">
       {type}
     </Badge>
   );
@@ -101,7 +101,7 @@ export function ContributionCard({ contribution, currentUserId, onReview, showRe
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-sm font-medium">{profile.name}</span>
             <ContributionTypeBadge type={c.contribution_type} />
-            <Badge variant="outline" className={`text-[10px] ${status.className}`}>
+            <Badge variant="outline" className={`text-[11px] ${status.className}`}>
               {t(`contributionCard.status.${status.key}`)}
             </Badge>
           </div>
@@ -142,17 +142,17 @@ export function ContributionCard({ contribution, currentUserId, onReview, showRe
 
           {/* Compensation badge */}
           {fmvValue > 0 && (
-            <div className="flex items-center gap-2 mt-1 text-[10px]">
+            <div className="flex items-center gap-2 mt-1 text-[11px]">
               {coinsCompensated >= fmvValue ? (
-                <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
                   {t("contributionCard.compensatedBadge")}
                 </Badge>
               ) : coinsCompensated > 0 ? (
-                <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30">
                   {t("contributionCard.partialBadge", { paid: coinsCompensated, total: fmvValue })}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-[10px] bg-red-500/10 text-red-700 border-red-500/30">
+                <Badge variant="outline" className="text-[11px] bg-red-500/10 text-red-700 border-red-500/30">
                   {t("contributionCard.uncompensatedBadge")}
                 </Badge>
               )}

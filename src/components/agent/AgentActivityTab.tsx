@@ -51,7 +51,7 @@ export default function AgentActivityTab({ agentId }: Props) {
                       {format(new Date(record.created_at), "dd/MM/yyyy HH:mm")}
                     </span>
                     <span className="text-xs">—</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {record.monetized_action_types?.label || record.monetized_action_types?.code || t("uiAgentActivityTab.action")}
                     </Badge>
                   </div>
@@ -62,7 +62,7 @@ export default function AgentActivityTab({ agentId }: Props) {
                       </span>
                     )}
                     <span className="text-muted-foreground">
-                      {t("uiAgentActivityTab.sensitivity")} <Badge variant="secondary" className="text-[9px]">{record.sensitivity}</Badge>
+                      {t("uiAgentActivityTab.sensitivity")} <Badge variant="secondary" className="text-[11px]">{record.sensitivity}</Badge>
                     </span>
                   </div>
                 </div>
@@ -72,7 +72,7 @@ export default function AgentActivityTab({ agentId }: Props) {
                     {Number(record.final_price).toFixed(1)}
                   </div>
                   {record.billed_from_plan && (
-                    <Badge variant="secondary" className="text-[9px] mt-0.5">plan</Badge>
+                    <Badge variant="secondary" className="text-[11px] mt-0.5">plan</Badge>
                   )}
                 </div>
               </div>

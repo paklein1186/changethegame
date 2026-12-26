@@ -234,13 +234,13 @@ export function AssistantTab({ userId }: { userId: string }) {
                   return (
                     <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="secondary" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
-                        {p.origin === "veille" && <Badge variant="outline" className="text-[10px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
-                        {p.source_visibility === "interne" && <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
-                        {p.payload.category && p.kind === "besoin" && <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
-                        {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[10px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
-                        {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
-                        {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
+                        <Badge variant="secondary" className="text-[11px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
+                        {p.origin === "veille" && <Badge variant="outline" className="text-[11px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
+                        {p.source_visibility === "interne" && <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
+                        {p.payload.category && p.kind === "besoin" && <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
+                        {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[11px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
+                        {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
+                        {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
                         {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t("assistantTab.onPlatform")}</span>}
                       </div>
                       {edit ? (
@@ -286,7 +286,7 @@ export function AssistantTab({ userId }: { userId: string }) {
             <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-1.5 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{p.payload.title}</span>
-                {p.payload.role && <Badge variant="outline" className="text-[10px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
+                {p.payload.role && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
                 <span className="text-xs text-muted-foreground">· {target}</span>
                 {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline">{t("assistantTab.website")}</a>}
               </div>
@@ -341,7 +341,7 @@ export function AssistantTab({ userId }: { userId: string }) {
               <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{w.label}</span>
-                  {!w.active && <Badge variant="outline" className="text-[10px]">{t("assistantTab.watches.paused")}</Badge>}
+                  {!w.active && <Badge variant="outline" className="text-[11px]">{t("assistantTab.watches.paused")}</Badge>}
                   <select
                     className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
                     value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
@@ -401,7 +401,7 @@ export function AssistantTab({ userId }: { userId: string }) {
           <ul className="space-y-1">
             {done.map((p) => (
               <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className="text-[10px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
+                <Badge variant="outline" className="text-[11px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
                 <Link to={appliedHref(p)} className="hover:text-primary">{p.payload.title}</Link>
                 {p.kind !== "methodologie" && <span className="text-xs text-muted-foreground">· {nameOf(targetOf(p))}{p.status === "auto_applied" ? ` · ${t("assistantTab.auto")}` : ""}</span>}
                 {p.kind === "acteur" && p.payload.entity_type === "COMPANY" && p.payload.entity_id && (

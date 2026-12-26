@@ -342,7 +342,7 @@ export default function CompanyDetail() {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{t("uiCompanyDetail.contact")}</span>
                   <Link to={`/users/${contact.user_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors">
-                    <Avatar className="h-5 w-5"><AvatarImage src={contact.avatar_url ?? undefined} /><AvatarFallback className="text-[10px]">{contact.name?.[0]}</AvatarFallback></Avatar>
+                    <Avatar className="h-5 w-5"><AvatarImage src={contact.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{contact.name?.[0]}</AvatarFallback></Avatar>
                     {contact.name}
                   </Link>
                 </div>
@@ -356,7 +356,7 @@ export default function CompanyDetail() {
                     <div className="flex flex-wrap gap-2">
                       {admins.map((m: any) => (
                         <Link key={m.id} to={`/users/${m.user_id}`} className="flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium hover:border-primary/30 transition-colors">
-                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[8px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
+                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[11px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
                           {m.user?.name}
                         </Link>
                       ))}
@@ -442,7 +442,7 @@ export default function CompanyDetail() {
                         <div className="p-4">
                           <div className="flex items-center justify-between gap-2 mb-1"><h4 className="font-display font-semibold truncate">{quest.title}</h4><span className="flex items-center gap-1 text-sm font-semibold text-primary shrink-0"><Zap className="h-3.5 w-3.5" /> {quest.reward_xp}</span></div>
                           {viewMode === "list" && <p className="text-sm text-muted-foreground line-clamp-2">{quest.description}</p>}
-                          <div className="flex gap-1.5 mt-2"><Badge variant="outline" className="text-[10px] capitalize">{quest.status?.toLowerCase().replace(/_/g, " ")}</Badge>{(quest as any)._subtasks && (quest as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[10px] gap-0.5"><ListChecks className="h-3 w-3" />{(quest as any)._subtasks.done}/{(quest as any)._subtasks.total}</Badge>}</div>
+                          <div className="flex gap-1.5 mt-2"><Badge variant="outline" className="text-[11px] capitalize">{quest.status?.toLowerCase().replace(/_/g, " ")}</Badge>{(quest as any)._subtasks && (quest as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[11px] gap-0.5"><ListChecks className="h-3 w-3" />{(quest as any)._subtasks.done}/{(quest as any)._subtasks.total}</Badge>}</div>
                         </div>
                       </Link>
                       {isAdmin && (

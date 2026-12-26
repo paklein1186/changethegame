@@ -230,12 +230,12 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
             <div className="rounded-lg bg-muted/50 p-3">
               <p className="text-xs text-muted-foreground">{t("distribution.coinsAvailable")}</p>
               <p className="text-lg font-bold">{coinsEscrow.toLocaleString()}</p>
-              <p className="text-[10px] text-muted-foreground">≈ €{(coinsEscrow * coinsRate).toFixed(2)}</p>
+              <p className="text-[11px] text-muted-foreground">≈ €{(coinsEscrow * coinsRate).toFixed(2)}</p>
             </div>
             <div className="rounded-lg bg-muted/50 p-3">
               <p className="text-xs text-muted-foreground">{t("distribution.ctgAvailable")}</p>
               <p className="text-lg font-bold">{ctgEscrow.toLocaleString()}</p>
-              <p className="text-[10px] text-muted-foreground">{t("distribution.inEscrow")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("distribution.inEscrow")}</p>
             </div>
           </div>
         </div>
@@ -315,7 +315,7 @@ export function DistributionPanel({ quest, isAdmin, isParticipant, onEnableOCU }
                         <div className="flex items-center gap-1.5">
                           <Avatar className="h-5 w-5">
                             <AvatarImage src={c.avatar_url ?? undefined} />
-                            <AvatarFallback className="text-[8px]">{c.name?.[0]}</AvatarFallback>
+                            <AvatarFallback className="text-[11px]">{c.name?.[0]}</AvatarFallback>
                           </Avatar>
                           <span className="font-medium">{c.name}</span>
                         </div>
@@ -461,7 +461,7 @@ function DistributionCard({ distribution, quest, currentUserId, isAdmin }: {
     <div className="rounded-lg border border-border bg-card p-3 space-y-2">
       <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-[10px] capitalize">{modeLabel}</Badge>
+          <Badge variant="outline" className="text-[11px] capitalize">{modeLabel}</Badge>
           <span className="text-muted-foreground">
             {new Date(distribution.distributed_at).toLocaleDateString()}
           </span>
@@ -496,7 +496,7 @@ function DistributionCard({ distribution, quest, currentUserId, isAdmin }: {
       {myAlloc && !isAdmin && (
         <button
           onClick={() => setReportOpen(true)}
-          className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+          className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
         >
           <AlertTriangle className="h-3 w-3" /> {t("distribution.reportAConcern")}
         </button>

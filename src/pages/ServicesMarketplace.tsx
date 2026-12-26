@@ -144,26 +144,26 @@ export default function ServicesMarketplace({ bare }: { bare?: boolean }) {
                         {ownerType === "GUILD" && guild ? (
                           <span className="flex items-center gap-1">
                             <Shield className="h-3 w-3 text-primary" />
-                            <Avatar className="h-5 w-5 rounded"><AvatarImage src={guild.logo_url} /><AvatarFallback className="text-[10px] rounded">{guild.name?.[0]}</AvatarFallback></Avatar>
+                            <Avatar className="h-5 w-5 rounded"><AvatarImage src={guild.logo_url} /><AvatarFallback className="text-[11px] rounded">{guild.name?.[0]}</AvatarFallback></Avatar>
                             <span className="font-medium text-foreground">{guild.name}</span>
                           </span>
                         ) : provider ? (
                           <span className="flex items-center gap-1">
-                            <Avatar className="h-5 w-5"><AvatarImage src={provider.avatar_url} /><AvatarFallback className="text-[10px]">{provider.name?.[0]}</AvatarFallback></Avatar>
+                            <Avatar className="h-5 w-5"><AvatarImage src={provider.avatar_url} /><AvatarFallback className="text-[11px]">{provider.name?.[0]}</AvatarFallback></Avatar>
                             <span className="font-medium text-foreground">{provider.name}</span>
                           </span>
                         ) : null}
                         {svc.duration_minutes && (
                           <span className="flex items-center gap-0.5"><Clock className="h-3 w-3" /> {svc.duration_minutes} min</span>
                         )}
-                        {(svc as any).service_type === "service_mission" && <Badge variant="outline" className="text-[10px]"><Briefcase className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.mission")}</Badge>}
-                        {(svc as any).service_type === "event_attendance" && <Badge variant="outline" className="text-[10px]"><Users className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.event")}</Badge>}
-                        {(svc as any).service_type === "online_call" && <Badge variant="outline" className="text-[10px]"><Video className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.call")}</Badge>}
+                        {(svc as any).service_type === "service_mission" && <Badge variant="outline" className="text-[11px]"><Briefcase className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.mission")}</Badge>}
+                        {(svc as any).service_type === "event_attendance" && <Badge variant="outline" className="text-[11px]"><Users className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.event")}</Badge>}
+                        {(svc as any).service_type === "online_call" && <Badge variant="outline" className="text-[11px]"><Video className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesMarketplace.call")}</Badge>}
                       </div>
                       <div className="flex flex-wrap gap-1.5 mt-2">
-                        {svcTopics.slice(0, 5).map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-[10px]"><Hash className="h-2.5 w-2.5 mr-0.5" />{translateTopicName(topic.name, t)}</Badge>)}
-                        {svcTopics.length > 5 && <Badge variant="secondary" className="text-[10px] text-muted-foreground">+{svcTopics.length - 5}</Badge>}
-                        {svcTerrs.map((t: any) => <Badge key={t.id} variant="outline" className="text-[10px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
+                        {svcTopics.slice(0, 5).map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-[11px]"><Hash className="h-2.5 w-2.5 mr-0.5" />{translateTopicName(topic.name, t)}</Badge>)}
+                        {svcTopics.length > 5 && <Badge variant="secondary" className="text-[11px] text-muted-foreground">+{svcTopics.length - 5}</Badge>}
+                        {svcTerrs.map((t: any) => <Badge key={t.id} variant="outline" className="text-[11px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
                       </div>
                     </div>
                   </Link>

@@ -77,7 +77,7 @@ export function SubtasksKanbanView({
           >
             <div className="flex items-center justify-between mb-3">
               <h4 className="font-display font-semibold text-xs">{translateTaskStatus(col.key, t)}</h4>
-              <Badge variant="secondary" className="text-[10px]">{colTasks.length}</Badge>
+              <Badge variant="secondary" className="text-[11px]">{colTasks.length}</Badge>
             </div>
             <div className="space-y-2">
               {colTasks.map((subtask) => {
@@ -93,7 +93,7 @@ export function SubtasksKanbanView({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground line-through truncate">{subtask.title}</span>
-                        <Button variant="outline" size="sm" className="h-5 gap-1 text-[10px] shrink-0" onClick={() => onUndoDone(subtask.id)}>
+                        <Button variant="outline" size="sm" className="h-5 gap-1 text-[11px] shrink-0" onClick={() => onUndoDone(subtask.id)}>
                           <Undo2 className="h-2.5 w-2.5" /> {t("uiSubtasksKanbanView.undo")}
                         </Button>
                       </div>
@@ -123,12 +123,12 @@ export function SubtasksKanbanView({
 
                     <div className="flex flex-wrap gap-1 mb-1.5">
                       {subtask.priority && subtask.priority !== "NONE" && (
-                        <Badge variant="outline" className="text-[9px] px-1 py-0">
+                        <Badge variant="outline" className="text-[11px] px-1 py-0">
                           {subtask.priority === "HIGH" ? "🔴" : subtask.priority === "MEDIUM" ? "🟡" : "🔵"} {subtask.priority.toLowerCase()}
                         </Badge>
                       )}
                       {(subtask.ctg_reward ?? 0) > 0 && (
-                        <Badge variant="outline" className="text-[9px] px-1 py-0 gap-0.5">
+                        <Badge variant="outline" className="text-[11px] px-1 py-0 gap-0.5">
                           <CurrencyIcon currency="ctg" className="h-2.5 w-2.5" /> {subtask.ctg_reward}
                         </Badge>
                       )}
@@ -148,7 +148,7 @@ export function SubtasksKanbanView({
                 );
               })}
               {colTasks.length === 0 && (
-                <p className="text-[10px] text-muted-foreground text-center py-3">{t("uiSubtasksKanbanView.noTasks")}</p>
+                <p className="text-[11px] text-muted-foreground text-center py-3">{t("uiSubtasksKanbanView.noTasks")}</p>
               )}
             </div>
           </div>

@@ -1,4 +1,5 @@
 import i18n from "@/i18n/config";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { isProfileSparse } from "@/lib/homeOnboarding";
 import { selectProfileHighlights } from "@/lib/profileHighlights";
@@ -110,7 +111,7 @@ function XpWidget({ xp, xpRecent12m, level, userId }: { xp: number; xpRecent12m:
             <TooltipTrigger asChild>
               <div className="flex items-center gap-2 flex-1 max-w-[200px]">
                 <Progress value={Math.min(progress, 100)} className="h-1.5 flex-1" />
-                <span className="text-[10px] text-muted-foreground whitespace-nowrap">{remaining} to {nextLabel}</span>
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">{remaining} to {nextLabel}</span>
               </div>
             </TooltipTrigger>
             <TooltipContent>
@@ -122,7 +123,7 @@ function XpWidget({ xp, xpRecent12m, level, userId }: { xp: number; xpRecent12m:
         {isMaxLevel && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="text-[10px] text-muted-foreground">{t("uiUserProfile.maxLevel")} {xp} XP</span>
+              <span className="text-[11px] text-muted-foreground">{t("uiUserProfile.maxLevel")} {xp} XP</span>
             </TooltipTrigger>
             <TooltipContent>
               <p className="text-xs">{xpRecent12m} {t("uiUserProfile.xpEarnedInTheLast12")}</p>
@@ -622,8 +623,11 @@ function UserProfileInner() {
           {/* Row 2: XP + Topics + Territories — full width, aligned under name */}
           <div className="space-y-3 border-t border-border pt-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <XpWidget xp={profile.xp} xpRecent12m={profile.xpRecent12m} level={profile.xpLevel} userId={profile.userId} />
-              <ProfileCTGStats userId={profile.userId} isOwnProfile={isOwnProfile} />
+              {/* XP et $CTG : pour les personnes connectées seulement (décision de PA du 26/12). */}
+              {showsInternalEconomy({ signedIn: !!currentUser.id }) && <>
+                <XpWidget xp={profile.xp} xpRecent12m={profile.xpRecent12m} level={profile.xpLevel} userId={profile.userId} />
+                <ProfileCTGStats userId={profile.userId} isOwnProfile={isOwnProfile} />
+              </>}
             </div>
 
             {(() => {
@@ -639,14 +643,14 @@ function UserProfileInner() {
                     <div className="flex flex-wrap gap-1">
                       {creativeHouses.slice(0, housesLimit).map((t: any) => (
                         <Link key={t.id} to={`/explore?tab=houses&topics=${t.id}`}>
-                          <Badge variant="outline" className="text-[10px] cursor-pointer hover:bg-primary/10 border-primary/30 text-primary">
+                          <Badge variant="outline" className="text-[11px] cursor-pointer hover:bg-primary/10 border-primary/30 text-primary">
                             <Sparkles className="h-2.5 w-2.5 mr-0.5" />{t.name}
                           </Badge>
                         </Link>
                       ))}
                       {!topicsExpanded && creativeHouses.length > 4 && (
                         <button onClick={() => setTopicsExpanded(true)}>
-                          <Badge variant="outline" className="text-[10px] cursor-pointer hover:bg-muted">+{creativeHouses.length - 4}</Badge>
+                          <Badge variant="outline" className="text-[11px] cursor-pointer hover:bg-muted">+{creativeHouses.length - 4}</Badge>
                         </button>
                       )}
                     </div>
@@ -655,20 +659,20 @@ function UserProfileInner() {
                     <div className="flex flex-wrap gap-1">
                       {impactTopics.slice(0, topicsLimit).map((t: any) => (
                         <Link key={t.id} to={`/explore?tab=houses&topics=${t.id}`}>
-                          <Badge variant="secondary" className="text-[10px] cursor-pointer hover:bg-secondary/80">
+                          <Badge variant="secondary" className="text-[11px] cursor-pointer hover:bg-secondary/80">
                             <Hash className="h-2.5 w-2.5 mr-0.5" />{t.name}
                           </Badge>
                         </Link>
                       ))}
                       {!topicsExpanded && impactTopics.length > 6 && (
                         <button onClick={() => setTopicsExpanded(true)}>
-                          <Badge variant="outline" className="text-[10px] cursor-pointer hover:bg-muted">+{impactTopics.length - 6}</Badge>
+                          <Badge variant="outline" className="text-[11px] cursor-pointer hover:bg-muted">+{impactTopics.length - 6}</Badge>
                         </button>
                       )}
                     </div>
                   )}
                   {topicsExpanded && (creativeHouses.length > 4 || impactTopics.length > 6) && (
-                    <button onClick={() => setTopicsExpanded(false)} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                    <button onClick={() => setTopicsExpanded(false)} className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
                       {t("uiUserProfile.showLess")}
                     </button>
                   )}
@@ -747,7 +751,7 @@ function UserProfileInner() {
                         </Avatar>
                         <div className="min-w-0">
                           <h4 className="font-display font-semibold text-sm truncate">{gm.guild?.name}</h4>
-                          <p className="text-[10px] text-muted-foreground capitalize">{getLabel("guild.label_singular", persona)} · {gm.role?.toLowerCase()}</p>
+                          <p className="text-[11px] text-muted-foreground capitalize">{getLabel("guild.label_singular", persona)} · {gm.role?.toLowerCase()}</p>
                         </div>
                       </div>
                     </Link>
@@ -761,7 +765,7 @@ function UserProfileInner() {
                         </Avatar>
                         <div className="min-w-0">
                           <h4 className="font-display font-semibold text-sm truncate">{cm.company?.name}</h4>
-                          <p className="text-[10px] text-muted-foreground capitalize">{t("uiUserProfile.organization")} {cm.role?.toLowerCase()}</p>
+                          <p className="text-[11px] text-muted-foreground capitalize">{t("uiUserProfile.organization")} {cm.role?.toLowerCase()}</p>
                         </div>
                       </div>
                     </Link>
@@ -809,9 +813,9 @@ function UserProfileInner() {
                     <Link key={quest.id} to={`/quests/${quest.id}`} className="rounded-xl border border-border bg-card overflow-hidden hover:border-primary/30 transition-all">
                       <UnitCoverImage type="QUEST" imageUrl={quest.cover_image_url} height="h-24" />
                       <div className="p-4">
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">{t("uiUserProfile.quest")}</p>
+                        <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">{t("uiUserProfile.quest")}</p>
                         <h4 className="font-display font-semibold truncate">{quest.title}</h4>
-                        <Badge variant="outline" className="text-[10px] capitalize mt-1">{(quest.status || "draft").toLowerCase().replace(/_/g, " ")}</Badge>
+                        <Badge variant="outline" className="text-[11px] capitalize mt-1">{(quest.status || "draft").toLowerCase().replace(/_/g, " ")}</Badge>
                       </div>
                     </Link>
                   ))}
@@ -826,13 +830,13 @@ function UserProfileInner() {
                 <div className="space-y-2">
                   {questsCreated.filter((q: any) => q.is_draft).slice(0, 3).map((q: any) => (
                     <Link key={q.id} to={`/quests/${q.id}`} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
-                      <Badge variant="outline" className="text-[10px]">{t("uiUserProfile.draft")}</Badge>
+                      <Badge variant="outline" className="text-[11px]">{t("uiUserProfile.draft")}</Badge>
                       <span className="text-sm font-medium truncate">{q.title}</span>
                     </Link>
                   ))}
                   {proposals.filter((p: any) => p.status === "PENDING").slice(0, 3).map((p: any) => (
                     <Link key={p.id} to={`/quests/${p.quest_id}`} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
-                      <Badge variant="secondary" className="text-[10px]">{t("uiUserProfile.pendingProposal")}</Badge>
+                      <Badge variant="secondary" className="text-[11px]">{t("uiUserProfile.pendingProposal")}</Badge>
                       <span className="text-sm truncate">{p.title} → {p.quests?.title}</span>
                     </Link>
                   ))}
@@ -944,7 +948,7 @@ function UserProfileInner() {
                     </Avatar>
                     <div className="min-w-0">
                       <h4 className="font-display font-semibold truncate">{gm.guild?.name}</h4>
-                      <Badge variant="outline" className="text-[10px] capitalize mt-0.5">{gm.role?.toLowerCase()}</Badge>
+                      <Badge variant="outline" className="text-[11px] capitalize mt-0.5">{gm.role?.toLowerCase()}</Badge>
                     </div>
                   </div>
                 </Link>
@@ -963,8 +967,8 @@ function UserProfileInner() {
                     <div className="min-w-0">
                       <h4 className="font-display font-semibold truncate">{cm.company?.name}</h4>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <Badge variant="outline" className="text-[10px] capitalize">{cm.role?.toLowerCase()}</Badge>
-                        {cm.company?.sector && <Badge variant="secondary" className="text-[10px]">{cm.company.sector}</Badge>}
+                        <Badge variant="outline" className="text-[11px] capitalize">{cm.role?.toLowerCase()}</Badge>
+                        {cm.company?.sector && <Badge variant="secondary" className="text-[11px]">{cm.company.sector}</Badge>}
                       </div>
                     </div>
                   </div>

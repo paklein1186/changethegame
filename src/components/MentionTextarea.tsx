@@ -282,7 +282,7 @@ export function MentionTextarea({
       />
 
       {mentionHint && !showSuggestions && (
-        <p className="text-[10px] text-muted-foreground mt-0.5 px-1">
+        <p className="text-[11px] text-muted-foreground mt-0.5 px-1">
           {mentionHint}
         </p>
       )}
@@ -316,14 +316,14 @@ export function MentionTextarea({
               >
                 <Avatar className="h-6 w-6">
                   <AvatarImage src={item.avatar_url ?? undefined} />
-                  <AvatarFallback className="text-[10px]">
+                  <AvatarFallback className="text-[11px]">
                     <Icon className="h-3.5 w-3.5" />
                   </AvatarFallback>
                 </Avatar>
                 <span className="truncate font-medium flex-1">
                   {isBulk ? `@${item.name}` : item.name}
                 </span>
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="text-[11px] text-muted-foreground uppercase tracking-wide">
                   {isBulk ? t("uiMentionTextarea.notifyAll") : ENTITY_LABEL[item.entityType]}
                 </span>
               </button>
@@ -452,8 +452,8 @@ export function renderMentions(text: string, options?: { onDark?: boolean }): (s
           key={`bulk-${match.index}`}
           variant="secondary"
           className={onDark
-            ? "text-[10px] bg-white/20 text-white border-0 font-semibold"
-            : "text-[10px] bg-primary/15 text-primary font-semibold"}
+            ? "text-[11px] bg-white/20 text-white border-0 font-semibold"
+            : "text-[11px] bg-primary/15 text-primary font-semibold"}
         >
           @{name}
         </Badge>,
@@ -480,8 +480,8 @@ export function renderMentions(text: string, options?: { onDark?: boolean }): (s
           onClick={(e) => e.stopPropagation()}
         >
           <Badge variant="secondary" className={onDark
-            ? "text-[10px] cursor-pointer bg-white/20 text-white hover:bg-white/30 transition-colors border-0"
-            : "text-[10px] cursor-pointer hover:bg-primary/20 transition-colors"}>
+            ? "text-[11px] cursor-pointer bg-white/20 text-white hover:bg-white/30 transition-colors border-0"
+            : "text-[11px] cursor-pointer hover:bg-primary/20 transition-colors"}>
             {name}
           </Badge>
         </Link>,

@@ -1153,7 +1153,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                     <TooltipTrigger asChild>
                       <span className="flex flex-col items-center gap-0.5 cursor-help">
                         <Sun className="h-3 sm:h-3.5 w-3 sm:w-3.5 text-amber-500" />
-                        <span className="text-[9px] text-amber-500 font-medium leading-none">{t("uiMyTaskBoard.today")}</span>
+                        <span className="text-[11px] text-amber-500 font-medium leading-none">{t("uiMyTaskBoard.today")}</span>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="top" className="text-xs">
@@ -1188,7 +1188,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   const group = STATUS_GROUP_LABELS[task.workState] || { icon: "·", label: task.workState };
                   rows.push(
                     <tr key={`group-${task.workState}`} className="border-t border-border">
-                      <td colSpan={7} className="text-[10px] uppercase tracking-wider text-muted-foreground/60 px-3 py-1 bg-muted/20">
+                      <td colSpan={7} className="text-[11px] uppercase tracking-wider text-muted-foreground/60 px-3 py-1 bg-muted/20">
                         {group.icon} {group.label}
                       </td>
                     </tr>
@@ -1262,10 +1262,10 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                           <Pencil className="h-3 w-3" />
                         </button>
                         {task.convertedToQuestId && (
-                          <Badge variant="outline" className="ml-1 sm:ml-2 text-[9px] sm:text-[10px]">{t("uiMyTaskBoard.quest")}</Badge>
+                          <Badge variant="outline" className="ml-1 sm:ml-2 text-[11px] sm:text-[11px]">{t("uiMyTaskBoard.quest")}</Badge>
                         )}
                         {task.convertedToSubtaskId && (
-                          <Badge variant="outline" className="ml-1 sm:ml-2 text-[9px] sm:text-[10px]">{t("uiMyTaskBoard.subtask")}</Badge>
+                          <Badge variant="outline" className="ml-1 sm:ml-2 text-[11px] sm:text-[11px]">{t("uiMyTaskBoard.subtask")}</Badge>
                         )}
                       </div>
                     )}
@@ -1273,40 +1273,40 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   <td className="px-3 py-2.5 hidden sm:table-cell max-w-[160px]">
                     <div className="flex flex-col gap-0.5">
                       {task.source === "personal" && (
-                        <Badge variant="secondary" className="text-[10px] truncate max-w-full inline-block">{t("uiMyTaskBoard.personal")}</Badge>
+                        <Badge variant="secondary" className="text-[11px] truncate max-w-full inline-block">{t("uiMyTaskBoard.personal")}</Badge>
                       )}
                       {task.source === "quest" && (
                         <>
                           <Link to={`/quests/${task.sourceId || task.id}`} className="hover:underline">
-                            <Badge variant="secondary" className="text-[10px] truncate max-w-full inline-block cursor-pointer">
+                            <Badge variant="secondary" className="text-[11px] truncate max-w-full inline-block cursor-pointer">
                               {(task.sourceLabel || "Quest").slice(0, 16)}
                             </Badge>
                           </Link>
                           {task.guildName && task.guildId && (
                             <Link to={`/guilds/${task.guildId}`} className="hover:underline">
-                              <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px] cursor-pointer" />
+                              <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px] cursor-pointer" />
                             </Link>
                           )}
                           {task.guildName && !task.guildId && (
-                            <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px]" />
+                            <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px]" />
                           )}
                         </>
                       )}
                       {task.source === "subtask" && (
                         <>
                           <Link to={`/quests/${task.questId}`} className="hover:underline" title={task.questTitle || undefined}>
-                            <span className="text-[10px] text-muted-foreground truncate max-w-full cursor-pointer">
+                            <span className="text-[11px] text-muted-foreground truncate max-w-full cursor-pointer">
                               <Compass className="h-2.5 w-2.5 mr-0.5 inline" />
                               {(task.questTitle || task.sourceLabel || "Quest").slice(0, 18)}
                             </span>
                           </Link>
                           {task.guildName && task.guildId && (
                             <Link to={`/guilds/${task.guildId}`} className="hover:underline">
-                              <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px] cursor-pointer" />
+                              <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px] cursor-pointer" />
                             </Link>
                           )}
                           {task.guildName && !task.guildId && (
-                            <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px]" />
+                            <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px]" />
                           )}
                         </>
                       )}
@@ -1318,7 +1318,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                       onValueChange={(v) => handleStatusChange(task, v)}
                     >
                       <SelectTrigger className={cn(
-                        "h-7 w-8 md:w-[120px] text-[10px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
+                        "h-7 w-8 md:w-[120px] text-[11px] font-medium px-1.5 md:px-2.5 py-0 border-none shadow-none rounded-full gap-1 [&>svg:last-child]:h-3 [&>svg:last-child]:w-3 [&>svg:last-child]:hidden md:[&>svg:last-child]:block [&>svg:last-child]:shrink-0",
                         STATUS_COLORS[task.workState] || STATUS_COLORS.TODO,
                       )}>
                         <span className="flex items-center justify-center md:hidden">
@@ -1432,11 +1432,11 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                 />
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-medium line-clamp-2">{task.title}</span>
-                  {task.sourceLabel && <span className="text-[10px] text-muted-foreground block mt-0.5">{task.sourceLabel}</span>}
+                  {task.sourceLabel && <span className="text-[11px] text-muted-foreground block mt-0.5">{task.sourceLabel}</span>}
                 </div>
                 <Select value={task.workState} onValueChange={(v) => handleStatusChange(task, v)}>
                   <SelectTrigger className={cn(
-                    "h-7 w-8 text-[10px] font-medium px-1.5 py-0 border-none shadow-none rounded-full [&>svg:last-child]:hidden",
+                    "h-7 w-8 text-[11px] font-medium px-1.5 py-0 border-none shadow-none rounded-full [&>svg:last-child]:hidden",
                     STATUS_COLORS[task.workState] || STATUS_COLORS.TODO,
                   )}>
                     <span className="flex items-center justify-center">
@@ -1548,8 +1548,8 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                     <Hash className="h-3.5 w-3.5" /> {t("uiMyTaskBoard.topics")}
                   </label>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTopics((allTopics ?? []).map((t: any) => t.id))}>{t("uiMyTaskBoard.selectAll")}</Button>
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTopics([])}>{t("uiMyTaskBoard.clear")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTopics((allTopics ?? []).map((t: any) => t.id))}>{t("uiMyTaskBoard.selectAll")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTopics([])}>{t("uiMyTaskBoard.clear")}</Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -1571,8 +1571,8 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                     <MapPin className="h-3.5 w-3.5" /> {t("uiMyTaskBoard.territories")}
                   </label>
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTerritories((allTerritories ?? []).map((t: any) => t.id))}>{t("uiMyTaskBoard.selectAll")}</Button>
-                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[10px] text-muted-foreground" onClick={() => setConvertTerritories([])}>{t("uiMyTaskBoard.clear")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTerritories((allTerritories ?? []).map((t: any) => t.id))}>{t("uiMyTaskBoard.selectAll")}</Button>
+                    <Button variant="ghost" size="sm" className="h-5 px-1.5 text-[11px] text-muted-foreground" onClick={() => setConvertTerritories([])}>{t("uiMyTaskBoard.clear")}</Button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
@@ -1718,7 +1718,7 @@ export function MyTaskBoard({ userId }: { userId: string }) {
                   >
                     <p className="text-sm font-medium line-clamp-2">{q.title}</p>
                     {q.guildName && (
-                      <GuildColorLabel name={q.guildName} logoUrl={q.guildLogo} className="text-[10px] mt-1" />
+                      <GuildColorLabel name={q.guildName} logoUrl={q.guildLogo} className="text-[11px] mt-1" />
                     )}
                   </button>
                 ))}

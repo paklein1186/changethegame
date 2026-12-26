@@ -385,7 +385,7 @@ export function TerritoryMapView({ territories, scrollWheelZoom = true }: Props)
           {hovered && (
             <div className="rounded-md bg-background/95 backdrop-blur px-2.5 py-1.5 shadow border border-border text-xs leading-tight">
               <p className="font-semibold text-foreground">{hovered.t.name}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {tr(`territoryMap.levels.${hovered.st.key}`)}{hovered.t.parent_name ? ` · ${hovered.t.parent_name}` : ""}
               </p>
             </div>

@@ -70,14 +70,14 @@ export function CommissionEstimator({ budgetMin, budgetMax, compact }: Commissio
         {first.planDiscountPercent > 0 && (
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{t("uiCommissionEstimator.planDiscount")}</span>
-            <Badge variant="secondary" className="text-[10px]">-{formatRate(first.planDiscountPercent, lang)} %</Badge>
+            <Badge variant="secondary" className="text-[11px]">-{formatRate(first.planDiscountPercent, lang)} %</Badge>
           </div>
         )}
 
         {first.memberDiscountPercent > 0 && (
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{t("uiCommissionEstimator.memberDiscount")}</span>
-            <Badge variant="secondary" className="text-[10px]">-{formatRate(first.memberDiscountPercent, lang)} %</Badge>
+            <Badge variant="secondary" className="text-[11px]">-{formatRate(first.memberDiscountPercent, lang)} %</Badge>
           </div>
         )}
 
@@ -98,13 +98,13 @@ export function CommissionEstimator({ budgetMin, budgetMax, compact }: Commissio
         <div className="rounded-md bg-primary/5 border border-primary/20 p-3">
           <p className="text-xs text-muted-foreground font-medium mb-1">{t("uiCommissionEstimator.estimatedPayoutToCollaborator")}</p>
           <p className="text-lg font-bold">{range(splitMin.payout, splitMax?.payout)}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             {t("uiCommissionEstimator.commission")} {range(splitMin.commission, splitMax?.commission)}
           </p>
         </div>
       )}
 
-      <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+      <p className="text-[11px] text-muted-foreground flex items-center gap-1">
         <Info className="h-3 w-3" /> {t("uiCommissionEstimator.commissionIsCalculatedOnTheAccepted")}
       </p>
     </div>

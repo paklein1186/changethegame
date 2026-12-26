@@ -114,7 +114,7 @@ export function GuildKanbanBoard({ guildId, isAdmin, isMember }: GuildKanbanBoar
                       <h5 className="font-medium text-sm mb-1.5 line-clamp-2">{quest.title}</h5>
                       <div className="flex flex-wrap gap-1 mb-2">
                         {topics.slice(0, 2).map((t: any) => (
-                          <Badge key={t.id} variant="secondary" className="text-[10px]">
+                          <Badge key={t.id} variant="secondary" className="text-[11px]">
                             <Hash className="h-2.5 w-2.5 mr-0.5" />{t.name}
                           </Badge>
                         ))}

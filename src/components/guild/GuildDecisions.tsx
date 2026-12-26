@@ -438,8 +438,8 @@ function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUs
       <button onClick={() => setExpanded(!expanded)} className="w-full p-4 text-left flex items-start gap-3 hover:bg-muted/30 transition-colors">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap mb-1">
-            <Badge className={cn("text-[10px]", STATUS_COLORS[status])}>{t(`guildDecisions.statuses.${shouldBeClosedByTime ? "ended" : STATUS_LABEL_KEYS[status]}`)}</Badge>
-            <Badge variant="outline" className="text-[10px]">{t(`guildDecisions.types.${TYPE_LABEL_KEYS[type]}`)}</Badge>
+            <Badge className={cn("text-[11px]", STATUS_COLORS[status])}>{t(`guildDecisions.statuses.${shouldBeClosedByTime ? "ended" : STATUS_LABEL_KEYS[status]}`)}</Badge>
+            <Badge variant="outline" className="text-[11px]">{t(`guildDecisions.types.${TYPE_LABEL_KEYS[type]}`)}</Badge>
             {d.closes_at && isOpen && <span className="text-xs text-muted-foreground"><Clock className="h-3 w-3 inline mr-0.5" />{t("guildDecisions.closes", { time: formatDistanceToNow(new Date(d.closes_at), { addSuffix: true }) })}</span>}
           </div>
           <h4 className="font-display font-semibold">{d.question}</h4>
@@ -602,7 +602,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
       {isWeighted && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <Badge variant="outline" className="text-[10px] gap-1 cursor-help">
+            <Badge variant="outline" className="text-[11px] gap-1 cursor-help">
               <Info className="h-2.5 w-2.5" /> {t("guildDecisions.weightedBy", { label: govInfo.label })}
             </Badge>
           </TooltipTrigger>
@@ -691,7 +691,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
         <div className="text-xs text-muted-foreground flex items-center gap-1">
           <BarChart3 className="h-3 w-3" />
           {t("guildDecisions.quorumLine", { current: totalVotes, target: decision.quorum_type === "PERCENT_OF_MEMBERS" ? `${Math.ceil(memberCount * (decision.quorum_value || 0) / 100)} (${decision.quorum_value}%)` : decision.quorum_value })}
-          {quorumReached ? <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] ml-1">{t("guildDecisions.met")}</Badge> : <Badge variant="outline" className="text-[10px] ml-1">{t("guildDecisions.notMet")}</Badge>}
+          {quorumReached ? <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] ml-1">{t("guildDecisions.met")}</Badge> : <Badge variant="outline" className="text-[11px] ml-1">{t("guildDecisions.notMet")}</Badge>}
         </div>
       )}
     </div>

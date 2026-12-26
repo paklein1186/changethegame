@@ -69,7 +69,7 @@ export function StructureSeatsCard({ payer, onChange }: { payer: StructurePayer;
         <div className="flex items-center gap-2">
           <Building2 className="h-4 w-4 text-primary" />
           <h3 className="font-semibold">{payer.name}</h3>
-          {payer.member_discount && <Badge variant="outline" className="text-[10px]">{t("plansOffer.memberPriceShort")}</Badge>}
+          {payer.member_discount && <Badge variant="outline" className="text-[11px]">{t("plansOffer.memberPriceShort")}</Badge>}
         </div>
         <span className="text-sm text-muted-foreground">
           {t("plansOffer.seatsUsed", { used, count: seats })}

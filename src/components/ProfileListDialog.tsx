@@ -51,7 +51,7 @@ export function ProfileListDialog({ open, onOpenChange, title, icon: Icon, items
                 <div className="min-w-0">
                   <span className="text-sm font-medium truncate block">{item.name}</span>
                   {item.subtitle && (
-                    <span className="text-[10px] text-muted-foreground capitalize">{item.subtitle}</span>
+                    <span className="text-[11px] text-muted-foreground capitalize">{item.subtitle}</span>
                   )}
                 </div>
               </Link>

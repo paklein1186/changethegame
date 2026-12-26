@@ -147,7 +147,7 @@ export function MyContributionsSummary() {
                         {q.quest_title}
                       </Link>
                       {q.ocu_enabled && (
-                        <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 border text-[10px] shrink-0">
+                        <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 border text-[11px] shrink-0">
                           🧮 OCU
                         </Badge>
                       )}
@@ -169,7 +169,7 @@ export function MyContributionsSummary() {
                     {q.outstanding > 0 ? (
                       <span className="text-amber-600 dark:text-amber-400 font-medium">{q.outstanding.toFixed(0)}</span>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                      <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
                         {t("myContributions.paid")}
                       </Badge>
                     )}

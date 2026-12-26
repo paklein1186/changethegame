@@ -418,7 +418,7 @@ export default function OrganizationOnboarding() {
                           setSelectedTerritoryIds(prev => checked ? [...prev, t.id] : prev.filter(id => id !== t.id));
                         }} />
                         {t.name}
-                        {t.level && <Badge variant="outline" className="text-[10px] ml-auto">{t.level}</Badge>}
+                        {t.level && <Badge variant="outline" className="text-[11px] ml-auto">{t.level}</Badge>}
                       </label>
                     ))}
                   </div>

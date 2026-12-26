@@ -89,7 +89,7 @@ export function AgentFiche({ agent }: { agent: any }) {
                   {d.description && <p className="text-xs text-muted-foreground">{d.description}</p>}
                   {(d.columns?.length ?? 0) > 0 && (
                     <div className="flex flex-wrap gap-1 pt-0.5">
-                      {d.columns!.map((c) => <Badge key={c} variant="outline" className="text-[10px] font-mono font-normal">{c}</Badge>)}
+                      {d.columns!.map((c) => <Badge key={c} variant="outline" className="text-[11px] font-mono font-normal">{c}</Badge>)}
                     </div>
                   )}
                 </div>
