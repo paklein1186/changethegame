@@ -1,4 +1,6 @@
 import { JOURNEYS_HREF } from "@/lib/journeys";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { EntityMoreActions } from "@/components/common/EntityMoreActions";
 import i18n from "@/i18n/config";
 import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
@@ -31,9 +33,7 @@ import { CommentThread } from "@/components/CommentThread";
 import { ProfileWallSection } from "@/components/feed/ProfileWallSection";
 import { CommentTargetType, FollowTargetType, ReportTargetType, TrustNodeType } from "@/types/enums";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { ReportButton } from "@/components/ReportButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
-import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { useFollow } from "@/hooks/useFollow";
 import { useBlock } from "@/hooks/useBlock";
 import { useProfileData, type ProfileData } from "@/hooks/useProfileData";
@@ -608,14 +608,22 @@ function UserProfileInner() {
                   <Button size="sm" variant="outline" onClick={() => requireAuth(toggleFollow, "follow this user")}>
                     {isFollowing ? <><UserMinus className="h-4 w-4 mr-1" /> {t("uiUserProfile.unfollow")}</> : <><UserPlus className="h-4 w-4 mr-1" /> {t("uiUserProfile.follow")}</>}
                   </Button>
-                  {isLoggedIn && (
-                    <Button size="sm" variant={isBlocked ? "destructive" : "outline"} onClick={toggleBlock}>
-                      <Ban className="h-4 w-4 mr-1" /> {isBlocked ? t("uiUserProfile.unblock") : t("uiUserProfile.block")}
+                  {isLoggedIn && isBlocked && (
+                    <Button size="sm" variant="destructive" onClick={toggleBlock}>
+                      <Ban className="h-4 w-4 mr-1" /> {t("uiUserProfile.unblock")}
                     </Button>
                   )}
-                  <ShareLinkButton entityType="profile" entityId={profile.userId} entityName={profile.name} />
-                  {isLoggedIn && <GiveTrustButton targetNodeType={TrustNodeType.PROFILE} targetNodeId={profile.userId} targetName={profile.name} />}
-                  {isLoggedIn && <ReportButton targetType={ReportTargetType.USER} targetId={profile.userId} />}
+                  <EntityMoreActions
+                    share={{ entityType: "profile", entityId: profile.userId, entityName: profile.name }}
+                    trust={isLoggedIn ? { targetNodeType: TrustNodeType.PROFILE, targetNodeId: profile.userId, targetName: profile.name } : undefined}
+                    report={isLoggedIn ? { targetType: ReportTargetType.USER, targetId: profile.userId } : undefined}
+                  >
+                    {isLoggedIn && !isBlocked && (
+                      <DropdownMenuItem onSelect={toggleBlock}>
+                        <Ban className="h-4 w-4 mr-2" /> {t("uiUserProfile.block")}
+                      </DropdownMenuItem>
+                    )}
+                  </EntityMoreActions>
                 </div>
               )}
             </div>

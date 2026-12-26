@@ -18510,7 +18510,8 @@
     "network": "Réseau",
     "activity": "Activité",
     "more": "Plus",
-    "book": "Réserver"
+    "book": "Réserver",
+    "moreActions": "Plus d'actions"
   },
   "status": {
     "PENDING": "En attente",

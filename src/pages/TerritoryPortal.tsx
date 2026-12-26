@@ -3,15 +3,17 @@
  * Route: /territories/:id
  */
 
+import { GroupedTabsList } from "@/components/common/GroupedTabsList";
+import { TERRITORY_TAB_GROUPS } from "@/lib/entityTabGroups";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { cn } from "@/lib/utils";
+
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Loader2, Globe, Leaf, Compass, BookOpen, Settings, Network, Swords, Brain, MessageSquarePlus, Sparkles, HandHeart } from "lucide-react";
+import { Loader2, Globe, BookOpen, MessageSquarePlus, Sparkles } from "lucide-react";
 
 import { PageShell } from "@/components/PageShell";
 import { TerritoryPortalHero } from "@/components/territory/TerritoryPortalHero";
@@ -395,34 +397,25 @@ export default function TerritoryPortal() {
           if (!isAuthenticated && !(TERRITORY_GUEST_TABS as readonly string[]).includes(v)) { setAuthPromptOpen(true); return; }
           setTab(v);
         }} className="w-full">
-          <TabsList className={cn("w-full justify-start overflow-x-auto", "scrollbar-none")}>
-            <TabsTrigger value="portal" className="gap-1.5">
-              <Globe className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.portal")}
-            </TabsTrigger>
-            <TabsTrigger value="ecosystem" className="gap-1.5">
-              <Compass className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.ecosystem")}
-            </TabsTrigger>
-            <TabsTrigger value="quests" className="gap-1.5">
-              <Swords className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.quests")}
-            </TabsTrigger>
-            <TabsTrigger value={TERRITORY_NEEDS_TAB} className="gap-1.5">
-              <HandHeart className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.needs")}
-            </TabsTrigger>
-            <TabsTrigger value="living" className="gap-1.5">
-              <Leaf className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.living")}
-            </TabsTrigger>
-            <TabsTrigger value="intelligence" className="gap-1.5">
-              <Brain className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.intelligence")}
-            </TabsTrigger>
-            <TabsTrigger value="graph" className="gap-1.5">
-              <Network className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.graph")}
-            </TabsTrigger>
-            {canAdmin && (
-              <TabsTrigger value="admin" className="gap-1.5 ml-auto">
-                <Settings className="h-3.5 w-3.5" /> {t("territoryPortal.tabs.admin")}
-              </TabsTrigger>
-            )}
-          </TabsList>
+          {/* À propos · Travail · Réseau · Plus (décision de PA du 26/12) ; les anciens ?tab= restent des sous-onglets. */}
+          <GroupedTabsList
+            groups={TERRITORY_TAB_GROUPS}
+            active={tab}
+            onSelect={(v) => {
+              if (!isAuthenticated && !(TERRITORY_GUEST_TABS as readonly string[]).includes(v)) { setAuthPromptOpen(true); return; }
+              setTab(v);
+            }}
+            labels={{
+              portal: t("territoryPortal.tabs.portal"),
+              quests: t("territoryPortal.tabs.quests"),
+              [TERRITORY_NEEDS_TAB]: t("territoryPortal.tabs.needs"),
+              ecosystem: t("territoryPortal.tabs.ecosystem"),
+              living: t("territoryPortal.tabs.living"),
+              graph: t("territoryPortal.tabs.graph"),
+              intelligence: t("territoryPortal.tabs.intelligence"),
+              ...(canAdmin ? { admin: t("territoryPortal.tabs.admin") } : {}),
+            }}
+          />
 
           <TabsContent value="portal" className="mt-6 space-y-8">
             {territory.level === "BIOREGION" && (

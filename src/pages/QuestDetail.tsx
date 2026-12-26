@@ -1,4 +1,5 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { EntityMoreActions } from "@/components/common/EntityMoreActions";
 import { euros } from "@/lib/euros";
 import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
@@ -39,7 +40,6 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { AttachmentUpload, AttachmentList } from "@/components/AttachmentUpload";
 import { CommentThread } from "@/components/CommentThread";
 import { CommentTargetType, QuestUpdateType, QuestStatus, FollowTargetType, ReportTargetType, AttachmentTargetType } from "@/types/enums";
-import { ReportButton } from "@/components/ReportButton";
 import { DraftBanner } from "@/components/DraftBanner";
 import { PiContextSetter } from "@/components/assistant/PiContextSetter";
 import { useFollow } from "@/hooks/useFollow";
@@ -84,8 +84,6 @@ import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
-import { ShareLinkButton } from "@/components/ShareLinkButton";
-import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { TrustNodeType } from "@/types/enums";
 import { useTopics, useTerritories } from "@/hooks/useSupabaseData";
 import {
@@ -963,11 +961,13 @@ function QuestDetailView() {
             {isParticipant && !isOwner && (
               <Button size="sm" variant="ghost" onClick={leaveQuest}><LogOut className="h-4 w-4 mr-1" />{t("questRegister.leave")}</Button>
             )}
-            <ShareLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />
-            {isLoggedIn && quest.status === "COMPLETED" && <GiveTrustButton targetNodeType={TrustNodeType.QUEST} targetNodeId={quest.id} targetName={quest.title} contextQuestId={quest.id} />}
-            {isLoggedIn && <ReportButton targetType={ReportTargetType.QUEST} targetId={quest.id} />}
             {canAdministerQuest && <InviteLinkButton entityType="quest" entityId={quest.id} entityName={quest.title} />}
             {canAdministerQuest && <Button size="sm" variant="outline" asChild><Link to={`/quests/${quest.id}/settings`}><Pencil className="h-4 w-4 mr-1" /> {t("uiQuestDetail.editSettings")}</Link></Button>}
+            <EntityMoreActions
+              share={{ entityType: "quest", entityId: quest.id, entityName: quest.title }}
+              trust={isLoggedIn && quest.status === "COMPLETED" ? { targetNodeType: TrustNodeType.QUEST, targetNodeId: quest.id, targetName: quest.title, contextQuestId: quest.id } : undefined}
+              report={isLoggedIn ? { targetType: ReportTargetType.QUEST, targetId: quest.id } : undefined}
+            />
             
             {(isOwner || isGuildAdmin || isCompanyAdmin) && !isCancelled && (() => {
               const entityPinned = !!(quest as any).pinned_at;
