@@ -1,4 +1,5 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { notifText } from "@/lib/notificationText";
 import { GuildMemberSectors } from "@/components/guild/GuildMemberSectors";
 import { NewsSection } from "@/components/feed/NewsSection";
 import { NewsFeed } from "@/components/feed/NewsFeed";
@@ -544,7 +545,8 @@ function GuildDetailView() {
     notifyEntityFollowersAndMembers({
       entityType: "GUILD", entityId: guild.id, entityName: guild.name,
       actorUserId: currentUser.id, notifType: "FOLLOWED_ENTITY_NEW_SERVICE",
-      title: `New service: ${svcTitle.trim()}`, body: `A new service was added in ${guild.name}`,
+      // Texte traduit chez chaque destinataire (notifText), pas une phrase anglaise écrite en dur.
+      text: notifText("guildNewService", { service: svcTitle.trim(), guild: guild.name }),
       deepLinkUrl: `/guilds/${guild.id}?tab=work`,
     });
     qc.invalidateQueries({ queryKey: ["services-for-guild", id] });
@@ -797,8 +799,8 @@ function GuildDetailView() {
             <div className="rounded-xl border border-border bg-card/50 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">{t("uiGuildDetail.membershipPolicy")}</span>
-                <Badge variant={guild.join_policy === "OPEN" ? "default" : guild.join_policy === "INVITE_ONLY" ? "destructive" : "secondary"} className="capitalize text-xs">
-                  {(guild.join_policy || "OPEN").replace(/_/g, " ").toLowerCase()}
+                <Badge variant={guild.join_policy === "OPEN" ? "default" : guild.join_policy === "INVITE_ONLY" ? "destructive" : "secondary"} className="text-xs">
+                  {t(`uiGuildDetail.joinPolicy.${guild.join_policy || "OPEN"}`, { defaultValue: (guild.join_policy || "OPEN").replace(/_/g, " ").toLowerCase() })}
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
@@ -954,7 +956,7 @@ function GuildDetailView() {
                       {(m.user?.xp ?? 0) > 0 && (
                         <XpLevelBadge level={computeLevelFromXp(m.user?.xp ?? 0)} xp={m.user?.xp} compact />
                       )}
-                      <span className="text-xs text-muted-foreground shrink-0">{t("uiGuildDetail.joined")} {m.joined_at && !isNaN(new Date(m.joined_at).getTime()) ? formatDistanceToNow(new Date(m.joined_at), { addSuffix: true }) : "recently"}</span>
+                      <span className="text-xs text-muted-foreground shrink-0">{t("uiGuildDetail.joined")} {m.joined_at && !isNaN(new Date(m.joined_at).getTime()) ? formatDistanceToNow(new Date(m.joined_at), { addSuffix: true }) : t("uiGuildDetail.recently")}</span>
                     </Link>
                     {isAdmin && m.user_id !== currentUser.id && (
                       <SendOfficialMessageDialog
@@ -1024,7 +1026,7 @@ function GuildDetailView() {
                           <div className="p-4">
                             <div className="flex items-center justify-between gap-2"><h4 className="font-display font-semibold truncate">{q.title}</h4><Badge className="bg-primary/10 text-primary border-0 shrink-0">{q.reward_xp} XP</Badge></div>
                             {viewMode === "list" && <p className="text-sm text-muted-foreground line-clamp-1 mt-1">{q.description}</p>}
-                            <div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="capitalize text-xs">{(q.status || "open").toLowerCase().replace(/_/g, " ")}</Badge>{q.monetization_type && <Badge variant="secondary" className="capitalize text-xs">{q.monetization_type.toLowerCase()}</Badge>}{(q as any)._subtasks && (q as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[10px] gap-0.5"><ListChecks className="h-3 w-3" />{(q as any)._subtasks.done}/{(q as any)._subtasks.total}</Badge>}</div>
+                            <div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="text-xs">{t(`questStatus.${q.status || "OPEN"}`, { defaultValue: (q.status || "open").toLowerCase().replace(/_/g, " ") })}</Badge>{q.monetization_type && <Badge variant="secondary" className="text-xs">{t(`questMonetization.${q.monetization_type}`, { defaultValue: q.monetization_type.toLowerCase() })}</Badge>}{(q as any)._subtasks && (q as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[10px] gap-0.5"><ListChecks className="h-3 w-3" />{(q as any)._subtasks.done}/{(q as any)._subtasks.total}</Badge>}</div>
                           </div>
                         </Link>
                         {isAdmin && (

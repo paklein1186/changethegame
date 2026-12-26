@@ -245,7 +245,7 @@ export function TerritoryPortalHero({
                 {territory.name}
               </h1>
               <Badge variant="outline" className="text-[11px] shrink-0">
-                {LEVEL_LABEL[territory.level?.toUpperCase()] ?? territory.level}
+                {t(`uiTerritoryPortalHero.level.${territory.level?.toUpperCase()}`, { defaultValue: LEVEL_LABEL[territory.level?.toUpperCase()] ?? territory.level })}
               </Badge>
             </div>
             {territory.summary && (
@@ -279,9 +279,9 @@ export function TerritoryPortalHero({
         </div>
 
         <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-border/60">
-          <StatPill icon={Users} value={memberCount} label="members" color="text-blue-500" />
-          <StatPill icon={Compass} value={questCount} label="quests" color="text-violet-500" />
-          <StatPill icon={Shield} value={guildCount} label="guilds" color="text-amber-500" />
+          <StatPill icon={Users} value={memberCount} label={t("uiTerritoryPortalHero.stat.members", { count: Number(memberCount) || 0 })} color="text-blue-500" />
+          <StatPill icon={Compass} value={questCount} label={t("uiTerritoryPortalHero.stat.quests", { count: Number(questCount) || 0 })} color="text-violet-500" />
+          <StatPill icon={Shield} value={guildCount} label={t("uiTerritoryPortalHero.stat.guilds", { count: Number(guildCount) || 0 })} color="text-amber-500" />
           <StatPill icon={Leaf} value={naturalSystemCount} label={t("uiTerritoryPortalHero.naturalSystems")} color="text-green-500" />
         </div>
 

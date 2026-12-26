@@ -1465,7 +1465,8 @@
       "pod": "pod",
       "comment": "commentaire",
       "territory": "territoire"
-    }
+    },
+    "earlier": "Plus tôt"
   },
   "errors": {
     "somethingWentWrong": "Quelque chose s'est mal passé",
@@ -6070,7 +6071,24 @@
     "documents": "Documents",
     "matchmaker": "Mise en relation",
     "memory": "Mémoire",
-    "fundraisingAi": "IA de financement"
+    "fundraisingAi": "IA de financement",
+    "by": "par",
+    "guildWorkTab": "l'onglet Travail de la guilde",
+    "orgWorkTab": "l'onglet Travail de l'organisation",
+    "featureOnWorkTab": "Mettre en avant dans {{place}}",
+    "removeFromWorkTab": "Retirer de {{place}}",
+    "paymentType": {
+      "INVOICE": "Facture",
+      "STRIPE": "Paiement en ligne"
+    },
+    "activityEvent": {
+      "quest_joined": "A rejoint la quête",
+      "quest_funded": "A financé la quête",
+      "quest_deleted": "Quête supprimée",
+      "post_created": "Nouvelle publication",
+      "subtask_completed": "Sous-tâche terminée",
+      "quest_highlighted": "Quête mise en avant"
+    }
   },
   "uiCreateRitualDialog": {
     "titleIsRequired": "Le titre est obligatoire",
@@ -6561,7 +6579,13 @@
     "membersGuestLogin": "Se connecter",
     "leaveConfirm": "Quitter cette guilde ? Vous perdez tout de suite votre adhésion, vos badges et votre siège ; une cotisation en cours s'arrête sans remboursement. Vous pourrez continuer à la suivre.",
     "leaveFailed": "Impossible de quitter la guilde",
-    "leaveIsReferent": "Vous êtes référent·e d'une structure dans cette guilde : transmettez d'abord ce rôle depuis la page d'adhésion."
+    "leaveIsReferent": "Vous êtes référent·e d'une structure dans cette guilde : transmettez d'abord ce rôle depuis la page d'adhésion.",
+    "recently": "récemment",
+    "joinPolicy": {
+      "OPEN": "Ouverte",
+      "APPROVAL_REQUIRED": "Sur validation",
+      "INVITE_ONLY": "Sur invitation"
+    }
   },
   "uiFollowingActivity": {
     "noRecentActivityFromPeopleYou": "Aucune activité récente des personnes que vous suivez.",
@@ -6898,7 +6922,25 @@
     "pioneer": "Pionnier",
     "following": "Abonnements",
     "naturalSystems": "systèmes naturels",
-    "unlock": "Débloquer"
+    "unlock": "Débloquer",
+    "level": {
+      "GLOBAL": "Monde",
+      "CONTINENT": "Continent",
+      "NATIONAL": "Pays",
+      "REGION": "Région",
+      "PROVINCE": "Province / département",
+      "TOWN": "Commune",
+      "LOCALITY": "Localité",
+      "BIOREGION": "Biorégion"
+    },
+    "stat": {
+      "members_one": "membre",
+      "members_other": "membres",
+      "quests_one": "quête",
+      "quests_other": "quêtes",
+      "guilds_one": "guilde",
+      "guilds_other": "guildes"
+    }
   },
   "uiTerritoryPrecisionSettings": {
     "precisionSettingsSaved": "Réglages de précision enregistrés !",
@@ -10202,7 +10244,8 @@
     "partnershipDeclined": "Partenariat refusé"
   },
   "uiTerritoryMapView": {
-    "withoutCoordinatesTheyLlAppearOn": "sans coordonnées — ils apparaîtront sur la carte une fois situés."
+    "unmapped_one": "{{count}} territoire sans coordonnées : il apparaîtra sur la carte une fois situé.",
+    "unmapped_other": "{{count}} territoires sans coordonnées : ils apparaîtront sur la carte une fois situés."
   },
   "uiTerritoryTopicLeaderboard": {
     "veryActive": "Très actifs",
@@ -11371,7 +11414,9 @@
     "other": "Autre",
     "servicePaused": "Service mis en pause",
     "serviceResumed": "Service repris",
-    "serviceDeleted": "Service supprimé"
+    "serviceDeleted": "Service supprimé",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_other": "{{count}} membres"
   },
   "uiCookiesPage": {
     "1WhatAreCookies": "1. Qu'est-ce qu'un cookie ?",
@@ -11408,7 +11453,6 @@
     "aboutThisCourse": "À propos de cette formation",
     "enrolled": "Inscrit !",
     "free": "Gratuit",
-    "buyCourse": "Acheter la formation — €",
     "progress": "Progression",
     "lessons": "Leçons (",
     "preview": "Aperçu",
@@ -11416,7 +11460,8 @@
     "learnerCount_one": "{{count}} apprenant·e",
     "learnerCount_other": "{{count}} apprenant·es",
     "lessonCount_one": "{{count}} leçon",
-    "lessonCount_other": "{{count}} leçons"
+    "lessonCount_other": "{{count}} leçons",
+    "buyCourseFor": "Acheter la formation ({{price}})"
   },
   "uiCoursesExplore": {
     "learnFromTheCommunitySBest": "Apprenez auprès des meilleurs formateurs de la communauté.",
@@ -11909,7 +11954,11 @@
     "exploreOrganizations": "Explorer les organisations",
     "people": "Personnes",
     "services": "Services",
-    "courses": "Formations"
+    "courses": "Formations",
+    "inYourOrbit": "{{what}} dans votre orbite",
+    "noGuildsYet": "Vous n'avez encore rejoint aucune de ces {{what}}.",
+    "exploreWhat": "Explorer les {{what}}",
+    "createOne": "En créer une"
   },
   "uiNotFound": {
     "oopsPageNotFound": "Oups ! Page introuvable",
@@ -12122,7 +12171,8 @@
     "home": "Accueil",
     "free": "Gratuit",
     "notesOptional": "Notes (facultatives)",
-    "creatingBooking": "Création de la réservation…"
+    "creatingBooking": "Création de la réservation…",
+    "bookAndPay": "Réserver et payer ({{price}})"
   },
   "uiPublicWebsite": {
     "websiteNotFound": "Site introuvable",
@@ -12307,7 +12357,9 @@
     "book": "Réserver —",
     "notesOptional": "Notes (facultatives)",
     "trust": "Confiance",
-    "discussion": "Discussion"
+    "discussion": "Discussion",
+    "submitRequestCoins": "Envoyer la demande ({{coins}} Coins)",
+    "bookAndPayCoins": "Réserver et payer ({{coins}} Coins)"
   },
   "uiServiceInfoPage": {
     "whatYouCanOffer": "Ce que vous pouvez proposer",
@@ -16035,6 +16087,10 @@
     "guildLeftPaidPlan": {
       "title": "Cotisation arrêtée",
       "body": "{{person}} a quitté {{guild}} : la cotisation que vous payiez pour cette personne est arrêtée, sans nouveau prélèvement"
+    },
+    "guildNewService": {
+      "title": "Nouveau service dans {{guild}}",
+      "body": "« {{service}} » est proposé par {{guild}}"
     }
   },
   "guildDelete": {
@@ -18209,5 +18265,226 @@
     "profileAdd": "Ajouter à mon profil",
     "profileSaved": "C'est ajouté à votre profil : vos propositions en tiendront compte.",
     "profileFailed": "L'ajout n'a pas fonctionné. Réessayez depuis votre profil."
+  },
+  "personaLabel": {
+    "service_label": {
+      "IMPACT": "Services",
+      "CREATIVE": "Séances",
+      "HYBRID": "Services / Séances",
+      "DEFAULT": "Services"
+    },
+    "service_label_plural": {
+      "IMPACT": "Services",
+      "CREATIVE": "Séances",
+      "HYBRID": "Services / Séances",
+      "DEFAULT": "Services"
+    },
+    "service_label_singular": {
+      "IMPACT": "Service",
+      "CREATIVE": "Séance",
+      "HYBRID": "Service",
+      "DEFAULT": "Service"
+    },
+    "service_create_button": {
+      "IMPACT": "Créer un service",
+      "CREATIVE": "Proposer une séance",
+      "HYBRID": "Créer un service",
+      "DEFAULT": "Créer un service"
+    },
+    "service_my_label": {
+      "IMPACT": "Mes services",
+      "CREATIVE": "Mes séances",
+      "HYBRID": "Mes services",
+      "DEFAULT": "Mes services"
+    },
+    "guild_label": {
+      "IMPACT": "Guildes",
+      "CREATIVE": "Cercles / Studios",
+      "HYBRID": "Guildes",
+      "DEFAULT": "Guildes"
+    },
+    "guild_label_singular": {
+      "IMPACT": "Guilde",
+      "CREATIVE": "Cercle",
+      "HYBRID": "Guilde",
+      "DEFAULT": "Guilde"
+    },
+    "quest_label": {
+      "IMPACT": "Missions",
+      "CREATIVE": "Créations",
+      "HYBRID": "Quêtes",
+      "DEFAULT": "Quêtes"
+    },
+    "quest_label_singular": {
+      "IMPACT": "Mission",
+      "CREATIVE": "Création",
+      "HYBRID": "Quête",
+      "DEFAULT": "Quête"
+    },
+    "xp_label": {
+      "IMPACT": "XP",
+      "CREATIVE": "Résonance",
+      "HYBRID": "XP",
+      "DEFAULT": "XP"
+    },
+    "xp_label_long": {
+      "IMPACT": "Points d'expérience",
+      "CREATIVE": "Résonance",
+      "HYBRID": "XP",
+      "DEFAULT": "Points d'expérience"
+    },
+    "credits_label": {
+      "IMPACT": "Crédits",
+      "CREATIVE": "Étincelles",
+      "HYBRID": "Jetons",
+      "DEFAULT": "Crédits"
+    },
+    "feed_label": {
+      "IMPACT": "Fil",
+      "CREATIVE": "Le Flux",
+      "HYBRID": "Flux",
+      "DEFAULT": "Fil"
+    },
+    "event_label": {
+      "IMPACT": "Événements et réunions",
+      "CREATIVE": "Événements et rencontres",
+      "HYBRID": "Événements",
+      "DEFAULT": "Événements"
+    },
+    "nav_work": {
+      "IMPACT": "Travail",
+      "CREATIVE": "Pratique",
+      "HYBRID": "Travail",
+      "DEFAULT": "Travail"
+    },
+    "nav_services_tab": {
+      "IMPACT": "Services et disponibilités",
+      "CREATIVE": "Séances et disponibilités",
+      "HYBRID": "Services et disponibilités",
+      "DEFAULT": "Services et disponibilités"
+    },
+    "territory_label": {
+      "IMPACT": "Territoires",
+      "CREATIVE": "Lieux de résonance",
+      "HYBRID": "Territoires",
+      "DEFAULT": "Territoires"
+    },
+    "territory_label_singular": {
+      "IMPACT": "Territoire",
+      "CREATIVE": "Lieu de résonance",
+      "HYBRID": "Territoire",
+      "DEFAULT": "Territoire"
+    },
+    "topics_label": {
+      "IMPACT": "Thématiques",
+      "CREATIVE": "Thématiques",
+      "HYBRID": "Thématiques",
+      "DEFAULT": "Thématiques"
+    },
+    "nav_explore": {
+      "IMPACT": "Explorer",
+      "CREATIVE": "Flâner",
+      "HYBRID": "Explorer",
+      "DEFAULT": "Explorer"
+    },
+    "nav_dashboard": {
+      "IMPACT": "Tableau de bord",
+      "CREATIVE": "Bureau d'atelier",
+      "HYBRID": "Tableau de bord",
+      "DEFAULT": "Tableau de bord"
+    },
+    "company_label": {
+      "IMPACT": "Organisations",
+      "CREATIVE": "Organisations",
+      "HYBRID": "Organisations",
+      "DEFAULT": "Organisations"
+    },
+    "company_label_singular": {
+      "IMPACT": "Organisation",
+      "CREATIVE": "Organisation",
+      "HYBRID": "Organisation",
+      "DEFAULT": "Organisation"
+    },
+    "company_my_label": {
+      "IMPACT": "Mes organisations",
+      "CREATIVE": "Mes organisations",
+      "HYBRID": "Mes organisations",
+      "DEFAULT": "Mes organisations"
+    },
+    "company_create_button": {
+      "IMPACT": "Créer une organisation",
+      "CREATIVE": "Créer une organisation",
+      "HYBRID": "Créer une organisation",
+      "DEFAULT": "Créer une organisation"
+    },
+    "course_label": {
+      "IMPACT": "Formations",
+      "CREATIVE": "Formations",
+      "HYBRID": "Formations",
+      "DEFAULT": "Formations"
+    },
+    "hero_tagline": {
+      "IMPACT": "Dites-moi quel impact vous voulez avoir : je vous guide.",
+      "CREATIVE": "Dites-moi ce que vous voulez créer : je vous guide.",
+      "HYBRID": "Dites-moi ce que vous voulez accomplir : je vous guide.",
+      "DEFAULT": "Dites-moi ce que vous voulez accomplir : je vous guide."
+    },
+    "landing_headline": {
+      "IMPACT": "Porté par des humains. Augmenté par l'IA. Pour changer la donne.",
+      "CREATIVE": "Là où les créateur·ices se rassemblent pour réécrire le monde.",
+      "HYBRID": "Porté par des humains. Augmenté par l'IA. Pour changer la donne.",
+      "DEFAULT": "Porté par des humains. Augmenté par l'IA. Pour changer la donne."
+    },
+    "landing_subline": {
+      "IMPACT": "Découvrez des missions, rejoignez des guildes et partagez votre savoir-faire dans un écosystème régénératif fait pour celles et ceux qui changent les choses.",
+      "CREATIVE": "Lancez une quête créative, rejoignez un cercle et laissez les muses de l'IA nourrir votre imagination.",
+      "HYBRID": "Découvrez des quêtes, rejoignez des guildes et partagez votre savoir-faire dans un écosystème régénératif fait pour celles et ceux qui changent les choses.",
+      "DEFAULT": "Découvrez des quêtes, rejoignez des communautés et partagez votre savoir-faire dans un écosystème régénératif fait pour celles et ceux qui changent les choses."
+    },
+    "landing_cta_primary": {
+      "IMPACT": "Rejoindre comme acteur·ice du changement",
+      "CREATIVE": "Lancer une quête créative",
+      "HYBRID": "Rejoindre comme acteur·ice du changement",
+      "DEFAULT": "Rejoindre comme acteur·ice du changement"
+    },
+    "landing_cta_secondary": {
+      "IMPACT": "Rejoindre comme bâtisseur·se d'écosystème",
+      "CREATIVE": "Découvrir les créateur·ices",
+      "HYBRID": "Rejoindre comme bâtisseur·se d'écosystème",
+      "DEFAULT": "Rejoindre comme bâtisseur·se d'écosystème"
+    },
+    "home_quests_section": {
+      "IMPACT": "Missions en avant",
+      "CREATIVE": "Quêtes créatives pour vous",
+      "HYBRID": "Quêtes en avant",
+      "DEFAULT": "Quêtes en avant"
+    },
+    "home_guilds_section": {
+      "IMPACT": "Guildes à rejoindre",
+      "CREATIVE": "Cercles à rejoindre",
+      "HYBRID": "Guildes à rejoindre",
+      "DEFAULT": "Guildes à rejoindre"
+    },
+    "home_services_section": {
+      "IMPACT": "Services",
+      "CREATIVE": "Séances et ateliers",
+      "HYBRID": "Services",
+      "DEFAULT": "Services"
+    },
+    "home_territories_section": {
+      "IMPACT": "Dans vos territoires",
+      "CREATIVE": "Lieux de résonance",
+      "HYBRID": "Dans vos territoires",
+      "DEFAULT": "Dans vos territoires"
+    }
+  },
+  "questMonetization": {
+    "FREE": "Gratuite",
+    "PAID": "Payante",
+    "MIXED": "Mixte"
+  },
+  "taskSources": {
+    "myQuest": "Ma quête",
+    "collaborator": "Contributeur·ice"
   }
 }

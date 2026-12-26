@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useMemo } from "react";
+import i18n from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { translateTaskStatus } from "@/lib/entityLabels";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -425,10 +426,10 @@ export function MyTaskBoard({ userId }: { userId: string }) {
 
   // All quests (owned + participating, deduplicated)
   const allQuestsList = [
-    ...myQuests.map((q: any) => ({ ...q, sourceLabel: "My Quest" })),
+    ...myQuests.map((q: any) => ({ ...q, sourceLabel: i18n.t("taskSources.myQuest") })),
     ...participantQuests
       .filter((q: any) => !myQuests.some((mq: any) => mq.id === q.id))
-      .map((q: any) => ({ ...q, sourceLabel: "Collaborator" })),
+      .map((q: any) => ({ ...q, sourceLabel: i18n.t("taskSources.collaborator") })),
   ];
 
   for (const q of allQuestsList) {

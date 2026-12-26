@@ -238,7 +238,7 @@ export default function WorkHub() {
               const id = isGuild ? item.guild_id : item.companyId;
               const route = isGuild ? `/guilds/${id}` : `/companies/${id}`;
               const TypeIcon = isGuild ? Shield : Building2;
-              const typeLabel = isGuild ? label("guild.label") : "Trad. Org";
+              const typeLabel = isGuild ? label("guild.label_singular") : label("company.label_singular");
               const role = item.role;
               const imgSrc = isGuild ? item.guilds?.logo_url : item.company?.logo_url;
               const fallback = isGuild ? guildPattern : companyPattern;
