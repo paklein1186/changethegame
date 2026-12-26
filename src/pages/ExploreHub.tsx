@@ -119,9 +119,12 @@ export default function ExploreHub() {
               </Button>
             ))}
             </div>
-            <Button size="sm" onClick={() => setWizardOpen(true)}>
-              <Plus className="h-4 w-4 mr-1" /> {t("tabs.createEntity")}
-            </Button>
+            {/* Créer demande un compte : un visiteur ne voit plus ce bouton, qui finissait sur un refus. */}
+            {!isGuest && (
+              <Button size="sm" onClick={() => setWizardOpen(true)}>
+                <Plus className="h-4 w-4 mr-1" /> {t("tabs.createEntity")}
+              </Button>
+            )}
             <EntityCreationWizard open={wizardOpen} onOpenChange={setWizardOpen} initialKind={wizardKind} />
           </div>
 
@@ -198,9 +201,11 @@ export default function ExploreHub() {
             <Button size="sm" variant="outline" asChild>
               <Link to="/territories"><Map className="h-4 w-4 mr-1" /> {t("uiExploreHub.territoryPortal")}</Link>
             </Button>
-            <Button size="sm" asChild>
-              <Link to="/create/bioregion"><Plus className="h-4 w-4 mr-1" /> {t("uiExploreHub.createBioregion")}</Link>
-            </Button>
+            {!isGuest && (
+              <Button size="sm" asChild>
+                <Link to="/create/bioregion"><Plus className="h-4 w-4 mr-1" /> {t("uiExploreHub.createBioregion")}</Link>
+              </Button>
+            )}
           </div>
           <TerritoryBrowseSection />
           <div className="border-t border-border pt-8">

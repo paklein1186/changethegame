@@ -318,12 +318,8 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                 key={key}
                 indicatorKey={key}
                 value={mergedView[key] as number | null ?? null}
-                sparkValues={
-                  // Generate mock sparkline from value for visual preview
-                  mergedView[key] != null
-                    ? Array.from({ length: 6 }, (_, i) => (mergedView[key] as number) * (0.85 + Math.random() * 0.3))
-                    : undefined
-                }
+                // Pas de courbe sans vraie série de mesures : celle-ci était tirée au hasard à chaque affichage.
+                sparkValues={undefined}
               />
             ))}
           </div>

@@ -25,6 +25,7 @@ import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { signupFor } from "@/lib/signupFor";
 
 /* ── Types ── */
 interface TerritoryAncestor {
@@ -226,7 +227,8 @@ export function TerritoryPortalHero({
           </nav>
         )}
 
-        <div className="flex items-start gap-3">
+        {/* Sur téléphone, les boutons passent sous le nom : ils le recouvraient (« Joigny » sous « Suivre »). */}
+        <div className="flex flex-wrap items-start gap-3">
           {territory.logo_url ? (
             <img
               src={territory.logo_url}
@@ -253,22 +255,31 @@ export function TerritoryPortalHero({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
             {isPioneerTerritory ? (
               <Button size="sm" onClick={onUnlock} className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white">
                 <Sprout className="h-3.5 w-3.5" /> {t("uiTerritoryPortalHero.pioneer")}
               </Button>
             ) : (
-              <Button
-                size="sm"
-                variant={isFollowing ? "secondary" : "default"}
-                onClick={toggleFollow}
-                disabled={followLoading || !currentUser.id}
-                className="gap-1.5"
-              >
-                <Heart className={cn("h-3.5 w-3.5", isFollowing && "fill-current")} />
-                {isFollowing ? t("uiTerritoryPortalHero.following") : t("uiTerritoryPortalHero.follow")}
-              </Button>
+              currentUser.id ? (
+                <Button
+                  size="sm"
+                  variant={isFollowing ? "secondary" : "default"}
+                  onClick={toggleFollow}
+                  disabled={followLoading}
+                  className="gap-1.5"
+                >
+                  <Heart className={cn("h-3.5 w-3.5", isFollowing && "fill-current")} />
+                  {isFollowing ? t("uiTerritoryPortalHero.following") : t("uiTerritoryPortalHero.follow")}
+                </Button>
+              ) : (
+                // Un visiteur voyait « Suivre » grisé, sans explication : il passe par l'inscription, retour ici.
+                <Button size="sm" asChild className="gap-1.5">
+                  <Link to={signupFor(`/territories/${territory.id}`)}>
+                    <Heart className="h-3.5 w-3.5" /> {t("uiTerritoryPortalHero.follow")}
+                  </Link>
+                </Button>
+              )
             )}
             <ShareLinkButton
               entityType="territory"
