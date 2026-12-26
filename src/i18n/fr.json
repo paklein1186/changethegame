@@ -1357,7 +1357,8 @@
       "milestone_completed": "Étape franchie : {{name}}",
       "AGENT_PLACES_WITHOUT_PRESENTATION": "{{agent}} : lieux sans présentation",
       "GUILD_INBOX_MESSAGE": "Message à la guilde",
-      "GUILD_DUES_REMINDER": "Cotisation à décider"
+      "GUILD_DUES_REMINDER": "Cotisation à décider",
+      "guildDuesReminderFor": "Cotisation de {{name}} à décider"
     },
     "bulkXp": {
       "title": "{{count}} étapes franchies",
@@ -16029,6 +16030,10 @@
     "guildLeftPaidPlan": {
       "title": "Cotisation arrêtée",
       "body": "{{person}} a quitté {{guild}} : la cotisation que vous payiez pour cette personne est arrêtée, sans nouveau prélèvement"
+    },
+    "guildDuesReminder": {
+      "title": "Cotisation de {{guild}} à décider",
+      "body": "{{guild}} n'a pas encore de règle de cotisation. Choisissez : pas de cotisation, en euros ou en Coins. Sans cotisation, elle reste ouverte et participative ; ce rappel s'arrête dès votre choix."
     }
   },
   "guildDelete": {

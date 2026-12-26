@@ -138,6 +138,11 @@ export function translateNotificationTitle(n: Notification, t: TFunction): strin
       if (d.agent) return t(typeKey, { agent: d.agent });
       return n.title || translated;
     }
+    // Rappels de cotisation écrits avant 20270119440000 : le nom de la guilde est dans le titre enregistré.
+    if ((n.type as string) === "GUILD_DUES_REMINDER" && n.title) {
+      const m = n.title.match(/^Cotisation de (.+) : à décider$/);
+      if (m) return t("notifications.titles.guildDuesReminderFor", { name: m[1] });
+    }
     // Handle join requests that contain entity name
     if ((n.type === "UNIT_NEW_GUILD_JOIN_REQUEST" || n.type === "UNIT_NEW_POD_JOIN_REQUEST") && n.title) {
       const nameMatch = n.title.match(/New join request for (.+)/);
