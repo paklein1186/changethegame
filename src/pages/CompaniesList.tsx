@@ -105,7 +105,7 @@ export default function CompaniesList({ bare, hideFilters, externalFilters }: { 
                     <p className="text-sm text-muted-foreground mb-3 italic">{t("uiCompaniesList.logInToSeeDetails")}</p>
                   )}
                   <div className="flex flex-wrap gap-1.5 mb-2">
-                    {cTerrs.map((t: any) => <Badge key={t.id} variant="outline" className="text-[10px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
+                    {cTerrs.map((t: any) => <Badge key={t.id} variant="outline" className="text-[11px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Users className="h-3.5 w-3.5" /> {isLoggedIn ? memberCount : approxCount(memberCount)} members

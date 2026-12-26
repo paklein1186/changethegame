@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { toneClass } from "@/lib/statusTone";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -463,12 +464,10 @@ export function QuestProposals({
           const profile = profileMap[proposal.proposer_id];
           const hasUpvoted = myUpvotes.includes(proposal.id);
           const isPending = proposal.status === "PENDING";
-          const statusColor = proposal.status === "ACCEPTED" ? "bg-emerald-500/10 text-emerald-600" :
-            proposal.status === "REJECTED" ? "bg-destructive/10 text-destructive" :
-            proposal.status === "WITHDRAWN" ? "bg-muted text-muted-foreground" : "";
+          const statusColor = isPending ? "" : toneClass(proposal.status);
 
           return (
-            <div key={proposal.id} className={`rounded-lg border bg-card p-4 ${proposal.status === "ACCEPTED" ? "border-emerald-500/30" : "border-border"}`}>
+            <div key={proposal.id} className={`rounded-lg border bg-card p-4 ${proposal.status === "ACCEPTED" ? "border-success/30" : "border-border"}`}>
               <div className="flex items-start gap-3">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={profile?.avatar_url} />
@@ -478,7 +477,7 @@ export function QuestProposals({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-sm">{profile?.name || t("uiQuestProposals.user")}</span>
                     <Badge variant={isPending ? "outline" : "secondary"} className={statusColor}>
-                      {proposal.status}
+                      {t(`status.${proposal.status}`, { defaultValue: proposal.status })}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(proposal.created_at), { addSuffix: true })}
@@ -503,7 +502,7 @@ export function QuestProposals({
                       </Badge>
                     )}
                     {proposal.requested_currency && (
-                      <Badge variant="outline" className="text-[10px] capitalize">
+                      <Badge variant="outline" className="text-[11px] capitalize">
                         {{ CREDITS: "$CTG tokens", FIAT: "Coins (€)", BOTH: "$CTG + Fiat" }[proposal.requested_currency as string] ?? proposal.requested_currency}
                       </Badge>
                     )}
@@ -521,7 +520,7 @@ export function QuestProposals({
                       </Button>
                     )}
                     {proposal.status === "PENDING" && proposal.requested_fiat > 0 && (
-                      <span className="text-[10px] text-muted-foreground italic">{t("uiQuestProposals.paymentLinkActivatesOnApproval")}</span>
+                      <span className="text-[11px] text-muted-foreground italic">{t("uiQuestProposals.paymentLinkActivatesOnApproval")}</span>
                     )}
                     <Button
                       variant={hasUpvoted ? "default" : "ghost"}

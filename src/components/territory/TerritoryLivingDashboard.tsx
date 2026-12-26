@@ -103,7 +103,7 @@ function Stat({ label, value, sub }: { label: string; value: string | number; su
     <div className="text-center">
       <p className="text-xl font-bold text-foreground">{value}</p>
       <p className="text-[11px] text-muted-foreground leading-tight">{label}</p>
-      {sub && <p className="text-[10px] text-muted-foreground/70">{sub}</p>}
+      {sub && <p className="text-[11px] text-muted-foreground/70">{sub}</p>}
     </div>
   );
 }
@@ -142,16 +142,16 @@ function NsCard({ ns }: { ns: TerritoryNaturalSystem }) {
           <CardContent className="p-3 flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h4 className="font-display font-semibold text-sm truncate flex-1">{ns.name}</h4>
-              <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 shrink-0", healthColor(ns.health_index))}>
+              <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(ns.health_index))}>
                 {t(`livingDashboard.healthLabels.${healthKey(ns.health_index)}`)}
               </Badge>
             </div>
             <div className="flex flex-wrap gap-1 mt-1">
-              <Badge variant="outline" className="text-[10px] gap-1 py-0">
+              <Badge variant="outline" className="text-[11px] gap-1 py-0">
                 {KINGDOM_ICONS[ns.kingdom] || <Leaf className="h-3 w-3" />}
                 {KINGDOM_LABELS[ns.kingdom as keyof typeof KINGDOM_LABELS] || ns.kingdom}
               </Badge>
-              <Badge variant="secondary" className="text-[10px] py-0">
+              <Badge variant="secondary" className="text-[11px] py-0">
                 {SYSTEM_TYPE_LABELS[ns.system_type as keyof typeof SYSTEM_TYPE_LABELS] || ns.system_type}
               </Badge>
             </div>
@@ -188,7 +188,7 @@ function IndicatorMiniCard({ indicatorKey, value, sparkValues }: {
           <IconComp className="h-4 w-4 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-muted-foreground">{t(`livingDashboard.indicators.${meta.key}`)}</p>
+          <p className="text-[11px] text-muted-foreground">{t(`livingDashboard.indicators.${meta.key}`)}</p>
           <p className="text-sm font-bold text-foreground">
             {value != null ? `${value} ${meta.unit}` : "—"}
           </p>
@@ -240,20 +240,20 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
             <Leaf className="h-5 w-5 text-success" /> {t("livingDashboard.header")}
           </h2>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <Badge variant="outline" className={cn("text-[10px] gap-1", mConfig.color)}>
+            <Badge variant="outline" className={cn("text-[11px] gap-1", mConfig.color)}>
               {mConfig.icon} {t(`livingDashboard.matchLevel.${mConfig.key}.label`)}
             </Badge>
             {settings?.granularity && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {settings.granularity.replace(/_/g, " ")}
               </Badge>
             )}
             {indicators?.eco_region && (
-              <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+              <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
                 🌿 {indicators.eco_region.eco_region_name}
               </Badge>
             )}
-            <span className="text-[10px] text-muted-foreground">{t(`livingDashboard.matchLevel.${mConfig.key}.fallback`)}</span>
+            <span className="text-[11px] text-muted-foreground">{t(`livingDashboard.matchLevel.${mConfig.key}.fallback`)}</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -460,7 +460,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                           <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                             <div className="h-full rounded-full bg-success/60 transition-all" style={{ width: `${(count / d.natural_systems_count) * 100}%` }} />
                           </div>
-                          <span className="text-[10px] font-medium text-foreground w-6 text-right">{count}</span>
+                          <span className="text-[11px] font-medium text-foreground w-6 text-right">{count}</span>
                         </div>
                       ))}
                     </div>
@@ -504,9 +504,9 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                       <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground truncate">{u.display_name || "—"}</p>
-                        <p className="text-[10px] text-muted-foreground">{t("livingDashboard.ecoQuestsCount", { count: u.eco_quests_count })}</p>
+                        <p className="text-[11px] text-muted-foreground">{t("livingDashboard.ecoQuestsCount", { count: u.eco_quests_count })}</p>
                       </div>
-                      <Badge variant="outline" className="text-[10px] py-0 shrink-0">{t("livingDashboard.trustSuffix", { value: u.total_steward_weight })}</Badge>
+                      <Badge variant="outline" className="text-[11px] py-0 shrink-0">{t("livingDashboard.trustSuffix", { value: u.total_steward_weight })}</Badge>
                     </div>
                   ))}
                 </div>
@@ -520,7 +520,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                     <div key={g.guild_id} className="flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2">
                       <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
                       <p className="text-xs font-medium text-foreground truncate flex-1">{g.name || "—"}</p>
-                      <Badge variant="outline" className="text-[10px] py-0 shrink-0">{t("livingDashboard.trustSuffix", { value: g.total_steward_weight })}</Badge>
+                      <Badge variant="outline" className="text-[11px] py-0 shrink-0">{t("livingDashboard.trustSuffix", { value: g.total_steward_weight })}</Badge>
                     </div>
                   ))}
                 </div>
@@ -567,14 +567,14 @@ function DatasetCard({ ds }: { ds: StandardIndicator }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-semibold text-foreground truncate">{ds.dataset_title}</p>
-            <p className="text-[10px] text-muted-foreground">{ds.dataset_source} · {ds.dataset_type}</p>
+            <p className="text-[11px] text-muted-foreground">{ds.dataset_source} · {ds.dataset_type}</p>
           </div>
-          <Badge variant="outline" className={cn("text-[9px] py-0 shrink-0", statusCfg.className)}>
+          <Badge variant="outline" className={cn("text-[11px] py-0 shrink-0", statusCfg.className)}>
             {t(`livingDashboard.status.${statusCfg.key}`)}
           </Badge>
         </div>
         {ds.status === "ok" && (
-          <div className="flex gap-3 text-[10px] text-muted-foreground flex-wrap">
+          <div className="flex gap-3 text-[11px] text-muted-foreground flex-wrap">
             {Object.entries(ds.indicators)
               .filter(([k, v]) => k !== "meta" && k !== "time_span" && v != null)
               .map(([k, v]) => (
@@ -586,12 +586,12 @@ function DatasetCard({ ds }: { ds: StandardIndicator }) {
           </div>
         )}
         {ds.status === "unavailable" && ds.error && (
-          <div className="flex items-center gap-1 text-[10px] text-destructive">
+          <div className="flex items-center gap-1 text-[11px] text-destructive">
             <AlertCircle className="h-3 w-3" /> {ds.error}
           </div>
         )}
         {ds.indicators.time_span && (
-          <p className="text-[9px] text-muted-foreground/60">
+          <p className="text-[11px] text-muted-foreground/60">
             {t("livingDashboard.dataRange", { from: ds.indicators.time_span.from, to: ds.indicators.time_span.to })}
           </p>
         )}

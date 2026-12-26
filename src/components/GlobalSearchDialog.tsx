@@ -121,7 +121,7 @@ export function GlobalSearchDialog() {
       >
         <Search className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">{t("search.placeholder")}</span>
-        <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+        <kbd className="hidden md:inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[11px] font-medium text-muted-foreground">
           ⌘K
         </kbd>
       </button>
@@ -160,9 +160,9 @@ export function GlobalSearchDialog() {
                 >
                   <Avatar className="mr-2 h-6 w-6 shrink-0 rounded-md">
                     <AvatarImage src={item.logoUrl ?? item.imageUrl ?? undefined} alt={item.title} className="object-cover" />
-                    <AvatarFallback className="rounded-md text-[10px]">{item.title?.charAt(0) ?? "?"}</AvatarFallback>
+                    <AvatarFallback className="rounded-md text-[11px]">{item.title?.charAt(0) ?? "?"}</AvatarFallback>
                   </Avatar>
-                  <Badge variant="secondary" className={`mr-2 text-[10px] px-1.5 py-0 ${TYPE_COLORS[item.type]}`}>
+                  <Badge variant="secondary" className={`mr-2 text-[11px] px-1.5 py-0 ${TYPE_COLORS[item.type]}`}>
                     {t(TYPE_I18N_KEYS[item.type])}
                   </Badge>
                   <span className="font-medium">{item.title}</span>
@@ -173,7 +173,7 @@ export function GlobalSearchDialog() {
                     </span>
                   )}
                   {allTrust[item.id] && allTrust[item.id].publicAttestationCount > 0 && (
-                    <span className="ml-auto flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">
+                    <span className="ml-auto flex items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">
                       <Shield className="h-3 w-3" />
                       {allTrust[item.id].trustScoreGlobal}
                     </span>

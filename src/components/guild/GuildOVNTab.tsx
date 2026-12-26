@@ -400,35 +400,35 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
           <CardContent className="p-4 text-center">
             <CurrencyIcon currency="ctg" className="h-5 w-5 mx-auto mb-1" />
             <p className="text-2xl font-bold text-emerald-600">{totalCoins.toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildOVNTab.ctgDistributed")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.ctgDistributed")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <Users className="h-5 w-5 text-primary mx-auto mb-1" />
             <p className="text-2xl font-bold text-primary">{totalContributors}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildOVNTab.contributors")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.contributors")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <CurrencyIcon currency="weight" className="h-5 w-5 mx-auto mb-1" />
             <p className="text-2xl font-bold text-primary">{totalWeightedUnits.toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildOVNTab.totalWeightedUnits")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.totalWeightedUnits")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <TrendingUp className="h-5 w-5 text-primary mx-auto mb-1" />
             <p className="text-2xl font-bold text-primary">{avgSharePerContributor.toFixed(1)}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildOVNTab.avgCtgContributor")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.avgCtgContributor")}</p>
           </CardContent>
         </Card>
         <Card className="border-violet-500/20">
           <CardContent className="p-4 text-center">
             <span className="text-lg mx-auto mb-1 block">🏛️</span>
             <p className="text-2xl font-bold text-violet-600">{totalGuildShare.toFixed(0)}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildOVNTab.ctgGuildShare")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.ctgGuildShare")}</p>
           </CardContent>
         </Card>
       </div>
@@ -480,7 +480,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
               </div>
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {pieData.map((d, i) => (
-                  <div key={d.name} className="flex items-center gap-1 text-[10px]">
+                  <div key={d.name} className="flex items-center gap-1 text-[11px]">
                     <div className="w-2 h-2 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
                     <span className="text-muted-foreground">{d.name}</span>
                   </div>
@@ -499,7 +499,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
           </CardHeader>
           <CardContent>
             <div className="space-y-1.5 max-h-[300px] overflow-y-auto">
-              <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 text-[10px] text-muted-foreground font-medium border-b border-border pb-1 sticky top-0 bg-card">
+              <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2 text-[11px] text-muted-foreground font-medium border-b border-border pb-1 sticky top-0 bg-card">
                 <span>{t("uiGuildOVNTab.contributor")}</span>
                 <span className="text-right">Wu</span>
                 <span className="text-right">🌱 $CTG</span>
@@ -512,15 +512,15 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                   className="grid grid-cols-[1fr_auto_auto_auto] gap-2 items-center text-xs hover:bg-muted/50 rounded p-1 transition-colors"
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[10px] text-muted-foreground w-4 shrink-0">{i + 1}.</span>
+                    <span className="text-[11px] text-muted-foreground w-4 shrink-0">{i + 1}.</span>
                     <Avatar className="h-5 w-5">
                       <AvatarImage src={c.avatar_url ?? undefined} />
-                      <AvatarFallback className="text-[8px]">{c.name?.[0]}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{c.name?.[0]}</AvatarFallback>
                     </Avatar>
                     <span className="truncate">{c.name}</span>
-                    <Badge variant="secondary" className="text-[9px]">{c.contribution_count}</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{c.contribution_count}</Badge>
                     {recentIds.has(c.user_id) && (
-                      <Badge variant="default" className="text-[9px] bg-emerald-500">{t("uiGuildOVNTab.active")}</Badge>
+                      <Badge variant="default" className="text-[11px] bg-emerald-500">{t("uiGuildOVNTab.active")}</Badge>
                     )}
                   </div>
                   <span className="text-right font-medium">{c.total_weighted_units.toFixed(1)}</span>
@@ -557,7 +557,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
             </div>
           )}
           <div className="space-y-1">
-            <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto_auto] gap-2 text-[10px] text-muted-foreground font-medium border-b border-border pb-1">
+            <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto_auto] gap-2 text-[11px] text-muted-foreground font-medium border-b border-border pb-1">
               <span>{t("uiGuildOVNTab.quest")}</span>
               <span className="text-right">{t("uiGuildOVNTab.budget")}</span>
               <span className="text-right">{t("uiGuildOVNTab.guildShare")}</span>
@@ -583,7 +583,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                   <span className={`text-right font-medium ${ratioColor}`}>{q.verification_ratio !== null ? `${q.verification_ratio}%` : "—"}</span>
                   <span className="text-right">{q.contributor_count}</span>
                   <span className="text-right text-muted-foreground">{q.territory_name || "—"}</span>
-                  <Badge variant={q.value_pie_calculated ? "default" : "secondary"} className="text-[9px] justify-self-end">
+                  <Badge variant={q.value_pie_calculated ? "default" : "secondary"} className="text-[11px] justify-self-end">
                     {q.value_pie_calculated ? t("uiGuildOVNTab.distributed") : t("uiGuildOVNTab.pending")}
                   </Badge>
                 </Link>
@@ -721,7 +721,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
               )}
 
               {lastUpdated && lastUpdated !== "" && (
-                <p className="text-[10px] text-muted-foreground mt-2">
+                <p className="text-[11px] text-muted-foreground mt-2">
                   {t("uiGuildOVNTab.lastModified")} {formatDistanceToNow(new Date(lastUpdated), { addSuffix: true, locale: enUS })}
                 </p>
               )}

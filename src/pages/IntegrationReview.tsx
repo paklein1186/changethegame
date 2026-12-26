@@ -584,7 +584,7 @@ function DraftReview({ draftId }: { draftId: string }) {
                 <span className="block text-sm font-medium">{t("integrationReview.themes.title")}</span>
                 <span className="block text-xs text-muted-foreground">{t("integrationReview.themes.hint")}</span>
                 {(org.thematiques ?? []).length > 0 && (
-                  <span className="flex flex-wrap gap-1">{org.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[10px]">{themeName(s)}</Badge>)}</span>
+                  <span className="flex flex-wrap gap-1">{org.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[11px]">{themeName(s)}</Badge>)}</span>
                 )}
               </span>
             </label>
@@ -683,9 +683,9 @@ function DraftReview({ draftId }: { draftId: string }) {
                     )}
                     {(q.nature !== "projet" || q.dimensions.length > 0 || (selection.themes && q.thematiques.length > 0)) && (
                       <div className="flex flex-wrap gap-1">
-                        {q.nature !== "projet" && <Badge variant="secondary" className="text-[10px]">{t(`integrationReview.nature.${q.nature}`)}</Badge>}
-                        {q.dimensions.map((d) => <Badge key={d} variant="secondary" className="text-[10px]">{t(`integrationReview.dimensions.${d}`)}</Badge>)}
-                        {selection.themes && q.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[10px]">{themeName(s)}</Badge>)}
+                        {q.nature !== "projet" && <Badge variant="secondary" className="text-[11px]">{t(`integrationReview.nature.${q.nature}`)}</Badge>}
+                        {q.dimensions.map((d) => <Badge key={d} variant="secondary" className="text-[11px]">{t(`integrationReview.dimensions.${d}`)}</Badge>)}
+                        {selection.themes && q.thematiques.map((s) => <Badge key={s} variant="outline" className="text-[11px]">{themeName(s)}</Badge>)}
                       </div>
                     )}
                     {q.vitrine && (
@@ -729,7 +729,7 @@ function DraftReview({ draftId }: { draftId: string }) {
                             onCheckedChange={(v) => setQuest(qi, { needs: c.needs.map((x, i) => (i === ni ? v === true : x)) })} />
                           <span className="min-w-0 flex-1">
                             <span className="text-sm font-medium">{n.titre}</span>{" "}
-                            <Badge variant="outline" className="text-[10px] ml-1">{t(`matchOpportunities.category.${n.categorie}`, n.categorie)}</Badge>
+                            <Badge variant="outline" className="text-[11px] ml-1">{t(`matchOpportunities.category.${n.categorie}`, n.categorie)}</Badge>
                             {n.description && <span className="block text-xs text-muted-foreground mt-0.5">{n.description}</span>}
                             <SourceLine source={n.source} />
                           </span>
@@ -766,7 +766,7 @@ function DraftReview({ draftId }: { draftId: string }) {
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{a.nom}</span>
-                        <Badge variant="outline" className="text-[10px]">{t(`integrationReview.role.${a.role}`)}</Badge>
+                        <Badge variant="outline" className="text-[11px]">{t(`integrationReview.role.${a.role}`)}</Badge>
                       </p>
                       {a.site && <p className="text-xs text-muted-foreground break-all">{a.site}</p>}
                       {titles.length > 0

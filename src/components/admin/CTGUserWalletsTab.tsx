@@ -275,10 +275,10 @@ export function CTGUserWalletsTab() {
                       </Avatar>
                       <span className="text-sm font-medium truncate max-w-[140px]">{w.name}</span>
                       {w.balance < 0 && (
-                        <Badge variant="destructive" className="text-[10px] px-1.5 py-0">{t("uiCTGUserWalletsTab.negative")}</Badge>
+                        <Badge variant="destructive" className="text-[11px] px-1.5 py-0">{t("uiCTGUserWalletsTab.negative")}</Badge>
                       )}
                       {w.zeroSince30 && (
-                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-destructive border-destructive/40">
+                        <Badge variant="outline" className="text-[11px] px-1.5 py-0 text-destructive border-destructive/40">
                           0 &gt;30j
                         </Badge>
                       )}
@@ -448,7 +448,7 @@ function WalletDetailDialog({
                     {format(new Date(tx.created_at), "dd/MM/yy HH:mm")}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px]">{tx.type}</Badge>
+                    <Badge variant="outline" className="text-[11px]">{tx.type}</Badge>
                   </TableCell>
                   <TableCell className={`text-right font-mono tabular-nums text-sm ${tx.amount >= 0 ? "text-emerald-600" : "text-destructive"}`}>
                     {tx.amount >= 0 ? "+" : ""}{tx.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}

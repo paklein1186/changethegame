@@ -128,15 +128,15 @@ export function WorkTasksKanban({ tasks, onStatusChange }: WorkTasksKanbanProps)
                     {/* Tags row */}
                     <div className="flex flex-wrap gap-1 mb-2">
                       {task.priority && task.priority !== "NONE" && (
-                        <Badge variant="outline" className="text-[10px] gap-0.5">
+                        <Badge variant="outline" className="text-[11px] gap-0.5">
                           {PRIORITY_ICONS[task.priority]} {task.priority.toLowerCase()}
                         </Badge>
                       )}
-                      <Badge variant="secondary" className="text-[10px] capitalize">
+                      <Badge variant="secondary" className="text-[11px] capitalize">
                         {task.source}
                       </Badge>
                       {task.guildName && (
-                        <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[10px]" />
+                        <GuildColorLabel name={task.guildName} logoUrl={task.guildLogo} className="text-[11px]" />
                       )}
                     </div>
 
@@ -156,7 +156,7 @@ export function WorkTasksKanban({ tasks, onStatusChange }: WorkTasksKanbanProps)
                           {task.assignees!.slice(0, 3).map((a) => (
                             <Avatar key={a.user_id} className="h-5 w-5 border border-background">
                               <AvatarImage src={a.avatar_url ?? undefined} />
-                              <AvatarFallback className="text-[8px] bg-primary/10 text-primary">
+                              <AvatarFallback className="text-[11px] bg-primary/10 text-primary">
                                 {a.display_name?.[0]?.toUpperCase() || "?"}
                               </AvatarFallback>
                             </Avatar>

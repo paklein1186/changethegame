@@ -20,7 +20,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { useTranslation } from "react-i18next";
-import { GuestContentGate } from "@/components/GuestContentGate";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -150,12 +149,10 @@ export function TerritoryGuestPortal({
               hint={t(allActive(guilds) ? "territoryHighlights.guildsHint" : "territoryHighlights.notableHint", { name: territory.name })}
               action={<Link to={`/territories/${territory.id}?tab=ecosystem`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
             />
-            {/* Visitors see the titles, the cards stay behind the sign-up gate as before. */}
-            <GuestContentGate blur>
+            {/* Les cartes sont lisibles sans compte (décision de PA du 26/12) : seule l'action demande l'inscription. */}
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {guilds.map((g) => <EntityHighlightCard key={g.id} item={g} to={`/guilds/${g.id}`} />)}
               </div>
-            </GuestContentGate>
           </section>
       )}
 
@@ -168,11 +165,9 @@ export function TerritoryGuestPortal({
             hint={t(allActive(organisations) ? "territoryHighlights.organisationsHint" : "territoryHighlights.notableHint", { name: territory.name })}
             action={<Link to={`/territories/${territory.id}?tab=ecosystem`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
           />
-          <GuestContentGate blur>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {organisations.map((o) => <EntityHighlightCard key={o.id} item={o} to={`/companies/${o.id}`} />)}
             </div>
-          </GuestContentGate>
         </section>
       )}
 
@@ -185,11 +180,9 @@ export function TerritoryGuestPortal({
               hint={t(allActive(quests) ? "territoryHighlights.questsHint" : "territoryHighlights.questsNotableHint")}
               action={<Link to={`/territories/${territory.id}?tab=quests`} className="text-sm text-primary hover:underline flex items-center gap-1 shrink-0">{t("guestPortal.viewAll")} <ArrowRight className="h-3.5 w-3.5" /></Link>}
             />
-            <GuestContentGate blur>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {quests.map((q) => <QuestHighlightCard key={q.id} quest={q} />)}
               </div>
-            </GuestContentGate>
           </section>
       )}
 

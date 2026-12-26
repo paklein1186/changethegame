@@ -91,7 +91,7 @@ export function MiniChatWindow({ bubble, index }: Props) {
         </Avatar>
         <button
           onClick={(e) => { e.stopPropagation(); closeBubble(bubble.conversationId); }}
-          className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center text-[11px] opacity-0 group-hover:opacity-100 transition-opacity"
         >
           <X className="h-3 w-3" />
         </button>
@@ -111,7 +111,7 @@ export function MiniChatWindow({ bubble, index }: Props) {
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/50">
         <Avatar className="h-7 w-7">
           <AvatarImage src={bubble.userAvatar} />
-          <AvatarFallback className="text-[10px]">{bubble.userName[0]}</AvatarFallback>
+          <AvatarFallback className="text-[11px]">{bubble.userName[0]}</AvatarFallback>
         </Avatar>
         <span className="text-sm font-semibold truncate flex-1">{bubble.userName}</span>
         <div className="flex items-center gap-0.5">
@@ -149,7 +149,7 @@ export function MiniChatWindow({ bubble, index }: Props) {
                   )}
                 >
                   <p>{renderMessageContent(msg.content, isOwn)}</p>
-                  <p className={cn("text-[9px] mt-0.5", isOwn ? "text-primary-foreground/60" : "text-muted-foreground")}>
+                  <p className={cn("text-[11px] mt-0.5", isOwn ? "text-primary-foreground/60" : "text-muted-foreground")}>
                     {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}
                   </p>
                 </div>

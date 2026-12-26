@@ -103,11 +103,11 @@ export function EntityEditSuggestions({ entityType, entityId, current, canDecide
                     <dt className="text-xs font-medium">{label(c.field)}</dt>
                     <dd className="grid gap-1 sm:grid-cols-2">
                       <span className="rounded bg-muted/60 px-2 py-1 text-xs whitespace-pre-wrap break-words">
-                        <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">{t("entityEdit.current")}</span>
+                        <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">{t("entityEdit.current")}</span>
                         {c.before ?? <em className="text-muted-foreground">{t("entityEdit.empty")}</em>}
                       </span>
                       <span className="rounded bg-primary/10 px-2 py-1 text-xs whitespace-pre-wrap break-words">
-                        <span className="block text-[10px] uppercase tracking-wide text-muted-foreground">{t("entityEdit.proposed")}</span>
+                        <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">{t("entityEdit.proposed")}</span>
                         {c.after ?? <em className="text-muted-foreground">{t("entityEdit.empty")}</em>}
                       </span>
                     </dd>

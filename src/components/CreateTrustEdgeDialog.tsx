@@ -340,8 +340,8 @@ export function CreateTrustEdgeDialog({
                     return (
                       <Badge key={tag} variant="secondary" className="cursor-pointer hover:bg-destructive/20 transition-colors" onClick={() => removeTag(tag)}>
                         {tag}
-                        {spec && <span className="ml-1 text-[10px] opacity-60">({spec.replace(/_/g, " ")})</span>}
-                        <span className="ml-1 text-[10px]">×</span>
+                        {spec && <span className="ml-1 text-[11px] opacity-60">({spec.replace(/_/g, " ")})</span>}
+                        <span className="ml-1 text-[11px]">×</span>
                       </Badge>
                     );
                   })}
@@ -362,7 +362,7 @@ export function CreateTrustEdgeDialog({
                     {filteredAutoTags.map((t) => (
                       <button key={t} onClick={() => addTag(t)} className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-muted transition-colors">
                         {t}
-                        {classifyTagSpecialization(t) && <span className="ml-1.5 text-[10px] text-muted-foreground">({classifyTagSpecialization(t)?.replace(/_/g, " ")})</span>}
+                        {classifyTagSpecialization(t) && <span className="ml-1.5 text-[11px] text-muted-foreground">({classifyTagSpecialization(t)?.replace(/_/g, " ")})</span>}
                       </button>
                     ))}
                   </div>
@@ -425,7 +425,7 @@ export function CreateTrustEdgeDialog({
                   {[1, 2, 3, 4, 5].map((s) => (
                     <button key={s} onClick={() => setScore(s)} className="group flex flex-col items-center gap-0.5">
                       <Star className={`h-7 w-7 transition-all ${s <= score ? "text-primary fill-primary scale-110" : "text-muted-foreground/30 group-hover:text-primary/40"}`} />
-                      <span className="text-[10px] text-muted-foreground">{s}</span>
+                      <span className="text-[11px] text-muted-foreground">{s}</span>
                     </button>
                   ))}
                   <span className="ml-2 text-sm font-semibold text-primary">{score}/5</span>

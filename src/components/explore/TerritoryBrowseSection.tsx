@@ -72,7 +72,7 @@ function TerritoryTile({ item, index }: { item: TerritoryLeaderboardItem; index:
           <div className="absolute top-3 left-3">
             <div className="flex items-center gap-1.5">
               <div className={`h-2 w-2 rounded-full ${activity.color}`} />
-              <span className="text-[10px] font-medium text-foreground/70">{t(activity.key)}</span>
+              <span className="text-[11px] font-medium text-foreground/70">{t(activity.key)}</span>
             </div>
           </div>
           <div className="absolute -bottom-5 left-4">
@@ -86,7 +86,7 @@ function TerritoryTile({ item, index }: { item: TerritoryLeaderboardItem; index:
           </div>
           {totalScore > 0 && (
             <div className="absolute top-3 right-3">
-              <Badge variant="secondary" className="text-[10px] font-mono bg-background/80 backdrop-blur-sm">
+              <Badge variant="secondary" className="text-[11px] font-mono bg-background/80 backdrop-blur-sm">
                 {t("territoryBrowse.pts", { score: totalScore })}
               </Badge>
             </div>
@@ -108,15 +108,15 @@ function TerritoryTile({ item, index }: { item: TerritoryLeaderboardItem; index:
           <div className="flex items-center gap-1.5 flex-wrap">
             <div className="flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5">
               <Compass className="h-3 w-3 text-primary" />
-              <span className="text-[10px] font-semibold">{item.quests}</span>
+              <span className="text-[11px] font-semibold">{item.quests}</span>
             </div>
             <div className="flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5">
               <Users className="h-3 w-3 text-primary" />
-              <span className="text-[10px] font-semibold">{item.entities}</span>
+              <span className="text-[11px] font-semibold">{item.entities}</span>
             </div>
             <div className="flex items-center gap-1 rounded-full bg-muted/60 px-2 py-0.5">
               <Brain className="h-3 w-3 text-primary" />
-              <span className="text-[10px] font-semibold">{item.memoryContributions}</span>
+              <span className="text-[11px] font-semibold">{item.memoryContributions}</span>
             </div>
           </div>
 
@@ -128,7 +128,7 @@ function TerritoryTile({ item, index }: { item: TerritoryLeaderboardItem; index:
           {item.topTopics.length > 0 && (
             <div className="flex gap-1 flex-wrap">
               {item.topTopics.slice(0, 3).map(topic => (
-                <span key={topic} className="text-[9px] bg-primary/8 text-primary rounded-full px-2 py-0.5 font-medium">
+                <span key={topic} className="text-[11px] bg-primary/8 text-primary rounded-full px-2 py-0.5 font-medium">
                   {topic}
                 </span>
               ))}

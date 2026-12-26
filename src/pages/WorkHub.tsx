@@ -158,9 +158,9 @@ export default function WorkHub() {
                       <span className="flex items-center gap-1 text-xs font-semibold text-primary shrink-0"><Zap className="h-3 w-3" /> {qp.quests?.reward_xp}</span>
                     </div>
                     <div className="flex gap-2 mt-2">
-                      <Badge variant="secondary" className="text-[10px] capitalize">{qp.role.toLowerCase()}</Badge>
-                      <Badge variant="outline" className="text-[10px] capitalize">{qp.status.toLowerCase()}</Badge>
-                      {qp.quests?.company_id && <Badge className="bg-accent text-accent-foreground border-0 text-[10px]"><Building2 className="h-2.5 w-2.5 mr-0.5" />{t("uiWorkHub.client")}</Badge>}
+                      <Badge variant="secondary" className="text-[11px] capitalize">{qp.role.toLowerCase()}</Badge>
+                      <Badge variant="outline" className="text-[11px] capitalize">{qp.status.toLowerCase()}</Badge>
+                      {qp.quests?.company_id && <Badge className="bg-accent text-accent-foreground border-0 text-[11px]"><Building2 className="h-2.5 w-2.5 mr-0.5" />{t("uiWorkHub.client")}</Badge>}
                     </div>
                   </div>
                 </Link>
@@ -198,7 +198,7 @@ export default function WorkHub() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between mb-1">
                       <h4 className="font-display font-semibold truncate">{qp.quests?.title}</h4>
-                      <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-400/30 shrink-0 gap-1">
+                      <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-400/30 shrink-0 gap-1">
                         <Lightbulb className="h-2.5 w-2.5" /> {t("uiWorkHub.idea")}
                       </Badge>
                     </div>
@@ -241,8 +241,8 @@ export default function WorkHub() {
                         <h4 className="font-display font-semibold truncate">{name}</h4>
                       </div>
                       <div className="flex gap-2 mt-2">
-                        <Badge variant="secondary" className="text-[10px]">{typeLabel}</Badge>
-                        <Badge variant="outline" className="text-[10px] capitalize">{role?.toLowerCase()}</Badge>
+                        <Badge variant="secondary" className="text-[11px]">{typeLabel}</Badge>
+                        <Badge variant="outline" className="text-[11px] capitalize">{role?.toLowerCase()}</Badge>
                       </div>
                     </div>
                   </Link>
@@ -302,7 +302,7 @@ export default function WorkHub() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{q.title}</h4>
-                            <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{q.description}</p>
                         </div>
@@ -323,7 +323,7 @@ export default function WorkHub() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{g.name}</h4>
-                            <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{g.description}</p>
                         </div>
@@ -344,7 +344,7 @@ export default function WorkHub() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{s.title}</h4>
-                            <Badge variant="outline" className="text-[10px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{s.description}</p>
                         </div>

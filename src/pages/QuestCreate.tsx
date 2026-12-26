@@ -601,7 +601,7 @@ export default function QuestCreate() {
                     <AvatarFallback className="text-[7px]">{g.name?.[0]}</AvatarFallback>
                   </Avatar>
                   {g.name}
-                  <Badge variant="secondary" className="ml-1 text-[8px] px-1 py-0">{t("uiQuestCreate.guild")}</Badge>
+                  <Badge variant="secondary" className="ml-1 text-[11px] px-1 py-0">{t("uiQuestCreate.guild")}</Badge>
                 </Button>
               ))}
               {(userCompanies ?? []).map((c: any) => (
@@ -618,7 +618,7 @@ export default function QuestCreate() {
                     <AvatarFallback className="text-[7px]">{c.name?.[0]}</AvatarFallback>
                   </Avatar>
                   {c.name}
-                  <Badge variant="secondary" className="ml-1 text-[8px] px-1 py-0">{t("uiQuestCreate.company")}</Badge>
+                  <Badge variant="secondary" className="ml-1 text-[11px] px-1 py-0">{t("uiQuestCreate.company")}</Badge>
                 </Button>
               ))}
             </div>
@@ -641,10 +641,10 @@ export default function QuestCreate() {
                   <div key={`${ch.entityType}:${ch.entityId}`} className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5">
                     <Avatar className="h-5 w-5">
                       <AvatarImage src={ch.logo_url ?? undefined} />
-                      <AvatarFallback className="text-[8px]">{ch.name[0]}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{ch.name[0]}</AvatarFallback>
                     </Avatar>
                     <span className="text-xs font-medium">{ch.name}</span>
-                    <Badge variant="outline" className="text-[8px] px-1 py-0">
+                    <Badge variant="outline" className="text-[11px] px-1 py-0">
                       {ch.entityType === "GUILD" ? t("uiQuestCreate.guild") : t("uiQuestCreate.company")}
                     </Badge>
                     <button
@@ -844,7 +844,7 @@ export default function QuestCreate() {
                           {s.description && <p className="text-xs text-muted-foreground">{s.description}</p>}
                         </div>
                         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          <span className="text-[10px] text-muted-foreground">🌱</span>
+                          <span className="text-[11px] text-muted-foreground">🌱</span>
                           <Input
                             type="number"
                             min="0"

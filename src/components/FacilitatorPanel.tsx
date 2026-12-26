@@ -100,7 +100,7 @@ export function FacilitatorPanel({ entityType, entityId, entityName, isAdmin, gu
       <div className="flex items-center gap-2">
         <Sparkles className="h-5 w-5 text-primary" />
         <h3 className="font-display text-lg font-semibold">{t("uiFacilitatorPanel.aiFacilitator")}</h3>
-        <Badge variant="secondary" className="text-[10px]">{t("uiFacilitatorPanel.beta")}</Badge>
+        <Badge variant="secondary" className="text-[11px]">{t("uiFacilitatorPanel.beta")}</Badge>
       </div>
       <p className="text-sm text-muted-foreground">
         {t("uiFacilitatorPanel.aiToolsToHelpFacilitate")} {entityName}{t("uiFacilitatorPanel.resultsAreGeneratedFromRecentActivity")}
@@ -192,7 +192,7 @@ export function FacilitatorPanel({ entityType, entityId, entityName, isAdmin, gu
                     <p className="text-sm font-medium">{step.title}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
                     {step.suggested_assignee && (
-                      <Badge variant="outline" className="text-[10px] mt-1">{step.suggested_assignee}</Badge>
+                      <Badge variant="outline" className="text-[11px] mt-1">{step.suggested_assignee}</Badge>
                     )}
                   </div>
                 </div>

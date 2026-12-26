@@ -182,7 +182,7 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
                       {t.name}
                     </h5>
                     {t.level && (
-                      <Badge variant="outline" className="text-[10px] capitalize mt-0.5">
+                      <Badge variant="outline" className="text-[11px] capitalize mt-0.5">
                         {t.level.toLowerCase()}
                       </Badge>
                     )}
@@ -248,7 +248,7 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
                             <TerritoryLabel territory={t.territory} />
                           </h5>
                           {t.territory?.level && (
-                            <Badge variant="outline" className="text-[10px] capitalize mt-0.5">
+                            <Badge variant="outline" className="text-[11px] capitalize mt-0.5">
                               {t.territory.level.toLowerCase()}
                             </Badge>
                           )}
@@ -288,9 +288,9 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
                     {a._territoryId && territoryNameMap[a._territoryId] && (
-                      <Badge variant="outline" className="text-[9px]">{territoryNameMap[a._territoryId]}</Badge>
+                      <Badge variant="outline" className="text-[11px]">{territoryNameMap[a._territoryId]}</Badge>
                     )}
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       {new Date(a.created_at).toLocaleDateString()}
                     </span>
                   </div>

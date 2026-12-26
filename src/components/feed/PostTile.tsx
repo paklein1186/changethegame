@@ -98,7 +98,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
                 loading="lazy"
               />
               {images.length > 1 && (
-                <span className="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-medium px-1.5 py-0.5 rounded-md">
+                <span className="absolute top-2 right-2 bg-black/60 text-white text-[11px] font-medium px-1.5 py-0.5 rounded-md">
                   +{images.length - 1}
                 </span>
               )}
@@ -123,7 +123,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
             <Link to={`/users/${post.author_user_id}`} onClick={(e) => e.stopPropagation()}>
               <Avatar className={size === "small" ? "h-5 w-5" : "h-6 w-6"}>
                 <AvatarImage src={post.author?.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[9px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
               </Avatar>
             </Link>
             <Link
@@ -133,7 +133,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
             >
               {personName(post.author, t, t("uiPostTile.unknown"))}
             </Link>
-            <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+            <span className="text-[11px] text-muted-foreground ml-auto shrink-0">
               {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
             </span>
           </div>
@@ -200,7 +200,7 @@ export function PostTile({ post, hasUpvoted = false, size }: PostTileProps) {
             <div className="flex items-center gap-2">
               <Avatar className="h-7 w-7">
                 <AvatarImage src={post.author?.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[10px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{post.author?.name?.[0] || "?"}</AvatarFallback>
               </Avatar>
               <span className="text-sm font-medium">{personName(post.author, t, t("uiPostTile.unknown"))}</span>
               <span className="text-xs text-muted-foreground">

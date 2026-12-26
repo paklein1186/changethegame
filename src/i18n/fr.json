@@ -3271,7 +3271,7 @@
     "notFound": "Territoire introuvable",
     "backToExplore": "← Retour à Explorer",
     "tabs": {
-      "portal": "Résumé",
+      "portal": "À propos",
       "ecosystem": "Écosystème",
       "quests": "Quêtes",
       "needs": "Besoins",
@@ -18503,5 +18503,38 @@
     "services": "Services et agenda",
     "wallet": "Portefeuille",
     "more": "Plus"
+  },
+  "entityTabs": {
+    "about": "À propos",
+    "work": "Travail",
+    "network": "Réseau",
+    "activity": "Activité",
+    "more": "Plus",
+    "book": "Réserver"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "REQUESTED": "Demandée",
+    "PENDING_PAYMENT": "Paiement en attente",
+    "ACCEPTED": "Acceptée",
+    "CONFIRMED": "Confirmée",
+    "DECLINED": "Refusée",
+    "COMPLETED": "Terminée",
+    "CANCELLED": "Annulée",
+    "REJECTED": "Refusée",
+    "WITHDRAWN": "Retirée",
+    "DISPUTED": "Contestée",
+    "IN_PROGRESS": "En cours",
+    "DONE": "Faite",
+    "TODO": "À faire",
+    "BACKLOG": "En réserve",
+    "OPEN": "Ouverte",
+    "ACTIVE": "Active",
+    "MET": "Satisfait",
+    "DRAFT": "Brouillon",
+    "EXPIRED": "Expirée",
+    "PAID": "Payée",
+    "APPROVED": "Approuvée",
+    "FAILED": "Échouée"
   }
 }

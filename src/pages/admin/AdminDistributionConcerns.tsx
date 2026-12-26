@@ -126,7 +126,7 @@ export default function AdminDistributionConcerns() {
                   </td>
                   <td className="p-3">{reporterMap.get(r.reporter_user_id) ?? t("uiAdminDistributionConcerns.unknown")}</td>
                   <td className="p-3">
-                    <Badge variant="outline" className={`text-[10px] capitalize ${sevColor(r.severity)}`}>
+                    <Badge variant="outline" className={`text-[11px] capitalize ${sevColor(r.severity)}`}>
                       {r.severity}
                     </Badge>
                   </td>
@@ -135,7 +135,7 @@ export default function AdminDistributionConcerns() {
                     {new Date(r.created_at).toLocaleDateString()}
                   </td>
                   <td className="p-3">
-                    <Badge variant="outline" className={`text-[10px] capitalize ${statusColor(r.status)}`}>
+                    <Badge variant="outline" className={`text-[11px] capitalize ${statusColor(r.status)}`}>
                       {r.status}
                     </Badge>
                   </td>

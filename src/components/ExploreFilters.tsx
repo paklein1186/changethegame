@@ -255,7 +255,7 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
           <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" />
           {t("filters.filters")}
           {activeCount > 0 && (
-            <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">{activeCount}</Badge>
+            <Badge variant="secondary" className="ml-1.5 text-[11px] px-1.5 py-0 h-4">{activeCount}</Badge>
           )}
         </Button>
         {activeCount > 0 && (
@@ -268,21 +268,21 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
       {/* Active house chips */}
       {houseFilter && houseFilter.active && houseFilter.myTopicIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground mr-1">{t("filters.showing")}</span>
+          <span className="text-[11px] text-muted-foreground mr-1">{t("filters.showing")}</span>
           {(allHousesShown ? houseFilter.myTopicIds : houseFilter.myTopicIds.slice(0, 5)).map((id) => (
-            <Badge key={id} variant="secondary" className="text-[10px] gap-1">
+            <Badge key={id} variant="secondary" className="text-[11px] gap-1">
               <Home className="h-2.5 w-2.5" />{houseFilter.topicNames[id] || id}
             </Badge>
           ))}
           {/* « +N de plus » déplie la liste ; le filtre se retire à part (PA, 2026-12-14 : « Tout afficher » faisait
               disparaître la ligne au lieu de montrer les thématiques cachées). */}
           {houseFilter.myTopicIds.length > 5 && (
-            <Button variant="ghost" size="sm" className="text-[10px] h-5 px-2 text-muted-foreground" aria-expanded={allHousesShown}
+            <Button variant="ghost" size="sm" className="text-[11px] h-5 px-2 text-muted-foreground" aria-expanded={allHousesShown}
               onClick={() => setAllHousesShown((v) => !v)}>
               {allHousesShown ? t("filters.less") : t("filters.more", { count: houseFilter.myTopicIds.length - 5 })}
             </Button>
           )}
-          <Button variant="ghost" size="sm" className="text-[10px] h-5 px-2" onClick={() => houseFilter.onToggle(false)}>
+          <Button variant="ghost" size="sm" className="text-[11px] h-5 px-2" onClick={() => houseFilter.onToggle(false)}>
             {t("filters.allTopics")}
           </Button>
         </div>
@@ -481,7 +481,7 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
                 </button>
               </div>
               {(filters.hasCoins || filters.hasCtg || filters.isFundraising || filters.hasOcu) && (
-                <p className="text-[10px] text-muted-foreground italic">
+                <p className="text-[11px] text-muted-foreground italic">
                   {t("uiExploreFilters.activeFiltersStackAQuestMust")}
                 </p>
               )}
@@ -530,7 +530,7 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
                         <Hash className="h-3 w-3" /> {t("filters.topics")}
                       </p>
                       {filters.topicIds.length > 0 && (
-                        <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => set({ topicIds: [] })}>
+                        <Button variant="ghost" size="sm" className="h-5 text-[11px] px-2" onClick={() => set({ topicIds: [] })}>
                           {t("filters.clear")}
                         </Button>
                       )}
@@ -570,17 +570,17 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
                     <Button
                       variant={filters.territoryIds.length > 0 && myTerritoryIds.every(id => filters.territoryIds.includes(id)) ? "default" : "outline"}
                       size="sm"
-                      className="h-5 text-[10px] px-2"
+                      className="h-5 text-[11px] px-2"
                       onClick={() => set({ territoryIds: myTerritoryIds })}
                     >
                       <Navigation className="h-3 w-3 mr-0.5" /> {t("filters.myTerritories")}
                     </Button>
                   )}
-                  <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={selectAllTerritories}>
+                  <Button variant="ghost" size="sm" className="h-5 text-[11px] px-2" onClick={selectAllTerritories}>
                     <CheckSquare className="h-3 w-3 mr-0.5" /> {t("filters.all")}
                   </Button>
                   {filters.territoryIds.length > 0 && (
-                    <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={deselectAllTerritories}>
+                    <Button variant="ghost" size="sm" className="h-5 text-[11px] px-2" onClick={deselectAllTerritories}>
                       <Square className="h-3 w-3 mr-0.5" /> {t("filters.none")}
                     </Button>
                   )}
@@ -606,14 +606,14 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
       {/* Active filter chips */}
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] text-muted-foreground mr-1">{t("filters.active")}</span>
+          <span className="text-[11px] text-muted-foreground mr-1">{t("filters.active")}</span>
           {filters.topicIds.map(id => {
             const t = (topics ?? []).find(x => x.id === id);
             if (!t) return null;
             const icon = getTopicDisplayIcon(t);
             const label = getTopicDisplayLabel(t);
             return (
-              <Badge key={id} variant="secondary" className="text-[10px] gap-1">
+              <Badge key={id} variant="secondary" className="text-[11px] gap-1">
                 {icon ? <span>{icon}</span> : <Hash className="h-2.5 w-2.5" />}{label}
                 <button onClick={() => toggleTopic(id)} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
               </Badge>
@@ -622,68 +622,68 @@ export function ExploreFilters({ filters, onChange, config, houseFilter, univers
           {filters.territoryIds.map(id => {
             const t = (territories ?? []).find(x => x.id === id);
             return t ? (
-              <Badge key={id} variant="secondary" className="text-[10px] gap-1">
+              <Badge key={id} variant="secondary" className="text-[11px] gap-1">
                 <MapPin className="h-2.5 w-2.5" />{t.name}
                 <button onClick={() => toggleTerritory(id)} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
               </Badge>
             ) : null;
           })}
           {filters.status !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filters.status.toLowerCase().replace(/_/g, " ")}
               <button onClick={() => set({ status: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.monetization !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filters.monetization.toLowerCase()}
               <button onClick={() => set({ monetization: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.level !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filters.level.toLowerCase()}
               <button onClick={() => set({ level: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.guildType !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filters.guildType.toLowerCase()}
               <button onClick={() => set({ guildType: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.price !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {filters.price}
               <button onClick={() => set({ price: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.role !== "all" && (
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-[11px]">
               {t(ROLE_LABEL_KEYS[filters.role] ?? filters.role)}
               <button onClick={() => set({ role: "all" })} className="ml-1"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.hasCoins && (
-            <Badge variant="secondary" className="text-[10px] gap-1">
+            <Badge variant="secondary" className="text-[11px] gap-1">
               {t("uiExploreFilters.paidInCoins")}
               <button onClick={() => set({ hasCoins: false })} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.hasCtg && (
-            <Badge variant="secondary" className="text-[10px] gap-1">
+            <Badge variant="secondary" className="text-[11px] gap-1">
               {t("uiExploreFilters.ctgIncentive")}
               <button onClick={() => set({ hasCtg: false })} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.isFundraising && (
-            <Badge variant="secondary" className="text-[10px] gap-1">
+            <Badge variant="secondary" className="text-[11px] gap-1">
               {t("uiExploreFilters.fundraising")}
               <button onClick={() => set({ isFundraising: false })} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
             </Badge>
           )}
           {filters.hasOcu && (
-            <Badge variant="secondary" className="text-[10px] gap-1">
+            <Badge variant="secondary" className="text-[11px] gap-1">
               {t("uiExploreFilters.ocuActive")}
               <button onClick={() => set({ hasOcu: false })} className="ml-0.5"><X className="h-2.5 w-2.5" /></button>
             </Badge>

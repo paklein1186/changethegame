@@ -41,12 +41,12 @@ export function MethodologyProposals({ proposals, busy, onCreate, onDismiss }: {
           return (
             <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-[10px]">{t(m.variant_of ? "methodologyProposals.variant" : "assistantTab.kinds.methodologie")}</Badge>
-                {p.origin === "veille" && <Badge variant="outline" className="text-[10px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
-                {p.source_visibility === "interne" && <Badge variant="outline" className="text-[10px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
+                <Badge variant="secondary" className="text-[11px]">{t(m.variant_of ? "methodologyProposals.variant" : "assistantTab.kinds.methodologie")}</Badge>
+                {p.origin === "veille" && <Badge variant="outline" className="text-[11px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
+                {p.source_visibility === "interne" && <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
                 {(m.facets ?? []).map((v) => {
                   const facet = facets.find((f) => f.kind === v.kind && f.code === v.code);
-                  return <Badge key={`${v.kind}:${v.code}`} variant="outline" className="text-[10px]">{facet ? facetLabel(facet, i18n.language) : v.code}</Badge>;
+                  return <Badge key={`${v.kind}:${v.code}`} variant="outline" className="text-[11px]">{facet ? facetLabel(facet, i18n.language) : v.code}</Badge>;
                 })}
               </div>
               {edit ? (

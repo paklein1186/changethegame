@@ -143,7 +143,7 @@ export default function TerritoriesHome() {
                 {/* Matched platform territories */}
                 {matchedTerritories.length > 0 && (
                   <div className="p-2 border-b border-border">
-                    <p className="text-[10px] font-semibold text-muted-foreground px-2 py-1 uppercase tracking-wider">{t("territoriesHome.onPlatform")}</p>
+                    <p className="text-[11px] font-semibold text-muted-foreground px-2 py-1 uppercase tracking-wider">{t("territoriesHome.onPlatform")}</p>
                     {matchedTerritories.map((t: any) => (
                       <button
                         key={t.id}
@@ -155,7 +155,7 @@ export default function TerritoriesHome() {
                           <p className="text-sm font-medium truncate">{t.name}</p>
                           <p className="text-[11px] text-muted-foreground">{t.level}</p>
                         </div>
-                        <Badge variant="secondary" className="text-[9px]">{t("territoriesHome.explore")}</Badge>
+                        <Badge variant="secondary" className="text-[11px]">{t("territoriesHome.explore")}</Badge>
                       </button>
                     ))}
                   </div>
@@ -168,7 +168,7 @@ export default function TerritoriesHome() {
                   </div>
                 ) : geoResults.length > 0 ? (
                   <div className="p-2">
-                    <p className="text-[10px] font-semibold text-muted-foreground px-2 py-1 uppercase tracking-wider">{t("territoriesHome.locationsWorldwide")}</p>
+                    <p className="text-[11px] font-semibold text-muted-foreground px-2 py-1 uppercase tracking-wider">{t("territoriesHome.locationsWorldwide")}</p>
                     {geoResults.map(r => {
                       const shortName = r.display_name.split(",")[0];
                       const rest = r.display_name.split(",").slice(1, 3).join(",").trim();

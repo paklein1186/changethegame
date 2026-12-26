@@ -62,9 +62,9 @@ export function EcoNarrativesTimeline({ naturalSystemId }: Props) {
               <Card className="overflow-hidden">
                 <CardContent className="p-3 space-y-1">
                   <p className="text-xs text-foreground leading-relaxed">{n.narrative_text}</p>
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground flex-wrap">
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
                     {n.indicator_key && (
-                      <Badge variant="outline" className="text-[9px] py-0">
+                      <Badge variant="outline" className="text-[11px] py-0">
                         {n.indicator_key.replace(/_/g, " ")}
                       </Badge>
                     )}

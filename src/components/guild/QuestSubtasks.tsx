@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { toneClass } from "@/lib/statusTone";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,10 +40,10 @@ interface QuestSubtasksProps {
 
 const STATUS_OPTIONS = ["BACKLOG", "TODO", "IN_PROGRESS", "DONE"] as const;
 const STATUS_COLORS: Record<string, string> = {
-  BACKLOG: "bg-muted/60 text-muted-foreground/70",
-  TODO: "bg-muted text-muted-foreground",
-  IN_PROGRESS: "bg-primary/10 text-primary",
-  DONE: "bg-emerald-500/10 text-emerald-600",
+  BACKLOG: toneClass("BACKLOG"),
+  TODO: toneClass("TODO"),
+  IN_PROGRESS: toneClass("IN_PROGRESS"),
+  DONE: toneClass("DONE"),
 };
 
 export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canManageQuest, questCoinBudget = 0, valuePieCalculated = false, coinBudget = 0, questClosed = false }: QuestSubtasksProps) {
@@ -383,7 +384,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
               <div key={subtask.id} className="flex items-center gap-2 rounded-md border border-border bg-emerald-500/5 p-2">
                 <div className="flex-1">
                   <span className="text-sm text-muted-foreground line-through">{subtaskTrMap.get(subtask.id) || subtask.title}</span>
-                  <span className="block text-[10px] text-amber-600">{t("uiQuestSubtasks.contributionAutomaticallyLogged")}</span>
+                  <span className="block text-[11px] text-amber-600">{t("uiQuestSubtasks.contributionAutomaticallyLogged")}</span>
                 </div>
                 <Button
                   variant="outline"
@@ -430,7 +431,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
               </span>
             )}
             {isSubtaskBlocked(subtask, questClosed) && (
-              <Badge variant="outline" className="text-[10px] gap-1 shrink-0" title={t("questClosing.blockedHint")}>
+              <Badge variant="outline" className="text-[11px] gap-1 shrink-0" title={t("questClosing.blockedHint")}>
                 <Lock className="h-2.5 w-2.5" />{t("questClosing.blocked")}
               </Badge>
             )}
@@ -452,7 +453,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
               {(subtask.assignees || []).map((a: any) => (
                 <Avatar key={a.user_id} className="h-6 w-6 border-2 border-background">
                   <AvatarImage src={a.avatar_url} />
-                  <AvatarFallback className="text-[10px]">{a.name?.[0]}</AvatarFallback>
+                  <AvatarFallback className="text-[11px]">{a.name?.[0]}</AvatarFallback>
                 </Avatar>
               ))}
               {canManage && guildMembers.length > 0 && (
@@ -475,7 +476,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                           >
                             <Avatar className="h-5 w-5">
                               <AvatarImage src={m.avatar_url} />
-                              <AvatarFallback className="text-[9px]">{m.name?.[0]}</AvatarFallback>
+                              <AvatarFallback className="text-[11px]">{m.name?.[0]}</AvatarFallback>
                             </Avatar>
                             <span className="truncate">{m.name}</span>
                             {isAssigned && <span className="ml-auto text-primary">✓</span>}
@@ -496,12 +497,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                   min="0"
                   value={subtask.credit_reward ?? 0}
                   onChange={(e) => updateSubtaskCredits(subtask.id, parseInt(e.target.value) || 0)}
-                  className="w-14 h-6 text-[10px] text-center p-0"
+                  className="w-14 h-6 text-[11px] text-center p-0"
                   title={t("uiQuestSubtasks.coinsFiatBackedRewardForCompleting")}
                 />
               </div>
             ) : (subtask.credit_reward ?? 0) > 0 ? (
-              <Badge variant="outline" className="text-[10px] gap-0.5 text-amber-600">
+              <Badge variant="outline" className="text-[11px] gap-0.5 text-amber-600">
                 <CurrencyIcon currency="coins" className="h-2.5 w-2.5" />{subtask.credit_reward} Cr
               </Badge>
             ) : null}
@@ -519,12 +520,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                     supabase.from("quest_subtasks" as any).update({ ctg_reward: v } as any).eq("id", subtask.id)
                       .then(() => qc.invalidateQueries({ queryKey: ["quest-subtasks", questId] }));
                   }}
-                  className="w-14 h-6 text-[10px] text-center p-0"
+                  className="w-14 h-6 text-[11px] text-center p-0"
                   title={t("uiQuestSubtasks.ctgContributionTokenRewardOnCompletion")}
                 />
               </div>
             ) : (
-              <span className="text-[10px] text-emerald-600 font-medium whitespace-nowrap">
+              <span className="text-[11px] text-emerald-600 font-medium whitespace-nowrap">
                 🌱 {subtask.ctg_reward ?? 1.0} $CTG
               </span>
             )}
@@ -539,7 +540,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                   step={0.5}
                   value={subtask.contribution_weight ?? 1.0}
                   onChange={(e) => updateSubtaskWeight(subtask.id, parseFloat(e.target.value) || 1.0)}
-                  className="w-14 h-6 text-[10px] text-center p-0"
+                  className="w-14 h-6 text-[11px] text-center p-0"
                   title={t("uiQuestSubtasks.contributionWeightMultiplierInTheValue")}
                 />
               </div>
@@ -548,7 +549,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
             {coinBudget > 0 && (subtask.assignee_user_ids || []).includes(currentUser.id) && (() => {
               const estWu = (subtask.credit_reward || 1) * (subtask.contribution_weight || 1.0);
               return (
-                <span className="text-[10px] text-emerald-600 font-medium whitespace-nowrap">
+                <span className="text-[11px] text-emerald-600 font-medium whitespace-nowrap">
                   {estWu.toFixed(1)} wu estimés
                 </span>
               );

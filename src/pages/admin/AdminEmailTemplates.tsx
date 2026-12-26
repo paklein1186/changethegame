@@ -246,7 +246,7 @@ function TemplateEditor({
           <div className="space-y-1.5">
             <label className="text-xs font-medium">{t("uiAdminEmailTemplates.bodyHtml")}</label>
             <p className="text-xs text-muted-foreground">
-              {t("uiAdminEmailTemplates.writeHtmlDirectlyUse")} <code className="bg-muted px-1 rounded text-[10px]">{"{{variable}}"}</code> {t("uiAdminEmailTemplates.forDynamicValues")}
+              {t("uiAdminEmailTemplates.writeHtmlDirectlyUse")} <code className="bg-muted px-1 rounded text-[11px]">{"{{variable}}"}</code> {t("uiAdminEmailTemplates.forDynamicValues")}
             </p>
             <Textarea
               value={bodyHtml}
@@ -341,7 +341,7 @@ export default function AdminEmailTemplates() {
                 )}
               >
                 <span className="block font-medium truncate">{t.label}</span>
-                <span className="block text-[10px] opacity-70 truncate mt-0.5">{t.key}</span>
+                <span className="block text-[11px] opacity-70 truncate mt-0.5">{t.key}</span>
               </button>
             ))
           )}

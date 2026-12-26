@@ -213,10 +213,10 @@ export function ProfileQuestsTab({
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">{q.title}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <Badge variant="outline" className={cn("text-[10px]", st?.color)}>
+                          <Badge variant="outline" className={cn("text-[11px]", st?.color)}>
                             {st?.label || q.status}
                           </Badge>
-                          <span className="text-[10px] text-muted-foreground capitalize">{q.source}</span>
+                          <span className="text-[11px] text-muted-foreground capitalize">{q.source}</span>
                         </div>
                       </div>
                     </button>
@@ -320,15 +320,15 @@ export function ProfileQuestsTab({
                   return (
                     <div key={status} className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className={cn("text-[10px]", st?.color)}>{st?.label || status}</Badge>
-                        <span className="text-[10px] text-muted-foreground">({groups[status].length})</span>
+                        <Badge variant="outline" className={cn("text-[11px]", st?.color)}>{st?.label || status}</Badge>
+                        <span className="text-[11px] text-muted-foreground">({groups[status].length})</span>
                       </div>
                       <div className="space-y-2">
                         {groups[status].map((q) => (
                           <Link key={q.id} to={`/quests/${q.id}`} className="block rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
                             <h4 className="font-display text-sm font-semibold truncate">{q.title}</h4>
-                            {q.guild && <p className="text-[10px] text-muted-foreground truncate mt-0.5">{q.guild.name}</p>}
-                            <Badge variant="secondary" className="text-[10px] capitalize mt-1.5">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
+                            {q.guild && <p className="text-[11px] text-muted-foreground truncate mt-0.5">{q.guild.name}</p>}
+                            <Badge variant="secondary" className="text-[11px] capitalize mt-1.5">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
                           </Link>
                         ))}
                       </div>
@@ -362,8 +362,8 @@ export function ProfileQuestsTab({
                         <p className="text-xs text-muted-foreground truncate mt-0.5">{q.guild.name}</p>
                       )}
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
-                        <Badge variant="outline" className={cn("text-[10px]", st?.color)}>{st?.label || q.status}</Badge>
-                        <Badge variant="secondary" className="text-[10px] capitalize">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
+                        <Badge variant="outline" className={cn("text-[11px]", st?.color)}>{st?.label || q.status}</Badge>
+                        <Badge variant="secondary" className="text-[11px] capitalize">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
                       </div>
                     </div>
                   </Link>
@@ -403,7 +403,7 @@ export function ProfileQuestsTab({
                       <td className="py-2.5 px-3">
                         <Link to={`/quests/${q.id}`} className="font-medium hover:text-primary transition-colors line-clamp-1">{q.title}</Link>
                         <div className="sm:hidden mt-1">
-                          <Badge variant="outline" className={cn("text-[10px]", st?.color)}>{st?.label || q.status}</Badge>
+                          <Badge variant="outline" className={cn("text-[11px]", st?.color)}>{st?.label || q.status}</Badge>
                         </div>
                       </td>
                        <td className="py-2.5 px-3 hidden sm:table-cell">
@@ -411,7 +411,7 @@ export function ProfileQuestsTab({
                            <Link to={`/guilds/${q.guild.id}`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
                              <Avatar className="h-5 w-5">
                                {q.guild.logo_url ? <AvatarImage src={q.guild.logo_url} alt={q.guild.name} /> : null}
-                               <AvatarFallback className="text-[8px]">{q.guild.name?.[0]}</AvatarFallback>
+                               <AvatarFallback className="text-[11px]">{q.guild.name?.[0]}</AvatarFallback>
                              </Avatar>
                              <span className="truncate max-w-[120px]">{q.guild.name}</span>
                            </Link>
@@ -420,10 +420,10 @@ export function ProfileQuestsTab({
                          )}
                        </td>
                        <td className="py-2.5 px-3 hidden sm:table-cell">
-                         <Badge variant="outline" className={cn("text-[10px]", st?.color)}>{st?.label || q.status}</Badge>
+                         <Badge variant="outline" className={cn("text-[11px]", st?.color)}>{st?.label || q.status}</Badge>
                        </td>
                       <td className="py-2.5 px-3 hidden md:table-cell">
-                        <Badge variant="secondary" className="text-[10px] capitalize">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
+                        <Badge variant="secondary" className="text-[11px] capitalize">{q.source === "created" ? t("uiProfileQuestsTab.creator") : q.role || t("uiProfileQuestsTab.participant")}</Badge>
                       </td>
                     </tr>
                   );
@@ -447,10 +447,10 @@ export function ProfileQuestsTab({
                   <h4 className="font-display font-semibold truncate">{p.title}</h4>
                   <p className="text-xs text-muted-foreground truncate mt-0.5">→ {p.quests?.title}</p>
                   <div className="flex items-center gap-2 mt-2">
-                    <Badge variant={p.status === "ACCEPTED" ? "default" : p.status === "REJECTED" ? "destructive" : "outline"} className="text-[10px] capitalize">
+                    <Badge variant={p.status === "ACCEPTED" ? "default" : p.status === "REJECTED" ? "destructive" : "outline"} className="text-[11px] capitalize">
                       {p.status?.toLowerCase()}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground">{p.requested_credits} {t("uiProfileQuestsTab.credits")} {p.upvotes_count} votes</span>
+                    <span className="text-[11px] text-muted-foreground">{p.requested_credits} {t("uiProfileQuestsTab.credits")} {p.upvotes_count} votes</span>
                   </div>
                 </Link>
               ))}
@@ -468,8 +468,8 @@ export function ProfileQuestsTab({
               <Link key={f.id} to={`/quests/${f.quest_id}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
                 <h4 className="font-display font-semibold truncate">{f.quests?.title}</h4>
                 <div className="flex items-center gap-2 mt-2">
-                  <Badge variant="secondary" className="text-[10px]">{f.type}</Badge>
-                  <span className="text-[10px] text-muted-foreground">{f.amount} {f.type === "CREDITS" ? t("uiProfileQuestsTab.credits2") : f.currency}</span>
+                  <Badge variant="secondary" className="text-[11px]">{f.type}</Badge>
+                  <span className="text-[11px] text-muted-foreground">{f.amount} {f.type === "CREDITS" ? t("uiProfileQuestsTab.credits2") : f.currency}</span>
                 </div>
               </Link>
             ))}
@@ -504,16 +504,16 @@ function QuestCard({ quest, isOwnProfile, isHighlighted, toggleHighlight }: {
             <Link to={`/guilds/${quest.guild.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center gap-1.5 mt-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
               <Avatar className="h-4 w-4">
                 {quest.guild.logo_url ? <AvatarImage src={quest.guild.logo_url} alt={quest.guild.name} /> : null}
-                <AvatarFallback className="text-[8px]">{quest.guild.name?.[0]}</AvatarFallback>
+                <AvatarFallback className="text-[11px]">{quest.guild.name?.[0]}</AvatarFallback>
               </Avatar>
               <span className="truncate">{quest.guild.name}</span>
             </Link>
           )}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <Badge variant="outline" className={cn("text-[10px]", st?.color)}>
+            <Badge variant="outline" className={cn("text-[11px]", st?.color)}>
               {st?.label || quest.status}
             </Badge>
-            <Badge variant="secondary" className="text-[10px] capitalize">
+            <Badge variant="secondary" className="text-[11px] capitalize">
               {quest.source === "created" ? t("uiProfileQuestsTab.creator") : quest.role || t("uiProfileQuestsTab.participant")}
             </Badge>
           </div>

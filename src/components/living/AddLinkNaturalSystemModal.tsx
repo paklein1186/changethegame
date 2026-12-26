@@ -143,7 +143,7 @@ function LinkForm({ linkedType, linkedId, onDone, onBack }: {
             {s.picture_url && <img src={s.picture_url} className="h-10 w-10 rounded object-cover shrink-0" />}
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{s.name}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {KINGDOM_LABELS[s.kingdom as NaturalSystemKingdom]} · {SYSTEM_TYPE_LABELS[s.system_type as NaturalSystemTypeV2]}
               </p>
             </div>
@@ -274,7 +274,7 @@ function CreateForm({ linkedType, linkedId, defaultTerritoryId, onDone, onBack }
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[10px] text-muted-foreground mt-1">{t("uiAddLinkNaturalSystemModal.useEcosystemForRiversForestsEtc")}</p>
+          <p className="text-[11px] text-muted-foreground mt-1">{t("uiAddLinkNaturalSystemModal.useEcosystemForRiversForestsEtc")}</p>
         </div>
         <div>
           <Label>{t("uiAddLinkNaturalSystemModal.systemType")}</Label>

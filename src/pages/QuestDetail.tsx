@@ -1,4 +1,6 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { euros } from "@/lib/euros";
+import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { QUEST_OPPORTUNITIES_ANCHOR } from "@/components/opportunities/QuestOpportunitiesPreview";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
@@ -80,7 +82,6 @@ import { QuestHostsDisplay, QuestCoHostsManager } from "@/components/quest/Quest
 import { QuestLinkedEntities } from "@/components/links/QuestLinkBlocks";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
-import { GuestContentGate } from "@/components/GuestContentGate";
 import { UserSearchInput } from "@/components/UserSearchInput";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
@@ -215,14 +216,14 @@ function QuestFollowersSection({ questId, participantUserIds }: { questId: strin
       <h3 className="font-display font-semibold flex items-center gap-2 mb-3 text-sm">
         <Heart className="h-4 w-4 text-muted-foreground" />
         <span>{t("uiQuestDetail.followingThisQuest")}</span>
-        <Badge variant="secondary" className="text-[10px]">{nonParticipantFollowers.length}</Badge>
+        <Badge variant="secondary" className="text-[11px]">{nonParticipantFollowers.length}</Badge>
       </h3>
       <div className="flex flex-wrap gap-2">
         {nonParticipantFollowers.map((f) => (
           <Link key={f.user_id} to={`/users/${f.user_id}`} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:border-primary/30 transition-all">
             <Avatar className="h-6 w-6">
               <AvatarImage src={f.avatar_url ?? undefined} />
-              <AvatarFallback className="text-[10px]">{f.name?.[0]}</AvatarFallback>
+              <AvatarFallback className="text-[11px]">{f.name?.[0]}</AvatarFallback>
             </Avatar>
             <span className="text-xs font-medium">{f.name}</span>
           </Link>
@@ -529,6 +530,8 @@ function QuestDetailView() {
     isGlobalAdmin: realGlobalAdmin,
   });
   const { isLoggedIn, isOwner, isParticipant, isCollaborator, isGuildAdmin, isCompanyAdmin, isLead } = viewer;
+  // Un visiteur ne voit que les euros et le bénévolat : XP, $CTG et Coins restent aux personnes connectées.
+  const showEconomy = showsInternalEconomy({ signedIn: isLoggedIn });
   const canAdministerQuest = viewer.canAdminister;
   const mainTabs = questMainTabs(viewer);
   const moreItems = questMoreItems(viewer, { completed: quest.status === "COMPLETED", cancelled: quest.status === "CANCELLED" });
@@ -769,6 +772,13 @@ function QuestDetailView() {
               const coinsAvail = Number((quest as any).coins_escrow ?? (quest as any).coins_budget ?? 0);
               const ctgAvail = Number((quest as any).ctg_escrow ?? (quest as any).ctg_budget ?? (quest as any).credit_budget ?? quest.credit_reward ?? 0);
               const fiatPrice = quest.price_fiat > 0 ? quest.price_fiat / 100 : 0;
+              if (coinsAvail > 0 && !showEconomy) {
+                return (
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-foreground">
+                    <CreditCard className="h-5 w-5" /> ≈ {euros(coinsAvail * coinsRate)}
+                  </span>
+                );
+              }
               if (coinsAvail > 0) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
@@ -777,7 +787,7 @@ function QuestDetailView() {
                   </span>
                 );
               }
-              if (ctgAvail > 0) {
+              if (ctgAvail > 0 && showEconomy) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-emerald-600">
                     🌱 {ctgAvail.toLocaleString()} $CTG
@@ -787,7 +797,7 @@ function QuestDetailView() {
               if (fiatPrice > 0) {
                 return (
                   <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
-                    <CreditCard className="h-5 w-5" /> €{fiatPrice.toFixed(2)}
+                    <CreditCard className="h-5 w-5" /> {euros(fiatPrice)}
                   </span>
                 );
               }
@@ -797,7 +807,14 @@ function QuestDetailView() {
         </div>
 
         {/* Mission Budget & Economy Bar */}
-        {((quest as any).mission_budget_min || (quest as any).mission_budget_max || quest.credit_reward > 0 || (quest as any).credit_budget > 0) && (
+        {!showEconomy && ((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
+          <div className="rounded-lg border border-border bg-muted/30 p-4 mb-4">
+            <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.missionBudget")}</p>
+            <p className="text-lg font-bold">{euros((quest as any).mission_budget_min ?? 0)} – {euros((quest as any).mission_budget_max ?? 0)}</p>
+            <p className="text-[11px] text-muted-foreground">{t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
+          </div>
+        )}
+        {showEconomy && ((quest as any).mission_budget_min || (quest as any).mission_budget_max || quest.credit_reward > 0 || (quest as any).credit_budget > 0) && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 mb-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {((quest as any).mission_budget_min || (quest as any).mission_budget_max) && (
               <div>
@@ -805,16 +822,16 @@ function QuestDetailView() {
                 <p className="text-lg font-bold">
                   🟩 {toCoins((quest as any).mission_budget_min ?? 0).toLocaleString()} – {toCoins((quest as any).mission_budget_max ?? 0).toLocaleString()} {t("uiQuestDetail.coins")}
                 </p>
-                <p className="text-[10px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
+                <p className="text-[11px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
               </div>
             )}
             <div>
               <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.xpReward")}</p>
               <p className="text-lg font-bold text-primary">+{quest.reward_xp} XP</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {t("uiQuestDetail.creator")}{XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]} {t("uiQuestDetail.xpParticipant")}{XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER]} XP
               </p>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="text-[11px] text-muted-foreground mt-2">
                 {t("uiQuestDetail.xpIsPermanentReputationCtgIs")}
               </p>
             </div>
@@ -822,7 +839,7 @@ function QuestDetailView() {
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgReward")}</p>
                 <p className="text-lg font-bold text-primary">{quest.credit_reward} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.perParticipantOnCompletion")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.perParticipantOnCompletion")}</p>
               </div>
             )}
             {!publicPreview && <CTGEstimateBlock subtaskCount={subtaskCounts?.total ?? 0} />}
@@ -830,21 +847,21 @@ function QuestDetailView() {
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.coinsPool")}</p>
                 <p className="text-lg font-bold">{Number((quest as any).coins_escrow ?? 0).toLocaleString()} {t("uiQuestDetail.coins")}</p>
-                <p className="text-[10px] text-muted-foreground">≈ €{(Number((quest as any).coins_escrow ?? 0) * coinsRate).toFixed(2)} {t("uiQuestDetail.inEscrow")}</p>
+                <p className="text-[11px] text-muted-foreground">≈ €{(Number((quest as any).coins_escrow ?? 0) * coinsRate).toFixed(2)} {t("uiQuestDetail.inEscrow")}</p>
               </div>
             )}
             {Number((quest as any).ctg_budget ?? 0) > 0 && (
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgPool")}</p>
                 <p className="text-lg font-bold">{Number((quest as any).ctg_escrow ?? 0).toLocaleString()} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.frozenInEscrow")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.frozenInEscrow")}</p>
               </div>
             )}
             {(quest as any).credit_budget > 0 && Number((quest as any).coins_budget ?? 0) === 0 && (
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgBudget")}</p>
                 <p className="text-lg font-bold">{(quest as any).credit_budget} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.fundedByQuestCreator")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.fundedByQuestCreator")}</p>
               </div>
             )}
             {quest.status === "COMPLETED" && (
@@ -876,7 +893,7 @@ function QuestDetailView() {
             guild && <Link to={`/guilds/${guild.id}`} className="hover:text-primary transition-colors">{guild.name}</Link>
           )}
           <span>·</span><span>{t("uiQuestDetail.by")} <Link to={`/users/${creator?.user_id}`} className="text-primary hover:underline">{creator?.name}</Link></span>
-          {creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
+          {showEconomy && creator?.xp != null && <XpLevelBadge level={computeLevelFromXp(creator.xp)} compact />}
           <span>·</span>
           <Badge variant="outline" className="capitalize">{t(`questStatus.${quest.status}`, { defaultValue: quest.status.toLowerCase().replace(/_/g, " ") })}</Badge>
           {quest.price_fiat > 0 && (
@@ -890,15 +907,10 @@ function QuestDetailView() {
         </div>
         {(questTr.description?.text || quest.description) && (
           <div className="rounded-xl border border-border bg-card/50 p-5 w-full max-w-5xl">
-            <GuestContentGate
-              blur
-              previewText={questTr.description?.text || quest.description || ""}
-              previewSentences={3}
-            >
-              <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">{questTr.description?.text || quest.description}</p>
-            </GuestContentGate>
+            {/* Lisible sans compte (décision de PA du 26/12) : si la base renvoie la description, le visiteur peut la lire. */}
+            <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">{questTr.description?.text || quest.description}</p>
             {questTr.description?.isTranslated && (
-              <p className="text-[10px] text-muted-foreground mt-1 italic">{t("uiQuestDetail.autoTranslated")}</p>
+              <p className="text-[11px] text-muted-foreground mt-1 italic">{t("uiQuestDetail.autoTranslated")}</p>
             )}
           </div>
         )}
@@ -926,7 +938,7 @@ function QuestDetailView() {
         {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
         {!readOnly && <div className="flex items-center gap-3 mt-4 flex-wrap">
             {!isCancelled && (
-              <Button size="sm" variant={isFollowing ? "outline" : "default"} onClick={() => {
+              <Button size="sm" variant="outline" onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("follow this quest"); setAuthPromptOpen(true); return; }
                 toggleFollow();
               }}><Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />{isFollowing ? t("uiQuestDetail.unfollow") : t("uiQuestDetail.follow")}</Button>
@@ -935,7 +947,7 @@ function QuestDetailView() {
               <Button size="sm" variant="outline" disabled><UserPlus className="h-4 w-4 mr-1" />{t("questJoin.pendingShort")}</Button>
             )}
             {!isParticipant && !isCancelled && (isPaidQuest || !myAccess?.pending_request) && (
-              <Button size="sm" variant={isPaidQuest ? "default" : "outline"} onClick={() => {
+              <Button size="sm" onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("join this quest"); setAuthPromptOpen(true); return; }
                 joinQuest();
               }}>
@@ -1065,7 +1077,7 @@ function QuestDetailView() {
       }}>
         <div className="flex items-center gap-1">
           <TabsList>
-            <TabsTrigger value="explore">{t("uiQuestDetail.explore")}</TabsTrigger>
+            <TabsTrigger value="explore">{t("entityTabs.about")}</TabsTrigger>
             {mainTabs.includes("work") && <TabsTrigger value="work"><ListChecks className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.work")}</TabsTrigger>}
             <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("uiQuestDetail.activity")}</TabsTrigger>
           </TabsList>

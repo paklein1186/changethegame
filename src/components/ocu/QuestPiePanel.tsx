@@ -461,16 +461,16 @@ export function QuestPiePanel({ quest, isAdmin, onEnableOCU }: Props) {
                           <div className="flex items-center gap-2">
                             <Avatar className="h-6 w-6">
                               <AvatarImage src={d.avatarUrl ?? undefined} />
-                              <AvatarFallback className="text-[10px]">{d.name?.[0]}</AvatarFallback>
+                              <AvatarFallback className="text-[11px]">{d.name?.[0]}</AvatarFallback>
                             </Avatar>
                             <span className="font-medium truncate max-w-[120px]">{d.name}</span>
                             {isAbandoned && (
-                              <Badge variant="destructive" className="text-[9px] h-4">
+                              <Badge variant="destructive" className="text-[11px] h-4">
                                 {t("valuePie.inactiveDays", { days: daysSinceActive })}
                               </Badge>
                             )}
                             {isExited && (
-                              <Badge variant="outline" className="text-[9px] h-4">{t("valuePie.exited")}</Badge>
+                              <Badge variant="outline" className="text-[11px] h-4">{t("valuePie.exited")}</Badge>
                             )}
                           </div>
                         </td>
@@ -478,15 +478,15 @@ export function QuestPiePanel({ quest, isAdmin, onEnableOCU }: Props) {
                         <td className="px-3 py-2 text-right font-bold">{d.pct.toFixed(1)}%</td>
                         <td className="px-3 py-2 text-right">
                           {d.compensationStatus === "compensated" ? (
-                            <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                            <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
                               {t("valuePie.compensated")}
                             </Badge>
                           ) : d.compensationStatus === "partial" ? (
-                            <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                            <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30">
                               {t("valuePie.partial")}
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[10px]">{t("valuePie.pending")}</Badge>
+                            <Badge variant="outline" className="text-[11px]">{t("valuePie.pending")}</Badge>
                           )}
                         </td>
                         {isAdmin && !isFrozen && (

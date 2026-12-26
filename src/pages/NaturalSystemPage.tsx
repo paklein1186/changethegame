@@ -315,7 +315,7 @@ export default function NaturalSystemPage() {
                     <div className="space-y-2">
                       {(metrics ?? []).map(m => (
                         <div key={m.metric} className="flex items-center gap-2 text-xs">
-                          <Badge variant="outline" className="text-[10px] py-0">{m.source ?? "—"}</Badge>
+                          <Badge variant="outline" className="text-[11px] py-0">{m.source ?? "—"}</Badge>
                           <span className="font-medium text-foreground">{m.metric.replace(/_/g, " ")}</span>
                           {m.unit && <span className="text-muted-foreground">({m.unit})</span>}
                         </div>
@@ -365,9 +365,9 @@ export default function NaturalSystemPage() {
                         <Link key={q.id} to={`/quests/${q.id}`} className="flex items-center gap-2 rounded-lg p-2 hover:bg-muted/50 transition-colors">
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-medium text-foreground truncate">{q.title}</p>
-                            <p className="text-[10px] text-muted-foreground">{q.quest_nature} · {q.status}</p>
+                            <p className="text-[11px] text-muted-foreground">{q.quest_nature} · {q.status}</p>
                           </div>
-                          <Badge variant="outline" className="text-[10px] py-0 shrink-0">{q.status}</Badge>
+                          <Badge variant="outline" className="text-[11px] py-0 shrink-0">{q.status}</Badge>
                         </Link>
                       ))}
                     </div>
@@ -392,9 +392,9 @@ export default function NaturalSystemPage() {
                             <span className="text-xs font-bold text-muted-foreground w-5">{i + 1}</span>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-medium text-foreground truncate">{name}</p>
-                              <p className="text-[10px] text-muted-foreground">{e.from_type} · {e.edge_type}</p>
+                              <p className="text-[11px] text-muted-foreground">{e.from_type} · {e.edge_type}</p>
                             </div>
-                            <Badge variant="outline" className="text-[10px] py-0 shrink-0">
+                            <Badge variant="outline" className="text-[11px] py-0 shrink-0">
                               {e.weight.toFixed(2)} trust
                             </Badge>
                           </div>
@@ -459,7 +459,7 @@ export default function NaturalSystemPage() {
                     <div className="flex flex-wrap items-center justify-center gap-3">
                       <div className="flex flex-col items-center gap-0.5">
                         <div className="h-10 w-10 rounded-full bg-success/20 ring-2 ring-success/30 flex items-center justify-center text-sm">🌿</div>
-                        <span className="text-[9px] text-muted-foreground max-w-[60px] truncate text-center">{ns.name}</span>
+                        <span className="text-[11px] text-muted-foreground max-w-[60px] truncate text-center">{ns.name}</span>
                       </div>
                       {(stewardEdges ?? []).slice(0, 6).map(e => {
                         const emoji = e.from_type === "profile" ? "👤" : "⚔️";
@@ -469,12 +469,12 @@ export default function NaturalSystemPage() {
                         return (
                           <div key={e.id} className="flex flex-col items-center gap-0.5">
                             <div className="h-8 w-8 rounded-full bg-secondary/15 flex items-center justify-center text-xs">{emoji}</div>
-                            <span className="text-[8px] text-muted-foreground max-w-[50px] truncate text-center">{name}</span>
+                            <span className="text-[11px] text-muted-foreground max-w-[50px] truncate text-center">{name}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <p className="text-[10px] text-muted-foreground text-center mt-2">
+                    <p className="text-[11px] text-muted-foreground text-center mt-2">
                       {(stewardEdges ?? []).length} {t("uiNaturalSystemPage.trustConnections")}
                     </p>
                   </div>

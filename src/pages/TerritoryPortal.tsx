@@ -251,6 +251,9 @@ function useIsTerritoryAdmin(territoryId: string | undefined, userId: string | u
 }
 
 /* ── Main page ── */
+/** Onglets d'un territoire ouverts aux visiteurs sans compte. */
+const TERRITORY_GUEST_TABS = ["portal", "ecosystem", "quests", TERRITORY_NEEDS_TAB] as const;
+
 export default function TerritoryPortal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -387,8 +390,9 @@ export default function TerritoryPortal() {
         )}
 
         <Tabs value={tab} onValueChange={(v) => {
-          // Sans compte, on voit le résumé ; les autres onglets demandent l'inscription (comme guildes, quêtes, organisations).
-          if (!isAuthenticated && v !== "portal") { setAuthPromptOpen(true); return; }
+          // Sans compte : résumé, écosystème, quêtes et besoins, lisibles en base (décision de PA du 26/12) ; les outils
+          // (Vivant, Intelligence, Graphe) demandent l'inscription.
+          if (!isAuthenticated && !(TERRITORY_GUEST_TABS as readonly string[]).includes(v)) { setAuthPromptOpen(true); return; }
           setTab(v);
         }} className="w-full">
           <TabsList className={cn("w-full justify-start overflow-x-auto", "scrollbar-none")}>

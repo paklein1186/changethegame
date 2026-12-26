@@ -475,7 +475,7 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
             {activeLabels.map((label, i) => (
               <div key={label} className="flex-1 flex flex-col gap-1">
                 <div className={`h-1 rounded-full transition-colors duration-300 ${i <= stepIndex ? "bg-primary" : "bg-muted"}`} />
-                <span className={`text-[10px] ${i <= stepIndex ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                <span className={`text-[11px] ${i <= stepIndex ? "text-foreground font-medium" : "text-muted-foreground"}`}>
                   {label}
                 </span>
               </div>
@@ -686,7 +686,7 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold truncate">{scrapedOrg.name || t("uiGuestOnboardingAssistant.organization")}</p>
                         {scrapedOrg.sector && (
-                          <span className="inline-block text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full mt-0.5">
+                          <span className="inline-block text-[11px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded-full mt-0.5">
                             {scrapedOrg.sector}
                           </span>
                         )}
@@ -719,11 +719,11 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
                                 >
                                   <Avatar className="h-8 w-8 shrink-0">
                                     {g.logo_url && <AvatarImage src={g.logo_url} />}
-                                    <AvatarFallback className="text-[10px]">{g.name.slice(0, 2)}</AvatarFallback>
+                                    <AvatarFallback className="text-[11px]">{g.name.slice(0, 2)}</AvatarFallback>
                                   </Avatar>
                                   <div className="flex-1 min-w-0">
                                     <p className="text-xs font-medium truncate">{g.name}</p>
-                                    <p className="text-[10px] text-muted-foreground">{g.member_count} {g.member_count === 1 ? "member" : "members"}</p>
+                                    <p className="text-[11px] text-muted-foreground">{g.member_count} {g.member_count === 1 ? "member" : "members"}</p>
                                   </div>
                                   {selected && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
                                 </button>
@@ -754,11 +754,11 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
                                 >
                                   <Avatar className="h-8 w-8 shrink-0">
                                     {u.avatar_url && <AvatarImage src={u.avatar_url} />}
-                                    <AvatarFallback className="text-[10px]">{u.display_name?.slice(0, 2)}</AvatarFallback>
+                                    <AvatarFallback className="text-[11px]">{u.display_name?.slice(0, 2)}</AvatarFallback>
                                   </Avatar>
                                   <div className="flex-1 min-w-0">
                                     <p className="text-xs font-medium truncate">{u.display_name}</p>
-                                    {u.headline && <p className="text-[10px] text-muted-foreground truncate">{u.headline}</p>}
+                                    {u.headline && <p className="text-[11px] text-muted-foreground truncate">{u.headline}</p>}
                                   </div>
                                   {selected && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
                                 </button>
@@ -789,30 +789,30 @@ export function GuestOnboardingAssistant({ open, onOpenChange, actionLabel = "pe
                 {(selectedGoal || selectedPersona || selectedInterests.length > 0 || scrapedOrg) && (
                   <div className="flex flex-wrap gap-1.5 mb-4">
                     {selectedGoal && (
-                      <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
                         🎯 {GOALS.find((g) => g.key === selectedGoal)?.label}
                       </span>
                     )}
                     {selectedPersona && (
-                      <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
                         🌍 {PERSONAS.find((p) => p.key === selectedPersona)?.label}
                       </span>
                     )}
                     {scrapedOrg?.name && (
-                      <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
                         🏢 {scrapedOrg.name}
                       </span>
                     )}
                     {selectedInterests.slice(0, 4).map((id) => {
                       const item = topicItems.find((t) => t.id === id);
                       return (
-                        <span key={id} className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                        <span key={id} className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                           {item?.icon} {item?.label ?? id}
                         </span>
                       );
                     })}
                     {selectedInterests.length > 4 && (
-                      <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                         +{selectedInterests.length - 4} more
                       </span>
                     )}

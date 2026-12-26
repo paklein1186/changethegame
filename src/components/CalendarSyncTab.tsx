@@ -307,7 +307,7 @@ export function CalendarSyncTab() {
                     <div className="flex items-center gap-2">
                       <h3 className="font-medium text-sm">{provider.name}</h3>
                       {isConnected && (
-                        <Badge variant="secondary" className="text-[10px] bg-green-500/10 text-green-700 dark:text-green-400 border-0">
+                        <Badge variant="secondary" className="text-[11px] bg-green-500/10 text-green-700 dark:text-green-400 border-0">
                           {t("uiCalendarSyncTab.connected")}
                         </Badge>
                       )}
@@ -397,7 +397,7 @@ export function CalendarSyncTab() {
                               </div>
                             );
                           })}
-                          <p className="text-[10px] text-muted-foreground mt-2">
+                          <p className="text-[11px] text-muted-foreground mt-2">
                             {t("uiCalendarSyncTab.changesTakeEffectOnNextSync")}
                           </p>
                         </>

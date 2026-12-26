@@ -391,7 +391,7 @@ export function ContractWizard({ open, onOpenChange, quest, participants }: Cont
               <p className="font-medium mb-1">{t("contractWizard.step6.signatoriesTitle", { count: activeParticipants.length })}</p>
               <div className="flex flex-wrap gap-1">
                 {activeParticipants.map((p: any) => (
-                  <Badge key={p.id} variant="secondary" className="text-[10px]">
+                  <Badge key={p.id} variant="secondary" className="text-[11px]">
                     {p.user?.name || t("contractWizard.step6.participantFallback")}
                   </Badge>
                 ))}

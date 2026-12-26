@@ -55,7 +55,7 @@ export function GuildColorLabel({ name, logoUrl, className = "" }: Props) {
 
   return (
     <span
-      className={`text-[10px] font-medium truncate ${className}`}
+      className={`text-[11px] font-medium truncate ${className}`}
       style={color ? { color } : undefined}
     >
       {name}

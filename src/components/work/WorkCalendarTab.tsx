@@ -502,7 +502,7 @@ export function WorkCalendarTab() {
                       key={evt.id}
                       type="button"
                       onClick={() => evt.type === "booking" ? navigate(`/bookings/${evt.entityId}`) : setSelectedEvent(evt)}
-                      className={`text-[10px] rounded px-1 py-0.5 truncate cursor-pointer flex items-center gap-0.5 text-left w-full hover:opacity-80 transition-opacity ${
+                      className={`text-[11px] rounded px-1 py-0.5 truncate cursor-pointer flex items-center gap-0.5 text-left w-full hover:opacity-80 transition-opacity ${
                         evt.type === "external" ? "bg-secondary/60 text-secondary-foreground" : evt.type === "booking" ? "bg-emerald-500/10 text-emerald-700" : evt.type === "ritual" ? "bg-primary/10 text-primary" : "bg-accent text-accent-foreground"
                       }`}
                       title={`${evt.title} — ${format(new Date(evt.date), "HH:mm")} (${evt.entityName})`}
@@ -513,7 +513,7 @@ export function WorkCalendarTab() {
                   );
                 })}
                 {dayEvents.length > maxVisible && (
-                  <span className="text-[9px] text-muted-foreground">+{dayEvents.length - maxVisible} more</span>
+                  <span className="text-[11px] text-muted-foreground">+{dayEvents.length - maxVisible} more</span>
                 )}
               </div>
             </div>
@@ -559,7 +559,7 @@ export function WorkCalendarTab() {
                           </span>
                         )}
                       </div>
-                      <Badge variant="outline" className="text-[10px] shrink-0 capitalize">
+                      <Badge variant="outline" className="text-[11px] shrink-0 capitalize">
                         {evt.type === "external" ? evt.entityName : evt.type}
                       </Badge>
                     </div>

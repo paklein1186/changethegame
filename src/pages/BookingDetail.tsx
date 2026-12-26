@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { StatusBadge } from "@/components/common/StatusBadge";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   CalendarClock, Video, ExternalLink, ArrowLeft,
@@ -17,17 +18,6 @@ import { isSkillService } from "@/lib/skillService";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { capabilityLabel } from "@/lib/capabilityText";
-
-const statusColors: Record<string, string> = {
-  PENDING: "bg-warning/10 text-warning",
-  REQUESTED: "bg-warning/10 text-warning",
-  PENDING_PAYMENT: "bg-amber-500/10 text-amber-600",
-  CONFIRMED: "bg-primary/10 text-primary",
-  ACCEPTED: "bg-primary/10 text-primary",
-  DECLINED: "bg-destructive/10 text-destructive",
-  COMPLETED: "bg-emerald-500/10 text-emerald-600",
-  CANCELLED: "bg-muted text-muted-foreground",
-};
 
 export default function BookingDetail() {
   const { t, i18n } = useTranslation();
@@ -117,9 +107,7 @@ export default function BookingDetail() {
               <CalendarClock className="h-6 w-6 text-primary" /> {t("uiBookingDetail.bookingDetails")}
             </h1>
           </div>
-          <Badge className={`${statusColors[booking.status] || ""} border-0 capitalize text-sm px-3 py-1`}>
-            {booking.status.toLowerCase().replace(/_/g, " ")}
-          </Badge>
+          <StatusBadge status={booking.status} className="text-sm px-3 py-1" />
         </div>
 
         {awaitingMyAnswer && (

@@ -242,7 +242,7 @@ export function AppNav() {
                         <Link to="/inbox" className="cursor-pointer justify-between">
                           <span className="flex items-center gap-2"><Mail className="h-4 w-4" /> {t("nav.messages")}</span>
                           {unreadMessages > 0 && (
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-bold text-destructive-foreground">
                               {unreadMessages > 9 ? "9+" : unreadMessages}
                             </span>
                           )}
@@ -252,7 +252,7 @@ export function AppNav() {
                         <Link to="/notifications" className="cursor-pointer justify-between">
                           <span className="flex items-center gap-2"><Bell className="h-4 w-4" /> {t("nav.notifications")}</span>
                           {unreadCount > 0 && (
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-bold text-destructive-foreground">
                               {unreadCount > 9 ? "9+" : unreadCount}
                             </span>
                           )}
@@ -332,10 +332,10 @@ export function AppNav() {
                     <button className="relative flex items-center justify-center h-9 w-9 rounded-full">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src={user?.avatarUrl} />
-                        <AvatarFallback className="text-[10px]">{user?.name?.[0] || "?"}</AvatarFallback>
+                        <AvatarFallback className="text-[11px]">{user?.name?.[0] || "?"}</AvatarFallback>
                       </Avatar>
                       {(unreadCount + unreadMessages) > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold text-destructive-foreground">
                           {(unreadCount + unreadMessages) > 9 ? "9+" : unreadCount + unreadMessages}
                         </span>
                       )}
@@ -391,7 +391,7 @@ export function AppNav() {
                             className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
                             <Mail className="h-4 w-4" /> {t("nav.messages")}
                             {unreadMessages > 0 && (
-                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-bold text-destructive-foreground">
                                 {unreadMessages > 9 ? "9+" : unreadMessages}
                               </span>
                             )}
@@ -400,7 +400,7 @@ export function AppNav() {
                             className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
                             <Bell className="h-4 w-4" /> {t("nav.notifications")}
                             {unreadCount > 0 && (
-                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+                              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-bold text-destructive-foreground">
                                 {unreadCount > 9 ? "9+" : unreadCount}
                               </span>
                             )}
@@ -476,7 +476,7 @@ export function AppNav() {
                   key={link.to}
                   to={link.to}
                   className={cn(
-                    "flex flex-col items-center justify-center flex-1 gap-0.5 text-[10px] font-medium transition-colors",
+                    "flex flex-col items-center justify-center flex-1 gap-0.5 text-[11px] font-medium transition-colors",
                     active
                       ? "text-primary"
                       : "text-muted-foreground"

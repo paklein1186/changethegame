@@ -61,7 +61,6 @@ import { EntityQuestLinks } from "@/components/links/QuestLinkBlocks";
 import { EntityMethodologies } from "@/components/methodology/EntityMethodologies";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { GuestOnboardingAssistant } from "@/components/GuestOnboardingAssistant";
-import { GuestContentGate } from "@/components/GuestContentGate";
 import { CompanyJobsTab } from "@/components/company/CompanyJobsTab";
 import { useJobPositionsForCompany } from "@/hooks/useJobPositions";
 import { TrustTab } from "@/components/trust/TrustTab";
@@ -244,7 +243,7 @@ export default function CompanyDetail() {
             </div>
           </div>
           <div className="flex flex-col gap-2 shrink-0">
-              <Button size="sm" variant={isFollowing ? "outline" : "default"} onClick={() => {
+              <Button size="sm" variant="outline" onClick={() => {
                 if (!isLoggedIn) { setAuthPromptAction("follow this organization"); setAuthPromptOpen(true); return; }
                 toggleFollow();
               }}><Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />{isFollowing ? t("uiCompanyDetail.unfollow") : t("uiCompanyDetail.follow")}</Button>
@@ -268,7 +267,7 @@ export default function CompanyDetail() {
             </div>
         </div>
 
-        {trDesc && <GuestContentGate blur previewText={trDesc} previewSentences={3}><p className="text-muted-foreground max-w-4xl mb-3">{trDesc}</p></GuestContentGate>}
+        {/* La description s'affiche une fois, dans « À propos » (elle était aussi ici, floutée). */}
         <div className="flex flex-wrap gap-1.5 mb-3">
           {territories.map((t: any) => <Badge key={t.id} variant="outline" className="text-xs"><MapPin className="h-3 w-3 mr-0.5" />{t.name}</Badge>)}
           {topics.map((topic: any) => <Badge key={topic.id} variant="secondary" className="text-xs"><Compass className="h-3 w-3 mr-0.5" />{translateTopicName(topic.name, t)}</Badge>)}
@@ -294,7 +293,7 @@ export default function CompanyDetail() {
 
       <Tabs value={activeCompanyTab} onValueChange={(v) => { if (!isLoggedIn && v !== "overview" && v !== "quests") { setAuthPromptAction("explore this organization"); setAuthPromptOpen(true); return; } setActiveCompanyTab(v); }}>
         <TabsList>
-          <TabsTrigger value="overview"><Building2 className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.overview")}</TabsTrigger>
+          <TabsTrigger value="overview"><Building2 className="h-4 w-4 mr-1" /> {t("entityTabs.about")}</TabsTrigger>
           <TabsTrigger value="members"><Users className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.members")}{members.length})</TabsTrigger>
           <TabsTrigger value="quests"><Compass className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.quests")}{quests.length})</TabsTrigger>
           <TabsTrigger value="services"><Briefcase className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.services")}{services.length})</TabsTrigger>
@@ -314,9 +313,7 @@ export default function CompanyDetail() {
             <div>
               <h3 className="font-display font-semibold mb-2">{t("uiCompanyDetail.about")}</h3>
               <div className="rounded-xl border border-border bg-card/50 p-4">
-                <GuestContentGate blur previewText={trDesc || ""} previewSentences={3}>
-                  <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">{trDesc}</p>
-                </GuestContentGate>
+                <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line">{trDesc}</p>
               </div>
             </div>
           )}
@@ -345,7 +342,7 @@ export default function CompanyDetail() {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{t("uiCompanyDetail.contact")}</span>
                   <Link to={`/users/${contact.user_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors">
-                    <Avatar className="h-5 w-5"><AvatarImage src={contact.avatar_url ?? undefined} /><AvatarFallback className="text-[10px]">{contact.name?.[0]}</AvatarFallback></Avatar>
+                    <Avatar className="h-5 w-5"><AvatarImage src={contact.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{contact.name?.[0]}</AvatarFallback></Avatar>
                     {contact.name}
                   </Link>
                 </div>
@@ -359,7 +356,7 @@ export default function CompanyDetail() {
                     <div className="flex flex-wrap gap-2">
                       {admins.map((m: any) => (
                         <Link key={m.id} to={`/users/${m.user_id}`} className="flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium hover:border-primary/30 transition-colors">
-                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[8px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
+                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[11px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
                           {m.user?.name}
                         </Link>
                       ))}
@@ -445,7 +442,7 @@ export default function CompanyDetail() {
                         <div className="p-4">
                           <div className="flex items-center justify-between gap-2 mb-1"><h4 className="font-display font-semibold truncate">{quest.title}</h4><span className="flex items-center gap-1 text-sm font-semibold text-primary shrink-0"><Zap className="h-3.5 w-3.5" /> {quest.reward_xp}</span></div>
                           {viewMode === "list" && <p className="text-sm text-muted-foreground line-clamp-2">{quest.description}</p>}
-                          <div className="flex gap-1.5 mt-2"><Badge variant="outline" className="text-[10px] capitalize">{quest.status?.toLowerCase().replace(/_/g, " ")}</Badge>{(quest as any)._subtasks && (quest as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[10px] gap-0.5"><ListChecks className="h-3 w-3" />{(quest as any)._subtasks.done}/{(quest as any)._subtasks.total}</Badge>}</div>
+                          <div className="flex gap-1.5 mt-2"><Badge variant="outline" className="text-[11px] capitalize">{quest.status?.toLowerCase().replace(/_/g, " ")}</Badge>{(quest as any)._subtasks && (quest as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[11px] gap-0.5"><ListChecks className="h-3 w-3" />{(quest as any)._subtasks.done}/{(quest as any)._subtasks.total}</Badge>}</div>
                         </div>
                       </Link>
                       {isAdmin && (

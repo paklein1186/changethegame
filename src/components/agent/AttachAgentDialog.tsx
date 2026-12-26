@@ -145,7 +145,7 @@ export function AttachAgentDialog({ open, onOpenChange, agentId, userId }: Attac
                 {attaching === item.id ? (
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                 ) : (
-                  <Badge variant="secondary" className="text-[10px] shrink-0">{t("agentsUi.attachBadge")}</Badge>
+                  <Badge variant="secondary" className="text-[11px] shrink-0">{t("agentsUi.attachBadge")}</Badge>
                 )}
               </div>
             ))

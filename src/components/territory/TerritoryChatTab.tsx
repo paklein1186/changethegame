@@ -275,7 +275,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
                 )}
               >
                 {msg.is_knowledge_contribution && (
-                  <Badge variant="secondary" className="text-[10px] mb-2 gap-1">
+                  <Badge variant="secondary" className="text-[11px] mb-2 gap-1">
                     <Sparkles className="h-2.5 w-2.5" /> {t("uiTerritoryChatTab.knowledgeContribution")}
                   </Badge>
                 )}
@@ -306,7 +306,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-medium truncate">{msg.attachment_name}</p>
                           {msg.attachment_size && (
-                            <p className="text-[10px] opacity-70">{formatFileSize(msg.attachment_size)}</p>
+                            <p className="text-[11px] opacity-70">{formatFileSize(msg.attachment_size)}</p>
                           )}
                         </div>
                       </a>

@@ -139,7 +139,7 @@ function MultiSelectPopover({
                   >
                     <span className="truncate flex-1">{item.name}</span>
                     {selectedIds.includes(item.id) && (
-                      <span className="text-primary text-[10px]">✓</span>
+                      <span className="text-primary text-[11px]">✓</span>
                     )}
                   </button>
                 ))}
@@ -173,7 +173,7 @@ function MultiSelectPopover({
             <Badge
               key={item.id}
               variant="secondary"
-              className="text-[10px] h-5 gap-1 pr-1"
+              className="text-[11px] h-5 gap-1 pr-1"
             >
               {item.name}
               <button
@@ -237,7 +237,7 @@ export function OntologyPicker({
           className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`}
         />
         {hasSelections && !expanded && (
-          <Badge variant="secondary" className="text-[10px] h-4 ml-1">
+          <Badge variant="secondary" className="text-[11px] h-4 ml-1">
             {selectedTerritoryIds.length + selectedTopicIds.length}
           </Badge>
         )}

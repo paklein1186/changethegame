@@ -308,7 +308,7 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
           <h3 className="font-display font-semibold text-sm flex items-center gap-1.5">
             <Banknote className="h-4 w-4" /> {t("distributeCompensation.title")}
           </h3>
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-[11px]">
             {t("distributeCompensation.outstanding", { amount: totalRemaining.toFixed(0) })}
           </Badge>
         </div>
@@ -349,7 +349,7 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
                         <div className="flex items-center gap-1.5">
                           <Avatar className="h-5 w-5">
                             <AvatarImage src={c.avatar_url ?? undefined} />
-                            <AvatarFallback className="text-[8px]">{c.name?.[0]}</AvatarFallback>
+                            <AvatarFallback className="text-[11px]">{c.name?.[0]}</AvatarFallback>
                           </Avatar>
                           <span className="font-medium">{c.name}</span>
                         </div>
@@ -449,7 +449,7 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
               {/* Preview */}
               {preview.length > 0 && (
                 <div className="rounded bg-muted/50 p-2 space-y-1">
-                  <p className="text-[10px] text-muted-foreground font-medium">{t("distributeCompensation.preview")}</p>
+                  <p className="text-[11px] text-muted-foreground font-medium">{t("distributeCompensation.preview")}</p>
                   {preview.map((p) => (
                     <div key={p.user_id} className="flex justify-between text-xs">
                       <span>{p.name}</span>

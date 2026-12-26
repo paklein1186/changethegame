@@ -486,12 +486,12 @@ function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user
           <p className="font-semibold text-sm truncate group-hover:text-primary transition-colors">{displayName}</p>
           {isLoggedIn && user.headline && <p className="text-xs text-muted-foreground truncate mt-0.5">{user.headline}</p>}
           {!isLoggedIn && personaLabel && (
-            <Badge variant="outline" className="text-[10px] mt-0.5">
+            <Badge variant="outline" className="text-[11px] mt-0.5">
               <Sparkles className="h-2.5 w-2.5 mr-0.5" />{personaLabel}
             </Badge>
           )}
           {isLoggedIn && (
-            <Badge variant="outline" className="text-[10px] mt-1">{ROLE_LABELS[user.role] ?? user.role}</Badge>
+            <Badge variant="outline" className="text-[11px] mt-1">{ROLE_LABELS[user.role] ?? user.role}</Badge>
           )}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -499,7 +499,7 @@ function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user
             <XpLevelBadge level={computeLevelFromXp(user.xp)} xp={user.xp} compact />
           )}
           {trustSummary && trustSummary.publicAttestationCount > 0 && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-primary">
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary">
               <Shield className="h-3 w-3" />
               {trustSummary.trustScoreGlobal}
             </span>
@@ -510,10 +510,10 @@ function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user
       {trustSummary && trustSummary.topTags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {trustSummary.topTags.slice(0, 2).map((tag) => (
-            <Badge key={tag} variant="outline" className="text-[9px] px-1 py-0 h-4 bg-primary/5 border-primary/20">{tag}</Badge>
+            <Badge key={tag} variant="outline" className="text-[11px] px-1 py-0 h-4 bg-primary/5 border-primary/20">{tag}</Badge>
           ))}
           {trustSummary.publicAttestationCount > 0 && (
-            <span className="text-[9px] text-muted-foreground">· {trustSummary.publicAttestationCount} attestation{trustSummary.publicAttestationCount !== 1 ? "s" : ""}</span>
+            <span className="text-[11px] text-muted-foreground">· {trustSummary.publicAttestationCount} attestation{trustSummary.publicAttestationCount !== 1 ? "s" : ""}</span>
           )}
         </div>
       )}
@@ -540,21 +540,21 @@ function UserCard({ user, isLoggedIn, isFollowed = false, trustSummary }: { user
       {user.topics.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-2">
           {user.topics.slice(0, 3).map((t) => (
-            <Badge key={t.id} variant="outline" className="text-[10px] px-1.5 py-0 bg-muted/50">{t.name}</Badge>
+            <Badge key={t.id} variant="outline" className="text-[11px] px-1.5 py-0 bg-muted/50">{t.name}</Badge>
           ))}
-          {user.topics.length > 3 && <span className="text-[10px] text-muted-foreground">+{user.topics.length - 3}</span>}
+          {user.topics.length > 3 && <span className="text-[11px] text-muted-foreground">+{user.topics.length - 3}</span>}
         </div>
       )}
       {isLoggedIn && user.territories.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-1.5">
           {user.territories.slice(0, 2).map((t) => (
-            <Badge key={t.id} variant="outline" className="text-[10px] px-1.5 py-0">{t.name}</Badge>
+            <Badge key={t.id} variant="outline" className="text-[11px] px-1.5 py-0">{t.name}</Badge>
           ))}
-          {user.territories.length > 2 && <span className="text-[10px] text-muted-foreground">+{user.territories.length - 2}</span>}
+          {user.territories.length > 2 && <span className="text-[11px] text-muted-foreground">+{user.territories.length - 2}</span>}
         </div>
       )}
       {!isLoggedIn && (
-        <p className="text-[10px] text-muted-foreground mt-3 italic">{t("uiExploreUsers.logInToSeeFullProfile")}</p>
+        <p className="text-[11px] text-muted-foreground mt-3 italic">{t("uiExploreUsers.logInToSeeFullProfile")}</p>
       )}
     </Link>
   );

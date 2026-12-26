@@ -50,3 +50,9 @@ export function newsLink(item: Pick<NewsItem, "kind" | "quest_id" | "guild_id" |
 export function newsPlace(item: Pick<NewsItem, "quest_title" | "guild_name">): string | null {
   return [item.quest_title, item.guild_name].filter(Boolean).join(" · ") || null;
 }
+
+/** Les nouvelles de moins de `days` jours (la liste arrive déjà triée de la plus récente à la plus ancienne). */
+export function freshNews<T extends Pick<NewsItem, "created_at">>(items: T[], days: number, now: number = Date.now()): T[] {
+  const since = now - days * 86_400_000;
+  return items.filter((i) => new Date(i.created_at).getTime() >= since);
+}

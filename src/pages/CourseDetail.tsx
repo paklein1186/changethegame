@@ -169,7 +169,7 @@ export default function CourseDetail() {
                         <span className="text-xs text-muted-foreground w-5 shrink-0">{i + 1}.</span>
                         {isDone(lesson.id) ? <CheckCircle className="h-4 w-4 text-green-600 shrink-0" /> : lesson.is_preview ? <Eye className="h-4 w-4 text-muted-foreground shrink-0" /> : <Play className="h-4 w-4 text-primary shrink-0" />}
                         <span className="text-sm font-medium flex-1">{lesson.title}</span>
-                        {lesson.is_preview && !isEnrolled && <Badge variant="outline" className="text-[10px]">{t("uiCourseDetail.preview")}</Badge>}
+                        {lesson.is_preview && !isEnrolled && <Badge variant="outline" className="text-[11px]">{t("uiCourseDetail.preview")}</Badge>}
                       </div>
                     </Link>
                   ) : (
