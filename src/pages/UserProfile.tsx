@@ -41,7 +41,7 @@ import { useUserRoles } from "@/lib/admin";
 import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { XP_LEVEL_THRESHOLDS, LEVEL_LABELS, computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { getLabel, type PersonaType } from "@/lib/personaLabels";
-import { Loader2 } from "lucide-react";
+import { Loader2, CalendarCheck } from "lucide-react";
 import { ProfileAgentsTab } from "@/components/profile/ProfileAgentsTab";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { EntityCreationWizard } from "@/components/EntityCreationWizard";
@@ -590,15 +590,21 @@ function UserProfileInner() {
                 </div>
               ) : (
                 <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+                  {/* Un seul bouton plein (décision de PA du 26/12) : Réserver quand la personne propose un service, sinon Message. */}
+                  {filteredServices.length > 0 && (
+                    <Button size="sm" onClick={() => setTab("services")}>
+                      <CalendarCheck className="h-4 w-4 mr-1" /> {t("entityTabs.book")}
+                    </Button>
+                  )}
                   <Button
                     size="sm"
-                    variant="default"
+                    variant={filteredServices.length > 0 ? "outline" : "default"}
                     disabled={chatPending}
                     onClick={() => requireAuth(() => openChat({ id: profile.userId, name: profile.name, avatarUrl: profile.avatarUrl || undefined }), "message this user")}
                   >
                     <MessageSquare className="h-4 w-4 mr-1" /> {t("uiUserProfile.message")}
                   </Button>
-                  <Button size="sm" variant={isFollowing ? "outline" : "default"} onClick={() => requireAuth(toggleFollow, "follow this user")}>
+                  <Button size="sm" variant="outline" onClick={() => requireAuth(toggleFollow, "follow this user")}>
                     {isFollowing ? <><UserMinus className="h-4 w-4 mr-1" /> {t("uiUserProfile.unfollow")}</> : <><UserPlus className="h-4 w-4 mr-1" /> {t("uiUserProfile.follow")}</>}
                   </Button>
                   {isLoggedIn && (

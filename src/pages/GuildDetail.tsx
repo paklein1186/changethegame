@@ -625,7 +625,7 @@ function GuildDetailView() {
           </div>
           {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
           {!readOnly && <div className="flex flex-row sm:flex-col gap-2 shrink-0 flex-wrap">
-              <Button size="sm" variant={followState.checked ? "outline" : "default"} disabled={followState.locked} aria-pressed={followState.checked} className={followState.locked ? "disabled:opacity-100" : undefined} onClick={() => requireAuth("follow this guild", toggleFollow)}>
+              <Button size="sm" variant="outline" disabled={followState.locked} aria-pressed={followState.checked} className={followState.locked ? "disabled:opacity-100" : undefined} onClick={() => requireAuth("follow this guild", toggleFollow)}>
                 {followState.locked ? <CheckCircle className="h-4 w-4 mr-1 text-primary" /> : <Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />}
                 {followState.locked ? t("common.followed") : isFollowing ? t("common.unfollow") : t("common.follow")}
               </Button>
@@ -684,7 +684,7 @@ function GuildDetailView() {
       }}>
         <div className="flex items-center gap-1">
           <TabsList>
-            <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.overview")}</TabsTrigger>
+            <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("entityTabs.about")}</TabsTrigger>
             <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
             {mainTabs.includes("methodologies") && (

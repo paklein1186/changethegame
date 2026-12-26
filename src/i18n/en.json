@@ -3271,7 +3271,7 @@
     "notFound": "Territory not found",
     "backToExplore": "← Back to Explore",
     "tabs": {
-      "portal": "Overview",
+      "portal": "About",
       "ecosystem": "Ecosystem",
       "quests": "Quests",
       "needs": "Needs",
@@ -18494,6 +18494,14 @@
   "taskSources": {
     "myQuest": "My quest",
     "collaborator": "Collaborator"
+  },
+  "entityTabs": {
+    "about": "About",
+    "work": "Work",
+    "network": "Network",
+    "activity": "Activity",
+    "more": "More",
+    "book": "Book"
   },
   "status": {
     "PENDING": "Pending",

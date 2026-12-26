@@ -3271,7 +3271,7 @@
     "notFound": "Territoire introuvable",
     "backToExplore": "← Retour à Explorer",
     "tabs": {
-      "portal": "Résumé",
+      "portal": "À propos",
       "ecosystem": "Écosystème",
       "quests": "Quêtes",
       "needs": "Besoins",
@@ -18494,6 +18494,14 @@
   "taskSources": {
     "myQuest": "Ma quête",
     "collaborator": "Contributeur·ice"
+  },
+  "entityTabs": {
+    "about": "À propos",
+    "work": "Travail",
+    "network": "Réseau",
+    "activity": "Activité",
+    "more": "Plus",
+    "book": "Réserver"
   },
   "status": {
     "PENDING": "En attente",
