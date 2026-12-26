@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { loginErrorKey, loginValues, withLoginTimeout } from "@/lib/loginForm";
+import { savePostAuthRedirect } from "@/lib/postAuthRedirect";
 
 export default function Login() {
   const { signIn, user } = useAuth();
@@ -30,7 +31,7 @@ export default function Login() {
   const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
 
   useEffect(() => {
-    if (redirectTo) sessionStorage.setItem("postAuthRedirect", redirectTo);
+    if (redirectTo) savePostAuthRedirect(redirectTo);
   }, [redirectTo]);
 
 

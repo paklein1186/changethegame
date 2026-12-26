@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { StartAccount } from "@/components/start/StartAccount";
 import { TerritoryPick } from "@/components/start/TerritoryPick";
 import {
-  findSimilarInitiatives, INITIATIVE_FINISH_PATH, KINDS_BY_DOOR, NAME_MAX, PITCH_MAX, readPendingInitiative,
+  clearPendingInitiative, findSimilarInitiatives, INITIATIVE_FINISH_PATH, KINDS_BY_DOOR, NAME_MAX, PITCH_MAX, readPendingInitiative,
   savePendingInitiative, type InitiativeDoor, type InitiativeKind, type SimilarInitiative,
 } from "@/lib/initiativeStart";
 
@@ -68,7 +68,9 @@ export default function InitiativeStart() {
     const found = await findSimilarInitiatives(supabase, name).catch((): SimilarInitiative[] => []);
     setSearching(false);
     setSimilar(found);
-    if (found.length) { keep(); setStep("found"); } else goOn();
+    // Rien n'est gardé tant que la personne n'a pas choisi : si elle part voir une fiche existante, rien ne doit
+    // créer la sienne plus tard, quand elle s'inscrira par un autre chemin.
+    if (found.length) setStep("found"); else goOn();
   };
 
   return (
@@ -122,9 +124,14 @@ export default function InitiativeStart() {
             <TerritoryPick value={territory} onChange={setTerritory} />
 
             <div className="flex items-center justify-between gap-3">
-              <Link to={door === "community" ? "/home/territoire" : "/home/initiative"} className="text-sm text-muted-foreground hover:text-foreground">
-                <ArrowLeft className="mr-1 inline h-3.5 w-3.5" />{t("initiativeStart.back")}
-              </Link>
+              {session ? (
+                // Déjà inscrit (une porte retenue l'a amené ici) : il peut passer, sans rien créer.
+                <Link to="/" onClick={clearPendingInitiative} className="text-sm text-muted-foreground hover:text-foreground">{t("initiativeStart.notNow")}</Link>
+              ) : (
+                <Link to={door === "community" ? "/home/territoire" : "/home/initiative"} className="text-sm text-muted-foreground hover:text-foreground">
+                  <ArrowLeft className="mr-1 inline h-3.5 w-3.5" />{t("initiativeStart.back")}
+                </Link>
+              )}
               <Button onClick={submitWhat} disabled={!kind || !name.trim() || searching}>
                 {searching && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{t("initiativeStart.continue")}<ArrowRight className="ml-1.5 h-4 w-4" />
               </Button>
@@ -151,7 +158,7 @@ export default function InitiativeStart() {
                     <Button size="sm" onClick={() => goOn(s.id)}><Flag className="mr-1.5 h-3.5 w-3.5" />{t("initiativeStart.found.claim")}</Button>
                   ) : (
                     <Button size="sm" variant="outline" asChild>
-                      <Link to={s.entity === "guild" ? `/guilds/${s.id}` : `/quests/${s.id}`}>{t("initiativeStart.found.open")}</Link>
+                      <Link to={s.entity === "guild" ? `/guilds/${s.id}` : `/quests/${s.id}`} onClick={clearPendingInitiative}>{t("initiativeStart.found.open")}</Link>
                     </Button>
                   )}
                 </li>

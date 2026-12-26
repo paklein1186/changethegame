@@ -60,3 +60,45 @@ describe("initiativeStart", () => {
     expect(rankSimilar(rows, "Zzqx projet test")).toEqual([]);
   });
 });
+
+describe("initiative reprise sans doublon", () => {
+  const base = { kind: "place" as const, name: "Le Lieu", pitch: "", territoryId: null as string | null, territoryName: null as string | null };
+
+  it("demande avant de créer quand « Continuer » date de plus d'une heure", async () => {
+    const { initiativeNeedsConfirmation } = await import("@/lib/initiativeStart");
+    const now = Date.now();
+    expect(initiativeNeedsConfirmation({ ...base, savedAt: new Date(now - 5 * 60_000).toISOString() }, now)).toBe(false);
+    expect(initiativeNeedsConfirmation({ ...base, savedAt: new Date(now - 2 * 3600_000).toISOString() }, now)).toBe(true);
+    expect(initiativeNeedsConfirmation({ ...base, savedAt: new Date(now - 2 * 3600_000).toISOString(), created: { entity: "guild", id: "g" } }, now)).toBe(false);
+  });
+
+  it("relit la fiche déjà écrite", async () => {
+    const { parsePendingInitiative } = await import("@/lib/initiativeStart");
+    const raw = JSON.stringify({ ...base, savedAt: new Date().toISOString(), inserted: { entity: "guild", id: "g1" } });
+    expect(parsePendingInitiative(raw)?.inserted).toEqual({ entity: "guild", id: "g1" });
+    expect(parsePendingInitiative(JSON.stringify({ ...base, savedAt: new Date().toISOString(), inserted: { entity: "x", id: 1 } }))?.inserted).toBeNull();
+  });
+
+  it("« Réessayer » après l'échec de l'attache ne recrée pas la guilde", async () => {
+    const { createInitiative } = await import("@/lib/initiativeStart");
+    const inserts: string[] = [];
+    let failMember = true;
+    const client = {
+      from: (table: string) => ({
+        insert: () => {
+          inserts.push(table);
+          if (table === "guilds") return { select: () => ({ single: async () => ({ data: { id: "g1" }, error: null as unknown }) }) };
+          if (table === "guild_members" && failMember) { failMember = false; return Promise.resolve({ error: { code: "42501", message: "refusé" } as unknown }); }
+          return Promise.resolve({ error: null as unknown });
+        },
+      }),
+    } as never;
+    let saved: { entity: "guild" | "quest" | "company"; id: string } | null = null;
+    const pending = { ...base, savedAt: new Date().toISOString() };
+    await expect(createInitiative(client, "u1", pending, (i) => { saved = i; })).rejects.toBeTruthy();
+    expect(saved).toEqual({ entity: "guild", id: "g1" });
+    const done = await createInitiative(client, "u1", { ...pending, inserted: saved });
+    expect(done).toEqual({ entity: "guild", id: "g1" });
+    expect(inserts.filter((t) => t === "guilds")).toHaveLength(1);
+  });
+});

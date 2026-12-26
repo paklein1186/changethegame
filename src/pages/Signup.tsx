@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { UserPlus, Loader2, Gift } from "lucide-react";
+import { UserPlus, Loader2, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import logoImg from "@/assets/logo.png";
@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { lovable } from "@/integrations/lovable/index";
+import { savePostAuthRedirect } from "@/lib/postAuthRedirect";
 
 export default function Signup() {
   const { signUp } = useAuth();
@@ -22,11 +22,10 @@ export default function Signup() {
   const { toast } = useToast();
   const { t } = useTranslation();
   useDocumentTitle(t("pageTitles.signup"));
-  const refCode = searchParams.get("ref") || "";
   const redirectTo = searchParams.get("redirect") || "";
 
   useEffect(() => {
-    if (redirectTo) sessionStorage.setItem("postAuthRedirect", redirectTo);
+    if (redirectTo) savePostAuthRedirect(redirectTo);
   }, [redirectTo]);
 
   const [name, setName] = useState("");
@@ -35,6 +34,8 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   
   const [loading, setLoading] = useState(false);
+  // Inscription envoyée : le compte attend la confirmation par e-mail. Sans cet écran, rien ne se passait.
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,9 +56,7 @@ export default function Signup() {
     if (error) {
       toast({ title: t("auth.signupFailed"), description: error, variant: "destructive" });
     } else {
-      if (refCode) {
-        sessionStorage.setItem("referralCode", refCode);
-      }
+      setSentTo(email.trim());
     }
   };
 
@@ -73,11 +72,15 @@ export default function Signup() {
             <img src={logoImg} alt="changethegame" className="h-7 w-7" /> changethegame
           </Link>
           <p className="text-muted-foreground mt-2">{t("auth.createYourAccount")}</p>
-          {refCode && (
-            <Badge variant="secondary" className="mt-2 gap-1"><Gift className="h-3 w-3" /> {t("auth.referredBonus")}</Badge>
-          )}
         </div>
 
+        {sentTo ? (
+          <section className="rounded-2xl border border-border bg-card p-8 text-center" aria-live="polite">
+            <Mail className="mx-auto h-8 w-8 text-primary" />
+            <h1 className="mt-3 font-display text-xl font-bold">{t("initiativeStart.account.sentTitle")}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{t("auth.signupSent", { email: sentTo })}</p>
+          </section>
+        ) : (
         <div className="rounded-2xl border border-border bg-card p-8 space-y-5">
           <Button
             type="button"
@@ -125,6 +128,7 @@ export default function Signup() {
             </Button>
           </form>
         </div>
+        )}
 
         <p className="text-center text-sm text-muted-foreground mt-6">
           {t("auth.alreadyHaveAccount")}{" "}

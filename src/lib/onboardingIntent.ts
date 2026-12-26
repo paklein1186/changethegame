@@ -14,7 +14,7 @@ const DESTINATIONS: Record<Intent, string> = {
   claim: "/explore?tab=guilds",
   network: "/integrer",
   join_quest: "/explore?tab=quests",
-  skills: "/profile/enrich",
+  skills: "/competences",
   discover: "/",
 };
 
