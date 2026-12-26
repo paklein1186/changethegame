@@ -116,7 +116,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2 shrink-0">
             <LandingLanguageSwitcher />
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => navigate("/login")}>
+            <Button variant="ghost" size="sm" className="px-2 sm:px-3" onClick={() => navigate("/login")}>
               {k("nav.login")}
             </Button>
             <Button size="sm" className="gap-1.5 px-2.5 sm:px-3" onClick={() => { setPosture(mode); navigate(mode === "initiative" ? "/initiative" : "/initiative?pour=communaute"); }}>

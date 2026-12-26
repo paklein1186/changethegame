@@ -313,7 +313,7 @@
     "passwordsDontMatch": "Les mots de passe ne correspondent pas",
     "passwordMinLength": "Le mot de passe doit contenir au moins 6 caractères",
     "imEcosystemBuilder": "Je suis un bâtisseur d'écosystème",
-    "referredBonus": "Vous avez été parrainé ! Complétez l'onboarding pour gagner des XP bonus.",
+    "signupSent": "Un lien de confirmation vient d'être envoyé à {{email}}. Ouvrez-le pour activer votre compte. Rien reçu d'ici quelques minutes ? Regardez dans les indésirables ; si cette adresse a déjà un compte, connectez-vous ci-dessous.",
     "magicLink": {
       "button": "Recevoir un lien de connexion par e-mail",
       "hint": "Sans mot de passe : pratique si vous avez rejoint une guilde depuis son site.",
@@ -8421,11 +8421,6 @@
     "generateSessionDescription": "Écrire la description de la séance avec l'IA",
     "generateServiceDescription": "Écrire la description du service avec l'IA"
   },
-  "uiOnboardingChecklist": {
-    "completeTheseStepsToGetThe": "Terminez ces étapes pour profiter pleinement de la plateforme.",
-    "allDone": "🎉 Tout est fait !",
-    "gettingStarted": "Bien démarrer"
-  },
   "uiOrganizationOnboarding": {
     "publicSector": "Secteur public",
     "governmentMunicipalityPublicInstitution": "Gouvernement, commune, institution publique",
@@ -12278,7 +12273,6 @@
     "serviceNotFound": "Service introuvable.",
     "thisServiceHasBeenRemoved": "Ce service a été supprimé.",
     "pleaseSelectATimeSlot": "Choisissez un créneau",
-    "pleaseLogInToBook": "Connectez-vous pour réserver",
     "failedToBook": "Impossible de réserver",
     "thisSlotMayNoLongerBe": "Ce créneau n'est peut-être plus disponible.",
     "paymentLinkCouldNotBeGenerated": "Le lien de paiement n'a pas pu être généré. Vous pourrez payer plus tard depuis vos réservations.",
@@ -16615,8 +16609,17 @@
       "lastName": "Nom",
       "open": "Voir ma fiche",
       "errorTitle": "Ça n'a pas marché",
-      "retry": "Réessayer"
-    }
+      "retry": "Réessayer",
+      "confirmTitle": "Créer « {{name}} » maintenant ?",
+      "confirmClaimTitle": "Revendiquer « {{name}} » maintenant ?",
+      "confirmHint": "Vous aviez commencé à présenter cette initiative il y a un moment. Rien n'est publié tant que vous ne le confirmez pas.",
+      "confirmCreate": "Oui, la créer",
+      "confirmClaim": "Oui, envoyer la demande",
+      "confirmDrop": "Non, ne rien créer",
+      "errorHint": "Votre fiche n'a pas pu être enregistrée. Réessayez dans un instant ; ce que vous avez écrit est gardé, et rien ne sera créé en double.",
+      "errorDetails": "Détail technique"
+    },
+    "notNow": "Pas maintenant"
   },
   "skillsStart": {
     "pageTitle": "Proposer mes compétences",

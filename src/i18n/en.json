@@ -313,7 +313,7 @@
     "passwordsDontMatch": "Passwords don't match",
     "passwordMinLength": "Password must be at least 6 characters",
     "imEcosystemBuilder": "I'm an ecosystem builder",
-    "referredBonus": "You were referred! Complete onboarding to earn bonus XP.",
+    "signupSent": "A confirmation link has just been sent to {{email}}. Open it to activate your account. Nothing after a few minutes? Check your spam folder; if this address already has an account, sign in below.",
     "magicLink": {
       "button": "Email me a sign-in link",
       "hint": "No password needed: handy if you joined a guild from its website.",
@@ -8421,11 +8421,6 @@
     "generateSessionDescription": "Write the session description with AI",
     "generateServiceDescription": "Write the service description with AI"
   },
-  "uiOnboardingChecklist": {
-    "completeTheseStepsToGetThe": "Complete these steps to get the most out of the platform.",
-    "allDone": "🎉 All done!",
-    "gettingStarted": "Getting Started"
-  },
   "uiOrganizationOnboarding": {
     "publicSector": "Public Sector",
     "governmentMunicipalityPublicInstitution": "Government, municipality, public institution",
@@ -12278,7 +12273,6 @@
     "serviceNotFound": "Service not found.",
     "thisServiceHasBeenRemoved": "This service has been removed.",
     "pleaseSelectATimeSlot": "Please select a time slot",
-    "pleaseLogInToBook": "Please log in to book",
     "failedToBook": "Failed to book",
     "thisSlotMayNoLongerBe": "This slot may no longer be available.",
     "paymentLinkCouldNotBeGenerated": "Payment link could not be generated. You can pay later from your bookings.",
@@ -16615,8 +16609,17 @@
       "lastName": "Last name",
       "open": "See my page",
       "errorTitle": "That didn't work",
-      "retry": "Try again"
-    }
+      "retry": "Try again",
+      "confirmTitle": "Create “{{name}}” now?",
+      "confirmClaimTitle": "Claim “{{name}}” now?",
+      "confirmHint": "You started presenting this initiative a while ago. Nothing is published until you confirm.",
+      "confirmCreate": "Yes, create it",
+      "confirmClaim": "Yes, send the request",
+      "confirmDrop": "No, create nothing",
+      "errorHint": "Your page could not be saved. Try again in a moment; what you wrote is kept and nothing will be created twice.",
+      "errorDetails": "Technical detail"
+    },
+    "notNow": "Not now"
   },
   "skillsStart": {
     "pageTitle": "Offer my skills",

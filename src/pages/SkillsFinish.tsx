@@ -77,7 +77,8 @@ export default function SkillsFinish() {
       });
       clearPendingSkills();
       await refreshProfile();
-      navigate(`/users/${user.id}`, { replace: true });
+      // Ce que la personne peut faire tout de suite : les besoins que ses compétences rejoignent (« Pour moi »).
+      navigate("/explore?tab=needs", { replace: true });
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);
@@ -97,7 +98,8 @@ export default function SkillsFinish() {
         {error ? (
           <div role="alert" className="space-y-3 rounded-2xl border border-destructive/40 bg-card p-6">
             <h1 className="font-display text-xl font-bold">{t("initiativeStart.finish.errorTitle")}</h1>
-            <p className="text-sm text-muted-foreground">{error}</p>
+            <p className="text-sm text-muted-foreground">{t("initiativeStart.finish.errorHint")}</p>
+            <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("initiativeStart.finish.errorDetails")}</summary><p className="mt-1 break-words">{error}</p></details>
             <Button onClick={() => (pending.saved ? finish(lastName) : save())}>{t("initiativeStart.finish.retry")}</Button>
           </div>
         ) : !pending.saved || !needsName ? (

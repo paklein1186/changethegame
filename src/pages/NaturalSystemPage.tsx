@@ -29,6 +29,8 @@ import { NsTimeseriesChart } from "@/components/natural-system/NsTimeseriesChart
 import { NsLiveConfigEditor } from "@/components/natural-system/NsLiveConfigEditor";
 import { NsEcosystemTab } from "@/components/natural-system/NsEcosystemTab";
 import { useQuery } from "@tanstack/react-query";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useUserRoles } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
 
 /* ─── Health helpers ─── */
@@ -108,6 +110,12 @@ export default function NaturalSystemPage() {
 
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
+  // Les données en direct s'écrivent par le créateur du système ou un admin (règles de la base) ; lier une unité
+  // demande un compte. Un visiteur ne voit plus ces boutons, qui finissaient sur un refus.
+  const currentUser = useCurrentUser();
+  const { isAdmin } = useUserRoles(currentUser.id || undefined);
+  const signedIn = !!currentUser.id;
+  const canConfigure = signedIn && (isAdmin || ns?.created_by_user_id === currentUser.id);
 
   // Resolve linked user/guild names
   const userLinks = useMemo(() => (links ?? []).filter(l => l.linked_type === "user"), [links]);
@@ -220,12 +228,16 @@ export default function NaturalSystemPage() {
         )}
 
         <div className="flex flex-wrap gap-2 mt-4">
-          <Button size="sm" variant="outline" onClick={() => setLinkModalOpen(true)}>
-            <Link2 className="h-4 w-4 mr-1" /> {t("uiNaturalSystemPage.linkToUnit")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setConfigOpen(true)}>
-            <Settings className="h-4 w-4 mr-1" /> {t("uiNaturalSystemPage.configureLiveData")}
-          </Button>
+          {signedIn && (
+            <Button size="sm" variant="outline" onClick={() => setLinkModalOpen(true)}>
+              <Link2 className="h-4 w-4 mr-1" /> {t("uiNaturalSystemPage.linkToUnit")}
+            </Button>
+          )}
+          {canConfigure && (
+            <Button size="sm" variant="outline" onClick={() => setConfigOpen(true)}>
+              <Settings className="h-4 w-4 mr-1" /> {t("uiNaturalSystemPage.configureLiveData")}
+            </Button>
+          )}
           {ns.territory_id && (
             <Link to={`/territories/${ns.territory_id}?tab=living`}>
               <Button size="sm" variant="ghost">
