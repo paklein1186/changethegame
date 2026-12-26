@@ -26,6 +26,11 @@ export interface PendingInitiative {
   claimGuildId?: string | null;
   /** Rempli une fois la fiche créée (ou revendiquée) : un rechargement de la page ne la recrée pas. */
   created?: { entity: InitiativeEntity; id: string } | null;
+  /**
+   * La fiche est écrite mais la personne n'y est pas encore attachée (admin, responsable, propriétaire) :
+   * « Réessayer » reprend à cette étape au lieu de créer une seconde fiche.
+   */
+  inserted?: { entity: InitiativeEntity; id: string } | null;
 }
 
 const KEY = "pendingInitiative";
@@ -62,9 +67,14 @@ export function parsePendingInitiative(raw: string | null, now = Date.now()): Pe
     if (!p || !isInitiativeKind(p.kind) || typeof p.name !== "string" || !p.name.trim()) return null;
     const saved = Date.parse(p.savedAt);
     if (!Number.isFinite(saved) || now - saved > MAX_AGE_MS) return null;
-    const created = p.created && typeof p.created.id === "string" && ["quest", "guild", "company"].includes(p.created.entity)
-      ? { entity: p.created.entity as InitiativeEntity, id: p.created.id }
-      : null;
+    const ref = (v: unknown) => {
+      const r = v as { id?: unknown; entity?: unknown } | null;
+      return r && typeof r.id === "string" && typeof r.entity === "string" && ["quest", "guild", "company"].includes(r.entity)
+        ? { entity: r.entity as InitiativeEntity, id: r.id }
+        : null;
+    };
+    const created = ref(p.created);
+    const inserted = ref(p.inserted);
     return {
       kind: p.kind,
       name: p.name.trim().slice(0, NAME_MAX),
@@ -74,6 +84,7 @@ export function parsePendingInitiative(raw: string | null, now = Date.now()): Pe
       claimGuildId: typeof p.claimGuildId === "string" ? p.claimGuildId : null,
       savedAt: p.savedAt,
       created,
+      inserted,
     };
   } catch {
     return null;
@@ -106,6 +117,17 @@ export function initiativeWaiting(p: PendingInitiative | null): boolean {
   return !!p && !p.created;
 }
 
+/**
+ * La personne a choisi « Continuer » il y a plus d'une heure : elle revient peut-être par un autre chemin, des jours
+ * plus tard. On lui demande avant de créer, au lieu de publier une fiche qu'elle a peut-être abandonnée.
+ */
+export const CONFIRM_AFTER_MS = 60 * 60 * 1000;
+export function initiativeNeedsConfirmation(p: PendingInitiative | null, now = Date.now()): boolean {
+  if (!p || p.created || p.inserted) return false;
+  const saved = Date.parse(p.savedAt);
+  return Number.isFinite(saved) && now - saved > CONFIRM_AFTER_MS;
+}
+
 export function entityPath(created: { entity: InitiativeEntity; id: string }): string {
   if (created.entity === "guild") return `/guilds/${created.id}`;
   if (created.entity === "company") return `/companies/${created.id}`;
@@ -121,7 +143,11 @@ export interface CreatedInitiative { entity: InitiativeEntity; id: string }
  * est admin, organisation dont elle est propriétaire. Le logo, l'image et le reste restent vides tant qu'elle ne
  * les a pas donnés.
  */
-export async function createInitiative(client: SupabaseClient, userId: string, p: PendingInitiative): Promise<CreatedInitiative> {
+export async function createInitiative(
+  client: SupabaseClient, userId: string, p: PendingInitiative,
+  /** Appelé dès que la fiche est écrite, avant d'y attacher la personne : de quoi reprendre sans doublon. */
+  onInserted?: (inserted: CreatedInitiative) => void,
+): Promise<CreatedInitiative> {
   const entity = entityFor(p.kind);
   const name = p.name.trim();
   const description = p.pitch.trim() || null;
@@ -133,8 +159,23 @@ export async function createInitiative(client: SupabaseClient, userId: string, p
     return { entity: "guild", id: p.claimGuildId };
   }
 
+  /** Écrit la fiche une seule fois : à la reprise, on repart de celle déjà écrite. */
+  const insertOnce = async (write: () => Promise<{ data: unknown; error: unknown }>): Promise<string> => {
+    if (p.inserted && p.inserted.entity === entity) return p.inserted.id;
+    const { data, error } = await write();
+    if (error) throw error;
+    const id = (data as { id: string }).id;
+    onInserted?.({ entity, id });
+    return id;
+  };
+  /** L'attache peut déjà exister si seule une étape suivante avait échoué. */
+  const attach = async (write: () => Promise<{ error: { code?: string } | null }>) => {
+    const { error } = await write();
+    if (error && error.code !== "23505") throw error;
+  };
+
   if (entity === "guild") {
-    const { data, error } = await client.from("guilds").insert({
+    const id = await insertOnce(async () => await client.from("guilds").insert({
       name,
       description,
       logo_url: null,
@@ -143,11 +184,8 @@ export async function createInitiative(client: SupabaseClient, userId: string, p
       is_draft: false,
       is_approved: false,
       created_by_user_id: userId,
-    } as never).select("id").single();
-    if (error) throw error;
-    const id = (data as { id: string }).id;
-    const { error: memErr } = await client.from("guild_members").insert({ guild_id: id, user_id: userId, role: "ADMIN" } as never);
-    if (memErr) throw memErr;
+    } as never).select("id").single());
+    await attach(async () => await client.from("guild_members").insert({ guild_id: id, user_id: userId, role: "ADMIN" } as never));
     if (p.territoryId) {
       await client.from("guild_territories").insert({ guild_id: id, territory_id: p.territoryId, is_primary: true } as never);
     }
@@ -155,24 +193,21 @@ export async function createInitiative(client: SupabaseClient, userId: string, p
   }
 
   if (entity === "company") {
-    const { data, error } = await client.from("companies").insert({
+    const id = await insertOnce(async () => await client.from("companies").insert({
       name,
       description,
       logo_url: null,
       contact_user_id: userId,
       org_type: "other",
-    } as never).select("id").single();
-    if (error) throw error;
-    const id = (data as { id: string }).id;
-    const { error: memErr } = await client.from("company_members").insert({ company_id: id, user_id: userId, role: "owner" } as never);
-    if (memErr) throw memErr;
+    } as never).select("id").single());
+    await attach(async () => await client.from("company_members").insert({ company_id: id, user_id: userId, role: "owner" } as never));
     if (p.territoryId) {
       await client.from("company_territories").insert({ company_id: id, territory_id: p.territoryId } as never);
     }
     return { entity, id };
   }
 
-  const { data, error } = await client.from("quests").insert({
+  const id = await insertOnce(async () => await client.from("quests").insert({
     title: name,
     description,
     status: p.kind === "mission" ? "OPEN" : "IN_PROGRESS",
@@ -183,11 +218,8 @@ export async function createInitiative(client: SupabaseClient, userId: string, p
     is_draft: false,
     payout_user_id: userId,
     price_currency: "EUR",
-  } as never).select("id").single();
-  if (error) throw error;
-  const id = (data as { id: string }).id;
-  const { error: partErr } = await client.from("quest_participants").insert({ quest_id: id, user_id: userId, role: "OWNER", status: "ACTIVE" } as never);
-  if (partErr) throw partErr;
+  } as never).select("id").single());
+  await attach(async () => await client.from("quest_participants").insert({ quest_id: id, user_id: userId, role: "OWNER", status: "ACTIVE" } as never));
   if (p.territoryId) {
     await client.from("quest_territories").insert({ quest_id: id, territory_id: p.territoryId } as never);
   }

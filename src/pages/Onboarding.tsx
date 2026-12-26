@@ -40,6 +40,7 @@ import {
 } from "@/lib/personaLabels";
 import { matchesSearch } from "@/lib/searchText";
 import { joinEntity } from "@/lib/joinEntity";
+import { clearPostAuthRedirect, readPostAuthRedirect } from "@/lib/postAuthRedirect";
 
 // ─── Step config ──────────────────────────────────────────────
 // Creative: 0=entry, 1=houses, 2=ground, 3=essence, 4=languages, 5=affiliations, 6=review, 7=people, 8=project, 9=service, 10=done
@@ -90,11 +91,8 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [saving, setSaving] = useState(false);
-  const [pendingRedirect] = useState(() => {
-    const stored = sessionStorage.getItem("postAuthRedirect");
-    if (stored) sessionStorage.removeItem("postAuthRedirect");
-    return stored;
-  });
+  const [pendingRedirect] = useState(() => readPostAuthRedirect());
+  useEffect(() => { clearPostAuthRedirect(); }, []);
 
   // Creative vs Impact path
   const [isCreativePath, setIsCreativePath] = useState(false);
@@ -152,7 +150,8 @@ export default function Onboarding() {
   const [suggestedPeopleFetched, setSuggestedPeopleFetched] = useState(false);
 
   // Languages step
-  const [spokenLangCodes, setSpokenLangCodes] = useState<string[]>(["en"]);
+  // La langue de l'écran d'abord : avec « en » par défaut, un compte ouvert en français passait en anglais.
+  const [spokenLangCodes, setSpokenLangCodes] = useState<string[]>(() => [(i18n.language || "fr").slice(0, 2)]);
   const [territorySearch, setTerritorySearch] = useState("");
   const { saveSpokenLanguages } = useSpokenLanguages();
 
@@ -423,8 +422,6 @@ export default function Onboarding() {
       // Save spoken languages
       await saveSpokenLanguages(spokenLangCodes);
 
-      // Set preferred language to first spoken language if not already set
-      const preferredLang = spokenLangCodes[0] || "en";
       // Save profile data
       await supabase.from("profiles").update({
         name: name.trim() || undefined,
@@ -437,7 +434,6 @@ export default function Onboarding() {
         persona_type: personaType,
         persona_source: "onboarding_intent",
         role: representsOrg ? (personaType === "CREATIVE" ? "BOTH" : "ECOSYSTEM_BUILDER") : "GAMECHANGER",
-        preferred_language: preferredLang,
         website_url: affLinks.website.trim() || null,
         linkedin_url: affLinks.linkedin.trim() || null,
         instagram_url: affLinks.other.trim() || null, // stores any social/portfolio link, not just Instagram
@@ -563,13 +559,7 @@ export default function Onboarding() {
 
         if (quest?.id) {
           setCreatedQuestId(quest.id);
-          // Emit $CTG for quest creation
-          supabase.rpc('emit_ctg_for_contribution', {
-            p_user_id: authUser.id,
-            p_contribution_type: 'quest_created',
-            p_related_entity_id: quest.id,
-            p_related_entity_type: 'quest',
-          } as any).then(() => {});
+          // Pas d'émission de $CTG depuis le navigateur (AGENTS.md) : la création d'une quête ne frappe rien ici.
           if (projectTopics.length) {
             await supabase.from("quest_topics").insert(
               projectTopics.map((topicId) => ({ quest_id: quest.id, topic_id: topicId }))

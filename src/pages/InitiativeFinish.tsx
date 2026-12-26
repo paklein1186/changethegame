@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  clearPendingInitiative, createInitiative, entityFor, entityPath, readPendingInitiative, savePendingInitiative,
+  clearPendingInitiative, createInitiative, entityFor, entityPath, initiativeNeedsConfirmation, readPendingInitiative, savePendingInitiative,
   type CreatedInitiative, type PendingInitiative,
 } from "@/lib/initiativeStart";
 import { completeSignup } from "@/lib/startFinish";
@@ -29,13 +29,20 @@ export default function InitiativeFinish() {
   const [saving, setSaving] = useState(false);
   const [lastName, setLastName] = useState<string | null>(null);
   const started = useRef(false);
+  // Revenue longtemps après avoir choisi « Continuer » : on demande avant de publier (voir initiativeNeedsConfirmation).
+  const [confirmed, setConfirmed] = useState(() => !initiativeNeedsConfirmation(pending));
 
   const create = async () => {
     if (!user?.id || !pending) return;
     setError(null);
     try {
-      const done = await createInitiative(supabase, user.id, pending);
-      const next = { ...pending, created: done };
+      let current: PendingInitiative = pending;
+      const done = await createInitiative(supabase, user.id, pending, (inserted) => {
+        current = { ...current, inserted };
+        savePendingInitiative(current);
+        setPending(current);
+      });
+      const next: PendingInitiative = { ...current, created: done, inserted: null };
       savePendingInitiative(next);
       setPending(next);
       setCreated(done);
@@ -45,11 +52,16 @@ export default function InitiativeFinish() {
   };
 
   useEffect(() => {
-    if (started.current || !user?.id || !pending || pending.created) return;
+    if (!confirmed || started.current || !user?.id || !pending || pending.created) return;
     started.current = true;
     void create();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user?.id, confirmed]);
+
+  const dropIt = () => {
+    clearPendingInitiative();
+    navigate(user?.hasCompletedOnboarding ? "/" : "/onboarding", { replace: true });
+  };
 
   const needsName = !!user && !(user.name ?? "").trim();
 
@@ -84,10 +96,22 @@ export default function InitiativeFinish() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md space-y-5">
-        {error ? (
+        {!confirmed ? (
+          <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
+            <h1 className="font-display text-xl font-bold text-balance">
+              {pending.claimGuildId ? t("initiativeStart.finish.confirmClaimTitle", { name: pending.name }) : t("initiativeStart.finish.confirmTitle", { name: pending.name })}
+            </h1>
+            <p className="text-sm text-muted-foreground">{t("initiativeStart.finish.confirmHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => setConfirmed(true)}>{pending.claimGuildId ? t("initiativeStart.finish.confirmClaim") : t("initiativeStart.finish.confirmCreate")}</Button>
+              <Button variant="ghost" onClick={dropIt}>{t("initiativeStart.finish.confirmDrop")}</Button>
+            </div>
+          </div>
+        ) : error ? (
           <div role="alert" className="space-y-3 rounded-2xl border border-destructive/40 bg-card p-6">
             <h1 className="font-display text-xl font-bold">{t("initiativeStart.finish.errorTitle")}</h1>
-            <p className="text-sm text-muted-foreground">{error}</p>
+            <p className="text-sm text-muted-foreground">{t("initiativeStart.finish.errorHint")}</p>
+            <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("initiativeStart.finish.errorDetails")}</summary><p className="mt-1 break-words">{error}</p></details>
             <Button onClick={() => (created ? finish(lastName) : create())}>{t("initiativeStart.finish.retry")}</Button>
           </div>
         ) : !created || !needsName ? (
