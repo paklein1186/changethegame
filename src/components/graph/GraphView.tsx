@@ -518,7 +518,7 @@ export function GraphView({ centerType, centerId, height = 600 }: GraphViewProps
               />
             ) : (
               <span
-                className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold text-white shrink-0"
+                className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold text-white shrink-0"
                 style={{ backgroundColor: hoveredStyle.color }}
               >
                 {(hoveredNodeData.name || "?").charAt(0)}
@@ -526,7 +526,7 @@ export function GraphView({ centerType, centerId, height = 600 }: GraphViewProps
             )}
             <div className="min-w-0">
               <div className="font-semibold truncate">{hoveredNodeData.name}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="text-[11px] text-muted-foreground">
                 {t(hoveredStyle.labelKey)} · {t("graph.connectionsCount", { count: hoveredNeighborCount })}
               </div>
             </div>
@@ -534,11 +534,11 @@ export function GraphView({ centerType, centerId, height = 600 }: GraphViewProps
           {hoveredEdgeTypes.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1.5">
               {hoveredEdgeTypes.map((et) => (
-                <span key={et} className="text-[9px] bg-muted px-1.5 py-0.5 rounded-full">{et}</span>
+                <span key={et} className="text-[11px] bg-muted px-1.5 py-0.5 rounded-full">{et}</span>
               ))}
             </div>
           )}
-          <div className="text-[9px] text-muted-foreground mt-1 opacity-60">{t("graph.clickToOpen")}</div>
+          <div className="text-[11px] text-muted-foreground mt-1 opacity-60">{t("graph.clickToOpen")}</div>
         </div>
       )}
 

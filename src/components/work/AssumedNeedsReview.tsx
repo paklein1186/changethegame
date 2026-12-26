@@ -119,8 +119,8 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">
                             {n.label}{" "}
-                            <Badge variant="outline" className="ml-1 text-[10px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
-                            {n.priority === 1 && <Badge className="ml-1 text-[10px]">{t("needSuggestions.urgent")}</Badge>}
+                            <Badge variant="outline" className="ml-1 text-[11px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
+                            {n.priority === 1 && <Badge className="ml-1 text-[11px]">{t("needSuggestions.urgent")}</Badge>}
                           </p>
                           {n.reason && <p className="mt-0.5 text-xs text-muted-foreground">{n.reason}</p>}
                         </div>

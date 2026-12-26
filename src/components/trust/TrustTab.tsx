@@ -69,7 +69,7 @@ function FreshnessIndicator({ lastConfirmedAt, createdAt }: { lastConfirmedAt: s
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className={`inline-flex items-center gap-1 text-[10px] font-medium ${isFresh ? "text-emerald-600" : isStale ? "text-orange-500" : "text-muted-foreground"}`}>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${isFresh ? "text-emerald-600" : isStale ? "text-orange-500" : "text-muted-foreground"}`}>
           <Clock className="h-3 w-3" />
           {isFresh ? t("uiTrustTab.fresh") : isStale ? t("uiTrustTab.aging") : t("uiTrustTab.active")}
         </span>
@@ -143,27 +143,27 @@ function TrustSummaryHeader({ edges }: { edges: TrustEdgeRow[] }) {
     <div className="rounded-xl border border-border bg-card/50 p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
       <div className="text-center">
         <p className="text-2xl font-bold text-foreground">{totalPublicTrust}</p>
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.publicTrust")}</p>
+        <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.publicTrust")}</p>
       </div>
       <div className="text-center">
         <p className="text-2xl font-bold text-primary">{trustScoreGlobal}</p>
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.trustScore")}</p>
+        <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.trustScore")}</p>
       </div>
       <div className="text-center">
         <div className="flex justify-center gap-1 mb-1 flex-wrap">
           {topTags.length > 0 ? topTags.map(t => (
-            <Badge key={t.tag} variant="secondary" className="text-[10px]">
+            <Badge key={t.tag} variant="secondary" className="text-[11px]">
               <Hash className="h-2.5 w-2.5 mr-0.5" />{t.tag}
             </Badge>
           )) : <span className="text-xs text-muted-foreground">—</span>}
         </div>
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.topTags")}</p>
+        <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.topTags")}</p>
       </div>
       <div className="text-center">
         <p className={`text-2xl font-bold ${freshnessPercent > 70 ? "text-emerald-600" : freshnessPercent > 40 ? "text-amber-600" : "text-orange-500"}`}>
           {freshnessPercent}%
         </p>
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.freshness")}</p>
+        <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{t("uiTrustTab.freshness")}</p>
       </div>
     </div>
   );
@@ -190,10 +190,10 @@ function TrustEdgeCard({ edge, giver }: { edge: TrustEdgeRow; giver?: GiverProfi
             <Link to={`/users/${edge.from_node_id}`} className="text-sm font-semibold hover:text-primary transition-colors truncate">
               {giver?.name || t("uiTrustTab.unknown")}
             </Link>
-            <Badge variant="outline" className="text-[10px] capitalize">
+            <Badge variant="outline" className="text-[11px] capitalize">
               {EDGE_TYPE_LABELS[edge.edge_type] || edge.edge_type}
             </Badge>
-            <Badge variant="outline" className={`text-[10px] ${visBadge.className}`}>
+            <Badge variant="outline" className={`text-[11px] ${visBadge.className}`}>
               <Eye className="h-2.5 w-2.5 mr-0.5" />{visBadge.label}
             </Badge>
           </div>
@@ -211,7 +211,7 @@ function TrustEdgeCard({ edge, giver }: { edge: TrustEdgeRow; giver?: GiverProfi
           {displayTags.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1.5">
               {displayTags.map(tag => (
-                <Badge key={tag} variant="secondary" className="text-[10px]">
+                <Badge key={tag} variant="secondary" className="text-[11px]">
                   <Hash className="h-2.5 w-2.5 mr-0.5" />{tag}
                 </Badge>
               ))}
@@ -222,7 +222,7 @@ function TrustEdgeCard({ edge, giver }: { edge: TrustEdgeRow; giver?: GiverProfi
             <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2 italic">"{edge.note}"</p>
           )}
           {/* Evidence + date */}
-          <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
             <span>{formatDistanceToNow(new Date(edge.created_at), { addSuffix: true })}</span>
             {edge.evidence_url && (
               <a href={edge.evidence_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-0.5">

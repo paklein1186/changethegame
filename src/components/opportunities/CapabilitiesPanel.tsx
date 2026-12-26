@@ -433,12 +433,12 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" />
       {label(c, "min-w-0 flex-1 text-sm leading-snug")}
       {canManage && proofsOf(c).length > 0 && (
-        <span className="mt-0.5 shrink-0 text-[10px] tabular-nums text-muted-foreground" title={proofsOf(c).slice(0, 3).map((f) => f.line).join(" · ")}>
+        <span className="mt-0.5 shrink-0 text-[11px] tabular-nums text-muted-foreground" title={proofsOf(c).slice(0, 3).map((f) => f.line).join(" · ")}>
           {t("capabilities.findings.proofs", { count: proofsOf(c).length })}
         </span>
       )}
       {canManage && c.own_service && (
-        <span className="mt-0.5 shrink-0 rounded-full border border-primary/30 px-1.5 text-[10px] leading-4 text-primary">{t("capabilities.ownServiceBadge")}</span>
+        <span className="mt-0.5 shrink-0 rounded-full border border-primary/30 px-1.5 text-[11px] leading-4 text-primary">{t("capabilities.ownServiceBadge")}</span>
       )}
       {actionsMenu(c)}
     </li>
@@ -635,7 +635,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
                           onCheckedChange={(v) => setUnpicked((prev) => { const next = new Set(prev); if (v === true) next.delete(c.id); else next.add(c.id); return next; })} />
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">{c.label} <span className="text-[10px] text-muted-foreground">· {t(`matchOpportunities.category.${c.category}`, c.category)}</span></p>
+                        <p className="text-sm font-medium">{c.label} <span className="text-[11px] text-muted-foreground">· {t(`matchOpportunities.category.${c.category}`, c.category)}</span></p>
                         {c.description && <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>}
                         {!!hiddenCount(c.ids) && (
                           <p className="mt-1 text-[11px] font-medium text-primary">{t("guildCapabilitiesToConfirm.perCapability", { count: hiddenCount(c.ids) })}</p>

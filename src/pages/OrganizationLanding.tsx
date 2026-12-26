@@ -265,7 +265,7 @@ export default function OrganizationLanding() {
                     <h3 className="font-display font-semibold text-sm mb-1 line-clamp-1">{q.title}</h3>
                     <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{q.description}</p>
                     {q.reward_xp > 0 && (
-                      <Badge variant="secondary" className="text-[10px]">{q.reward_xp} XP</Badge>
+                      <Badge variant="secondary" className="text-[11px]">{q.reward_xp} XP</Badge>
                     )}
                   </Link>
                 </motion.div>

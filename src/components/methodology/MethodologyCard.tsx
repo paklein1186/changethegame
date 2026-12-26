@@ -24,14 +24,14 @@ export function MethodologyCard({ item, facets }: { item: MethodologyListItem; f
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge className="bg-cyan-500/10 text-cyan-700 border-0 text-xs">{t("methodologies.badge")}</Badge>
           {item.parent_id && (
-            <Badge variant="outline" className="text-[10px] gap-1"><GitBranch className="h-3 w-3" />{t("methodologies.variantBadge")}</Badge>
+            <Badge variant="outline" className="text-[11px] gap-1"><GitBranch className="h-3 w-3" />{t("methodologies.variantBadge")}</Badge>
           )}
         </div>
         <h3 className="font-display font-semibold line-clamp-2">{title}</h3>
         {summary && <p className="text-sm text-muted-foreground line-clamp-3">{summary}</p>}
         {hazards.length > 0 && (
           <div className="flex flex-wrap gap-1">
-            {hazards.map((f) => <Badge key={f!.code} variant="secondary" className="text-[10px]">{facetLabel(f, i18n.language)}</Badge>)}
+            {hazards.map((f) => <Badge key={f!.code} variant="secondary" className="text-[11px]">{facetLabel(f, i18n.language)}</Badge>)}
           </div>
         )}
         {item.practitioners > 0 && (

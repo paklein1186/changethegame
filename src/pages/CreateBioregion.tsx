@@ -262,7 +262,7 @@ function CreateTownInline({
       {geocoded && (
         <div className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
           📍 {geocoded.display}
-          <span className="ml-2 text-[10px] opacity-70">({geocoded.lat.toFixed(4)}, {geocoded.lng.toFixed(4)})</span>
+          <span className="ml-2 text-[11px] opacity-70">({geocoded.lat.toFixed(4)}, {geocoded.lng.toFixed(4)})</span>
         </div>
       )}
       <Button

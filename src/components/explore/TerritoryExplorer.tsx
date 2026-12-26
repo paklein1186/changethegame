@@ -339,7 +339,7 @@ export function TerritoryExplorer() {
                           <Checkbox checked={checked} disabled={disabled} onCheckedChange={() => !disabled && toggleTerritory(t.id)} />
                           <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
                           <span className="truncate">{t.name}</span>
-                          {t.level && <Badge variant="outline" className="text-[9px] ml-auto">{t.level}</Badge>}
+                          {t.level && <Badge variant="outline" className="text-[11px] ml-auto">{t.level}</Badge>}
                         </label>
                       );
                     })
@@ -583,7 +583,7 @@ export function TerritoryExplorer() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium">{gap.area}</p>
-                            <Badge className={`text-[10px] border-0 ${gap.severity === "high" ? "bg-destructive/10 text-destructive" : gap.severity === "medium" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"}`}>{gap.severity}</Badge>
+                            <Badge className={`text-[11px] border-0 ${gap.severity === "high" ? "bg-destructive/10 text-destructive" : gap.severity === "medium" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"}`}>{gap.severity}</Badge>
                           </div>
                           <p className="text-xs text-muted-foreground">{gap.description}</p>
                         </div>
@@ -616,7 +616,7 @@ export function TerritoryExplorer() {
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">{f.area}</p>
                           <p className="text-xs text-muted-foreground">{f.reason}</p>
-                          {f.estimatedImpact && <Badge variant="secondary" className="text-[10px] mt-1">{t("uiTerritoryExplorer.impact")} {f.estimatedImpact}</Badge>}
+                          {f.estimatedImpact && <Badge variant="secondary" className="text-[11px] mt-1">{t("uiTerritoryExplorer.impact")} {f.estimatedImpact}</Badge>}
                         </div>
                       </div>
                     ))}
@@ -683,7 +683,7 @@ export function TerritoryExplorer() {
                   <h3 className="font-display font-semibold text-lg mb-3 flex items-center gap-2">
                     <MapPin className="h-4.5 w-4.5 text-primary" />
                     {analysisResults.stats.find(s => s.territoryId === groupKey)?.territoryName || groupKey}
-                    <Badge variant="secondary" className="text-[10px]">{items.length} units</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{items.length} units</Badge>
                   </h3>
                 )}
                 {mode === "aggregate" && (
@@ -708,13 +708,13 @@ export function TerritoryExplorer() {
                                 <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{item.description}</p>
                               )}
                               <div className="flex flex-wrap gap-1.5 mt-2">
-                                <Badge variant="secondary" className="text-[10px]">{unitLabel(item.type)}</Badge>
+                                <Badge variant="secondary" className="text-[11px]">{unitLabel(item.type)}</Badge>
                                 <Link
                                   to={`/territories/${item.territoryId}`}
                                   onClick={(e) => e.stopPropagation()}
                                   className="inline-block"
                                 >
-                                  <Badge variant="outline" className="text-[10px] hover:border-primary/40 transition-colors cursor-pointer">
+                                  <Badge variant="outline" className="text-[11px] hover:border-primary/40 transition-colors cursor-pointer">
                                     <MapPin className="h-2.5 w-2.5 mr-0.5" />{item.territoryName}
                                   </Badge>
                                 </Link>

@@ -30,7 +30,7 @@ function SectionCard({ icon: Icon, label, items, linkPrefix }: {
     <div className="space-y-2">
       <h3 className="font-display text-sm font-semibold flex items-center gap-2">
         <Icon className="h-4 w-4 text-primary" /> {label}
-        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{items.length}</Badge>
+        <Badge variant="secondary" className="text-[11px] px-1.5 py-0">{items.length}</Badge>
       </h3>
       <div className="grid gap-2 sm:grid-cols-2">
         {items.map((item) => (
@@ -39,7 +39,7 @@ function SectionCard({ icon: Icon, label, items, linkPrefix }: {
               <CardContent className="p-3 flex items-center gap-3">
                 <Avatar className="h-8 w-8 shrink-0">
                   <AvatarImage src={item.avatar || undefined} />
-                  <AvatarFallback className="text-[10px]">{item.name?.charAt(0) || "?"}</AvatarFallback>
+                  <AvatarFallback className="text-[11px]">{item.name?.charAt(0) || "?"}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium truncate">{item.name}</p>
@@ -149,7 +149,7 @@ export function NsEcosystemTab({ naturalSystemId }: Props) {
         <div className="space-y-3">
           <h3 className="font-display text-sm font-semibold flex items-center gap-2">
             <Orbit className="h-4 w-4 text-primary" /> {t("uiNsEcosystemTab.galaxy")}
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{galaxy!.length}</Badge>
+            <Badge variant="secondary" className="text-[11px] px-1.5 py-0">{galaxy!.length}</Badge>
           </h3>
           <p className="text-xs text-muted-foreground -mt-1">
             {t("uiNsEcosystemTab.otherNaturalSystemsPresentAlongsideThis")}
@@ -169,10 +169,10 @@ export function NsEcosystemTab({ naturalSystemId }: Props) {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{ns.name}</p>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <Badge variant="outline" className="text-[9px] py-0">
+                        <Badge variant="outline" className="text-[11px] py-0">
                           {KINGDOM_LABELS[ns.kingdom as keyof typeof KINGDOM_LABELS] || ns.kingdom}
                         </Badge>
-                        <span className="text-[9px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {ns.shared_links_count} {t("uiNsEcosystemTab.sharedLink")}{ns.shared_links_count > 1 ? "s" : ""}
                         </span>
                       </div>
@@ -190,14 +190,14 @@ export function NsEcosystemTab({ naturalSystemId }: Props) {
         <div className="space-y-2">
           <h3 className="font-display text-sm font-semibold flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" /> {t("uiNsEcosystemTab.territories")}
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{data.territories.length}</Badge>
+            <Badge variant="secondary" className="text-[11px] px-1.5 py-0">{data.territories.length}</Badge>
           </h3>
           <div className="flex flex-wrap gap-2">
             {data.territories.map((t: any) => (
               <Link key={t.id} to={`/territories/${t.id}`}>
                 <Badge variant="outline" className="gap-1 cursor-pointer hover:bg-muted/50">
                   <MapPin className="h-3 w-3" /> {t.name}
-                  {t.level && <span className="text-muted-foreground text-[9px]">({t.level.toLowerCase()})</span>}
+                  {t.level && <span className="text-muted-foreground text-[11px]">({t.level.toLowerCase()})</span>}
                 </Badge>
               </Link>
             ))}
@@ -234,7 +234,7 @@ export function NsEcosystemTab({ naturalSystemId }: Props) {
         <div className="space-y-2">
           <h3 className="font-display text-sm font-semibold flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" /> {t("uiNsEcosystemTab.connectedPeople")}
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{data.profiles.length}</Badge>
+            <Badge variant="secondary" className="text-[11px] px-1.5 py-0">{data.profiles.length}</Badge>
           </h3>
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
             {data.profiles.map((p: any) => (
@@ -243,7 +243,7 @@ export function NsEcosystemTab({ naturalSystemId }: Props) {
                   <CardContent className="p-3 flex items-center gap-3">
                     <Avatar className="h-8 w-8 shrink-0">
                       <AvatarImage src={p.avatar_url || undefined} />
-                      <AvatarFallback className="text-[10px]">{p.name?.charAt(0) || "?"}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{p.name?.charAt(0) || "?"}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{p.name}</p>

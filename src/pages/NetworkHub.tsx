@@ -52,7 +52,7 @@ function SectionHeader({ icon: Icon, title, count, seeMoreTo }: { icon: any; tit
     <div className="flex items-center justify-between mb-3">
       <h3 className="font-display font-semibold flex items-center gap-2">
         <Icon className="h-4.5 w-4.5 text-primary" /> {title}
-        {count != null && <Badge variant="secondary" className="text-[10px]">{count}</Badge>}
+        {count != null && <Badge variant="secondary" className="text-[11px]">{count}</Badge>}
       </h3>
       {seeMoreTo && (
         <Button size="sm" variant="ghost" asChild className="text-xs">
@@ -297,7 +297,7 @@ function OverviewTerritories({ territories, topics, activity }: { territories: a
                 return (
                   <Link key={t.territoryId} to={`/territories/${t.territoryId}`} className="rounded-lg border border-border bg-card px-3 py-2 block hover:border-primary/40 transition-all">
                     <span className="text-sm font-medium flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-primary" /><TerritoryLabel territory={t.territory} /></span>
-                    {a && <span className="text-[10px] text-muted-foreground block mt-0.5">{a.guilds}g · {a.companies}c · {a.quests}q</span>}
+                    {a && <span className="text-[11px] text-muted-foreground block mt-0.5">{a.guilds}g · {a.companies}c · {a.quests}q</span>}
                    </Link>
                 );
               })}
@@ -475,20 +475,20 @@ function TerritoriesTab({ territories, topics, activity, loadingT, loadingH }: {
                   <div className="flex items-center gap-2 mb-2">
                     <MapPin className="h-4 w-4 text-primary" />
                     <span className="font-display font-semibold"><TerritoryLabel territory={t.territory} /></span>
-                    <Badge variant="outline" className="text-[10px] ml-auto capitalize">{t.attachmentType?.toLowerCase()}</Badge>
+                    <Badge variant="outline" className="text-[11px] ml-auto capitalize">{t.attachmentType?.toLowerCase()}</Badge>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-lg bg-muted/50 p-2">
                       <p className="text-lg font-bold text-primary">{a.guilds}</p>
-                      <p className="text-[10px] text-muted-foreground">{i18n.t("uiNetworkHub.statGuilds")}</p>
+                      <p className="text-[11px] text-muted-foreground">{i18n.t("uiNetworkHub.statGuilds")}</p>
                     </div>
                     <div className="rounded-lg bg-muted/50 p-2">
                       <p className="text-lg font-bold text-primary">{a.companies}</p>
-                      <p className="text-[10px] text-muted-foreground">{i18n.t("uiNetworkHub.statCompanies")}</p>
+                      <p className="text-[11px] text-muted-foreground">{i18n.t("uiNetworkHub.statCompanies")}</p>
                     </div>
                     <div className="rounded-lg bg-muted/50 p-2">
                       <p className="text-lg font-bold text-primary">{a.quests}</p>
-                      <p className="text-[10px] text-muted-foreground">{i18n.t("uiNetworkHub.statQuests")}</p>
+                      <p className="text-[11px] text-muted-foreground">{i18n.t("uiNetworkHub.statQuests")}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -517,9 +517,9 @@ function PersonCard({ person, index, isFollowed = false }: { person: any; index:
           <p className="text-sm font-medium truncate">{person.name}</p>
           {person.headline && <p className="text-xs text-muted-foreground truncate">{person.headline}</p>}
           <div className="flex flex-wrap gap-1 mt-1">
-            {sharedGuilds > 0 && <Badge variant="secondary" className="text-[9px]">{sharedGuilds} guild{sharedGuilds > 1 ? "s" : ""}</Badge>}
-            {sharedCompanies > 0 && <Badge variant="secondary" className="text-[9px]">{sharedCompanies} company</Badge>}
-            {sharedQuests > 0 && <Badge variant="secondary" className="text-[9px]">{sharedQuests} quest{sharedQuests > 1 ? "s" : ""}</Badge>}
+            {sharedGuilds > 0 && <Badge variant="secondary" className="text-[11px]">{sharedGuilds} guild{sharedGuilds > 1 ? "s" : ""}</Badge>}
+            {sharedCompanies > 0 && <Badge variant="secondary" className="text-[11px]">{sharedCompanies} company</Badge>}
+            {sharedQuests > 0 && <Badge variant="secondary" className="text-[11px]">{sharedQuests} quest{sharedQuests > 1 ? "s" : ""}</Badge>}
           </div>
         </div>
       </Link>
@@ -541,13 +541,13 @@ function GuildCard({ membership, index }: { membership: any; index: number }) {
           {g.logo_url && <Avatar className="h-10 w-10 rounded-lg"><AvatarImage src={g.logo_url} /><AvatarFallback>{g.name?.[0]}</AvatarFallback></Avatar>}
           <div className="flex-1 min-w-0">
             <h4 className="font-display font-semibold truncate">{g.name}</h4>
-            <Badge variant={isAdmin ? "default" : "secondary"} className="text-[10px] capitalize">{membership.role}</Badge>
+            <Badge variant={isAdmin ? "default" : "secondary"} className="text-[11px] capitalize">{membership.role}</Badge>
           </div>
         </div>
         {g.description && <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{g.description}</p>}
         <div className="flex flex-wrap gap-1">
-          {territories.slice(0, 2).map((t: any) => <Badge key={t.id} variant="outline" className="text-[9px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
-          {topics.slice(0, 3).map((topic: any) => <Badge key={topic.id} variant="outline" className="text-[9px]"><Hash className="h-2.5 w-2.5 mr-0.5" />{translateTopicName(topic.name, t)}</Badge>)}
+          {territories.slice(0, 2).map((t: any) => <Badge key={t.id} variant="outline" className="text-[11px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
+          {topics.slice(0, 3).map((topic: any) => <Badge key={topic.id} variant="outline" className="text-[11px]"><Hash className="h-2.5 w-2.5 mr-0.5" />{translateTopicName(topic.name, t)}</Badge>)}
         </div>
       </Link>
     </motion.div>
@@ -567,7 +567,7 @@ function CompanyCard({ membership, index }: { membership: any; index: number }) 
           <div className="flex-1 min-w-0">
             <h4 className="font-display font-semibold truncate">{c.name}</h4>
             <div className="flex items-center gap-1.5">
-              <Badge variant={isAdmin ? "default" : "secondary"} className="text-[10px] capitalize">{membership.role}</Badge>
+              <Badge variant={isAdmin ? "default" : "secondary"} className="text-[11px] capitalize">{membership.role}</Badge>
               {c.sector && <span className="text-xs text-muted-foreground">{c.sector}</span>}
             </div>
           </div>
@@ -579,7 +579,7 @@ function CompanyCard({ membership, index }: { membership: any; index: number }) 
         </div>
         {c.description && <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{c.description}</p>}
         <div className="flex flex-wrap gap-1">
-          {territories.slice(0, 3).map((t: any) => <Badge key={t.id} variant="outline" className="text-[9px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
+          {territories.slice(0, 3).map((t: any) => <Badge key={t.id} variant="outline" className="text-[11px]"><MapPin className="h-2.5 w-2.5 mr-0.5" />{t.name}</Badge>)}
         </div>
       </Link>
     </motion.div>

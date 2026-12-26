@@ -109,7 +109,7 @@ export function EntityRolesManager({ entityType, entityId, members, definitions 
                 <>
                   <div className="h-4 w-4 rounded-full shrink-0" style={{ backgroundColor: role.color }} />
                   <span className="text-sm font-medium flex-1">{role.name}</span>
-                  {role.is_default && <Badge variant="outline" className="text-[10px] h-5">{t("uiEntityRolesManager.default")}</Badge>}
+                  {role.is_default && <Badge variant="outline" className="text-[11px] h-5">{t("uiEntityRolesManager.default")}</Badge>}
                   <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => startEdit(role)}>
                     <Pencil className="h-3 w-3 text-muted-foreground" />
                   </Button>
@@ -184,7 +184,7 @@ export function EntityRolesManager({ entityType, entityId, members, definitions 
                     )}
                     <div className="flex flex-wrap gap-1 ml-auto">
                       {userRoles.map((r) => (
-                        <Badge key={r.id} className={`text-[10px] h-5 text-white border-0 ${(r as any).requires_dues && dues && !dues.ok ? "opacity-50" : ""}`} style={{ backgroundColor: r.color }}>
+                        <Badge key={r.id} className={`text-[11px] h-5 text-white border-0 ${(r as any).requires_dues && dues && !dues.ok ? "opacity-50" : ""}`} style={{ backgroundColor: r.color }}>
                           {r.name}{(r as any).requires_dues && dues && !dues.ok ? ` · ${t("roleDues.suspended")}` : ""}
                         </Badge>
                       ))}

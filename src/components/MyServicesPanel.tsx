@@ -204,7 +204,7 @@ export function MyServicesPanel({ userId }: { userId: string }) {
                     <Euro className="h-3 w-3" />
                     {(!svc.price_amount || svc.price_amount === 0) ? t("uiMyServicesPanel.free") : `€${svc.price_amount}`}
                   </span>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-[11px]">
                     <Video className="h-2.5 w-2.5 mr-0.5" /> {svc.online_location_type}
                   </Badge>
                 </div>

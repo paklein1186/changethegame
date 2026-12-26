@@ -319,13 +319,13 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin, canCreate =
               <div className="flex items-center gap-2 mb-1">
                 <Repeat className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span className="font-display font-semibold text-sm truncate">{item.title}</span>
-                <Badge variant="outline" className="text-[10px] border-primary/30 text-primary shrink-0">
+                <Badge variant="outline" className="text-[11px] border-primary/30 text-primary shrink-0">
                   {t("uiGuildEvents.ritual")}
                 </Badge>
                 {item.ritualLabel && item.ritualLabel !== item.title && (
-                  <Badge variant="secondary" className="text-[10px] shrink-0">{item.ritualLabel}</Badge>
+                  <Badge variant="secondary" className="text-[11px] shrink-0">{item.ritualLabel}</Badge>
                 )}
-                {item.isCancelled && <Badge variant="destructive" className="text-[10px]">{t("uiGuildEvents.cancelled")}</Badge>}
+                {item.isCancelled && <Badge variant="destructive" className="text-[11px]">{t("uiGuildEvents.cancelled")}</Badge>}
               </div>
               <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
                 <span className="flex items-center gap-1">
@@ -363,8 +363,8 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin, canCreate =
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <Link to={`/events/${item.id}`} className="font-display font-semibold text-sm truncate hover:text-primary transition-colors">{item.title}</Link>
-              {item.isCancelled && <Badge variant="destructive" className="text-[10px]">{t("uiGuildEvents.cancelled")}</Badge>}
-              {item.isPaid && <Badge className="bg-primary/10 text-primary border-0 text-[10px]"><Euro className="h-2.5 w-2.5 mr-0.5" />{item.pricePerTicket} {item.currency}</Badge>}
+              {item.isCancelled && <Badge variant="destructive" className="text-[11px]">{t("uiGuildEvents.cancelled")}</Badge>}
+              {item.isPaid && <Badge className="bg-primary/10 text-primary border-0 text-[11px]"><Euro className="h-2.5 w-2.5 mr-0.5" />{item.pricePerTicket} {item.currency}</Badge>}
             </div>
             <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
               <span className="flex items-center gap-1">
@@ -387,7 +387,7 @@ export function GuildEvents({ guildId, guildName, isMember, isAdmin, canCreate =
               <>
                 {isRegistered ? (
                   <>
-                    <Badge variant="secondary" className="text-[10px] capitalize">{(myReg as any).status.toLowerCase()}</Badge>
+                    <Badge variant="secondary" className="text-[11px] capitalize">{(myReg as any).status.toLowerCase()}</Badge>
                     {item.callUrl && (
                       <Button size="sm" variant="default" asChild>
                         <a href={item.callUrl} target="_blank" rel="noopener noreferrer">

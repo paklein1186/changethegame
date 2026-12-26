@@ -18494,5 +18494,30 @@
   "taskSources": {
     "myQuest": "Ma quête",
     "collaborator": "Contributeur·ice"
+  },
+  "status": {
+    "PENDING": "En attente",
+    "REQUESTED": "Demandée",
+    "PENDING_PAYMENT": "Paiement en attente",
+    "ACCEPTED": "Acceptée",
+    "CONFIRMED": "Confirmée",
+    "DECLINED": "Refusée",
+    "COMPLETED": "Terminée",
+    "CANCELLED": "Annulée",
+    "REJECTED": "Refusée",
+    "WITHDRAWN": "Retirée",
+    "DISPUTED": "Contestée",
+    "IN_PROGRESS": "En cours",
+    "DONE": "Faite",
+    "TODO": "À faire",
+    "BACKLOG": "En réserve",
+    "OPEN": "Ouverte",
+    "ACTIVE": "Active",
+    "MET": "Satisfait",
+    "DRAFT": "Brouillon",
+    "EXPIRED": "Expirée",
+    "PAID": "Payée",
+    "APPROVED": "Approuvée",
+    "FAILED": "Échouée"
   }
 }

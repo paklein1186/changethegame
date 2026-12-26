@@ -253,7 +253,7 @@ export default function FeedHub() {
           <div className="flex items-center justify-between mb-2">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><Hash className="h-3 w-3" /> {t("filters.topics")}</p>
             {selectedTopicIds.length > 0 && (
-              <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTopicIds([])}>{t("filters.clear")}</Button>
+              <Button variant="ghost" size="sm" className="h-5 text-[11px] px-2" onClick={() => setSelectedTopicIds([])}>{t("filters.clear")}</Button>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -272,7 +272,7 @@ export default function FeedHub() {
           <div className="flex items-center justify-between mb-2">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {t("filters.territories")}</p>
             {selectedTerritoryIds.length > 0 && (
-              <Button variant="ghost" size="sm" className="h-5 text-[10px] px-2" onClick={() => setSelectedTerritoryIds([])}>{t("filters.clear")}</Button>
+              <Button variant="ghost" size="sm" className="h-5 text-[11px] px-2" onClick={() => setSelectedTerritoryIds([])}>{t("filters.clear")}</Button>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -302,7 +302,7 @@ export default function FeedHub() {
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 {filterCount > 0 && (
-                  <Badge className="absolute -right-1.5 -top-1.5 h-4 min-w-4 justify-center px-1 py-0 text-[10px]">{filterCount}</Badge>
+                  <Badge className="absolute -right-1.5 -top-1.5 h-4 min-w-4 justify-center px-1 py-0 text-[11px]">{filterCount}</Badge>
                 )}
               </Button>
             </div>
@@ -353,7 +353,7 @@ export default function FeedHub() {
                 <Button variant="outline" size="sm" onClick={() => setFiltersOpen(!filtersOpen)} className={cn(filtersOpen && "bg-muted")}>
                   <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" />
                   {t("filters.filters")}
-                  {activeFilterCount > 0 && <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0 h-4">{activeFilterCount}</Badge>}
+                  {activeFilterCount > 0 && <Badge variant="secondary" className="ml-1.5 text-[11px] px-1.5 py-0 h-4">{activeFilterCount}</Badge>}
                 </Button>
                 {activeFilterCount > 0 && (
                   <Button variant="ghost" size="sm" className="text-xs h-7" onClick={clearFilters}>{t("filters.clearAll")}</Button>

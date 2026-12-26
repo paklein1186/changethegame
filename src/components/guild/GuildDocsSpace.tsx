@@ -202,7 +202,7 @@ export function GuildDocsSpace({ guildId, isMember, isAdmin }: GuildDocsSpacePro
               <div className="flex -space-x-1.5">
                 {activeUsers.slice(0, 4).map((u, i) => (
                   <Avatar key={i} className="h-6 w-6 border-2 border-background">
-                    <AvatarFallback className="text-[9px] font-bold text-white" style={{ backgroundColor: u.color }}>
+                    <AvatarFallback className="text-[11px] font-bold text-white" style={{ backgroundColor: u.color }}>
                       {u.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>

@@ -318,7 +318,7 @@ export default function AdminStewardship() {
             <Button size="sm" variant="outline" onClick={handleGrantMonthlyRewards} disabled={grantingRewards}>
               <Gift className="h-4 w-4 mr-1" /> {grantingRewards ? t("adminStewardship.granting") : t("adminStewardship.grantMonthlyRewards")}
             </Button>
-            <p className="text-[10px] text-muted-foreground mt-0.5">{t("adminStewardship.grantHint")}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">{t("adminStewardship.grantHint")}</p>
           </div>
           <Button size="sm" onClick={() => setShowAssign(true)}>
             <UserPlus className="h-4 w-4 mr-1" /> {t("adminStewardship.assignSteward")}
@@ -418,12 +418,12 @@ export default function AdminStewardship() {
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
                         {(edge.tags || []).map((t) => (
-                          <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>
+                          <Badge key={t} variant="secondary" className="text-[11px]">{t}</Badge>
                         ))}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={edge.status === "active" ? "default" : "destructive"} className="text-[10px]">
+                      <Badge variant={edge.status === "active" ? "default" : "destructive"} className="text-[11px]">
                         {edge.status}
                       </Badge>
                     </TableCell>

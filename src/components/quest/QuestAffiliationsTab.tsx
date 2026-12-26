@@ -169,11 +169,11 @@ export function QuestAffiliationsTab({ questId, quest }: Props) {
   const statusBadge = (status: string) => {
     switch (status) {
       case "PENDING":
-        return <Badge variant="outline" className="text-[10px] gap-1 text-amber-600 border-amber-300"><Clock className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.pending")}</Badge>;
+        return <Badge variant="outline" className="text-[11px] gap-1 text-amber-600 border-amber-300"><Clock className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.pending")}</Badge>;
       case "APPROVED":
-        return <Badge variant="outline" className="text-[10px] gap-1 text-emerald-600 border-emerald-300"><CheckCircle2 className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.approved")}</Badge>;
+        return <Badge variant="outline" className="text-[11px] gap-1 text-emerald-600 border-emerald-300"><CheckCircle2 className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.approved")}</Badge>;
       case "REJECTED":
-        return <Badge variant="outline" className="text-[10px] gap-1 text-destructive border-destructive/30"><XCircle className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.declined")}</Badge>;
+        return <Badge variant="outline" className="text-[11px] gap-1 text-destructive border-destructive/30"><XCircle className="h-2.5 w-2.5" /> {t("uiQuestAffiliationsTab.declined")}</Badge>;
       default:
         return null;
     }
@@ -212,7 +212,7 @@ export function QuestAffiliationsTab({ questId, quest }: Props) {
                   <div>
                     <p className="text-sm font-medium">{aff.name}</p>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[11px]">
                         {aff.entity_type === "GUILD" ? t("uiQuestAffiliationsTab.guild") : t("uiQuestAffiliationsTab.organization")}
                       </Badge>
                       {statusBadge(aff.status)}

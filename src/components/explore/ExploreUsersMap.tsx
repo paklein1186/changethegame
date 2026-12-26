@@ -124,7 +124,7 @@ export function ExploreUsersMap({ entries, isLoggedIn }: Props) {
                     onClick={() => isLoggedIn && navigate(`/users/${u.user_id}`)}
                     className="flex items-center gap-2 w-full text-left hover:bg-muted/50 rounded p-1 transition-colors"
                   >
-                    <div className="h-7 w-7 rounded-full bg-muted overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-bold">
+                    <div className="h-7 w-7 rounded-full bg-muted overflow-hidden shrink-0 flex items-center justify-center text-[11px] font-bold">
                       {u.avatar_url ? (
                         <img src={u.avatar_url} className="h-full w-full object-cover" alt="" />
                       ) : (
@@ -133,12 +133,12 @@ export function ExploreUsersMap({ entries, isLoggedIn }: Props) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-medium truncate">{u.name}</p>
-                      {u.headline && <p className="text-[10px] text-muted-foreground truncate">{u.headline}</p>}
+                      {u.headline && <p className="text-[11px] text-muted-foreground truncate">{u.headline}</p>}
                     </div>
                   </button>
                 ))}
                 {marker.users.length > 15 && (
-                  <p className="text-[10px] text-muted-foreground text-center">+{marker.users.length - 15} more</p>
+                  <p className="text-[11px] text-muted-foreground text-center">+{marker.users.length - 15} more</p>
                 )}
               </div>
             </Popup>

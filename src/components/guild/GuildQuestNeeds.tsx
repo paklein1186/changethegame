@@ -68,8 +68,8 @@ export function GuildQuestNeeds({ guildId, quests }: { guildId: string; quests: 
             <div className="flex items-start justify-between gap-2">
               <p className="font-medium text-sm">{n.title}</p>
               <div className="flex gap-1 shrink-0">
-                {n.kind === "implied" && <Badge variant="secondary" className="text-[10px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>}
-                <Badge variant="outline" className="text-[10px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
+                {n.kind === "implied" && <Badge variant="secondary" className="text-[11px]" title={t("matchOpportunities.impliedHint")}>{t("matchOpportunities.implied")}</Badge>}
+                <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
               </div>
             </div>
             {n.description && <p className="text-xs text-muted-foreground line-clamp-2">{n.description}</p>}
@@ -85,7 +85,7 @@ export function GuildQuestNeeds({ guildId, quests }: { guildId: string; quests: 
                       <li key={`${m.helper_type}:${m.helper_id}`} className="flex items-center gap-2 text-xs">
                         <Avatar className="h-6 w-6">
                           <AvatarImage src={m.helper_avatar ?? undefined} />
-                          <AvatarFallback className="text-[10px]">{(m.helper_name ?? "?").slice(0, 1)}</AvatarFallback>
+                          <AvatarFallback className="text-[11px]">{(m.helper_name ?? "?").slice(0, 1)}</AvatarFallback>
                         </Avatar>
                         <Link to={helperUrl(m)} className="font-medium hover:underline truncate">{m.helper_name ?? t("guildQuestNeeds.someone")}</Link>
                         <span className="text-muted-foreground truncate" title={m.capability_label}>· {m.capability_label}</span>

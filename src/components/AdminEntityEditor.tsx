@@ -252,8 +252,8 @@ export function AdminEntityEditor({ maskPII }: AdminEntityEditorProps) {
     if (maskPII && (key === "name" || key === "title") && typeof value === "string") return maskString(value);
     if (typeof value === "boolean") {
       return value
-        ? <Badge variant="default" className="text-[10px]">{t("uiAdminEntityEditor.yes")}</Badge>
-        : <Badge variant="outline" className="text-[10px]">{t("uiAdminEntityEditor.no")}</Badge>;
+        ? <Badge variant="default" className="text-[11px]">{t("uiAdminEntityEditor.yes")}</Badge>
+        : <Badge variant="outline" className="text-[11px]">{t("uiAdminEntityEditor.no")}</Badge>;
     }
     if (key === "created_at" || key === "updated_at") {
       return new Date(value).toLocaleDateString();

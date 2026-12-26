@@ -182,7 +182,7 @@ export function LogContributionDialog({ open, onOpenChange, questId, guildId, te
                   <div>
                     <span className="text-sm font-medium">{t(`logContribution.difficulty.${d.key}.label`)}</span>
                     <span className="text-xs text-muted-foreground ml-1">×{d.multiplier}</span>
-                    <p className="text-[10px] text-muted-foreground">{t(`logContribution.difficulty.${d.key}.desc`)}</p>
+                    <p className="text-[11px] text-muted-foreground">{t(`logContribution.difficulty.${d.key}.desc`)}</p>
                   </div>
                 </label>
               ))}

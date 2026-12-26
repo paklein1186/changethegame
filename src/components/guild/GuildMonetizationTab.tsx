@@ -104,21 +104,21 @@ export function GuildMonetizationTab({ guildId, guildName, isAdmin }: Props) {
           <CardContent className="p-4 text-center">
             <CurrencyIcon currency="credits" className="h-5 w-5 mx-auto mb-1" />
             <p className="text-2xl font-bold text-primary">{revenueData?.total?.toFixed(0) || 0}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildMonetizationTab.creditsEarnedLast30Days")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildMonetizationTab.creditsEarnedLast30Days")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <Bot className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold">{revenueData?.topAgents?.length || 0}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildMonetizationTab.activeAgents")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildMonetizationTab.activeAgents")}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
             <Shield className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-2xl font-bold">{guild?.value_factor || 1.0}×</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiGuildMonetizationTab.valueFactor")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiGuildMonetizationTab.valueFactor")}</p>
           </CardContent>
         </Card>
       </div>
@@ -138,7 +138,7 @@ export function GuildMonetizationTab({ guildId, guildName, isAdmin }: Props) {
                   <div className="flex items-center gap-2">
                     <Bot className="h-3.5 w-3.5 text-muted-foreground" />
                     <span>{agent.name}</span>
-                    <Badge variant="secondary" className="text-[9px]">{agent.count} actions</Badge>
+                    <Badge variant="secondary" className="text-[11px]">{agent.count} actions</Badge>
                   </div>
                   <span className="font-medium">{agent.credits.toFixed(0)} credits</span>
                 </div>
@@ -177,7 +177,7 @@ export function GuildMonetizationTab({ guildId, guildName, isAdmin }: Props) {
 
             <div>
               <Label className="text-sm">{t("uiGuildMonetizationTab.valueFactor")}</Label>
-              <p className="text-[10px] text-muted-foreground mb-1">{t("uiGuildMonetizationTab.higherAgentActionsOnYourContent")}</p>
+              <p className="text-[11px] text-muted-foreground mb-1">{t("uiGuildMonetizationTab.higherAgentActionsOnYourContent")}</p>
               <Select
                 value={String(guild?.value_factor || 1.0)}
                 onValueChange={(v) => updateSettings.mutate({ value_factor: Number(v) })}

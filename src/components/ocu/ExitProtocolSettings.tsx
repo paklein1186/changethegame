@@ -158,7 +158,7 @@ export function ExitProtocolSettings({ guild, guildId }: Props) {
               <tr key={i} className="border-b border-border last:border-0">
                 <td className="p-2 font-medium">{row.type}</td>
                 <td className="p-2 text-center">
-                  <Badge variant="outline" className="text-[10px]">{row.pct}</Badge>
+                  <Badge variant="outline" className="text-[11px]">{row.pct}</Badge>
                 </td>
                 <td className="p-2 text-muted-foreground">{row.decides}</td>
               </tr>

@@ -126,7 +126,7 @@ export function BountyBoard() {
       <div className="flex items-center gap-2 mb-1">
         <Pin className="h-4 w-4 text-amber-600" />
         <h3 className="font-display text-sm font-semibold">{t("uiBountyBoard.bountyBoard")}</h3>
-        <Badge variant="secondary" className="text-[10px]">{bounties.length} active</Badge>
+        <Badge variant="secondary" className="text-[11px]">{bounties.length} active</Badge>
       </div>
 
       {bounties.map((bounty) => {

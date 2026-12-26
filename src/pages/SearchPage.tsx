@@ -176,7 +176,7 @@ export default function SearchPage() {
                             )}
                              <div className="p-4 min-w-0 flex flex-col justify-center flex-1">
                               <div className="flex items-center gap-2 mb-0.5">
-                                <Badge variant="outline" className="text-[10px] shrink-0">{item.type}</Badge>
+                                <Badge variant="outline" className="text-[11px] shrink-0">{item.type}</Badge>
                               </div>
                               <p className="font-medium truncate">{item.title}</p>
                               {item.subtitle && <p className="text-sm text-muted-foreground truncate">{item.subtitle}</p>}

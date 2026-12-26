@@ -48,7 +48,7 @@ export function XpLevelBadge({ level, xp, compact }: XpLevelBadgeProps) {
           <TooltipTrigger asChild>
             <Badge
               variant="outline"
-              className="text-[10px] gap-0.5 px-1.5 py-0 h-5 cursor-pointer hover:bg-accent/50 transition-colors"
+              className="text-[11px] gap-0.5 px-1.5 py-0 h-5 cursor-pointer hover:bg-accent/50 transition-colors"
               onClick={() => setModalOpen(true)}
             >
               <Icon className={`h-2.5 w-2.5 ${visual.color}`} /> Lv{level}
@@ -56,7 +56,7 @@ export function XpLevelBadge({ level, xp, compact }: XpLevelBadgeProps) {
           </TooltipTrigger>
           <TooltipContent>
             <p className="text-xs">{levelLabel}{xp != null ? ` · ${xp} ${xpWord}` : ""}</p>
-            <p className="text-[10px] text-muted-foreground">{t("uiXpLevelBadge.clickToLearnAboutLevels")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("uiXpLevelBadge.clickToLearnAboutLevels")}</p>
           </TooltipContent>
         </Tooltip>
         <XpLadderModal open={modalOpen} onOpenChange={setModalOpen} currentLevel={level} currentXp={xp} />

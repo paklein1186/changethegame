@@ -109,16 +109,16 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
         <div className="space-y-4">
           {/* Badges */}
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className={cn("text-[10px] gap-1", config.color)}>
+            <Badge variant="outline" className={cn("text-[11px] gap-1", config.color)}>
               {config.icon} {config.label} {t("uiEnvironmentalDataOverview.match")}
             </Badge>
             {settings?.granularity && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[11px]">
                 {t("uiEnvironmentalDataOverview.granularity")} {settings.granularity.replace(/_/g, " ")}
               </Badge>
             )}
             {indicators?.eco_region && (
-              <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+              <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
                 🌿 {indicators.eco_region.eco_region_code}
               </Badge>
             )}
@@ -137,7 +137,7 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
                         <IconComp className="h-3.5 w-3.5 text-primary" />
                       </div>
                       <div>
-                        <p className="text-[10px] text-muted-foreground">{meta.label}</p>
+                        <p className="text-[11px] text-muted-foreground">{meta.label}</p>
                         <p className="text-sm font-semibold text-foreground">
                           {val != null ? `${val} ${meta.unit}` : "—"}
                         </p>
@@ -171,15 +171,15 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-semibold text-foreground truncate">{ds.dataset_title}</p>
-                          <p className="text-[10px] text-muted-foreground">{ds.dataset_source} · {ds.dataset_type}</p>
+                          <p className="text-[11px] text-muted-foreground">{ds.dataset_source} · {ds.dataset_type}</p>
                         </div>
-                        <Badge variant="outline" className={cn("text-[9px] py-0 shrink-0", statusCfg.className)}>
+                        <Badge variant="outline" className={cn("text-[11px] py-0 shrink-0", statusCfg.className)}>
                           {statusCfg.label}
                         </Badge>
                       </div>
 
                       {ds.status === "ok" && (
-                        <div className="flex gap-3 text-[10px] text-muted-foreground flex-wrap">
+                        <div className="flex gap-3 text-[11px] text-muted-foreground flex-wrap">
                           {Object.entries(ds.indicators)
                             .filter(([k, v]) => k !== "meta" && k !== "time_span" && v != null)
                             .map(([k, v]) => (
@@ -192,7 +192,7 @@ export function EnvironmentalDataOverview({ territoryId, territoryName }: Props)
                       )}
 
                       {ds.status === "unavailable" && ds.error && (
-                        <div className="flex items-center gap-1 text-[10px] text-destructive">
+                        <div className="flex items-center gap-1 text-[11px] text-destructive">
                           <AlertCircle className="h-3 w-3" />
                           {ds.error}
                         </div>

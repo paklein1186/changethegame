@@ -215,14 +215,14 @@ function QuestFollowersSection({ questId, participantUserIds }: { questId: strin
       <h3 className="font-display font-semibold flex items-center gap-2 mb-3 text-sm">
         <Heart className="h-4 w-4 text-muted-foreground" />
         <span>{t("uiQuestDetail.followingThisQuest")}</span>
-        <Badge variant="secondary" className="text-[10px]">{nonParticipantFollowers.length}</Badge>
+        <Badge variant="secondary" className="text-[11px]">{nonParticipantFollowers.length}</Badge>
       </h3>
       <div className="flex flex-wrap gap-2">
         {nonParticipantFollowers.map((f) => (
           <Link key={f.user_id} to={`/users/${f.user_id}`} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 hover:border-primary/30 transition-all">
             <Avatar className="h-6 w-6">
               <AvatarImage src={f.avatar_url ?? undefined} />
-              <AvatarFallback className="text-[10px]">{f.name?.[0]}</AvatarFallback>
+              <AvatarFallback className="text-[11px]">{f.name?.[0]}</AvatarFallback>
             </Avatar>
             <span className="text-xs font-medium">{f.name}</span>
           </Link>
@@ -805,16 +805,16 @@ function QuestDetailView() {
                 <p className="text-lg font-bold">
                   🟩 {toCoins((quest as any).mission_budget_min ?? 0).toLocaleString()} – {toCoins((quest as any).mission_budget_max ?? 0).toLocaleString()} {t("uiQuestDetail.coins")}
                 </p>
-                <p className="text-[10px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
+                <p className="text-[11px] text-muted-foreground">≈ €{(quest as any).mission_budget_min ?? 0} – €{(quest as any).mission_budget_max ?? 0} • {t(`uiQuestDetail.paymentType.${(quest as any).payment_type || "INVOICE"}`, { defaultValue: (quest as any).payment_type || "" })}</p>
               </div>
             )}
             <div>
               <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.xpReward")}</p>
               <p className="text-lg font-bold text-primary">+{quest.reward_xp} XP</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 {t("uiQuestDetail.creator")}{XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_CREATOR]} {t("uiQuestDetail.xpParticipant")}{XP_REWARDS[XP_EVENT_TYPES.QUEST_COMPLETED_USER]} XP
               </p>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="text-[11px] text-muted-foreground mt-2">
                 {t("uiQuestDetail.xpIsPermanentReputationCtgIs")}
               </p>
             </div>
@@ -822,7 +822,7 @@ function QuestDetailView() {
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgReward")}</p>
                 <p className="text-lg font-bold text-primary">{quest.credit_reward} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.perParticipantOnCompletion")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.perParticipantOnCompletion")}</p>
               </div>
             )}
             {!publicPreview && <CTGEstimateBlock subtaskCount={subtaskCounts?.total ?? 0} />}
@@ -830,21 +830,21 @@ function QuestDetailView() {
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.coinsPool")}</p>
                 <p className="text-lg font-bold">{Number((quest as any).coins_escrow ?? 0).toLocaleString()} {t("uiQuestDetail.coins")}</p>
-                <p className="text-[10px] text-muted-foreground">≈ €{(Number((quest as any).coins_escrow ?? 0) * coinsRate).toFixed(2)} {t("uiQuestDetail.inEscrow")}</p>
+                <p className="text-[11px] text-muted-foreground">≈ €{(Number((quest as any).coins_escrow ?? 0) * coinsRate).toFixed(2)} {t("uiQuestDetail.inEscrow")}</p>
               </div>
             )}
             {Number((quest as any).ctg_budget ?? 0) > 0 && (
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgPool")}</p>
                 <p className="text-lg font-bold">{Number((quest as any).ctg_escrow ?? 0).toLocaleString()} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.frozenInEscrow")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.frozenInEscrow")}</p>
               </div>
             )}
             {(quest as any).credit_budget > 0 && Number((quest as any).coins_budget ?? 0) === 0 && (
               <div>
                 <p className="text-xs text-muted-foreground font-medium">{t("uiQuestDetail.ctgBudget")}</p>
                 <p className="text-lg font-bold">{(quest as any).credit_budget} $CTG</p>
-                <p className="text-[10px] text-muted-foreground">{t("uiQuestDetail.fundedByQuestCreator")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("uiQuestDetail.fundedByQuestCreator")}</p>
               </div>
             )}
             {quest.status === "COMPLETED" && (
@@ -898,7 +898,7 @@ function QuestDetailView() {
               <p className="text-[15px] text-foreground/85 leading-relaxed whitespace-pre-line">{questTr.description?.text || quest.description}</p>
             </GuestContentGate>
             {questTr.description?.isTranslated && (
-              <p className="text-[10px] text-muted-foreground mt-1 italic">{t("uiQuestDetail.autoTranslated")}</p>
+              <p className="text-[11px] text-muted-foreground mt-1 italic">{t("uiQuestDetail.autoTranslated")}</p>
             )}
           </div>
         )}

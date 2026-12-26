@@ -352,23 +352,23 @@ export function QuestBudgetWizard(props: QuestBudgetWizardProps) {
           {/* Summary badges */}
           <div className="flex gap-1.5 flex-wrap justify-center">
             {hasBudget && (
-              <Badge variant="outline" className="text-[10px] py-0 gap-1">
+              <Badge variant="outline" className="text-[11px] py-0 gap-1">
                 <Banknote className="h-2.5 w-2.5" />
                 €{props.missionBudgetMin || "0"}-{props.missionBudgetMax || "∞"}
               </Badge>
             )}
             {Number(props.rewardXp) > 0 && (
-              <Badge variant="outline" className="text-[10px] py-0 gap-1">
+              <Badge variant="outline" className="text-[11px] py-0 gap-1">
                 <Zap className="h-2.5 w-2.5" /> {props.rewardXp} XP
               </Badge>
             )}
             {props.isMonetized && Number(props.creditReward) > 0 && (
-              <Badge variant="outline" className="text-[10px] py-0 gap-1">
+              <Badge variant="outline" className="text-[11px] py-0 gap-1">
                 <Leaf className="h-2.5 w-2.5 text-emerald-600" /> {props.creditReward} 🌱 $CTG
               </Badge>
             )}
             {props.openForProposals && (
-              <Badge variant="outline" className="text-[10px] py-0 gap-1">
+              <Badge variant="outline" className="text-[11px] py-0 gap-1">
                 <Target className="h-2.5 w-2.5" /> {t("uiQuestBudgetWizard.proposals")}
               </Badge>
             )}

@@ -811,7 +811,7 @@ function GuildDetailView() {
                 <span className="text-sm text-muted-foreground">{t("uiGuildDetail.founder")}</span>
                 {creator ? (
                   <Link to={`/users/${creator.user_id}`} className="flex items-center gap-1.5 text-sm font-medium hover:text-primary transition-colors">
-                    <Avatar className="h-5 w-5"><AvatarImage src={creator.avatar_url ?? undefined} /><AvatarFallback className="text-[10px]">{creator.name?.[0]}</AvatarFallback></Avatar>
+                    <Avatar className="h-5 w-5"><AvatarImage src={creator.avatar_url ?? undefined} /><AvatarFallback className="text-[11px]">{creator.name?.[0]}</AvatarFallback></Avatar>
                     {creator.name}
                   </Link>
                 ) : <span className="text-sm text-muted-foreground">—</span>}
@@ -825,7 +825,7 @@ function GuildDetailView() {
                     <div className="flex flex-wrap gap-2">
                       {admins.map((m: any) => (
                         <Link key={m.id} to={`/users/${m.user_id}`} className="flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium hover:border-primary/30 transition-colors">
-                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[8px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
+                          <Avatar className="h-4 w-4"><AvatarImage src={m.user?.avatar_url} /><AvatarFallback className="text-[11px]">{m.user?.name?.[0]}</AvatarFallback></Avatar>
                           {m.user?.name}
                         </Link>
                       ))}
@@ -947,7 +947,7 @@ function GuildDetailView() {
                           <span className="text-xs text-muted-foreground capitalize">{(m.role || "member").toLowerCase()}</span>
                           <GuildAdherentBadge guild={guild} userId={m.user_id} />
                           {userRoles.map((r) => (
-                            <Badge key={r.id} variant="secondary" className="text-[10px] px-1.5 py-0" style={{ backgroundColor: r.color + "22", color: r.color, borderColor: r.color + "44" }}>
+                            <Badge key={r.id} variant="secondary" className="text-[11px] px-1.5 py-0" style={{ backgroundColor: r.color + "22", color: r.color, borderColor: r.color + "44" }}>
                               {r.name}
                             </Badge>
                           ))}
@@ -1026,7 +1026,7 @@ function GuildDetailView() {
                           <div className="p-4">
                             <div className="flex items-center justify-between gap-2"><h4 className="font-display font-semibold truncate">{q.title}</h4><Badge className="bg-primary/10 text-primary border-0 shrink-0">{q.reward_xp} XP</Badge></div>
                             {viewMode === "list" && <p className="text-sm text-muted-foreground line-clamp-1 mt-1">{q.description}</p>}
-                            <div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="text-xs">{t(`questStatus.${q.status || "OPEN"}`, { defaultValue: (q.status || "open").toLowerCase().replace(/_/g, " ") })}</Badge>{q.monetization_type && <Badge variant="secondary" className="text-xs">{t(`questMonetization.${q.monetization_type}`, { defaultValue: q.monetization_type.toLowerCase() })}</Badge>}{(q as any)._subtasks && (q as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[10px] gap-0.5"><ListChecks className="h-3 w-3" />{(q as any)._subtasks.done}/{(q as any)._subtasks.total}</Badge>}</div>
+                            <div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="text-xs">{t(`questStatus.${q.status || "OPEN"}`, { defaultValue: (q.status || "open").toLowerCase().replace(/_/g, " ") })}</Badge>{q.monetization_type && <Badge variant="secondary" className="text-xs">{t(`questMonetization.${q.monetization_type}`, { defaultValue: q.monetization_type.toLowerCase() })}</Badge>}{(q as any)._subtasks && (q as any)._subtasks.total > 0 && <Badge variant="secondary" className="text-[11px] gap-0.5"><ListChecks className="h-3 w-3" />{(q as any)._subtasks.done}/{(q as any)._subtasks.total}</Badge>}</div>
                           </div>
                         </Link>
                         {isAdmin && (

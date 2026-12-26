@@ -95,7 +95,7 @@ export function MemoryEnginePanel({
       <div className="flex items-center gap-2">
         <Brain className="h-5 w-5 text-primary" />
         <h3 className="font-display text-lg font-semibold">{t("uiMemoryEnginePanel.institutionalMemory")}</h3>
-        <Badge variant="secondary" className="text-[10px]">AI</Badge>
+        <Badge variant="secondary" className="text-[11px]">AI</Badge>
       </div>
       <p className="text-sm text-muted-foreground">
         {t("uiMemoryEnginePanel.generateAComprehensiveHistorySummaryCovering")} <strong>{entityName}</strong>.

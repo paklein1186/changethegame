@@ -117,7 +117,7 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
               <Activity className="h-5 w-5 text-primary" />
               {t("ovnPage.liveTitle")}
             </h2>
-            <Badge variant="outline" className="text-[10px] border-primary/30 text-primary">
+            <Badge variant="outline" className="text-[11px] border-primary/30 text-primary">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
               {t("ovnPage.liveLabel")}
             </Badge>
@@ -277,7 +277,7 @@ export default function OpenValueNetworkPage({ embedded }: Props) {
                   <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                     <span>{format(new Date(q.created_at), "dd MMM yyyy")}</span>
                     {q.coins_budget > 0 && (
-                      <Badge variant="outline" className="text-[10px] border-emerald-500/30 text-emerald-600">
+                      <Badge variant="outline" className="text-[11px] border-emerald-500/30 text-emerald-600">
                         🟩 {q.coins_budget}
                       </Badge>
                     )}
@@ -348,7 +348,7 @@ function TokenFlowDiagram({ t }: { t: (k: string) => string }) {
                   }}
                 />
                 <circle cx={tx} cy={ty} r="28" fill="hsl(var(--card))" stroke="hsl(var(--border))" strokeWidth="1.5" />
-                <text x={tx} y={ty - 6} textAnchor="middle" className="text-[9px] fill-foreground font-medium">
+                <text x={tx} y={ty - 6} textAnchor="middle" className="text-[11px] fill-foreground font-medium">
                   {node.label}
                 </text>
                 <text x={tx} y={ty + 10} textAnchor="middle" className="text-[11px] fill-primary font-bold">
@@ -358,7 +358,7 @@ function TokenFlowDiagram({ t }: { t: (k: string) => string }) {
             );
           })}
           <circle cx={cx} cy={cy} r="36" fill="hsl(var(--primary) / 0.1)" stroke="hsl(var(--primary))" strokeWidth="2" />
-          <text x={cx} y={cy - 6} textAnchor="middle" className="text-[10px] fill-foreground font-semibold">
+          <text x={cx} y={cy - 6} textAnchor="middle" className="text-[11px] fill-foreground font-semibold">
             {t("ovnPage.flowCenter")}
           </text>
           <text x={cx} y={cy + 10} textAnchor="middle" className="text-[12px]">🟩</text>
