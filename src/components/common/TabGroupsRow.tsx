@@ -7,6 +7,10 @@ export interface TabGroup {
   label: string;
   /** Les onglets du groupe, dans l'ordre ; le premier s'ouvre quand on choisit le groupe. */
   tabs: readonly string[];
+  /** Ce qui attend la personne dans ce groupe ; rien n'est affiché à zéro. */
+  badge?: number;
+  /** Phrase lue par les lecteurs d'écran à la place du nombre seul (« 450 en attente »). */
+  badgeLabel?: string;
 }
 
 interface Props {
@@ -46,6 +50,12 @@ export function TabGroupsRow({ groups, subLabels, active, onSelect, ariaLabel }:
               )}
             >
               {g.label}
+              {!!g.badge && g.badge > 0 && (
+                <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">
+                  <span aria-hidden="true">{g.badge > 99 ? "99+" : g.badge}</span>
+                  <span className="sr-only">{g.badgeLabel ?? g.badge}</span>
+                </span>
+              )}
             </TabsPrimitive.Trigger>
           );
         })}

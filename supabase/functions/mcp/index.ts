@@ -1906,6 +1906,7 @@ var PENDING_ORDER = [
   "free_seat",
   "integration_draft",
   "assistant_proposal",
+  "need_suggestion",
   "skill_to_confirm"
 ];
 var ANY7 = () => JSON.parse("null");
@@ -1938,6 +1939,7 @@ function pendingHref(a = ANY7()) {
     case "quest_proposal":
       return `/guilds/${id}/settings?tab=quest-proposals`;
     case "assistant_proposal":
+    case "need_suggestion":
       return "/work?tab=assistant";
     case "entity_edit":
       return suggestionsHref(a.context_type, id);
@@ -2084,6 +2086,7 @@ var PENDING_LABELS = {
   free_seat: "free seats to assign",
   integration_draft: "integration drafts to review and validate",
   assistant_proposal: "items the assistant proposed, to publish or dismiss",
+  need_suggestion: "needs the assistant assumed in quests the user leads, to add or dismiss",
   skill_to_confirm: "skills the engine inferred, to confirm or remove"
 };
 var order = Array.from(PENDING_ORDER, (k) => String(k));

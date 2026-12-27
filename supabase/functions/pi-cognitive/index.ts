@@ -410,6 +410,7 @@ const TOOLS = [
           agent_name: { type: "string", description: "Name (or part of the name) of the agent, e.g. Space2" },
           question: { type: "string", description: "Self-contained question to ask the agent" },
           deep: { type: "boolean", description: "true ONLY when the user explicitly asks for an in-depth, thorough analysis: the agent then uses a bigger model and costs more credits. Default: false." },
+          confirmed: { type: "boolean", description: "true ONLY after consult_agent returned needs_confirmation and the user explicitly agreed, in their own message, to pay the announced price. Never set it otherwise." },
           agent_id: { type: "string", description: "Optional, from list_my_active_agents" },
           unit_type: { type: "string", enum: ["guild", "quest"], description: "Optional, from list_my_active_agents" },
           unit_id: { type: "string", description: "Optional, from list_my_active_agents" },
@@ -1260,25 +1261,66 @@ async function executeToolCall(
       attempts.push({ unit_type: target.unit_type, unit_id: target.unit_id });
 
       const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      let lastError = "Agent chat failed";
-      for (const at of attempts) {
-        try {
-          const res = await fetch(`${supabaseUrl}/functions/v1/unit-agent-chat`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: authHeader },
-            body: JSON.stringify({ agentId: target.agent_id, unitType: at.unit_type, unitId: at.unit_id, messages: [{ role: "user", content: question }], language: pageCtx?.language, depth: params.deep === true ? "deep" : "fast" }),
-            signal: AbortSignal.timeout(65_000),
-          });
-          const contentType = res.headers.get("content-type") || "";
-          if (res.ok && contentType.includes("text/event-stream")) {
-            const text = await res.text();
-            const content = text.split("\n")
-              .filter((l) => l.startsWith("data: ") && !l.includes("[DONE]"))
-              .map((l) => { try { return JSON.parse(l.slice(6))?.choices?.[0]?.delta?.content || ""; } catch { return ""; } })
-              .join("");
-            return { agent: target.agent_name, space: target.unit_name, answer: content || null };
+      const askAgent = (at: { unit_type: string; unit_id: string }, quote: boolean) =>
+        fetch(`${supabaseUrl}/functions/v1/unit-agent-chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({ agentId: target.agent_id, unitType: at.unit_type, unitId: at.unit_id, messages: [{ role: "user", content: question }], language: pageCtx?.language, depth: params.deep === true ? "deep" : "fast", ...(quote ? { quote: true } : {}) }),
+          signal: AbortSignal.timeout(quote ? 20_000 : 65_000),
+        });
+      const readAnswer = async (res: Response) => {
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("text/event-stream")) {
+          const text = await res.text();
+          const content = text.split("\n")
+            .filter((l) => l.startsWith("data: ") && !l.includes("[DONE]"))
+            .map((l) => { try { return JSON.parse(l.slice(6))?.choices?.[0]?.delta?.content || ""; } catch { return ""; } })
+            .join("");
+          return { agent: target.agent_name, space: target.unit_name, answer: content || null };
+        }
+        const data = await res.json().catch(() => ({}));
+        return { agent: target.agent_name, space: target.unit_name, answer: data.content || data.answer || null };
+      };
+
+      // Un agent payant ne se consulte qu'avec l'accord de la personne, prix annoncé (audit UX du 28/12, décision de
+      // PA) : il débitait d'abord et ne parlait de crédits qu'au refus. Le devis ne débite rien.
+      let tries = attempts;
+      if (params.confirmed !== true) {
+        let quoteError = "Agent chat failed";
+        let chosen: { unit_type: string; unit_id: string } | null = null;
+        for (const at of attempts) {
+          try {
+            const qres = await askAgent(at, true);
+            if (qres.status === 402) return { error: "The user does not have enough credits for this agent.", needs_top_up: true, top_up_path: "/me/credit-shop" };
+            if (!qres.ok) { quoteError = (await qres.json().catch(() => ({})))?.error || `Agent chat failed (${qres.status})`; continue; }
+            const isJson = (qres.headers.get("content-type") || "").includes("application/json");
+            const quote = isJson ? await qres.clone().json().catch(() => null) : null;
+            // Une version de unit-agent-chat sans devis a déjà répondu : on relaie sa réponse sans redemander.
+            if (quote?.quote !== true) return await readAnswer(qres);
+            if (quote.paid) {
+              return {
+                needs_confirmation: true, agent: target.agent_name, space: target.unit_name,
+                price: quote.price, currency: quote.currency, deep: quote.deep === true,
+                note: "Paid agent: tell the user its price per message (credits included in their plan may cover it), ask whether to go ahead, and call consult_agent again with confirmed: true only if they agree.",
+              };
+            }
+            chosen = at;
+            break;
+          } catch (e: any) {
+            quoteError = `Failed to consult agent: ${e?.message || e}`;
           }
-          const data = await res.json().catch(() => ({}));
+        }
+        if (!chosen) return { error: quoteError };
+        tries = [chosen];
+      }
+
+      let lastError = "Agent chat failed";
+      for (const at of tries) {
+        try {
+          const res = await askAgent(at, false);
+          const contentType = res.headers.get("content-type") || "";
+          if (res.ok && contentType.includes("text/event-stream")) return await readAnswer(res);
+          const data = await res.clone().json().catch(() => ({}));
           if (res.ok) return { agent: target.agent_name, space: target.unit_name, answer: data.content || data.answer || null };
           if (res.status === 402) return { error: "The user does not have enough credits for this agent.", needs_top_up: true, top_up_path: "/me/credit-shop" };
           lastError = data?.error || `Agent chat failed (${res.status})`;
@@ -1394,6 +1436,7 @@ You are the front door to the platform's specialised AI agents, and you can chai
 - NEVER say "I have no information" or "I cannot interact with agents" before trying: search_site (it covers guilds, quests, territories, services, courses AND published agents), then list_my_active_agents.
 - If the user names an agent (for example "Space2") or asks about a domain an agent covers (for example third places / tiers-lieux, which Space2 knows), call consult_agent with agent_name and a self-contained question, then relay its answer faithfully. Say which agent answered and keep the sources it cites. Relay its answer in full — never shorten, summarise or flatten it unless the user asks; you may add a one-line pointer to a next question. Do not invent anything beyond what it returned.
 - If the user asks what an agent is, describe it from search_site (name, description, purpose) and offer to ask it something.
+- If consult_agent returns needs_confirmation, do not answer in the agent's place: tell the user which agent it is and its price per message in credits (say that credits included in their plan may cover it, and that the in-depth mode costs more), then ask whether to go ahead. Call consult_agent again with confirmed: true only after the user clearly agrees in their next message; if they decline, answer yourself or suggest a free option.
 - If consult_agent returns needs_top_up, tell the user they need more credits and link /me/credit-shop. If no agent matches, say which agents are available (available_agents) instead of guessing.
 - Follow-ups such as "an agent…" or "yes, that one" refer to the previous messages: resolve them from the conversation before asking the user to repeat.
 - Answer in the user's language, keep it concise, and still return the JSON format described above.

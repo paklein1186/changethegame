@@ -278,6 +278,15 @@ Respond helpfully based on this context. If you don't know something specific ab
     const isOwn = agent.creator_user_id === user.id;
     const isPaid = !isOwn && (isDeep
       || (billingCurrency !== "free" && Number(agent.cost_per_use ?? 0) > 0 && !freeByUnit && !freeByOwner));
+    // Devis sans débit (audit UX du 28/12, décision de PA) : Pi demande l'accord de la personne, prix annoncé, avant
+    // de consulter un agent payant. Rien n'est payé, compté ni envoyé à l'agent ; les droits d'accès sont déjà vérifiés.
+    if (body.quote === true) {
+      return new Response(JSON.stringify({
+        quote: true, paid: isPaid, deep: isDeep, agent: agent.name,
+        price: isDeep ? deepPrice : Number(agent.cost_per_use ?? 0), currency: billingCurrency,
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     if (isPaid && (isDeep || !(await usePlanQuota(adminClient, user.id)))) {
       const failure = await payAgentUse(callerClient(authHeader), { agentId, unitAgentId: unitAgent.id, deep: isDeep });
       if (failure) {
