@@ -15359,7 +15359,9 @@
       "quest_escrow_remainder_one": "{{count}} escrow remainder to distribute or return",
       "quest_escrow_remainder_other": "{{count}} escrow remainders to distribute or return",
       "quest_cohost_one": "{{count}} quest offers your organisation to co-host it",
-      "quest_cohost_other": "{{count}} quests offer your organisation to co-host them"
+      "quest_cohost_other": "{{count}} quests offer your organisation to co-host them",
+      "need_suggestion_one": "{{count}} assumed need to review in your quests",
+      "need_suggestion_other": "{{count}} assumed needs to review in your quests"
     },
     "actions": {
       "booking": "Answer",
@@ -15381,7 +15383,8 @@
       "territory_steward_invitation": "Answer",
       "need_response_invitation": "Answer",
       "quest_escrow_remainder": "Decide",
-      "quest_cohost": "Answer"
+      "quest_cohost": "Answer",
+      "need_suggestion": "Review"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },
@@ -16956,6 +16959,13 @@
       "deleted": "Watch deleted",
       "limitHint": "{{count}} active watches at most: pause one to resume another.",
       "activeLimit": "You already have {{count}} active watches: pause one before resuming this one."
+    },
+    "pendingBadge": "{{count}} waiting",
+    "agents": {
+      "title": "My agents",
+      "all": "All my agents",
+      "catalogue": "Agent catalogue",
+      "none": "No agent hired yet. The catalogue offers some for monitoring, writing, strategy…"
     }
   },
   "methodologyProposals": {
@@ -18507,11 +18517,12 @@
   },
   "spaceGroups": {
     "tasks": "Tasks",
+    "assistant": "Assistant",
     "quests": "Quests",
     "teams": "Organisations",
     "services": "Services and calendar",
     "wallet": "Wallet",
-    "more": "More"
+    "starred": "Starred"
   },
   "entityTabs": {
     "about": "About",

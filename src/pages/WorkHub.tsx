@@ -8,7 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { type TabDefinition } from "@/components/SortableTabsList";
 import { cn } from "@/lib/utils";
-import { SPACE_GROUPS } from "@/lib/spaceTabs";
+import { SPACE_GROUPS, assistantPendingCount } from "@/lib/spaceTabs";
+import { usePendingActions } from "@/hooks/usePendingActions";
+import { useAuth } from "@/hooks/useAuth";
 import { TabGroupsRow } from "@/components/common/TabGroupsRow";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -394,8 +396,15 @@ const SUB_TAB_LABELS: Record<string, string> = {
  */
 function SpaceTabsList({ tabs, active, onSelect }: { tabs: TabDefinition[]; active: string; onSelect: (tab: string) => void }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  // Même cache que « À traiter » sur la home : propositions de l'assistant et besoins supposés.
+  const { data: pendingActions } = usePendingActions(user?.id);
+  const waiting = assistantPendingCount(pendingActions);
   const present = new Set(tabs.map((d) => d.value));
-  const groups = SPACE_GROUPS.map((g) => ({ key: g.key, label: t(`spaceGroups.${g.key}`), tabs: g.tabs }));
+  const groups = SPACE_GROUPS.map((g) => ({
+    key: g.key, label: t(`spaceGroups.${g.key}`), tabs: g.tabs,
+    ...(g.key === "assistant" ? { badge: waiting, badgeLabel: t("assistantTab.pendingBadge", { count: waiting }) } : {}),
+  }));
   const subLabels = Object.fromEntries(
     Object.entries(SUB_TAB_LABELS).filter(([key]) => present.has(key)).map(([key, label]) => [key, t(label)]),
   );

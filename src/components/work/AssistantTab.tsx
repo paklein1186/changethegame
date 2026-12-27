@@ -1,4 +1,5 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
+import { MyAgentsStrip } from "@/components/work/MyAgentsStrip";
 import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
 import { MethodologyProposals, type MethodologyEdit } from "@/components/work/MethodologyProposals";
 import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
@@ -6,7 +7,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bot, Check, Copy, ExternalLink, Loader2, Lock, Network, Pause, Pencil, Play, Radar, Trash2, X } from "lucide-react";
+import { Bot, Check, ChevronDown, Copy, ExternalLink, Loader2, Lock, Network, Pause, Pencil, Play, Radar, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -53,22 +54,24 @@ export function AssistantTab({ userId }: { userId: string }) {
   });
   const questIds = [...new Set([...rows.map((r) => r.quest_id), ...watches.flatMap((w) => w.quest_ids)].filter(Boolean))] as string[];
   const guildIds = [...new Set([...rows.map((r) => r.guild_id), ...watches.map((w) => w.guild_id)].filter(Boolean))] as string[];
-  const { data: names = {} } = useQuery({
+  // Nom et image de chaque quête ou guilde visée : l'image aide à reconnaître d'un coup d'œil (PA, 28/12).
+  const { data: targetsInfo = {} } = useQuery({
     queryKey: ["assistant-proposal-targets", questIds, guildIds],
     enabled: questIds.length + guildIds.length > 0,
     queryFn: async () => {
-      const out: Record<string, string> = {};
+      const out: Record<string, { name: string; image: string | null }> = {};
       if (questIds.length) {
-        const { data } = await supabase.from("quests").select("id, title").in("id", questIds);
-        for (const q of data ?? []) out[`q:${q.id}`] = q.title;
+        const { data } = await supabase.from("quests").select("id, title, cover_image_url").in("id", questIds);
+        for (const q of data ?? []) out[`q:${q.id}`] = { name: q.title, image: q.cover_image_url ?? null };
       }
       if (guildIds.length) {
-        const { data } = await supabase.from("guilds").select("id, name").in("id", guildIds);
-        for (const g of data ?? []) out[`g:${g.id}`] = g.name;
+        const { data } = await supabase.from("guilds").select("id, name, logo_url").in("id", guildIds);
+        for (const g of data ?? []) out[`g:${g.id}`] = { name: g.name, image: g.logo_url ?? null };
       }
       return out;
     },
   });
+  const names: Record<string, string> = Object.fromEntries(Object.entries(targetsInfo).map(([k, v]) => [k, v.name]));
   const { data: settings } = useQuery({
     queryKey: ["assistant-settings", userId],
     queryFn: async () => {
@@ -215,6 +218,54 @@ export function AssistantTab({ userId }: { userId: string }) {
         <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
       </section>
 
+      <MyAgentsStrip userId={userId} />
+
+      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
+        <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
+        <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
+        {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
+          <ul className="space-y-3">
+            {watches.map((w) => (
+              <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{w.label}</span>
+                  {!w.active && <Badge variant="outline" className="text-[11px]">{t("assistantTab.watches.paused")}</Badge>}
+                  <select
+                    className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
+                    value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
+                    onChange={(e) => updateWatch(w, { cadence: e.target.value as AssistantWatch["cadence"] })}
+                  >
+                    {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
+                  </select>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
+                  {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
+                </p>
+                {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
+                <p className="text-xs text-muted-foreground">
+                  {w.last_run_at
+                    ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
+                    : t("assistantTab.watches.neverRun")}
+                  {w.last_run_note && ` · ${w.last_run_note}`}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" className="h-8 gap-1"
+                    onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
+                    <Copy className="h-3.5 w-3.5" />{t("assistantTab.watches.copy")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
+                    {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => deleteWatch(w)}><Trash2 className="h-3.5 w-3.5" />{t("assistantTab.watches.delete")}</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <AssumedNeedsReview userId={userId} />
       <LieuNeedProposals userId={userId} />
 
@@ -227,7 +278,12 @@ export function AssistantTab({ userId }: { userId: string }) {
           : pending.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.none")}</p>
           : targets.map((key) => (
             <div key={key} className="rounded-2xl border border-border p-4 space-y-3">
-              <Link to={hrefOf(key)} className="font-medium hover:text-primary">{nameOf(key)}</Link>
+              <Link to={hrefOf(key)} className="flex items-center gap-2.5 font-medium hover:text-primary">
+                {targetsInfo[key]?.image
+                  ? <img src={targetsInfo[key]!.image!} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" loading="lazy" />
+                  : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{nameOf(key).slice(0, 1).toUpperCase()}</span>}
+                <span className="min-w-0 truncate">{nameOf(key)}</span>
+              </Link>
               <ul className="space-y-2">
                 {pending.filter((p) => targetOf(p) === key).map((p) => {
                   const edit = editing[p.id];
@@ -331,54 +387,14 @@ export function AssistantTab({ userId }: { userId: string }) {
         );
       })()}
 
-      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-        <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
-        <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
-        {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
-          <ul className="space-y-3">
-            {watches.map((w) => (
-              <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{w.label}</span>
-                  {!w.active && <Badge variant="outline" className="text-[11px]">{t("assistantTab.watches.paused")}</Badge>}
-                  <select
-                    className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
-                    value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
-                    onChange={(e) => updateWatch(w, { cadence: e.target.value as AssistantWatch["cadence"] })}
-                  >
-                    {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
-                  </select>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
-                  {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
-                </p>
-                {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
-                <p className="text-xs text-muted-foreground">
-                  {w.last_run_at
-                    ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
-                    : t("assistantTab.watches.neverRun")}
-                  {w.last_run_note && ` · ${w.last_run_note}`}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" className="h-8 gap-1"
-                    onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
-                    <Copy className="h-3.5 w-3.5" />{t("assistantTab.watches.copy")}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
-                    {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => deleteWatch(w)}><Trash2 className="h-3.5 w-3.5" />{t("assistantTab.watches.delete")}</Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
-      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-        <h2 className="font-display font-semibold">{t("assistantTab.autoTitle")}</h2>
+      {/* Réglage rare : replié, on l'ouvre si on veut (PA, 28/12). */}
+      <details className="group rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <h2 className="font-display font-semibold">{t("assistantTab.autoTitle")}</h2>
+          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-3 space-y-3">
         <p className="text-sm text-muted-foreground">{t("assistantTab.autoHint")}</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {AUTO_KINDS.map((k) => (
@@ -393,12 +409,16 @@ export function AssistantTab({ userId }: { userId: string }) {
           <span><span className="font-medium">{t("assistantTab.autoInternal")}</span><span className="block text-xs text-muted-foreground">{t("assistantTab.autoInternalHint")}</span></span>
         </label>
         <p className="text-xs text-muted-foreground">{t("assistantTab.autoNever")}</p>
-      </section>
+        </div>
+      </details>
 
       {done.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="font-display font-semibold">{t("assistantTab.doneTitle")}</h2>
-          <ul className="space-y-1">
+        <details className="group space-y-2 [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <h2 className="font-display font-semibold">{t("assistantTab.doneTitle")}</h2>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <ul className="mt-2 space-y-1">
             {done.map((p) => (
               <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="text-[11px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
@@ -413,7 +433,7 @@ export function AssistantTab({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
     </div>
   );

@@ -15359,7 +15359,9 @@
       "quest_escrow_remainder_one": "{{count}} reste de séquestre à distribuer ou rendre",
       "quest_escrow_remainder_other": "{{count}} restes de séquestre à distribuer ou rendre",
       "quest_cohost_one": "{{count}} quête propose à votre structure de la co-organiser",
-      "quest_cohost_other": "{{count}} quêtes proposent à votre structure de les co-organiser"
+      "quest_cohost_other": "{{count}} quêtes proposent à votre structure de les co-organiser",
+      "need_suggestion_one": "{{count}} besoin supposé à valider dans vos quêtes",
+      "need_suggestion_other": "{{count}} besoins supposés à valider dans vos quêtes"
     },
     "actions": {
       "booking": "Répondre",
@@ -15381,7 +15383,8 @@
       "territory_steward_invitation": "Répondre",
       "need_response_invitation": "Répondre",
       "quest_escrow_remainder": "Décider",
-      "quest_cohost": "Répondre"
+      "quest_cohost": "Répondre",
+      "need_suggestion": "Valider"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
@@ -16956,6 +16959,13 @@
       "deleted": "Veille supprimée",
       "limitHint": "{{count}} veilles actives au plus : mettez-en une en pause pour en reprendre une autre.",
       "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci."
+    },
+    "pendingBadge": "{{count}} en attente",
+    "agents": {
+      "title": "Mes agents",
+      "all": "Tous mes agents",
+      "catalogue": "Catalogue d'agents",
+      "none": "Aucun agent recruté pour l'instant. Le catalogue en propose pour la veille, la rédaction, la stratégie…"
     }
   },
   "methodologyProposals": {
@@ -18507,11 +18517,12 @@
   },
   "spaceGroups": {
     "tasks": "Tâches",
+    "assistant": "Assistant",
     "quests": "Quêtes",
     "teams": "Structures",
     "services": "Services et agenda",
     "wallet": "Portefeuille",
-    "more": "Plus"
+    "starred": "Favoris"
   },
   "entityTabs": {
     "about": "À propos",

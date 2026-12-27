@@ -19,6 +19,7 @@ export type PendingKind =
   | "skill_to_confirm"
   | "quest_proposal"
   | "assistant_proposal"
+  | "need_suggestion"
   | "entity_edit"
   | "territory_steward"
   | "territory_steward_invitation"
@@ -57,6 +58,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "free_seat",
   "integration_draft",
   "assistant_proposal",
+  "need_suggestion",
   "skill_to_confirm",
 ];
 
@@ -93,6 +95,8 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "quest_proposal":
       return `/guilds/${id}/settings?tab=quest-proposals`;
     case "assistant_proposal":
+    case "need_suggestion":
+      // Les besoins supposés se valident en tête de Mon espace › Assistant (audit UX du 28/12).
       return "/work?tab=assistant";
     case "entity_edit":
       // Le panneau des suggestions, en haut de la fiche, pour ses responsables.
