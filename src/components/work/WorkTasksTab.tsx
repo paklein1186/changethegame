@@ -40,7 +40,6 @@ import { ConfettiSpark } from "@/components/home/ConfettiSpark";
 import { useTranslation } from "react-i18next";
 import { translateTaskStatus } from "@/lib/entityLabels";
 import { matchesSearch } from "@/lib/searchText";
-import { ToastAction } from "@/components/ui/toast";
 import {
   logSubtaskContribution, removeSubtaskContribution, writeOutcome, writeTaskStatus,
   type TaskStatus as WorkTaskStatus, type WriteOutcome,
@@ -392,7 +391,7 @@ export function WorkTasksTab() {
 
   const isLoading = loadingPersonal || loadingQuests || loadingSubtasks;
 
-  // ── Actions (same logic as MyTaskBoard) ──
+  // ── Actions ──
   const addTask = async () => {
     if (!newTitle.trim()) return;
     setAdding(true);
@@ -488,11 +487,7 @@ export function WorkTasksTab() {
       toast({
         title: t("uiWorkTasksTab.taskDone"),
         description: task.title,
-        action: (
-          <ToastAction altText={t("uiWorkTasksTab.undo")} onClick={() => undoDone(task, prevStatus, contributionId)}>
-            {t("uiWorkTasksTab.undo")}
-          </ToastAction>
-        ),
+        action: { label: t("uiWorkTasksTab.undo"), onClick: () => undoDone(task, prevStatus, contributionId) },
       });
     }
     await refreshTasks(task.source);
