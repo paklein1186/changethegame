@@ -226,10 +226,13 @@ export function UnitAgentsTab({ unitType, unitId, unitName, isAdmin, parentGuild
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 opacity-0 group-hover:opacity-100 text-destructive"
+                    className="h-9 w-9 sm:h-7 sm:w-7 text-destructive sm:opacity-60 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     title={t("agentsUi.detach")}
+                    aria-label={t("agentsUi.detach")}
                     onClick={(e) => {
                       e.stopPropagation();
+                      // Visible au clavier et au toucher, et confirmé (audit UX du 28/12) : il partait au premier clic.
+                      if (!window.confirm(t("agentsUi.detachConfirm", { name: ua.agents?.name ?? "" }))) return;
                       removeAgent.mutate(ua.id);
                     }}
                   >
@@ -331,16 +334,16 @@ function AgentManageBar({ ua, unitType, userId, onEdit, onSync, onFreeFor }: {
   return (
     <div className="mt-2 space-y-2" onClick={(e) => e.stopPropagation()}>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onEdit}>
+        <Button size="sm" variant="outline" className="h-9 sm:h-7 text-xs" onClick={onEdit}>
           <Pencil className="h-3 w-3 mr-1" /> {t("agentsUi.edit")}
         </Button>
         {ua.agents?.sync_enabled && (
           <>
-            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={!!running} onClick={() => start(true)}>
+            <Button size="sm" variant="outline" className="h-9 sm:h-7 text-xs" disabled={!!running} onClick={() => start(true)}>
               {running === "simulate" && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
               {t("agentsUi.simulateSync")}
             </Button>
-            <Button size="sm" variant="outline" className="h-7 text-xs" disabled={!!running} onClick={() => start(false)}>
+            <Button size="sm" variant="outline" className="h-9 sm:h-7 text-xs" disabled={!!running} onClick={() => start(false)}>
               {running === "sync" && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
               {t("agentsUi.syncNow")}
             </Button>
@@ -357,7 +360,7 @@ function AgentManageBar({ ua, unitType, userId, onEdit, onSync, onFreeFor }: {
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">{t("agentsUi.freeForLabel")}</span>
           <Select value={ua.free_for ?? "nobody"} onValueChange={onFreeFor}>
-            <SelectTrigger className="h-7 w-auto text-xs gap-1"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-9 sm:h-7 w-auto text-xs gap-1"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="nobody">{t("agentForm.freeForNobody")}</SelectItem>
               <SelectItem value="admins">{t("agentForm.freeForAdmins", { unit })}</SelectItem>
@@ -541,7 +544,7 @@ export function UnitAgentChat({ agent, unitType, unitId, unitName, freeForMe }: 
         {needsTopUp && (
           <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-warning/60 bg-warning/10 px-3 py-2 text-xs text-warning-foreground ">
             <span>{t("agentsUi.needsTopUp")}</span>
-            <Button size="sm" className="h-7 text-xs" asChild><Link to="/me/credits">{t("agentsUi.topUp")}</Link></Button>
+            <Button size="sm" className="h-9 sm:h-7 text-xs" asChild><Link to="/me/credits">{t("agentsUi.topUp")}</Link></Button>
           </div>
         )}
         {deepPrice > 0 && (

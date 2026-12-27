@@ -273,7 +273,7 @@ function PersonalExcerptItem({ excerpt, onDelete, onUpvote, onReport }: { excerp
           <Badge variant="outline" className="text-[11px]">{excerpt.is_from_agent ? t("uiMyStarredExcerpts.agent") : t("uiMyStarredExcerpts.human")}</Badge>
           <span className="text-[11px] text-muted-foreground">{formatDistanceToNow(new Date(excerpt.created_at), { addSuffix: true })}</span>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><button className="text-muted-foreground hover:text-foreground"><MoreHorizontal className="h-3.5 w-3.5" /></button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><button type="button" aria-label={t("iconLabels.moreActions")} className="inline-flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><MoreHorizontal className="h-3.5 w-3.5" /></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="text-xs">
               <DropdownMenuItem onClick={onReport} className="text-xs gap-2"><Flag className="h-3 w-3" /> {t("uiMyStarredExcerpts.report")}</DropdownMenuItem>
               <DropdownMenuItem onClick={onDelete} className="text-xs text-destructive gap-2"><Trash2 className="h-3 w-3" /> {t("uiMyStarredExcerpts.delete")}</DropdownMenuItem>

@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { type TabDefinition } from "@/components/SortableTabsList";
 import { cn } from "@/lib/utils";
-import { SPACE_GROUPS, spaceGroupOf } from "@/lib/spaceTabs";
+import { SPACE_GROUPS } from "@/lib/spaceTabs";
+import { TabGroupsRow } from "@/components/common/TabGroupsRow";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
@@ -293,7 +294,7 @@ export default function WorkHub() {
           <div className="space-y-6">
             {(drafts?.quests || []).length > 0 && (
               <div>
-                <h3 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.questDrafts")}</h3>
+                <h2 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.questDrafts")}</h2>
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.quests || []).map((q: any, i: number) => (
                     <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
@@ -314,7 +315,7 @@ export default function WorkHub() {
             )}
             {(drafts?.guilds || []).length > 0 && (
               <div>
-                <h3 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.guildDrafts")}</h3>
+                <h2 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.guildDrafts")}</h2>
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.guilds || []).map((g: any, i: number) => (
                     <motion.div key={g.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
@@ -335,7 +336,7 @@ export default function WorkHub() {
             )}
             {(drafts?.services || []).length > 0 && (
               <div>
-                <h3 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.serviceDrafts")}</h3>
+                <h2 className="font-display font-semibold text-lg mb-3 flex items-center gap-2"><FileEdit className="h-4 w-4" /> {t("tabs.serviceDrafts")}</h2>
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.services || []).map((s: any, i: number) => (
                     <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
@@ -393,41 +394,14 @@ const SUB_TAB_LABELS: Record<string, string> = {
  */
 function SpaceTabsList({ tabs, active, onSelect }: { tabs: TabDefinition[]; active: string; onSelect: (tab: string) => void }) {
   const { t } = useTranslation();
-  const group = spaceGroupOf(active);
-  const byKey = new Map(tabs.map((d) => [d.value, d]));
+  const present = new Set(tabs.map((d) => d.value));
+  const groups = SPACE_GROUPS.map((g) => ({ key: g.key, label: t(`spaceGroups.${g.key}`), tabs: g.tabs }));
+  const subLabels = Object.fromEntries(
+    Object.entries(SUB_TAB_LABELS).filter(([key]) => present.has(key)).map(([key, label]) => [key, t(label)]),
+  );
   return (
-    <div className="mb-6 space-y-2">
-      <div role="tablist" aria-label={t("work.title")} className="flex gap-1 overflow-x-auto scrollbar-none border-b border-border">
-        {SPACE_GROUPS.map((g) => {
-          const selected = g.key === group.key;
-          return (
-            <button
-              key={g.key}
-              role="tab"
-              aria-selected={selected}
-              onClick={() => onSelect(selected ? active : g.tabs[0])}
-              className={cn(
- "shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors",
-                selected ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`spaceGroups.${g.key}`)}
-            </button>
-          );
-        })}
-      </div>
-      {group.tabs.length > 1 && (
-        <div className="flex flex-wrap gap-1.5">
-          {group.tabs.map((key) => {
-            if (!byKey.has(key)) return null;
-            return (
-              <Button key={key} size="sm" variant={key === active ? "secondary" : "ghost"} className="h-8 text-xs" onClick={() => onSelect(key)}>
-                {t(SUB_TAB_LABELS[key])}
-              </Button>
-            );
-          })}
-        </div>
-      )}
+    <div className="mb-6">
+      <TabGroupsRow groups={groups} subLabels={subLabels} active={active} onSelect={onSelect} ariaLabel={t("work.title")} />
     </div>
   );
 }

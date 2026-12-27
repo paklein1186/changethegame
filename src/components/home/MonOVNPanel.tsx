@@ -191,12 +191,12 @@ export function MonOVNPanel({ userId }: Props) {
           </CardHeader>
           <CardContent>
             {data.barData.length > 0 ? (
-              <div className="h-[180px]">
+              <div className="h-[180px]" role="img" aria-label={`${t("uiMonOVNPanel.xpByGuild")} : ${data.barData.map((b: any) => `${b.name} ${b.xp} XP`).join(", ")}`}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.barData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis type="number" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
-                    <YAxis dataKey="name" type="category" width={90} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                    <YAxis dataKey="name" type="category" width={90} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
                     <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
                     <Bar dataKey="xp" name="XP" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
                   </BarChart>

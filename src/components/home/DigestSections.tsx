@@ -30,14 +30,14 @@ async function loadSections(uid: string): Promise<Section[]> {
 
   return [
     { id: "agenda", get label() { return i18n.t("uiDigestSections.agenda"); }, icon: CalendarDays, items: [
-      ...(events.data ?? []).map((e: any) => ({ key: `evt:${e.id}`, title: e.title, sub: `Événement · ${day(e.start_at)}`, href: `/guilds/${e.guild_id}`, date: e.start_at })),
-      ...(rituals.data ?? []).map((r: any) => ({ key: `rit:${r.id}:${r.next_occurrence}`, title: r.title, sub: `Réunion · ${day(r.next_occurrence)}`, href: `/guilds/${r.guild_id}`, date: r.next_occurrence })),
+      ...(events.data ?? []).map((e: any) => ({ key: `evt:${e.id}`, title: e.title, sub: i18n.t("uiDigestSections.eventOn", { date: day(e.start_at) }), href: `/guilds/${e.guild_id}`, date: e.start_at })),
+      ...(rituals.data ?? []).map((r: any) => ({ key: `rit:${r.id}:${r.next_occurrence}`, title: r.title, sub: i18n.t("uiDigestSections.meetingOn", { date: day(r.next_occurrence) }), href: `/guilds/${r.guild_id}`, date: r.next_occurrence })),
     ] },
-    { id: "decisions", label: "Décisions à rendre", icon: Vote, items: [
-      ...(polls.data ?? []).map((p: any) => ({ key: `poll:${p.id}`, title: p.question, sub: p.closes_at ? `Sondage · clôture ${day(p.closes_at)}` : "Sondage ouvert", href: `/guilds/${p.entity_id}`, date: p.created_at })),
+    { id: "decisions", get label() { return i18n.t("uiDigestSections.decisions"); }, icon: Vote, items: [
+      ...(polls.data ?? []).map((p: any) => ({ key: `poll:${p.id}`, title: p.question, sub: p.closes_at ? i18n.t("uiDigestSections.pollCloses", { date: day(p.closes_at) }) : i18n.t("uiDigestSections.pollOpen"), href: `/guilds/${p.entity_id}`, date: p.created_at })),
       // Les propositions d'aide à valider sont déjà dans « À traiter » (need_response) : plus de doublon ici.
     ] },
-    { id: "trust", get label() { return i18n.t("uiDigestSections.confiance"); }, icon: ShieldCheck, items: (trust.data ?? []).map((t: any) => ({ key: `trust:${t.id}`, title: "Nouvelle attestation reçue", sub: String(t.edge_type).replace(/_/g, " "), href: `/users/${t.created_by}`, date: t.created_at })) },
+    { id: "trust", get label() { return i18n.t("uiDigestSections.confiance"); }, icon: ShieldCheck, items: (trust.data ?? []).map((t: any) => ({ key: `trust:${t.id}`, title: i18n.t("uiDigestSections.newAttestation"), sub: String(t.edge_type).replace(/_/g, " "), href: `/users/${t.created_by}`, date: t.created_at })) },
   ];
 }
 
