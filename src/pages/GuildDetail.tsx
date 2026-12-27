@@ -1,4 +1,5 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { EntityMoreActions } from "@/components/common/EntityMoreActions";
 import { showsInternalEconomy } from "@/lib/publicEconomy";
 import { notifText } from "@/lib/notificationText";
 import { GuildMemberSectors } from "@/components/guild/GuildMemberSectors";
@@ -40,7 +41,6 @@ import { CommentThread } from "@/components/CommentThread";
 import { PlanLimitBadge } from "@/components/PlanLimitBadge";
 import { usePlanLimits } from "@/hooks/usePlanLimits";
 import { CommentTargetType, FollowTargetType, GuildJoinPolicy, OnlineLocationType, ReportTargetType } from "@/types/enums";
-import { ReportButton } from "@/components/ReportButton";
 import { AutoGuildBanner } from "@/components/guild/AutoGuildBanner";
 import { DraftBanner } from "@/components/DraftBanner";
 import { PiContextSetter } from "@/components/assistant/PiContextSetter";
@@ -80,8 +80,6 @@ import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions
 import { guildDuesMode, hidesInternalEconomy } from "@/lib/guildSettingsSections";
 import { InviteLinkButton } from "@/components/InviteLinkButton";
 import { useRememberInviteRef } from "@/hooks/useInviteRef";
-import { ShareLinkButton } from "@/components/ShareLinkButton";
-import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { GuildFirstSteps } from "@/components/guild/GuildFirstSteps";
 import { TrustNodeType } from "@/types/enums";
 import { TopTrustedMembers } from "@/components/trust/TopTrustedMembers";
@@ -658,9 +656,11 @@ function GuildDetailView() {
               {isMember && !isAdmin && <Button size="sm" variant="ghost" onClick={leaveGuild}><UserMinus className="h-4 w-4 mr-1" /> {t("guildHeader.leave")}</Button>}
               {isAdmin && <Button size="sm" variant="outline" asChild><Link to={`/guilds/${guild.id}/settings`}><Settings className="h-4 w-4 mr-1" /> {t("guildHeader.settings")}</Link></Button>}
               {isAdmin && <InviteLinkButton entityType="guild" entityId={guild.id} entityName={guild.name} />}
-              <ShareLinkButton entityType="guild" entityId={guild.id} entityName={guild.name} />
-              {isLoggedIn && <GiveTrustButton targetNodeType={TrustNodeType.GUILD} targetNodeId={guild.id} targetName={guild.name} contextGuildId={guild.id} />}
-              {isLoggedIn && <ReportButton targetType={ReportTargetType.GUILD} targetId={guild.id} />}
+              <EntityMoreActions
+                share={{ entityType: "guild", entityId: guild.id, entityName: guild.name }}
+                trust={isLoggedIn ? { targetNodeType: TrustNodeType.GUILD, targetNodeId: guild.id, targetName: guild.name, contextGuildId: guild.id } : undefined}
+                report={isLoggedIn ? { targetType: ReportTargetType.GUILD, targetId: guild.id } : undefined}
+              />
             </div>}
         </div>
         <div className="flex flex-wrap gap-1.5 mt-3">
@@ -685,8 +685,8 @@ function GuildDetailView() {
         <div className="flex items-center gap-1">
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("entityTabs.about")}</TabsTrigger>
-            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
+            <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             {mainTabs.includes("methodologies") && (
               <TabsTrigger value="methodologies"><BookOpen className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.methodologies")}</TabsTrigger>
             )}

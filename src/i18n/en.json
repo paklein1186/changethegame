@@ -18510,7 +18510,8 @@
     "network": "Network",
     "activity": "Activity",
     "more": "More",
-    "book": "Book"
+    "book": "Book",
+    "moreActions": "More actions"
   },
   "status": {
     "PENDING": "Pending",

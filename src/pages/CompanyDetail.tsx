@@ -1,4 +1,7 @@
 import { EntityCompletionPanel } from "@/components/completion/EntityCompletionPanel";
+import { GroupedTabsList } from "@/components/common/GroupedTabsList";
+import { COMPANY_TAB_GROUPS } from "@/lib/entityTabGroups";
+import { EntityMoreActions } from "@/components/common/EntityMoreActions";
 import { useParams, Link, useNavigate, useSearchParams, useLocation, Navigate } from "react-router-dom";
 import { CompanyClaimBanner } from "@/components/company/CompanyClaimBanner";
 import { availableTab, resolveTab } from "@/lib/tabAliases";
@@ -10,14 +13,9 @@ import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { translateTopicName, translateCompanySize } from "@/lib/entityLabels";
-import { ShareLinkButton } from "@/components/ShareLinkButton";
-import {
-  ArrowLeft, Building2, MapPin, Zap, Plus, Heart, Pencil, Settings,
-  Compass, Bot, Users, Briefcase, Clock, Euro, Trash2, Loader2, Handshake, ListChecks,
-  LayoutList, LayoutGrid, Shield,
-} from "lucide-react";
+import { ArrowLeft, MapPin, Zap, Plus, Heart, Pencil, Settings, Compass, Users, Clock, Euro, Trash2, Loader2, ListChecks, LayoutList, LayoutGrid } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +33,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFollow } from "@/hooks/useFollow";
 import { useToast } from "@/hooks/use-toast";
 import { CommentTargetType, FollowTargetType, OnlineLocationType, TrustNodeType } from "@/types/enums";
-import { GiveTrustButton } from "@/components/GiveTrustButton";
 import { isAdmin as checkIsGlobalAdmin } from "@/lib/admin";
 import { IntegrationOrigin } from "@/components/entity/IntegrationOrigin";
 import { EntityEditSuggestions } from "@/components/entity/EntityEditSuggestions";
@@ -256,8 +253,10 @@ export default function CompanyDetail() {
                   </Button>
                 )
               )}
-              <ShareLinkButton entityType="company" entityId={company.id} entityName={company.name} />
-              {isLoggedIn && <GiveTrustButton targetNodeType={TrustNodeType.PARTNER_ENTITY} targetNodeId={company.id} targetName={company.name} />}
+              <EntityMoreActions
+                share={{ entityType: "company", entityId: company.id, entityName: company.name }}
+                trust={isLoggedIn ? { targetNodeType: TrustNodeType.PARTNER_ENTITY, targetNodeId: company.id, targetName: company.name } : undefined}
+              />
               {isAdmin && (
                 <>
                   <Button size="sm" variant="outline" onClick={openEdit}><Pencil className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.edit")}</Button>
@@ -292,17 +291,23 @@ export default function CompanyDetail() {
       </motion.div>
 
       <Tabs value={activeCompanyTab} onValueChange={(v) => { if (!isLoggedIn && v !== "overview" && v !== "quests") { setAuthPromptAction("explore this organization"); setAuthPromptOpen(true); return; } setActiveCompanyTab(v); }}>
-        <TabsList>
-          <TabsTrigger value="overview"><Building2 className="h-4 w-4 mr-1" /> {t("entityTabs.about")}</TabsTrigger>
-          <TabsTrigger value="members"><Users className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.members")}{members.length})</TabsTrigger>
-          <TabsTrigger value="quests"><Compass className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.quests")}{quests.length})</TabsTrigger>
-          <TabsTrigger value="services"><Briefcase className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.services")}{services.length})</TabsTrigger>
-          <TabsTrigger value="jobs"><Briefcase className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.jobs")}{(companyJobs ?? []).length})</TabsTrigger>
-          <TabsTrigger value="partnerships"><Handshake className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.partners")}</TabsTrigger>
-          <TabsTrigger value="trust"><Shield className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.trust")}</TabsTrigger>
-          <TabsTrigger value="wall">{t("uiCompanyDetail.wall")}</TabsTrigger>
-          {isMember && <TabsTrigger value="ai-chat"><Bot className="h-4 w-4 mr-1" /> {t("uiCompanyDetail.chatAi")}</TabsTrigger>}
-        </TabsList>
+        {/* À propos · Travail · Réseau · Activité · Plus (décision de PA du 26/12) ; les anciens ?tab= restent des sous-onglets. */}
+        <GroupedTabsList
+          groups={COMPANY_TAB_GROUPS}
+          active={activeCompanyTab}
+          onSelect={(v) => { if (!isLoggedIn && v !== "overview" && v !== "quests") { setAuthPromptAction("explore this organization"); setAuthPromptOpen(true); return; } setActiveCompanyTab(v); }}
+          labels={{
+            overview: t("entityTabs.about"),
+            quests: <>{t("uiCompanyDetail.quests")}{quests.length})</>,
+            services: <>{t("uiCompanyDetail.services")}{services.length})</>,
+            jobs: <>{t("uiCompanyDetail.jobs")}{(companyJobs ?? []).length})</>,
+            members: <>{t("uiCompanyDetail.members")}{members.length})</>,
+            partnerships: t("uiCompanyDetail.partners"),
+            trust: t("uiCompanyDetail.trust"),
+            wall: t("uiCompanyDetail.wall"),
+            ...(isMember ? { "ai-chat": t("uiCompanyDetail.chatAi") } : {}),
+          }}
+        />
 
         {/* Overview */}
         <TabsContent value="overview" className="mt-6 space-y-6">
