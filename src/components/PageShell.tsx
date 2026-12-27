@@ -29,7 +29,7 @@ export function PageShell({ children, bare }: PageShellProps) {
       <AppNav />
       <DemoFeveBanner />
       <OnboardingReminderBanner />
-      <main className={`flex-1 container py-4 sm:py-8 px-3 sm:px-4 ${hasBottomBar ? "pb-20" : ""}`}>{children}</main>
+      <main className={`flex-1 container py-4 sm:py-8 px-3 sm:px-4 ${hasBottomBar ? "pb-36" : ""}`}>{children}</main>
       <SiteFooter />
     </div>
   );

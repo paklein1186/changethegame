@@ -46,12 +46,15 @@ export function PiFloatingButton() {
     <button
       onClick={togglePiPanel}
       className={cn(
- "fixed bottom-20 md:bottom-4 left-4 z-50 flex flex-col items-center justify-center rounded-full shadow-lg transition-all duration-200 hover:scale-110",
+ "fixed bottom-20 md:bottom-4 left-4 z-50 flex flex-col items-center justify-center rounded-full shadow-lg transition-all duration-200 motion-safe:hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         isOpen
           ? "w-10 h-10 bg-primary text-primary-foreground"
           : "w-10 h-10 bg-primary/90 text-primary-foreground hover:bg-primary"
       )}
-      aria-label={t("pi.openPi")}
+      type="button"
+      data-pi-toggle
+      aria-label={isOpen ? t("pi.closePi") : t("pi.openPi")}
+      aria-expanded={isOpen}
       title={t("pi.piTitle")}
     >
       <Sparkles className="h-4 w-4" />

@@ -75,7 +75,7 @@ function Sparkline({ values, color = "stroke-primary" }: { values: number[]; col
     return `${x},${y}`;
   }).join(" ");
   return (
-    <svg width={w} height={h} className="shrink-0">
+    <svg width={w} height={h} className="shrink-0" aria-hidden="true">
       <polyline points={points} fill="none" className={cn(color, "opacity-60")} strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   );
@@ -425,7 +425,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
                 <>
                   <div className="flex items-center gap-4">
                     <div className="relative h-16 w-16 shrink-0">
-                      <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+                      <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90" role="img" aria-label={`${t("livingDashboard.healthIndex")} : ${d.avg_health_index}/100`}>
                         <circle cx="18" cy="18" r="15.9" fill="none" className="stroke-muted" strokeWidth="3" />
                         <circle cx="18" cy="18" r="15.9" fill="none"
                           className={cn(

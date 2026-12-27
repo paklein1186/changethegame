@@ -98,7 +98,7 @@ import { PendingAffiliationRequests } from "@/components/entity/PendingAffiliati
 import { PendingSiteQuests } from "@/components/guild/PendingSiteQuests";
 import { GuildQuestNeeds } from "@/components/guild/GuildQuestNeeds";
 import { GuildQuestResources } from "@/components/guild/GuildQuestResources";
-import { BookOpen, Leaf, Loader2, Megaphone, Network } from "lucide-react";
+import { BookOpen, Leaf, Loader2, Megaphone, MessagesSquare, Network } from "lucide-react";
 import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboarding/ContextualHint";
 import { usePersona } from "@/hooks/usePersona";
 import { GuildMembershipCard } from "@/components/guild/GuildMembershipCard";
@@ -275,7 +275,7 @@ function AIStudioPanel({ guild, isAdmin, isMember }: {
   const [mode, setMode] = useState<AIMode>("chat");
 
   const modes: { key: AIMode; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
-    { key: "chat", label: t("guildActivity.aiModes.chat"), icon: <Bot className="h-3.5 w-3.5" /> },
+    { key: "chat", label: t("guildActivity.aiModes.chat"), icon: <MessagesSquare className="h-3.5 w-3.5" /> },
     { key: "tools", label: t("guildActivity.aiModes.tools"), icon: <Sparkles className="h-3.5 w-3.5" /> },
     { key: "memory", label: t("guildActivity.aiModes.memory"), icon: <Brain className="h-3.5 w-3.5" /> },
     { key: "agents", label: t("guildActivity.aiModes.agents"), icon: <Bot className="h-3.5 w-3.5" />, adminOnly: true },
@@ -290,12 +290,14 @@ function AIStudioPanel({ guild, isAdmin, isMember }: {
   return (
     <div className="space-y-4">
       {/* Mode toggle bar */}
-      <div className="inline-flex items-center gap-1 rounded-lg bg-muted p-1">
+      <div role="group" aria-label={t("guildActivity.aiModes.label")} className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1">
         {visibleModes.map((m) => (
           <button
             key={m.key}
+            type="button"
+            aria-pressed={mode === m.key}
             onClick={() => setMode(m.key)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 min-h-10 sm:min-h-8 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               mode === m.key
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"

@@ -86,6 +86,35 @@ export function PiPanel() {
     [width, setWidth]
   );
 
+  // Sur téléphone le panneau couvre l'écran : c'est une fenêtre modale (audit UX du 28/12). Le focus y entre à
+  // l'ouverture, y reste (Tab boucle), Échap le ferme, et il revient au bouton de Pi à la fermeture.
+  const modal = !!session && isOpen && isMobile;
+  useEffect(() => {
+    if (!modal) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusables = () =>
+      Array.from(panelRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? []).filter((el) => el.offsetParent !== null);
+    const raf = requestAnimationFrame(() => (focusables()[0] ?? panelRef.current)?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); closePiPanel(); return; }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("keydown", onKey);
+      const toggle = document.querySelector<HTMLElement>("[data-pi-toggle]");
+      (toggle ?? previous)?.focus?.();
+    };
+  }, [modal, closePiPanel]);
+
   // On desktop, PiDesktopPanel handles it — this panel is for mobile/tablet only
   if (!session || !isOpen || !isMobile) return null;
 
@@ -122,7 +151,9 @@ export function PiPanel() {
               !isFullscreen && "shadow-[4px_0_12px_rgba(0,0,0,0.06)]"
             )}
             style={{ width: isFullscreen ? undefined : panelWidth }}
-            role="complementary"
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
             aria-label={t("pi.panelLabel")}
           >
             {/* Resize handle on right edge (desktop only) */}

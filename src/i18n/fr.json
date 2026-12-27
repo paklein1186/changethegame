@@ -3569,7 +3569,8 @@
       "carbonStock": "Stock de carbone",
       "changeRate": "Taux de changement",
       "disturbances": "Perturbations"
-    }
+    },
+    "healthIndex": "Indice de santé"
   },
   "questGrid": {
     "questNature": {
@@ -3869,7 +3870,8 @@
       "tools": "Outils",
       "memory": "Mémoire",
       "agents": "Agents",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "label": "Modes du Studio IA"
     },
     "more": {
       "trigger": "Plus",
@@ -4423,7 +4425,8 @@
     "syncNewTerritories": "Nouveaux territoires : {{list}}.",
     "deepMode": "Réponse approfondie",
     "deepOn": "modèle plus puissant, analyse plus longue · {{price}} crédits",
-    "deepOff": "+ {{price}} crédits par message"
+    "deepOff": "+ {{price}} crédits par message",
+    "detachConfirm": "Retirer {{name}} de cet espace ? L'agent reste dans le catalogue."
   },
   "agentOverview": {
     "published": "Publié",
@@ -13869,7 +13872,13 @@
     "confiance": "Confiance",
     "toutMarquerLu": "Tout marquer lu",
     "marquerLu": "Marquer lu",
-    "marquerCommeLu": "Marquer comme lu"
+    "marquerCommeLu": "Marquer comme lu",
+    "eventOn": "Événement · {{date}}",
+    "meetingOn": "Réunion · {{date}}",
+    "decisions": "Décisions à rendre",
+    "pollCloses": "Sondage · clôture {{date}}",
+    "pollOpen": "Sondage ouvert",
+    "newAttestation": "Nouvelle attestation reçue"
   },
   "uiContractRichEditor": {
     "bold": "Gras",
@@ -18581,7 +18590,11 @@
     "dictate": "Dicter",
     "emoji": "Émoji",
     "save": "Enregistrer",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "showSecret": "Afficher la clé",
+    "hideSecret": "Masquer la clé"
   },
   "commonText": {
     "label": {

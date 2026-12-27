@@ -194,7 +194,7 @@ function PortalCustomizationSection({ territoryId, territoryName }: SectionProps
               <div key={i} className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-muted text-[11px]">
                 <Image className="h-3 w-3 text-muted-foreground" />
                 <span className="truncate max-w-[120px] text-muted-foreground">{url.split("/").pop()}</span>
-                <button onClick={() => setImageUrls(p => p.filter((_, j) => j !== i))} className="hover:text-destructive">
+                <button type="button" aria-label={t("iconLabels.remove")} title={t("iconLabels.remove")} onClick={() => setImageUrls(p => p.filter((_, j) => j !== i))} className="inline-flex h-7 w-7 items-center justify-center rounded hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>

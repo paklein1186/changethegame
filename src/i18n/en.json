@@ -3569,7 +3569,8 @@
       "carbonStock": "Carbon Stock",
       "changeRate": "Change Rate",
       "disturbances": "Disturbances"
-    }
+    },
+    "healthIndex": "Health index"
   },
   "questGrid": {
     "questNature": {
@@ -3869,7 +3870,8 @@
       "tools": "Tools",
       "memory": "Memory",
       "agents": "Agents",
-      "settings": "Settings"
+      "settings": "Settings",
+      "label": "AI Studio modes"
     },
     "more": {
       "trigger": "More",
@@ -4423,7 +4425,8 @@
     "syncNewTerritories": "New territories: {{list}}.",
     "deepMode": "In-depth answer",
     "deepOn": "bigger model, longer analysis · {{price}} credits",
-    "deepOff": "+ {{price}} credits per message"
+    "deepOff": "+ {{price}} credits per message",
+    "detachConfirm": "Remove {{name}} from this space? The agent stays in the catalogue."
   },
   "agentOverview": {
     "published": "Published",
@@ -13869,7 +13872,13 @@
     "confiance": "Trust",
     "toutMarquerLu": "Mark all read",
     "marquerLu": "Mark read",
-    "marquerCommeLu": "Mark as read"
+    "marquerCommeLu": "Mark as read",
+    "eventOn": "Event · {{date}}",
+    "meetingOn": "Meeting · {{date}}",
+    "decisions": "Decisions to make",
+    "pollCloses": "Poll · closes {{date}}",
+    "pollOpen": "Open poll",
+    "newAttestation": "New attestation received"
   },
   "uiContractRichEditor": {
     "bold": "Bold",
@@ -18581,7 +18590,11 @@
     "dictate": "Dictate",
     "emoji": "Emoji",
     "save": "Save",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "approve": "Approve",
+    "decline": "Decline",
+    "showSecret": "Show key",
+    "hideSecret": "Hide key"
   },
   "commonText": {
     "label": {

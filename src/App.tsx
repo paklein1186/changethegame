@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { JOURNEYS_HREF } from "@/lib/journeys";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -213,6 +214,8 @@ function JobsRedirect() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    {/* Les animations suivent le réglage « réduire les animations » du système (audit UX du 28/12). */}
+    <MotionConfig reducedMotion="user">
     <ResetCacheOnAccountChange />
     <ThemeProvider attribute="class" defaultTheme="system" storageKey="ctg-theme" enableSystem>
     <TooltipProvider>
@@ -443,6 +446,7 @@ const App = () => (
       </AuthProvider>
     </TooltipProvider>
     </ThemeProvider>
+    </MotionConfig>
   </QueryClientProvider>
 );
 

@@ -211,7 +211,7 @@ export function AssistantTab({ userId }: { userId: string }) {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2">
-        <h3 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h3>
+        <h2 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
       </section>
 
@@ -222,7 +222,7 @@ export function AssistantTab({ userId }: { userId: string }) {
         onDismiss={(p) => run(p.id, () => dismissProposal(db, p.id))} />
 
       <section className="space-y-3">
-        <h3 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h3>
+        <h2 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h2>
         {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           : pending.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.none")}</p>
           : targets.map((key) => (
@@ -298,13 +298,13 @@ export function AssistantTab({ userId }: { userId: string }) {
               </p>
               {match && !match.can_add && <p className="text-xs text-muted-foreground">{t(p.quest_id ? "assistantTab.actorQuestLeadsOnly" : "assistantTab.actorAdminsOnly")}</p>}
               <div className="flex flex-wrap gap-1.5">
-                <Button size="sm" className="h-7 gap-1" disabled={busy !== null || !match?.can_add} onClick={() => addActor(p)}>
+                <Button size="sm" className="h-9 sm:h-7 gap-1" disabled={busy !== null || !match?.can_add} onClick={() => addActor(p)}>
                   {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Network className="h-3.5 w-3.5" />}
                   {t(action.kind === "link" ? "assistantTab.actorAddExisting" : "assistantTab.actorCreateAndAdd")}
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 gap-1" onClick={() => copy(invitationText(p.payload.title, target, window.location.origin, page))}><Copy className="h-3.5 w-3.5" />{t("assistantTab.copyInvitation")}</Button>
-                {!wasInvited && <Button size="sm" variant="ghost" className="h-7 gap-1" disabled={busy !== null} onClick={() => run(p.id, () => markInvited(db, p.id))}><Check className="h-3.5 w-3.5" />{t("assistantTab.invited")}</Button>}
-                <Button size="sm" variant="ghost" className="h-7" aria-label={t("assistantTab.dismiss")} disabled={busy !== null} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" /></Button>
+                <Button size="sm" variant="outline" className="h-9 sm:h-7 gap-1" onClick={() => copy(invitationText(p.payload.title, target, window.location.origin, page))}><Copy className="h-3.5 w-3.5" />{t("assistantTab.copyInvitation")}</Button>
+                {!wasInvited && <Button size="sm" variant="ghost" className="h-9 sm:h-7 gap-1" disabled={busy !== null} onClick={() => run(p.id, () => markInvited(db, p.id))}><Check className="h-3.5 w-3.5" />{t("assistantTab.invited")}</Button>}
+                <Button size="sm" variant="ghost" className="h-9 sm:h-7" aria-label={t("assistantTab.dismiss")} disabled={busy !== null} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" /></Button>
               </div>
             </li>
           );
@@ -312,7 +312,7 @@ export function AssistantTab({ userId }: { userId: string }) {
         return (
           <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display font-semibold flex items-center gap-2"><Network className="h-4 w-4 text-primary" />{t("assistantTab.actorsTitle", { count: toAdd.length + invited.length })}</h3>
+              <h2 className="font-display font-semibold flex items-center gap-2"><Network className="h-4 w-4 text-primary" />{t("assistantTab.actorsTitle", { count: toAdd.length + invited.length })}</h2>
               {addable.length > 1 && (
                 <Button size="sm" variant="outline" className="h-8 gap-1 ml-auto" disabled={busy !== null} onClick={() => addAll(addable)}>
                   {busy === "all" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Network className="h-3.5 w-3.5" />}{t("assistantTab.actorsAddAll", { count: addable.length })}
@@ -332,7 +332,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       })()}
 
       <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-        <h3 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h3>
+        <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
         <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
         {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
@@ -378,7 +378,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       </section>
 
       <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-        <h3 className="font-display font-semibold">{t("assistantTab.autoTitle")}</h3>
+        <h2 className="font-display font-semibold">{t("assistantTab.autoTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("assistantTab.autoHint")}</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {AUTO_KINDS.map((k) => (
@@ -397,7 +397,7 @@ export function AssistantTab({ userId }: { userId: string }) {
 
       {done.length > 0 && (
         <section className="space-y-2">
-          <h3 className="font-display font-semibold">{t("assistantTab.doneTitle")}</h3>
+          <h2 className="font-display font-semibold">{t("assistantTab.doneTitle")}</h2>
           <ul className="space-y-1">
             {done.map((p) => (
               <li key={p.id} className="text-sm flex flex-wrap items-center gap-2">

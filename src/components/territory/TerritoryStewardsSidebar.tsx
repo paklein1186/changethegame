@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Shield, UserPlus, Loader2, Check, Clock } from "lucide-react";
+import { Shield, UserPlus, Loader2, Check, Clock, X } from "lucide-react";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -189,7 +189,9 @@ export function TerritoryStewardsSidebar({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0 text-success-foreground hover:text-success-foreground"
+                className="h-9 w-9 sm:h-7 sm:w-7 p-0 text-success-foreground hover:text-success-foreground"
+                aria-label={t("iconLabels.approve")}
+                title={t("iconLabels.approve")}
                 onClick={() => decideMutation.mutate({ requestId: req.id, approve: true })}
                 disabled={decideMutation.isPending}
               >
@@ -198,11 +200,13 @@ export function TerritoryStewardsSidebar({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 w-6 p-0 text-destructive hover:text-destructive/80"
+                className="h-9 w-9 sm:h-7 sm:w-7 p-0 text-destructive hover:text-destructive/80"
+                aria-label={t("iconLabels.decline")}
+                title={t("iconLabels.decline")}
                 onClick={() => decideMutation.mutate({ requestId: req.id, approve: false })}
                 disabled={decideMutation.isPending}
               >
-                ✕
+                <X className="h-3.5 w-3.5" />
               </Button>
             </div>
           ))}
