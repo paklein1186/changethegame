@@ -1035,7 +1035,19 @@
     "client": "Client",
     "wallet": "Wallet",
     "createOrganisation": "Create an organisation",
-    "starred": "Starred"
+    "starred": "Starred",
+    "myTerritories": "My territories",
+    "territorySteward": "You are a steward",
+    "territoryCreator": "You created it",
+    "territoryAdmin": "Manage",
+    "addSkills": "Add my skills",
+    "addSkillsHint": "Your confirmed skills become free services people can request.",
+    "shortcuts": {
+      "settings": "Settings",
+      "partners": "Partners",
+      "nextSteps": "Next steps",
+      "funding": "Funding"
+    }
   },
   "matchmaker": {
     "title": "AI Matchmaker",
@@ -18949,5 +18961,11 @@
     "ourStory": "Our story",
     "learnMore": "Learn more",
     "free": "Free"
+  },
+  "homeNextTasks": {
+    "title": "My next tasks",
+    "all": "All my tasks",
+    "none": "Nothing to do for now.",
+    "inProgress": "In progress"
   }
 }
