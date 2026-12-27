@@ -200,7 +200,7 @@ export function IcsFeedsManager({ compact = false }: IcsFeedsManagerProps) {
                     onClick={() => handleCopy(feed)}
                     disabled={!feed.is_active}
                   >
-                    {isCopied ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {isCopied ? <Check className="h-3.5 w-3.5 text-success-foreground" /> : <Copy className="h-3.5 w-3.5" />}
                     {isCopied ? t("uiIcsFeedsManager.copied") : t("uiIcsFeedsManager.copyUrl")}
                   </Button>
                   {!compact && (

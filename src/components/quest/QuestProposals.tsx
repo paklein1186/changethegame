@@ -332,7 +332,7 @@ export function QuestProposals({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm">{campaign.title || t("uiQuestProposals.untitledCampaign")}</span>
-                    <Badge variant="outline" className={`text-xs ${campaign.status === "ACTIVE" ? "bg-green-500/10 text-green-700 border-green-500/30" : campaign.status === "COMPLETED" ? "bg-blue-500/10 text-blue-700 border-blue-500/30" : "bg-orange-500/10 text-orange-700 border-orange-500/30"}`}>
+                    <Badge variant="outline" className={`text-xs ${campaign.status === "ACTIVE" ? "bg-success/10 text-success-foreground border-success/30" : campaign.status === "COMPLETED" ? "bg-blue-500/10 text-blue-700 border-blue-500/30" : "bg-orange-500/10 text-orange-700 border-orange-500/30"}`}>
                       {campaign.status}
                     </Badge>
                     <Badge variant="secondary" className="text-xs">{campaign.type === "FIAT" ? `Fiat (${campaign.currency || "€"})` : "🟩 $CTG"}</Badge>
@@ -477,7 +477,7 @@ export function QuestProposals({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-sm">{profile?.name || t("uiQuestProposals.user")}</span>
                     <Badge variant={isPending ? "outline" : "secondary"} className={statusColor}>
-                      {t(`status.${proposal.status}`, { defaultValue: proposal.status })}
+ {t(`status.${proposal.status}`, { defaultValue: proposal.status })}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(proposal.created_at), { addSuffix: true })}
@@ -547,7 +547,7 @@ export function QuestProposals({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-8 text-emerald-600 hover:bg-emerald-500/10"
+                        className="h-8 text-success-foreground hover:bg-success/10"
                         onClick={() => acceptProposal(proposal)}
                         title={t("uiQuestProposals.acceptProposal")}
                       >

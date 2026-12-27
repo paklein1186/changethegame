@@ -876,7 +876,7 @@ function GuildDetailView() {
               <p className="text-sm text-muted-foreground">{t("uiGuildDetail.guildWallet")}</p>
             </div>
             <div className="rounded-lg border border-border bg-card p-4 text-center">
-              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">🟡 {Math.round(membersCTGSum)}</p>
+              <p className="text-2xl font-bold text-warning-foreground flex items-center justify-center gap-1">🟡 {Math.round(membersCTGSum)}</p>
               <p className="text-sm text-muted-foreground">{t("uiGuildDetail.membersCtg")}</p>
             </div>
             {!publicPreview && <GuildCTGStat guildId={guild.id} />}
@@ -1008,7 +1008,7 @@ function GuildDetailView() {
             {!readOnly && <PendingSiteQuests guildId={guild.id} isAdmin={isAdmin} />}
             {!readOnly && <PendingAffiliationRequests entityType="GUILD" entityId={guild.id} isAdmin={isAdmin} />}
             {!isLoggedIn && quests.some((q: any) => q.pinned_at) && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300 mb-3">
+              <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground mb-3">
                 {t("uiGuildDetail.showingFeaturedQuestsOnly")} <button className="underline font-medium" onClick={() => { setAuthPromptAction("explore all quests"); setAuthPromptOpen(true); }}>{t("uiGuildDetail.signUp")}</button> {t("uiGuildDetail.toSeeThemAll")}
               </div>
             )}

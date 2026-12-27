@@ -67,8 +67,8 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
 
 const STATUS_COLORS: Record<DecisionStatus, string> = {
   DRAFT: "bg-muted text-muted-foreground",
-  OPEN: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  CLOSED: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  OPEN: "bg-success/10 text-success-foreground ",
+  CLOSED: "bg-warning/10 text-warning-foreground ",
   ARCHIVED: "bg-muted text-muted-foreground",
 };
 
@@ -445,7 +445,7 @@ function DecisionCard({ decision: d, isAdmin, isMember, currentUserId, currentUs
           <h4 className="font-display font-semibold">{d.question}</h4>
           <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
             <span className="flex items-center gap-1"><Users className="h-3 w-3" />{t("guildDecisions.voteCount", { count: totalVotes })}</span>
-            {!quorumReached && d.quorum_type !== "NONE" && <span className="flex items-center gap-1 text-amber-500"><AlertTriangle className="h-3 w-3" />{t("guildDecisions.quorumNotMet")}</span>}
+            {!quorumReached && d.quorum_type !== "NONE" && <span className="flex items-center gap-1 text-warning-foreground"><AlertTriangle className="h-3 w-3" />{t("guildDecisions.quorumNotMet")}</span>}
           </div>
         </div>
         {expanded ? <ChevronUp className="h-4 w-4 mt-1 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 mt-1 text-muted-foreground shrink-0" />}
@@ -673,7 +673,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
             </div>
           )}
           <div className="flex gap-4 text-sm">
-            <span className="text-emerald-600 dark:text-emerald-400"><Check className="h-3.5 w-3.5 inline mr-0.5" />{t("guildDecisions.consentCount", { count: consentCount })}</span>
+            <span className="text-success-foreground "><Check className="h-3.5 w-3.5 inline mr-0.5" />{t("guildDecisions.consentCount", { count: consentCount })}</span>
             <span className={objectionCount > 0 ? "text-destructive" : "text-muted-foreground"}><AlertTriangle className="h-3.5 w-3.5 inline mr-0.5" />{t("guildDecisions.objectionCount", { count: objectionCount })}</span>
           </div>
           {objections.length > 0 && (
@@ -682,7 +682,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
               {objections.map((v: any) => <p key={v.id} className="text-xs text-muted-foreground bg-destructive/5 rounded px-2 py-1">"{v.objection_reason}"</p>)}
             </div>
           )}
-          {objectionCount === 0 && totalVotes > 0 && <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs">{t("guildDecisions.noObjections")}</Badge>}
+          {objectionCount === 0 && totalVotes > 0 && <Badge className="bg-success/10 text-success-foreground text-xs">{t("guildDecisions.noObjections")}</Badge>}
         </div>
       )}
 
@@ -691,7 +691,7 @@ function VotingSection({ decision, type, options, votes, myVote, canVote, isOpen
         <div className="text-xs text-muted-foreground flex items-center gap-1">
           <BarChart3 className="h-3 w-3" />
           {t("guildDecisions.quorumLine", { current: totalVotes, target: decision.quorum_type === "PERCENT_OF_MEMBERS" ? `${Math.ceil(memberCount * (decision.quorum_value || 0) / 100)} (${decision.quorum_value}%)` : decision.quorum_value })}
-          {quorumReached ? <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] ml-1">{t("guildDecisions.met")}</Badge> : <Badge variant="outline" className="text-[11px] ml-1">{t("guildDecisions.notMet")}</Badge>}
+          {quorumReached ? <Badge className="bg-success/10 text-success-foreground text-[11px] ml-1">{t("guildDecisions.met")}</Badge> : <Badge variant="outline" className="text-[11px] ml-1">{t("guildDecisions.notMet")}</Badge>}
         </div>
       )}
     </div>

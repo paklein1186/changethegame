@@ -21,8 +21,8 @@ const ACTIONS = [
     get title() { return i18n.t("uiOrganizationNextSteps.launchAMonetizedQuest"); },
     get desc() { return i18n.t("uiOrganizationNextSteps.createAChallengeOrCallFor"); },
     link: (id: string) => `/companies/${id}/quests/new`,
-    color: "text-emerald-500",
-    bgColor: "bg-emerald-500/10",
+    color: "text-success-foreground",
+    bgColor: "bg-success/10",
   },
   {
     icon: Briefcase,
@@ -45,8 +45,8 @@ const ACTIONS = [
     get title() { return i18n.t("uiOrganizationNextSteps.offerServices"); },
     get desc() { return i18n.t("uiOrganizationNextSteps.provideConsultingResearchFundingMentorshipConnect"); },
     link: (_id: string) => "/services/new",
-    color: "text-amber-500",
-    bgColor: "bg-amber-500/10",
+    color: "text-warning-foreground",
+    bgColor: "bg-warning/10",
   },
 ];
 

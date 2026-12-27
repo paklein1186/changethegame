@@ -144,7 +144,7 @@ export default function HomeLanding({ mode = "initiative" }: { mode?: "initiativ
                     aria-pressed={mode === m}
                     onClick={() => navigate(MODE_PATH[m], { replace: true })}
                     className={
-                      "rounded-full px-4 py-2 text-sm font-medium transition-colors min-h-[40px] " +
+ "rounded-full px-4 py-2 text-sm font-medium transition-colors min-h-[40px] " +
                       (mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")
                     }
                   >

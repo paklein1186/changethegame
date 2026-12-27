@@ -475,9 +475,9 @@ export function CreateAgentDialog({ open, onOpenChange, userId, defaultOwner, at
             </div>}
 
             {isExternal && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 p-3">
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-                <p className="text-xs text-amber-800 dark:text-amber-300">
+              <div className="flex items-start gap-2 rounded-lg border border-warning/60 bg-warning/10 p-3">
+                <AlertTriangle className="h-4 w-4 text-warning-foreground mt-0.5 shrink-0" />
+                <p className="text-xs text-warning-foreground ">
                   <Trans i18nKey="agentForm.trustWarning" components={{ b: <strong /> }} />
                 </p>
               </div>
@@ -496,7 +496,7 @@ export function CreateAgentDialog({ open, onOpenChange, userId, defaultOwner, at
                     </Button>
                     {importing && <span className="text-xs text-muted-foreground">{t("agentForm.importing")}</span>}
                     {!importing && importStatus && (
-                      <span className={`text-xs ${importStatus.kind === "ok" ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}>{importStatus.text}</span>
+                      <span className={`text-xs ${importStatus.kind === "ok" ? "text-success-foreground " : "text-muted-foreground"}`}>{importStatus.text}</span>
                     )}
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">{t("agentForm.urlFirstNote")}</p>

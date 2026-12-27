@@ -78,22 +78,22 @@ export default function AdminDistributionConcerns() {
 
   const sevColor = (s: string) => {
     if (s === "high") return "bg-destructive/10 text-destructive border-destructive/30";
-    if (s === "medium") return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30";
+    if (s === "medium") return "bg-warning/10 text-warning-foreground  border-warning/30";
     return "bg-muted text-muted-foreground";
   };
 
   const statusColor = (s: string) => {
-    if (s === "resolved") return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+    if (s === "resolved") return "bg-success/10 text-success-foreground ";
     if (s === "reviewing") return "bg-primary/10 text-primary";
     if (s === "dismissed") return "bg-muted text-muted-foreground";
-    return "bg-amber-500/10 text-amber-700 dark:text-amber-300";
+    return "bg-warning/10 text-warning-foreground ";
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-display font-bold flex items-center gap-2">
-          <AlertTriangle className="h-6 w-6 text-amber-500" /> {t("uiAdminDistributionConcerns.distributionConcerns")}
+          <AlertTriangle className="h-6 w-6 text-warning-foreground" /> {t("uiAdminDistributionConcerns.distributionConcerns")}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           {t("uiAdminDistributionConcerns.confidentialReportsFromContributorsAboutDistribution")}

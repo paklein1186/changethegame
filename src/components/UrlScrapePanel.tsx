@@ -128,7 +128,7 @@ export function UrlScrapePanel({ topics, territories, onApply }: Props) {
       <div className="flex items-center gap-2 text-sm font-medium">
         <Globe className="h-4 w-4 text-primary" />
         <span>{t("uiUrlScrapePanel.importFromUrl")}</span>
-        <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+        <Sparkles className="h-3.5 w-3.5 text-warning-foreground" />
       </div>
       <p className="text-xs text-muted-foreground">
         {t("uiUrlScrapePanel.pasteAWebsiteUrlToAuto")}

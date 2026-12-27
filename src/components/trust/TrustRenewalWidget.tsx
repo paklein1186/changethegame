@@ -141,10 +141,10 @@ export function TrustRenewalWidget() {
   if (!currentUser.id || isLoading || totalCount === 0) return null;
 
   return (
-    <Card className="border-amber-200 dark:border-amber-800/50">
+    <Card className="border-warning/30 ">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-semibold flex items-center gap-2">
-          <RefreshCw className="h-4 w-4 text-amber-500" />
+          <RefreshCw className="h-4 w-4 text-warning-foreground" />
           {t("uiTrustRenewalWidget.trustAttestationRenewals")}
           <Badge variant="secondary" className="text-[11px]">{totalCount}</Badge>
         </CardTitle>
@@ -204,7 +204,7 @@ function RenewalEdgeRow({ edge, acting, onRenew, onRetract, variant }: {
 
   return (
     <div className={`flex items-center gap-3 p-2.5 rounded-lg border ${
-      variant === "outdated" ? "border-destructive/20 bg-destructive/5" : "border-amber-200 dark:border-amber-800/30 bg-amber-50/50 dark:bg-amber-900/10"
+      variant === "outdated" ? "border-destructive/20 bg-destructive/5" : "border-warning/30  bg-warning/50 "
     }`}>
       <Avatar className="h-8 w-8 shrink-0">
         <AvatarImage src={edge.targetAvatarUrl ?? undefined} />

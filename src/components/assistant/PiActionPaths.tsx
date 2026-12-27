@@ -88,7 +88,7 @@ export function PiActionPaths({ onPromptSelect, onClose, userEntities }: PiActio
             aria-expanded={openId === path.id}
             onClick={() => setOpenId(openId === path.id ? null : path.id)}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+ "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
               "hover:border-primary/40 hover:bg-primary/5",
               openId === path.id ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-card text-muted-foreground",
               path.id === "pending" && openId !== path.id && "border-primary/40 text-primary",

@@ -35,7 +35,7 @@ export function HighlightChipLabel({ chip }: { chip: HighlightChip }) {
     <span
       title={chip === "toClaim" ? t("territoryHighlights.chip.toClaimHint") : undefined}
       className={chip === "toClaim"
-        ? "inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
+        ? "inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning-foreground "
         : "inline-flex items-center rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"}
     >
       {t(`territoryHighlights.chip.${chip}`)}
@@ -54,7 +54,7 @@ export function EntityHighlightCard({ item, to }: { item: HighlightGuild; to: st
         <CardContent className="p-4 flex gap-3">
           <Avatar className="h-12 w-12 rounded-xl shrink-0">
             <AvatarImage src={highlightImage(item) ?? undefined} className="object-cover" />
-            <AvatarFallback className="rounded-xl bg-amber-500/10 text-amber-600 font-semibold">{item.name?.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="rounded-xl bg-warning/10 text-warning-foreground font-semibold">{item.name?.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="font-medium text-foreground group-hover:text-primary transition-colors line-clamp-1">{item.name}</p>
@@ -108,21 +108,21 @@ export function SystemHighlightCard({ system }: { system: HighlightSystem }) {
   const chip = highlightChip(system);
   return (
     <Link to={`/natural-systems/${system.id}`} className="group">
-      <Card className="h-full overflow-hidden hover:border-green-500/40 transition-all">
+      <Card className="h-full overflow-hidden hover:border-success/40 transition-all">
         <div className="h-24 w-full overflow-hidden bg-gradient-to-br from-green-500/15 to-emerald-500/5 flex items-center justify-center">
           {system.picture_url
             ? <img src={system.picture_url} alt="" className="h-full w-full object-cover" />
-            : <Leaf className="h-8 w-8 text-green-600/40" aria-hidden />}
+            : <Leaf className="h-8 w-8 text-success-foreground" aria-hidden />}
         </div>
         <CardContent className="p-3">
-          <p className="text-sm font-medium text-foreground group-hover:text-green-600 transition-colors line-clamp-1">{system.name}</p>
+          <p className="text-sm font-medium text-foreground group-hover:text-success-foreground transition-colors line-clamp-1">{system.name}</p>
           {system.system_type && (
             <p className="text-[11px] text-muted-foreground">{t(`territoryHighlights.systemType.${system.system_type}`, system.system_type)}</p>
           )}
           {excerpt && <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{excerpt}</p>}
           {chip && <div className="mt-1.5"><HighlightChipLabel chip={chip} /></div>}
           {(system.quests > 0 || system.allies > 0) && (
-            <p className="text-[11px] text-green-700 dark:text-green-400 mt-1.5 flex flex-wrap gap-x-3">
+            <p className="text-[11px] text-success-foreground mt-1.5 flex flex-wrap gap-x-3">
               {system.quests > 0 && <span>{t("territoryHighlights.questsCaring", { count: system.quests })}</span>}
               {system.allies > 0 && <span>{t("territoryHighlights.allies", { count: system.allies })}</span>}
             </p>

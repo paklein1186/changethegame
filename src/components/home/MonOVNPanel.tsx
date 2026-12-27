@@ -168,10 +168,10 @@ export function MonOVNPanel({ userId }: Props) {
               <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.weightedUnits")}</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-500/20">
+          <Card className="border-success/20">
             <CardContent className="p-4 text-center">
               <CurrencyIcon currency="coins" className="h-4 w-4 mx-auto mb-1" />
-              <p className="text-2xl font-bold text-emerald-600">{data.totalTokens.toFixed(0)}</p>
+              <p className="text-2xl font-bold text-success-foreground">{data.totalTokens.toFixed(0)}</p>
               <p className="text-[11px] text-muted-foreground">{t("uiMonOVNPanel.coinsReceived")}</p>
             </CardContent>
           </Card>

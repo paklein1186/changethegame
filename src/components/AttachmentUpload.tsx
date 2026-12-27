@@ -266,7 +266,7 @@ export function AttachmentList({ targetType, targetId }: { targetType: Attachmen
                   onClick={() => toggleLike.mutate(att.id)}
                   disabled={!currentUser.id}
                 >
-                  <Heart className={cn("h-3.5 w-3.5 transition-colors", liked ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+                  <Heart className={cn("h-3.5 w-3.5 transition-colors", liked ? "fill-destructive text-destructive" : "text-muted-foreground")} />
                 </Button>
                 {(att.upvote_count ?? 0) > 0 && (
                   <span className="text-xs text-muted-foreground -ml-1">{att.upvote_count}</span>

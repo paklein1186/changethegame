@@ -61,9 +61,9 @@ export default function MyCourses({ bare }: { bare?: boolean }) {
                     <div className="p-4">
                       <div className="flex items-center gap-2 mb-1">
                         {course.is_published ? (
-                          <Badge className="bg-green-500/10 text-green-600 border-0 text-[11px]">{t("uiMyCourses.published")}</Badge>
+                          <Badge className="bg-success/10 text-success-foreground border-0 text-[11px]">{t("uiMyCourses.published")}</Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30">{t("uiMyCourses.draft")}</Badge>
+                          <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30">{t("uiMyCourses.draft")}</Badge>
                         )}
                         {course.is_free ? <Badge variant="secondary" className="text-[11px]">{t("uiMyCourses.free")}</Badge> : <Badge className="bg-primary/10 text-primary border-0 text-[11px]">€{course.price_amount}</Badge>}
                       </div>

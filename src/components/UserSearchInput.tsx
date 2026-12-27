@@ -77,7 +77,7 @@ export function UserSearchInput({ onSelect, placeholder = "Search by name…", e
               key={user.user_id}
               type="button"
               className={cn(
-                "flex items-center gap-2.5 w-full px-3 py-2 text-left text-sm hover:bg-accent transition-colors"
+ "flex items-center gap-2.5 w-full px-3 py-2 text-left text-sm hover:bg-accent transition-colors"
               )}
               onClick={() => {
                 onSelect(user);

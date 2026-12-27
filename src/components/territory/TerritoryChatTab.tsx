@@ -262,13 +262,13 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               className={cn(
-                "flex",
+ "flex",
                 msg.message_role === "USER" ? "justify-end" : "justify-start"
               )}
             >
               <div
               className={cn(
-                  "max-w-[85%] rounded-2xl px-5 py-4",
+ "max-w-[85%] rounded-2xl px-5 py-4",
                   msg.message_role === "USER"
                     ? "bg-primary text-primary-foreground rounded-br-md text-sm leading-relaxed"
                     : "bg-muted text-foreground rounded-bl-md text-[0.9rem] leading-[1.75]"
@@ -296,7 +296,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
                         target="_blank"
                         rel="noopener noreferrer"
                         className={cn(
-                          "flex items-center gap-2 p-2 rounded-lg border transition-colors",
+ "flex items-center gap-2 p-2 rounded-lg border transition-colors",
                           msg.message_role === "USER"
                             ? "border-primary-foreground/20 hover:bg-primary-foreground/10"
                             : "border-border hover:bg-background"
@@ -335,7 +335,7 @@ export function TerritoryChatTab({ territoryId, territoryName, userId }: Props) 
                         target="_blank"
                         rel="noopener noreferrer"
                         className={cn(
-                          "flex items-center gap-2 p-2 rounded-lg text-xs truncate transition-colors",
+ "flex items-center gap-2 p-2 rounded-lg text-xs truncate transition-colors",
                           msg.message_role === "USER"
                             ? "bg-primary-foreground/10 hover:bg-primary-foreground/20"
                             : "bg-background hover:bg-muted/80 border border-border"
@@ -476,7 +476,7 @@ function renderContentWithUrls(text: string, isUser: boolean) {
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            "underline break-all",
+ "underline break-all",
             isUser ? "text-primary-foreground/90 hover:text-primary-foreground" : "text-primary hover:text-primary/80"
           )}
         >

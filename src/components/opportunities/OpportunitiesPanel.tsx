@@ -440,7 +440,7 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
                       </Badge>
                     )}
                     {o.done && (
-                      <Badge className="text-[11px] gap-1 bg-emerald-600 hover:bg-emerald-600"><CircleCheckBig className="h-3 w-3" /> {t("matchOpportunities.done")}</Badge>
+                      <Badge className="text-[11px] gap-1 bg-success hover:bg-success"><CircleCheckBig className="h-3 w-3" /> {t("matchOpportunities.done")}</Badge>
                     )}
                     {(o.territory_names ?? []).slice(0, 2).map((p) => (
                       <span key={p} className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3" />{p}</span>
@@ -499,7 +499,7 @@ export function OpportunitiesPanel({ id, guildId, guildEmpty = null, questId, de
                         </>
                       )}
                       {!o.done && o.can_mark_done && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 text-emerald-700 dark:text-emerald-400" onClick={() => { setDoneNote(""); setAlsoTrust(true); setMarking(o); }} title={t("matchOpportunities.markDoneHint")}>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 text-success-foreground " onClick={() => { setDoneNote(""); setAlsoTrust(true); setMarking(o); }} title={t("matchOpportunities.markDoneHint")}>
                           <CircleCheckBig className="h-3.5 w-3.5" /> {t("matchOpportunities.markDone")}
                         </Button>
                       )}

@@ -526,7 +526,7 @@ export default function InboxPage() {
                       key={conv.id}
                       onClick={() => setActiveConvId(conv.id)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50",
+ "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50",
                         activeConvId === conv.id && "bg-muted"
                       )}
                     >
@@ -673,9 +673,9 @@ export default function InboxPage() {
                       return (
                         <div key={msg.id} className={cn("flex gap-2 group", isOwn ? "justify-end" : "justify-start")}>
                           {!isOwn && (
-                            <Avatar className={cn("h-7 w-7 shrink-0 mt-1", isPulseMsg && "ring-2 ring-green-500/30")}>
+                            <Avatar className={cn("h-7 w-7 shrink-0 mt-1", isPulseMsg && "ring-2 ring-success/30")}>
                               {isPulseMsg ? (
-                                <AvatarFallback className="text-[11px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
+                                <AvatarFallback className="text-[11px] bg-success/10 text-success-foreground ">🌱</AvatarFallback>
                               ) : (
                                 <>
                                   <AvatarImage src={msg.sender?.avatar_url ?? undefined} />
@@ -706,7 +706,7 @@ export default function InboxPage() {
                             )}
 
                             <div className={cn(
-                              "rounded-2xl px-3.5 py-2",
+ "rounded-2xl px-3.5 py-2",
                               isOwn
                                 ? "bg-primary text-primary-foreground rounded-br-md"
                                 : "bg-muted rounded-bl-md"
@@ -792,11 +792,11 @@ export default function InboxPage() {
                     {/* Pulse bot loading indicator */}
                     {pulseLoading && isPulseActive && (
                       <div className="flex gap-2 justify-start">
-                        <Avatar className="h-7 w-7 shrink-0 mt-1 ring-2 ring-green-500/30">
-                          <AvatarFallback className="text-[11px] bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">🌱</AvatarFallback>
+                        <Avatar className="h-7 w-7 shrink-0 mt-1 ring-2 ring-success/30">
+                          <AvatarFallback className="text-[11px] bg-success/10 text-success-foreground ">🌱</AvatarFallback>
                         </Avatar>
                         <div className="rounded-2xl rounded-bl-md bg-muted px-3.5 py-2 flex items-center gap-2">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-green-600" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-success-foreground" />
                           <span className="text-xs text-muted-foreground">{t("uiInboxPage.pulseIsThinking")}</span>
                         </div>
                       </div>

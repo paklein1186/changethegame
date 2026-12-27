@@ -33,16 +33,16 @@ const CONTRIBUTION_TYPES = [
 
 // Legacy type labels for display of old contributions
 const LEGACY_TYPE_LABELS: Record<string, { key: string; icon: typeof FileText; color: string }> = {
-  subtask_completed: { key: "subtask_completed", icon: CheckCircle2, color: "text-emerald-600" },
+  subtask_completed: { key: "subtask_completed", icon: CheckCircle2, color: "text-success-foreground" },
   quest_completed: { key: "quest_completed", icon: Award, color: "text-primary" },
-  proposal_accepted: { key: "proposal_accepted", icon: Star, color: "text-amber-500" },
+  proposal_accepted: { key: "proposal_accepted", icon: Star, color: "text-warning-foreground" },
   review_given: { key: "review_given", icon: BookOpen, color: "text-blue-500" },
   documentation: { key: "documentation", icon: FileText, color: "text-indigo-500" },
   mentorship: { key: "mentorship", icon: Shield, color: "text-purple-500" },
   governance_vote: { key: "governance_vote", icon: Zap, color: "text-orange-500" },
-  ecological_annotation: { key: "ecological_annotation", icon: Star, color: "text-green-600" },
+  ecological_annotation: { key: "ecological_annotation", icon: Star, color: "text-success-foreground" },
   insight: { key: "insight", icon: Zap, color: "text-cyan-500" },
-  debugging: { key: "debugging", icon: FileText, color: "text-red-500" },
+  debugging: { key: "debugging", icon: FileText, color: "text-destructive" },
   other: { key: "other", icon: FileText, color: "text-muted-foreground" },
 };
 
@@ -169,8 +169,8 @@ export function ContributionLogPanel({
                 <p className="text-lg font-bold text-primary">{totalXp}</p>
                 <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.xpEarned")}</p>
               </div>
-              <div className="rounded-md bg-emerald-500/5 p-2">
-                <p className="text-lg font-bold text-emerald-600">{totalWeightedUnits}</p>
+              <div className="rounded-md bg-success/5 p-2">
+                <p className="text-lg font-bold text-success-foreground">{totalWeightedUnits}</p>
                 <p className="text-[11px] text-muted-foreground">{t("contributionLog.stats.weightedUnits")}</p>
               </div>
             </div>
@@ -199,10 +199,10 @@ export function ContributionLogPanel({
                           <span className="text-sm font-medium truncate">{personName(c.profile, t)}</span>
                           <ContributionTypeBadge type={c.contribution_type} />
                           {c.status === "verified" && (
-                            <Badge className="bg-emerald-500/10 text-emerald-600 border-0 text-[11px]">{t("contributionLog.verified")}</Badge>
+                            <Badge className="bg-success/10 text-success-foreground border-0 text-[11px]">{t("contributionLog.verified")}</Badge>
                           )}
                           {c.status === "logged" && (Date.now() - new Date(c.created_at).getTime()) / 86400000 >= 14 && (
-                            <Badge variant="outline" className="text-amber-600 border-amber-400 text-[11px]">{t("contributionLog.autoVerifiedSoon")}</Badge>
+                            <Badge variant="outline" className="text-warning-foreground border-warning text-[11px]">{t("contributionLog.autoVerifiedSoon")}</Badge>
                           )}
                         </div>
                         <p className="text-xs text-muted-foreground truncate">{c.title}</p>
@@ -212,7 +212,7 @@ export function ContributionLogPanel({
                             <span className="font-medium text-primary">{t("contributionLog.fmvLabel", { amount: fmv.toFixed(2) })}</span>
                           )}
                           {wu > 0 && (
-                            <span className="text-emerald-600 font-medium">{t("contributionLog.wuSuffix", { wu })}</span>
+                            <span className="text-success-foreground font-medium">{t("contributionLog.wuSuffix", { wu })}</span>
                           )}
                           {c.xp_earned > 0 && (
                             <span className="text-primary font-medium">{t("contributionLog.xpSuffix", { xp: c.xp_earned })}</span>

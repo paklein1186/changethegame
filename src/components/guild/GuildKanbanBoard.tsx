@@ -17,8 +17,8 @@ interface GuildKanbanBoardProps {
 
 const COLUMNS = [
   { key: "OPEN", get label() { return i18n.t("uiGuildKanbanBoard.open"); }, color: "border-blue-400/50 bg-blue-50/30 dark:bg-blue-950/20" },
-  { key: "ACTIVE", get label() { return i18n.t("uiGuildKanbanBoard.active"); }, color: "border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20" },
-  { key: "COMPLETED", get label() { return i18n.t("uiGuildKanbanBoard.completed"); }, color: "border-emerald-400/50 bg-emerald-50/30 dark:bg-emerald-950/20" },
+  { key: "ACTIVE", get label() { return i18n.t("uiGuildKanbanBoard.active"); }, color: "border-warning/50 bg-warning/30 " },
+  { key: "COMPLETED", get label() { return i18n.t("uiGuildKanbanBoard.completed"); }, color: "border-success/50 bg-success/30 " },
 ];
 
 export function GuildKanbanBoard({ guildId, isAdmin, isMember }: GuildKanbanBoardProps) {

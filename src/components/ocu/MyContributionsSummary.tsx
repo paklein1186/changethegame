@@ -147,7 +147,7 @@ export function MyContributionsSummary() {
                         {q.quest_title}
                       </Link>
                       {q.ocu_enabled && (
-                        <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 border text-[11px] shrink-0">
+                        <Badge className="bg-warning/10 text-warning-foreground border-warning/20 border text-[11px] shrink-0">
                           🧮 OCU
                         </Badge>
                       )}
@@ -161,15 +161,15 @@ export function MyContributionsSummary() {
                     </div>
                   </td>
                   <td className="p-2 text-center text-muted-foreground">{q.contribution_count}</td>
-                  <td className="p-2 text-right text-yellow-600 dark:text-yellow-400">{q.total_xp > 0 ? q.total_xp.toFixed(0) : "–"}</td>
+                  <td className="p-2 text-right text-warning-foreground ">{q.total_xp > 0 ? q.total_xp.toFixed(0) : "–"}</td>
                   <td className="p-2 text-right text-primary">{q.total_fmv > 0 ? q.total_fmv.toFixed(0) : "–"}</td>
                   <td className="p-2 text-right text-teal-600 dark:text-teal-400">{q.total_coins > 0 ? q.total_coins.toFixed(0) : "–"}</td>
-                  <td className="p-2 text-right text-emerald-600 dark:text-emerald-400">{q.total_ctg > 0 ? q.total_ctg.toFixed(0) : "–"}</td>
+                  <td className="p-2 text-right text-success-foreground ">{q.total_ctg > 0 ? q.total_ctg.toFixed(0) : "–"}</td>
                   <td className="p-2 text-right">
                     {q.outstanding > 0 ? (
-                      <span className="text-amber-600 dark:text-amber-400 font-medium">{q.outstanding.toFixed(0)}</span>
+                      <span className="text-warning-foreground font-medium">{q.outstanding.toFixed(0)}</span>
                     ) : (
-                      <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                      <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30">
                         {t("myContributions.paid")}
                       </Badge>
                     )}
@@ -181,11 +181,11 @@ export function MyContributionsSummary() {
               <tr className="bg-muted/30 font-medium">
                 <td className="p-2">{t("myContributions.table.total")}</td>
                 <td className="p-2 text-center">{totalContributions}</td>
-                <td className="p-2 text-right text-yellow-600 dark:text-yellow-400">⭐ {totalXp.toFixed(0)}</td>
+                <td className="p-2 text-right text-warning-foreground ">⭐ {totalXp.toFixed(0)}</td>
                 <td className="p-2 text-right text-primary">🟩 {totalFmv.toFixed(0)}</td>
                 <td className="p-2 text-right text-teal-600 dark:text-teal-400">🟩 {totalCoins.toFixed(0)}</td>
-                <td className="p-2 text-right text-emerald-600 dark:text-emerald-400">🌱 {totalCtg.toFixed(0)}</td>
-                <td className="p-2 text-right text-amber-600 dark:text-amber-400">
+                <td className="p-2 text-right text-success-foreground ">🌱 {totalCtg.toFixed(0)}</td>
+                <td className="p-2 text-right text-warning-foreground ">
                   🟩 {totalOutstanding.toFixed(0)}
                 </td>
               </tr>
@@ -205,8 +205,8 @@ function StatCard({ icon, label, value, accent }: {
 }) {
   const colorMap: Record<string, string> = {
     teal: "text-teal-600 dark:text-teal-400",
-    emerald: "text-emerald-600 dark:text-emerald-400",
-    amber: "text-amber-600 dark:text-amber-400",
+    emerald: "text-success-foreground ",
+    amber: "text-warning-foreground ",
   };
   const valueColor = accent ? colorMap[accent] ?? "text-foreground" : "text-foreground";
 

@@ -160,7 +160,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                     ].map(([action, xp, ctg]) => (
                       <div key={action} className="flex justify-between px-2 py-1 rounded hover:bg-muted/50">
                         <span>{action}</span>
-                        <span className="flex gap-2"><span className="font-medium text-foreground">{xp}</span><span className="text-emerald-600">{ctg}</span></span>
+                        <span className="flex gap-2"><span className="font-medium text-foreground">{xp}</span><span className="text-success-foreground">{ctg}</span></span>
                       </div>
                     ))}
                   </div>
@@ -180,7 +180,7 @@ export function XpLadderModal({ open, onOpenChange, currentLevel, currentXp }: X
                     ].map(([action, xp, ctg]) => (
                       <div key={action} className="flex justify-between px-2 py-1 rounded hover:bg-muted/50">
                         <span>{action}</span>
-                        <span className="flex gap-2"><span className="font-medium text-foreground">{xp}</span><span className="text-emerald-600">{ctg}</span></span>
+                        <span className="flex gap-2"><span className="font-medium text-foreground">{xp}</span><span className="text-success-foreground">{ctg}</span></span>
                       </div>
                     ))}
                   </div>

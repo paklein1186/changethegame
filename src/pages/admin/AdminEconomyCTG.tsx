@@ -105,9 +105,9 @@ function CTGOverviewTab() {
   };
 
   const stats = [
-    { label: t("uiAdminEconomyCTG.ctgInCirculation"), value: metrics?.totalCirculation ?? 0, icon: Wallet, color: "text-emerald-600" },
+    { label: t("uiAdminEconomyCTG.ctgInCirculation"), value: metrics?.totalCirculation ?? 0, icon: Wallet, color: "text-success-foreground" },
     { label: t("uiAdminEconomyCTG.totalEmitted"), value: metrics?.totalEmitted ?? 0, icon: TrendingUp, color: "text-blue-600" },
-    { label: t("uiAdminEconomyCTG.commonsWallet"), value: metrics?.commonsBalance ?? 0, icon: Globe, color: "text-amber-600" },
+    { label: t("uiAdminEconomyCTG.commonsWallet"), value: metrics?.commonsBalance ?? 0, icon: Globe, color: "text-warning-foreground" },
     { label: t("uiAdminEconomyCTG.activeWallets"), value: metrics?.activeWallets ?? 0, icon: Users, color: "text-violet-600", isCount: true },
     { label: t("uiAdminEconomyCTG.exchangeRate"), value: metrics?.exchangeRate ?? 0, icon: ArrowLeftRight, color: "text-cyan-600", suffix: " credits/$CTG" },
     { label: t("uiAdminEconomyCTG.exchangeVolume30d"), value: metrics?.exchangeVolume ?? 0, icon: BarChart3, color: "text-rose-600" },
@@ -272,13 +272,13 @@ function CTGExchangeRatesTab() {
     <div className="space-y-6">
       {/* 90-day warning */}
       {daysSinceLastChange >= 90 && (
-        <div className="flex items-start gap-3 rounded-lg border border-yellow-500/40 bg-yellow-50/50 dark:bg-yellow-900/10 p-4">
-          <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/50 p-4">
+          <AlertTriangle className="h-5 w-5 text-warning-foreground shrink-0 mt-0.5" />
           <div>
-             <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400">
+             <p className="text-sm font-medium text-warning-foreground ">
               {t("uiAdminEconomyCTG.noRateAdjustmentFor")} {daysSinceLastChange} days
             </p>
-            <p className="text-xs text-yellow-700/80 dark:text-yellow-500/80 mt-0.5">
+            <p className="text-xs text-warning-foreground mt-0.5">
               {t("uiAdminEconomyCTG.considerReviewingTheEconomicRelevanceOf")}
             </p>
           </div>
@@ -461,7 +461,7 @@ export default function AdminEconomyCTG() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2">
-        <Sprout className="h-6 w-6 text-emerald-600" />
+        <Sprout className="h-6 w-6 text-success-foreground" />
         <h2 className="font-display text-2xl font-bold">{t("uiAdminEconomyCTG.ctgToken")}</h2>
       </div>
       <p className="text-sm text-muted-foreground max-w-xl">

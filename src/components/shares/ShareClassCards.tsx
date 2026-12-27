@@ -15,7 +15,7 @@ import { SHARE_CLASS_MAILTO, SHARE_CLASS_ORDER, SHARE_PURCHASE_OPEN, shareClassF
 import { ShareInterestButton } from "@/components/shares/ShareInterestButton";
 
 const STYLE: Record<ShareClass, { icon: LucideIcon; tone: string; badge: string; border: string }> = {
-  A: { icon: Shield, tone: "text-amber-500 bg-amber-500/10", badge: "bg-amber-500/10 text-amber-600 border-amber-500/20", border: "border-border" },
+  A: { icon: Shield, tone: "text-warning-foreground bg-warning/10", badge: "bg-warning/10 text-warning-foreground border-warning/20", border: "border-border" },
   B: { icon: Star, tone: "text-primary bg-primary/10", badge: "bg-primary/10 text-primary border-primary/20", border: "border-primary/30" },
   C: { icon: Building2, tone: "text-blue-500 bg-blue-500/10", badge: "bg-blue-500/10 text-blue-600 border-blue-500/20", border: "border-border" },
 };

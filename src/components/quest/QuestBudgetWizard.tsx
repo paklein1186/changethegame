@@ -90,7 +90,7 @@ export function QuestBudgetWizard(props: QuestBudgetWizardProps) {
               type="button"
               onClick={() => setStep(i)}
               className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-medium transition-colors relative",
+ "flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-medium transition-colors relative",
                 active
                   ? "text-primary bg-primary/5"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -364,7 +364,7 @@ export function QuestBudgetWizard(props: QuestBudgetWizardProps) {
             )}
             {props.isMonetized && Number(props.creditReward) > 0 && (
               <Badge variant="outline" className="text-[11px] py-0 gap-1">
-                <Leaf className="h-2.5 w-2.5 text-emerald-600" /> {props.creditReward} 🌱 $CTG
+                <Leaf className="h-2.5 w-2.5 text-success-foreground" /> {props.creditReward} 🌱 $CTG
               </Badge>
             )}
             {props.openForProposals && (

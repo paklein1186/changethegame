@@ -165,7 +165,7 @@ export function TerritoryPortalHero({
         )}
         <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
           {isPioneerTerritory && (
-            <Badge className="gap-1.5 bg-amber-500/90 text-white border-0 backdrop-blur-sm">
+            <Badge className="gap-1.5 bg-warning/90 text-white border-0 backdrop-blur-sm">
               <Star className="h-3 w-3 fill-white" /> {t("uiTerritoryPortalHero.unchartedTerritory")}
             </Badge>
           )}
@@ -257,7 +257,7 @@ export function TerritoryPortalHero({
 
           <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
             {isPioneerTerritory ? (
-              <Button size="sm" onClick={onUnlock} className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white">
+              <Button size="sm" onClick={onUnlock} className="gap-1.5 bg-warning hover:bg-warning text-white">
                 <Sprout className="h-3.5 w-3.5" /> {t("uiTerritoryPortalHero.pioneer")}
               </Button>
             ) : (
@@ -292,18 +292,18 @@ export function TerritoryPortalHero({
         <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-border/60">
           <StatPill icon={Users} value={memberCount} label={t("uiTerritoryPortalHero.stat.members", { count: Number(memberCount) || 0 })} color="text-blue-500" />
           <StatPill icon={Compass} value={questCount} label={t("uiTerritoryPortalHero.stat.quests", { count: Number(questCount) || 0 })} color="text-violet-500" />
-          <StatPill icon={Shield} value={guildCount} label={t("uiTerritoryPortalHero.stat.guilds", { count: Number(guildCount) || 0 })} color="text-amber-500" />
-          <StatPill icon={Leaf} value={naturalSystemCount} label={t("uiTerritoryPortalHero.naturalSystems")} color="text-green-500" />
+          <StatPill icon={Shield} value={guildCount} label={t("uiTerritoryPortalHero.stat.guilds", { count: Number(guildCount) || 0 })} color="text-warning-foreground" />
+          <StatPill icon={Leaf} value={naturalSystemCount} label={t("uiTerritoryPortalHero.naturalSystems")} color="text-success-foreground" />
         </div>
 
         {isPioneerTerritory && (
-          <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <div className="mt-4 rounded-xl border border-warning/30 bg-warning/5 p-4">
             <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
-                <TreePine className="h-5 w-5 text-amber-500" />
+              <div className="h-9 w-9 rounded-lg bg-warning/15 flex items-center justify-center shrink-0">
+                <TreePine className="h-5 w-5 text-warning-foreground" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-amber-600 dark:text-amber-400">
+                <p className="text-sm font-semibold text-warning-foreground ">
                   {t("uiTerritoryPortalHero.thisTerritoryHasNoStewardYet")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -313,7 +313,7 @@ export function TerritoryPortalHero({
               <Button
                 size="sm"
                 onClick={onUnlock}
-                className="shrink-0 bg-amber-500 hover:bg-amber-600 text-white border-0"
+                className="shrink-0 bg-warning hover:bg-warning text-white border-0"
               >
                 {t("uiTerritoryPortalHero.unlock")}
               </Button>

@@ -8,7 +8,7 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { Link } from "react-router-dom";
 
 const LEAVER_COLORS: Record<string, string> = {
-  good: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30",
+  good: "bg-success/10 text-success-foreground border-success/30",
   graceful: "bg-blue-500/10 text-blue-700 border-blue-500/30",
   bad: "bg-destructive/10 text-destructive border-destructive/30",
 };
@@ -78,8 +78,8 @@ export function ContributorExitCards() {
                 <div>
                   <span className="text-muted-foreground">{t("exitCards.status")}</span>
                   <p className="font-medium">
-                    {exit.settlement_status === "paid" && <span className="text-emerald-600">{t("exitCards.paid")}</span>}
-                    {exit.settlement_status === "pending" && <span className="text-amber-600">{t("exitCards.pending")}</span>}
+                    {exit.settlement_status === "paid" && <span className="text-success-foreground">{t("exitCards.paid")}</span>}
+                    {exit.settlement_status === "pending" && <span className="text-warning-foreground">{t("exitCards.pending")}</span>}
                     {exit.settlement_status === "waived" && <span className="text-muted-foreground">{t("exitCards.waived")}</span>}
                   </p>
                 </div>

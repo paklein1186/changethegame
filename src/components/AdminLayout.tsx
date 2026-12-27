@@ -62,7 +62,7 @@ export default function AdminLayout() {
               to={item.to}
               onClick={() => setSidebarOpen(false)}
               className={cn(
-                "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors",
+ "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors",
                 isActive(item.to)
                   ? "bg-primary text-primary-foreground font-medium"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -89,7 +89,7 @@ export default function AdminLayout() {
               <DropdownMenuTrigger asChild>
                 <button
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors shrink-0",
+ "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors shrink-0",
                     cluster.items.some((i) => isActive(i.to))
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -106,7 +106,7 @@ export default function AdminLayout() {
                     <Link
                       to={item.to}
                       className={cn(
-                        "cursor-pointer",
+ "cursor-pointer",
                         isActive(item.to) && "bg-primary/10 font-medium"
                       )}
                     >

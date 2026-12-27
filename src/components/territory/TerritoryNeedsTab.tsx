@@ -85,7 +85,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "shrink-0 rounded-full border px-3 py-1 text-xs transition-colors",
+ "shrink-0 rounded-full border px-3 py-1 text-xs transition-colors",
         active ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:border-primary/40",
       )}
     >

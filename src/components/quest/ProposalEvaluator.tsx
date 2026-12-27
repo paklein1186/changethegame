@@ -69,8 +69,8 @@ export function ProposalEvaluator({ questId, proposalTitles }: ProposalEvaluator
   };
 
   const scoreColor = (score: number) => {
-    if (score >= 7) return "text-emerald-600";
-    if (score >= 4) return "text-amber-600";
+    if (score >= 7) return "text-success-foreground";
+    if (score >= 4) return "text-warning-foreground";
     return "text-destructive";
   };
 
@@ -153,7 +153,7 @@ export function ProposalEvaluator({ questId, proposalTitles }: ProposalEvaluator
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
                     <p className="text-xs font-semibold flex items-center gap-1 mb-1">
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" /> {t("uiProposalEvaluator.strengths")}
+                      <CheckCircle2 className="h-3 w-3 text-success-foreground" /> {t("uiProposalEvaluator.strengths")}
                     </p>
                     <ul className="space-y-0.5">
                       {ev.strengths.map((s, i) => (
@@ -163,7 +163,7 @@ export function ProposalEvaluator({ questId, proposalTitles }: ProposalEvaluator
                   </div>
                   <div>
                     <p className="text-xs font-semibold flex items-center gap-1 mb-1">
-                      <AlertTriangle className="h-3 w-3 text-amber-600" /> {t("uiProposalEvaluator.risks")}
+                      <AlertTriangle className="h-3 w-3 text-warning-foreground" /> {t("uiProposalEvaluator.risks")}
                     </p>
                     <ul className="space-y-0.5">
                       {ev.risks.map((r, i) => (

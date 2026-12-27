@@ -277,7 +277,7 @@ export function CalendarSyncTab() {
       {hasAnyConnection && (
         <div className="flex gap-4 text-sm">
           <div className="flex items-center gap-1.5 text-muted-foreground">
-            <CheckCircle className="h-4 w-4 text-green-500" />
+            <CheckCircle className="h-4 w-4 text-success-foreground" />
             <span>{t("uiCalendarSyncTab.calendarsConnected", { count: connections.length })}</span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -307,7 +307,7 @@ export function CalendarSyncTab() {
                     <div className="flex items-center gap-2">
                       <h3 className="font-medium text-sm">{provider.name}</h3>
                       {isConnected && (
-                        <Badge variant="secondary" className="text-[11px] bg-green-500/10 text-green-700 dark:text-green-400 border-0">
+                        <Badge variant="secondary" className="text-[11px] bg-success/10 text-success-foreground border-0">
                           {t("uiCalendarSyncTab.connected")}
                         </Badge>
                       )}

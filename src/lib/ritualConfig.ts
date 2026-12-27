@@ -204,10 +204,10 @@ export const RITUAL_ACCESS_TYPES = {
 } as const;
 
 export const GOVERNANCE_IMPACT_COLORS: Record<string, string> = {
-  low: "text-emerald-600 bg-emerald-500/10",
+  low: "text-success-foreground bg-success/10",
   indirect: "text-sky-600 bg-sky-500/10",
-  medium: "text-amber-600 bg-amber-500/10",
-  high: "text-red-600 bg-red-500/10",
+  medium: "text-warning-foreground bg-warning/10",
+  high: "text-destructive bg-destructive/10",
   operational: "text-blue-600 bg-blue-500/10",
   restorative: "text-purple-600 bg-purple-500/10",
   strategic: "text-indigo-600 bg-indigo-500/10",

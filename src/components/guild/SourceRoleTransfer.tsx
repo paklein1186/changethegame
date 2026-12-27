@@ -61,7 +61,7 @@ export function SourceRoleTransfer({ entityType, entityId, members, currentUserI
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Crown className="h-5 w-5 text-amber-500" />
+        <Crown className="h-5 w-5 text-warning-foreground" />
         <h4 className="font-display font-semibold">{t("uiSourceRoleTransfer.sourceRole")}</h4>
       </div>
       <p className="text-sm text-muted-foreground">
@@ -79,7 +79,7 @@ export function SourceRoleTransfer({ entityType, entityId, members, currentUserI
           </div>
         </div>
       ) : (
-        <p className="text-sm text-amber-600">{t("uiSourceRoleTransfer.noSourceAssignedYet")}</p>
+        <p className="text-sm text-warning-foreground">{t("uiSourceRoleTransfer.noSourceAssignedYet")}</p>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>

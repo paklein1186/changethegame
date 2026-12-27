@@ -17,7 +17,7 @@ import { format, subDays, startOfWeek, differenceInWeeks, parseISO } from "date-
 import { useMemo } from "react";
 
 const LiveLabel = () => (
-  <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20 dark:text-green-400">
+  <Badge variant="outline" className="text-[11px] px-1 py-0 ml-1 text-success-foreground border-success bg-success/10 ">
     LIVE
   </Badge>
 );
@@ -481,9 +481,9 @@ export function DeepAnalyticsSection() {
                     variant="outline"
                     className={`ml-auto text-xs font-semibold ${
                       g.change > 0
-                        ? "text-green-600 border-green-400 bg-green-50 dark:bg-green-900/20"
+                        ? "text-success-foreground border-success bg-success/10 "
                         : g.change < 0
-                        ? "text-red-600 border-red-400 bg-red-50 dark:bg-red-900/20"
+                        ? "text-destructive border-destructive bg-destructive/10 "
                         : "text-muted-foreground"
                     }`}
                   >

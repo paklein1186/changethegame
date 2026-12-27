@@ -381,10 +381,10 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
 
           if (isPending) {
             return (
-              <div key={subtask.id} className="flex items-center gap-2 rounded-md border border-border bg-emerald-500/5 p-2">
+              <div key={subtask.id} className="flex items-center gap-2 rounded-md border border-border bg-success/5 p-2">
                 <div className="flex-1">
                   <span className="text-sm text-muted-foreground line-through">{subtaskTrMap.get(subtask.id) || subtask.title}</span>
-                  <span className="block text-[11px] text-amber-600">{t("uiQuestSubtasks.contributionAutomaticallyLogged")}</span>
+                  <span className="block text-[11px] text-warning-foreground">{t("uiQuestSubtasks.contributionAutomaticallyLogged")}</span>
                 </div>
                 <Button
                   variant="outline"
@@ -502,7 +502,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                 />
               </div>
             ) : (subtask.credit_reward ?? 0) > 0 ? (
-              <Badge variant="outline" className="text-[11px] gap-0.5 text-amber-600">
+              <Badge variant="outline" className="text-[11px] gap-0.5 text-warning-foreground">
                 <CurrencyIcon currency="coins" className="h-2.5 w-2.5" />{subtask.credit_reward} Cr
               </Badge>
             ) : null}
@@ -525,7 +525,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
                 />
               </div>
             ) : (
-              <span className="text-[11px] text-emerald-600 font-medium whitespace-nowrap">
+              <span className="text-[11px] text-success-foreground font-medium whitespace-nowrap">
                 🌱 {subtask.ctg_reward ?? 1.0} $CTG
               </span>
             )}
@@ -549,7 +549,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
             {coinBudget > 0 && (subtask.assignee_user_ids || []).includes(currentUser.id) && (() => {
               const estWu = (subtask.credit_reward || 1) * (subtask.contribution_weight || 1.0);
               return (
-                <span className="text-[11px] text-emerald-600 font-medium whitespace-nowrap">
+                <span className="text-[11px] text-success-foreground font-medium whitespace-nowrap">
                   {estWu.toFixed(1)} wu estimés
                 </span>
               );
@@ -632,7 +632,7 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
       )}
 
       {totalCount > 0 && doneCount === totalCount && (
-        <p className="text-xs text-emerald-600 font-medium">{t("uiQuestSubtasks.allSubtasksCompletedConsiderMarkingThis")}</p>
+        <p className="text-xs text-success-foreground font-medium">{t("uiQuestSubtasks.allSubtasksCompletedConsiderMarkingThis")}</p>
       )}
     </div>
   );

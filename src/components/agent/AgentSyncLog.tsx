@@ -43,11 +43,11 @@ export function AgentSyncStatus({ agentId }: { agentId: string }) {
       {last ? (
         <>
           {errors > 0
-            ? <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-            : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
+            ? <AlertTriangle className="h-3.5 w-3.5 text-warning-foreground" />
+            : <CheckCircle2 className="h-3.5 w-3.5 text-success-foreground" />}
           <span>{t("syncLog.last", { date: new Date(last.created_at).toLocaleString(i18n.language) })}</span>
-          {errors > 0 && <Badge variant="outline" className="text-[11px] border-amber-500/50 text-amber-700 dark:text-amber-400">{t("syncLog.needsAttention", { count: errors })}</Badge>}
-          {withoutPresentation > 0 && <Badge variant="outline" className="text-[11px] border-amber-500/50 text-amber-700 dark:text-amber-400">{t("syncLog.withoutPresentation", { count: withoutPresentation })}</Badge>}
+          {errors > 0 && <Badge variant="outline" className="text-[11px] border-warning/50 text-warning-foreground ">{t("syncLog.needsAttention", { count: errors })}</Badge>}
+          {withoutPresentation > 0 && <Badge variant="outline" className="text-[11px] border-warning/50 text-warning-foreground ">{t("syncLog.withoutPresentation", { count: withoutPresentation })}</Badge>}
         </>
       ) : (
         <span>{t("syncLog.never")}</span>
@@ -88,11 +88,11 @@ function AgentSyncLogDialog({ agentId, onClose }: { agentId: string; onClose: ()
               return (
                 <details key={r.id} className="rounded-lg border border-border px-3 py-2 text-sm" open={runs[0]?.id === r.id && (!r.ok || r.dry_run)}>
                   <summary className="cursor-pointer flex items-center gap-2 flex-wrap">
-                    {r.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> : <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />}
+                    {r.ok ? <CheckCircle2 className="h-4 w-4 text-success-foreground shrink-0" /> : <AlertTriangle className="h-4 w-4 text-warning-foreground shrink-0" />}
                     <span className="font-medium">{new Date(r.created_at).toLocaleString(i18n.language)}</span>
                     <Badge variant="secondary" className="text-[11px]">{r.dry_run ? t("syncLog.simulation") : t("syncLog.real")}</Badge>
                     <Badge variant="outline" className="text-[11px]">{t(r.trigger === "cron" ? "syncLog.auto" : "syncLog.manual")}</Badge>
-                    {!r.ok && <Badge variant="outline" className="text-[11px] border-amber-500/50 text-amber-700 dark:text-amber-400">{t("syncLog.needsAttention", { count: errs.length })}</Badge>}
+                    {!r.ok && <Badge variant="outline" className="text-[11px] border-warning/50 text-warning-foreground ">{t("syncLog.needsAttention", { count: errs.length })}</Badge>}
                     {r.duration_ms != null && <span className="text-xs text-muted-foreground ml-auto">{(r.duration_ms / 1000).toFixed(1)} s</span>}
                   </summary>
                   <div className="mt-2 space-y-2">
@@ -118,7 +118,7 @@ function AgentSyncLogDialog({ agentId, onClose }: { agentId: string; onClose: ()
                       </div>
                     )}
                     {Array.isArray(s.objects_skipped) && s.objects_skipped.length > 0 && (
-                      <p className="text-xs text-amber-800 dark:text-amber-300">
+                      <p className="text-xs text-warning-foreground ">
                         <span className="font-medium">{t("syncLog.skipped")} :</span>{" "}
                         {s.objects_skipped.map((o: any) => `${o.name} (${t(`syncLog.skip.${o.reason}`)})`).join(", ")}
                       </p>
@@ -128,7 +128,7 @@ function AgentSyncLogDialog({ agentId, onClose }: { agentId: string; onClose: ()
                       <p key={label} className="text-xs"><span className="font-medium">{label} :</span> {l.join(", ")}</p>
                     ))}
                     {errs.length > 0 && (
-                      <ul className="text-xs list-disc pl-5 space-y-0.5 text-amber-800 dark:text-amber-300">
+                      <ul className="text-xs list-disc pl-5 space-y-0.5 text-warning-foreground ">
                         {errs.map((e, i) => <li key={i} className="break-words">{e}</li>)}
                       </ul>
                     )}

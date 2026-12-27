@@ -310,7 +310,7 @@ function FreeForYouBadge({ ua, unitLevel, userId }: { ua: any; unitLevel: boolea
   const owner = useOwnerFree(ua.agents, userId);
   if (unitLevel !== true && !owner) return null;
   return (
-    <Badge className="text-[11px] mt-0.5 ml-1 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" variant="outline">{t("agentsUi.freeForYou")}</Badge>
+    <Badge className="text-[11px] mt-0.5 ml-1 bg-success/10 text-success-foreground border-success/30" variant="outline">{t("agentsUi.freeForYou")}</Badge>
   );
 }
 
@@ -539,7 +539,7 @@ export function UnitAgentChat({ agent, unitType, unitId, unitName, freeForMe }: 
 
       <div className="p-3 border-t border-border">
         {needsTopUp && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-warning/60 bg-warning/10 px-3 py-2 text-xs text-warning-foreground ">
             <span>{t("agentsUi.needsTopUp")}</span>
             <Button size="sm" className="h-7 text-xs" asChild><Link to="/me/credits">{t("agentsUi.topUp")}</Link></Button>
           </div>

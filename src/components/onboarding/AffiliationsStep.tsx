@@ -177,7 +177,7 @@ export function AffiliationsStep({
                 key={e.id}
                 onClick={() => onToggleEntity(e.id)}
                 className={cn(
-                  "px-3 py-1.5 rounded-full border text-xs font-medium transition-all flex items-center gap-1",
+ "px-3 py-1.5 rounded-full border text-xs font-medium transition-all flex items-center gap-1",
                   selectedEntityIds.includes(e.id)
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border hover:border-primary/40"

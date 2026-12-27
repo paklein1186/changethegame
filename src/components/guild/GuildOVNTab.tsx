@@ -396,10 +396,10 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
 
       {/* Headline Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <Card className="border-emerald-500/20">
+        <Card className="border-success/20">
           <CardContent className="p-4 text-center">
             <CurrencyIcon currency="ctg" className="h-5 w-5 mx-auto mb-1" />
-            <p className="text-2xl font-bold text-emerald-600">{totalCoins.toFixed(0)}</p>
+            <p className="text-2xl font-bold text-success-foreground">{totalCoins.toFixed(0)}</p>
             <p className="text-[11px] text-muted-foreground">{t("uiGuildOVNTab.ctgDistributed")}</p>
           </CardContent>
         </Card>
@@ -437,21 +437,21 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
       <div className="flex items-center gap-2 text-xs">
         <CurrencyIcon currency="credits" className="h-4 w-4" colorClassName="text-muted-foreground" />
         <span className="text-muted-foreground">{t("uiGuildOVNTab.velocity")}</span>
-        <span className={`font-semibold ${velocityTrend === "up" ? "text-emerald-600" : velocityTrend === "down" ? "text-red-500" : "text-muted-foreground"}`}>
+        <span className={`font-semibold ${velocityTrend === "up" ? "text-success-foreground" : velocityTrend === "down" ? "text-destructive" : "text-muted-foreground"}`}>
           {currentVelocity.toFixed(1)} {t("uiGuildOVNTab.wuWeek")}
         </span>
-        {velocityTrend === "up" && <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />}
-        {velocityTrend === "down" && <TrendingDown className="h-3.5 w-3.5 text-red-500" />}
+        {velocityTrend === "up" && <TrendingUp className="h-3.5 w-3.5 text-success-foreground" />}
+        {velocityTrend === "down" && <TrendingDown className="h-3.5 w-3.5 text-destructive" />}
       </div>
 
       {/* Contributor Value Pie + Ranking */}
       <div className="grid lg:grid-cols-2 gap-4">
         {/* Pie Chart */}
         {pieData.length > 0 && (
-          <Card className="border-emerald-500/20">
+          <Card className="border-success/20">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <PieIcon className="h-4 w-4 text-emerald-500" /> {t("uiGuildOVNTab.contributorShares")}
+                <PieIcon className="h-4 w-4 text-success-foreground" /> {t("uiGuildOVNTab.contributorShares")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -520,11 +520,11 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                     <span className="truncate">{c.name}</span>
                     <Badge variant="secondary" className="text-[11px]">{c.contribution_count}</Badge>
                     {recentIds.has(c.user_id) && (
-                      <Badge variant="default" className="text-[11px] bg-emerald-500">{t("uiGuildOVNTab.active")}</Badge>
+                      <Badge variant="default" className="text-[11px] bg-success">{t("uiGuildOVNTab.active")}</Badge>
                     )}
                   </div>
                   <span className="text-right font-medium">{c.total_weighted_units.toFixed(1)}</span>
-                  <span className="text-right font-medium text-emerald-600">{c.total_coins.toFixed(0)}</span>
+                  <span className="text-right font-medium text-success-foreground">{c.total_coins.toFixed(0)}</span>
                   <span className="text-right text-muted-foreground">{c.total_xp}</span>
                 </Link>
               ))}
@@ -568,9 +568,9 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
             </div>
             {questAggs.map((q) => {
               const ratioColor = q.verification_ratio === null ? "text-muted-foreground"
-                : q.verification_ratio >= 80 ? "text-emerald-600"
-                : q.verification_ratio >= 50 ? "text-amber-600"
-                : "text-red-500";
+                : q.verification_ratio >= 80 ? "text-success-foreground"
+                : q.verification_ratio >= 50 ? "text-warning-foreground"
+                : "text-destructive";
               return (
                 <Link
                   key={q.quest_id}
@@ -578,7 +578,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                   className="grid grid-cols-[1fr_auto_auto_auto_auto_auto_auto] gap-2 items-center text-xs hover:bg-muted/50 rounded p-1 transition-colors"
                 >
                   <span className="truncate">{q.quest_title}</span>
-                  <span className="text-right font-medium text-emerald-600">{q.budget_coins}</span>
+                  <span className="text-right font-medium text-success-foreground">{q.budget_coins}</span>
                   <span className="text-right font-medium text-violet-600">{q.guild_share > 0 ? q.guild_share.toFixed(0) : "—"}</span>
                   <span className={`text-right font-medium ${ratioColor}`}>{q.verification_ratio !== null ? `${q.verification_ratio}%` : "—"}</span>
                   <span className="text-right">{q.contributor_count}</span>
@@ -612,7 +612,7 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        className="h-full rounded-full bg-success transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -640,11 +640,11 @@ export function GuildOVNTab({ guildId, guildName, isMember, currentUserId }: Pro
                     <div key={ta.territory_name} className="space-y-0.5">
                       <div className="flex justify-between text-xs">
                         <span>{ta.territory_name}</span>
-                        <span className="text-emerald-600">{ta.total_tokens.toFixed(0)} 🌱 $CTG ({pct.toFixed(0)}%)</span>
+                        <span className="text-success-foreground">{ta.total_tokens.toFixed(0)} 🌱 $CTG ({pct.toFixed(0)}%)</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-all"
+                          className="h-full rounded-full bg-success transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

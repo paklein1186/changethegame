@@ -18,7 +18,7 @@ interface ExternalLinksPanelProps {
 }
 
 function getLinkIcon(url: string) {
-  if (url.includes("drive.google.com")) return <FolderOpen className="h-5 w-5 text-yellow-500" />;
+  if (url.includes("drive.google.com")) return <FolderOpen className="h-5 w-5 text-warning-foreground" />;
   if (url.includes("nextcloud") || url.includes("owncloud")) return <Cloud className="h-5 w-5 text-blue-500" />;
   if (url.includes("dropbox")) return <HardDrive className="h-5 w-5 text-blue-600" />;
   if (url.includes("notion.so")) return <FileIcon className="h-5 w-5 text-foreground" />;
@@ -31,7 +31,7 @@ function FileIcon({ className }: { className?: string }) {
 }
 
 function getDomain(url: string) {
-  try {
+ try {
     return new URL(url).hostname.replace("www.", "");
   } catch {
     return url;

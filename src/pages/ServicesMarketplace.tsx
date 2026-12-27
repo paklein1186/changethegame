@@ -118,7 +118,7 @@ export default function ServicesMarketplace({ bare }: { bare?: boolean }) {
 
       {isLoggedIn && (
         <div className={gridClassName}>
-          {filtered.map((svc, i) => {
+ {filtered.map((svc, i) => {
             const ownerType = (svc as any).owner_type || "USER";
             const provider = (svc as any).provider_profile;
             const guild = (svc as any).guilds;

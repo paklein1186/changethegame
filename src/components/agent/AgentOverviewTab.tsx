@@ -27,9 +27,9 @@ interface Props {
 const TRUST_LEVELS = [
   { min: 0, max: 20, key: "untrusted", color: "text-destructive" },
   { min: 20, max: 40, key: "guest", color: "text-orange-500" },
-  { min: 40, max: 60, key: "member", color: "text-yellow-600" },
+  { min: 40, max: 60, key: "member", color: "text-warning-foreground" },
   { min: 60, max: 80, key: "trusted", color: "text-primary" },
-  { min: 80, max: 100, key: "autonomous", color: "text-emerald-500" },
+  { min: 80, max: 100, key: "autonomous", color: "text-success-foreground" },
 ];
 
 function getTrustLevel(score: number) {
@@ -95,7 +95,7 @@ export default function AgentOverviewTab({ agent, isOwner, isAdmin }: Props) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-2xl font-bold">{agent.name}</h1>
-                {agent.is_featured && <Star className="h-5 w-5 text-amber-500 fill-amber-500" />}
+                {agent.is_featured && <Star className="h-5 w-5 text-warning-foreground fill-warning" />}
                 <Badge variant={agent.is_published ? "default" : "secondary"}>
                   {agent.is_published ? t("agentOverview.published") : t("agentOverview.draft")}
                 </Badge>

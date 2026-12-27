@@ -34,8 +34,8 @@ type UnifiedTask = {
 const COLUMNS: { key: string; label: string; color: string }[] = [
   { key: "BACKLOG", get label() { return i18n.t("uiWorkTasksKanban.backlog"); }, color: "border-muted-foreground/30 bg-muted/20" },
   { key: "TODO", get label() { return i18n.t("uiWorkTasksKanban.toDoNext"); }, color: "border-blue-400/50 bg-blue-50/30 dark:bg-blue-950/20" },
-  { key: "IN_PROGRESS", get label() { return i18n.t("uiWorkTasksKanban.inProgress"); }, color: "border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20" },
-  { key: "DONE", get label() { return i18n.t("uiWorkTasksKanban.done"); }, color: "border-emerald-400/50 bg-emerald-50/30 dark:bg-emerald-950/20" },
+  { key: "IN_PROGRESS", get label() { return i18n.t("uiWorkTasksKanban.inProgress"); }, color: "border-warning/50 bg-warning/30 " },
+  { key: "DONE", get label() { return i18n.t("uiWorkTasksKanban.done"); }, color: "border-success/50 bg-success/30 " },
 ];
 
 const PRIORITY_ICONS: Record<string, string> = {
@@ -83,7 +83,7 @@ export function WorkTasksKanban({ tasks, onStatusChange }: WorkTasksKanbanProps)
           <div
             key={col.key}
             className={cn(
-              "rounded-xl border-2 p-3 min-h-[200px] transition-all",
+ "rounded-xl border-2 p-3 min-h-[200px] transition-all",
               col.color,
               draggingId ? "border-dashed" : "",
             )}
@@ -112,7 +112,7 @@ export function WorkTasksKanban({ tasks, onStatusChange }: WorkTasksKanbanProps)
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
-                      "rounded-lg border border-border bg-card p-3 cursor-grab active:cursor-grabbing hover:border-primary/30 transition-all",
+ "rounded-lg border border-border bg-card p-3 cursor-grab active:cursor-grabbing hover:border-primary/30 transition-all",
                       draggingId === task.id && "opacity-50",
                     )}
                   >

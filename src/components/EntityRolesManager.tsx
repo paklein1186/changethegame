@@ -176,7 +176,7 @@ export function EntityRolesManager({ entityType, entityId, members, definitions 
                     </Avatar>
                     <span className="text-sm font-medium">{m.user?.name || t("uiEntityRolesManager.unknown")}</span>
                     {dues && (
-                      <span className={`text-[11px] ${dues.ok ? "text-emerald-400" : "text-muted-foreground"}`}>
+                      <span className={`text-[11px] ${dues.ok ? "text-success-foreground" : "text-muted-foreground"}`}>
                         {dues.kind === "until" ? t("roleDues.until", { date: fmt(dues.date!) })
                           : dues.kind === "lapsed" ? t("roleDues.lapsed", { date: fmt(dues.date!) })
                           : dues.kind === "open" ? t("roleDues.until", { date: "∞" }) : t("roleDues.none")}

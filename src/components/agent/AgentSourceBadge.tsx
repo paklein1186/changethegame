@@ -2,8 +2,8 @@ import i18n from "@/i18n/config";
 import { Badge } from "@/components/ui/badge";
 
 const HEALTH_DOTS: Record<string, { color: string; label: string }> = {
-  healthy: { color: "bg-emerald-500", label: "" },
-  degraded: { color: "bg-amber-500", label: "" },
+  healthy: { color: "bg-success", label: "" },
+  degraded: { color: "bg-warning", label: "" },
   unreachable: { color: "bg-destructive", get label() { return i18n.t("uiAgentSourceBadge.unreachable"); } },
   unknown: { color: "bg-muted-foreground/40", label: "" },
 };
@@ -22,7 +22,7 @@ export function AgentSourceBadge({
   const isWebhook = agentSource === "webhook";
   const label = isWebhook ? "🔗 External" : "🔑 Custom";
   const colorClass = isWebhook
-    ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-700/50"
+    ? "bg-warning/10 text-warning-foreground border-warning/30   "
     : "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-700/50";
 
   const health = isWebhook ? HEALTH_DOTS[healthStatus || "unknown"] : null;

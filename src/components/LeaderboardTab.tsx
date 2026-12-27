@@ -311,9 +311,9 @@ function useActiveTerritories(period: TimePeriod) {
 
 /* ── Rank medal color ── */
 function rankColor(i: number) {
-  if (i === 0) return "text-yellow-500";
+  if (i === 0) return "text-warning-foreground";
   if (i === 1) return "text-slate-400";
-  if (i === 2) return "text-amber-600";
+  if (i === 2) return "text-warning-foreground";
   return "text-muted-foreground";
 }
 
@@ -671,7 +671,7 @@ export default function LeaderboardTab() {
           title={t("uiLeaderboardTab.ctgChampions")}
           subtitle={period === "all" ? t("uiLeaderboardTab.topContributorsByCtgTokenBalance") : `Top $CTG earned${subtitleSuffix}.`}
           icon={<CurrencyIcon currency="ctg" className="h-5 w-5" />}
-          accentClass="bg-amber-500/5"
+          accentClass="bg-warning/5"
           isLoading={ctgLoading}
           entries={ctgLeaders}
           unitLabel="$CTG"
@@ -680,8 +680,8 @@ export default function LeaderboardTab() {
         <TerritorySection
           title={t("uiLeaderboardTab.territoryPulse")}
           subtitle={period === "all" ? t("uiLeaderboardTab.mostActiveTerritoriesByHumansQuests") : `Territory activity${subtitleSuffix}.`}
-          icon={<MapPin className="h-5 w-5 text-emerald-500" />}
-          accentClass="bg-emerald-500/5"
+          icon={<MapPin className="h-5 w-5 text-success-foreground" />}
+          accentClass="bg-success/5"
           isLoading={terrLoading}
           entries={territories}
         />

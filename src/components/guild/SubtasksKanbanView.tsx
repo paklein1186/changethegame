@@ -14,8 +14,8 @@ import { translateTaskStatus } from "@/lib/entityLabels";
 const COLUMNS = [
   { key: "BACKLOG", get label() { return i18n.t("uiSubtasksKanbanView.backlog"); }, color: "border-muted-foreground/30 bg-muted/20" },
   { key: "TODO", get label() { return i18n.t("uiSubtasksKanbanView.toDoNext"); }, color: "border-blue-400/50 bg-blue-50/30 dark:bg-blue-950/20" },
-  { key: "IN_PROGRESS", get label() { return i18n.t("uiSubtasksKanbanView.inProgress"); }, color: "border-amber-400/50 bg-amber-50/30 dark:bg-amber-950/20" },
-  { key: "DONE", get label() { return i18n.t("uiSubtasksKanbanView.done"); }, color: "border-emerald-400/50 bg-emerald-50/30 dark:bg-emerald-950/20" },
+  { key: "IN_PROGRESS", get label() { return i18n.t("uiSubtasksKanbanView.inProgress"); }, color: "border-warning/50 bg-warning/30 " },
+  { key: "DONE", get label() { return i18n.t("uiSubtasksKanbanView.done"); }, color: "border-success/50 bg-success/30 " },
 ] as const;
 
 interface SubtasksKanbanViewProps {
@@ -68,7 +68,7 @@ export function SubtasksKanbanView({
           <div
             key={col.key}
             className={cn(
-              "rounded-xl border-2 p-3 min-h-[150px] transition-all",
+ "rounded-xl border-2 p-3 min-h-[150px] transition-all",
               col.color,
               draggingId ? "border-dashed" : "",
             )}
@@ -89,7 +89,7 @@ export function SubtasksKanbanView({
                       key={subtask.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2"
+                      className="rounded-lg border border-success/30 bg-success/5 p-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground line-through truncate">{subtask.title}</span>
@@ -109,13 +109,13 @@ export function SubtasksKanbanView({
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     className={cn(
-                      "rounded-lg border border-border bg-card p-2.5 hover:border-primary/30 transition-all",
+ "rounded-lg border border-border bg-card p-2.5 hover:border-primary/30 transition-all",
                       canEditSubtask(subtask) && "cursor-grab active:cursor-grabbing",
                       draggingId === subtask.id && "opacity-50",
                     )}
                   >
                     <h5 className={cn(
-                      "font-medium text-xs mb-1.5 line-clamp-2",
+ "font-medium text-xs mb-1.5 line-clamp-2",
                       subtask.status === "DONE" && "line-through text-muted-foreground"
                     )}>
                       {subtask.title}

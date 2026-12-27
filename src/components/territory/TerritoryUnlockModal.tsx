@@ -104,7 +104,7 @@ function StepDot({ active, done, num }: { active: boolean; done: boolean; num: n
   return (
     <div
       className={cn(
-        "h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all",
+ "h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all",
         done
           ? "bg-primary border-primary text-primary-foreground"
           : active
@@ -147,7 +147,7 @@ export function TerritoryUnlockModal({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <TreePine className="h-5 w-5 text-amber-500" />
+            <TreePine className="h-5 w-5 text-warning-foreground" />
             {t("unlockModal.dialogTitle", { name: territory.name })}
           </DialogTitle>
         </DialogHeader>
@@ -168,9 +168,9 @@ export function TerritoryUnlockModal({
         {/* ── Step 1: Welcome ── */}
         {step === 1 && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
+            <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <Star className="h-5 w-5 text-amber-500" />
+                <Star className="h-5 w-5 text-warning-foreground" />
                 <p className="text-sm font-semibold text-foreground">{t("unlockModal.step1.whatIsPioneering")}</p>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -188,13 +188,13 @@ export function TerritoryUnlockModal({
 
             {/* XP check */}
             <div className={cn(
-              "rounded-xl border p-4 flex items-center gap-3",
+ "rounded-xl border p-4 flex items-center gap-3",
               canUnlock
                 ? "border-primary/30 bg-primary/5"
                 : "border-destructive/30 bg-destructive/5"
             )}>
               <div className={cn(
-                "h-9 w-9 rounded-lg flex items-center justify-center shrink-0",
+ "h-9 w-9 rounded-lg flex items-center justify-center shrink-0",
                 canUnlock ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"
               )}>
                 {canUnlock ? <Shield className="h-5 w-5" /> : <AlertCircle className="h-5 w-5" />}
@@ -297,7 +297,7 @@ export function TerritoryUnlockModal({
               <Button
                 onClick={handleRequest}
                 disabled={!pledgeChecked || requestMutation.isPending}
-                className="gap-1.5 bg-amber-500 hover:bg-amber-600 text-white"
+                className="gap-1.5 bg-warning hover:bg-warning text-white"
               >
                 {requestMutation.isPending ? (
                   t("unlockModal.step3.unlocking")

@@ -69,7 +69,7 @@ export function PendingSiteQuests({ guildId, isAdmin }: { guildId: string; isAdm
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <Button size="sm" variant="outline" className="h-7 text-xs text-emerald-600 border-emerald-300 hover:bg-emerald-50"
+                <Button size="sm" variant="outline" className="h-7 text-xs text-success-foreground border-success/30 hover:bg-success/10"
                   onClick={() => decide(p.quest_id, "validated")} disabled={processing === p.quest_id}>
                   {processing === p.quest_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
                   {t("uiPendingSiteQuests.validate")}

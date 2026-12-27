@@ -382,7 +382,7 @@ export function WalletTab() {
           <>
             <Section title={t("uiWalletTab.coinsMissionPayouts")} icon={<Banknote className="h-5 w-5" />}>
               <div className="space-y-4">
-                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
+                <div className="rounded-lg border border-warning/20 bg-warning/5 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <p className="text-xs text-muted-foreground">{t("uiWalletTab.coinsBalance")}</p>
@@ -513,15 +513,15 @@ export function WalletTab() {
                 </div>
 
                 {/* Demurrage */}
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-3">
+                <div className="rounded-xl border border-warning/20 bg-warning/5 p-4 space-y-3">
                   <div className="flex items-center gap-2">
-                    <Recycle className="h-5 w-5 text-amber-500" />
+                    <Recycle className="h-5 w-5 text-warning-foreground" />
                     <h4 className="font-display text-sm font-semibold">{t("uiWalletTab.creditsCirculation")}</h4>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
                       <p className="text-xs text-muted-foreground mb-1">{t("uiWalletTab.nextMonthlyFade")}</p>
-                      <p className="text-lg font-bold text-amber-600">−{estimateFade(limits.userCredits)}</p>
+                      <p className="text-lg font-bold text-warning-foreground">−{estimateFade(limits.userCredits)}</p>
                       <p className="text-[11px] text-muted-foreground">{DEMURRAGE_RATE_PERCENT} of {limits.userCredits}</p>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
@@ -576,7 +576,7 @@ export function WalletTab() {
 
               {/* CTG → Credits exchange nudge */}
               {ctgBal > 0 ? (
-                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 mb-4 flex items-center justify-between gap-3">
+                <div className="rounded-lg border border-success/30 bg-success/5 p-4 mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <CurrencyIcon currency="ctg" className="h-5 w-5 shrink-0" />
                     <div>

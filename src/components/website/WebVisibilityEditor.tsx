@@ -243,7 +243,7 @@ export function WebVisibilityEditor({
           })}
         </div>
         {scopes.length === 0 && visibility !== "private" && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-warning-foreground">
             {t("uiWebVisibilityEditor.tipStartWithPersonalSiteYou")}
           </p>
         )}
