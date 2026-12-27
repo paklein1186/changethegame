@@ -272,13 +272,23 @@ function AIStudioPanel({ guild, isAdmin, isMember }: {
   guild: any; isAdmin: boolean; isMember: boolean;
 }) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<AIMode>("chat");
+  // Le mode a son adresse (?tab=ai&mode=agents, audit UX du 28/12) : on peut l'envoyer ou y revenir.
+  const [aiParams, setAiParams] = useSearchParams();
+  const urlMode = aiParams.get("mode") as AIMode | null;
+  const mode: AIMode = urlMode && ["chat", "tools", "memory", "agents", "settings"].includes(urlMode) ? urlMode : "chat";
+  const setMode = (m: AIMode) => setAiParams((prev) => {
+    const next = new URLSearchParams(prev);
+    if (m === "chat") next.delete("mode"); else next.set("mode", m);
+    return next;
+  }, { replace: true });
 
   const modes: { key: AIMode; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
     { key: "chat", label: t("guildActivity.aiModes.chat"), icon: <MessagesSquare className="h-3.5 w-3.5" /> },
     { key: "tools", label: t("guildActivity.aiModes.tools"), icon: <Sparkles className="h-3.5 w-3.5" /> },
     { key: "memory", label: t("guildActivity.aiModes.memory"), icon: <Brain className="h-3.5 w-3.5" /> },
-    { key: "agents", label: t("guildActivity.aiModes.agents"), icon: <Bot className="h-3.5 w-3.5" />, adminOnly: true },
+    // Les membres voient et utilisent les agents de leur guilde, chacun selon son réglage (gratuit pour les membres,
+    // payant…) ; les admins gardent la main sur le choix et les réglages (décision de PA, audit UX du 28/12).
+    { key: "agents", label: t("guildActivity.aiModes.agents"), icon: <Bot className="h-3.5 w-3.5" /> },
     { key: "settings", label: t("guildActivity.aiModes.settings"), icon: <Settings className="h-3.5 w-3.5" />, adminOnly: true },
   ];
 
@@ -319,7 +329,7 @@ function AIStudioPanel({ guild, isAdmin, isMember }: {
       {mode === "memory" && (
         <MemoryEnginePanel entityType="GUILD" entityId={guild.id} entityName={guild.name} />
       )}
-      {mode === "agents" && isAdmin && (
+      {mode === "agents" && (isMember || isAdmin) && (
         <UnitAgentsTab unitType="guild" unitId={guild.id} unitName={guild.name} isAdmin={isAdmin} />
       )}
       {mode === "settings" && isAdmin && (
@@ -689,15 +699,16 @@ function GuildDetailView() {
           <TabsList>
             <TabsTrigger value="overview"><Shield className="h-3.5 w-3.5 mr-1" /> {t("entityTabs.about")}</TabsTrigger>
             <TabsTrigger value="work"><Compass className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.work")}</TabsTrigger>
+            {/* Studio IA juste après Travail, pour les membres (décision de PA, audit UX du 28/12) : il était le dernier. */}
+            {mainTabs.includes("ai") && (
+              <TabsTrigger value="ai"><Bot className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.more.aiStudio")}</TabsTrigger>
+            )}
             <TabsTrigger value="network"><Users className="h-3.5 w-3.5 mr-1" /> {isLoggedIn || publicMemberCount !== undefined ? t("guildActivity.mainTabs.network", { count: (isLoggedIn ? members.length + network.people.length : publicMemberCount ?? 0) + network.structureCount }) : t("guildActivity.mainTabs.networkPlain")}</TabsTrigger>
             {mainTabs.includes("methodologies") && (
               <TabsTrigger value="methodologies"><BookOpen className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.methodologies")}</TabsTrigger>
             )}
             {mainTabs.includes("activity") && (
               <TabsTrigger value="activity"><MessageCircle className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.mainTabs.activity")}</TabsTrigger>
-            )}
-            {mainTabs.includes("ai") && (
-              <TabsTrigger value="ai"><Bot className="h-3.5 w-3.5 mr-1" /> {t("guildActivity.more.aiStudio")}</TabsTrigger>
             )}
           </TabsList>
 

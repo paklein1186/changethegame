@@ -71,14 +71,14 @@ describe("guilde", () => {
     const opts = { hasMethodologies: false, publicDiscussions: false };
     expect(guildMainTabs(adminGuild, opts)).toContain("methodologies");
     const member = guildViewer("membre", adminGuild, { hasDuesRules: false });
-    expect(guildMainTabs(member, opts)).toEqual(["overview", "network", "work", "activity", "ai"]);
+    expect(guildMainTabs(member, opts)).toEqual(["overview", "work", "ai", "network", "activity"]);
     expect(guildMoreItems(adminGuild)).toContain("settings");
     expect(guildMoreItems(member)).toEqual(["ovn", "contribution-map", "living", "graph"]);
   });
 
   it("vue Public : ni activité réservée, ni atelier IA, ni carte de valeur", () => {
     const visitor = guildViewer("public", adminGuild, { hasDuesRules: false });
-    expect(guildMainTabs(visitor, { hasMethodologies: false, publicDiscussions: false })).toEqual(["overview", "network", "work"]);
+    expect(guildMainTabs(visitor, { hasMethodologies: false, publicDiscussions: false })).toEqual(["overview", "work", "network"]);
     expect(guildMainTabs(visitor, { hasMethodologies: false, publicDiscussions: true })).toContain("activity");
     expect(guildMoreItems(visitor)).toEqual(["ovn", "living", "graph"]);
     expect(GUILD_GUEST_TABS).toEqual(["overview", "work", "methodologies"]);

@@ -89,10 +89,12 @@ export type GuildMoreItem = "ovn" | "contribution-map" | "living" | "graph" | "s
 
 /** Onglets principaux de la page de guilde, dans l'ordre, pour qui regarde (mêmes règles que la page). */
 export function guildMainTabs(v: Pick<GuildViewer, "isMember" | "isAdmin">, opts: { hasMethodologies: boolean; publicDiscussions: boolean }): GuildTab[] {
-  const tabs: GuildTab[] = ["overview", "network", "work"];
+  // Studio IA juste après Travail pour les membres (audit UX du 28/12).
+  const tabs: GuildTab[] = ["overview", "work"];
+  if (v.isMember) tabs.push("ai");
+  tabs.push("network");
   if (opts.hasMethodologies || v.isAdmin) tabs.push("methodologies");
   if (v.isMember || opts.publicDiscussions) tabs.push("activity");
-  if (v.isMember) tabs.push("ai");
   return tabs;
 }
 
