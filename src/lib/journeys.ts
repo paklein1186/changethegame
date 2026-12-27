@@ -106,14 +106,16 @@ export function stepHref(j: Journey = ANY(), step: JourneyStep = ANY(), userId =
     case "network.first_quest": return j.context_type === "GUILD" ? `/guilds/${id}/quests/new` : null;
     case "quest.team": return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed": return `/quests/${id}?tab=explore`;
-    case "quest.needs": return `/quests/${id}?tab=work`;
+    // Les besoins se publient dans Activité › Opportunités : l'onglet Travail n'en a pas (audit UX du 28/12).
+    case "quest.needs": return `/quests/${id}?tab=opportunities`;
     case "skills.confirm": return `/users/${userId}`;
     case "skills.service": return "/services/new";
     case "skills.availability": return "/work?tab=services";
     // Votre profil, complété à son rythme après l'ouverture du compte.
     case "profile.name":
-    case "profile.photo":
-    case "profile.linkedin": return "/me?tab=profile";
+    case "profile.photo": return "/me?tab=profile";
+    // Pulse lit le profil LinkedIn ou un CV et propose de compléter le profil ; sa bannière d'accueil n'était plus affichée.
+    case "profile.linkedin": return "/profile/enrich";
     case "profile.territory":
     case "profile.interests": return "/me?tab=houses";
     // Votre initiative (guilde ou lieu, quête hors guilde, organisation).

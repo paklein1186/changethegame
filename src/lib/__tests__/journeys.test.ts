@@ -22,7 +22,8 @@ describe("journeys", () => {
 
   it("links profile steps to settings and initiative steps to the overview's « À compléter »", () => {
     const me = j({ journey: "profile", context_type: "PROFILE", context_id: "me" });
-    expect(stepHref(me, { key: "linkedin", done: false }, "me")).toBe("/me?tab=profile");
+    expect(stepHref(me, { key: "linkedin", done: false }, "me")).toBe("/profile/enrich");
+    expect(stepHref(j({ journey: "quest", context_type: "QUEST", context_id: "q" }), { key: "needs", done: false }, "me")).toBe("/quests/q?tab=opportunities");
     expect(stepHref(me, { key: "interests", done: false }, "me")).toBe("/me?tab=houses");
     const guild = j({ journey: "initiative", context_type: "GUILD", context_id: "g1" });
     expect(stepHref(guild, { key: "picture", done: false }, "me")).toBe("/guilds/g1?tab=overview&completer=picture");
