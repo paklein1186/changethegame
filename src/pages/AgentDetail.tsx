@@ -230,7 +230,7 @@ export default function AgentDetail() {
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Zap className="h-4 w-4" /> {t("uiAgentDetail.usage")} {Number((agent as any).usage_price ?? agent.cost_per_use) > 0 ? `${(agent as any).usage_price ?? agent.cost_per_use} credits/msg` : t("uiAgentDetail.free")}
+                    <Zap className="h-4 w-4" /> {t("uiAgentDetail.usage")} {Number((agent as any).usage_price ?? agent.cost_per_use) > 0 ? t(agent.billing_currency === "coins" ? "uiAgentsMarketplace.coinsPerMessage" : "uiAgentsMarketplace.creditsPerMessage", { count: Number((agent as any).usage_price ?? agent.cost_per_use) }) : t("uiAgentDetail.free")}
                   </div>
                 </div>
                 <div className="text-xs text-muted-foreground">{agent.usage_count} interactions</div>
@@ -432,7 +432,7 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
         <span className="font-semibold">{agentName}</span>
         <Badge variant="secondary" className="text-[11px] ml-auto">
           <Zap className="h-3 w-3 mr-0.5" />
-          {billingCurrency === "free" ? t("uiAgentDetail.free") : `${costPerUse} ${billingCurrency}/msg`}
+          {billingCurrency === "free" ? t("uiAgentDetail.free") : t(billingCurrency === "coins" ? "uiAgentsMarketplace.coinsPerMessage" : "uiAgentsMarketplace.creditsPerMessage", { count: Number(costPerUse) })}
         </Badge>
       </div>
 
@@ -442,7 +442,7 @@ function AgentChat({ agentId, agentName, costPerUse, billingCurrency, userId, ag
           <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             <Info className="h-3.5 w-3.5 shrink-0" />
             {agentQuota.remaining > 0 ? (
-              <span>{t("uiAgentDetail.youHave")} <span className="font-medium text-foreground">{agentQuota.remaining}</span> {t("uiAgentDetail.freeInteractionsRemainingThisMonth")}{billingCurrency !== "credits" && ` Premium agents cost ${costPerUse} ${billingCurrency} each.`}</span>
+              <span>{t("uiAgentDetail.youHave")} <span className="font-medium text-foreground">{agentQuota.remaining}</span> {t("uiAgentDetail.freeInteractionsRemainingThisMonth")}{billingCurrency !== "credits" && billingCurrency !== "free" && ` ${t("uiAgentDetail.premiumCost", { price: t(billingCurrency === "coins" ? "uiAgentsMarketplace.coinsPerMessage" : "uiAgentsMarketplace.creditsPerMessage", { count: Number(costPerUse) }) })}`}</span>
             ) : (
               <span>{t("uiAgentDetail.freeInteractionsUsedUpNextMessage")} <span className="font-medium text-foreground">{costPerUse} {billingCurrency}</span>.</span>
             )}

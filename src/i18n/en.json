@@ -11176,7 +11176,8 @@
     "hiring2": "Hiring",
     "processing": "Processing...",
     "insufficientBalancePleaseTopUp": "Insufficient balance. Please top up.",
-    "explorer": "Explore:"
+    "explorer": "Explore:",
+    "premiumCost": "This agent then costs {{price}}."
   },
   "uiAgentsMarketplace": {
     "failedToHireAgent": "Failed to hire agent",
@@ -11189,17 +11190,25 @@
     "open": "Open",
     "attachTo": "Attach to...",
     "agentHired": "Agent hired!",
-    "source": "Source:",
-    "platform": "🤖 Platform",
-    "custom": "🔑 Custom",
-    "external": "🔗 External",
-    "billing": "Billing:",
+    "source": "Source",
+    "platform": "Platform",
+    "custom": "Custom",
+    "external": "External",
+    "billing": "Billing",
     "free": "Free",
     "clear": "Clear",
     "hired": "Hired",
     "freeUsage": "Free usage",
     "hiring": "Hiring...",
-    "hireAgentFree": "Hire Agent (Free)"
+    "hireAgentFree": "Hire Agent (Free)",
+    "filters": "Filters",
+    "category": "Category",
+    "clearFilters_one": "Clear filter",
+    "clearFilters_other": "Clear {{count}} filters",
+    "creditsPerMessage_one": "{{count}} credit / message",
+    "creditsPerMessage_other": "{{count}} credits / message",
+    "coinsPerMessage_one": "{{count}} Coin / message",
+    "coinsPerMessage_other": "{{count}} Coins / message"
   },
   "uiAIEthicsPage": {
     "aiAmplifiesHumanCollaborationCreativityAnd": "AI amplifies human collaboration, creativity, and coordination. It is never a replacement for human agency or decision-making.",
