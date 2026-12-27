@@ -112,7 +112,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-light": {
     canonicalKey: "house-of-light",
     impactLabel: "Arts & Culture",
-    creativeLabel: "House of Light",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfLight"); },
     hybridLabel: "Arts & Light",
     descriptionImpact: "Visual arts, cultural initiatives, and artistic expression.",
     descriptionCreative: "For visual artists, photographers, filmmakers, and painters.",
@@ -121,7 +121,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-sound": {
     canonicalKey: "house-of-sound",
     impactLabel: "Music & Sound",
-    creativeLabel: "House of Sound",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfSound"); },
     hybridLabel: "Music & Sound",
     descriptionImpact: "Music, audio, and sonic innovation.",
     descriptionCreative: "For musicians, sound designers, and sonic explorers.",
@@ -130,7 +130,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-story": {
     canonicalKey: "house-of-story",
     impactLabel: "Narratives & Storytelling",
-    creativeLabel: "House of Story",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfStory"); },
     hybridLabel: "Stories & Narratives",
     descriptionImpact: "Writing, media, journalism, and cultural narratives.",
     descriptionCreative: "For writers, poets, dramatists, and mythmakers.",
@@ -139,7 +139,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-movement": {
     canonicalKey: "house-of-movement",
     impactLabel: "Wellbeing & Movement",
-    creativeLabel: "House of Movement",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfMovement"); },
     hybridLabel: "Body & Wellbeing",
     descriptionImpact: "Health, sports, movement practices, and wellbeing.",
     descriptionCreative: "For dancers, performers, body artists, and movement makers.",
@@ -148,7 +148,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-form": {
     canonicalKey: "house-of-form",
     impactLabel: "Design & Architecture",
-    creativeLabel: "House of Form",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfForm"); },
     hybridLabel: "Design & Craft",
     descriptionImpact: "Urban design, architecture, and built environment.",
     descriptionCreative: "For designers, architects, sculptors, and craftspeople.",
@@ -157,7 +157,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-nature": {
     canonicalKey: "house-of-nature",
     impactLabel: "Nature & Regeneration",
-    creativeLabel: "House of Nature",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfNature"); },
     hybridLabel: "Nature & Living Systems",
     descriptionImpact: "Ecology, regeneration, and land-based initiatives.",
     descriptionCreative: "For eco-artists, land artists, and nature-inspired creators.",
@@ -166,7 +166,7 @@ export const HOUSE_DEFINITIONS: Record<string, HouseDefinition> = {
   "house-of-ritual": {
     canonicalKey: "house-of-ritual",
     impactLabel: "Facilitation & Gatherings",
-    creativeLabel: "House of Ritual",
+    get creativeLabel() { return i18n.t("commonText.house.houseOfRitual"); },
     hybridLabel: "Rituals & Gatherings",
     descriptionImpact: "Community facilitation, events, and gatherings.",
     descriptionCreative: "For facilitators, ceremony holders, and experience designers.",

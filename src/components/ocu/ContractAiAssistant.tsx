@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,14 +39,14 @@ interface Props {
 }
 
 const TOPIC_LABELS: Record<string, string> = {
-  objectives: "Objectives",
-  roles: "Roles & responsibilities",
-  financials: "Financial terms",
-  milestones: "Milestones & deadlines",
-  termination: "Termination / renewal",
-  deliverables: "Deliverables",
-  legal: "Legal obligations",
-  other: "Other",
+  get objectives() { return i18n.t("commonText.label.objectives"); },
+  get roles() { return i18n.t("commonText.label.rolesResponsibilities"); },
+  get financials() { return i18n.t("commonText.label.financialTerms"); },
+  get milestones() { return i18n.t("commonText.label.milestonesDeadlines"); },
+  get termination() { return i18n.t("commonText.label.terminationRenewal"); },
+  get deliverables() { return i18n.t("commonText.label.deliverables"); },
+  get legal() { return i18n.t("commonText.label.legalObligations"); },
+  get other() { return i18n.t("commonText.label.other"); },
 };
 
 export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, context, onApply }: Props) {

@@ -17,7 +17,6 @@ import { useTranslation } from "react-i18next";
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -53,10 +52,10 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     color: "bg-violet-100 dark:bg-violet-950/40",
     textColor: "text-violet-700 dark:text-violet-300",
     borderColor: "border-violet-200 dark:border-violet-800",
-    badge: "Permanent",
-    tagline: "Your contribution history. Immutable.",
-    howEarned: "Joining quests, completing subtasks, governance votes, peer recognition",
-    howSpent: "Unlocks governance rights and stewardship eligibility. Never clawed back on exit.",
+    get badge() { return i18n.t("commonText.economy.xp_badge"); },
+    get tagline() { return i18n.t("commonText.economy.xp_tagline"); },
+    get howEarned() { return i18n.t("commonText.economy.xp_howEarned"); },
+    get howSpent() { return i18n.t("commonText.economy.xp_howSpent"); },
     decays: false,
     withdrawable: false,
   },
@@ -67,10 +66,10 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     color: "bg-success/10 ",
     textColor: "text-success-foreground ",
     borderColor: "border-success/30 ",
-    badge: "Commons token",
-    tagline: "Earned by doing, not by buying.",
-    howEarned: "Completing quests & subtasks, governance votes, meetings, mentorship, documentation",
-    howSpent: "P2P transfer to collaborators. Use as quest incentive pool (frozen from demurrage in escrow). Demurrage resumes in your wallet.",
+    get badge() { return i18n.t("commonText.economy.ctg_badge"); },
+    get tagline() { return i18n.t("commonText.economy.ctg_tagline"); },
+    get howEarned() { return i18n.t("commonText.economy.ctg_howEarned"); },
+    get howSpent() { return i18n.t("commonText.economy.ctg_howSpent"); },
     decays: true,
     withdrawable: false,
   },
@@ -81,10 +80,10 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     color: "bg-teal-100 dark:bg-teal-950/40",
     textColor: "text-teal-700 dark:text-teal-300",
     borderColor: "border-teal-200 dark:border-teal-800",
-    badge: "Fiat-backed",
-    tagline: "Real mission value inside the network.",
-    howEarned: "Quest distributions (OCU pie, equal split, or manual dispatch). Service payments. Campaign fundraising.",
-    howSpent: "Received from quest contributions. Withdrawable to real € via Stripe Connect. No demurrage.",
+    get badge() { return i18n.t("commonText.economy.coins_badge"); },
+    get tagline() { return i18n.t("commonText.economy.coins_tagline"); },
+    get howEarned() { return i18n.t("commonText.economy.coins_howEarned"); },
+    get howSpent() { return i18n.t("commonText.economy.coins_howSpent"); },
     decays: false,
     withdrawable: true,
   },
@@ -95,10 +94,10 @@ const ECONOMY_LAYERS: EconomyLayer[] = [
     color: "bg-cyan-100 dark:bg-cyan-950/40",
     textColor: "text-cyan-700 dark:text-cyan-300",
     borderColor: "border-cyan-200 dark:border-cyan-800",
-    badge: "Fades 1%/mo",
-    tagline: "Feature fuel — never for compensation.",
-    howEarned: "Subscription plans, onboarding bonuses, top-up purchases",
-    howSpent: "Quota expansions, visibility boosts, gamification actions. Never used for quest payouts.",
+    get badge() { return i18n.t("commonText.economy.credits_badge"); },
+    get tagline() { return i18n.t("commonText.economy.credits_tagline"); },
+    get howEarned() { return i18n.t("commonText.economy.credits_howEarned"); },
+    get howSpent() { return i18n.t("commonText.economy.credits_howSpent"); },
     decays: true,
     withdrawable: false,
   },
@@ -221,7 +220,6 @@ export function EconomyModal({ open, onClose, persona = "UNSET", mode = "full" }
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="fixed inset-x-4 top-[10%] bottom-auto z-50 mx-auto max-w-lg rounded-2xl border border-border bg-card shadow-2xl overflow-hidden"
           >
-            <FrenchTextOverlay>
             {/* Close */}
             <button
               onClick={onClose}
@@ -365,7 +363,6 @@ export function EconomyModal({ open, onClose, persona = "UNSET", mode = "full" }
                 </div>
               )}
             </div>
-            </FrenchTextOverlay>
           </motion.div>
         </>
       )}

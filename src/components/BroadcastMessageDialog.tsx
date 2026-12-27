@@ -99,8 +99,8 @@ export function BroadcastMessageDialog({
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          {t("uiBroadcastMessageDialog.thisMessageWillBeSentAs")} <strong>{senderLabel}</strong> to{" "}
-          <strong>{recipientCount} member{recipientCount !== 1 ? "s" : ""}</strong>{t("uiBroadcastMessageDialog.eachMemberReceivesItInTheir")}
+          {t("uiBroadcastMessageDialog.thisMessageWillBeSentAs")} <strong>{senderLabel}</strong> {t("commonText.to")}{" "}
+          <strong>{t("commonText.memberCount", { count: recipientCount })}</strong>{t("uiBroadcastMessageDialog.eachMemberReceivesItInTheir")}
         </p>
         <Textarea
           placeholder={`Write your announcement to all ${senderLabel} members...`}
@@ -126,7 +126,7 @@ export function BroadcastMessageDialog({
             {sending ? (
               <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> {t("uiBroadcastMessageDialog.sending")}</>
             ) : (
-              <><Megaphone className="h-4 w-4 mr-1" /> {t("uiBroadcastMessageDialog.sendTo")} {recipientCount} member{recipientCount !== 1 ? "s" : ""}</>
+              <><Megaphone className="h-4 w-4 mr-1" /> {t("uiBroadcastMessageDialog.sendTo")} {t("commonText.memberCount", { count: recipientCount })}</>
             )}
           </Button>
         </div>

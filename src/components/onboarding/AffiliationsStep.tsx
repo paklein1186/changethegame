@@ -49,10 +49,10 @@ export function AffiliationsStep({
 
   const stepTitle =
     persona === "CREATIVE"
-      ? "Your circles & work"
+      ? t("commonText.affiliations.titleCreative")
       : persona === "IMPACT"
-        ? "Your organizations & missions"
-        : "Your affiliations & work";
+        ? t("commonText.affiliations.titleImpact")
+        : t("commonText.affiliations.titleDefault");
 
   const addAffiliation = () => {
     onAffiliationsChange([...manualAffiliations, { name: "", role: "" }]);
@@ -162,7 +162,7 @@ export function AffiliationsStep({
       {/* Part C: Search existing entities */}
       <div className="space-y-3 pt-2 border-t border-border">
         <p className="text-sm font-medium">
-          {t("uiAffiliationsStep.searchForYour")} {guildLabel.toLowerCase()} or {companyLabel.toLowerCase()} {t("uiAffiliationsStep.onThePlatform")}
+          {t("uiAffiliationsStep.searchForYour")} {guildLabel.toLowerCase()} {t("commonText.or")} {companyLabel.toLowerCase()} {t("uiAffiliationsStep.onThePlatform")}
         </p>
         <Input
           value={entitySearch}

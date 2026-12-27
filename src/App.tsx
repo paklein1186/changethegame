@@ -19,7 +19,6 @@ import { GuestBauhausShape } from "@/components/GuestBauhausShape";
 import { BugReportBubble } from "@/components/BugReportBubble";
 import { HarvestWindowBanner } from "@/components/ctg/HarvestWindowBanner";
 import { GameArrivalCard } from "@/components/ctg/GameArrivalCard";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { RequireAuth, RedirectIfAuthed } from "@/components/AuthGuard";
 import Index from "./pages/Index";
 import OnboardingStart from "./pages/OnboardingStart";
@@ -226,7 +225,6 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
             <ScrollToTop />
-            <FrenchTextOverlay>
             <GuestBauhausShape />
             <ChatBubbleOverlay />
             <PiPanel />
@@ -436,7 +434,6 @@ const App = () => (
 
                 <Route path="*" element={<NotFound />} />
               </Routes>
-            </FrenchTextOverlay>
             </BrowserRouter>
             </PiPanelProvider>
             </ChatBubbleProvider>

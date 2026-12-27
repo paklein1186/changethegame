@@ -53,12 +53,12 @@ const SUGGESTED_TAGS = [
 ];
 
 const NODE_TYPE_LABELS: Record<string, string> = {
-  profile: "Person",
-  guild: "Guild",
-  quest: "Quest",
-  service: "Service",
-  partner_entity: "Partner",
-  territory: "Territory",
+  get profile() { return i18n.t("commonText.label.person"); },
+  get guild() { return i18n.t("commonText.label.guild"); },
+  get quest() { return i18n.t("commonText.label.quest"); },
+  get service() { return i18n.t("commonText.label.service"); },
+  get partner_entity() { return i18n.t("commonText.label.partner"); },
+  get territory() { return i18n.t("commonText.label.territory"); },
 };
 
 const TOTAL_STEPS = 5;

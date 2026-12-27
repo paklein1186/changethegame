@@ -523,7 +523,7 @@ export function PostCard({ post, hasUpvoted = false, allowComments = true, guild
           </div>
           {(post as any).contextName && (
             <p className="text-xs text-muted-foreground mt-0.5">
-              in{" "}
+              {t("commonText.in")}{" "}
               {(post as any).contextLink ? (
                 <Link to={(post as any).contextLink} className="font-medium text-foreground/70 hover:underline">
                   {(post as any).contextName}

@@ -28,7 +28,6 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { PageShell } from "@/components/PageShell";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
@@ -139,15 +138,15 @@ export default function GuildSettings() {
     },
   });
 
-  if (guildLoading || adminLoading) return <PageShell><FrenchTextOverlay><Loader2 className="h-6 w-6 animate-spin mx-auto mt-16" /></FrenchTextOverlay></PageShell>;
-  if (!guild) return <PageShell><FrenchTextOverlay><p>{t("uiGuildSettings.guildNotFound")}</p></FrenchTextOverlay></PageShell>;
+  if (guildLoading || adminLoading) return <PageShell><Loader2 className="h-6 w-6 animate-spin mx-auto mt-16" /></PageShell>;
+  if (!guild) return <PageShell><p>{t("uiGuildSettings.guildNotFound")}</p></PageShell>;
 
   const currentMembership = guild.guild_members?.find(
     (gm: any) => gm.user_id === currentUser.id
   );
   // Admin direct, ou admin d'une entité qui administre la guilde (règle de la base).
   if (currentMembership?.role !== "ADMIN" && guild.created_by_user_id !== currentUser.id && !isEntityAdmin) {
-    return <PageShell><FrenchTextOverlay><p>{t("uiGuildSettings.youMustBeAnAdminOf")}</p></FrenchTextOverlay></PageShell>;
+    return <PageShell><p>{t("uiGuildSettings.youMustBeAnAdminOf")}</p></PageShell>;
   }
 
   return <GuildSettingsInner guildId={guild.id} guild={guild} />;
@@ -430,7 +429,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
 
   const currentTab = TABS.find((tab) => tab.key === activeTab);
   return (
-    <PageShell><FrenchTextOverlay>
+    <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link to={`/guilds/${guildId}`}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiGuildSettings.backToGuild")}</Link>
       </Button>
@@ -1121,7 +1120,7 @@ function GuildSettingsInner({ guildId, guild }: { guildId: string; guild: any })
           </div>
         </div>
       </div>
-    </FrenchTextOverlay></PageShell>
+    </PageShell>
   );
 }
 
@@ -1323,7 +1322,7 @@ function GuildServicesDisplayTab({ guildId, members }: { guildId: string; member
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{svc.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      by {profileMap.get(svc.provider_user_id ?? "") ?? t("uiGuildSettings.unknown")}
+                      {t("commonText.by")} {profileMap.get(svc.provider_user_id ?? "") ?? t("uiGuildSettings.unknown")}
                       {svc.price_amount != null && ` · €${svc.price_amount}`}
                     </p>
                   </div>

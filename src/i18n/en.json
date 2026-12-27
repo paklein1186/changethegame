@@ -18582,5 +18582,336 @@
     "emoji": "Emoji",
     "save": "Save",
     "notifications": "Notifications"
+  },
+  "commonText": {
+    "label": {
+      "person": "Person",
+      "guild": "Guild",
+      "quest": "Quest",
+      "service": "Service",
+      "partner": "Partner",
+      "territory": "Territory",
+      "user": "User",
+      "company": "Company",
+      "course": "Course",
+      "event": "Event",
+      "pod": "Pod",
+      "organization": "Organization",
+      "livingSystem": "Living System",
+      "post": "Post",
+      "global": "Global",
+      "onboarding": "Onboarding",
+      "objectives": "Objectives",
+      "rolesResponsibilities": "Roles & responsibilities",
+      "financialTerms": "Financial terms",
+      "milestonesDeadlines": "Milestones & deadlines",
+      "terminationRenewal": "Termination / renewal",
+      "deliverables": "Deliverables",
+      "legalObligations": "Legal obligations",
+      "other": "Other",
+      "continent": "Continent",
+      "country": "Country",
+      "regionBioregion": "Region / Bioregion",
+      "province": "Province",
+      "town": "Town",
+      "locality": "Locality",
+      "bioregion": "Bioregion",
+      "ecosystem": "Ecosystem",
+      "plants": "Plants",
+      "animals": "Animals",
+      "fungiLichens": "Fungi & Lichens",
+      "microorganisms": "Microorganisms",
+      "multiSpeciesGuild": "Multi-species Guild",
+      "riverWatershed": "River / Watershed",
+      "wetlandPeatland": "Wetland / Peatland",
+      "forestWoodland": "Forest / Woodland",
+      "soilSystemAgroecosystem": "Soil System / Agroecosystem",
+      "grasslandMeadow": "Grassland / Meadow",
+      "urbanEcosystem": "Urban Ecosystem",
+      "mountainSlope": "Mountain / Slope",
+      "coastlineEstuary": "Coastline / Estuary",
+      "aquiferSpring": "Aquifer / Spring",
+      "climateCell": "Climate Cell",
+      "contact": "Contact",
+      "action": "Action",
+      "project": "Project",
+      "place": "Place",
+      "resource": "Resource",
+      "funding": "Funding",
+      "partnership": "Partnership",
+      "learning": "Learning",
+      "idea": "Idea",
+      "mission": "Mission",
+      "methodology": "Methodology",
+      "gamechanger": "Gamechanger",
+      "ecosystemBuilder": "Ecosystem Builder",
+      "both": "Both",
+      "impact": "Impact",
+      "creative": "Creative",
+      "hybrid": "Hybrid",
+      "public": "Public",
+      "followers": "Followers",
+      "members": "Members",
+      "activeRoles": "Active roles",
+      "selectedRoles": "Selected roles",
+      "operationsTeam": "Operations Team",
+      "adminsOnly": "Admins only",
+      "booking": "Booking",
+      "bookings": "Bookings",
+      "courses": "Courses",
+      "shares": "Shares",
+      "posts": "Posts",
+      "comments": "Comments"
+    },
+    "or": "or",
+    "to": "to",
+    "of": "of",
+    "by": "by",
+    "in": "in",
+    "inOrderTo": "to",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
+    "membersWord": "members",
+    "ngo": "NGO",
+    "emailAlreadyRegistered": "This email is already registered. Please use a different one or log in.",
+    "searchByName": "Search by name…",
+    "userInvited": "{{name}} invited!",
+    "bioUpdated": "Bio updated!",
+    "headlineUpdated": "Headline updated!",
+    "editProfile": "Edit profile",
+    "explore": "Explore",
+    "remainingTo": "{{remaining}} to {{next}}",
+    "affiliations": {
+      "titleCreative": "Your circles & work",
+      "titleImpact": "Your organizations & missions",
+      "titleDefault": "Your affiliations & work",
+      "reviewCreative": "Does this look like your world?",
+      "reviewImpact": "Is this aligned with your current work?",
+      "reviewDefault": "Is this a fair picture of your landscape?"
+    },
+    "economy": {
+      "xp_badge": "Permanent",
+      "xp_tagline": "Your contribution history. Immutable.",
+      "xp_howEarned": "Joining quests, completing subtasks, governance votes, peer recognition",
+      "xp_howSpent": "Unlocks governance rights and stewardship eligibility. Never clawed back on exit.",
+      "ctg_badge": "Commons token",
+      "ctg_tagline": "Earned by doing, not by buying.",
+      "ctg_howEarned": "Completing quests & subtasks, governance votes, meetings, mentorship, documentation",
+      "ctg_howSpent": "P2P transfer to collaborators. Use as quest incentive pool (frozen from demurrage in escrow). Demurrage resumes in your wallet.",
+      "coins_badge": "Fiat-backed",
+      "coins_tagline": "Real mission value inside the network.",
+      "coins_howEarned": "Quest distributions (OCU pie, equal split, or manual dispatch). Service payments. Campaign fundraising.",
+      "coins_howSpent": "Received from quest contributions. Withdrawable to real € via Stripe Connect. No demurrage.",
+      "credits_badge": "Fades 1%/mo",
+      "credits_tagline": "Feature fuel — never for compensation.",
+      "credits_howEarned": "Subscription plans, onboarding bonuses, top-up purchases",
+      "credits_howSpent": "Quota expansions, visibility boosts, gamification actions. Never used for quest payouts."
+    },
+    "house": {
+      "houseOfLight": "House of Light",
+      "houseOfSound": "House of Sound",
+      "houseOfStory": "House of Story",
+      "houseOfMovement": "House of Movement",
+      "houseOfForm": "House of Form",
+      "houseOfNature": "House of Nature",
+      "houseOfRitual": "House of Ritual"
+    },
+    "iAm": "I'm"
+  },
+  "hintsCatalog": {
+    "banners": {
+      "explore": {
+        "body": "Each tab below is a different type of entity. Guilds are lasting collectives, Quests are time-bounded actions, Services are bookable skills, Territories are living places. Drag tabs to reorder them."
+      },
+      "feed": {
+        "body": "Posts from guilds, territories, quests, and people you follow appear here. Filter by topic house (#) or source type to focus on what's relevant to your work."
+      },
+      "work": {
+        "body": "Everything you're building lives here: active quests, your offer (services), your teams (guilds & organisations), your calendar and bookings. It's not a to-do list — it's your entire contribution layer."
+      },
+      "network": {
+        "body": "Who you follow, who follows you, your XP ranking, the territories and topics you're tracking. Use the Matchmaker tab to let the AI surface the right collaborators for what you're doing."
+      },
+      "guildFirst": {
+        "body": "Guilds are living organisations inside the network — they hold quests, knowledge, members, and their own economy. Follow to see activity in your feed, or apply to join if membership is open."
+      },
+      "questFirst": {
+        "body": "It has a goal, a team, a timeline, and a reward. Join to contribute, complete deliverables to earn XP and $CTG tokens, and leave a traceable contribution in your personal OVN."
+      },
+      "territoryFirst": {
+        "body": "This is a bioregional or geographic unit. It connects human activity (guilds, quests, events) to measurable ecological and social indicators in the Living Dashboard."
+      },
+      "agents": {
+        "body": "Agents are AI co-pilots with specialised roles: grant writing, territory analysis, facilitation, coaching. Deploy one inside a guild or quest — they work best with a specific mandate."
+      },
+      "walletFirst": {
+        "body": "Fiat €, 🟩 Coins (fiat-backed), 🔷 Credits (platform utility, fades 1%/month), 🌱 $CTG (earned by contribution, has 1%/month demurrage), and ⭐ XP (reputation, permanent). Each works differently."
+      },
+      "ovnFirst": {
+        "body": "Every subtask, proposal, review, and governance vote you complete is logged here with a weighted unit score. $CTG is distributed based on these weights. The guild can vote to adjust them."
+      }
+    },
+    "tooltips": {
+      "exploreEntities": {
+        "content": "Guilds are lasting collectives (like an NGO or studio). Companies are registered organisations."
+      },
+      "exploreQuests": {
+        "content": "Time-bounded actions with a goal, team, and reward. OPEN: anyone can join. CLOSED: apply. IDEA: not yet launched."
+      },
+      "exploreServices": {
+        "content": "Bookable 1-on-1 or group sessions with practitioners. Payable with XP, Credits, or €."
+      },
+      "exploreAgents": {
+        "content": "Specialised AI co-pilots you can deploy inside your guild or quest. They don't replace your team — they accelerate specific tasks."
+      },
+      "exploreHouses": {
+        "content": "Topic rooms (#regeneration, #agriculture…) that cut across guilds. Follow a House to surface related quests and posts everywhere."
+      },
+      "exploreTerritories": {
+        "content": "Geographic or bioregional zones with their own living dashboards, partner guilds, and community activity."
+      },
+      "exploreMatchmaker": {
+        "content": "Describe a need and the AI will suggest the most relevant guilds, quests, or people to connect with."
+      },
+      "workTasks": {
+        "content": "All your active quests distilled into a single checklist. Mark deliverables done here to trigger XP distribution."
+      },
+      "workIdeas": {
+        "content": "Quest drafts at IDEA status — in design, not yet published. Develop them before launching to contributors."
+      },
+      "workTeams": {
+        "content": "All your guilds and companies in one view. Click one to enter its workspace."
+      },
+      "workBookings": {
+        "content": "Incoming requests for your services. Accept, reschedule, or mark complete here."
+      },
+      "guildOVN": {
+        "content": "Open Value Network: tracks contributions, roles, and how value ($CTG) flows among members. The guild's cooperative ledger."
+      },
+      "guildLiving": {
+        "content": "Ecological and social indicators for the territory this guild is rooted in. Human activity meets biosphere data."
+      },
+      "guildTrust": {
+        "content": "Peer trust scores given by members to each other. Trust is reputation earned through consistent, quality contributions."
+      },
+      "guildRituals": {
+        "content": "Recurring calls, ceremonies, or check-ins that sustain the guild's rhythm. Join one or schedule your own."
+      },
+      "guildDecisions": {
+        "content": "Formal proposals and votes that shape the guild's direction — including OVN weight changes."
+      },
+      "guildGraph": {
+        "content": "A visual network map of this guild: its members, quests, partners, and territorial connections."
+      },
+      "guildAI": {
+        "content": "AI Studio: Chat with the guild's context, use specialised tools (Matchmaker, Facilitator), manage the guild's Memory, or deploy Agents."
+      },
+      "guildPartners": {
+        "content": "Formal affiliations with other guilds or organisations. Partnerships unlock shared quest pools and trust bridges."
+      },
+      "territoryLiving": {
+        "content": "Ecological and social indicators updated periodically: soil, biodiversity, economic flows, community vitality."
+      },
+      "territoryEcosystem": {
+        "content": "All guilds, companies, and initiatives active in this territory. The cooperative fabric of this place."
+      },
+      "questXP": {
+        "content": "XP is earned by completing quests and recognised by peers. It accumulates into a level reflecting your contribution history. Never decays, never purchased."
+      },
+      "questCTG": {
+        "content": "$CTG tokens are earned on verified completion. They're tracked in your OVN, transferable to collaborators, and fade gently at 1%/month — encouraging continuous contribution over hoarding."
+      },
+      "questType": {
+        "content": "OPEN: anyone joins. CLOSED: apply, host approves. IDEA: in design, not yet active. PROJECT: multi-milestone campaign."
+      },
+      "creditFade": {
+        "content": "Credits fade by 1% per month — this is demurrage, a design to encourage circulation rather than hoarding."
+      },
+      "ctgToken": {
+        "content": "🌱 $CTG is earned when you create verified value for the commons (quests, subtasks, meetings, governance). Unlike XP which is permanent, $CTG has 1%/month demurrage — this encourages circulation rather than hoarding. Transferable. Not purchasable."
+      },
+      "coins": {
+        "content": "🟩 Coins are fiat-backed mission units. Earned from funded quests, withdrawable to your bank via Stripe Connect."
+      },
+      "shares": {
+        "content": "Shares represent long-term commitment to the platform's mission. Each member has one vote at the general assembly, by their highest share class, never a sum. Shares cannot be traded."
+      },
+      "taskBoard": {
+        "content": "All quests and subtasks you're involved in, distilled into a single checklist. Your contribution layer, at a glance."
+      },
+      "monOVN": {
+        "content": "Your personal contribution trace: XP per guild, weighted units logged, $CTG earned, contributions in the last 30 days."
+      },
+      "guidedPathways": {
+        "content": "Suggested next steps based on your persona and what's active in your network. Updates as you progress."
+      }
+    },
+    "empty": {
+      "workQuests": {
+        "messages": {
+          "IMPACT": "No active missions yet. Browse open quests in Explore, or create one to mobilise others around an urgent challenge.",
+          "CREATIVE": "Nothing in your studio yet. Explore open creations, or launch your own project and invite co-creators.",
+          "HYBRID": "No active quests or projects. Browse Explore or create your first quest.",
+          "ORG_REP": "No active projects linked to your organisation yet. Create a quest or connect with a guild to start your ecosystem footprint.",
+          "DEFAULT": "No quests yet. Browse open quests in Explore or create your first one."
+        },
+        "cta": "Browse quests"
+      },
+      "workTeams": {
+        "messages": {
+          "IMPACT": "You haven't joined a guild yet. Guilds are where sustained action happens — find one aligned with your territory or cause.",
+          "CREATIVE": "No circles or studios yet. Find a collective that matches your practice, or create your own.",
+          "HYBRID": "No teams yet. Browse guilds or create your own collective.",
+          "ORG_REP": "Your organisation isn't linked to any guild yet. Create a guild under your company to start gathering contributors.",
+          "DEFAULT": "No teams yet. Browse guilds in Explore."
+        },
+        "cta": "Find a guild"
+      },
+      "workServices": {
+        "messages": {
+          "IMPACT": "You haven't published any services. Offer your expertise — coaching, facilitation, analysis — and earn XP or revenue.",
+          "CREATIVE": "No skill sessions published yet. Share your practice with the network — a workshop, a session, a residency.",
+          "HYBRID": "No services yet. Publish what you offer and make it bookable.",
+          "ORG_REP": "No services attached to your organisation. Publish a discovery session or consulting offer to attract partners.",
+          "DEFAULT": "No services yet. Create your first bookable offer."
+        },
+        "cta": "Publish a service"
+      },
+      "networkFeed": {
+        "messages": {
+          "IMPACT": "Your following feed is empty. Follow guilds, territories, and changemakers from Explore — their activity will appear here.",
+          "CREATIVE": "Follow circles, studios, and practitioners you admire. Their work will surface here.",
+          "HYBRID": "Nothing here yet. Follow entities and people from Explore to populate your activity stream.",
+          "DEFAULT": "Follow some guilds, territories, or people from Explore — their activity will appear here."
+        },
+        "cta": "Explore the network"
+      },
+      "guildQuests": {
+        "messages": {
+          "IMPACT": "This guild has no active missions yet. If you're an admin, create the first quest to mobilise members.",
+          "CREATIVE": "No active creations yet. Admins can launch the first project and invite contributors.",
+          "HYBRID": "No quests yet in this guild. Admins can create the first one.",
+          "DEFAULT": "No quests in this guild yet."
+        },
+        "cta": "Create a quest"
+      },
+      "agentsDeploy": {
+        "messages": {
+          "DEFAULT": "No agents active in this guild yet. Browse the marketplace and deploy one — they work best when given a specific mandate inside a quest."
+        },
+        "cta": "Browse agents"
+      }
+    }
+  },
+  "defaultNames": {
+    "general": "General",
+    "operations": "Operations",
+    "home": "Home",
+    "about": "About",
+    "getInTouch": "Get in touch",
+    "contactUs": "Contact us",
+    "ourStory": "Our story",
+    "learnMore": "Learn more",
+    "free": "Free"
   }
 }

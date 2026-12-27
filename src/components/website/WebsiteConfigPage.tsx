@@ -1,3 +1,4 @@
+import { defaultNameLabel } from "@/lib/defaultNames";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -312,7 +313,7 @@ export function WebsiteConfigPage({ ownerType, ownerId }: WebsiteConfigPageProps
                 <TabsList className="flex-wrap h-auto gap-1 mb-4">
                   {(pages || []).map((p: any) => (
                     <TabsTrigger key={p.id} value={p.id} className="text-xs">
-                      {p.title}
+                      {defaultNameLabel(p.title)}
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -320,7 +321,7 @@ export function WebsiteConfigPage({ ownerType, ownerId }: WebsiteConfigPageProps
               {(pages || []).map((p: any) => (
                 <TabsContent key={p.id} value={p.id}>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-medium">{p.title}</span>
+                    <span className="text-sm font-medium">{defaultNameLabel(p.title)}</span>
                     <Button variant="ghost" size="sm" className="text-destructive" onClick={() => deletePage.mutate(p.id)}>
                       <Trash2 className="h-3.5 w-3.5 mr-1" /> {t("uiWebsiteConfigPage.remove")}
                     </Button>

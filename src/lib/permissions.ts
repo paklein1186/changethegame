@@ -1,3 +1,4 @@
+import i18n from "i18next";
 /**
  * Unified gradient-access permission evaluator.
  * Works identically for Guilds and Quests (fractal logic).
@@ -13,13 +14,13 @@ export type AudienceType =
   | "ADMINS_ONLY";
 
 export const AUDIENCE_LABELS: Record<AudienceType, string> = {
-  PUBLIC: "Public",
-  FOLLOWERS: "Followers",
-  MEMBERS: "Members",
-  ACTIVE_ROLES: "Active roles",
-  SELECTED_ROLES: "Selected roles",
-  OPERATIONS_TEAM: "Operations Team",
-  ADMINS_ONLY: "Admins only",
+  get PUBLIC() { return i18n.t("commonText.label.public"); },
+  get FOLLOWERS() { return i18n.t("commonText.label.followers"); },
+  get MEMBERS() { return i18n.t("commonText.label.members"); },
+  get ACTIVE_ROLES() { return i18n.t("commonText.label.activeRoles"); },
+  get SELECTED_ROLES() { return i18n.t("commonText.label.selectedRoles"); },
+  get OPERATIONS_TEAM() { return i18n.t("commonText.label.operationsTeam"); },
+  get ADMINS_ONLY() { return i18n.t("commonText.label.adminsOnly"); },
 };
 
 export const AUDIENCE_ORDER: AudienceType[] = [

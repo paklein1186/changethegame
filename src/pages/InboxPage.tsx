@@ -331,7 +331,7 @@ export default function InboxPage() {
     try {
       if (field === "bio" || field === "headline") {
         await supabase.from("profiles").update({ [field]: value } as any).eq("user_id", userId);
-        toast({ title: `${field === "bio" ? "Bio" : "Headline"} updated!` });
+        toast({ title: field === "bio" ? t("commonText.bioUpdated") : t("commonText.headlineUpdated") });
       }
     } catch (e: any) {
       toast({ title: t("uiInboxPage.failedToUpdate"), description: e?.message, variant: "destructive" });
@@ -470,7 +470,7 @@ export default function InboxPage() {
                     <UserSearchInput
                       onSelect={(user) => {
                         if (!selectedUsers.find((u) => u.id === user.user_id)) {
-                          setSelectedUsers((prev) => [...prev, { id: user.user_id, name: user.display_name ?? "User" }]);
+                          setSelectedUsers((prev) => [...prev, { id: user.user_id, name: user.display_name ?? t("commonText.label.user") }]);
                         }
                       }}
                       placeholder={t("uiInboxPage.searchUsers")}
@@ -589,7 +589,7 @@ export default function InboxPage() {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold truncate">{getConversationName(activeConv)}</p>
                           {activeConv.is_group && (
-                            <p className="text-[11px] text-muted-foreground">{activeConv.participants.length} members</p>
+                            <p className="text-[11px] text-muted-foreground">{t("commonText.memberCount", { count: activeConv.participants.length })}</p>
                           )}
                         </div>
                       </>
@@ -623,7 +623,7 @@ export default function InboxPage() {
                           <UserSearchInput
                             onSelect={(user) => {
                               if (!newParticipants.find((u) => u.id === user.user_id)) {
-                                setNewParticipants((prev) => [...prev, { id: user.user_id, name: user.display_name ?? "User" }]);
+                                setNewParticipants((prev) => [...prev, { id: user.user_id, name: user.display_name ?? t("commonText.label.user") }]);
                               }
                             }}
                             placeholder={t("uiInboxPage.searchUsersToAdd")}

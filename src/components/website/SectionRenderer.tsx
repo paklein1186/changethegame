@@ -1,3 +1,4 @@
+import { defaultNameLabel } from "@/lib/defaultNames";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
@@ -52,7 +53,7 @@ function HeroSection({ section }: { section: Section }) {
     <section className="py-12 md:py-20 text-center">
       {section.title && (
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
-          {section.title}
+          {defaultNameLabel(section.title)}
         </h1>
       )}
       {section.subtitle && (
@@ -74,7 +75,7 @@ function TextBlockSection({ section }: { section: Section }) {
   return (
     <section className="py-8">
       {section.title && (
-        <h2 className="text-2xl font-bold text-foreground mb-4">{section.title}</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-4">{defaultNameLabel(section.title)}</h2>
       )}
       {section.body_markdown && (
         <div className="prose prose-sm md:prose-base max-w-3xl text-foreground/90">
@@ -91,7 +92,7 @@ function CTASection({ section }: { section: Section }) {
   return (
     <section className="py-10 px-6 md:px-12 rounded-2xl bg-muted/50 border border-border text-center">
       {section.title && (
-        <h2 className="text-2xl font-bold text-foreground mb-3">{section.title}</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-3">{defaultNameLabel(section.title)}</h2>
       )}
       {section.body_markdown && (
         <div className="prose prose-sm max-w-xl mx-auto text-muted-foreground mb-6">
@@ -122,7 +123,7 @@ function ListSection({ section }: { section: Section }) {
   return (
     <section className="py-8">
       {section.title && (
-        <h2 className="text-2xl font-bold text-foreground mb-6">{section.title}</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-6">{defaultNameLabel(section.title)}</h2>
       )}
       {items.length === 0 ? (
         <p className="text-muted-foreground text-sm py-4">{t("uiSectionRenderer.no")} {entityType}{t("uiSectionRenderer.sToDisplayYet")}</p>

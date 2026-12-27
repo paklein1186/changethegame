@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,10 +26,10 @@ const TYPE_ICONS: Record<string, any> = {
 };
 
 const TYPE_LABELS: Record<string, string> = {
-  GUILD: "Guild",
-  COMPANY: "Organization",
-  USER: "User",
-  QUEST: "Quest",
+  get GUILD() { return i18n.t("commonText.label.guild"); },
+  get COMPANY() { return i18n.t("commonText.label.organization"); },
+  get USER() { return i18n.t("commonText.label.user"); },
+  get QUEST() { return i18n.t("commonText.label.quest"); },
 };
 
 export function ProfileMaskingSettings() {

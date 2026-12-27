@@ -107,7 +107,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
           {n < total && <div className={cn("h-0.5 w-8 rounded-full", current > n ? "bg-primary" : "bg-border")} />}
         </div>
       ))}
-      <span className="ml-2 text-xs text-muted-foreground">{t("uiTerritoryCreateWizard.step")} {current} of {total}</span>
+      <span className="ml-2 text-xs text-muted-foreground">{t("uiTerritoryCreateWizard.step")} {current} {t("commonText.of")} {total}</span>
     </div>
   );
 }

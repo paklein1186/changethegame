@@ -359,7 +359,7 @@ export function AddJobDialog({ open, onOpenChange, editJob }: Props) {
                 </Button>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <div className="flex-1 h-px bg-border" />
-                  <span>or</span>
+                  <span>{t("commonText.or")}</span>
                   <div className="flex-1 h-px bg-border" />
                 </div>
                 <div className="flex gap-2">

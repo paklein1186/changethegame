@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState, useRef, useCallback, useEffect, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
@@ -60,15 +61,15 @@ const ENTITY_ICON: Record<MentionEntityType, typeof User> = {
 };
 
 const ENTITY_LABEL: Record<MentionEntityType, string> = {
-  user: "User",
-  guild: "Guild",
-  company: "Company",
-  quest: "Quest",
-  service: "Service",
-  course: "Course",
-  event: "Event",
-  territory: "Territory",
-  pod: "Pod",
+  get user() { return i18n.t("commonText.label.user"); },
+  get guild() { return i18n.t("commonText.label.guild"); },
+  get company() { return i18n.t("commonText.label.company"); },
+  get quest() { return i18n.t("commonText.label.quest"); },
+  get service() { return i18n.t("commonText.label.service"); },
+  get course() { return i18n.t("commonText.label.course"); },
+  get event() { return i18n.t("commonText.label.event"); },
+  get territory() { return i18n.t("commonText.label.territory"); },
+  get pod() { return i18n.t("commonText.label.pod"); },
 };
 
 export function MentionTextarea({

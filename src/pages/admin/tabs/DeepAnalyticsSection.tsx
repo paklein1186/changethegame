@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 /**
  * DeepAnalyticsSection — Time-series charts, retention, revenue breakdown,
@@ -132,9 +133,9 @@ function useRevenueBreakdown() {
 
       return {
         breakdown: [
-          { name: "Bookings", value: bookingTotal },
-          { name: "Courses", value: courseTotal },
-          { name: "Shares", value: shareTotal },
+          { name: i18n.t("commonText.label.bookings"), value: bookingTotal },
+          { name: i18n.t("commonText.label.courses"), value: courseTotal },
+          { name: i18n.t("commonText.label.shares"), value: shareTotal },
           { name: "Credit Purchases", value: creditTotal },
         ].filter((b) => b.value > 0),
         activeSubscriptions,
@@ -260,7 +261,7 @@ function useGrowthTrends() {
       return [
         { metric: "New Users", thisWeek: usersThisW.count ?? 0, lastWeek: usersLastW.count ?? 0, change: pct(usersThisW.count ?? 0, usersLastW.count ?? 0) },
         { metric: "Posts Created", thisWeek: postsThisW.count ?? 0, lastWeek: postsLastW.count ?? 0, change: pct(postsThisW.count ?? 0, postsLastW.count ?? 0) },
-        { metric: "Bookings", thisWeek: bookingsThisW.count ?? 0, lastWeek: bookingsLastW.count ?? 0, change: pct(bookingsThisW.count ?? 0, bookingsLastW.count ?? 0) },
+        { metric: i18n.t("commonText.label.bookings"), thisWeek: bookingsThisW.count ?? 0, lastWeek: bookingsLastW.count ?? 0, change: pct(bookingsThisW.count ?? 0, bookingsLastW.count ?? 0) },
       ];
     },
     staleTime: 60_000,
@@ -328,9 +329,9 @@ export function DeepAnalyticsSection() {
                   formatter={(v: number) => `€${v}`}
                 />
                 <Legend />
-                <Bar dataKey="bookings" stackId="rev" fill="#6366f1" name="Bookings" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="courses" stackId="rev" fill="#22c55e" name="Courses" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="shares" stackId="rev" fill="#f59e0b" name="Shares" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="bookings" stackId="rev" fill="#6366f1" name={t("commonText.label.bookings")} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="courses" stackId="rev" fill="#22c55e" name={t("commonText.label.courses")} radius={[0, 0, 0, 0]} />
+                <Bar dataKey="shares" stackId="rev" fill="#f59e0b" name={t("commonText.label.shares")} radius={[0, 0, 0, 0]} />
                 <Bar dataKey="credits" stackId="rev" fill="#3b82f6" name="Credit Purchases" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -408,9 +409,9 @@ export function DeepAnalyticsSection() {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" />
                 <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
                 <Legend />
-                <Line type="monotone" dataKey="posts" stroke="#6366f1" strokeWidth={2} dot={false} name="Posts" />
+                <Line type="monotone" dataKey="posts" stroke="#6366f1" strokeWidth={2} dot={false} name={t("commonText.label.posts")} />
                 <Line type="monotone" dataKey="upvotes" stroke="#22c55e" strokeWidth={2} dot={false} name="Upvotes" />
-                <Line type="monotone" dataKey="comments" stroke="#f59e0b" strokeWidth={2} dot={false} name="Comments" />
+                <Line type="monotone" dataKey="comments" stroke="#f59e0b" strokeWidth={2} dot={false} name={t("commonText.label.comments")} />
               </LineChart>
             </ResponsiveContainer>
           </div>

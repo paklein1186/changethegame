@@ -88,7 +88,7 @@ export function ServicesList({ services, isAdmin, onToggleActive, onDelete }: Se
                   {svc.service_type === "service_mission" && <Badge variant="outline" className="text-[11px]"><Briefcase className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesList.mission")}</Badge>}
                   {svc.service_type === "event_attendance" && <Badge variant="outline" className="text-[11px]"><Users className="h-2.5 w-2.5 mr-0.5" />{t("uiServicesList.event")}</Badge>}
                   {(svc as any)._provider_name && (
-                    <span className="text-xs text-muted-foreground">by {(svc as any)._provider_name}</span>
+                    <span className="text-xs text-muted-foreground">{t("commonText.by")} {(svc as any)._provider_name}</span>
                   )}
                   {svc.is_draft && <Badge variant="outline" className="text-[11px]">{t("uiServicesList.draft")}</Badge>}
                 </div>

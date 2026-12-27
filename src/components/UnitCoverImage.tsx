@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { cn } from "@/lib/utils";
 
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
@@ -22,13 +23,13 @@ interface UnitCoverImageProps {
 }
 
 const TYPE_LABEL: Record<UnitType, string> = {
-  QUEST: "Quest",
-  SERVICE: "Service",
-  GUILD: "Guild",
-  COMPANY: "Company",
-  COURSE: "Course",
-  EVENT: "Event",
-  TERRITORY: "Territory",
+  get QUEST() { return i18n.t("commonText.label.quest"); },
+  get SERVICE() { return i18n.t("commonText.label.service"); },
+  get GUILD() { return i18n.t("commonText.label.guild"); },
+  get COMPANY() { return i18n.t("commonText.label.company"); },
+  get COURSE() { return i18n.t("commonText.label.course"); },
+  get EVENT() { return i18n.t("commonText.label.event"); },
+  get TERRITORY() { return i18n.t("commonText.label.territory"); },
 };
 
 const FALLBACK_PATTERN: Record<UnitType, string> = {

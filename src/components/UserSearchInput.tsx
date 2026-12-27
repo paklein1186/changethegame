@@ -19,7 +19,7 @@ interface Props {
   excludeUserIds?: string[];
 }
 
-export function UserSearchInput({ onSelect, placeholder = "Search by name…", excludeUserIds = [] }: Props) {
+export function UserSearchInput({ onSelect, placeholder, excludeUserIds = [] }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserSearchResult[]>([]);
@@ -64,7 +64,7 @@ export function UserSearchInput({ onSelect, placeholder = "Search by name…", e
       <Input
         value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("commonText.searchByName")}
         onFocus={() => results.length > 0 && setOpen(true)}
       />
       {loading && (

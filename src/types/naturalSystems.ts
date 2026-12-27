@@ -1,3 +1,4 @@
+import i18n from "i18next";
 /**
  * Natural Systems – TypeScript types
  * These mirror the DB schema created via migration.
@@ -135,24 +136,24 @@ export interface OpenTrustEdge {
 /* ── Label helpers ── */
 
 export const KINGDOM_LABELS: Record<NaturalSystemKingdom, string> = {
-  ecosystem: "Ecosystem",
-  plants: "Plants",
-  animals: "Animals",
-  fungi_lichens: "Fungi & Lichens",
-  microorganisms: "Microorganisms",
-  multi_species_guild: "Multi-species Guild",
+  get ecosystem() { return i18n.t("commonText.label.ecosystem"); },
+  get plants() { return i18n.t("commonText.label.plants"); },
+  get animals() { return i18n.t("commonText.label.animals"); },
+  get fungi_lichens() { return i18n.t("commonText.label.fungiLichens"); },
+  get microorganisms() { return i18n.t("commonText.label.microorganisms"); },
+  get multi_species_guild() { return i18n.t("commonText.label.multiSpeciesGuild"); },
 };
 
 export const SYSTEM_TYPE_LABELS: Record<NaturalSystemTypeV2, string> = {
-  river_watershed: "River / Watershed",
-  wetland_peatland: "Wetland / Peatland",
-  forest_woodland: "Forest / Woodland",
-  soil_system_agroecosystem: "Soil System / Agroecosystem",
-  grassland_meadow: "Grassland / Meadow",
-  urban_ecosystem: "Urban Ecosystem",
-  mountain_slope: "Mountain / Slope",
-  coastline_estuary: "Coastline / Estuary",
-  aquifer_spring: "Aquifer / Spring",
-  climate_cell: "Climate Cell",
-  other: "Other",
+  get river_watershed() { return i18n.t("commonText.label.riverWatershed"); },
+  get wetland_peatland() { return i18n.t("commonText.label.wetlandPeatland"); },
+  get forest_woodland() { return i18n.t("commonText.label.forestWoodland"); },
+  get soil_system_agroecosystem() { return i18n.t("commonText.label.soilSystemAgroecosystem"); },
+  get grassland_meadow() { return i18n.t("commonText.label.grasslandMeadow"); },
+  get urban_ecosystem() { return i18n.t("commonText.label.urbanEcosystem"); },
+  get mountain_slope() { return i18n.t("commonText.label.mountainSlope"); },
+  get coastline_estuary() { return i18n.t("commonText.label.coastlineEstuary"); },
+  get aquifer_spring() { return i18n.t("commonText.label.aquiferSpring"); },
+  get climate_cell() { return i18n.t("commonText.label.climateCell"); },
+  get other() { return i18n.t("commonText.label.other"); },
 };

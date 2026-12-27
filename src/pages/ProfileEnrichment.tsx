@@ -346,7 +346,7 @@ export default function ProfileEnrichment() {
                   {t("uiProfileEnrichment.letSBuildYourShowcase")}
                 </h2>
                 <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
-                  I'm <strong>Pulse</strong>{t("uiProfileEnrichment.yourLivingGuideShareABit")}
+                  {t("commonText.iAm")} <strong>Pulse</strong>{t("uiProfileEnrichment.yourLivingGuideShareABit")}
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">

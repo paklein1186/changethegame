@@ -527,7 +527,7 @@ Respond ONLY in this exact JSON format, no markdown:
                     <SelectContent>
                       <SelectItem value="public">{t("uiEntityCreationWizard.public")}</SelectItem>
                       <SelectItem value="private">{t("uiEntityCreationWizard.private")}</SelectItem>
-                      <SelectItem value="ngo">NGO</SelectItem>
+                      <SelectItem value="ngo">{t("commonText.ngo")}</SelectItem>
                       <SelectItem value="academics">{t("uiEntityCreationWizard.academics")}</SelectItem>
                       <SelectItem value="company">{t("uiEntityCreationWizard.company")}</SelectItem>
                       <SelectItem value="foundation">{t("uiEntityCreationWizard.foundation")}</SelectItem>
