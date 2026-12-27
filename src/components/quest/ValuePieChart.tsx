@@ -39,10 +39,10 @@ export function ValuePieChart({ questId }: Props) {
   }));
 
   return (
-    <Card className="border-emerald-500/20">
+    <Card className="border-success/20">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2">
-          <PieIcon className="h-4 w-4 text-amber-500" />
+          <PieIcon className="h-4 w-4 text-warning-foreground" />
           {t("uiValuePieChart.valuePieCtgTokenDistribution")}
         </CardTitle>
       </CardHeader>
@@ -95,12 +95,12 @@ export function ValuePieChart({ questId }: Props) {
                 </div>
                 <span className="text-right text-muted-foreground">{e.weighted_units}</span>
                 <Badge variant="outline" className="text-[11px] justify-end">{(e.share_percent * 100).toFixed(1)}%</Badge>
-                <span className="text-right font-medium text-amber-600">{e.coins_awarded}</span>
+                <span className="text-right font-medium text-warning-foreground">{e.coins_awarded}</span>
               </div>
             ))}
             <div className="border-t border-border pt-1 flex justify-between text-xs font-medium">
               <span>{t("uiValuePieChart.total")}</span>
-              <span className="text-amber-600">{totalTokens} 🟡 $CTG</span>
+              <span className="text-warning-foreground">{totalTokens} 🟡 $CTG</span>
             </div>
           </div>
         </div>

@@ -307,7 +307,7 @@ export function MentionTextarea({
               <button
                 key={`${item.entityType}-${item.id}`}
                 className={cn(
-                  "flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-accent transition-colors",
+ "flex items-center gap-2 w-full px-3 py-2 text-sm text-left hover:bg-accent transition-colors",
                   i === selectedIndex && "bg-accent",
                   isBulk && "font-semibold text-primary",
                 )}
@@ -452,7 +452,7 @@ export function renderMentions(text: string, options?: { onDark?: boolean }): (s
           key={`bulk-${match.index}`}
           variant="secondary"
           className={onDark
-            ? "text-[11px] bg-white/20 text-white border-0 font-semibold"
+ ? "text-[11px] bg-white/20 text-white border-0 font-semibold"
             : "text-[11px] bg-primary/15 text-primary font-semibold"}
         >
           @{name}
@@ -464,7 +464,7 @@ export function renderMentions(text: string, options?: { onDark?: boolean }): (s
           key={`${parsed.type}-${parsed.id}-${match.index}`}
           to={href}
           className={onDark
-            ? "font-semibold text-white/90 underline decoration-white/40 hover:decoration-white"
+ ? "font-semibold text-white/90 underline decoration-white/40 hover:decoration-white"
             : "font-semibold text-primary hover:underline"}
           onClick={(e) => e.stopPropagation()}
         >
@@ -480,7 +480,7 @@ export function renderMentions(text: string, options?: { onDark?: boolean }): (s
           onClick={(e) => e.stopPropagation()}
         >
           <Badge variant="secondary" className={onDark
-            ? "text-[11px] cursor-pointer bg-white/20 text-white hover:bg-white/30 transition-colors border-0"
+ ? "text-[11px] cursor-pointer bg-white/20 text-white hover:bg-white/30 transition-colors border-0"
             : "text-[11px] cursor-pointer hover:bg-primary/20 transition-colors"}>
             {name}
           </Badge>

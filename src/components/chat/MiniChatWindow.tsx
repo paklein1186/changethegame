@@ -102,7 +102,7 @@ export function MiniChatWindow({ bubble, index }: Props) {
   return (
     <div
       className={cn(
-        "fixed z-[60] rounded-2xl border border-border bg-card shadow-xl flex flex-col overflow-hidden",
+ "fixed z-[60] rounded-2xl border border-border bg-card shadow-xl flex flex-col overflow-hidden",
         isMobile ? "inset-x-2 bottom-2" : "w-80 bottom-4"
       )}
       style={{ ...(isMobile ? {} : { right: `${rightOffset}px` }), height: isMobile ? "70vh" : "420px" }}
@@ -142,7 +142,7 @@ export function MiniChatWindow({ bubble, index }: Props) {
               <div key={msg.id} className={cn("flex", isOwn ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-2xl px-3 py-1.5 text-xs leading-relaxed",
+ "max-w-[80%] rounded-2xl px-3 py-1.5 text-xs leading-relaxed",
                     isOwn
                       ? "bg-primary text-primary-foreground rounded-br-sm"
                       : "bg-muted text-foreground rounded-bl-sm"

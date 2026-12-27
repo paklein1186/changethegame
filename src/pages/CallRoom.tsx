@@ -324,7 +324,7 @@ export default function CallRoom() {
         <span className="font-medium text-foreground">{t("uiCallRoom.call")}</span>
         <div className="ml-auto flex items-center gap-2">
           <Badge variant={status.variant} className="text-xs">
-            {status.label === "Live now" && <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-1.5 animate-pulse" />}
+            {status.label === "Live now" && <span className="inline-block w-2 h-2 rounded-full bg-success mr-1.5 animate-pulse" />}
             {status.label}
           </Badge>
           <Button variant="ghost" size="sm" asChild>

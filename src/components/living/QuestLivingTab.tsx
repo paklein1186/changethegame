@@ -297,7 +297,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display font-semibold text-base flex items-center gap-2">
-            <Leaf className="h-4 w-4 text-emerald-600" /> {t("uiQuestLivingTab.ecosystemsInvolved")}
+            <Leaf className="h-4 w-4 text-success-foreground" /> {t("uiQuestLivingTab.ecosystemsInvolved")}
             {systems && <span className="text-muted-foreground font-normal text-sm">({systems.length})</span>}
           </h3>
           <Button size="sm" onClick={() => setModalOpen(true)}>
@@ -399,7 +399,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
         <section className="space-y-3">
           <button onClick={() => setShowTimeline(!showTimeline)} className="flex items-center gap-2 group">
             <h3 className="font-display font-semibold text-base flex items-center gap-2 group-hover:text-primary transition-colors">
-              <Clock className="h-4 w-4 text-amber-600" /> {t("uiQuestLivingTab.ecosystemTimeline")}
+              <Clock className="h-4 w-4 text-warning-foreground" /> {t("uiQuestLivingTab.ecosystemTimeline")}
               <span className="text-muted-foreground font-normal text-sm">({events.length})</span>
             </h3>
             {showTimeline ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
@@ -413,7 +413,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
                 return (
                   <div key={evt.id} className="relative">
                     <div className={cn(
-                      "absolute left-[-18px] top-1 h-5 w-5 rounded-full flex items-center justify-center",
+ "absolute left-[-18px] top-1 h-5 w-5 rounded-full flex items-center justify-center",
                       isPositive ? "bg-success/20" : "bg-warning/20"
                     )}>
                       {isPositive ? <TrendingUp className="h-3 w-3 text-success" /> : <TrendingDown className="h-3 w-3 text-warning" />}
@@ -451,7 +451,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
               <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.ecosystems")}</p>
             </div>
             <div className="text-center">
-              <p className="text-xl font-bold text-emerald-600">
+              <p className="text-xl font-bold text-success-foreground">
                 {systems.reduce((s, ns) => s + (ns.health_index ?? 0), 0) > 0
                   ? Math.round(systems.reduce((s, ns) => s + (ns.health_index ?? 0), 0) / systems.length)
                   : "—"}
@@ -463,7 +463,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
               <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.impactRules")}</p>
             </div>
             <div className="text-center">
-              <p className="text-xl font-bold text-amber-600">{rules?.filter((r) => r.is_fulfilled).length ?? 0}</p>
+              <p className="text-xl font-bold text-warning-foreground">{rules?.filter((r) => r.is_fulfilled).length ?? 0}</p>
               <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.fulfilled2")}</p>
             </div>
           </div>

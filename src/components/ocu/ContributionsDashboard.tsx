@@ -278,8 +278,8 @@ export function ContributionsDashboard() {
                       <Badge
                         className={`text-[11px] border ${
                           c.signed_at
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                            : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                            ? "bg-success/10 text-success-foreground  border-success/30"
+                            : "bg-warning/10 text-warning-foreground  border-warning/30"
                         }`}
                       >
                         {c.signed_at ? t("uiContributionsDashboard.signed") : t("uiContributionsDashboard.pending")}
@@ -328,7 +328,7 @@ export function ContributionsDashboard() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-1.5">
-              <Sprout className="h-4 w-4 text-emerald-600" /> {t("uiContributionsDashboard.entityWallets2")}
+              <Sprout className="h-4 w-4 text-success-foreground" /> {t("uiContributionsDashboard.entityWallets2")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -353,10 +353,10 @@ export function ContributionsDashboard() {
 
 function WalletCard({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
-    <Card className={accent ? "border-emerald-500/30" : undefined}>
+    <Card className={accent ? "border-success/30" : undefined}>
       <CardContent className="p-4">
         <p className="text-[11px] text-muted-foreground">{label}</p>
-        <p className={`text-xl font-bold tabular-nums ${accent ? "text-emerald-600 dark:text-emerald-400" : ""}`}>
+        <p className={`text-xl font-bold tabular-nums ${accent ? "text-success-foreground " : ""}`}>
           {value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
         </p>
       </CardContent>

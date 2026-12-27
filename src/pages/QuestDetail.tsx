@@ -755,14 +755,14 @@ function QuestDetailView() {
             {(quest as any).quest_nature && (quest as any).quest_nature !== "PROJECT" && (
               <span className="inline-flex items-center gap-1">
                 <Badge variant="outline" className={QUEST_NATURE_COLORS[(quest as any).quest_nature as QuestNature] || ''}>
-                  {QUEST_NATURE_ICONS[(quest as any).quest_nature as QuestNature]}{" "}
+ {QUEST_NATURE_ICONS[(quest as any).quest_nature as QuestNature]}{" "}
                   {t(`questNature.${(quest as any).quest_nature}`, { defaultValue: QUEST_NATURE_LABELS[(quest as any).quest_nature as QuestNature] })}
                 </Badge>
                 <HintTooltip {...HINTS.tooltips.questType} />
               </span>
             )}
             {isMission(quest as any) && (quest as any).quest_nature !== "MISSION" && (
-              <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-500/30">
+              <Badge variant="outline" className="bg-warning/10 text-warning-foreground border-warning/30">
                 {t("uiQuestDetail.mission")}
               </Badge>
             )}
@@ -779,7 +779,7 @@ function QuestDetailView() {
               }
               if (coinsAvail > 0) {
                 return (
-                  <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-warning-foreground">
                     🟩 {coinsAvail.toLocaleString()} {t("uiQuestDetail.coins")}
                     <span className="text-xs text-muted-foreground font-normal">≈ €{(coinsAvail * coinsRate).toFixed(2)}</span>
                   </span>
@@ -787,14 +787,14 @@ function QuestDetailView() {
               }
               if (ctgAvail > 0 && showEconomy) {
                 return (
-                  <span className="flex items-center gap-1.5 text-lg font-bold text-emerald-600">
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-success-foreground">
                     🌱 {ctgAvail.toLocaleString()} $CTG
                   </span>
                 );
               }
               if (fiatPrice > 0) {
                 return (
-                  <span className="flex items-center gap-1.5 text-lg font-bold text-amber-600">
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-warning-foreground">
                     <CreditCard className="h-5 w-5" /> {euros(fiatPrice)}
                   </span>
                 );
@@ -864,7 +864,7 @@ function QuestDetailView() {
             )}
             {quest.status === "COMPLETED" && (
               <div className="md:col-span-full">
-                <Badge variant="default" className="bg-green-600 text-white">{t("uiQuestDetail.completedRewardsDistributed")}</Badge>
+                <Badge variant="default" className="bg-success text-white">{t("uiQuestDetail.completedRewardsDistributed")}</Badge>
               </div>
             )}
           </div>
@@ -895,7 +895,7 @@ function QuestDetailView() {
           <span>·</span>
           <Badge variant="outline" className="capitalize">{t(`questStatus.${quest.status}`, { defaultValue: quest.status.toLowerCase().replace(/_/g, " ") })}</Badge>
           {quest.price_fiat > 0 && (
-            <Badge className="bg-amber-500/10 text-amber-600 border-0"><CreditCard className="h-3 w-3 mr-1" /> {t("uiQuestDetail.paid")} {toCoins(quest.price_fiat / 100).toLocaleString()} {t("uiQuestDetail.coins2")}{(quest.price_fiat / 100).toFixed(2)})</Badge>
+            <Badge className="bg-warning/10 text-warning-foreground border-0"><CreditCard className="h-3 w-3 mr-1" /> {t("uiQuestDetail.paid")} {toCoins(quest.price_fiat / 100).toLocaleString()} {t("uiQuestDetail.coins2")}{(quest.price_fiat / 100).toFixed(2)})</Badge>
           )}
           {quest.monetization_type === "FREE" && quest.price_fiat === 0 && (
             <Badge variant="secondary" className="capitalize">{t("uiQuestDetail.free")}</Badge>
@@ -995,7 +995,7 @@ function QuestDetailView() {
               if (!entityLabel || !(isGuildAdmin || isCompanyAdmin)) {
                 return isOwner ? (
                   <Button size="sm" variant="outline" onClick={toggleHighlight} title={isHighlighted ? t("uiQuestDetail.removeFromFeatured") : t("uiQuestDetail.featureOnYourProfile")}>
-                    <Star className={`h-4 w-4 mr-1 ${isHighlighted ? "text-amber-500 fill-amber-500" : ""}`} />
+                    <Star className={`h-4 w-4 mr-1 ${isHighlighted ? "text-warning-foreground fill-warning" : ""}`} />
                     {isHighlighted ? t("uiQuestDetail.featured") : t("uiQuestDetail.feature")}
                   </Button>
                 ) : null;
@@ -1006,19 +1006,19 @@ function QuestDetailView() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button size="sm" variant="outline">
-                      <Star className={`h-4 w-4 mr-1 ${anyHighlighted ? "text-amber-500 fill-amber-500" : ""}`} />
+                      <Star className={`h-4 w-4 mr-1 ${anyHighlighted ? "text-warning-foreground fill-warning" : ""}`} />
                       {anyHighlighted ? t("uiQuestDetail.featured") : t("uiQuestDetail.feature")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     {isOwner && (
                       <DropdownMenuItem onClick={toggleHighlight}>
-                        <Star className={`h-4 w-4 mr-2 ${isHighlighted ? "text-amber-500 fill-amber-500" : ""}`} />
+                        <Star className={`h-4 w-4 mr-2 ${isHighlighted ? "text-warning-foreground fill-warning" : ""}`} />
                         {isHighlighted ? t("uiQuestDetail.removeFromYourProfile") : t("uiQuestDetail.featureOnYourProfile")}
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem onClick={togglePinEntity}>
-                      <Star className={`h-4 w-4 mr-2 ${entityPinned ? "text-amber-500 fill-amber-500" : ""}`} />
+                      <Star className={`h-4 w-4 mr-2 ${entityPinned ? "text-warning-foreground fill-warning" : ""}`} />
                       {entityPinned ? t("uiQuestDetail.removeFromWorkTab", { place: entityLabel }) : t("uiQuestDetail.featureOnWorkTab", { place: entityLabel })}
                     </DropdownMenuItem>
                   </DropdownMenuContent>

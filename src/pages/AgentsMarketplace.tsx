@@ -25,8 +25,8 @@ import { searchPattern } from "@/lib/searchText";
 const CATEGORY_COLORS: Record<string, string> = {
   intelligence: "bg-blue-500/10 text-blue-600 border-blue-200",
   writing: "bg-purple-500/10 text-purple-600 border-purple-200",
-  strategy: "bg-emerald-500/10 text-emerald-600 border-emerald-200",
-  coaching: "bg-amber-500/10 text-amber-600 border-amber-200",
+  strategy: "bg-success/10 text-success-foreground border-success/30",
+  coaching: "bg-warning/10 text-warning-foreground border-warning/30",
   general: "bg-muted text-muted-foreground border-border",
 };
 
@@ -200,7 +200,7 @@ export default function AgentsMarketplace({ bare }: { bare?: boolean }) {
               >
                 {agent.is_featured && (
                   <div className="absolute top-3 right-3">
-                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+                    <Star className="h-4 w-4 text-warning-foreground fill-warning" />
                   </div>
                 )}
                 <div className="flex items-start gap-3 mb-3 mt-1">

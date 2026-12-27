@@ -258,8 +258,8 @@ export default function ServiceCreate() {
         <h1 className="text-2xl font-display font-bold">{isEditMode ? t("uiServiceCreate.editService") : t("uiServiceCreate.createService")}</h1>
 
         {hasNoGlobalAvailability && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 flex items-start gap-3">
-            <CalendarClock className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 flex items-start gap-3">
+            <CalendarClock className="h-5 w-5 text-warning-foreground shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium">{t("uiServiceCreate.noAvailabilitySlotsConfigured")}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -324,7 +324,7 @@ export default function ServiceCreate() {
             ))}
           </div>
           {serviceType !== "online_call" && (
-            <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
+            <p className="text-xs text-warning-foreground mt-2 flex items-center gap-1">
               {t("uiServiceCreate.bookingsForThisTypeRequireAdmin")}
             </p>
           )}
@@ -361,8 +361,8 @@ export default function ServiceCreate() {
             <p className="text-[11px] text-muted-foreground mt-1">
               {t("uiServiceCreate.priceDisplaysAs", { price: price || 45, coins: Math.round(Number(price || 45) / 0.04).toLocaleString() })}
             </p>
-            <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/20 p-3 mt-2">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 mb-1">
+            <div className="rounded-lg border border-success/30 bg-success/10  p-3 mt-2">
+              <p className="text-xs font-medium text-success-foreground mb-1">
                 {t("uiServiceCreate.youAlsoEarnCtgOnDelivery")}
               </p>
               <p className="text-xs text-muted-foreground">

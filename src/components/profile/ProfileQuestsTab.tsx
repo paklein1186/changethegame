@@ -37,8 +37,8 @@ type Quest = {
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   DRAFT: { get label() { return i18n.t("uiProfileQuestsTab.draft"); }, color: "bg-muted text-muted-foreground" },
   OPEN_FOR_PROPOSALS: { get label() { return i18n.t("uiProfileQuestsTab.openForProposals"); }, color: "bg-blue-500/10 text-blue-700 border-blue-500/30" },
-  ACTIVE: { get label() { return i18n.t("uiProfileQuestsTab.active"); }, color: "bg-amber-500/10 text-amber-700 border-amber-500/30" },
-  COMPLETED: { get label() { return i18n.t("uiProfileQuestsTab.completed"); }, color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+  ACTIVE: { get label() { return i18n.t("uiProfileQuestsTab.active"); }, color: "bg-warning/10 text-warning-foreground border-warning/30" },
+  COMPLETED: { get label() { return i18n.t("uiProfileQuestsTab.completed"); }, color: "bg-success/10 text-success-foreground border-success/30" },
 };
 
 interface ProfileQuestsTabProps {
@@ -135,7 +135,7 @@ export function ProfileQuestsTab({
       <section>
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display font-semibold flex items-center gap-2">
-            <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+            <Star className="h-4 w-4 text-warning-foreground fill-warning" />
             {t("uiProfileQuestsTab.highlightedQuests")}{highlighted.length})
           </h3>
           {isOwnProfile && (
@@ -163,7 +163,7 @@ export function ProfileQuestsTab({
           <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> {t("uiProfileQuestsTab.editHighlights")}
+                <Star className="h-4 w-4 text-warning-foreground fill-warning" /> {t("uiProfileQuestsTab.editHighlights")}
               </DialogTitle>
               <DialogDescription>
                 {t("uiProfileQuestsTab.clickTheStarToFeatureOr")}
@@ -202,13 +202,13 @@ export function ProfileQuestsTab({
                       key={q.id}
                       onClick={() => toggleHighlight(q.id)}
                       className={cn(
-                        "w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-accent/50",
-                        isH && "bg-amber-500/5"
+ "w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-accent/50",
+                        isH && "bg-warning/5"
                       )}
                     >
                       <Star className={cn(
-                        "h-4 w-4 shrink-0 transition-colors",
-                        isH ? "text-amber-500 fill-amber-500" : "text-muted-foreground/30"
+ "h-4 w-4 shrink-0 transition-colors",
+                        isH ? "text-warning-foreground fill-warning" : "text-muted-foreground/30"
                       )} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">{q.title}</p>
@@ -351,7 +351,7 @@ export function ProfileQuestsTab({
                       className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-background/80 backdrop-blur-sm border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-accent/50"
                       title={isH ? t("uiProfileQuestsTab.removeHighlight") : t("uiProfileQuestsTab.highlightQuest")}
                     >
-                      <Star className={cn("h-3.5 w-3.5", isH ? "text-amber-500 fill-amber-500" : "text-muted-foreground/40")} />
+                      <Star className={cn("h-3.5 w-3.5", isH ? "text-warning-foreground fill-warning" : "text-muted-foreground/40")} />
                     </button>
                   )}
                   <Link to={`/quests/${q.id}`} className="block">
@@ -396,7 +396,7 @@ export function ProfileQuestsTab({
                             className="p-1 rounded hover:bg-accent/50 transition-colors"
                             title={isH ? t("uiProfileQuestsTab.removeHighlight") : t("uiProfileQuestsTab.highlightQuest")}
                           >
-                            <Star className={cn("h-4 w-4", isH ? "text-amber-500 fill-amber-500" : "text-muted-foreground/40")} />
+                            <Star className={cn("h-4 w-4", isH ? "text-warning-foreground fill-warning" : "text-muted-foreground/40")} />
                           </button>
                         </td>
                       )}
@@ -493,7 +493,7 @@ function QuestCard({ quest, isOwnProfile, isHighlighted, toggleHighlight }: {
           className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-background/80 backdrop-blur-sm border border-border opacity-0 group-hover:opacity-100 transition-opacity hover:bg-accent/50"
           title={t("uiProfileQuestsTab.removeHighlight")}
         >
-          <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+          <Star className="h-3.5 w-3.5 text-warning-foreground fill-warning" />
         </button>
       )}
       <Link to={`/quests/${quest.id}`} className="block">

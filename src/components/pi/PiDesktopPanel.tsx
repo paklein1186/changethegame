@@ -142,7 +142,7 @@ export function PiDesktopPanel() {
           {/* Collapsible: Recent Conversations */}
           <div
             className={cn(
-              "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
+ "border-b border-border overflow-hidden transition-all duration-200 ease-out shrink-0",
               convsOpen ? "max-h-[300px]" : "max-h-[36px]"
             )}
           >

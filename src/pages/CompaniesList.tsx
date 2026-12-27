@@ -83,7 +83,7 @@ export default function CompaniesList({ bare, hideFilters, externalFilters }: { 
       )}
 
       <div className={gridClassName}>
-        {filtered.map((company: any, i: number) => {
+ {filtered.map((company: any, i: number) => {
           const cTerrs = (company.company_territories ?? []).map((ct: any) => ct.territories).filter(Boolean);
           const memberCount = company.company_members?.length ?? 0;
           return (

@@ -162,7 +162,7 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
           )}
 
           {blockApproval && (
-            <div className="rounded-lg border border-amber-400/50 bg-amber-50/50 dark:bg-amber-950/20 p-3 text-sm text-amber-800 dark:text-amber-300 flex items-start gap-2">
+            <div className="rounded-lg border border-warning/50 bg-warning/50 p-3 text-sm text-warning-foreground  flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <span>
                 {t("peerReview.evidenceRequired")}
@@ -190,7 +190,7 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
           <Button
             variant="outline"
             size="sm"
-            className="text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/10 flex-1"
+            className="text-success-foreground border-success/30 hover:bg-success/10 flex-1"
             onClick={() => submitVote("approve")}
             disabled={submitting || blockApproval}
           >
@@ -200,7 +200,7 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
           <Button
             variant="outline"
             size="sm"
-            className="text-red-600 border-red-500/30 hover:bg-red-500/10 flex-1"
+            className="text-destructive border-destructive/30 hover:bg-destructive/10 flex-1"
             onClick={() => submitVote("reject")}
             disabled={submitting}
           >
@@ -210,7 +210,7 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
           <Button
             variant="outline"
             size="sm"
-            className="text-amber-600 border-amber-500/30 hover:bg-amber-500/10 flex-1"
+            className="text-warning-foreground border-warning/30 hover:bg-warning/10 flex-1"
             onClick={() => submitVote("dispute")}
             disabled={submitting}
           >

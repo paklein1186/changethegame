@@ -193,12 +193,12 @@ export default function WorkHub() {
           <div className="grid gap-3 md:grid-cols-2">
             {ideasList.map((qp: any, i: number) => (
               <motion.div key={qp.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                <Link to={`/quests/${qp.quest_id}`} className="flex gap-3 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 hover:border-amber-400/50 transition-all">
+                <Link to={`/quests/${qp.quest_id}`} className="flex gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 hover:border-warning/50 transition-all">
                   <Thumb src={qp.quests?.cover_image_url} fallback={questPattern} alt={qp.quests?.title || t("uiWorkHub.idea")} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between mb-1">
                       <h4 className="font-display font-semibold truncate">{qp.quests?.title}</h4>
-                      <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-400/30 shrink-0 gap-1">
+                      <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0 gap-1">
                         <Lightbulb className="h-2.5 w-2.5" /> {t("uiWorkHub.idea")}
                       </Badge>
                     </div>
@@ -297,12 +297,12 @@ export default function WorkHub() {
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.quests || []).map((q: any, i: number) => (
                     <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                      <Link to={`/quests/${q.id}`} className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 hover:border-amber-500/50 transition-all">
+                      <Link to={`/quests/${q.id}`} className="flex gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 hover:border-warning/50 transition-all">
                         <Thumb src={q.cover_image_url} fallback={questPattern} alt={q.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{q.title}</h4>
-                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{q.description}</p>
                         </div>
@@ -318,12 +318,12 @@ export default function WorkHub() {
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.guilds || []).map((g: any, i: number) => (
                     <motion.div key={g.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                      <Link to={`/guilds/${g.id}`} className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 hover:border-amber-500/50 transition-all">
+                      <Link to={`/guilds/${g.id}`} className="flex gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 hover:border-warning/50 transition-all">
                         <Thumb src={g.logo_url} fallback={guildPattern} alt={g.name} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{g.name}</h4>
-                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{g.description}</p>
                         </div>
@@ -339,12 +339,12 @@ export default function WorkHub() {
                 <div className="grid gap-3 md:grid-cols-2">
                   {(drafts?.services || []).map((s: any, i: number) => (
                     <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                      <Link to={`/services/${s.id}`} className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 hover:border-amber-500/50 transition-all">
+                      <Link to={`/services/${s.id}`} className="flex gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 hover:border-warning/50 transition-all">
                         <Thumb src={s.image_url} fallback={servicePattern} alt={s.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
                             <h4 className="font-display font-semibold truncate">{s.title}</h4>
-                            <Badge variant="outline" className="text-[11px] text-amber-600 border-amber-500/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
+                            <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{s.description}</p>
                         </div>
@@ -407,7 +407,7 @@ function SpaceTabsList({ tabs, active, onSelect }: { tabs: TabDefinition[]; acti
               aria-selected={selected}
               onClick={() => onSelect(selected ? active : g.tabs[0])}
               className={cn(
-                "shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors",
+ "shrink-0 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors",
                 selected ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >

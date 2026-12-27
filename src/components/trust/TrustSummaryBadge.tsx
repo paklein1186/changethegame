@@ -18,7 +18,7 @@ export function TrustSummaryBadge({ summary, variant = "compact" }: TrustSummary
 
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+      <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-warning-foreground ">
         <Shield className="h-3 w-3" />
         {summary.trustScoreGlobal}
       </span>
@@ -31,7 +31,7 @@ export function TrustSummaryBadge({ summary, variant = "compact" }: TrustSummary
         <Badge
           key={tag}
           variant="outline"
-          className="text-[11px] px-1 py-0 h-4 bg-amber-500/5 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700"
+          className="text-[11px] px-1 py-0 h-4 bg-warning/5 text-warning-foreground border-warning/30 "
         >
           {tag}
         </Badge>

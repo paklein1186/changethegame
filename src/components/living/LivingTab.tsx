@@ -103,7 +103,7 @@ export function LivingTab({ linkedType, linkedId, defaultTerritoryId }: LivingTa
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-display font-semibold text-lg flex items-center gap-2">
-            <Leaf className="h-5 w-5 text-emerald-600" /> {t("uiLivingTab.connectedNaturalSystems")}
+            <Leaf className="h-5 w-5 text-success-foreground" /> {t("uiLivingTab.connectedNaturalSystems")}
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
             {t("uiLivingTab.ecosystemsLinkedToThis")} {linkedType === "entity" ? "guild" : linkedType}
@@ -147,11 +147,11 @@ export function LivingTab({ linkedType, linkedId, defaultTerritoryId }: LivingTa
               <p className="text-xs text-muted-foreground">{t("uiLivingTab.naturalSystems")}</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-emerald-600">{ecoQuestCount}</p>
+              <p className="text-2xl font-bold text-success-foreground">{ecoQuestCount}</p>
               <p className="text-xs text-muted-foreground">{t("uiLivingTab.linkedViaQuests")}</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-amber-600">
+              <p className="text-2xl font-bold text-warning-foreground">
                 {systems.reduce((sum, s) => sum + (s.health_index ?? 0), 0) > 0
                   ? Math.round(systems.reduce((sum, s) => sum + (s.health_index ?? 0), 0) / systems.length)
                   : "—"}

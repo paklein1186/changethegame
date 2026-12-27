@@ -57,7 +57,7 @@ function ImagePreview({ url, className, onBroken }: { url: string; className: st
 }
 
 function SourceLine({ source }: { source?: string }) {
-  const { t } = useTranslation();
+ const { t } = useTranslation();
   if (!source) return null;
   return <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1"><FileText className="h-3 w-3" />{t("integrationReview.source", { source })}</p>;
 }

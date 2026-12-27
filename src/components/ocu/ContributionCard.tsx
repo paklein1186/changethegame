@@ -6,9 +6,9 @@ import { Clock, ExternalLink, Paperclip } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 const STATUS_STYLES: Record<string, { key: string; className: string }> = {
-  pending: { key: "pending", className: "bg-amber-500/10 text-amber-700 border-amber-500/30" },
-  verified: { key: "verified", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
-  disputed: { key: "disputed", className: "bg-red-500/10 text-red-700 border-red-500/30" },
+  pending: { key: "pending", className: "bg-warning/10 text-warning-foreground border-warning/30" },
+  verified: { key: "verified", className: "bg-success/10 text-success-foreground border-success/30" },
+  disputed: { key: "disputed", className: "bg-destructive/10 text-destructive border-destructive/30" },
   compensated: { key: "compensated", className: "bg-primary/10 text-primary border-primary/30" },
   logged: { key: "logged", className: "bg-muted text-muted-foreground border-border" },
 };
@@ -144,15 +144,15 @@ export function ContributionCard({ contribution, currentUserId, onReview, showRe
           {fmvValue > 0 && (
             <div className="flex items-center gap-2 mt-1 text-[11px]">
               {coinsCompensated >= fmvValue ? (
-                <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                <Badge variant="outline" className="text-[11px] bg-success/10 text-success-foreground border-success/30">
                   {t("contributionCard.compensatedBadge")}
                 </Badge>
               ) : coinsCompensated > 0 ? (
-                <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                <Badge variant="outline" className="text-[11px] bg-warning/10 text-warning-foreground border-warning/30">
                   {t("contributionCard.partialBadge", { paid: coinsCompensated, total: fmvValue })}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-[11px] bg-red-500/10 text-red-700 border-red-500/30">
+                <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/30">
                   {t("contributionCard.uncompensatedBadge")}
                 </Badge>
               )}

@@ -48,7 +48,7 @@ const TERRITORY_TYPES = [
     get label() { return i18n.t("uiTerritoryCreateWizard.bioregion"); },
     get description() { return i18n.t("uiTerritoryCreateWizard.anEcologicalBioregionWatershedEcoregion"); },
     icon: Leaf,
-    color: "text-emerald-500 bg-emerald-500/10",
+    color: "text-success-foreground bg-success/10",
   },
 ];
 
@@ -94,7 +94,7 @@ function StepDots({ current, total }: { current: number; total: number }) {
         <div key={n} className="flex items-center gap-2">
           <div
             className={cn(
-              "h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all",
+ "h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all",
               current > n
                 ? "bg-primary border-primary text-primary-foreground"
                 : current === n
@@ -444,7 +444,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                     <p className="text-sm font-medium">
                       {selectedGeo
                         ? `${parseFloat(selectedGeo.lat).toFixed(3)}, ${parseFloat(selectedGeo.lon).toFixed(3)}`
-                        : <span className="text-amber-500">{t("uiTerritoryCreateWizard.willBeAutoDetected")}</span>
+                        : <span className="text-warning-foreground">{t("uiTerritoryCreateWizard.willBeAutoDetected")}</span>
                       }
                     </p>
                   </div>
@@ -456,7 +456,7 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
                       ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
                       : parentTerritory
                         ? territoryName(parentTerritory, i18nInstance.language)
-                        : <span className="text-amber-500">{t("uiTerritoryCreateWizard.noParentFound")}</span>}
+                        : <span className="text-warning-foreground">{t("uiTerritoryCreateWizard.noParentFound")}</span>}
                   </p>
                 </div>
                 {description && (
@@ -477,8 +477,8 @@ export function TerritoryCreateWizard({ open, onClose }: TerritoryCreateWizardPr
               )}
 
               {!selectedGeo && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 flex items-start gap-2">
-                  <MapPin className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
+                <div className="rounded-xl border border-warning/30 bg-warning/5 p-3 flex items-start gap-2">
+                  <MapPin className="h-4 w-4 text-warning-foreground mt-0.5 shrink-0" />
                   <p className="text-xs text-muted-foreground">
                     {t("uiTerritoryCreateWizard.noCoordinatesSelectedWeLlTry")}
                   </p>

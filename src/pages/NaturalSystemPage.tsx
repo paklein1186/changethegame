@@ -272,7 +272,7 @@ export default function NaturalSystemPage() {
                       <circle
                         cx="18" cy="18" r="15.9" fill="none"
                         className={cn(
-                          healthVal < 30 ? "stroke-destructive" :
+ healthVal < 30 ? "stroke-destructive" :
                           healthVal < 60 ? "stroke-warning" :
                           healthVal < 80 ? "stroke-accent" : "stroke-success"
                         )}

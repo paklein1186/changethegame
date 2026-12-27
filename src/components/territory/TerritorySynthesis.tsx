@@ -211,7 +211,7 @@ export function TerritorySynthesis({ territoryId, territoryName, isMember }: Pro
                 <ReactMarkdown>{formatSynthesisContent(summary.content)}</ReactMarkdown>
               </div>
               {generateMutation.data?.hasFractalContext && (
-                <div className="flex items-center gap-2 mt-5 px-3.5 py-2.5 rounded-xl bg-amber-500/5 border border-amber-500/15 text-xs text-amber-700 dark:text-amber-400">
+                <div className="flex items-center gap-2 mt-5 px-3.5 py-2.5 rounded-xl bg-warning/5 border border-warning/15 text-xs text-warning-foreground ">
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   {t("uiTerritorySynthesis.partsOfThisSynthesisAreInferred")}
                 </div>

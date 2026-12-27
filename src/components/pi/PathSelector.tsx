@@ -54,7 +54,7 @@ export function PathSelector({ onPathSelected, className }: PathSelectorProps) {
             onClick={() => selectPath(path)}
             disabled={saving}
             className={cn(
-              "relative text-left rounded-xl border p-4 transition-all duration-200",
+ "relative text-left rounded-xl border p-4 transition-all duration-200",
               "hover:border-primary/50 hover:bg-primary/5",
               isSelected
                 ? "border-primary bg-primary/10 ring-1 ring-primary/30"

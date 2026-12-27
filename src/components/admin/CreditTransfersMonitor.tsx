@@ -155,7 +155,7 @@ export function CreditTransfersMonitor() {
         </Card>
         <Card className="border-border/50 bg-muted/30">
           <CardContent className="p-4 flex flex-col items-center text-center gap-1">
-            <ArrowRightLeft className="h-5 w-5 text-amber-500" />
+            <ArrowRightLeft className="h-5 w-5 text-warning-foreground" />
             <p className="text-xl font-bold">{loadingTx ? "…" : recentTx.length}</p>
             <p className="text-[11px] text-muted-foreground">{t("uiCreditTransfersMonitor.recentTransactions")}</p>
           </CardContent>
@@ -233,7 +233,7 @@ export function CreditTransfersMonitor() {
                             <p className="text-[11px] text-muted-foreground truncate">{tx.source || tx.type.replace(/_/g, " ").toLowerCase()}</p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className={`font-mono text-sm font-semibold ${tx.amount > 0 ? "text-emerald-600" : "text-red-500"}`}>
+                            <span className={`font-mono text-sm font-semibold ${tx.amount > 0 ? "text-success-foreground" : "text-destructive"}`}>
                               {tx.amount > 0 ? "+" : ""}{tx.amount}
                             </span>
                             <Badge variant={typeBadgeColor(tx.type) as any} className="text-[11px] px-1.5">

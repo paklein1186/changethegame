@@ -118,7 +118,7 @@ export default function ServiceDetail() {
                   {capabilityLabel(c, i18n.language)}
                 </button>
               ) : <span key={c.id} className={look}>{capabilityLabel(c, i18n.language)}</span>;
-            })}
+ })}
           </div>
         </div>
       ))}

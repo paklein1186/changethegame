@@ -395,7 +395,7 @@ export default function RitualCallRoom() {
             </PopoverContent>
           </Popover>
           <Badge variant="default" className="text-xs">
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-1.5 animate-pulse" />
+            <span className="inline-block w-2 h-2 rounded-full bg-success mr-1.5 animate-pulse" />
             {occurrence.status === "scheduled" ? t("uiRitualCallRoom.scheduled") : occurrence.status}
           </Badge>
           <Button variant="ghost" size="sm" asChild>

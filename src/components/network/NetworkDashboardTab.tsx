@@ -340,7 +340,7 @@ export default function NetworkDashboardTab() {
           <p className="text-xs text-muted-foreground">{t("uiNetworkDashboardTab.pendingApplications")}</p>
         </CardContent></Card>
         <Card><CardContent className="py-4 text-center">
-          <p className="text-2xl font-bold text-amber-500">{pendingPartnerships.length}</p>
+          <p className="text-2xl font-bold text-warning-foreground">{pendingPartnerships.length}</p>
           <p className="text-xs text-muted-foreground">{t("uiNetworkDashboardTab.partnershipRequests")}</p>
         </CardContent></Card>
         <Card><CardContent className="py-4 text-center">
@@ -355,7 +355,7 @@ export default function NetworkDashboardTab() {
 
       {/* OCU Inconsistency Alerts */}
       {ocuAlerts.filter(a => !dismissedOcuAlerts.has(a.guildId)).map(alert => (
-        <Card key={alert.guildId} className="border-amber-500/30 bg-amber-500/5">
+        <Card key={alert.guildId} className="border-warning/30 bg-warning/5">
           <CardContent className="py-4 flex items-start gap-3">
             <div className="text-2xl">🧮</div>
             <div className="flex-1 min-w-0">

@@ -428,7 +428,7 @@ export default function CompanyDetail() {
             </Button>
           )}
           {!isLoggedIn && quests.some((q: any) => q.pinned_at) && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300">
+            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground ">
               {t("uiCompanyDetail.showingFeaturedQuestsOnly")} <button className="underline font-medium" onClick={() => { setAuthPromptAction("explore all quests"); setAuthPromptOpen(true); }}>{t("uiCompanyDetail.signUp")}</button> {t("uiCompanyDetail.toSeeThemAll")}
             </div>
           )}

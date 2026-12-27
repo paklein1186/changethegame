@@ -46,7 +46,7 @@ function SurplusProposal() {
   const { t } = useTranslation();
   return (
     <div className="space-y-4">
-      <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400">{t("cooperativeSurplus.proposal")}</Badge>
+      <Badge variant="outline" className="border-warning/40 text-warning-foreground ">{t("cooperativeSurplus.proposal")}</Badge>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {TREASURY_POOLS.map((pool) => (
           <div key={pool} className="rounded-xl border border-border bg-card p-4 space-y-1" data-testid={`surplus-${pool}`}>

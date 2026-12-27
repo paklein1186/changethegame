@@ -3,6 +3,9 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+// L'instance i18next globale (initialisée par src/i18n/config) : importer la config ici casserait les tests qui simulent react-i18next.
+import i18n from "i18next";
+import { iconLabelKey } from "@/lib/iconButtonLabel";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -39,8 +42,14 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
-  },
+    // Bouton-icône sans libellé : son titre, sinon l'action que dit son icône (src/lib/iconButtonLabel.ts).
+    let ariaLabel = props["aria-label"];
+    if (size === "icon" && !ariaLabel && !props["aria-labelledby"]) {
+      const key = typeof props.title === "string" && props.title ? null : iconLabelKey(props.children);
+      ariaLabel = typeof props.title === "string" && props.title ? props.title : key ? i18n.t(key) : undefined;
+    }
+    return <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} aria-label={ariaLabel} />;
+ },
 );
 Button.displayName = "Button";
 

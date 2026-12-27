@@ -393,7 +393,7 @@ export function QuestExploreTab({
           <AccordionItem value="rewards" className="rounded-xl border border-border bg-card px-4">
             <AccordionTrigger className="hover:no-underline">
               <div className="flex items-center gap-3">
-                <Trophy className="h-5 w-5 text-amber-500" />
+                <Trophy className="h-5 w-5 text-warning-foreground" />
                 <span className="font-display font-semibold">{t("uiQuestExploreTab.availableRewards")}</span>
               </div>
             </AccordionTrigger>

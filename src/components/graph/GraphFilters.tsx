@@ -51,7 +51,7 @@ export function GraphFilters({ filters, onChange, nodeCount, edgeCount }: GraphF
               key={key}
               onClick={() => toggleNode(key)}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all border cursor-pointer",
+ "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all border cursor-pointer",
                 active
                   ? "border-transparent text-white shadow-sm"
                   : "border-border bg-transparent text-muted-foreground opacity-50 hover:opacity-75"
@@ -74,7 +74,7 @@ export function GraphFilters({ filters, onChange, nodeCount, edgeCount }: GraphF
               key={key}
               onClick={() => toggleRelation(key)}
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all border cursor-pointer",
+ "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all border cursor-pointer",
                 active
                   ? "border-transparent bg-card text-foreground shadow-sm"
                   : "border-border bg-transparent text-muted-foreground opacity-50 hover:opacity-75"

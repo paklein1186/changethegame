@@ -145,7 +145,7 @@ export default function LessonView() {
               </Button>
             )}
             {isCompleted && (
-              <Badge className="bg-green-500/10 text-green-600 border-0"><CheckCircle className="h-3.5 w-3.5 mr-1" /> {t("uiLessonView.completed")}</Badge>
+              <Badge className="bg-success/10 text-success-foreground border-0"><CheckCircle className="h-3.5 w-3.5 mr-1" /> {t("uiLessonView.completed")}</Badge>
             )}
             {nextLesson && (
               <Button size="sm" asChild>

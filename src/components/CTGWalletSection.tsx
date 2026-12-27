@@ -179,7 +179,7 @@ export function CTGWalletSection() {
         </div>
 
         {/* ── Steward Tier Card ── */}
-        <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-2.5">
+        <div className="rounded-lg border border-success/30 bg-success/50  p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sprout className="h-4 w-4" style={{ color: tier.color }} />
@@ -209,7 +209,7 @@ export function CTGWalletSection() {
           </div>
           {nextTier ? (
             <>
-              <div className="h-2 rounded-full bg-emerald-100 dark:bg-emerald-900/40 overflow-hidden">
+              <div className="h-2 rounded-full bg-success/10 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(tierProgress, 100)}%`, backgroundColor: tier.color }}
@@ -227,7 +227,7 @@ export function CTGWalletSection() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <StatCard label={t("uiCTGWalletSection.lifetimeEarned")} value={summary?.lifetime_earned ?? 0} color="text-emerald-600 dark:text-emerald-400" />
+          <StatCard label={t("uiCTGWalletSection.lifetimeEarned")} value={summary?.lifetime_earned ?? 0} color="text-success-foreground " />
           <StatCard label={t("uiCTGWalletSection.lifetimeSpent")} value={summary?.lifetime_spent ?? 0} color="text-destructive" />
           {exchangeRate && (
             <StatCard label={t("uiCTGWalletSection.exchangeRate")} value={`1 $CTG = ${exchangeRate} credits`} />
@@ -258,7 +258,7 @@ export function CTGWalletSection() {
 
         {/* Convert surplus nudge */}
         {balance > 50 && exchangeRate && (
-          <div className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+          <div className="flex items-center justify-between rounded-lg border border-warning/30 bg-warning/5 p-3">
             <span className="text-xs text-muted-foreground">
               {t("uiCTGWalletSection.yourCtgFades1MonthExchange")}
             </span>
@@ -313,7 +313,7 @@ export function CTGWalletSection() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className={`text-sm font-bold ${isPositive ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>
+                    <p className={`text-sm font-bold ${isPositive ? "text-success-foreground " : "text-destructive"}`}>
                       {isPositive ? "+" : ""}{Number(tx.amount).toLocaleString("en-US", { maximumFractionDigits: 2 })}
                     </p>
                     <p className="text-[11px] text-muted-foreground">
@@ -358,7 +358,7 @@ export function CTGWalletSection() {
             <span className="text-violet-600 dark:text-violet-400">
               {t("uiCTGWalletSection.xpWhoYou")} <em>{t("uiCTGWalletSection.xpAre")}</em> {t("uiCTGWalletSection.xpPermanent")}
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400">
+            <span className="text-success-foreground ">
               {t("uiCTGWalletSection.ctgWhatYou")} <em>{t("uiCTGWalletSection.ctgProduce")}</em> {t("uiCTGWalletSection.ctgCirculatory")}
             </span>
           </div>
@@ -590,7 +590,7 @@ function TransferModal({ open, onOpenChange, onSuccess }: { open: boolean; onOpe
               </div>
               <Separator />
               <div className="text-center">
-                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">{amt} $CTG</p>
+                <p className="text-3xl font-bold text-success-foreground ">{amt} $CTG</p>
                 {note && <p className="text-xs text-muted-foreground mt-2 italic">"{note}"</p>}
               </div>
               <Separator />
@@ -734,7 +734,7 @@ function ExchangeModal({
 
             {/* 50% warning */}
             {isOver50 && (
-              <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-xs flex items-center gap-2 text-amber-700 dark:text-amber-400">
+              <div className="rounded-lg border border-warning/50 bg-warning/10 p-3 text-xs flex items-center gap-2 text-warning-foreground ">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 {t("uiCTGWalletSection.thisRepresentsOver50OfYour")}
               </div>
@@ -803,21 +803,21 @@ function CommonsPoolCard({ userId }: { userId?: string }) {
           {t("uiCTGWalletSection.commonsPool")}
         </h3>
         {isReady && (
-          <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 animate-pulse">
+          <span className="text-xs font-medium text-success-foreground animate-pulse">
             {t("uiCTGWalletSection.pulseReadyDistributionUpcoming")}
           </span>
         )}
       </div>
       <Progress
         value={percent}
-        className={`h-2.5 ${isReady ? "[&>div]:bg-emerald-500" : ""}`}
+        className={`h-2.5 ${isReady ? "[&>div]:bg-success" : ""}`}
       />
       <p className="text-xs text-muted-foreground">
         <span className="font-semibold">{Math.round(balance)}</span> / {threshold} $CTG
         {" — "}{t("uiCTGWalletSection.fillsAsContributorsShareWithThe")}
       </p>
       {lastPulse && lastPulse.userAmount > 0 && (
-        <p className="text-xs text-emerald-600 dark:text-emerald-400">
+        <p className="text-xs text-success-foreground ">
           {t("uiCTGWalletSection.lastPulse")} {formatDistanceToNow(new Date(lastPulse.pulseDate), { addSuffix: true })} {t("uiCTGWalletSection.youReceived")} <strong>{lastPulse.userAmount} $CTG</strong>
         </p>
       )}

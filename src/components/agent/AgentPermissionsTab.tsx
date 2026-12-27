@@ -169,9 +169,9 @@ export default function AgentPermissionsTab({ agent }: Props) {
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between"><span className="text-destructive">0–20</span><span>{t("uiAgentPermissionsTab.onlyPublicCrawlNoWrite")}</span></div>
               <div className="flex justify-between"><span className="text-orange-500">20–40</span><span>{t("uiAgentPermissionsTab.draftQuestsLimitedCrawl")}</span></div>
-              <div className="flex justify-between"><span className="text-yellow-600">40–60</span><span>{t("uiAgentPermissionsTab.restrictedContentSuggest")}</span></div>
+              <div className="flex justify-between"><span className="text-warning-foreground">40–60</span><span>{t("uiAgentPermissionsTab.restrictedContentSuggest")}</span></div>
               <div className="flex justify-between"><span className="text-primary">60–80</span><span>{t("uiAgentPermissionsTab.privateDataCreateUnderReview")}</span></div>
-              <div className="flex justify-between"><span className="text-emerald-500">80–100</span><span>{t("uiAgentPermissionsTab.semiAutonomousModifyData")}</span></div>
+              <div className="flex justify-between"><span className="text-success-foreground">80–100</span><span>{t("uiAgentPermissionsTab.semiAutonomousModifyData")}</span></div>
             </div>
           </CardContent>
         </Card>

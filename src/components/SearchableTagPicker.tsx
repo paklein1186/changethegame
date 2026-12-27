@@ -126,7 +126,7 @@ export function SearchableTagPicker({
       >
         <div
           className={cn(
-            "p-2",
+ "p-2",
             variant === "badges" ? "flex flex-wrap gap-1.5" : "space-y-0.5"
           )}
         >
@@ -142,7 +142,7 @@ export function SearchableTagPicker({
                   key={item.id}
                   variant={selectedIds.includes(item.id) ? "default" : "outline"}
                   className={cn(
-                    "cursor-pointer text-xs transition-colors",
+ "cursor-pointer text-xs transition-colors",
                     item.suggested && !selectedIds.includes(item.id) && "border-primary/40 text-primary"
                   )}
                   onClick={() => onToggle(item.id)}
@@ -167,7 +167,7 @@ export function SearchableTagPicker({
                   {icon}
                   <span
                     className={cn(
-                      "truncate text-xs",
+ "truncate text-xs",
                       item.suggested && "font-medium text-primary"
                     )}
                   >

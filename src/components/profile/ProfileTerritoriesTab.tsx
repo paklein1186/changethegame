@@ -164,21 +164,21 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
       {stewarded.length > 0 && (
         <section>
           <h4 className="text-sm font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
-            <Crown className="h-4 w-4 text-amber-500" /> {t("uiProfileTerritoriesTab.stewardedTerritories")}
+            <Crown className="h-4 w-4 text-warning-foreground" /> {t("uiProfileTerritoriesTab.stewardedTerritories")}
           </h4>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {stewarded.map((t: any) => (
               <Link
                 key={t.id}
                 to={`/territories/${t.id}`}
-                className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 hover:border-amber-500/50 transition-all group"
+                className="rounded-xl border border-warning/30 bg-warning/5 p-4 hover:border-warning/50 transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
-                    <Crown className="h-5 w-5 text-amber-500" />
+                  <div className="h-10 w-10 rounded-lg bg-warning/15 flex items-center justify-center shrink-0">
+                    <Crown className="h-5 w-5 text-warning-foreground" />
                   </div>
                   <div className="min-w-0">
-                    <h5 className="font-display font-semibold text-sm truncate group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                    <h5 className="font-display font-semibold text-sm truncate group-hover:text-warning-foreground transition-colors">
                       {t.name}
                     </h5>
                     {t.level && (

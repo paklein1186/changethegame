@@ -167,7 +167,7 @@ export function AffiliationsReviewStep({
             <div
               key={i}
               className={cn(
-                "flex items-center gap-3 rounded-xl border-2 p-3 transition-all",
+ "flex items-center gap-3 rounded-xl border-2 p-3 transition-all",
                 aff.accepted
                   ? "border-primary/40 bg-primary/5"
                   : "border-border opacity-60"
@@ -190,7 +190,7 @@ export function AffiliationsReviewStep({
                     const needsApproval = aff.matchedEntityType === "COMPANY" ||
                       (aff.matchedEntityType === "GUILD" && guilds.find(g => g.id === aff.matchedEntityId)?.join_policy !== "OPEN");
                     return needsApproval ? (
-                      <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                      <span className="text-[11px] text-warning-foreground flex items-center gap-0.5">
                         <Clock className="h-3 w-3" /> {t("uiAffiliationsReviewStep.applicationSentToAdmins")}
                       </span>
                     ) : (
@@ -228,7 +228,7 @@ export function AffiliationsReviewStep({
               key={i}
               onClick={() => toggleHouse(i)}
               className={cn(
-                "w-full flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all",
+ "w-full flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all",
                 house.accepted
                   ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border hover:border-primary/30"
@@ -254,7 +254,7 @@ export function AffiliationsReviewStep({
             <div
               key={i}
               className={cn(
-                "rounded-xl border-2 p-3 transition-all",
+ "rounded-xl border-2 p-3 transition-all",
                 svc.accepted
                   ? "border-primary/40 bg-primary/5"
                   : "border-border opacity-60"

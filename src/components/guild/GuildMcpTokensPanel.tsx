@@ -151,7 +151,7 @@ export function GuildMcpTokensPanel({ guildId, guildName }: Props) {
           </Button>
         </div>
         {revealed && (
-          <div className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3 space-y-2">
+          <div className="mt-2 rounded-md border border-warning/40 bg-warning/5 p-3 space-y-2">
             <p className="text-sm font-medium">{t("guildMcp.copyNow")}</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 text-xs bg-background px-2 py-1.5 rounded font-mono break-all">

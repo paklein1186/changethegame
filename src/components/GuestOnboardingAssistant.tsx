@@ -54,8 +54,8 @@ const GOALS = [
 
 const PERSONAS = [
   { key: "creative", get label() { return i18n.t("uiGuestOnboardingAssistant.creator"); }, icon: Palette, get desc() { return i18n.t("uiGuestOnboardingAssistant.artistDesignerWriterPerformer"); }, color: "text-purple-500", bg: "bg-purple-500/10 border-purple-500/20" },
-  { key: "impact", get label() { return i18n.t("uiGuestOnboardingAssistant.impactBuilder"); }, icon: Shield, get desc() { return i18n.t("uiGuestOnboardingAssistant.consultantFacilitatorEcosystemBuilder"); }, color: "text-emerald-500", bg: "bg-emerald-500/10 border-emerald-500/20" },
-  { key: "hybrid", get label() { return i18n.t("uiGuestOnboardingAssistant.both"); }, icon: Blend, get desc() { return i18n.t("uiGuestOnboardingAssistant.creativeMeetsStrategic"); }, color: "text-amber-500", bg: "bg-amber-500/10 border-amber-500/20" },
+  { key: "impact", get label() { return i18n.t("uiGuestOnboardingAssistant.impactBuilder"); }, icon: Shield, get desc() { return i18n.t("uiGuestOnboardingAssistant.consultantFacilitatorEcosystemBuilder"); }, color: "text-success-foreground", bg: "bg-success/10 border-success/20" },
+  { key: "hybrid", get label() { return i18n.t("uiGuestOnboardingAssistant.both"); }, icon: Blend, get desc() { return i18n.t("uiGuestOnboardingAssistant.creativeMeetsStrategic"); }, color: "text-warning-foreground", bg: "bg-warning/10 border-warning/20" },
   { key: "org_rep", get label() { return i18n.t("uiGuestOnboardingAssistant.organizationRepresentative"); }, icon: Building2, get desc() { return i18n.t("uiGuestOnboardingAssistant.companyInstitutionFoundationOrNgo"); }, color: "text-blue-500", bg: "bg-blue-500/10 border-blue-500/20" },
 ];
 

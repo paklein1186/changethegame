@@ -400,8 +400,8 @@ export function PlansXpTab() {
     <div className="space-y-8">
       <div>
         <h3 className="font-display text-lg font-semibold flex items-center gap-2 mb-3"><CreditCard className="h-5 w-5" /> {t("uiContentTabs.subscriptionPlans")}</h3>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 flex items-start gap-3 mb-4">
-          <span className="text-amber-500 text-lg">⚠️</span>
+        <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 flex items-start gap-3 mb-4">
+          <span className="text-warning-foreground text-lg">⚠️</span>
           <div>
             <p className="text-sm font-semibold text-foreground">{t("uiContentTabs.alphaPhase")}</p>
             <p className="text-sm text-muted-foreground">{t("uiContentTabs.platformCreditPlansAreProvisionalAnd")}</p>

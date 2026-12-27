@@ -23,7 +23,7 @@ export function ResponsiveSettingsNav({
   const [open, setOpen] = useState(false);
   return (
     <nav className={className}>
-      <button
+ <button
         type="button"
         className="md:hidden w-full flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2.5 text-sm font-medium"
         aria-expanded={open}

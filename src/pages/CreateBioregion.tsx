@@ -46,7 +46,7 @@ function StepIndicator({ current }: { current: number }) {
           <div key={i} className="flex items-center gap-2">
             <div
               className={cn(
-                "flex items-center justify-center h-8 w-8 rounded-full text-xs font-semibold transition-colors",
+ "flex items-center justify-center h-8 w-8 rounded-full text-xs font-semibold transition-colors",
                 done && "bg-primary text-primary-foreground",
                 active && "bg-primary/20 text-primary ring-2 ring-primary",
                 !done && !active && "bg-muted text-muted-foreground"
@@ -331,7 +331,7 @@ function StepTowns({
                   key={t.id}
                   onClick={() => onToggle({ id: t.id, name: t.name, level: t.level })}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50 transition-colors",
+ "w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50 transition-colors",
                     isSelected && "bg-primary/5"
                   )}
                 >
@@ -409,11 +409,11 @@ function StepNaturalSystems({
                   key={ns.id}
                   onClick={() => onToggle({ id: ns.id, name: ns.name, system_type: ns.system_type })}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50 transition-colors",
+ "w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-muted/50 transition-colors",
                     isSelected && "bg-primary/5"
                   )}
                 >
-                  <TreePine className="h-4 w-4 text-green-600 shrink-0" />
+                  <TreePine className="h-4 w-4 text-success-foreground shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{ns.name}</p>
                     {ns.system_type && <p className="text-xs text-muted-foreground">{ns.system_type}</p>}

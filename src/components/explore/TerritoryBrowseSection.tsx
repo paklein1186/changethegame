@@ -25,9 +25,9 @@ const GRADIENTS = [
   "from-cyan-500/20 to-sky-500/10",
 ];
 const ACCENTS = [
-  "text-emerald-600 dark:text-emerald-400",
+  "text-success-foreground ",
   "text-blue-600 dark:text-blue-400",
-  "text-amber-600 dark:text-amber-400",
+  "text-warning-foreground ",
   "text-violet-600 dark:text-violet-400",
   "text-rose-600 dark:text-rose-400",
   "text-cyan-600 dark:text-cyan-400",
@@ -39,9 +39,9 @@ function getInitials(name: string) {
 
 function getActivityLevel(item: TerritoryLeaderboardItem) {
   const score = item.quests * 3 + item.entities * 2 + item.memoryContributions;
-  if (score >= 15) return { key: "territoryBrowse.activity.veryActive", color: "bg-emerald-500" };
+  if (score >= 15) return { key: "territoryBrowse.activity.veryActive", color: "bg-success" };
   if (score >= 6) return { key: "territoryBrowse.activity.active", color: "bg-blue-500" };
-  if (score >= 1) return { key: "territoryBrowse.activity.growing", color: "bg-amber-500" };
+  if (score >= 1) return { key: "territoryBrowse.activity.growing", color: "bg-warning" };
   return { key: "territoryBrowse.activity.emerging", color: "bg-muted-foreground" };
 }
 
@@ -270,7 +270,7 @@ export function TerritoryBrowseSection({ search: externalSearch }: { search?: st
         <AnimatePresence mode="wait">
           {viewMode === "grid" ? (
             <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={gridClassName}>
-              {filtered.map((t, i) => (
+ {filtered.map((t, i) => (
                 <TerritoryTile key={t.id} item={t} index={i} />
               ))}
             </motion.div>

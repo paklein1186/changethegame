@@ -181,11 +181,11 @@ export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, conte
               </div>
 
               {inconsistencies.length > 0 && (
-                <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2 space-y-1">
-                  <p className="text-[11px] font-medium text-amber-700 flex items-center gap-1">
+                <div className="rounded-md border border-warning/30 bg-warning/10 p-2 space-y-1">
+                  <p className="text-[11px] font-medium text-warning-foreground flex items-center gap-1">
                     <AlertTriangle className="h-3 w-3" /> {t("uiContractAiAssistant.possibleInconsistencies")}
                   </p>
-                  <ul className="list-disc pl-4 text-[11px] text-amber-700/90">
+                  <ul className="list-disc pl-4 text-[11px] text-warning-foreground">
                     {inconsistencies.map((x, i) => <li key={i}>{x}</li>)}
                   </ul>
                 </div>
@@ -245,7 +245,7 @@ export function ContractAiAssistant({ open, onOpenChange, mode, draftHtml, conte
 
               {!loading && done && questions.length === 0 && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3.5 w-3.5 text-success-foreground" />
                   {t("uiContractAiAssistant.theAssistantHasEverythingItNeeds")}
                 </p>
               )}

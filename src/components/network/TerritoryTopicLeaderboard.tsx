@@ -28,9 +28,9 @@ const TERRITORY_GRADIENTS = [
 ];
 
 const TERRITORY_ACCENT = [
-  "text-emerald-600 dark:text-emerald-400",
+  "text-success-foreground ",
   "text-blue-600 dark:text-blue-400",
-  "text-amber-600 dark:text-amber-400",
+  "text-warning-foreground ",
   "text-violet-600 dark:text-violet-400",
   "text-rose-600 dark:text-rose-400",
   "text-cyan-600 dark:text-cyan-400",
@@ -53,9 +53,9 @@ function getInitials(name: string) {
 
 function getActivityLevel(t: TerritoryLeaderboardItem) {
   const score = t.quests * 3 + t.entities * 2 + t.memoryContributions;
-  if (score >= 15) return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.veryActive"); }, color: "bg-emerald-500" };
+  if (score >= 15) return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.veryActive"); }, color: "bg-success" };
   if (score >= 6) return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.active"); }, color: "bg-blue-500" };
-  if (score >= 1) return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.growing"); }, color: "bg-amber-500" };
+  if (score >= 1) return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.growing"); }, color: "bg-warning" };
   return { get label() { return i18n.t("uiTerritoryTopicLeaderboard.emerging"); }, color: "bg-muted-foreground" };
 }
 

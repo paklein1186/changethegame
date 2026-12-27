@@ -154,7 +154,7 @@ export default function BuyXpPage() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6 mb-6"
+            className="rounded-xl border border-success/30 bg-success/5 p-6 mb-6"
           >
             <div className="flex items-center gap-3 mb-3">
               <CurrencyIcon currency="ctg" className="h-6 w-6" />
@@ -162,7 +162,7 @@ export default function BuyXpPage() {
                 <h3 className="font-display text-lg font-bold flex items-center gap-2">
                   {t("uiBuyXpPage.exchangeYourCtgForCredits")}
                 </h3>
-                <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs text-success-foreground ">
                   {t("uiBuyXpPage.noPaymentNeeded")}
                 </p>
               </div>
@@ -170,7 +170,7 @@ export default function BuyXpPage() {
 
             <p className="text-sm text-muted-foreground mb-4">
               {t("uiBuyXpPage.youHave")}{" "}
-              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="font-bold text-success-foreground ">
                 {ctgData.ctgBalance.toLocaleString()} $CTG
               </span>{" "}
               {t("uiBuyXpPage.availableConvertContributionEarningsIntoPlatform")} {ctgData.rate} {t("uiBuyXpPage.credits2")}

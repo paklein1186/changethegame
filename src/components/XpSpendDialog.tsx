@@ -78,7 +78,7 @@ export function XpSpendDialog({
 
             {/* CTG exchange path */}
             {ctgBalance && ctgBalance > 0 ? (
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
+              <div className="rounded-lg border border-success/30 bg-success/5 p-4 space-y-2">
                 <div className="flex items-center gap-2">
                    <CurrencyIcon currency="ctg" className="h-4 w-4" />
                    <p className="text-sm font-medium">

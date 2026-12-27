@@ -14,8 +14,8 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   DRAFT: { get label() { return i18n.t("uiEntityQuestsFilters.draft"); }, color: "bg-muted text-muted-foreground" },
   OPEN: { get label() { return i18n.t("uiEntityQuestsFilters.open"); }, color: "bg-sky-500/10 text-sky-700 border-sky-500/30" },
   OPEN_FOR_PROPOSALS: { get label() { return i18n.t("uiEntityQuestsFilters.proposals"); }, color: "bg-blue-500/10 text-blue-700 border-blue-500/30" },
-  ACTIVE: { get label() { return i18n.t("uiEntityQuestsFilters.active"); }, color: "bg-amber-500/10 text-amber-700 border-amber-500/30" },
-  COMPLETED: { get label() { return i18n.t("uiEntityQuestsFilters.completed"); }, color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+  ACTIVE: { get label() { return i18n.t("uiEntityQuestsFilters.active"); }, color: "bg-warning/10 text-warning-foreground border-warning/30" },
+  COMPLETED: { get label() { return i18n.t("uiEntityQuestsFilters.completed"); }, color: "bg-success/10 text-success-foreground border-success/30" },
   CANCELLED: { get label() { return i18n.t("uiEntityQuestsFilters.cancelled"); }, color: "bg-destructive/10 text-destructive border-destructive/30" },
 };
 
@@ -120,7 +120,7 @@ export function EntityQuestsFilters({ quests, children }: EntityQuestsFiltersPro
               key={status}
               onClick={() => toggleStatus(status)}
               className={cn(
-                "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium border transition-all",
+ "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium border transition-all",
                 active
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-foreground"
@@ -144,10 +144,10 @@ export function EntityQuestsFilters({ quests, children }: EntityQuestsFiltersPro
         <button
           onClick={() => setOcuFilter(!ocuFilter)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all',
+ 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border transition-all',
             ocuFilter
-              ? 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-300'
-              : 'border-border text-muted-foreground hover:border-amber-400/40 hover:text-foreground'
+              ? 'bg-warning/10 border-warning/40 text-warning-foreground '
+              : 'border-border text-muted-foreground hover:border-warning/40 hover:text-foreground'
           )}
         >
           🧮 OCU
@@ -284,7 +284,7 @@ function KanbanView({ quests }: { quests: any[] }) {
                       <Badge variant="secondary" className="text-[11px] capitalize">{q.monetization_type.toLowerCase()}</Badge>
                     )}
                     {(q as any).ocu_enabled && (
-                      <Badge className="bg-amber-500/10 text-amber-700 border-amber-500/20 border text-[11px]">
+                      <Badge className="bg-warning/10 text-warning-foreground border-warning/20 border text-[11px]">
                         🧮 OCU
                       </Badge>
                     )}
@@ -294,7 +294,7 @@ function KanbanView({ quests }: { quests: any[] }) {
                       </Badge>
                     )}
                     {Number((q as any).ctg_budget) > 0 && (
-                      <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 border text-[11px]">
+                      <Badge className="bg-success/10 text-success-foreground border-success/20 border text-[11px]">
                         🌱
                       </Badge>
                     )}

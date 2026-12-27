@@ -146,7 +146,7 @@ export default function AdminEconomyXp() {
                     <TableRow key={t.id}>
                       <TableCell className="font-medium">{t.userName}</TableCell>
                       <TableCell><Badge variant="secondary" className="text-xs">{t.type}</Badge></TableCell>
-                      <TableCell className={`text-right font-medium ${t.amount_xp > 0 ? "text-green-600" : "text-red-500"}`}>{t.amount_xp > 0 ? "+" : ""}{t.amount_xp}</TableCell>
+                      <TableCell className={`text-right font-medium ${t.amount_xp > 0 ? "text-success-foreground" : "text-destructive"}`}>{t.amount_xp > 0 ? "+" : ""}{t.amount_xp}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{new Date(t.created_at).toLocaleDateString()}</TableCell>
                     </TableRow>
                   ))}

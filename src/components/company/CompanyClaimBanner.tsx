@@ -77,16 +77,16 @@ export function CompanyClaimBanner({ company }: { company: { id: string; awaitin
   const asked = requests.some((r) => r.user_id === me);
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/50 p-3">
-      <KeyRound className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-      <p className="flex-1 min-w-[220px] text-sm text-amber-900 dark:text-amber-200">
+    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3">
+      <KeyRound className="h-4 w-4 text-warning-foreground shrink-0" />
+      <p className="flex-1 min-w-[220px] text-sm text-warning-foreground ">
         {t("companyClaim.notice")}
         {guild && <> · <Link to={`/guilds/${guild.id}`} className="underline">{t("companyClaim.addedBy", { guild: guild.name })}</Link></>}
       </p>
       {!me ? (
         <Button size="sm" asChild><Link to="/login">{t("companyClaim.loginToClaim")}</Link></Button>
       ) : asked ? (
-        <span className="text-sm font-medium text-amber-900 dark:text-amber-200">{t("companyClaim.pending")}</span>
+        <span className="text-sm font-medium text-warning-foreground ">{t("companyClaim.pending")}</span>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <Input value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} className="h-9 w-full sm:w-64"
@@ -95,10 +95,10 @@ export function CompanyClaimBanner({ company }: { company: { id: string; awaitin
         </div>
       )}
       {canDecide && requests.length > 0 && (
-        <div className="w-full space-y-2 border-t border-amber-300/60 dark:border-amber-700/50 pt-3">
-          <p className="text-sm font-medium text-amber-900 dark:text-amber-200">{t("companyClaim.requests")}</p>
+        <div className="w-full space-y-2 border-t border-warning/60 pt-3">
+          <p className="text-sm font-medium text-warning-foreground ">{t("companyClaim.requests")}</p>
           {requests.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center gap-2 text-sm text-amber-900 dark:text-amber-200">
+            <div key={r.id} className="flex flex-wrap items-center gap-2 text-sm text-warning-foreground ">
               <div className="flex-1 min-w-[200px]">
                 <Link to={`/users/${r.user_id}`} className="font-medium underline">{r.name || t("companyClaim.someone")}</Link>
                 {r.message && <p className="break-words">{r.message}</p>}

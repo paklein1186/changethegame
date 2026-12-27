@@ -74,9 +74,9 @@ import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 
 // ─── Persona badge helper ──────────────────────────────────
 const PERSONA_META: Record<string, { label: string; color: string }> = {
-  IMPACT: { get label() { return i18n.t("uiUserProfile.impactMaker"); }, color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+  IMPACT: { get label() { return i18n.t("uiUserProfile.impactMaker"); }, color: "bg-success/10 text-success-foreground border-success/30" },
   CREATIVE: { get label() { return i18n.t("uiUserProfile.creativeSoul"); }, color: "bg-violet-500/10 text-violet-700 border-violet-500/30" },
-  HYBRID: { get label() { return i18n.t("uiUserProfile.hybridExplorer"); }, color: "bg-amber-500/10 text-amber-700 border-amber-500/30" },
+  HYBRID: { get label() { return i18n.t("uiUserProfile.hybridExplorer"); }, color: "bg-warning/10 text-warning-foreground border-warning/30" },
 };
 
 function PersonaBadge({ persona }: { persona: PersonaType }) {
@@ -171,7 +171,7 @@ function AboutSection({ bio }: { bio: string }) {
       <h2 className="font-display text-lg font-semibold mb-2">{t("uiUserProfile.about")}</h2>
       <p
         className={cn(
-          "text-sm text-foreground/80 leading-relaxed whitespace-pre-line",
+ "text-sm text-foreground/80 leading-relaxed whitespace-pre-line",
           !expanded && isLong && "line-clamp-4"
         )}
       >
@@ -815,7 +815,7 @@ function UserProfileInner() {
             {highlightedQuests.length > 0 && (
               <section>
                 <h3 className="font-display font-semibold mb-3 flex items-center gap-2">
-                  <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> {t("uiUserProfile.highlights")}
+                  <Star className="h-4 w-4 text-warning-foreground fill-warning" /> {t("uiUserProfile.highlights")}
                 </h3>
                 <div className="grid gap-3 md:grid-cols-3">
                   {highlightedQuests.map((quest: any) => (

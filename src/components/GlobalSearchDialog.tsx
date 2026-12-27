@@ -22,8 +22,8 @@ const TYPE_I18N_KEYS: Record<SearchResultType, string> = {
 
 const TYPE_COLORS: Record<SearchResultType, string> = {
   USER: "bg-blue-500/10 text-blue-600",
-  GUILD: "bg-emerald-500/10 text-emerald-600",
-  QUEST: "bg-amber-500/10 text-amber-600",
+  GUILD: "bg-success/10 text-success-foreground",
+  QUEST: "bg-warning/10 text-warning-foreground",
   SERVICE: "bg-rose-500/10 text-rose-600",
   COMPANY: "bg-cyan-500/10 text-cyan-600",
   TERRITORY: "bg-orange-500/10 text-orange-600",
@@ -173,7 +173,7 @@ export function GlobalSearchDialog() {
                     </span>
                   )}
                   {allTrust[item.id] && allTrust[item.id].publicAttestationCount > 0 && (
-                    <span className="ml-auto flex items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 shrink-0">
+                    <span className="ml-auto flex items-center gap-0.5 text-[11px] font-semibold text-warning-foreground shrink-0">
                       <Shield className="h-3 w-3" />
                       {allTrust[item.id].trustScoreGlobal}
                     </span>

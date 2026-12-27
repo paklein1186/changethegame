@@ -83,8 +83,8 @@ export function TreasuryDashboard() {
 
   const allocationItems = [
     { ...TREASURY_ALLOCATION.REINVESTMENT, icon: TrendingUp, color: "text-blue-500" },
-    { ...TREASURY_ALLOCATION.SHAREHOLDERS, icon: Users, color: "text-amber-500" },
-    { ...TREASURY_ALLOCATION.ECOSYSTEM, icon: Building2, color: "text-emerald-500" },
+    { ...TREASURY_ALLOCATION.SHAREHOLDERS, icon: Users, color: "text-warning-foreground" },
+    { ...TREASURY_ALLOCATION.ECOSYSTEM, icon: Building2, color: "text-success-foreground" },
     { ...TREASURY_ALLOCATION.SOLIDARITY, icon: Heart, color: "text-rose-500" },
   ];
 
@@ -103,9 +103,9 @@ export function TreasuryDashboard() {
           ) : (
             <>
               <StatCard icon={getCurrencyConfig("coins").icon} label={t("uiTreasuryDashboard.gmv30d")} value={`€${(econStats?.gmv ?? 0).toLocaleString()}`} color="text-primary" />
-              <StatCard icon={TrendingUp} label={t("uiTreasuryDashboard.commissionRev")} value={`€${(econStats?.commissionRevenue ?? 0).toLocaleString()}`} color="text-emerald-500" />
+              <StatCard icon={TrendingUp} label={t("uiTreasuryDashboard.commissionRev")} value={`€${(econStats?.commissionRevenue ?? 0).toLocaleString()}`} color="text-success-foreground" />
               <StatCard icon={Users} label={t("uiTreasuryDashboard.activeHolders")} value={String(econStats?.activeHolders ?? 0)} color="text-blue-500" />
-              <StatCard icon={Zap} label={t("uiTreasuryDashboard.platformCreditVelocity")} value={`${econStats?.velocity ?? 0}%`} color="text-amber-500" />
+              <StatCard icon={Zap} label={t("uiTreasuryDashboard.platformCreditVelocity")} value={`${econStats?.velocity ?? 0}%`} color="text-warning-foreground" />
             </>
           )}
         </div>
@@ -121,7 +121,7 @@ export function TreasuryDashboard() {
             Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)
           ) : (
             <>
-              <StatCard icon={getCurrencyConfig("credits").icon} label={t("uiTreasuryDashboard.platformCreditsMinted")} value={String(econStats?.creditsMinted ?? 0)} color="text-emerald-500" />
+              <StatCard icon={getCurrencyConfig("credits").icon} label={t("uiTreasuryDashboard.platformCreditsMinted")} value={String(econStats?.creditsMinted ?? 0)} color="text-success-foreground" />
               <StatCard icon={getCurrencyConfig("credits").icon} label={t("uiTreasuryDashboard.platformCreditsSpent")} value={String(econStats?.creditsSpent ?? 0)} color="text-orange-500" />
               <StatCard icon={Recycle} label={t("uiTreasuryDashboard.platformCreditsFaded")} value={String(econStats?.monthlyFaded ?? 0)} color="text-rose-500" />
             </>
@@ -262,11 +262,11 @@ function CommonsWalletAdmin({ userId, pulsing, setPulsing, qc }: { userId?: stri
   return (
     <div>
       <h3 className="font-display text-lg font-semibold flex items-center gap-2 mb-3">
-        <Globe className="h-5 w-5 text-emerald-500" /> {t("uiTreasuryDashboard.commonsWalletPulse")}
+        <Globe className="h-5 w-5 text-success-foreground" /> {t("uiTreasuryDashboard.commonsWalletPulse")}
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-        <StatCard icon={Globe} label={t("uiTreasuryDashboard.commonsBalance")} value={`${Math.round(commons?.balance ?? 0)} $CTG`} color="text-emerald-500" />
-        <StatCard icon={getCurrencyConfig("ctg").icon} label={t("uiTreasuryDashboard.lifetimeReceived")} value={`${Math.round(commons?.lifetime_received ?? 0)} $CTG`} color="text-emerald-600" />
+        <StatCard icon={Globe} label={t("uiTreasuryDashboard.commonsBalance")} value={`${Math.round(commons?.balance ?? 0)} $CTG`} color="text-success-foreground" />
+        <StatCard icon={getCurrencyConfig("ctg").icon} label={t("uiTreasuryDashboard.lifetimeReceived")} value={`${Math.round(commons?.lifetime_received ?? 0)} $CTG`} color="text-success-foreground" />
         <Card className="border-border/50 bg-muted/30">
           <CardContent className="p-4 flex flex-col items-center text-center gap-2">
             <Button
@@ -297,7 +297,7 @@ function CommonsWalletAdmin({ userId, pulsing, setPulsing, qc }: { userId?: stri
               {pulseHistory.map((p: any) => (
                 <tr key={p.id} className="border-b last:border-0">
                   <td className="p-3 text-xs">{formatDistanceToNow(new Date(p.distributed_at), { addSuffix: true })}</td>
-                  <td className="p-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">{Number(p.total_distributed).toLocaleString()} $CTG</td>
+                  <td className="p-3 text-right font-semibold text-success-foreground ">{Number(p.total_distributed).toLocaleString()} $CTG</td>
                   <td className="p-3 text-right">{p.recipients_count}</td>
                 </tr>
               ))}

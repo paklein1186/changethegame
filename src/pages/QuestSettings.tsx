@@ -423,7 +423,7 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
   };
 
   const statusColor = (s: string) => {
-    if (s === "ACTIVE") return "bg-green-500/10 text-green-700 border-green-500/30";
+    if (s === "ACTIVE") return "bg-success/10 text-success-foreground border-success/30";
     if (s === "COMPLETED") return "bg-blue-500/10 text-blue-700 border-blue-500/30";
     if (s === "CANCELLED") return "bg-orange-500/10 text-orange-700 border-orange-500/30";
     return "bg-muted text-muted-foreground";
@@ -787,8 +787,8 @@ function QuestSettingsInner({ questId, quest }: { questId: string; quest: any })
                       </div>
 
                       {(quest as any).pie_frozen_at ? (
-                        <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-sm">
-                          <p className="font-medium text-amber-700 dark:text-amber-300">
+                        <div className="rounded-lg bg-warning/10 border border-warning/30 p-3 text-sm">
+                          <p className="font-medium text-warning-foreground ">
                             {t("uiQuestSettings.pieFrozenOn")} {new Date((quest as any).pie_frozen_at).toLocaleDateString()}
                           </p>
                           <p className="text-xs text-muted-foreground mt-1">
@@ -1148,7 +1148,7 @@ function CampaignSection({
 }) {
   const { t } = useTranslation();
   const statusStyle = (s: string) => {
-    if (s === "ACTIVE") return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
+    if (s === "ACTIVE") return "bg-success/10 text-success-foreground  border-success/30";
     if (s === "COMPLETED") return "bg-primary/10 text-primary border-primary/30";
     if (s === "CANCELLED") return "bg-muted text-muted-foreground border-border";
     return "bg-muted text-muted-foreground";
@@ -1224,7 +1224,7 @@ function CampaignSection({
 
                 {isThresholdReached && !isDispatched && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-emerald-600 dark:text-emerald-400">
+                    <span className="text-success-foreground ">
                       {t("uiQuestSettings.thresholdReached")} {c.threshold_reached_at ? new Date(c.threshold_reached_at).toLocaleDateString() : ""}
                     </span>
                     {c.dispatch_mode === "manual" && (

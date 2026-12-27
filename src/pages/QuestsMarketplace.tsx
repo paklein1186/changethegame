@@ -195,7 +195,7 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
       {/* Quest cards — visible to guests too (details are gated on the quest page) */}
       {!isLoading && (
         <div className={gridClassName}>
-          {filtered.map((quest, i) => (
+ {filtered.map((quest, i) => (
             <motion.div key={quest.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
               <Link to={`/quests/${quest.id}`} className="block rounded-xl border border-border bg-card overflow-hidden hover:shadow-md hover:border-primary/30 transition-all">
                 <UnitCoverImage type="QUEST" imageUrl={quest.cover_image_url} name={quest.title} height="h-32" />
@@ -208,7 +208,7 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
                     {(() => {
                       const coins = Number((quest as any).coin_budget) || 0;
                       const fi = Number((quest as any).budget_min) || 0;
-                      if (coins > 0) return <span className="flex items-center gap-1 text-sm font-semibold text-emerald-600">🟩 {coins}</span>;
+                      if (coins > 0) return <span className="flex items-center gap-1 text-sm font-semibold text-success-foreground">🟩 {coins}</span>;
                       if (fi > 0) return <span className="flex items-center gap-1 text-sm font-semibold text-primary"><CreditCard className="h-4 w-4" /> {fi}€</span>;
                       return null;
                     })()}
@@ -258,7 +258,7 @@ export default function QuestsMarketplace({ bare, statusFilter: externalStatusFi
                           </Badge>
                         )}
                         {ctg > 0 && (
-                          <Badge variant="secondary" className="text-[11px] gap-0.5 border-emerald-500/30 text-emerald-600">
+                          <Badge variant="secondary" className="text-[11px] gap-0.5 border-success/30 text-success-foreground">
                             🌱 {ctg} $CTG
                           </Badge>
                         )}

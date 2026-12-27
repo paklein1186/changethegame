@@ -986,8 +986,8 @@ export default function QuestCreate() {
                   const cat = NEED_CATEGORIES.find(c => c.value === need.category);
                   const statusColor: Record<string, string> = {
                     OPEN: "bg-primary/10 text-primary border-primary/30",
-                    ACTIVE: "bg-amber-500/10 text-amber-700 border-amber-500/30",
-                    MET: "bg-green-500/10 text-green-700 border-green-500/30",
+                    ACTIVE: "bg-warning/10 text-warning-foreground border-warning/30",
+                    MET: "bg-success/10 text-success-foreground border-success/30",
                   };
                   return (
                     <div key={need.id} className="rounded-lg border border-border bg-card p-3 flex items-start gap-3">

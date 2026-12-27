@@ -46,7 +46,7 @@ export function PiFloatingButton() {
     <button
       onClick={togglePiPanel}
       className={cn(
-        "fixed bottom-20 md:bottom-4 left-4 z-50 flex flex-col items-center justify-center rounded-full shadow-lg transition-all duration-200 hover:scale-110",
+ "fixed bottom-20 md:bottom-4 left-4 z-50 flex flex-col items-center justify-center rounded-full shadow-lg transition-all duration-200 hover:scale-110",
         isOpen
           ? "w-10 h-10 bg-primary text-primary-foreground"
           : "w-10 h-10 bg-primary/90 text-primary-foreground hover:bg-primary"

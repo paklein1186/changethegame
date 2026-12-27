@@ -96,7 +96,7 @@ export function TopTrustedMembers({ memberIds, relevantTags, maxDisplay = 5 }: P
   return (
     <div className="space-y-2">
       <h4 className="text-sm font-semibold flex items-center gap-1.5 text-muted-foreground">
-        <Shield className="h-4 w-4 text-amber-500" />
+        <Shield className="h-4 w-4 text-warning-foreground" />
         {t("uiTopTrustedMembers.mostTrustedMembers")}
       </h4>
       <div className="space-y-1.5">
@@ -118,7 +118,7 @@ export function TopTrustedMembers({ memberIds, relevantTags, maxDisplay = 5 }: P
                 ))}
               </div>
             </div>
-            <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+            <span className="text-[11px] font-semibold text-warning-foreground flex items-center gap-0.5">
               <Shield className="h-3 w-3" />
               {m.score}
             </span>

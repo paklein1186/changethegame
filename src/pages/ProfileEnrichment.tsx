@@ -307,7 +307,7 @@ export default function ProfileEnrichment() {
         {/* Progress */}
         <div className="mb-8">
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <Leaf className="h-4 w-4 text-emerald-500" />
+            <Leaf className="h-4 w-4 text-success-foreground" />
             <span>
               {step === "welcome" && "Welcome"}
               {step === "input" && "Share your story"}
@@ -338,8 +338,8 @@ export default function ProfileEnrichment() {
               exit={{ opacity: 0, y: -20 }}
               className="text-center space-y-6"
             >
-              <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-emerald-500/10 mx-auto">
-                <Sparkles className="h-8 w-8 text-emerald-500" />
+              <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-success/10 mx-auto">
+                <Sparkles className="h-8 w-8 text-success-foreground" />
               </div>
               <div>
                 <h2 className="text-2xl font-display font-bold mb-2">
@@ -395,7 +395,7 @@ export default function ProfileEnrichment() {
                     />
                   </label>
                   {resumeText && (
-                    <div className="mt-2 flex items-center gap-2 text-xs text-emerald-600">
+                    <div className="mt-2 flex items-center gap-2 text-xs text-success-foreground">
                       <Check className="h-3 w-3" /> {t("uiProfileEnrichment.extractedTextFrom")} {resumeFileName}
                     </div>
                   )}
@@ -459,7 +459,7 @@ export default function ProfileEnrichment() {
               exit={{ opacity: 0 }}
               className="text-center space-y-6 py-12"
             >
-              <Loader2 className="h-12 w-12 animate-spin text-emerald-500 mx-auto" />
+              <Loader2 className="h-12 w-12 animate-spin text-success-foreground mx-auto" />
               <div>
                 <h3 className="font-display font-semibold text-lg mb-1">{t("uiProfileEnrichment.pulseIsReading")}</h3>
                 <p className="text-muted-foreground text-sm">
@@ -479,14 +479,14 @@ export default function ProfileEnrichment() {
               className="space-y-6"
             >
               {/* Pulse message */}
-              <Card className="border-emerald-500/30 bg-emerald-500/5">
+              <Card className="border-success/30 bg-success/5">
                 <CardContent className="pt-4">
                   <div className="flex items-start gap-3">
-                    <div className="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-                      <Leaf className="h-4 w-4 text-emerald-600" />
+                    <div className="h-8 w-8 rounded-full bg-success/20 flex items-center justify-center shrink-0">
+                      <Leaf className="h-4 w-4 text-success-foreground" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-emerald-600 mb-1">Pulse</p>
+                      <p className="text-xs font-medium text-success-foreground mb-1">Pulse</p>
                       <p className="text-sm text-foreground leading-relaxed">{result.pulseMessage}</p>
                     </div>
                   </div>
@@ -727,8 +727,8 @@ export default function ProfileEnrichment() {
               animate={{ opacity: 1, scale: 1 }}
               className="text-center space-y-6 py-12"
             >
-              <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-emerald-500/20 mx-auto">
-                <Check className="h-8 w-8 text-emerald-500" />
+              <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-success/20 mx-auto">
+                <Check className="h-8 w-8 text-success-foreground" />
               </div>
               <div>
                 <h2 className="text-2xl font-display font-bold mb-2">{t("uiProfileEnrichment.yourVitrineIsGrowing")}</h2>

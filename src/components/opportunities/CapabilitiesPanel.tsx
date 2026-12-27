@@ -427,7 +427,7 @@ export function CapabilitiesPanel({ ownerType, ownerId, canManage, hiddenOpportu
         {c.label}<CalendarCheck className="inline h-3 w-3 ml-1 align-[-1px] text-primary opacity-70" />
       </Link>
     ) : <span className={className}>{c.label}</span>;
-  };
+ };
   const skillRow = (c: Shown) => (
     <li key={c.id} className="group flex break-inside-avoid items-start gap-2 rounded-md px-1.5 py-1 hover:bg-muted/50">
       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" />

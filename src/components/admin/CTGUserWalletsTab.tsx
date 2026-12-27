@@ -258,7 +258,7 @@ export function CTGUserWalletsTab() {
                 <TableRow
                   key={w.id}
                   className={
-                    w.balance < 0
+ w.balance < 0
                       ? "bg-destructive/5"
                       : w.zeroSince30
                       ? "bg-destructive/5"
@@ -450,7 +450,7 @@ function WalletDetailDialog({
                   <TableCell>
                     <Badge variant="outline" className="text-[11px]">{tx.type}</Badge>
                   </TableCell>
-                  <TableCell className={`text-right font-mono tabular-nums text-sm ${tx.amount >= 0 ? "text-emerald-600" : "text-destructive"}`}>
+                  <TableCell className={`text-right font-mono tabular-nums text-sm ${tx.amount >= 0 ? "text-success-foreground" : "text-destructive"}`}>
                     {tx.amount >= 0 ? "+" : ""}{tx.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                   </TableCell>
                   <TableCell className="hidden sm:table-cell text-xs text-muted-foreground max-w-[150px] truncate">
@@ -614,9 +614,9 @@ function WalletAdjustDialog({
 
           {/* Partial deduction warning */}
           {isPartial && (
-            <div className="flex items-start gap-2 rounded-md bg-yellow-50/60 dark:bg-yellow-900/10 border border-yellow-500/30 p-3">
-              <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0 mt-0.5" />
-              <p className="text-xs text-yellow-800 dark:text-yellow-400">
+            <div className="flex items-start gap-2 rounded-md bg-warning/60 border border-warning/30 p-3">
+              <AlertTriangle className="h-4 w-4 text-warning-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-warning-foreground ">
                 {t("uiCTGUserWalletsTab.balanceWillBeReducedTo0")}{" "}
                 <strong>{effectiveDeduction.toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong> {t("uiCTGUserWalletsTab.ctgInsteadOf")} {amtNum.toLocaleString("en-US", { minimumFractionDigits: 2 })}).
               </p>
