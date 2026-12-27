@@ -43,7 +43,6 @@ import { XpLevelBadge } from "@/components/XpLevelBadge";
 import { XP_LEVEL_THRESHOLDS, LEVEL_LABELS, computeLevelFromXp } from "@/lib/xpCreditsConfig";
 import { getLabel, type PersonaType } from "@/lib/personaLabels";
 import { Loader2, CalendarCheck } from "lucide-react";
-import { ProfileAgentsTab } from "@/components/profile/ProfileAgentsTab";
 import { UnitCoverImage } from "@/components/UnitCoverImage";
 import { EntityCreationWizard } from "@/components/EntityCreationWizard";
 import { useOpenChatBubble } from "@/hooks/useOpenChatBubble";
@@ -63,7 +62,7 @@ import { GraphView } from "@/components/graph/GraphView";
 
 import { ProfileCTGStats } from "@/components/ctg/CTGIntegrationWidgets";
 import { LivingTab } from "@/components/living/LivingTab";
-import { Leaf, Bot } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { MyContributionsSummary } from "@/components/ocu/MyContributionsSummary";
 import { ProfileSkillsServices } from "@/components/profile/ProfileSkillsServices";
 import { ProfileMethodologies } from "@/components/profile/ProfileMethodologies";
@@ -490,6 +489,8 @@ function UserProfileInner() {
   const tab = rawTab === "skills" || rawTab === "competences" ? "services" : rawTab;
   useEffect(() => {
     if (rawTab === "matchmaker" && isOwnProfile) navigate("/explore?tab=matchmaker", { replace: true });
+    // « Agentique » a rejoint Mon espace › Assistant (audit UX du 28/12) : les anciens liens y mènent.
+    if (rawTab === "agents" && isOwnProfile) navigate("/work?tab=assistant", { replace: true });
   }, [rawTab, isOwnProfile, navigate]);
   const setTab = (v: string) => setSearchParamsTab(prev => {
     const next = new URLSearchParams(prev);
@@ -725,7 +726,6 @@ function UserProfileInner() {
           <TabsTrigger value="living"><Leaf className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.living")}</TabsTrigger>
           <TabsTrigger value="graph"><Compass className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.graph")}</TabsTrigger>
           {isOwnProfile && <TabsTrigger value="contributions"><CurrencyIcon currency="coins" className="h-3.5 w-3.5 mr-1" /> {t("uiUserProfile.contributions")}</TabsTrigger>}
-          {isOwnProfile && <TabsTrigger value="agents"><Bot className="h-3.5 w-3.5 mr-1" /> {t("profileAgents.tab")}</TabsTrigger>}
         </TabsList>
 
         {/* ─── Overview ─── */}
@@ -1009,12 +1009,6 @@ function UserProfileInner() {
           </TabsContent>
         )}
 
-        {/* ─── Agents ─── */}
-        {isOwnProfile && (
-          <TabsContent value="agents">
-            <ProfileAgentsTab userId={profile.userId} />
-          </TabsContent>
-        )}
 
         {/* ─── Wall ─── */}
         <TabsContent value="wall" className="space-y-6">

@@ -3276,7 +3276,7 @@
       "quests": "Quests",
       "needs": "Needs",
       "living": "Living",
-      "intelligence": "Intelligence",
+      "intelligence": "AI Studio",
       "graph": "Graph",
       "admin": "Admin"
     },
@@ -6070,7 +6070,7 @@
     "work": "Work",
     "living": "Living",
     "agents": "Agents",
-    "chatAi": "Chat & AI",
+    "chatAi": "AI Studio",
     "trust": "Trust",
     "documents": "Documents",
     "matchmaker": "Matchmaker",
@@ -11406,7 +11406,7 @@
     "partners": "Partners",
     "trust": "Trust",
     "wall": "Wall",
-    "chatAi": "Chat & AI",
+    "chatAi": "AI Studio",
     "membershipPolicy": "Membership policy",
     "approvalRequired": "approval required",
     "contact": "Contact",
@@ -11967,7 +11967,9 @@
     "inYourOrbit": "{{what}} in your orbit",
     "noGuildsYet": "You haven't joined any {{what}} yet.",
     "exploreWhat": "Explore {{what}}",
-    "createOne": "Create one"
+    "createOne": "Create one",
+    "matchmakerLink": "The Matchmaker suggests people to meet, in Explore.",
+    "openMatchmaker": "Open the Matchmaker"
   },
   "uiNotFound": {
     "oopsPageNotFound": "Oops! Page not found",
@@ -16974,7 +16976,8 @@
       "title": "My agents",
       "all": "All my agents",
       "catalogue": "Agent catalogue",
-      "none": "No agent hired yet. The catalogue offers some for monitoring, writing, strategy…"
+      "none": "No agent hired yet. The catalogue offers some for monitoring, writing, strategy…",
+      "usable": "All the agents I can use, and what I share with them"
     }
   },
   "methodologyProposals": {

@@ -3276,7 +3276,7 @@
       "quests": "Quêtes",
       "needs": "Besoins",
       "living": "Vivant",
-      "intelligence": "Intelligence",
+      "intelligence": "Studio IA",
       "graph": "Graphe",
       "admin": "Admin"
     },
@@ -6070,7 +6070,7 @@
     "work": "Travail",
     "living": "Vivant",
     "agents": "Agents",
-    "chatAi": "Discussion et IA",
+    "chatAi": "Studio IA",
     "trust": "Confiance",
     "documents": "Documents",
     "matchmaker": "Mise en relation",
@@ -11406,7 +11406,7 @@
     "partners": "Partenaires",
     "trust": "Confiance",
     "wall": "Mur",
-    "chatAi": "Discussion et IA",
+    "chatAi": "Studio IA",
     "membershipPolicy": "Règle d'adhésion",
     "approvalRequired": "validation requise",
     "contact": "Contact",
@@ -11967,7 +11967,9 @@
     "inYourOrbit": "{{what}} dans votre orbite",
     "noGuildsYet": "Vous n'avez encore rejoint aucune de ces {{what}}.",
     "exploreWhat": "Explorer les {{what}}",
-    "createOne": "En créer une"
+    "createOne": "En créer une",
+    "matchmakerLink": "Le Matchmaker vous suggère des personnes à rencontrer, dans Explorer.",
+    "openMatchmaker": "Ouvrir le Matchmaker"
   },
   "uiNotFound": {
     "oopsPageNotFound": "Oups ! Page introuvable",
@@ -16974,7 +16976,8 @@
       "title": "Mes agents",
       "all": "Tous mes agents",
       "catalogue": "Catalogue d'agents",
-      "none": "Aucun agent recruté pour l'instant. Le catalogue en propose pour la veille, la rédaction, la stratégie…"
+      "none": "Aucun agent recruté pour l'instant. Le catalogue en propose pour la veille, la rédaction, la stratégie…",
+      "usable": "Tous les agents que je peux utiliser, et ce que je leur partage"
     }
   },
   "methodologyProposals": {
