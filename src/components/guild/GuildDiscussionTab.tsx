@@ -1,3 +1,4 @@
+import { defaultNameLabel } from "@/lib/defaultNames";
 import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -202,7 +203,7 @@ export function GuildDiscussionTab({
                   )}
                 >
                   <Hash className="h-3.5 w-3.5" />
-                  {room.name}
+                  {defaultNameLabel(room.name)}
                   {room.audience_type !== "MEMBERS" && room.audience_type !== "PUBLIC" && (
                     <Badge variant="outline" className="text-[11px] px-1 py-0 ml-0.5">
                       {translateAudienceType(room.audience_type, t)}

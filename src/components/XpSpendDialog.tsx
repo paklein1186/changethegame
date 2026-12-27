@@ -57,7 +57,7 @@ export function XpSpendDialog({
           <div className="space-y-4">
             <div className="rounded-lg border border-border bg-muted/50 p-4 text-center">
               <p className="text-sm text-muted-foreground mb-1">
-                {t("uiXpSpendDialog.spend")} <span className="font-bold text-primary">{xpCost} {t("uiXpSpendDialog.credits")}</span> to {actionLabel}?
+                {t("uiXpSpendDialog.spend")} <span className="font-bold text-primary">{xpCost} {t("uiXpSpendDialog.credits")}</span> {t("commonText.inOrderTo")} {actionLabel}?
               </p>
               <p className="text-xs text-muted-foreground">
                 {t("uiXpSpendDialog.yourBalance")} <span className="font-semibold">{userXp} {t("uiXpSpendDialog.credits")}</span> → <span className="font-semibold">{userXp - xpCost} {t("uiXpSpendDialog.credits")}</span>
@@ -73,7 +73,7 @@ export function XpSpendDialog({
         ) : (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              {t("uiXpSpendDialog.youNeed")} <span className="font-semibold text-primary">{xpCost} {t("uiXpSpendDialog.credits")}</span> to {actionLabel}{t("uiXpSpendDialog.butYouOnlyHave")} <span className="font-semibold">{userXp} {t("uiXpSpendDialog.credits")}</span>.
+              {t("uiXpSpendDialog.youNeed")} <span className="font-semibold text-primary">{xpCost} {t("uiXpSpendDialog.credits")}</span> {t("commonText.inOrderTo")} {actionLabel}{t("uiXpSpendDialog.butYouOnlyHave")} <span className="font-semibold">{userXp} {t("uiXpSpendDialog.credits")}</span>.
             </p>
 
             {/* CTG exchange path */}

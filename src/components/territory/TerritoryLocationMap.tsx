@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap } from "react-leaflet";
@@ -139,7 +140,7 @@ export function TerritoryLocationMap({ territoryId }: Props) {
       const [jLat, jLng] = jitter(u.user_id, spread);
       return {
         userId: u.user_id,
-        name: u.name || "User",
+        name: u.name || i18n.t("commonText.label.user"),
         avatarUrl: u.avatar_url,
         lat: lat + jLat,
         lng: lng + jLng,

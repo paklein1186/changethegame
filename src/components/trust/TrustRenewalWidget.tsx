@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -200,7 +201,7 @@ function RenewalEdgeRow({ edge, acting, onRenew, onRetract, variant }: {
   variant: "renewal" | "outdated";
 }) {
   const { t } = useTranslation();
-  const NODE_TYPE_LABELS: Record<string, string> = { profile: "User", guild: "Guild", quest: "Quest", service: "Service", partner_entity: "Organization" };
+  const NODE_TYPE_LABELS: Record<string, string> = { get profile() { return i18n.t("commonText.label.user"); }, get guild() { return i18n.t("commonText.label.guild"); }, get quest() { return i18n.t("commonText.label.quest"); }, get service() { return i18n.t("commonText.label.service"); }, get partner_entity() { return i18n.t("commonText.label.organization"); } };
 
   return (
     <div className={`flex items-center gap-3 p-2.5 rounded-lg border ${

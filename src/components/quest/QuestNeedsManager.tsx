@@ -1,3 +1,4 @@
+import { defaultNameLabel } from "@/lib/defaultNames";
 import i18n from "@/i18n/config";
 import { toneClass } from "@/lib/statusTone";
 import { useTranslation } from "react-i18next";
@@ -402,7 +403,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                 <Select value={form.response_room_id} onValueChange={(v) => setForm(f => ({ ...f, response_room_id: v }))}>
                   <SelectTrigger aria-label={t("needResponse.settings.room")}><SelectValue placeholder={t("needResponse.settings.roomPlaceholder")} /></SelectTrigger>
                   <SelectContent>
-                    {rooms.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                    {rooms.map((r) => <SelectItem key={r.id} value={r.id}>{defaultNameLabel(r.name)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               )}

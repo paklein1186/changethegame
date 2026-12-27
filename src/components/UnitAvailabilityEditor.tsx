@@ -131,7 +131,7 @@ export function UnitAvailabilityEditor({ unitType, unitId }: Props) {
               {day.ranges.map((range, ri) => (
                 <div key={ri} className="flex items-center gap-2 mb-1.5">
                   <Input type="time" value={range.start} onChange={e => updateRange(day.weekday, ri, "start", e.target.value)} className="w-28" />
-                  <span className="text-xs text-muted-foreground">to</span>
+                  <span className="text-xs text-muted-foreground">{t("commonText.to")}</span>
                   <Input type="time" value={range.end} onChange={e => updateRange(day.weekday, ri, "end", e.target.value)} className="w-28" />
                   <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeRange(day.weekday, ri)}>
                     <Trash2 className="h-3.5 w-3.5 text-destructive" />

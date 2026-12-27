@@ -112,7 +112,7 @@ function XpWidget({ xp, xpRecent12m, level, userId }: { xp: number; xpRecent12m:
             <TooltipTrigger asChild>
               <div className="flex items-center gap-2 flex-1 max-w-[200px]">
                 <Progress value={Math.min(progress, 100)} className="h-1.5 flex-1" />
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap">{remaining} to {nextLabel}</span>
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap">{t("commonText.remainingTo", { remaining, next: nextLabel })}</span>
               </div>
             </TooltipTrigger>
             <TooltipContent>
@@ -1063,9 +1063,9 @@ function UserProfileInner() {
           }
           items={
             listDialog === "quests-created" ? filteredQuestsCreated.map((q: any) => ({ id: q.id, name: q.title, imageUrl: q.cover_image_url, subtitle: (q.status || "draft").toLowerCase().replace(/_/g, " "), link: `/quests/${q.id}` })) :
-            listDialog === "quests-joined" ? filteredQuestsJoined.map((qm: any) => ({ id: qm.questId || qm.quest_id || qm.quest?.id, name: qm.quest?.title || "Quest", imageUrl: qm.quest?.cover_image_url, link: `/quests/${qm.questId || qm.quest_id || qm.quest?.id}` })) :
-            listDialog === "guilds" ? filteredGuilds.map((gm: any) => ({ id: gm.guildId, name: gm.guild?.name || "Guild", imageUrl: gm.guild?.logo_url, subtitle: gm.role?.toLowerCase(), link: `/guilds/${gm.guildId}` })) :
-            listDialog === "companies" ? filteredCompanies.map((cm: any) => ({ id: cm.companyId, name: cm.company?.name || "Organization", imageUrl: cm.company?.logo_url, subtitle: cm.role?.toLowerCase(), link: `/companies/${cm.companyId}` })) :
+            listDialog === "quests-joined" ? filteredQuestsJoined.map((qm: any) => ({ id: qm.questId || qm.quest_id || qm.quest?.id, name: qm.quest?.title || t("commonText.label.quest"), imageUrl: qm.quest?.cover_image_url, link: `/quests/${qm.questId || qm.quest_id || qm.quest?.id}` })) :
+            listDialog === "guilds" ? filteredGuilds.map((gm: any) => ({ id: gm.guildId, name: gm.guild?.name || t("commonText.label.guild"), imageUrl: gm.guild?.logo_url, subtitle: gm.role?.toLowerCase(), link: `/guilds/${gm.guildId}` })) :
+            listDialog === "companies" ? filteredCompanies.map((cm: any) => ({ id: cm.companyId, name: cm.company?.name || t("commonText.label.organization"), imageUrl: cm.company?.logo_url, subtitle: cm.role?.toLowerCase(), link: `/companies/${cm.companyId}` })) :
             listDialog === "services" ? filteredServices.map((s: any) => ({ id: s.id, name: s.title, imageUrl: s.image_url, subtitle: s.price_amount != null ? (s.price_amount === 0 ? t("uiUserProfile.free") : formatPrice(s.price_amount, s.price_currency, i18n.language) ?? undefined) : undefined, link: `/services/${s.id}` })) :
             []
           }

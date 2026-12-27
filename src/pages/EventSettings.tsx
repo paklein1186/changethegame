@@ -5,7 +5,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useEventAccess } from "@/pages/EventEdit";
 import { PageShell } from "@/components/PageShell";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,17 +55,17 @@ export default function EventSettings() {
     }
   }, [event]);
 
-  if (isLoading) return <PageShell><FrenchTextOverlay><p>{t("uiEventSettings.loading")}</p></FrenchTextOverlay></PageShell>;
-  if (!event) return <PageShell><FrenchTextOverlay><p>{t("uiEventSettings.eventNotFound")}</p></FrenchTextOverlay></PageShell>;
+  if (isLoading) return <PageShell><p>{t("uiEventSettings.loading")}</p></PageShell>;
+  if (!event) return <PageShell><p>{t("uiEventSettings.eventNotFound")}</p></PageShell>;
   if (!canManage) {
     return (
-      <PageShell><FrenchTextOverlay>
+      <PageShell>
         <div className="text-center py-16">
           <h2 className="text-xl font-bold mb-2">{t("uiEventSettings.accessDenied")}</h2>
           <p className="text-muted-foreground mb-4">{t("uiEventSettings.youDonTHavePermissionTo")}</p>
           <Button asChild><Link to={`/events/${id}`}>{t("uiEventSettings.backToEvent")}</Link></Button>
         </div>
-      </FrenchTextOverlay></PageShell>
+      </PageShell>
     );
   }
 
@@ -125,7 +124,7 @@ export default function EventSettings() {
   };
 
   return (
-    <PageShell><FrenchTextOverlay>
+    <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link to={`/events/${id}`}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiEventSettings.backToEvent")}</Link>
       </Button>
@@ -304,6 +303,6 @@ export default function EventSettings() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </FrenchTextOverlay></PageShell>
+    </PageShell>
   );
 }

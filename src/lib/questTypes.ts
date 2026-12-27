@@ -33,16 +33,16 @@ export const QUEST_TYPE_I18N_KEYS: Record<QuestType, string> = {
  * Kept for backward compat in non-i18n contexts.
  */
 export const QUEST_TYPE_LABELS: Record<QuestType, string> = {
-  CONTACT: "Contact",
-  SERVICE: "Service",
-  ACTION: "Action",
-  PROJET: "Project",
-  EVENEMENT: "Event",
-  LIEU: "Place",
-  RESSOURCE: "Resource",
-  FINANCEMENT: "Funding",
-  PARTENARIAT: "Partnership",
-  APPRENTISSAGE: "Learning",
+  get CONTACT() { return i18n.t("commonText.label.contact"); },
+  get SERVICE() { return i18n.t("commonText.label.service"); },
+  get ACTION() { return i18n.t("commonText.label.action"); },
+  get PROJET() { return i18n.t("commonText.label.project"); },
+  get EVENEMENT() { return i18n.t("commonText.label.event"); },
+  get LIEU() { return i18n.t("commonText.label.place"); },
+  get RESSOURCE() { return i18n.t("commonText.label.resource"); },
+  get FINANCEMENT() { return i18n.t("commonText.label.funding"); },
+  get PARTENARIAT() { return i18n.t("commonText.label.partnership"); },
+  get APPRENTISSAGE() { return i18n.t("commonText.label.learning"); },
 };
 
 export const QUEST_TYPE_COLORS: Record<QuestType, string> = {
@@ -59,13 +59,14 @@ export const QUEST_TYPE_COLORS: Record<QuestType, string> = {
 };
 
 // ─── Quest Nature config ─────────────────────────────────────
+import i18n from "i18next";
 import { QuestNature } from "@/types/enums";
 
 export const QUEST_NATURE_LABELS: Record<QuestNature, string> = {
-  IDEA:        "Idea",
-  PROJECT:     "Project",
-  MISSION:     "Mission",
-  METHODOLOGY: "Methodology",
+  get IDEA() { return i18n.t("commonText.label.idea"); },
+  get PROJECT() { return i18n.t("commonText.label.project"); },
+  get MISSION() { return i18n.t("commonText.label.mission"); },
+  get METHODOLOGY() { return i18n.t("commonText.label.methodology"); },
 };
 
 /** Repli anglais des aides `questNatureHelp.*` (src/i18n) : la méthodologie suit METHODOLOGY_DEFINITION. */

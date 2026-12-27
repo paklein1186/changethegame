@@ -361,7 +361,7 @@ export default function NetworkDashboardTab() {
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold">{t("uiNetworkDashboardTab.mixedOcuModeIn")} {alert.guildName}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {alert.ocuQuests} of {alert.totalQuests} {t("uiNetworkDashboardTab.questsUseOcuEnableItAs")}
+                {alert.ocuQuests} {t("commonText.of")} {alert.totalQuests} {t("uiNetworkDashboardTab.questsUseOcuEnableItAs")}
               </p>
               <div className="flex gap-2 mt-2">
                 <Button size="sm" className="h-7 text-xs" asChild>

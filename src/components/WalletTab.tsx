@@ -522,7 +522,7 @@ export function WalletTab() {
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
                       <p className="text-xs text-muted-foreground mb-1">{t("uiWalletTab.nextMonthlyFade")}</p>
                       <p className="text-lg font-bold text-warning-foreground">−{estimateFade(limits.userCredits)}</p>
-                      <p className="text-[11px] text-muted-foreground">{DEMURRAGE_RATE_PERCENT} of {limits.userCredits}</p>
+                      <p className="text-[11px] text-muted-foreground">{DEMURRAGE_RATE_PERCENT} {t("commonText.of")} {limits.userCredits}</p>
                     </div>
                     <div className="rounded-lg bg-card border border-border p-3 text-center">
                       <p className="text-xs text-muted-foreground mb-1">{t("uiWalletTab.projectedBalance")}</p>

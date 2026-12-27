@@ -263,7 +263,7 @@ export default function PublicBooking() {
                 <AvatarImage src={providerAvatar ?? undefined} />
                 <AvatarFallback>{providerName?.[0]}</AvatarFallback>
               </Avatar>
-              <span>by <span className="text-foreground font-medium">{providerName}</span></span>
+              <span>{t("commonText.by")} <span className="text-foreground font-medium">{providerName}</span></span>
             </div>
 
             {/* Meta badges */}

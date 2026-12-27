@@ -287,7 +287,7 @@ function OverviewTerritories({ territories, topics, activity }: { territories: a
     <div>
       <SectionHeader icon={MapPin} title={t("uiNetworkHub.territoriesAroundYou")} seeMoreTo="/network?tab=territories" />
       {territories.length === 0 && topics.length === 0 ? (
-        <EmptyState icon={MapPin} message={t("uiNetworkHub.addTerritoriesAndTopicsInYour")} cta="Edit profile" to="/profile/edit" />
+        <EmptyState icon={MapPin} message={t("uiNetworkHub.addTerritoriesAndTopicsInYour")} cta={t("commonText.editProfile")} to="/profile/edit" />
       ) : (
         <div className="space-y-3">
           {territories.length > 0 && (
@@ -364,7 +364,7 @@ function PeopleTab({ people, loading }: { people: any[]; loading: boolean }) {
           </Suspense>
         )
       ) : sorted.length === 0 ? (
-        <EmptyState icon={Users} message={t("uiNetworkHub.joinGuildsOrganizationsOrQuestsTo")} cta="Explore" to="/explore" />
+        <EmptyState icon={Users} message={t("uiNetworkHub.joinGuildsOrganizationsOrQuestsTo")} cta={t("commonText.explore")} to="/explore" />
       ) : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {sorted.map((p, i) => <PersonCard key={p.user_id} person={p} index={i} isFollowed={followedIds.has(p.user_id)} />)}
@@ -464,7 +464,7 @@ function TerritoriesTab({ territories, topics, activity, loadingT, loadingH }: {
       <div>
         <SectionHeader icon={MapPin} title={t("uiNetworkHub.yourTerritories")} count={territories.length} />
         {territories.length === 0 ? (
-          <EmptyState icon={MapPin} message={t("uiNetworkHub.addTerritoriesInYourProfileSettings")} cta="Edit profile" to="/profile/edit" />
+          <EmptyState icon={MapPin} message={t("uiNetworkHub.addTerritoriesInYourProfileSettings")} cta={t("commonText.editProfile")} to="/profile/edit" />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {territories.map((t: any, i: number) => {

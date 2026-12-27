@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Send, Loader2, Users, Shield } from "lucide-react";
@@ -58,7 +59,7 @@ export function TransferCreditsDialog({
         .eq("user_id", userId!);
       return (data ?? []).map((m: any) => ({
         id: m.guild_id,
-        name: m.guilds?.name || "Guild",
+        name: m.guilds?.name || i18n.t("commonText.label.guild"),
       }));
     },
   });

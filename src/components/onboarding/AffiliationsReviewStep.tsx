@@ -73,10 +73,10 @@ export function AffiliationsReviewStep({
 
   const title =
     persona === "CREATIVE"
-      ? "Does this look like your world?"
+      ? t("commonText.affiliations.reviewCreative")
       : persona === "IMPACT"
-        ? "Is this aligned with your current work?"
-        : "Is this a fair picture of your landscape?";
+        ? t("commonText.affiliations.reviewImpact")
+        : t("commonText.affiliations.reviewDefault");
 
   const toggleAffiliation = (index: number) => {
     const updated = [...affiliations];

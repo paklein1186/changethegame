@@ -18582,5 +18582,336 @@
     "emoji": "Émoji",
     "save": "Enregistrer",
     "notifications": "Notifications"
+  },
+  "commonText": {
+    "label": {
+      "person": "Personne",
+      "guild": "Guilde",
+      "quest": "Quête",
+      "service": "Service",
+      "partner": "Partenaire",
+      "territory": "Territoire",
+      "user": "Utilisateur",
+      "company": "Organisation",
+      "course": "Formation",
+      "event": "Événement",
+      "pod": "Pod",
+      "organization": "Organisation",
+      "livingSystem": "Système vivant",
+      "post": "Publication",
+      "global": "Monde",
+      "onboarding": "Accueil",
+      "objectives": "Objectifs",
+      "rolesResponsibilities": "Rôles et responsabilités",
+      "financialTerms": "Conditions financières",
+      "milestonesDeadlines": "Étapes et échéances",
+      "terminationRenewal": "Fin / renouvellement",
+      "deliverables": "Livrables",
+      "legalObligations": "Obligations légales",
+      "other": "Autre",
+      "continent": "Continent",
+      "country": "Pays",
+      "regionBioregion": "Région / Biorégion",
+      "province": "Province",
+      "town": "Commune",
+      "locality": "Localité",
+      "bioregion": "Biorégion",
+      "ecosystem": "Écosystème",
+      "plants": "Plantes",
+      "animals": "Animaux",
+      "fungiLichens": "Champignons et lichens",
+      "microorganisms": "Micro-organismes",
+      "multiSpeciesGuild": "Guilde multi-espèces",
+      "riverWatershed": "Rivière / Bassin versant",
+      "wetlandPeatland": "Zone humide / Tourbière",
+      "forestWoodland": "Forêt / Bois",
+      "soilSystemAgroecosystem": "Sol / Agroécosystème",
+      "grasslandMeadow": "Prairie",
+      "urbanEcosystem": "Écosystème urbain",
+      "mountainSlope": "Montagne / Versant",
+      "coastlineEstuary": "Littoral / Estuaire",
+      "aquiferSpring": "Nappe / Source",
+      "climateCell": "Cellule climatique",
+      "contact": "Contact",
+      "action": "Action",
+      "project": "Projet",
+      "place": "Lieu",
+      "resource": "Ressource",
+      "funding": "Financement",
+      "partnership": "Partenariat",
+      "learning": "Apprentissage",
+      "idea": "Idée",
+      "mission": "Mission",
+      "methodology": "Méthodologie",
+      "gamechanger": "Gamechanger",
+      "ecosystemBuilder": "Bâtisseur d'écosystème",
+      "both": "Les deux",
+      "impact": "Impact",
+      "creative": "Créatif",
+      "hybrid": "Hybride",
+      "public": "Public",
+      "followers": "Abonnés",
+      "members": "Membres",
+      "activeRoles": "Rôles actifs",
+      "selectedRoles": "Rôles choisis",
+      "operationsTeam": "Équipe opérationnelle",
+      "adminsOnly": "Admins uniquement",
+      "booking": "Réservation",
+      "bookings": "Réservations",
+      "courses": "Formations",
+      "shares": "Partages",
+      "posts": "Publications",
+      "comments": "Commentaires"
+    },
+    "or": "ou",
+    "to": "à",
+    "of": "sur",
+    "by": "par",
+    "in": "dans",
+    "inOrderTo": "pour",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_other": "{{count}} membres",
+    "membersWord": "membres",
+    "ngo": "ONG",
+    "emailAlreadyRegistered": "Cette adresse e-mail est déjà inscrite. Utilisez-en une autre ou connectez-vous.",
+    "searchByName": "Rechercher par nom…",
+    "userInvited": "Invitation envoyée à {{name}}",
+    "bioUpdated": "Bio mise à jour",
+    "headlineUpdated": "Accroche mise à jour",
+    "editProfile": "Modifier le profil",
+    "explore": "Explorer",
+    "remainingTo": "{{remaining}} avant {{next}}",
+    "affiliations": {
+      "titleCreative": "Vos cercles et votre travail",
+      "titleImpact": "Vos organisations et missions",
+      "titleDefault": "Vos appartenances et votre travail",
+      "reviewCreative": "Est-ce que cela ressemble à votre univers ?",
+      "reviewImpact": "Est-ce fidèle à votre travail actuel ?",
+      "reviewDefault": "Est-ce une image juste de votre paysage ?"
+    },
+    "economy": {
+      "xp_badge": "Permanente",
+      "xp_tagline": "Votre historique de contribution. Inaltérable.",
+      "xp_howEarned": "Rejoindre des quêtes, réaliser des sous-tâches, voter, être reconnu par ses pairs",
+      "xp_howSpent": "Ouvre des droits de gouvernance et l'accès à l'intendance. Jamais reprise à votre départ.",
+      "ctg_badge": "Jeton des communs",
+      "ctg_tagline": "Se gagne en agissant, pas en achetant.",
+      "ctg_howEarned": "Réaliser des quêtes et sous-tâches, voter, participer aux réunions, accompagner, documenter",
+      "ctg_howSpent": "Transfert direct à vos collaborateurs. Sert de cagnotte de quête (sans fonte tant qu'elle est en séquestre). La fonte reprend dans votre portefeuille.",
+      "coins_badge": "Adossés à l'euro",
+      "coins_tagline": "La vraie valeur des missions dans le réseau.",
+      "coins_howEarned": "Distributions de quêtes (parts OCU, partage égal ou répartition manuelle). Paiements de services. Collectes de fonds.",
+      "coins_howSpent": "Reçus pour vos contributions aux quêtes. Retirables en euros via Stripe Connect. Pas de fonte.",
+      "credits_badge": "-1 %/mois",
+      "credits_tagline": "Le carburant des fonctions, jamais une rémunération.",
+      "credits_howEarned": "Formules d'abonnement, bonus d'arrivée, achats de recharges",
+      "credits_howSpent": "Quotas supplémentaires, mise en avant, actions ludiques. Jamais utilisés pour payer une quête."
+    },
+    "house": {
+      "houseOfLight": "Maison de la Lumière",
+      "houseOfSound": "Maison du Son",
+      "houseOfStory": "Maison du Récit",
+      "houseOfMovement": "Maison du Mouvement",
+      "houseOfForm": "Maison de la Forme",
+      "houseOfNature": "Maison de la Nature",
+      "houseOfRitual": "Maison du Rituel"
+    },
+    "iAm": "Je suis"
+  },
+  "hintsCatalog": {
+    "banners": {
+      "explore": {
+        "body": "Chaque onglet ci-dessous est un type d'entité. Les guildes sont des collectifs durables, les quêtes des actions limitées dans le temps, les services des compétences réservables, les territoires des lieux vivants."
+      },
+      "feed": {
+        "body": "Les publications des guildes, territoires, quêtes et personnes que vous suivez apparaissent ici. Filtrez par thème (#) ou par type de source pour vous concentrer sur ce qui compte pour votre travail."
+      },
+      "work": {
+        "body": "Tout ce que vous construisez est ici : quêtes en cours, votre offre (services), vos équipes (guildes et organisations), votre agenda et vos réservations. Ce n'est pas une liste de tâches, c'est toute votre contribution."
+      },
+      "network": {
+        "body": "Qui vous suivez, qui vous suit, votre classement XP, les territoires et thèmes que vous suivez. L'onglet Matchmaker laisse l'IA proposer les bons collaborateurs pour ce que vous faites."
+      },
+      "guildFirst": {
+        "body": "Les guildes sont des organisations vivantes au sein du réseau : elles portent des quêtes, des savoirs, des membres et leur propre économie. Suivez-la pour voir son activité dans votre fil, ou demandez à la rejoindre si elle est ouverte."
+      },
+      "questFirst": {
+        "body": "Elle a un objectif, une équipe, un calendrier et une récompense. Rejoignez-la pour contribuer, réalisez des livrables pour gagner de l'XP et des $CTG, et laissez une trace de votre contribution dans votre OVN."
+      },
+      "territoryFirst": {
+        "body": "C'est une unité biorégionale ou géographique. Elle relie l'activité humaine (guildes, quêtes, événements) à des indicateurs écologiques et sociaux mesurables dans le tableau de bord du vivant."
+      },
+      "agents": {
+        "body": "Les agents sont des copilotes IA aux rôles spécialisés : dossiers de financement, analyse de territoire, facilitation, accompagnement. Déployez-en un dans une guilde ou une quête : ils sont plus utiles avec un mandat précis."
+      },
+      "walletFirst": {
+        "body": "Euros, 🟩 Coins (adossés à l'euro), 🔷 Crédits (usage de la plateforme, -1 %/mois), 🌱 $CTG (gagnés en contribuant, fonte de 1 %/mois) et ⭐ XP (réputation, permanente). Chacun fonctionne différemment."
+      },
+      "ovnFirst": {
+        "body": "Chaque sous-tâche, proposition, relecture et vote de gouvernance que vous réalisez est enregistré ici avec un score pondéré. Les $CTG sont distribués selon ces poids, que la guilde peut ajuster par un vote."
+      }
+    },
+    "tooltips": {
+      "exploreEntities": {
+        "content": "Les guildes sont des collectifs durables (comme une association ou un studio). Les organisations sont des structures déclarées."
+      },
+      "exploreQuests": {
+        "content": "Des actions limitées dans le temps, avec un objectif, une équipe et une récompense. OUVERTE : tout le monde peut rejoindre. FERMÉE : sur candidature. IDÉE : pas encore lancée."
+      },
+      "exploreServices": {
+        "content": "Des séances individuelles ou collectives avec des praticiens, réservables. Payables en XP, en crédits ou en euros."
+      },
+      "exploreAgents": {
+        "content": "Des copilotes IA spécialisés à déployer dans votre guilde ou votre quête. Ils ne remplacent pas votre équipe : ils accélèrent des tâches précises."
+      },
+      "exploreHouses": {
+        "content": "Des salons thématiques (#régénération, #agriculture…) qui traversent les guildes. Suivez-en un pour voir partout les quêtes et publications liées."
+      },
+      "exploreTerritories": {
+        "content": "Des zones géographiques ou biorégionales avec leur tableau de bord du vivant, leurs guildes partenaires et leur activité."
+      },
+      "exploreMatchmaker": {
+        "content": "Décrivez un besoin : l'IA proposera les guildes, quêtes ou personnes les plus pertinentes à contacter."
+      },
+      "workTasks": {
+        "content": "Toutes vos quêtes en cours réunies en une seule liste. Cochez les livrables terminés ici pour déclencher la distribution d'XP."
+      },
+      "workIdeas": {
+        "content": "Les brouillons de quêtes au statut IDÉE : en conception, pas encore publiés. Développez-les avant de les ouvrir aux contributeurs."
+      },
+      "workTeams": {
+        "content": "Toutes vos guildes et organisations au même endroit. Cliquez sur l'une d'elles pour entrer dans son espace."
+      },
+      "workBookings": {
+        "content": "Les demandes reçues pour vos services. Acceptez, déplacez ou marquez-les comme terminées ici."
+      },
+      "guildOVN": {
+        "content": "Réseau de valeur ouvert : suit les contributions, les rôles et la circulation de la valeur ($CTG) entre les membres. Le registre coopératif de la guilde."
+      },
+      "guildLiving": {
+        "content": "Indicateurs écologiques et sociaux du territoire où la guilde est enracinée. L'activité humaine face aux données du vivant."
+      },
+      "guildTrust": {
+        "content": "Les marques de confiance que les membres s'accordent entre eux. La confiance se gagne par des contributions régulières et de qualité."
+      },
+      "guildRituals": {
+        "content": "Appels, cérémonies ou points réguliers qui rythment la vie de la guilde. Rejoignez-en un ou programmez le vôtre."
+      },
+      "guildDecisions": {
+        "content": "Propositions et votes qui orientent la guilde, y compris les changements de poids de l'OVN."
+      },
+      "guildGraph": {
+        "content": "Une carte du réseau de la guilde : ses membres, ses quêtes, ses partenaires et ses liens territoriaux."
+      },
+      "guildAI": {
+        "content": "Studio IA : discutez avec le contexte de la guilde, utilisez des outils spécialisés (Matchmaker, Facilitateur), gérez sa mémoire ou déployez des agents."
+      },
+      "guildPartners": {
+        "content": "Les liens officiels avec d'autres guildes ou organisations. Les partenariats ouvrent des quêtes partagées et des ponts de confiance."
+      },
+      "territoryLiving": {
+        "content": "Indicateurs écologiques et sociaux mis à jour régulièrement : sols, biodiversité, flux économiques, vitalité des communautés."
+      },
+      "territoryEcosystem": {
+        "content": "Toutes les guildes, organisations et initiatives actives sur ce territoire. Le tissu coopératif du lieu."
+      },
+      "questXP": {
+        "content": "L'XP se gagne en réalisant des quêtes et en étant reconnu par ses pairs. Elle forme un niveau qui reflète votre parcours de contribution. Elle ne fond jamais et ne s'achète pas."
+      },
+      "questCTG": {
+        "content": "Les $CTG se gagnent quand une réalisation est vérifiée. Ils apparaissent dans votre OVN, se transfèrent à vos collaborateurs et fondent doucement de 1 % par mois, pour encourager la contribution plutôt que l'accumulation."
+      },
+      "questType": {
+        "content": "OUVERTE : tout le monde rejoint. FERMÉE : sur candidature, validée par le porteur. IDÉE : en conception. PROJET : campagne en plusieurs étapes."
+      },
+      "creditFade": {
+        "content": "Les crédits fondent de 1 % par mois : cette fonte encourage la circulation plutôt que l'accumulation."
+      },
+      "ctgToken": {
+        "content": "🌱 Les $CTG se gagnent en créant une valeur vérifiée pour les communs (quêtes, sous-tâches, réunions, gouvernance). Contrairement à l'XP, permanente, ils fondent de 1 % par mois pour encourager la circulation. Transférables, pas achetables."
+      },
+      "coins": {
+        "content": "🟩 Les Coins sont des unités de mission adossées à l'euro. Gagnés sur les quêtes financées, retirables sur votre compte bancaire via Stripe Connect."
+      },
+      "shares": {
+        "content": "Les parts représentent un engagement durable envers la mission de la coopérative. Chaque sociétaire a une voix à l'assemblée générale, selon sa classe de parts la plus haute, jamais une somme. Les parts ne s'échangent pas."
+      },
+      "taskBoard": {
+        "content": "Toutes les quêtes et sous-tâches auxquelles vous participez, réunies en une seule liste. Votre contribution d'un coup d'œil."
+      },
+      "monOVN": {
+        "content": "Votre trace de contribution : XP par guilde, unités pondérées enregistrées, $CTG gagnés, contributions des 30 derniers jours."
+      },
+      "guidedPathways": {
+        "content": "Des prochaines étapes suggérées selon votre profil et ce qui bouge dans votre réseau. Elles évoluent avec vous."
+      }
+    },
+    "empty": {
+      "workQuests": {
+        "messages": {
+          "IMPACT": "Pas encore de mission en cours. Parcourez les quêtes ouvertes dans Explorer, ou créez-en une pour mobiliser autour d'un enjeu.",
+          "CREATIVE": "Rien encore dans votre atelier. Explorez les créations ouvertes, ou lancez votre projet et invitez des co-créateurs.",
+          "HYBRID": "Aucune quête ni projet en cours. Parcourez Explorer ou créez votre première quête.",
+          "ORG_REP": "Aucun projet lié à votre organisation pour l'instant. Créez une quête ou rapprochez-vous d'une guilde pour commencer.",
+          "DEFAULT": "Pas encore de quête. Parcourez les quêtes ouvertes dans Explorer ou créez la vôtre."
+        },
+        "cta": "Parcourir les quêtes"
+      },
+      "workTeams": {
+        "messages": {
+          "IMPACT": "Vous n'avez pas encore rejoint de guilde. C'est là que l'action se construit dans la durée : trouvez-en une proche de votre territoire ou de votre cause.",
+          "CREATIVE": "Pas encore de cercle ni de studio. Trouvez un collectif proche de votre pratique, ou créez le vôtre.",
+          "HYBRID": "Pas encore d'équipe. Parcourez les guildes ou créez votre collectif.",
+          "ORG_REP": "Votre organisation n'est liée à aucune guilde. Créez une guilde rattachée à votre organisation pour réunir des contributeurs.",
+          "DEFAULT": "Pas encore d'équipe. Parcourez les guildes dans Explorer."
+        },
+        "cta": "Trouver une guilde"
+      },
+      "workServices": {
+        "messages": {
+          "IMPACT": "Vous n'avez publié aucun service. Proposez votre expertise (accompagnement, facilitation, analyse) et gagnez de l'XP ou des revenus.",
+          "CREATIVE": "Pas encore de séance publiée. Partagez votre pratique avec le réseau : un atelier, une séance, une résidence.",
+          "HYBRID": "Pas encore de service. Publiez ce que vous proposez et rendez-le réservable.",
+          "ORG_REP": "Aucun service rattaché à votre organisation. Publiez une séance découverte ou une offre de conseil pour attirer des partenaires.",
+          "DEFAULT": "Pas encore de service. Créez votre première offre réservable."
+        },
+        "cta": "Publier un service"
+      },
+      "networkFeed": {
+        "messages": {
+          "IMPACT": "Votre fil d'abonnements est vide. Suivez des guildes, des territoires et des personnes depuis Explorer : leur activité apparaîtra ici.",
+          "CREATIVE": "Suivez les cercles, studios et praticiens que vous admirez. Leur travail apparaîtra ici.",
+          "HYBRID": "Rien pour l'instant. Suivez des entités et des personnes depuis Explorer pour remplir votre fil.",
+          "DEFAULT": "Suivez quelques guildes, territoires ou personnes depuis Explorer : leur activité apparaîtra ici."
+        },
+        "cta": "Explorer le réseau"
+      },
+      "guildQuests": {
+        "messages": {
+          "IMPACT": "Cette guilde n'a pas encore de mission en cours. Si vous l'administrez, créez la première quête pour mobiliser les membres.",
+          "CREATIVE": "Pas encore de création en cours. Les admins peuvent lancer le premier projet et inviter des contributeurs.",
+          "HYBRID": "Pas encore de quête dans cette guilde. Les admins peuvent créer la première.",
+          "DEFAULT": "Pas encore de quête dans cette guilde."
+        },
+        "cta": "Créer une quête"
+      },
+      "agentsDeploy": {
+        "messages": {
+          "DEFAULT": "Aucun agent actif dans cette guilde. Parcourez la place de marché et déployez-en un : ils sont plus utiles avec un mandat précis dans une quête."
+        },
+        "cta": "Parcourir les agents"
+      }
+    }
+  },
+  "defaultNames": {
+    "general": "Général",
+    "operations": "Opérations",
+    "home": "Accueil",
+    "about": "À propos",
+    "getInTouch": "Nous contacter",
+    "contactUs": "Nous contacter",
+    "ourStory": "Notre histoire",
+    "learnMore": "En savoir plus",
+    "free": "Gratuit"
   }
 }

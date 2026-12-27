@@ -250,7 +250,7 @@ export function QuestExploreTab({
                             notifyUnitInvite("quest", quest.id, user.user_id);
                             setInviteOpen(false);
                             qc.invalidateQueries({ queryKey: ["quest-participants", quest.id] });
-                            toast({ title: `${user.display_name || "User"} invited!` });
+                            toast({ title: t("commonText.userInvited", { name: user.display_name || t("commonText.label.user") }) });
                           }}
                           placeholder={t("uiQuestExploreTab.searchByName")}
                           excludeUserIds={participantUserIds}

@@ -41,7 +41,6 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 import { PageShell } from "@/components/PageShell";
 
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 
 import { ImageUpload } from "@/components/ImageUpload";
 
@@ -414,7 +413,7 @@ export default function SettingsPage() {
 
   const currentTab = SETTINGS_GROUPS.flatMap((g) => g.tabs).find((tab) => tab.key === activeTab);
   return (
-    <PageShell><FrenchTextOverlay>
+    <PageShell>
       <div className="max-w-5xl mx-auto">
         <h1 className="font-display text-2xl font-bold mb-6">{t("settings.title")}</h1>
 
@@ -821,7 +820,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
-    </FrenchTextOverlay></PageShell>
+    </PageShell>
   );
 }
 

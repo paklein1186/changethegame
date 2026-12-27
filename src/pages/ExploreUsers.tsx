@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useState, useMemo, lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -56,15 +57,15 @@ interface ExploreUser {
 const PAGE_SIZE = 24;
 
 const ROLE_LABELS: Record<string, string> = {
-  GAMECHANGER: "Gamechanger",
-  ECOSYSTEM_BUILDER: "Ecosystem Builder",
-  BOTH: "Both",
+  get GAMECHANGER() { return i18n.t("commonText.label.gamechanger"); },
+  get ECOSYSTEM_BUILDER() { return i18n.t("commonText.label.ecosystemBuilder"); },
+  get BOTH() { return i18n.t("commonText.label.both"); },
 };
 
 const PERSONA_LABELS: Record<string, string> = {
-  IMPACT: "Impact",
-  CREATIVE: "Creative",
-  HYBRID: "Hybrid",
+  get IMPACT() { return i18n.t("commonText.label.impact"); },
+  get CREATIVE() { return i18n.t("commonText.label.creative"); },
+  get HYBRID() { return i18n.t("commonText.label.hybrid"); },
 };
 
 // ─── Data Fetching ───────────────────────────────────────────
@@ -423,7 +424,7 @@ export default function ExploreUsers({ bare }: { bare?: boolean }) {
       {viewMode === "grid" && totalPages > 1 && (
         <div className="flex justify-center gap-2 pt-4">
           <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t("uiExploreUsers.previous")}</Button>
-          <span className="flex items-center text-sm text-muted-foreground px-3">{t("uiExploreUsers.page")} {page + 1} of {totalPages}</span>
+          <span className="flex items-center text-sm text-muted-foreground px-3">{t("uiExploreUsers.page")} {page + 1} {t("commonText.of")} {totalPages}</span>
           <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}>{t("uiExploreUsers.next")}</Button>
         </div>
       )}

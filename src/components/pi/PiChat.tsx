@@ -60,8 +60,8 @@ function entityRoute(type: string, id: string): string {
 
 function entityLabel(type: string): string {
   const map: Record<string, string> = {
-    quest: "Quest", guild: "Guild", territory: "Territory", event: "Event",
-    living_system: "Living System", service: "Service",
+    get quest() { return i18n.t("commonText.label.quest"); }, get guild() { return i18n.t("commonText.label.guild"); }, get territory() { return i18n.t("commonText.label.territory"); }, get event() { return i18n.t("commonText.label.event"); },
+    get living_system() { return i18n.t("commonText.label.livingSystem"); }, get service() { return i18n.t("commonText.label.service"); },
   };
   return map[type] || type;
 }
@@ -386,7 +386,7 @@ export function PiChat({ className }: PiChatProps) {
             </span>
             <span className="capitalize font-medium text-foreground">{pathInfo.path}</span>
             <span>·</span>
-            <span>{t("uiPiChat.step")} {pathInfo.step} of {pathInfo.totalSteps}</span>
+            <span>{t("uiPiChat.step")} {pathInfo.step} {t("commonText.of")} {pathInfo.totalSteps}</span>
           </div>
         </div>
       )}

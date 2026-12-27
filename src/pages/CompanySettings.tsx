@@ -1,3 +1,4 @@
+import { defaultNameLabel } from "@/lib/defaultNames";
 import i18n from "@/i18n/config";
 import { ResponsiveSettingsNav } from "@/components/ResponsiveSettingsNav";
 import { useParams, Link, useSearchParams } from "react-router-dom";
@@ -25,7 +26,6 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { PageShell } from "@/components/PageShell";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useToast } from "@/hooks/use-toast";
@@ -86,8 +86,8 @@ export default function CompanySettings() {
   const { data: membersData } = useCompanyMembersWithProfiles(id);
   const currentUser = useCurrentUser();
 
-  if (isLoading) return <PageShell><FrenchTextOverlay><p>{t("uiCompanySettings.loading")}</p></FrenchTextOverlay></PageShell>;
-  if (!company) return <PageShell><FrenchTextOverlay><p>{t("uiCompanySettings.traditionalOrganizationNotFound")}</p></FrenchTextOverlay></PageShell>;
+  if (isLoading) return <PageShell><p>{t("uiCompanySettings.loading")}</p></PageShell>;
+  if (!company) return <PageShell><p>{t("uiCompanySettings.traditionalOrganizationNotFound")}</p></PageShell>;
 
   // Check permission: must be admin member or global admin
   const members = membersData || [];
@@ -96,7 +96,7 @@ export default function CompanySettings() {
   const isAdmin = memberRole === "admin" || memberRole === "owner" || memberRole === "ADMIN" || checkIsGlobalAdmin(currentUser.email);
 
   if (!isAdmin) {
-    return <PageShell><FrenchTextOverlay><p>{t("uiCompanySettings.youMustBeAnOrganizationAdmin")}</p></FrenchTextOverlay></PageShell>;
+    return <PageShell><p>{t("uiCompanySettings.youMustBeAnOrganizationAdmin")}</p></PageShell>;
   }
 
   return <CompanySettingsInner companyId={company.id} company={company} />;
@@ -267,7 +267,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
 
   const currentTab = TABS.find((tab) => tab.key === activeTab);
   return (
-    <PageShell><FrenchTextOverlay>
+    <PageShell>
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link to={`/companies/${companyId}`}><ArrowLeft className="h-4 w-4 mr-1" /> {t("uiCompanySettings.backToOrganization")}</Link>
       </Button>
@@ -403,7 +403,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
                 <div className="space-y-6 max-w-lg">
                   <Section title={t("uiCompanySettings.membersRoles")} icon={<Users className="h-5 w-5" />}>
                     <div className="flex items-center justify-between mb-3">
-                      <p className="text-sm text-muted-foreground">{members.length} member{members.length !== 1 ? "s" : ""}</p>
+                      <p className="text-sm text-muted-foreground">{t("commonText.memberCount", { count: members.length })}</p>
                       <div className="flex items-center gap-2">
                         <InviteLinkButton entityType="company" entityId={companyId} entityName={company?.name || "Organization"} />
                         <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
@@ -443,7 +443,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
                                      <Badge variant="secondary" className="text-xs gap-1"><Crown className="h-3 w-3" /> {t("uiCompanySettings.admin")}</Badge>
                                    )}
                                    {getRolesForUser(m.user_id).map((r: any) => (
-                                     <Badge key={r.id} className="text-[11px] h-5 text-white border-0" style={{ backgroundColor: r.color }}>{r.name}</Badge>
+                                     <Badge key={r.id} className="text-[11px] h-5 text-white border-0" style={{ backgroundColor: r.color }}>{defaultNameLabel(r.name)}</Badge>
                                    ))}
                                 </div>
                                 <p className="text-xs text-muted-foreground">{t("uiCompanySettings.joined")} {formatDistanceToNow(new Date(m.joined_at), { addSuffix: true })}</p>
@@ -611,7 +611,7 @@ function CompanySettingsInner({ companyId, company }: { companyId: string; compa
           </div>
         </div>
       </div>
-    </FrenchTextOverlay></PageShell>
+    </PageShell>
   );
 }
 
@@ -734,10 +734,10 @@ function CompanyServicesVisibilityTab({ companyId }: { companyId: string }) {
     <div className="space-y-5 max-w-lg">
       <Section title={t("uiCompanySettings.memberServicesDisplay")} icon={<ShoppingBag className="h-5 w-5" />}>
         <p className="text-sm text-muted-foreground mb-4">
-          {t("uiCompanySettings.servicesFromMembersWith")} <strong>{t("uiCompanySettings.admin")}</strong> or <strong>{t("uiCompanySettings.operations")}</strong> {t("uiCompanySettings.rolesAreEligibleToAppearOn")}
+          {t("uiCompanySettings.servicesFromMembersWith")} <strong>{t("uiCompanySettings.admin")}</strong> {t("commonText.or")} <strong>{t("uiCompanySettings.operations")}</strong> {t("uiCompanySettings.rolesAreEligibleToAppearOn")}
         </p>
         {services.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("uiCompanySettings.noEligibleMemberServicesFoundAssign")} <strong>{t("uiCompanySettings.admin")}</strong> or <strong>{t("uiCompanySettings.operations")}</strong> {t("uiCompanySettings.roleToMembersInTheCustom")}</p>
+          <p className="text-sm text-muted-foreground">{t("uiCompanySettings.noEligibleMemberServicesFoundAssign")} <strong>{t("uiCompanySettings.admin")}</strong> {t("commonText.or")} <strong>{t("uiCompanySettings.operations")}</strong> {t("uiCompanySettings.roleToMembersInTheCustom")}</p>
         ) : (
           <div className="space-y-2">
             {services.map((svc) => {
@@ -747,7 +747,7 @@ function CompanyServicesVisibilityTab({ companyId }: { companyId: string }) {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm truncate">{svc.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      by {profileMap.get(svc.provider_user_id ?? "") ?? t("uiCompanySettings.unknown")}
+                      {t("commonText.by")} {profileMap.get(svc.provider_user_id ?? "") ?? t("uiCompanySettings.unknown")}
                       {svc.price_amount != null && ` · €${svc.price_amount}`}
                     </p>
                   </div>

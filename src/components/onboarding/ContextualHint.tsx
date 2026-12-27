@@ -33,7 +33,6 @@ import type { PersonaType } from "@/lib/personaLabels";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { FrenchTextOverlay } from "@/components/onboarding/FrenchTextOverlay";
 
 // ── Storage helpers (Supabase-backed) ──────────────────────────
 
@@ -163,7 +162,6 @@ export function SectionBanner({
   }[variant];
 
   return (
-    <FrenchTextOverlay>
     <div
       className={cn(
  "relative flex items-start gap-3 rounded-lg border p-4 my-4",
@@ -194,7 +192,6 @@ export function SectionBanner({
         <X className="h-4 w-4" />
       </button>
     </div>
-    </FrenchTextOverlay>
   );
 }
 
@@ -304,63 +301,63 @@ export const HINTS = {
       id: "explore-intro",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.theFullMapOfTheNetwork"); },
-      body: "Each tab below is a different type of entity. Guilds are lasting collectives, Quests are time-bounded actions, Services are bookable skills, Territories are living places. Drag tabs to reorder them.",
+      get body() { return i18n.t("hintsCatalog.banners.explore.body"); },
     },
 
     feed: {
       id: "feed-intro",
       variant: "info" as const,
       get title() { return i18n.t("uiContextualHint.oneStreamTheWholeNetwork"); },
-      body: "Posts from guilds, territories, quests, and people you follow appear here. Filter by topic house (#) or source type to focus on what's relevant to your work.",
+      get body() { return i18n.t("hintsCatalog.banners.feed.body"); },
     },
 
     work: {
       id: "work-intro",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.yourPersonalWorkshop"); },
-      body: "Everything you're building lives here: active quests, your offer (services), your teams (guilds & organisations), your calendar and bookings. It's not a to-do list — it's your entire contribution layer.",
+      get body() { return i18n.t("hintsCatalog.banners.work.body"); },
     },
 
     network: {
       id: "network-intro",
       variant: "info" as const,
       get title() { return i18n.t("uiContextualHint.yourRelationalCapital"); },
-      body: "Who you follow, who follows you, your XP ranking, the territories and topics you're tracking. Use the Matchmaker tab to let the AI surface the right collaborators for what you're doing.",
+      get body() { return i18n.t("hintsCatalog.banners.network.body"); },
     },
 
     guildFirst: {
       id: "guild-first-visit",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.youReVisitingAGuild"); },
-      body: "Guilds are living organisations inside the network — they hold quests, knowledge, members, and their own economy. Follow to see activity in your feed, or apply to join if membership is open.",
+      get body() { return i18n.t("hintsCatalog.banners.guildFirst.body"); },
     },
 
     questFirst: {
       id: "quest-first-visit",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.aQuestIsABoundedAction"); },
-      body: "It has a goal, a team, a timeline, and a reward. Join to contribute, complete deliverables to earn XP and $CTG tokens, and leave a traceable contribution in your personal OVN.",
+      get body() { return i18n.t("hintsCatalog.banners.questFirst.body"); },
     },
 
     territoryFirst: {
       id: "territory-first-visit",
       variant: "tip" as const,
       get title() { return i18n.t("uiContextualHint.aTerritoryIsALivingPlace"); },
-      body: "This is a bioregional or geographic unit. It connects human activity (guilds, quests, events) to measurable ecological and social indicators in the Living Dashboard.",
+      get body() { return i18n.t("hintsCatalog.banners.territoryFirst.body"); },
     },
 
     agents: {
       id: "agents-intro",
       variant: "info" as const,
       get title() { return i18n.t("uiContextualHint.aiAgentsAmplifyYourTeam"); },
-      body: "Agents are AI co-pilots with specialised roles: grant writing, territory analysis, facilitation, coaching. Deploy one inside a guild or quest — they work best with a specific mandate.",
+      get body() { return i18n.t("hintsCatalog.banners.agents.body"); },
     },
 
     walletFirst: {
       id: "wallet-first-visit",
       variant: "economy" as const,
       get title() { return i18n.t("uiContextualHint.thePlatformHas5ValueLayers"); },
-      body: "Fiat €, 🟩 Coins (fiat-backed), 🔷 Credits (platform utility, fades 1%/month), 🌱 $CTG (earned by contribution, has 1%/month demurrage), and ⭐ XP (reputation, permanent). Each works differently.",
+      get body() { return i18n.t("hintsCatalog.banners.walletFirst.body"); },
       cta: { get label() { return i18n.t("uiContextualHint.seeHowValueFlows"); }, to: "/ecosystem?tab=currencies#ovn" },
     },
 
@@ -368,7 +365,7 @@ export const HINTS = {
       id: "ovn-first-visit",
       variant: "economy" as const,
       get title() { return i18n.t("uiContextualHint.theOpenValueNetworkIsYour"); },
-      body: "Every subtask, proposal, review, and governance vote you complete is logged here with a weighted unit score. $CTG is distributed based on these weights. The guild can vote to adjust them.",
+      get body() { return i18n.t("hintsCatalog.banners.ovnFirst.body"); },
     },
   },
 
@@ -377,105 +374,105 @@ export const HINTS = {
   tooltips: {
 
     exploreEntities: {
-      content: "Guilds are lasting collectives (like an NGO or studio). Companies are registered organisations.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreEntities.content"); },
     },
     exploreQuests: {
-      content: "Time-bounded actions with a goal, team, and reward. OPEN: anyone can join. CLOSED: apply. IDEA: not yet launched.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreQuests.content"); },
     },
     exploreServices: {
-      content: "Bookable 1-on-1 or group sessions with practitioners. Payable with XP, Credits, or €.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreServices.content"); },
     },
     exploreAgents: {
-      content: "Specialised AI co-pilots you can deploy inside your guild or quest. They don't replace your team — they accelerate specific tasks.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreAgents.content"); },
     },
     exploreHouses: {
-      content: "Topic rooms (#regeneration, #agriculture…) that cut across guilds. Follow a House to surface related quests and posts everywhere.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreHouses.content"); },
     },
     exploreTerritories: {
-      content: "Geographic or bioregional zones with their own living dashboards, partner guilds, and community activity.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreTerritories.content"); },
     },
     exploreMatchmaker: {
-      content: "Describe a need and the AI will suggest the most relevant guilds, quests, or people to connect with.",
+      get content() { return i18n.t("hintsCatalog.tooltips.exploreMatchmaker.content"); },
     },
 
     workTasks: {
-      content: "All your active quests distilled into a single checklist. Mark deliverables done here to trigger XP distribution.",
+      get content() { return i18n.t("hintsCatalog.tooltips.workTasks.content"); },
     },
     workIdeas: {
-      content: "Quest drafts at IDEA status — in design, not yet published. Develop them before launching to contributors.",
+      get content() { return i18n.t("hintsCatalog.tooltips.workIdeas.content"); },
     },
     workTeams: {
-      content: "All your guilds and companies in one view. Click one to enter its workspace.",
+      get content() { return i18n.t("hintsCatalog.tooltips.workTeams.content"); },
     },
     workBookings: {
-      content: "Incoming requests for your services. Accept, reschedule, or mark complete here.",
+      get content() { return i18n.t("hintsCatalog.tooltips.workBookings.content"); },
     },
 
     guildOVN: {
-      content: "Open Value Network: tracks contributions, roles, and how value ($CTG) flows among members. The guild's cooperative ledger.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildOVN.content"); },
       learnMore: "/ecosystem?tab=currencies#ovn",
     },
     guildLiving: {
-      content: "Ecological and social indicators for the territory this guild is rooted in. Human activity meets biosphere data.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildLiving.content"); },
     },
     guildTrust: {
-      content: "Peer trust scores given by members to each other. Trust is reputation earned through consistent, quality contributions.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildTrust.content"); },
     },
     guildRituals: {
-      content: "Recurring calls, ceremonies, or check-ins that sustain the guild's rhythm. Join one or schedule your own.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildRituals.content"); },
     },
     guildDecisions: {
-      content: "Formal proposals and votes that shape the guild's direction — including OVN weight changes.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildDecisions.content"); },
     },
     guildGraph: {
-      content: "A visual network map of this guild: its members, quests, partners, and territorial connections.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildGraph.content"); },
     },
     guildAI: {
-      content: "AI Studio: Chat with the guild's context, use specialised tools (Matchmaker, Facilitator), manage the guild's Memory, or deploy Agents.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildAI.content"); },
     },
     guildPartners: {
-      content: "Formal affiliations with other guilds or organisations. Partnerships unlock shared quest pools and trust bridges.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guildPartners.content"); },
     },
 
     territoryLiving: {
-      content: "Ecological and social indicators updated periodically: soil, biodiversity, economic flows, community vitality.",
+      get content() { return i18n.t("hintsCatalog.tooltips.territoryLiving.content"); },
     },
     territoryEcosystem: {
-      content: "All guilds, companies, and initiatives active in this territory. The cooperative fabric of this place.",
+      get content() { return i18n.t("hintsCatalog.tooltips.territoryEcosystem.content"); },
     },
 
     questXP: {
-      content: "XP is earned by completing quests and recognised by peers. It accumulates into a level reflecting your contribution history. Never decays, never purchased.",
+      get content() { return i18n.t("hintsCatalog.tooltips.questXP.content"); },
     },
     questCTG: {
-      content: "$CTG tokens are earned on verified completion. They're tracked in your OVN, transferable to collaborators, and fade gently at 1%/month — encouraging continuous contribution over hoarding.",
+      get content() { return i18n.t("hintsCatalog.tooltips.questCTG.content"); },
     },
     questType: {
-      content: "OPEN: anyone joins. CLOSED: apply, host approves. IDEA: in design, not yet active. PROJECT: multi-milestone campaign.",
+      get content() { return i18n.t("hintsCatalog.tooltips.questType.content"); },
     },
 
     creditFade: {
-      content: "Credits fade by 1% per month — this is demurrage, a design to encourage circulation rather than hoarding.",
+      get content() { return i18n.t("hintsCatalog.tooltips.creditFade.content"); },
     },
     ctgToken: {
-      content: "🌱 $CTG is earned when you create verified value for the commons (quests, subtasks, meetings, governance). Unlike XP which is permanent, $CTG has 1%/month demurrage — this encourages circulation rather than hoarding. Transferable. Not purchasable.",
+      get content() { return i18n.t("hintsCatalog.tooltips.ctgToken.content"); },
       learnMore: "/ecosystem?tab=currencies#ovn",
     },
     coins: {
-      content: "🟩 Coins are fiat-backed mission units. Earned from funded quests, withdrawable to your bank via Stripe Connect.",
+      get content() { return i18n.t("hintsCatalog.tooltips.coins.content"); },
     },
     shares: {
-      content: "Shares represent long-term commitment to the platform's mission. Each member has one vote at the general assembly, by their highest share class, never a sum. Shares cannot be traded.",
+      get content() { return i18n.t("hintsCatalog.tooltips.shares.content"); },
     },
 
     taskBoard: {
-      content: "All quests and subtasks you're involved in, distilled into a single checklist. Your contribution layer, at a glance.",
+      get content() { return i18n.t("hintsCatalog.tooltips.taskBoard.content"); },
     },
     monOVN: {
-      content: "Your personal contribution trace: XP per guild, weighted units logged, $CTG earned, contributions in the last 30 days.",
+      get content() { return i18n.t("hintsCatalog.tooltips.monOVN.content"); },
     },
     guidedPathways: {
-      content: "Suggested next steps based on your persona and what's active in your network. Updates as you progress.",
+      get content() { return i18n.t("hintsCatalog.tooltips.guidedPathways.content"); },
     },
   },
 
@@ -486,13 +483,13 @@ export const HINTS = {
     workQuests: {
       id: "work-quests-empty",
       messages: {
-        IMPACT: "No active missions yet. Browse open quests in Explore, or create one to mobilise others around an urgent challenge.",
-        CREATIVE: "Nothing in your studio yet. Explore open creations, or launch your own project and invite co-creators.",
-        HYBRID: "No active quests or projects. Browse Explore or create your first quest.",
-        ORG_REP: "No active projects linked to your organisation yet. Create a quest or connect with a guild to start your ecosystem footprint.",
-        DEFAULT: "No quests yet. Browse open quests in Explore or create your first one.",
+        get IMPACT() { return i18n.t("hintsCatalog.empty.workQuests.messages.IMPACT"); },
+        get CREATIVE() { return i18n.t("hintsCatalog.empty.workQuests.messages.CREATIVE"); },
+        get HYBRID() { return i18n.t("hintsCatalog.empty.workQuests.messages.HYBRID"); },
+        get ORG_REP() { return i18n.t("hintsCatalog.empty.workQuests.messages.ORG_REP"); },
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.workQuests.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Browse quests",
+      get cta() { return i18n.t("hintsCatalog.empty.workQuests.cta"); },
       to: "/explore?tab=quests",
       icon: "🧭",
     },
@@ -500,13 +497,13 @@ export const HINTS = {
     workTeams: {
       id: "work-teams-empty",
       messages: {
-        IMPACT: "You haven't joined a guild yet. Guilds are where sustained action happens — find one aligned with your territory or cause.",
-        CREATIVE: "No circles or studios yet. Find a collective that matches your practice, or create your own.",
-        HYBRID: "No teams yet. Browse guilds or create your own collective.",
-        ORG_REP: "Your organisation isn't linked to any guild yet. Create a guild under your company to start gathering contributors.",
-        DEFAULT: "No teams yet. Browse guilds in Explore.",
+        get IMPACT() { return i18n.t("hintsCatalog.empty.workTeams.messages.IMPACT"); },
+        get CREATIVE() { return i18n.t("hintsCatalog.empty.workTeams.messages.CREATIVE"); },
+        get HYBRID() { return i18n.t("hintsCatalog.empty.workTeams.messages.HYBRID"); },
+        get ORG_REP() { return i18n.t("hintsCatalog.empty.workTeams.messages.ORG_REP"); },
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.workTeams.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Find a guild",
+      get cta() { return i18n.t("hintsCatalog.empty.workTeams.cta"); },
       to: "/explore?tab=entities",
       icon: "⚔️",
     },
@@ -514,13 +511,13 @@ export const HINTS = {
     workServices: {
       id: "work-services-empty",
       messages: {
-        IMPACT: "You haven't published any services. Offer your expertise — coaching, facilitation, analysis — and earn XP or revenue.",
-        CREATIVE: "No skill sessions published yet. Share your practice with the network — a workshop, a session, a residency.",
-        HYBRID: "No services yet. Publish what you offer and make it bookable.",
-        ORG_REP: "No services attached to your organisation. Publish a discovery session or consulting offer to attract partners.",
-        DEFAULT: "No services yet. Create your first bookable offer.",
+        get IMPACT() { return i18n.t("hintsCatalog.empty.workServices.messages.IMPACT"); },
+        get CREATIVE() { return i18n.t("hintsCatalog.empty.workServices.messages.CREATIVE"); },
+        get HYBRID() { return i18n.t("hintsCatalog.empty.workServices.messages.HYBRID"); },
+        get ORG_REP() { return i18n.t("hintsCatalog.empty.workServices.messages.ORG_REP"); },
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.workServices.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Publish a service",
+      get cta() { return i18n.t("hintsCatalog.empty.workServices.cta"); },
       to: "/services/new",
       icon: "🛠️",
     },
@@ -528,12 +525,12 @@ export const HINTS = {
     networkFeed: {
       id: "network-feed-empty",
       messages: {
-        IMPACT: "Your following feed is empty. Follow guilds, territories, and changemakers from Explore — their activity will appear here.",
-        CREATIVE: "Follow circles, studios, and practitioners you admire. Their work will surface here.",
-        HYBRID: "Nothing here yet. Follow entities and people from Explore to populate your activity stream.",
-        DEFAULT: "Follow some guilds, territories, or people from Explore — their activity will appear here.",
+        get IMPACT() { return i18n.t("hintsCatalog.empty.networkFeed.messages.IMPACT"); },
+        get CREATIVE() { return i18n.t("hintsCatalog.empty.networkFeed.messages.CREATIVE"); },
+        get HYBRID() { return i18n.t("hintsCatalog.empty.networkFeed.messages.HYBRID"); },
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.networkFeed.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Explore the network",
+      get cta() { return i18n.t("hintsCatalog.empty.networkFeed.cta"); },
       to: "/explore",
       icon: "🌐",
     },
@@ -541,12 +538,12 @@ export const HINTS = {
     guildQuests: {
       id: "guild-quests-empty",
       messages: {
-        IMPACT: "This guild has no active missions yet. If you're an admin, create the first quest to mobilise members.",
-        CREATIVE: "No active creations yet. Admins can launch the first project and invite contributors.",
-        HYBRID: "No quests yet in this guild. Admins can create the first one.",
-        DEFAULT: "No quests in this guild yet.",
+        get IMPACT() { return i18n.t("hintsCatalog.empty.guildQuests.messages.IMPACT"); },
+        get CREATIVE() { return i18n.t("hintsCatalog.empty.guildQuests.messages.CREATIVE"); },
+        get HYBRID() { return i18n.t("hintsCatalog.empty.guildQuests.messages.HYBRID"); },
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.guildQuests.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Create a quest",
+      get cta() { return i18n.t("hintsCatalog.empty.guildQuests.cta"); },
       to: "/quests/new",
       icon: "⚔️",
     },
@@ -554,9 +551,9 @@ export const HINTS = {
     agentsDeploy: {
       id: "agents-deploy-empty",
       messages: {
-        DEFAULT: "No agents active in this guild yet. Browse the marketplace and deploy one — they work best when given a specific mandate inside a quest.",
+        get DEFAULT() { return i18n.t("hintsCatalog.empty.agentsDeploy.messages.DEFAULT"); },
       } as PersonaMessages,
-      cta: "Browse agents",
+      get cta() { return i18n.t("hintsCatalog.empty.agentsDeploy.cta"); },
       to: "/explore?tab=agents",
       icon: "🤖",
     },

@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 import { useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -293,14 +294,14 @@ export function WorkCalendarTab() {
       const durationMin = Math.max(Math.round((end - start) / 60000), 1);
       items.push({
         id: `booking-${bk.id}`,
-        title: `${svc?.title || "Booking"} — ${bk.counterpartName}`,
+        title: `${svc?.title || i18n.t("commonText.label.booking")} — ${bk.counterpartName}`,
         date: bk.start_date_time,
         endDate: bk.end_date_time || undefined,
         durationMinutes: durationMin,
         type: "booking",
         entityType: "booking",
         entityId: bk.id,
-        entityName: "Booking",
+        entityName: i18n.t("commonText.label.booking"),
         visioLink: bk.call_url || undefined,
       });
     });

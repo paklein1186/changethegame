@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,13 +82,13 @@ function entityRoute(type: string, id: string): string {
 
 function entityLabel(type: string): string {
   const map: Record<string, string> = {
-    quest: "Quest",
-    guild: "Guild",
-    territory: "Territory",
-    event: "Event",
-    living_system: "Living System",
-    service: "Service",
-    post: "Post",
+    get quest() { return i18n.t("commonText.label.quest"); },
+    get guild() { return i18n.t("commonText.label.guild"); },
+    get territory() { return i18n.t("commonText.label.territory"); },
+    get event() { return i18n.t("commonText.label.event"); },
+    get living_system() { return i18n.t("commonText.label.livingSystem"); },
+    get service() { return i18n.t("commonText.label.service"); },
+    get post() { return i18n.t("commonText.label.post"); },
   };
   return map[type] || type;
 }
@@ -118,11 +119,11 @@ const CONTEXT_HINTS: Record<string, string> = {
 };
 
 const CONTEXT_BADGES: Record<string, string> = {
-  global: "Global",
-  onboarding: "Onboarding",
-  guild: "Guild",
-  quest: "Quest",
-  territory: "Territory",
+  get global() { return i18n.t("commonText.label.global"); },
+  get onboarding() { return i18n.t("commonText.label.onboarding"); },
+  get guild() { return i18n.t("commonText.label.guild"); },
+  get quest() { return i18n.t("commonText.label.quest"); },
+  get territory() { return i18n.t("commonText.label.territory"); },
 };
 
 // ---------- Storage helpers ----------

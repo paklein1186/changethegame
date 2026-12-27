@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useTranslation } from "react-i18next";
 /**
  * TerritoryPortalHero.tsx
@@ -71,14 +72,14 @@ const LEVEL_ICON: Record<string, React.ElementType> = {
 };
 
 const LEVEL_LABEL: Record<string, string> = {
-  GLOBAL: "Global",
-  CONTINENT: "Continent",
-  NATIONAL: "Country",
-  REGION: "Region / Bioregion",
-  PROVINCE: "Province",
-  TOWN: "Town",
-  LOCALITY: "Locality",
-  BIOREGION: "Bioregion",
+  get GLOBAL() { return i18n.t("commonText.label.global"); },
+  get CONTINENT() { return i18n.t("commonText.label.continent"); },
+  get NATIONAL() { return i18n.t("commonText.label.country"); },
+  get REGION() { return i18n.t("commonText.label.regionBioregion"); },
+  get PROVINCE() { return i18n.t("commonText.label.province"); },
+  get TOWN() { return i18n.t("commonText.label.town"); },
+  get LOCALITY() { return i18n.t("commonText.label.locality"); },
+  get BIOREGION() { return i18n.t("commonText.label.bioregion"); },
 };
 
 /* ── Free photos of the place: searched once on Wikidata and Commons when the territory has none yet ── */

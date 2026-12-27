@@ -26,7 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import ReactMarkdown from "react-markdown";
 
-const ENTITY_LABELS: Record<string, string> = { GUILD: "Guild", QUEST: "Quest", COMPANY: "Company", TERRITORY: "Territory", COURSE: "Course", EVENT: "Event" };
+const ENTITY_LABELS: Record<string, string> = { get GUILD() { return i18n.t("commonText.label.guild"); }, get QUEST() { return i18n.t("commonText.label.quest"); }, get COMPANY() { return i18n.t("commonText.label.company"); }, get TERRITORY() { return i18n.t("commonText.label.territory"); }, get COURSE() { return i18n.t("commonText.label.course"); }, get EVENT() { return i18n.t("commonText.label.event"); } };
 const ENTITY_ROUTES: Record<string, string> = { GUILD: "/guilds", QUEST: "/quests", COMPANY: "/companies", COURSE: "/courses" };
 const REPORT_REASONS = [
   { value: "INAPPROPRIATE", get label() { return i18n.t("uiMyStarredExcerpts.inappropriate"); } },
