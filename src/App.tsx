@@ -1,5 +1,4 @@
 import { JOURNEYS_HREF } from "@/lib/journeys";
-import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -224,7 +223,6 @@ const App = () => (
             <PersonaThemeProvider>
             <ChatBubbleProvider>
             <PiPanelProvider>
-            <Toaster />
             <Sonner />
             <BrowserRouter>
             <ScrollToTop />

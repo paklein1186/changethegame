@@ -10,7 +10,7 @@ import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/hooks/useAuth";
 import { usePiPanel } from "@/hooks/usePiPanel";
-import { MyTaskBoard } from "@/components/home/MyTaskBoard";
+import { WorkTasksTab } from "@/components/work/WorkTasksTab";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
@@ -82,7 +82,8 @@ export default function HomeFeed() {
                 <h2 className="text-base font-semibold text-foreground">{t("uiHomeFeed.myTaskBoard")}</h2>
                 <HintTooltip {...HINTS.tooltips.taskBoard} />
               </div>
-              <MyTaskBoard userId={currentUser.id} />
+              {/* Le même tableau que Mon espace (audit design du 26/12) : un seul code, les mêmes filtres et la même contribution. */}
+              <WorkTasksTab />
             </div>
             <Inspirations userId={currentUser.id} />
           </>

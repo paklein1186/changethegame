@@ -622,7 +622,8 @@ function GuildDetailView() {
             </div>
           </div>
           {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
-          {!readOnly && <div className="flex flex-row sm:flex-col gap-2 shrink-0 flex-wrap">
+          {/* Une ligne qui passe à la ligne, alignée à droite (audit design du 26/12) : la colonne de 4 à 6 boutons repoussait les onglets. */}
+          {!readOnly && <div className="flex flex-row flex-wrap items-center gap-2 sm:justify-end sm:max-w-[55%]">
               <Button size="sm" variant="outline" disabled={followState.locked} aria-pressed={followState.checked} className={followState.locked ? "disabled:opacity-100" : undefined} onClick={() => requireAuth("follow this guild", toggleFollow)}>
                 {followState.locked ? <CheckCircle className="h-4 w-4 mr-1 text-primary" /> : <Heart className={`h-4 w-4 mr-1 ${isFollowing ? "fill-current" : ""}`} />}
                 {followState.locked ? t("common.followed") : isFollowing ? t("common.unfollow") : t("common.follow")}
