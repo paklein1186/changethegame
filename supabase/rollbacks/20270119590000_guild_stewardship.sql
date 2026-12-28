@@ -6,9 +6,10 @@ CREATE OR REPLACE FUNCTION public.my_active_quests()
 RETURNS TABLE (
   quest_id uuid, title text, status text, guild_id uuid, guild_name text, my_level text,
   last_update_title text, last_update_at timestamptz, open_needs integer,
-  my_open_tasks integer, next_task_title text, next_task_due date, last_activity_at timestamptz)
+  my_open_tasks integer, next_task_title text, next_task_due date, last_activity_at timestamptz,
+  last_viewed_at timestamptz, activity_30d integer, quest_created_at timestamptz)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
-  WITH me AS (SELECT auth.uid() AS uid),
+  WITH me AS (SELECT auth.uid() AS uid, now() - interval '30 days' AS since),
   mine AS (
     SELECT DISTINCT ON (q.id) q.id, q.title, q.status::text AS status, q.guild_id, q.created_at,
       CASE
@@ -30,23 +31,32 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
     (SELECT count(*)::int FROM quest_needs n WHERE n.quest_id = m.id AND upper(coalesce(n.status, 'OPEN')) = 'OPEN'),
     (SELECT count(*)::int FROM quest_subtasks s, me
       WHERE s.quest_id = m.id AND upper(coalesce(s.status, '')) NOT IN ('DONE', 'CANCELLED')
-        AND (s.assignee_user_id = me.uid OR me.uid = ANY (coalesce(s.assignee_user_ids, '{}')))),
+        AND (s.assignee_user_id = me.uid OR me.uid::text = ANY (coalesce(s.assignee_user_ids, '{}')))),
     t.title, t.due_date,
-    greatest(m.created_at, u.created_at)
+    greatest(m.created_at, u.created_at),
+    v.visited_at,
+    ((SELECT count(*) FROM quest_updates qu, me
+       WHERE qu.quest_id = m.id AND NOT coalesce(qu.is_deleted, false) AND NOT coalesce(qu.is_draft, false)
+         AND qu.created_at >= me.since)
+     + (SELECT count(*) FROM quest_subtasks s, me WHERE s.quest_id = m.id AND s.updated_at >= me.since)
+     + (SELECT count(*) FROM quest_participants p, me WHERE p.quest_id = m.id AND p.created_at >= me.since))::int,
+    m.created_at
   FROM mine m
+  CROSS JOIN me
   LEFT JOIN guilds g ON g.id = m.guild_id
+  LEFT JOIN quest_visits v ON v.quest_id = m.id AND v.user_id = me.uid
   LEFT JOIN LATERAL (
     SELECT qu.title, qu.created_at FROM quest_updates qu
     WHERE qu.quest_id = m.id AND NOT coalesce(qu.is_deleted, false) AND NOT coalesce(qu.is_draft, false)
     ORDER BY qu.created_at DESC LIMIT 1) u ON true
   LEFT JOIN LATERAL (
-    SELECT s.title, s.due_date FROM quest_subtasks s, me
+    SELECT s.title, s.due_date FROM quest_subtasks s
     WHERE s.quest_id = m.id AND upper(coalesce(s.status, '')) NOT IN ('DONE', 'CANCELLED')
-      AND (s.assignee_user_id = me.uid OR me.uid = ANY (coalesce(s.assignee_user_ids, '{}')))
+      AND (s.assignee_user_id = me.uid OR me.uid::text = ANY (coalesce(s.assignee_user_ids, '{}')))
     ORDER BY s.due_date NULLS LAST, s.order_index NULLS LAST, s.created_at LIMIT 1) t ON true
   WHERE m.my_level <> 'suivi'
-  ORDER BY greatest(m.created_at, u.created_at) DESC
-  LIMIT 12
+  ORDER BY v.visited_at DESC NULLS LAST, greatest(m.created_at, u.created_at) DESC
+  LIMIT 30
 $$;
 
 CREATE OR REPLACE FUNCTION public.my_guilds_activity(p_days integer DEFAULT 14)

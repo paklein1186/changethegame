@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import fr from "@/i18n/fr.json";
+import { functionBody, latestDefinitionFile } from "@/test/migrationSource";
 import en from "@/i18n/en.json";
 import { parseDossier, INTEGRATION_GUIDE } from "@/lib/integration/format";
 import {
@@ -44,15 +45,21 @@ describe("migration de l'intendance", () => {
     return sql.slice(start, sql.indexOf("$$;", start));
   };
   const BEFORE: Record<string, string> = {
-    my_active_quests: "supabase/migrations/20270112150000_home_quests_guilds.sql",
+    my_active_quests: "supabase/migrations/20270113140000_quest_visits.sql",
     my_guilds_activity: "supabase/migrations/20270112150000_home_quests_guilds.sql",
     my_journeys: "supabase/migrations/20270116190000_journey_step_skips.sql",
     decide_guild_claim: "supabase/migrations/20261206120000_imported_place_claims.sql",
   };
 
+  it("reprend chaque fonction de sa dernière définition", () => {
+    for (const [name, path] of Object.entries(BEFORE)) {
+      expect(latestDefinitionFile(name, "20270119590000_guild_stewardship.sql"), name).toBe(path);
+    }
+  });
+
   it("ne fait qu'ajouter des lignes aux fonctions reprises, et le retour arrière les remet", () => {
     for (const [name, path] of Object.entries(BEFORE)) {
-      const before = fn(read(path), name);
+      const before = functionBody(read(path), name);
       const now = fn(SQL, name).split("\n");
       let at = 0;
       for (const l of before.split("\n")) {
