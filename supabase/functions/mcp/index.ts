@@ -2028,8 +2028,9 @@ function stepHref(j = ANY8(), step = ANY8(), userId = "") {
       return `/quests/${id}/settings?tab=register`;
     case "quest.needs_reviewed":
       return `/quests/${id}?tab=explore`;
+    // Les besoins se publient dans Activité › Opportunités : l'onglet Travail n'en a pas (audit UX du 28/12).
     case "quest.needs":
-      return `/quests/${id}?tab=work`;
+      return `/quests/${id}?tab=opportunities`;
     case "skills.confirm":
       return `/users/${userId}`;
     case "skills.service":
@@ -2039,8 +2040,10 @@ function stepHref(j = ANY8(), step = ANY8(), userId = "") {
     // Votre profil, complété à son rythme après l'ouverture du compte.
     case "profile.name":
     case "profile.photo":
-    case "profile.linkedin":
       return "/me?tab=profile";
+    // Pulse lit le profil LinkedIn ou un CV et propose de compléter le profil ; sa bannière d'accueil n'était plus affichée.
+    case "profile.linkedin":
+      return "/profile/enrich";
     case "profile.territory":
     case "profile.interests":
       return "/me?tab=houses";
