@@ -56,6 +56,10 @@ async function sha256(text: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+/** Une fonction de la base pas encore créée (migration à venir) : PostgREST répond PGRST202. */
+const isMissingFunction = (error: { code?: string; message?: string } | null) =>
+  !!error && (error.code === "PGRST202" || /could not find the function/i.test(error.message ?? ""));
+
 async function fetchAll(q: (from: number, to: number) => any): Promise<any[]> {
   const out: any[] = [];
   for (let from = 0; ; from += 1000) {
@@ -701,8 +705,11 @@ serve(async (req) => {
       ...suggestions.filter((s: any) => liveIds.has(s.quest_id))
         .map((s: any) => ({ source: "suggestion", source_id: s.id, quest_id: s.quest_id, label: s.label, category: s.category, kind: s.kind, text: `${s.label}. ${s.reason ?? ""}` })),
     ];
-    const known = (await fetchAll((a, b) => sb.from("opportunity_needs").select("id, source, source_id, content_hash, embedding").range(a, b)))
+    // Sans les vecteurs (~20 Ko chacun : des pages de 20 Mo dépassaient le délai) ; ceux qui en manquent, à part.
+    const known = (await fetchAll((a, b) => sb.from("opportunity_needs").select("id, source, source_id, content_hash").order("id").range(a, b)))
       .filter((n: any) => !isDemoRow("opportunity_needs", n));
+    const withoutVector = new Set((await fetchAll((a, b) => sb.from("opportunity_needs").select("id").is("embedding", null).order("id").range(a, b)))
+      .map((n: any) => n.id));
     const knownByKey = new Map<any, any>(known.map((n: any) => [`${n.source}:${n.source_id}`, n]));
     const wantedKeys = new Set(wanted.map((n) => `${n.source}:${n.source_id}`));
     const gone = known.filter((n: any) => !wantedKeys.has(`${n.source}:${n.source_id}`)).map((n: any) => n.id);
@@ -713,7 +720,7 @@ serve(async (req) => {
       const text = `${n.text} (project: ${q?.title ?? ""})`;
       const hash = await sha256(JSON.stringify([text, n.category, n.kind]));
       const prev = knownByKey.get(`${n.source}:${n.source_id}`);
-      if (!prev || prev.content_hash !== hash || !prev.embedding) toEmbed.push({ ...n, text, hash });
+      if (!prev || prev.content_hash !== hash || withoutVector.has(prev.id)) toEmbed.push({ ...n, text, hash });
     }
     for (let i = 0; i < toEmbed.length && embedBudget > 0 && timeLeft() > 30_000; i += 48) {
       const batch = toEmbed.slice(i, i + Math.min(48, embedBudget));
@@ -755,13 +762,30 @@ serve(async (req) => {
       ...(q.guild_id ? [`guild:${q.guild_id}`] : []),
     ]);
 
-    const needs = (await fetchAll((a, b) => sb.from("opportunity_needs").select("id, quest_id, label, category, kind, embedding").not("embedding", "is", null).range(a, b)))
+    // Sans les vecteurs, et les moins récemment rapprochés d'abord : quand le temps manque, ce ne sont plus toujours
+    // les mêmes besoins qui restent sans correspondance.
+    const needs = (await fetchAll((a, b) => sb.from("opportunity_needs").select("id, quest_id, label, category, kind")
+      .not("embedding", "is", null).order("matched_at", { ascending: true, nullsFirst: true }).order("id").range(a, b)))
       .filter((n: any) => !isDemoRow("opportunity_needs", n));
     report.needs_active = needs.length;
     const existingMatches = (await fetchAll((a, b) => sb.from("opportunity_matches").select("id, need_id, capability_id").range(a, b)))
       .filter((m: any) => !isDemoRow("opportunity_matches", m));
     const matchByPair = new Map<any, any>(existingMatches.map((m: any) => [`${m.need_id}:${m.capability_id}`, m.id]));
     const withFeedback = new Set((await fetchAll((a, b) => sb.from("opportunity_feedback").select("match_id").range(a, b))).map((f: any) => f.match_id));
+
+    // Le vecteur reste en base (match_capabilities_for_need, 20270119610000). Tant que la migration n'est pas
+    // appliquée, l'ancien chemin : lire le vecteur de ce besoin seul, puis match_capabilities.
+    let forNeed = true;
+    const matchCapabilities = async (needId: string) => {
+      if (forNeed) {
+        const res = await sb.rpc("match_capabilities_for_need", { p_need_id: needId, p_count: 15 });
+        if (!res.error || !isMissingFunction(res.error)) return res;
+        forNeed = false;
+      }
+      const { data: row, error } = await sb.from("opportunity_needs").select("embedding").eq("id", needId).maybeSingle();
+      if (error || !row?.embedding) return { data: [], error };
+      return await sb.rpc("match_capabilities", { p_embedding: row.embedding, p_count: 15 });
+    };
 
     type Pair = { need: any; cap: any; score: number; similarity: number };
     const newPairs: Pair[] = [];
@@ -771,7 +795,7 @@ serve(async (req) => {
       if (timeLeft() < 20_000) { matchingComplete = false; break; }
       const q = questById.get(need.quest_id);
       if (!q) continue;
-      const { data: cands, error } = await sb.rpc("match_capabilities", { p_embedding: need.embedding, p_count: 15 });
+      const { data: cands, error } = await matchCapabilities(need.id);
       if (error) { fail("recherche de capacités", error); matchingComplete = false; break; }
       const inside = insiders(q);
       const qPlaces = placeSet(questTerr.filter((t: any) => t.quest_id === q.id).map((t: any) => t.territory_id));
