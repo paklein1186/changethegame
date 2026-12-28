@@ -1,9 +1,38 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
 import { expandTopicIds, defaultUniverseForPersona, type UniverseMode } from "@/lib/universeMapping";
+
+/**
+ * Choix « Mes thématiques uniquement » / « Toutes les thématiques », partagé par toutes les pages et gardé sur
+ * l'appareil (PA, 28/12 : le choix était oublié à chaque onglet, et le filtre revenait partout). Sans choix, le
+ * défaut dépend du profil, comme avant.
+ */
+const HOUSE_CHOICE_KEY = "ctg.houseFilterChoice";
+const houseChoiceListeners = new Set<() => void>();
+export function readHouseChoice(): boolean | null {
+  try {
+    const v = localStorage.getItem(HOUSE_CHOICE_KEY);
+    return v === "on" ? true : v === "off" ? false : null;
+  } catch { return null; }
+}
+export function writeHouseChoice(val: boolean) {
+  try { localStorage.setItem(HOUSE_CHOICE_KEY, val ? "on" : "off"); } catch { /* stockage indisponible */ }
+  houseChoiceListeners.forEach((l) => l());
+}
+function subscribeHouseChoice(listener: () => void) {
+  houseChoiceListeners.add(listener);
+  const onStorage = (e: StorageEvent) => { if (e.key === HOUSE_CHOICE_KEY) listener(); };
+  window.addEventListener("storage", onStorage);
+  return () => { houseChoiceListeners.delete(listener); window.removeEventListener("storage", onStorage); };
+}
+
+/** Le choix partagé seul (null tant que la personne n'a rien choisi). */
+export function useHouseChoice(): boolean | null {
+  return useSyncExternalStore(subscribeHouseChoice, readHouseChoice, (): boolean | null => null);
+}
 
 /**
  * Central hook for global House-based filtering with Universe awareness.
@@ -75,8 +104,8 @@ export function useHouseFilter() {
     return false;
   }, [persona]);
 
-  // Runtime toggle
-  const [overrideActive, setOverrideActive] = useState<boolean | null>(null);
+  // Choix de la personne, partagé entre pages et onglets.
+  const overrideActive = useHouseChoice();
 
   const houseFilterActive = useMemo(() => {
     if (overrideActive !== null) return overrideActive;
@@ -84,7 +113,7 @@ export function useHouseFilter() {
   }, [overrideActive, personaDefault, houseFilterEnabled, myTopicIds.length]);
 
   const setHouseFilterActive = useCallback((val: boolean) => {
-    setOverrideActive(val);
+    writeHouseChoice(val);
   }, []);
 
   /**
