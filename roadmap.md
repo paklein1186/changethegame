@@ -199,3 +199,11 @@
 - [x] Transformation organisation → guilde corrigée sans XP d'arrivée (20270118210000, miroir 0171), company_to_guild_rls passe
 - [x] 20270118090000 (facettes, 0172) et 20270118160000 (une voix par membre, 0173) appliquées, one_vote_per_member passe
 - [x] Import AGORA lancé (miroir 0174, script gardé dans supabase/imports) après ajout de România et Nederland aux territoires
+
+## Publication PR 354, 356 et 357 (28/12)
+- [x] Appliquer need_handlers à l’identique (0226).
+- [ ] Appliquer guild_stewardship : bloqué par 55P03 « canceling statement due to lock timeout » ; aucun nouvel essai.
+- [ ] Vérifier les huit fonctions et les mesures après migration : attend guild_stewardship. Avant : my_active_quests 89,756 ms / 12 120 blocs ; my_guilds_activity 98,520 ms / 2 547 blocs.
+- [x] Vérifier que la validation unique des 463 besoins a déjà été exécutée ; ne pas la rejouer.
+- [ ] Republier : suspendu après l’échec de guild_stewardship.
+- [x] Rappeler le bilan du passage de 16:20 (60 besoins traduits, correspondances interrompues, aucun gel).

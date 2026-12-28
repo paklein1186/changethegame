@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -11535,6 +11535,61 @@ export type Database = {
           },
         ]
       }
+      quest_need_handlers: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          handler_id: string
+          handler_type: string
+          id: string
+          need_id: string
+          quest_id: string
+          requested_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          handler_id: string
+          handler_type: string
+          id?: string
+          need_id: string
+          quest_id: string
+          requested_by?: string | null
+          status: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          handler_id?: string
+          handler_type?: string
+          id?: string
+          need_id?: string
+          quest_id?: string
+          requested_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_need_handlers_need_id_fkey"
+            columns: ["need_id"]
+            isOneToOne: false
+            referencedRelation: "quest_needs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_need_handlers_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_needs: {
         Row: {
           category: string | null
@@ -16154,6 +16209,14 @@ export type Database = {
         Args: { p_user: string }
         Returns: number
       }
+      attach_need_handler: {
+        Args: {
+          p_handler_id: string
+          p_handler_type: string
+          p_need_id: string
+        }
+        Returns: Json
+      }
       backfill_quest_ctg_escrow: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -16534,6 +16597,10 @@ export type Database = {
         }
         Returns: Json
       }
+      decide_need_handler: {
+        Args: { p_accept: boolean; p_handler_row_id: string }
+        Returns: string
+      }
       decide_quest_escrow_remainder: {
         Args: {
           p_choice: string
@@ -16635,6 +16702,7 @@ export type Database = {
         Args: { p_company_id: string; p_user_id: string }
         Returns: undefined
       }
+      detach_need_handler: { Args: { p_need_id: string }; Returns: boolean }
       detach_variant: { Args: { p_methodology_id: string }; Returns: undefined }
       distribute_commons_pulse: {
         Args: { p_triggered_by?: string }
@@ -18170,6 +18238,10 @@ export type Database = {
       }
       name_seat_entity: {
         Args: { p_entity_id: string; p_entity_type: string; p_seat_id: string }
+        Returns: string
+      }
+      need_handler_name: {
+        Args: { p_id: string; p_type: string }
         Returns: string
       }
       need_response_detail: { Args: { p_proposal_id: string }; Returns: Json }
