@@ -5,6 +5,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useTranslation } from "react-i18next";
 import { uiLanguage } from "@/lib/language";
 import { localizeTerritories } from "@/lib/territoryName";
+import { holdGuildForPi } from "@/lib/guildStewardship";
 
 // ─── Topics ──────────────────────────────────────────────────
 export function useTopics() {
@@ -79,7 +80,7 @@ export function useCreateGuild() {
   const qc = useQueryClient();
   const user = useCurrentUser();
   return useMutation({
-    mutationFn: async (input: { name: string; description?: string; type: string; isDraft: boolean }) => {
+    mutationFn: async (input: { name: string; description?: string; type: string; isDraft: boolean; holdForPi?: boolean }) => {
       const { data: guild, error } = await supabase
         .from("guilds")
         .insert({
@@ -100,6 +101,11 @@ export function useCreateGuild() {
         .from("guild_members")
         .insert({ guild_id: guild.id, user_id: user.id, role: "ADMIN" as any });
       if (memErr) throw memErr;
+      // « À reprendre » (admins de la plateforme) : passée à Pi, sans suivi ni $CTG de création.
+      if (input.holdForPi) {
+        const holdError = await holdGuildForPi(supabase as any, guild.id);
+        return { ...guild, held_for_pi: !holdError, hold_error: holdError };
+      }
       // Auto-follow the created guild
       await autoFollowEntity(user.id, "GUILD", guild.id);
       // Emit $CTG for guild creation

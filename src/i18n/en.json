@@ -19348,6 +19348,10 @@
       "already_claimable": "it is already claimable (imported page)",
       "paid_members": "paid memberships or seats are running",
       "pending_claims": "a claim is waiting for your answer on its page"
-    }
+    },
+    "holdTitle": "On behalf of Pi, to be taken over",
+    "holdHint": "Platform admins only. The guild is created with your rights, then held for Pi: it stays out of your home and journeys, earns no creation $CTG, until someone claims it. Your watches can keep feeding it.",
+    "holdFailed": "Guild created in your name: moving it to Pi was refused",
+    "heldToast": "Guild created and held for Pi"
   }
 }

@@ -6,6 +6,7 @@
  * personne. Après chaque création, l'avancement est enregistré dans le brouillon : une reprise après une erreur
  * ne recrée rien. finish_integration garde ensuite la trace et supprime le brouillon.
  */
+import { holdGuildForPi } from "@/lib/guildStewardship";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { autoFollowEntity } from "@/hooks/useFollow";
 import { companyTypeFor, guildTypeFor, questNatureFor, questStatusFor, questText, type IntegrationDossier, type IntegrationProgress } from "./format";
@@ -69,6 +70,8 @@ export interface ApplyInput {
   company?: Extract<CompanyDecision, { kind: "create" } | { kind: "link" }>;
   territoryId: string | null;
   selection: IntegrationSelection;
+  /** Admins de la plateforme : les guildes créées par ce dossier sont tenues pour Pi (fiches à reprendre, PA 28/12). */
+  holdForPi?: boolean;
   onStep?: (done: number, total: number) => void;
 }
 
@@ -124,7 +127,7 @@ async function questGuildId(client: SupabaseClient, questId: string): Promise<st
   return quest?.owner_type?.toUpperCase() === "GUILD" ? quest.owner_id : null;
 }
 
-export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string | null; companyId: string | null; recordId: string; questIds: string[] }> {
+export async function applyIntegration(input: ApplyInput): Promise<{ guildId: string | null; companyId: string | null; recordId: string; questIds: string[]; heldFailed: string[] }> {
   const { client, userId, draftId, dossier, decision, selection } = input;
   // La reprise part de ce que la base a enregistré, jamais de la copie gardée par la page : après un échec, la page
   // repassait l'ancienne progression, et chaque nouveau clic recréait l'organisation et son lien (makesense en trois
@@ -186,10 +189,11 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
     guildId = (guild as { id: string }).id;
     const { error: memErr } = await client.from("guild_members").insert({ guild_id: guildId, user_id: userId, role: "ADMIN" } as any);
     if (memErr) throw memErr;
-    await autoFollowEntity(userId, "GUILD", guildId);
+    // Tenue pour Pi : ni suivi ni $CTG de création (le passage à Pi se fait à la fin, voir plus bas).
+    if (!input.holdForPi) await autoFollowEntity(userId, "GUILD", guildId);
     const guildThemes = idsOf(org.thematiques);
     if (guildThemes.length) await client.from("guild_topics").insert(guildThemes.map((topic_id) => ({ guild_id: guildId!, topic_id })));
-    client.rpc("emit_ctg_for_contribution", {
+    if (!input.holdForPi) client.rpc("emit_ctg_for_contribution", {
       p_user_id: userId, p_contribution_type: "guild_created", p_related_entity_id: guildId, p_related_entity_type: "guild",
     } as any).then(() => {});
   }
@@ -319,7 +323,7 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
         const newId = (g as { id: string }).id;
         const { error: memErr } = await client.from("guild_members").insert({ guild_id: newId, user_id: userId, role: "ADMIN" } as any);
         if (memErr) throw memErr;
-        await autoFollowEntity(userId, "GUILD", newId);
+        if (!input.holdForPi) await autoFollowEntity(userId, "GUILD", newId);
         if (withTerritory) await client.from("guild_territories").insert({ guild_id: newId, territory_id: input.territoryId!, is_primary: true });
         if (hasGuild) {
           const { error: linkErr } = await client.rpc("request_guild_link" as any, { p_guild_id: guildId, p_entity_type: "GUILD", p_entity_id: newId, p_link_type: place ? "network_place" : "member" } as any);
@@ -452,5 +456,15 @@ export async function applyIntegration(input: ApplyInput): Promise<{ guildId: st
   if (error) throw error;
   // Les quêtes créées ou reliées : ce que la veille de l'assistant suivra, si la personne la prépare.
   const questIds = [...created.quests.map((q) => q.id), ...created.linked.filter((l) => l.kind === "quest").map((l) => l.id)];
-  return { guildId, companyId, recordId: recordId as unknown as string, questIds };
+  // Fiches à reprendre : chaque guilde créée par ce dossier passe à Pi, une fois tout écrit (sans effet si déjà fait,
+  // donc aussi à la reprise d'un dossier interrompu). Une guilde déjà là (rattachée) ne change pas.
+  const heldFailed: string[] = [];
+  if (input.holdForPi) {
+    const created = [...(decision.kind === "create" && guildId ? [guildId] : []), ...Object.values(progress.guilds ?? {})];
+    for (const id of [...new Set(created)]) {
+      const failure = await holdGuildForPi(client as any, id);
+      if (failure) heldFailed.push(failure);
+    }
+  }
+  return { guildId, companyId, recordId: recordId as unknown as string, questIds, heldFailed };
 }

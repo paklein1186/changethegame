@@ -45,3 +45,14 @@ export function stewardshipErrorKey(message: string | null | undefined): (typeof
   const m = /stewardship\.([a-z_]+)/.exec(message ?? "");
   return m && (STEWARDSHIP_ERRORS as readonly string[]).includes(m[1]) ? (m[1] as (typeof STEWARDSHIP_ERRORS)[number]) : null;
 }
+
+type RpcClient = { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }> };
+
+/**
+ * Création « au nom de Pi » (lot 2, PA 28/12) : la guilde est créée normalement, avec les droits de l'admin, puis passée
+ * à Pi. Ni suivi automatique ni $CTG de création : ce que l'on tient pour d'autres ne rapporte rien à soi.
+ */
+export async function holdGuildForPi(client: RpcClient, guildId: string): Promise<string | null> {
+  const { error } = await client.rpc("release_guild_to_pi", { p_guild_id: guildId });
+  return error ? (stewardshipErrorKey(error.message) ?? "not_allowed") : null;
+}
