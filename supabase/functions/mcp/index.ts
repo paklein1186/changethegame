@@ -1987,6 +1987,7 @@ var PENDING_ORDER = [
   "territory_steward",
   "territory_steward_invitation",
   "need_response_invitation",
+  "need_handler",
   "quest_cohost",
   "quest_return",
   "role_request",
@@ -2047,6 +2048,8 @@ function pendingHref(a = ANY8()) {
       return `/apports/${a.first_id}`;
     case "quest_return":
       return `/quests/${id}#retours`;
+    case "need_handler":
+      return `/quests/${id}#need-${a.first_id}`;
     case "quest_escrow_remainder":
       return `/quests/${id}#escrow-remainder`;
   }
@@ -2173,6 +2176,7 @@ var PENDING_LABELS = {
   territory_steward: "requests to become a steward of a territory the user stewards, to accept or decline",
   territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",
   need_response_invitation: "invitations to answer a quest's need together, for the user to accept or decline",
+  need_handler: "quest needs the user (or a guild they administer) is asked to take charge of, to accept or decline",
   quest_cohost: "quests offering an organisation the user manages to co-host them, to accept or decline",
   quest_return: "learnings and task changes sent by an adaptation of a quest the user leads, to accept or decline",
   role_request: "badge requests to decide",

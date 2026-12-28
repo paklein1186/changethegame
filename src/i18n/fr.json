@@ -15405,7 +15405,9 @@
       "quest_cohost_one": "{{count}} quête propose à votre structure de la co-organiser",
       "quest_cohost_other": "{{count}} quêtes proposent à votre structure de les co-organiser",
       "need_suggestion_one": "{{count}} besoin supposé à valider dans vos quêtes",
-      "need_suggestion_other": "{{count}} besoins supposés à valider dans vos quêtes"
+      "need_suggestion_other": "{{count}} besoins supposés à valider dans vos quêtes",
+      "need_handler_one": "{{count}} besoin qu'on vous propose de prendre en charge",
+      "need_handler_other": "{{count}} besoins qu'on vous propose de prendre en charge"
     },
     "actions": {
       "booking": "Répondre",
@@ -15429,7 +15431,8 @@
       "need_response_invitation": "Répondre",
       "quest_escrow_remainder": "Décider",
       "quest_cohost": "Répondre",
-      "need_suggestion": "Valider"
+      "need_suggestion": "Valider",
+      "need_handler": "Répondre"
     },
     "allDrafts": "Tous mes dossiers, y compris ceux mis en attente"
   },
