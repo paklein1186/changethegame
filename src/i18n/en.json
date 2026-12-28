@@ -17039,7 +17039,33 @@
       "quest": "Additions to the quest",
       "guild": "Additions to the guild"
     },
-    "tuneWatches": "Tune my watches"
+    "tuneWatches": "Tune my watches",
+    "review": {
+      "mode": "Review mode",
+      "steps": "One by one",
+      "list": "List",
+      "prev": "Previous",
+      "skip": "Skip",
+      "position": "{{n}} of {{total}}",
+      "select": "Select “{{title}}”",
+      "selectGroup_one": "Select the proposal",
+      "selectGroup_other": "Select the {{count}} proposals",
+      "bulkLabel": "Actions on the selection",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "clear": "Clear selection",
+      "publishSelected": "Publish ({{count}})",
+      "dismissSelected": "Dismiss ({{count}})",
+      "publishedMany_one": "{{count}} proposal published",
+      "publishedMany_other": "{{count}} proposals published",
+      "dismissedMany_one": "{{count}} proposal dismissed",
+      "dismissedMany_other": "{{count}} proposals dismissed",
+      "partial": "{{ok}} of {{total}} done: the others stayed in the list, try them one by one.",
+      "addSelected": "Add ({{count}})",
+      "metSelected": "Already done ({{count}})",
+      "selectNeed": "Select “{{title}}”",
+      "needPosition": "Need {{n}} of {{total}}"
+    }
   },
   "methodologyProposals": {
     "title_one": "{{count}} proposed methodology",
@@ -17341,7 +17367,9 @@
     "forQuest": "Needs for the quest",
     "alreadyMet": "Already done",
     "alreadyMetHint": "The need was real but is already covered: it is added to the quest and marked as met.",
-    "alreadyMetDone": "Added and marked as met"
+    "alreadyMetDone": "Added and marked as met",
+    "bulkDone_one": "{{count}} need handled",
+    "bulkDone_other": "{{count}} needs handled"
   },
   "entityEdit": {
     "title_one": "{{count}} suggested change",
