@@ -18015,6 +18015,10 @@ export type Database = {
           valid_until: string
         }[]
       }
+      my_onboarding_intent: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       my_plan_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       my_platform_commission: {
         Args: { p_amount_cents: number; p_currency?: string }
