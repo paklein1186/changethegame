@@ -19253,7 +19253,6 @@
       "digest": "Le résumé des derniers jours.",
       "inspirations": "Des initiatives qui pourraient vous inspirer.",
       "agents": "Vos agents et ceux de vos guildes."
-    },
-    "halfAlone": "Demi-largeur : il se mettra à côté du prochain widget en demi-largeur. Déplacez-en un juste à côté."
+    }
   }
 }
