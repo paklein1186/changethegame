@@ -27,7 +27,7 @@ const FROM_BLOCK: Record<HomeBlock, WidgetId> = {
 export const isWidgetId = (v: unknown): v is WidgetId => WIDGET_IDS.includes(v as WidgetId);
 
 export function defaultWidgets(p: HomeProfile | null | undefined): HomeWidget[] {
-  return homeBlocks(p).map((b) => FROM_BLOCK[b]).map((id) => ({ id, size: DEFAULT_SIZE[id] }));
+  return pairHalves(homeBlocks(p).map((b) => FROM_BLOCK[b]).map((id) => ({ id, size: DEFAULT_SIZE[id] })));
 }
 
 /** Ce que l'écran peut afficher d'un arrangement enregistré : widgets connus, une fois chacun, largeur valide. */
@@ -58,3 +58,32 @@ export const addWidget = (list: HomeWidget[], id: WidgetId) => (list.some((w) =>
 export const toggleWidgetSize = (list: HomeWidget[], id: WidgetId) =>
   list.map((w) => (w.id === id ? { ...w, size: w.size === "full" ? "half" : "full" } : w)) as HomeWidget[];
 export const missingWidgets = (list: HomeWidget[]) => WIDGET_IDS.filter((id) => !list.some((w) => w.id === id));
+
+/**
+ * Largeur affichée (PA, 28/12 : deux widgets côte à côte) : deux demi-largeurs qui se suivent partagent une ligne ;
+ * une demi-largeur sans voisine prend toute la ligne, pour ne pas laisser un grand vide à côté d'elle.
+ */
+export function displayedSizes(list: HomeWidget[]): WidgetSize[] {
+  const out: WidgetSize[] = [];
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].size === "half" && list[i + 1]?.size === "half") { out.push("half", "half"); i++; continue; }
+    out.push("full");
+  }
+  return out;
+}
+
+/** Ordre par défaut : chaque demi-largeur est rapprochée de la suivante, l'ordre des pleines largeurs ne bouge pas. */
+export function pairHalves(list: HomeWidget[]): HomeWidget[] {
+  const halves = list.filter((w) => w.size === "half");
+  const partner = new Map<HomeWidget, HomeWidget>();
+  for (let i = 0; i + 1 < halves.length; i += 2) partner.set(halves[i], halves[i + 1]);
+  const pulled = new Set(partner.values());
+  const out: HomeWidget[] = [];
+  for (const w of list) {
+    if (pulled.has(w)) continue;
+    out.push(w);
+    const p = partner.get(w);
+    if (p) out.push(p);
+  }
+  return out;
+}

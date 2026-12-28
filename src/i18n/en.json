@@ -19253,6 +19253,7 @@
       "digest": "A summary of the last few days.",
       "inspirations": "Initiatives that might inspire you.",
       "agents": "Your agents and your guilds' agents."
-    }
+    },
+    "halfAlone": "Half width: it will sit next to the following half-width widget. Move one right next to it."
   }
 }

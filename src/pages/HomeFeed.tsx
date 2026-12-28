@@ -14,7 +14,7 @@ import { HomeNextTasks } from "@/components/home/HomeNextTasks";
 import { useHomeProfile } from "@/hooks/useHomeProfile";
 import { showIntegrateLink } from "@/lib/homeLayout";
 import { useHomeWidgets } from "@/hooks/useHomeWidgets";
-import { addWidget, defaultWidgets, missingWidgets, moveWidget, removeWidget, toggleWidgetSize, type HomeWidget, type WidgetId } from "@/lib/homeWidgets";
+import { addWidget, defaultWidgets, displayedSizes, missingWidgets, moveWidget, removeWidget, toggleWidgetSize, type HomeWidget, type WidgetId } from "@/lib/homeWidgets";
 import { MyAgentsStrip } from "@/components/work/MyAgentsStrip";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -54,6 +54,7 @@ export default function HomeFeed() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<HomeWidget[] | null>(null);
   const widgets = draft ?? savedWidgets ?? defaultWidgets(homeProfile);
+  const shownSizes = displayedSizes(widgets);
   const finishEditing = async () => {
     try {
       if (draft) await saveWidgets(draft);
@@ -128,11 +129,12 @@ export default function HomeFeed() {
         {currentUser.id && (
           <section aria-label={t("homeWidgets.label")} className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
             {widgets.map((w, i) => editing ? (
-              <div key={w.id} className={cn("rounded-2xl border-2 border-dashed border-border bg-card/60 p-4", w.size === "full" && "md:col-span-2")}>
+              <div key={w.id} className={cn("rounded-2xl border-2 border-dashed border-border bg-card/60 p-4", shownSizes[i] === "full" && "md:col-span-2")}>
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{t(`homeWidgets.names.${w.id}`)}</p>
                     <p className="text-xs text-muted-foreground">{t(`homeWidgets.desc.${w.id}`)}</p>
+                    {w.size === "half" && shownSizes[i] === "full" && <p className="mt-1 hidden text-xs text-primary md:block">{t("homeWidgets.halfAlone")}</p>}
                   </div>
                   <div className="flex items-center gap-1">
                     <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === 0} aria-label={t("homeWidgets.up", { name: t(`homeWidgets.names.${w.id}`) })}
@@ -148,10 +150,10 @@ export default function HomeFeed() {
                 </div>
               </div>
             ) : FRAMELESS.has(w.id) ? (
-              <div key={w.id} className={cn("empty:hidden", w.size === "full" && "md:col-span-2")}>{renderWidget(w.id)}</div>
+              <div key={w.id} className={cn("empty:hidden", shownSizes[i] === "full" && "md:col-span-2")}>{renderWidget(w.id)}</div>
             ) : (
               // Une carte par widget, aérée ; vide (rien à montrer), elle disparaît.
-              <div key={w.id} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 empty:hidden", w.size === "full" && "md:col-span-2")}>
+              <div key={w.id} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 empty:hidden", shownSizes[i] === "full" && "md:col-span-2")}>
                 {renderWidget(w.id)}
               </div>
             ))}
