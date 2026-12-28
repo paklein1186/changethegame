@@ -19182,7 +19182,9 @@
     "title": "Mes prochaines tâches",
     "all": "Toutes mes tâches",
     "none": "Rien à faire pour l'instant.",
-    "inProgress": "En cours"
+    "inProgress": "En cours",
+    "loading": "Chargement de vos tâches…",
+    "error": "Vos tâches n'ont pas pu se charger. Elles réapparaîtront au prochain chargement de la page."
   },
   "questBoard": {
     "viewLabel": "Afficher mes quêtes",
@@ -19253,6 +19255,9 @@
       "digest": "Le résumé des derniers jours.",
       "inspirations": "Des initiatives qui pourraient vous inspirer.",
       "agents": "Vos agents et ceux de vos guildes."
-    }
+    },
+    "sizeHalf": "Demi-largeur",
+    "sizeFull": "Pleine largeur",
+    "halfAlone": "Seul sur sa ligne, il s'élargira : placez un autre widget en demi-largeur juste avant ou après."
   }
 }

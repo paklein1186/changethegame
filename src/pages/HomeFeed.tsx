@@ -57,6 +57,10 @@ export default function HomeFeed() {
   // Grille souple (PA, 28/12) : une demi-largeur prend la moitié de la ligne et s'élargit seule sans voisine ;
   // un widget vide est masqué et ne laisse pas de trou.
   const sizeClass = (size: "half" | "full") => (size === "full" ? "w-full" : "w-full md:w-auto md:grow md:basis-[calc(50%-0.75rem)]");
+  // En « Personnaliser », la vraie taille : une demi-largeur reste une demi-largeur, sinon le bouton semble sans effet.
+  const editSizeClass = (size: "half" | "full") => (size === "full" ? "w-full" : "w-full md:w-[calc(50%-0.75rem)]");
+  // Seule sur sa ligne (pas de demi-largeur juste avant ou après) : elle s'élargira à l'affichage.
+  const halfAlone = (i: number) => widgets[i].size === "half" && widgets[i - 1]?.size !== "half" && widgets[i + 1]?.size !== "half";
   const finishEditing = async () => {
     try {
       if (draft) await saveWidgets(draft);
@@ -131,11 +135,15 @@ export default function HomeFeed() {
         {currentUser.id && (
           <section aria-label={t("homeWidgets.label")} className="flex flex-wrap gap-5 sm:gap-6">
             {widgets.map((w, i) => editing ? (
-              <div key={w.id} className={cn("rounded-2xl border-2 border-dashed border-border bg-card/60 p-4", sizeClass(w.size))}>
+              <div key={w.id} className={cn("rounded-2xl border-2 border-dashed border-border bg-card/60 p-4", editSizeClass(w.size))}>
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{t(`homeWidgets.names.${w.id}`)}</p>
                     <p className="text-xs text-muted-foreground">{t(`homeWidgets.desc.${w.id}`)}</p>
+                    <p className="mt-1.5 hidden text-xs md:block">
+                      <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">{t(w.size === "half" ? "homeWidgets.sizeHalf" : "homeWidgets.sizeFull")}</span>
+                      {halfAlone(i) && <span className="ml-2 text-muted-foreground">{t("homeWidgets.halfAlone")}</span>}
+                    </p>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === 0} aria-label={t("homeWidgets.up", { name: t(`homeWidgets.names.${w.id}`) })}

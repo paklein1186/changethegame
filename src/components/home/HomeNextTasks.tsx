@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, ListTodo } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ export function sortNextTasks<T extends { status: string; priority: string; due:
  */
 export function HomeNextTasks({ userId }: { userId: string }) {
   const { t } = useTranslation();
-  const { data: tasks = [] } = useQuery({
+  const { data: tasks = [], isPending, isError } = useQuery({
     queryKey: ["home-next-tasks", userId],
     staleTime: 60_000,
     queryFn: async () => {
@@ -34,6 +35,9 @@ export function HomeNextTasks({ userId }: { userId: string }) {
         supabase.from("quest_subtasks" as any).select("id, title, status, priority, due_date, quest_id")
           .contains("assignee_user_ids", [userId]).in("status", OPEN).limit(30),
       ]);
+      // Une liste qui n'a pas pu se charger n'est pas une liste vide : on ne dit pas « Rien à faire ».
+      if (personal.error) throw personal.error;
+      if (subtasks.error) throw subtasks.error;
       const subs = (subtasks.data ?? []) as any[];
       const questIds = [...new Set(subs.map((s) => s.quest_id))];
       const { data: quests } = questIds.length
@@ -62,7 +66,13 @@ export function HomeNextTasks({ userId }: { userId: string }) {
           {t("homeNextTasks.all")}<ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
-      {tasks.length === 0 ? (
+      {isPending ? (
+        <div className="space-y-2" aria-busy="true" aria-label={t("homeNextTasks.loading")}>
+          {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-11 rounded-xl" />)}
+        </div>
+      ) : isError ? (
+        <p className="text-sm text-muted-foreground">{t("homeNextTasks.error")}</p>
+      ) : tasks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("homeNextTasks.none")}</p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border bg-card">

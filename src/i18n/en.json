@@ -19182,7 +19182,9 @@
     "title": "My next tasks",
     "all": "All my tasks",
     "none": "Nothing to do for now.",
-    "inProgress": "In progress"
+    "inProgress": "In progress",
+    "loading": "Loading your tasks…",
+    "error": "Your tasks could not be loaded. They will come back when the page is reloaded."
   },
   "questBoard": {
     "viewLabel": "Show my quests",
@@ -19253,6 +19255,9 @@
       "digest": "A summary of the last few days.",
       "inspirations": "Initiatives that might inspire you.",
       "agents": "Your agents and your guilds' agents."
-    }
+    },
+    "sizeHalf": "Half width",
+    "sizeFull": "Full width",
+    "halfAlone": "Alone on its row, it will widen: put another half-width widget right before or after it."
   }
 }
