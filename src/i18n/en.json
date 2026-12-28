@@ -19353,5 +19353,17 @@
     "holdHint": "Platform admins only. The guild is created with your rights, then held for Pi: it stays out of your home and journeys, earns no creation $CTG, until someone claims it. Your watches can keep feeding it.",
     "holdFailed": "Guild created in your name: moving it to Pi was refused",
     "heldToast": "Guild created and held for Pi"
+  },
+  "needTasks": {
+    "needBadge": "Need",
+    "fromNeed": "Created from an accepted answer to the need “{{need}}”",
+    "openNeeds_one": "{{count}} open need",
+    "openNeeds_other": "{{count}} open needs",
+    "openNeedsHint": "What the quest is still looking for. An accepted answer becomes a task below, given to the people who answered.",
+    "pending_one": "{{count}} answer",
+    "pending_other": "{{count}} answers",
+    "handled": "Taken on",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
   }
 }

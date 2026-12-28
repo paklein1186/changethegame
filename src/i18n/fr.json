@@ -19353,5 +19353,17 @@
     "holdHint": "Réservé aux admins de la plateforme. La guilde est créée avec vos droits, puis tenue pour Pi : elle reste hors de votre accueil et de vos parcours, sans $CTG de création, jusqu'à ce qu'une personne la revendique. Vos veilles peuvent continuer de l'alimenter.",
     "holdFailed": "Guilde créée à votre nom : le passage à Pi a été refusé",
     "heldToast": "Guilde créée et tenue pour Pi"
+  },
+  "needTasks": {
+    "needBadge": "Besoin",
+    "fromNeed": "Née d'une réponse acceptée au besoin « {{need}} »",
+    "openNeeds_one": "{{count}} besoin ouvert",
+    "openNeeds_other": "{{count}} besoins ouverts",
+    "openNeedsHint": "Ce que la quête cherche encore. Une réponse acceptée devient une tâche ci-dessous, confiée aux personnes qui ont répondu.",
+    "pending_one": "{{count}} réponse",
+    "pending_other": "{{count}} réponses",
+    "handled": "Pris en charge",
+    "more_one": "et {{count}} autre",
+    "more_other": "et {{count}} autres"
   }
 }

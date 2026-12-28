@@ -18,6 +18,7 @@ import { CurrencyIcon } from "@/components/CurrencyIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { isQuestClosed } from "@/lib/questClosing";
+import { QuestOpenNeedsSummary } from "@/components/quest/QuestOpenNeedsSummary";
 
 interface QuestWorkTabProps {
   quest: any;
@@ -183,6 +184,8 @@ export function QuestWorkTab({
           )}
         </div>
       )}
+
+      <QuestOpenNeedsSummary questId={quest.id} />
 
       <Accordion type="multiple" defaultValue={initialSection && initialSection !== "tasks" ? ["tasks", initialSection] : ["tasks"]} className="space-y-2">
         {/* ─── Tasks ─── */}
