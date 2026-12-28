@@ -6,6 +6,7 @@
 -- (même contribution en temps) ; la cocher marque aussi la réponse « réalisée » quand c'est une partie qui coche.
 -- Aucun verrou sur une table existante (leçon du 55P03 du 28/12) : une table à part, sans clé étrangère, et seule la
 -- fonction du déclencheur est reprise (le déclencheur lui-même ne change pas).
+-- quest_subtasks.assignee_user_ids est un tableau de textes : les identifiants y sont convertis (::text[]).
 -- Retour arrière : supabase/rollbacks/20270119600000_need_response_task.sql.
 
 SET LOCAL lock_timeout = '5s';
@@ -49,7 +50,7 @@ BEGIN
   v_lead := coalesce(public.need_response_porteuse(p.id), v_people[1]);
   INSERT INTO quest_subtasks (quest_id, title, description, status, assignee_user_id, assignee_user_ids, order_index)
   VALUES (p.quest_id, left(coalesce(nullif(btrim(n.title), ''), nullif(btrim(p.title), ''), 'Besoin'), 200),
-          nullif(btrim(left(coalesce(p.description, ''), 4000)), ''), 'TODO', v_lead, v_people,
+          nullif(btrim(left(coalesce(p.description, ''), 4000)), ''), 'TODO', v_lead, v_people::text[],
           coalesce((SELECT max(s.order_index) + 1 FROM quest_subtasks s WHERE s.quest_id = p.quest_id), 0))
   RETURNING id INTO v_task;
   INSERT INTO quest_subtask_need_links (subtask_id, quest_id, need_id, proposal_id)

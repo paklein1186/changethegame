@@ -68,7 +68,7 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
   mine AS (
     SELECT gm.guild_id FROM guild_members gm, me WHERE gm.user_id = me.uid
     UNION
-    SELECT f.target_id FROM follows f, me WHERE f.follower_id = me.uid AND upper(f.target_type) = 'GUILD'
+    SELECT f.target_id::uuid FROM follows f, me WHERE f.follower_id = me.uid AND upper(f.target_type) = 'GUILD'
   ),
   stats AS (
     SELECT g.id, g.name, g.logo_url,

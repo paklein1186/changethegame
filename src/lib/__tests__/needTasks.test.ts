@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
 import { needLinkMap, sortOpenNeeds } from "@/lib/needTasks";
-import { latestDefinitionFile } from "@/test/migrationSource";
+import { drizzleDefinition, functionBody, latestDefinitionFile } from "@/test/migrationSource";
 
 describe("tâches nées d'une réponse", () => {
   it("relie chaque tâche au titre de son besoin", () => {
@@ -40,6 +40,7 @@ describe("migration de la tâche née d'une réponse", () => {
   it("reprend le déclencheur de sa dernière définition", () => {
     expect(latestDefinitionFile("quest_proposal_after_decision", "20270119600000_need_response_task.sql"))
       .toBe("supabase/migrations/20270119200000_quest_need_loop.sql");
+    expect(functionBody(BEFORE, "quest_proposal_after_decision")).toBe(drizzleDefinition("quest_proposal_after_decision", "0227"));
   });
 
   it("n'ajoute que deux lignes au déclencheur d'après décision, et le retour arrière le remet", () => {
@@ -57,6 +58,8 @@ describe("migration de la tâche née d'une réponse", () => {
     expect(create).toContain("p.status <> 'ACCEPTED'");
     expect(create).toContain("FROM quest_subtask_need_links WHERE proposal_id = p.id");
     expect(create).toContain("public.need_response_engaged(p.id)");
+    // assignee_user_ids est un text[] : refus de type sinon.
+    expect(create).toContain("v_people::text[]");
     expect(SQL).toContain("proposal_id uuid NOT NULL UNIQUE");
     expect(SQL).toContain("REVOKE ALL ON FUNCTION public.need_response_create_task(uuid) FROM PUBLIC, anon, authenticated;");
   });

@@ -19,3 +19,17 @@ export function functionBody(sql: string, name: string): string {
   if (!m) throw new Error(`${name} absente`);
   return sql.slice(m.index, sql.indexOf("$$;", m.index)).replace(/^CREATE FUNCTION/, "CREATE OR REPLACE FUNCTION");
 }
+
+/**
+ * La dernière définition appliquée par Lovable (journal Drizzle), qui peut différer du dépôt : le 28/12,
+ * my_guilds_activity y convertissait follows.target_id en uuid et pas dans supabase/migrations (refus 42804).
+ */
+export function drizzleDefinition(name: string, beforeFile?: string, dir = "drizzle/migrations"): string | null {
+  const re = new RegExp(`CREATE (OR REPLACE )?FUNCTION (public\\.)?${name}\\(`, "g");
+  let last: string | null = null;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql") && (!beforeFile || x < beforeFile)).sort()) {
+    const sql = readFileSync(`${dir}/${f}`, "utf8");
+    for (const m of sql.matchAll(re)) last = sql.slice(m.index!, sql.indexOf("$$;", m.index!));
+  }
+  return last && last.replace(/^CREATE (OR REPLACE )?FUNCTION (public\.)?/, "CREATE OR REPLACE FUNCTION public.");
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import fr from "@/i18n/fr.json";
-import { functionBody, latestDefinitionFile } from "@/test/migrationSource";
+import { drizzleDefinition, functionBody, latestDefinitionFile } from "@/test/migrationSource";
 import en from "@/i18n/en.json";
 import { parseDossier, INTEGRATION_GUIDE } from "@/lib/integration/format";
 import {
@@ -51,15 +51,24 @@ describe("migration de l'intendance", () => {
     decide_guild_claim: "supabase/migrations/20261206120000_imported_place_claims.sql",
   };
 
-  it("reprend chaque fonction de sa dernière définition", () => {
+  // Ce qu'a appliqué Lovable, quand le dépôt en diffère (my_guilds_activity : follows.target_id::uuid).
+  const APPLIED = (name: string, path: string) => {
+    const before = functionBody(read(path), name);
+    return name === "my_guilds_activity"
+      ? before.replace("SELECT f.target_id FROM follows", "SELECT f.target_id::uuid FROM follows")
+      : before;
+  };
+
+  it("reprend chaque fonction de sa dernière définition, telle que Lovable l'a appliquée", () => {
     for (const [name, path] of Object.entries(BEFORE)) {
       expect(latestDefinitionFile(name, "20270119590000_guild_stewardship.sql"), name).toBe(path);
+      expect(APPLIED(name, path), name).toBe(drizzleDefinition(name, "0227"));
     }
   });
 
   it("ne fait qu'ajouter des lignes aux fonctions reprises, et le retour arrière les remet", () => {
     for (const [name, path] of Object.entries(BEFORE)) {
-      const before = functionBody(read(path), name);
+      const before = APPLIED(name, path);
       const now = fn(SQL, name).split("\n");
       let at = 0;
       for (const l of before.split("\n")) {
