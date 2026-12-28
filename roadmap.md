@@ -203,6 +203,6 @@
 ## Publication PR 354 à 362 (28/12)
 - [x] Appliquer need_handlers à l’identique (0226).
 - [x] Appliquer guild_stewardship et need_response_task depuis a21f193b à l’identique (0227, 0228), le 28/12 à 19:12 UTC.
-- [ ] Vérifier les tables, règles, sept indicateurs et mesures avec le compte de PA en transaction annulée.
-- [ ] Republier main a21f193b ou plus récent, incluant le MCP (43 outils).
+- [x] Tables, règles et sept indicateurs conformes ; mesures annulées : my_active_quests 85,385 ms / 12 596 blocs, my_guilds_activity 14,655 ms / 2 569 blocs. 20 tests ciblés passent.
+- [ ] Publication de ca2c6031 (descendant de a21f193b), incluant le MCP de 43 outils, demandée ; confirmation du commit servi encore attendue.
 - [x] Ne lancer ni release_guild_to_pi, ni attach_need_handler, ni decide_quest_proposal.
