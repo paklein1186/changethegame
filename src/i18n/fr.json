@@ -17289,7 +17289,22 @@
     "more": "Voir les {{count}} autres",
     "less": "Réduire",
     "dismissAll": "Tout écarter pour cette quête",
-    "openQuest": "Ouvrir la quête"
+    "openQuest": "Ouvrir la quête",
+    "sortLabel": "Trier les quêtes",
+    "sort": {
+      "recent": "Plus récents",
+      "active": "Quêtes actives",
+      "urgent": "Urgents"
+    },
+    "guildFilter": "Filtrer par guilde",
+    "allGuilds": "Toutes",
+    "noGuild": "Sans guilde",
+    "moreGuilds": "+{{count}} guildes",
+    "detectedAgo": "détecté {{ago}}",
+    "urgentCount_one": "{{count}} urgent",
+    "urgentCount_other": "{{count}} urgents",
+    "otherActions": "Autres actions",
+    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)"
   },
   "entityEdit": {
     "title_one": "{{count}} modification suggérée",

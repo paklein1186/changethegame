@@ -1,22 +1,35 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronUp, Loader2, Plus, RefreshCw, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, MoreHorizontal, Plus, RefreshCw, X } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { enUS, fr } from "date-fns/locale";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { acceptNeedSuggestions, groupAssumedNeeds, proposeMoreNeeds, stopNeedSuggestions, type AssumedNeed } from "@/lib/assumedNeeds";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import questPattern from "@/assets/patterns/quest-pattern.jpg";
+import {
+  acceptNeedSuggestions, assumedGuildChips, ASSUMED_SORTS, filterAssumedGroups, groupAssumedNeeds, isAssumedSort, NO_GUILD,
+  proposeMoreNeeds, stopNeedSuggestions, type AssumedNeed, type AssumedQuestMeta, type AssumedSort,
+} from "@/lib/assumedNeeds";
 
 const db = supabase as any;
 const SHOWN = 5;
+/** Quêtes affichées avant « Voir plus », et pastilles de guilde avant « +N ». */
+const QUESTS_SHOWN = 10;
+const CHIPS_SHOWN = 6;
 
 /**
  * Mon espace › Mon assistant : tous les besoins supposés qui attendent l'avis de la personne, quête par quête
  * (PA, 2026-12-14). L'assistant les a détectés ; chacun s'ajoute ou s'écarte, ou toute une quête d'un coup.
  * Seulement les quêtes qu'elle mène (my_need_suggestions, PA 2026-12-18 : un admin plateforme en voyait ~800),
  * 5 au plus par quête, et après un besoin écarté : en proposer d'autres ou ne plus suggérer.
+ * Affichage digeste (PA, 28/12 : 450 besoins dans 90 quêtes) : une pastille par guilde pour n'afficher qu'elle, un tri
+ * (récents, quêtes actives, urgents), l'image de chaque quête et ses deux premiers besoins visibles sans l'ouvrir.
  */
 export function AssumedNeedsReview({ userId }: { userId: string }) {
   const { t } = useTranslation();
@@ -24,6 +37,19 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
   const [openQuest, setOpenQuest] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [guild, setGuild] = useState<string | null>(null);
+  const [allChips, setAllChips] = useState(false);
+  const [limit, setLimit] = useState(QUESTS_SHOWN);
+  const sortKey = `assumed-needs-sort-${userId}`;
+  const [sort, setSortRaw] = useState<AssumedSort>(() => {
+    try { const v = localStorage.getItem(sortKey); if (isAssumedSort(v)) return v; } catch { /* stockage indisponible */ }
+    return "recent";
+  });
+  const setSort = (v: AssumedSort) => {
+    setSortRaw(v);
+    setLimit(QUESTS_SHOWN);
+    try { localStorage.setItem(sortKey, v); } catch { /* stockage indisponible */ }
+  };
   const key = ["assumed-needs-review", userId];
 
   const { data } = useQuery({
@@ -32,19 +58,33 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
       const { data: rows } = await db.rpc("my_need_suggestions");
       const groups = groupAssumedNeeds((rows ?? []) as AssumedNeed[]);
       const ids = groups.map((g) => g.questId);
-      const titles: Record<string, string> = {};
+      const meta: Record<string, AssumedQuestMeta> = {};
       for (let i = 0; i < ids.length; i += 200) {
-        const { data: qs } = await supabase.from("quests").select("id, title").in("id", ids.slice(i, i + 200));
-        for (const q of qs ?? []) titles[q.id] = q.title;
+        const { data: qs } = await supabase.from("quests")
+          .select("id, title, cover_image_url, updated_at, guild_id, guilds(name, logo_url)").in("id", ids.slice(i, i + 200));
+        for (const q of (qs ?? []) as any[]) {
+          meta[q.id] = { title: q.title, image: q.cover_image_url ?? q.guilds?.logo_url ?? null, guildId: q.guild_id ?? null,
+            guildName: q.guilds?.name ?? null, guildLogo: q.guilds?.logo_url ?? null, updatedAt: q.updated_at ?? null };
+        }
       }
       // Seules les quêtes que la personne voit encore.
-      return { groups: groups.filter((g) => titles[g.questId]), titles };
+      return { groups: groups.filter((g) => meta[g.questId]), meta };
     },
     staleTime: 60_000,
   });
-  const groups = data?.groups ?? [];
+  const { i18n } = useTranslation();
+  const groups = useMemo(() => data?.groups ?? [], [data]);
+  const meta = useMemo(() => data?.meta ?? {}, [data]);
+  const chips = useMemo(() => assumedGuildChips(groups, meta), [groups, meta]);
+  const visible = useMemo(() => filterAssumedGroups(groups, meta, { guild, sort }), [groups, meta, guild, sort]);
   if (!groups.length) return null;
   const total = groups.reduce((s, g) => s + g.items.length, 0);
+  const ago = (d: string) => formatDistanceToNow(new Date(d), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
+  const newestOf = (items: AssumedNeed[]) => items.map((n) => n.created_at ?? "").sort().pop() || null;
+  const pickGuild = (id: string | null) => { setGuild(id); setLimit(QUESTS_SHOWN); setOpenQuest(null); };
+  const chipClass = (on: boolean) => cn(
+    "inline-flex h-9 sm:h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    on ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border bg-card text-muted-foreground hover:text-foreground");
 
   const refresh = (questId: string) => {
     qc.invalidateQueries({ queryKey: key });
@@ -95,21 +135,73 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
 
   return (
     <section id="besoins" className="space-y-3 scroll-mt-24">
-      <div>
-        <h3 className="font-display font-semibold">{t("assumedNeedsReview.title", { count: total })}</h3>
-        <p className="text-sm text-muted-foreground">{t("assumedNeedsReview.intro", { count: groups.length })}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="font-display font-semibold">{t("assumedNeedsReview.title", { count: total })}</h3>
+          <p className="text-sm text-muted-foreground">{t("assumedNeedsReview.intro", { count: groups.length })}</p>
+        </div>
+        <div role="group" aria-label={t("assumedNeedsReview.sortLabel")} className="inline-flex rounded-lg border border-border bg-card p-0.5">
+          {ASSUMED_SORTS.map((v) => (
+            <button key={v} type="button" aria-pressed={sort === v} onClick={() => setSort(v)}
+              className={cn("h-9 sm:h-8 rounded-md px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                sort === v ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:text-foreground")}>
+              {t(`assumedNeedsReview.sort.${v}`)}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {chips.length > 1 && (
+        <div role="group" aria-label={t("assumedNeedsReview.guildFilter")} className="flex flex-wrap gap-1.5">
+          <button type="button" aria-pressed={guild === null} onClick={() => pickGuild(null)} className={chipClass(guild === null)}>
+            {t("assumedNeedsReview.allGuilds")}<span className="tabular-nums opacity-70">{groups.length}</span>
+          </button>
+          {(allChips ? chips : chips.slice(0, CHIPS_SHOWN)).map((c) => (
+            <button key={c.id} type="button" aria-pressed={guild === c.id} onClick={() => pickGuild(guild === c.id ? null : c.id)} className={chipClass(guild === c.id)}>
+              {c.id !== NO_GUILD && (c.logo
+                ? <img src={c.logo} alt="" className="h-5 w-5 rounded-full object-cover" loading="lazy" />
+                : <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary">{(c.name ?? "?").charAt(0).toUpperCase()}</span>)}
+              <span className="max-w-[12rem] truncate">{c.id === NO_GUILD ? t("assumedNeedsReview.noGuild") : c.name}</span>
+              <span className="tabular-nums opacity-70">{c.quests}</span>
+            </button>
+          ))}
+          {chips.length > CHIPS_SHOWN && (
+            <button type="button" aria-expanded={allChips} onClick={() => setAllChips((v) => !v)} className={chipClass(false)}>
+              {allChips ? t("assumedNeedsReview.less") : t("assumedNeedsReview.moreGuilds", { count: chips.length - CHIPS_SHOWN })}
+            </button>
+          )}
+        </div>
+      )}
+
       <ul className="space-y-2">
-        {groups.map((g) => {
+        {visible.slice(0, limit).map((g) => {
+          const m = meta[g.questId];
           const isOpen = openQuest === g.questId;
           const shown = expanded[g.questId] ? g.items : g.items.slice(0, SHOWN);
+          const urgentCount = g.items.filter((n) => n.priority === 1).length;
+          const latest = newestOf(g.items);
           return (
             <li key={g.questId} className="rounded-xl border border-border bg-card">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpenQuest(isOpen ? null : g.questId)}
                 className="flex w-full items-center gap-3 rounded-xl p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{data!.titles[g.questId]}</span>
-                <Badge variant="secondary" className="tabular-nums">{g.items.length}</Badge>
-                {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+                <img src={m.image || questPattern} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{m.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {[m.guildName, latest ? t("assumedNeedsReview.detectedAgo", { ago: ago(latest) }) : null].filter(Boolean).join(" · ")}
+                  </span>
+                  {!isOpen && (
+                    <span className="mt-1.5 hidden sm:flex flex-wrap gap-1">
+                      {g.items.slice(0, 2).map((n) => (
+                        <span key={n.id} className="max-w-[16rem] truncate rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground">{n.label}</span>
+                      ))}
+                      {g.items.length > 2 && <span className="px-1 text-[11px] text-muted-foreground">+{g.items.length - 2}</span>}
+                    </span>
+                  )}
+                </span>
+                {urgentCount > 0 && <Badge className="shrink-0 text-[11px]">{t("assumedNeedsReview.urgentCount", { count: urgentCount })}</Badge>}
+                <Badge variant="secondary" className="shrink-0 tabular-nums">{g.items.length}</Badge>
+                {isOpen ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
               </button>
               {isOpen && (
                 <div className="space-y-2 border-t border-border p-3">
@@ -124,10 +216,10 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                           </p>
                           {n.reason && <p className="mt-0.5 text-xs text-muted-foreground">{n.reason}</p>}
                         </div>
-                        <Button size="sm" className="h-7 shrink-0 gap-1 text-xs" disabled={busy === n.id} onClick={() => void accept(n)}>
+                        <Button size="sm" className="h-9 sm:h-7 shrink-0 gap-1 text-xs" disabled={busy === n.id} onClick={() => void accept(n)}>
                           <Plus className="h-3.5 w-3.5" />{t("needSuggestions.add")}
                         </Button>
-                        <Button size="sm" variant="ghost" className="h-7 shrink-0 text-xs" disabled={busy === n.id}
+                        <Button size="sm" variant="ghost" className="h-9 sm:h-7 shrink-0 text-xs" disabled={busy === n.id}
                           onClick={() => void dismiss([n.id], g.questId)} aria-label={t("needSuggestions.dismiss")}>
                           <X className="h-3.5 w-3.5" />
                         </Button>
@@ -136,26 +228,36 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                   </ul>
                   <div className="flex flex-wrap items-center gap-2">
                     {g.items.length > SHOWN && (
-                      <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setExpanded((e) => ({ ...e, [g.questId]: !e[g.questId] }))}>
+                      <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setExpanded((e) => ({ ...e, [g.questId]: !e[g.questId] }))}>
                         {expanded[g.questId] ? t("assumedNeedsReview.less") : t("assumedNeedsReview.more", { count: g.items.length - SHOWN })}
                       </Button>
                     )}
                     {g.items.length > 1 && (
-                      <Button size="sm" className="h-7 gap-1 text-xs" disabled={busy === g.questId} onClick={() => void acceptAll(g)}>
+                      <Button size="sm" className="h-8 gap-1 text-xs" disabled={busy === g.questId} onClick={() => void acceptAll(g)}>
                         <Plus className="h-3.5 w-3.5" />{t("needSuggestions.addAll", { count: g.items.length })}
                       </Button>
                     )}
-                    <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy === g.questId}
+                    <Button size="sm" variant="outline" className="h-8 text-xs" disabled={busy === g.questId}
                       onClick={() => void dismiss(g.items.map((n) => n.id), g.questId)}>
                       {t("assumedNeedsReview.dismissAll")}
                     </Button>
-                    <Button size="sm" variant="outline" className="h-7 gap-1 text-xs" disabled={busy === `more:${g.questId}`}
-                      onClick={() => void more(g.questId, true)}>
-                      {busy === `more:${g.questId}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                      {busy === `more:${g.questId}` ? t("needSuggestions.detecting") : t("needSuggestions.renew")}
-                    </Button>
-                    <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => void stop(g.questId)}>{t("needSuggestions.stop")}</Button>
-                    <Link to={`/quests/${g.questId}?tab=work`} className="text-xs text-primary hover:underline">{t("assumedNeedsReview.openQuest")}</Link>
+                    {busy === `more:${g.questId}` && (
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("needSuggestions.detecting")}</span>
+                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="icon" variant="ghost" className="ml-auto h-8 w-8" aria-label={t("assumedNeedsReview.otherActions")}>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem disabled={busy === `more:${g.questId}`} onSelect={() => void more(g.questId, true)}>
+                          <RefreshCw className="mr-2 h-3.5 w-3.5" />{t("needSuggestions.renew")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => void stop(g.questId)}>{t("needSuggestions.stop")}</DropdownMenuItem>
+                        <DropdownMenuItem asChild><Link to={`/quests/${g.questId}?tab=opportunities`}>{t("assumedNeedsReview.openQuest")}</Link></DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               )}
@@ -163,6 +265,11 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
           );
         })}
       </ul>
+      {visible.length > limit && (
+        <Button variant="outline" size="sm" className="w-full" onClick={() => setLimit((l) => l + QUESTS_SHOWN)}>
+          {t("assumedNeedsReview.moreQuests", { count: Math.min(QUESTS_SHOWN, visible.length - limit), left: visible.length - limit })}
+        </Button>
+      )}
     </section>
   );
 }

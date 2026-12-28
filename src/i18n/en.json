@@ -17289,7 +17289,22 @@
     "more": "See the {{count}} others",
     "less": "Show less",
     "dismissAll": "Dismiss all for this quest",
-    "openQuest": "Open the quest"
+    "openQuest": "Open the quest",
+    "sortLabel": "Sort quests",
+    "sort": {
+      "recent": "Most recent",
+      "active": "Active quests",
+      "urgent": "Urgent"
+    },
+    "guildFilter": "Filter by guild",
+    "allGuilds": "All",
+    "noGuild": "No guild",
+    "moreGuilds": "+{{count}} guilds",
+    "detectedAgo": "detected {{ago}}",
+    "urgentCount_one": "{{count}} urgent",
+    "urgentCount_other": "{{count}} urgent",
+    "otherActions": "Other actions",
+    "moreQuests": "Show {{count}} more quests ({{left}} left)"
   },
   "entityEdit": {
     "title_one": "{{count}} suggested change",
