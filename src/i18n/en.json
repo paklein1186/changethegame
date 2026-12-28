@@ -5521,6 +5521,12 @@
       "moreQuests_one": "See {{count}} more quest",
       "moreQuests_other": "See {{count}} more quests",
       "less": "Show less"
+    },
+    "onMyQuests": {
+      "title": "On your quests: who could help",
+      "intro_one": "\"For me\" never shows your own quests. Here is who could help on {{count}} of them, based on everyone's skills: leads to check.",
+      "intro_other": "\"For me\" never shows your own quests. Here is who could help on {{count}} of them, based on everyone's skills: leads to check.",
+      "forNeed": "for \"{{need}}\""
     }
   },
   "structureNeeds": {

@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { needsScope, paramsForScope, type NeedsScope } from "@/lib/needsForMe";
+import { HelpOnMyQuests } from "@/components/explore/HelpOnMyQuests";
 import { NeedsForMe } from "@/components/explore/NeedsForMe";
 import { AddJobDialog } from "@/components/AddJobDialog";
 import { contractLabelKey, isMissingFunction, structureNeedBearer, structureNeedPath } from "@/lib/structureNeeds";
@@ -243,7 +244,11 @@ export function NeedsExplore() {
       </div>
 
       {forMe && currentUser.id ? (
-        <NeedsForMe userId={currentUser.id} onWiden={setScope} />
+        <div className="space-y-8">
+          <NeedsForMe userId={currentUser.id} onWiden={setScope} />
+          {/* « Pour moi » écarte ses propres quêtes : ici, qui pourrait aider sur elles (PA, 28/12). */}
+          <HelpOnMyQuests userId={currentUser.id} />
+        </div>
       ) : (
       <>
       <div className="flex flex-wrap items-center gap-2">
