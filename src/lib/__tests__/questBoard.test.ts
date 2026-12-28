@@ -3,21 +3,21 @@ import { attention, groupQuests, type QuestBoardItem } from "@/lib/questBoard";
 
 const q = (over: Partial<QuestBoardItem>): QuestBoardItem => ({
   id: over.id ?? "q", title: "Quête", status: "ACTIVE", image: null, guildId: null, guildName: null, guildLogo: null,
-  level: "equipe", myOpenTasks: 0, openNeeds: 0, suggestions: 0, lastActivity: null, pinned: false, isClient: false, ...over,
+  level: "equipe", myOpenTasks: 0, openNeeds: 0, suggestions: 0, responses: 0, lastActivity: null, pinned: false, isClient: false, ...over,
 });
 
 describe("Mon espace › Quêtes", () => {
-  it("compte les besoins ouverts seulement pour qui mène la quête", () => {
-    expect(attention(q({ openNeeds: 2 }))).toBe(0);
-    expect(attention(q({ openNeeds: 2, level: "lead" }))).toBe(2);
-    expect(attention(q({ suggestions: 1, myOpenTasks: 1 }))).toBe(7);
+  it("ne compte que mes tâches et les réponses à décider, pas les besoins supposés ni les besoins ouverts", () => {
+    expect(attention(q({ openNeeds: 2, level: "lead", suggestions: 5 }))).toBe(0);
+    expect(attention(q({ myOpenTasks: 1 }))).toBe(2);
+    expect(attention(q({ responses: 1, myOpenTasks: 1 }))).toBe(5);
   });
 
   it("met en tête ce qui demande une action, puis le reste, et replie les terminées", () => {
     const groups = groupQuests([
       q({ id: "calme", lastActivity: "2026-12-20" }),
-      q({ id: "taches", myOpenTasks: 2 }),
-      q({ id: "valider", suggestions: 1, level: "lead" }),
+      q({ id: "taches", myOpenTasks: 1 }),
+      q({ id: "valider", responses: 1, level: "lead" }),
       q({ id: "finie", status: "COMPLETED" }),
     ], "todo");
     expect(groups.map((g) => g.key)).toEqual(["todo", "active", "closed"]);
