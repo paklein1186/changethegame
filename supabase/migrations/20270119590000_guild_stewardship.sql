@@ -1,7 +1,7 @@
 -- Fiches à reprendre : l'intendance (décisions de PA, 2026-12-28).
 -- Un admin de la plateforme pousse beaucoup de guildes et de quêtes qu'il espère voir reprises par d'autres ; son rôle
 -- d'utilisateur s'y mélangeait (accueil, parcours, rapprochements). Il peut désormais les tenir « en intendant » :
---   - Pi (un agent, agents.system_key = 'pi', sans compte) devient l'agent d'origine de la guilde : elle est à revendiquer
+--   - Pi (un agent, repéré par platform_agents.key = 'pi', sans compte) devient l'agent d'origine de la guilde : elle est à revendiquer
 --     comme une fiche importée (claim_auto_guild, decide_guild_claim, bandeau), et c'est l'intendant qui en décide ;
 --   - l'intendant garde tous ses droits (ses veilles et son assistant continuent de l'alimenter), il reste créateur en
 --     base, mais la guilde et ses quêtes sortent de ses vues personnelles (my_active_quests, my_guilds_activity,
@@ -15,12 +15,21 @@
 
 SET LOCAL lock_timeout = '5s';
 
-ALTER TABLE public.agents ADD COLUMN IF NOT EXISTS system_key text;
-CREATE UNIQUE INDEX IF NOT EXISTS agents_system_key_idx ON public.agents (system_key) WHERE system_key IS NOT NULL;
-COMMENT ON COLUMN public.agents.system_key IS 'Agent de la plateforme (''pi'' : tient les fiches à reprendre).';
+-- Aucun verrou sur une table existante (première application refusée le 28/12, 55P03 : ALTER TABLE agents et la clé
+-- étrangère vers guilds attendaient des tables très sollicitées). D'où une table à part pour repérer Pi, et pas de
+-- clé étrangère : une guilde n'est jamais effacée (is_deleted), et l'agent Pi n'est supprimé par personne.
+CREATE TABLE IF NOT EXISTS public.platform_agents (
+  key text PRIMARY KEY,
+  agent_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE public.platform_agents IS 'Agents de la plateforme (''pi'' : tient les fiches à reprendre). Lue par les fonctions seulement.';
+ALTER TABLE public.platform_agents ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.platform_agents FROM anon, authenticated;
+GRANT ALL ON public.platform_agents TO service_role;
 
 CREATE TABLE IF NOT EXISTS public.guild_stewardships (
-  guild_id uuid PRIMARY KEY REFERENCES public.guilds(id) ON DELETE CASCADE,
+  guild_id uuid PRIMARY KEY,
   steward_user_id uuid NOT NULL,
   started_at timestamptz NOT NULL DEFAULT now(),
   -- Ce qu'était la fiche avant, pour la rendre telle quelle (restore_guild_from_pi).
@@ -47,6 +56,14 @@ $$;
 REVOKE ALL ON FUNCTION public.guild_stewarded_by_me(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.guild_stewarded_by_me(uuid) TO anon, authenticated, service_role;
 
+-- Le bandeau de la page : « cette fiche attend une personne » (une guilde tenue pour Pi).
+CREATE OR REPLACE FUNCTION public.guild_held_for_pi(p_guild_id uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (SELECT 1 FROM guild_stewardships s WHERE s.guild_id = p_guild_id)
+$$;
+REVOKE ALL ON FUNCTION public.guild_held_for_pi(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.guild_held_for_pi(uuid) TO anon, authenticated, service_role;
+
 CREATE OR REPLACE FUNCTION public.release_guild_to_pi(p_guild_id uuid)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_uid uuid := auth.uid(); g guilds%ROWTYPE; v_pi uuid;
@@ -67,13 +84,18 @@ BEGIN
      OR EXISTS (SELECT 1 FROM guild_seat_orders o WHERE o.guild_id = g.id AND o.status IN ('active', 'past_due')) THEN
     RAISE EXCEPTION 'stewardship.paid_members' USING ERRCODE = '22023';
   END IF;
-  SELECT id INTO v_pi FROM agents WHERE system_key = 'pi';
+  SELECT agent_id INTO v_pi FROM platform_agents WHERE key = 'pi';
   IF v_pi IS NULL THEN
     -- Le premier admin qui passe une fiche à Pi en devient le gestionnaire : c'est lui qui décide des revendications.
-    INSERT INTO agents (name, description, system_prompt, creator_user_id, is_published, system_key)
-    VALUES ('Pi', 'Tient les fiches de guilde en attendant qu''une personne les reprenne.',
-            'Agent de la plateforme : tient les fiches à reprendre. Ne converse pas.', v_uid, false, 'pi')
-    RETURNING id INTO v_pi;
+    PERFORM pg_advisory_xact_lock(hashtext('platform_agents:pi'));
+    SELECT agent_id INTO v_pi FROM platform_agents WHERE key = 'pi';
+    IF v_pi IS NULL THEN
+      INSERT INTO agents (name, description, system_prompt, creator_user_id, is_published)
+      VALUES ('Pi', 'Tient les fiches de guilde en attendant qu''une personne les reprenne.',
+              'Agent de la plateforme : tient les fiches à reprendre. Ne converse pas.', v_uid, false)
+      RETURNING id INTO v_pi;
+      INSERT INTO platform_agents (key, agent_id) VALUES ('pi', v_pi);
+    END IF;
   END IF;
   INSERT INTO guild_stewardships (guild_id, steward_user_id, previous_agent_id, previous_claimed_at, previous_claimed_by)
   VALUES (g.id, v_uid, g.auto_created_by_agent_id, g.claimed_at, g.claimed_by);

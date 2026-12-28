@@ -44,14 +44,21 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
 
   const { data: agent } = useQuery({
     queryKey: ["auto-guild-agent", guild.auto_created_by_agent_id],
-    enabled: isAuto && !isConverted,
+    enabled: isAuto && isPlace && !isConverted,
     queryFn: async () => {
-      const { data } = await (supabase as any).from("agents").select("name, system_key").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
-      return data as { name: string; system_key?: string | null } | null;
+      const { data } = await supabase.from("agents").select("name").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
+      return data;
     },
   });
   // Fiche tenue pour Pi (PA, 28/12) : l'intendant ne la revendique pas, il attend qu'on la reprenne.
-  const isPi = agent?.system_key === "pi";
+  const { data: isPi = false } = useQuery({
+    queryKey: ["guild-held-for-pi", guild.id],
+    enabled: isAuto && !isConverted,
+    queryFn: async () => {
+      const { data } = await (supabase as any).rpc("guild_held_for_pi", { p_guild_id: guild.id });
+      return data === true;
+    },
+  });
   const { data: isSteward = false } = useQuery({
     queryKey: ["guild-stewarded-by-me", guild.id, me],
     enabled: isAuto && !!me,
