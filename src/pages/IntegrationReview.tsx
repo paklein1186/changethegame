@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserRoles } from "@/lib/admin";
+import { HoldForPiSwitch } from "@/components/guild/HoldForPiSwitch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TerritoryLabel } from "@/hooks/useTerritoryLabel";
 import { toast } from "sonner";
@@ -230,6 +232,9 @@ function DraftReview({ draftId }: { draftId: string }) {
   const [running, setRunning] = useState<{ done: number; total: number } | null>(null);
   // Décision de PA (2026-12-12) : après validation, préparer la veille que l'assistant de la personne fera tourner.
   const [prepareWatch, setPrepareWatch] = useState(true);
+  // Fiches à reprendre (admins de la plateforme) : préchoisi quand l'assistant l'a demandé (`a_reprendre`).
+  const { isAdmin: platformAdmin } = useUserRoles(userId || undefined);
+  const [holdChoice, setHoldChoice] = useState<boolean | null>(null);
   // Images dont l'adresse ne mène à rien : jamais reprises.
   const [broken, setBroken] = useState<Set<string>>(() => new Set());
   const markBroken = (url: string) => setBroken((prev) => (prev.has(url) ? prev : new Set(prev).add(url)));
@@ -337,15 +342,18 @@ function DraftReview({ draftId }: { draftId: string }) {
   const setQuest = (qi: number, patch: Partial<IntegrationSelection["quests"][number]>) =>
     setSelection((s) => s && { ...s, quests: s.quests.map((q, i) => (i === qi ? { ...q, ...patch } : q)) });
 
+  const holdForPi = platformAdmin && (holdChoice ?? !!dossier?.a_reprendre);
   const validate = async () => {
     if (!dossier || !applied || !draft || !parsed?.ok || !validable) return;
     setRunning({ done: 0, total: 1 });
     try {
-      const { guildId, companyId, questIds } = await applyIntegration({
+      const { guildId, companyId, questIds, heldFailed } = await applyIntegration({
         client: supabase as any, userId, draftId: draft.id, rawPayload: draft.payload, dossier,
         progress: parsed.progress, decision: decision as any, company: companyDecision as any, territoryId: territory?.id ?? null, selection: applied,
+        holdForPi,
         onStep: (done, total) => setRunning({ done, total }),
       });
+      if (heldFailed.length) toast.error(t("stewardship.holdFailed"), { description: t(`stewardship.errors.${heldFailed[0]}`) });
       const created = guildId ? `/guilds/${guildId}` : `/companies/${companyId}`;
       const hasNext = !!nextToReview(navRows, draftId);
       toast.success(t("integrationReview.done"), hasNext
@@ -823,6 +831,8 @@ function DraftReview({ draftId }: { draftId: string }) {
           </div>
           <Switch id="prepare-watch" checked={prepareWatch} onCheckedChange={setPrepareWatch} />
         </section>
+
+        <HoldForPiSwitch id="integration-hold-for-pi" checked={holdForPi} onCheckedChange={setHoldChoice} />
 
         {(dossier.manquant.length > 0 || later.length > 0) && (
           <section className="rounded-2xl border border-dashed border-border p-4 space-y-2 text-sm">

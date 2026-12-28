@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import fr from "@/i18n/fr.json";
 import en from "@/i18n/en.json";
+import { parseDossier, INTEGRATION_GUIDE } from "@/lib/integration/format";
 import {
-  STEWARDSHIP_ERRORS, stewardshipChanges, stewardshipErrorKey, stewardshipState, type StewardableGuild,
+  holdGuildForPi, STEWARDSHIP_ERRORS, stewardshipChanges, stewardshipErrorKey, stewardshipState, type StewardableGuild,
 } from "@/lib/guildStewardship";
 
 const g = (id: string, over: Partial<StewardableGuild> = {}): StewardableGuild => ({
@@ -88,6 +89,28 @@ describe("migration de l'intendance", () => {
     for (const c of codes) {
       expect((fr.stewardship.errors as Record<string, string>)[c], c).toBeTruthy();
       expect((en.stewardship.errors as Record<string, string>)[c], c).toBeTruthy();
+    }
+  });
+});
+
+describe("création au nom de Pi", () => {
+  it("rend la clé du refus, ou rien quand le passage à Pi réussit", async () => {
+    const ok = { rpc: () => Promise.resolve({ error: null }) };
+    const refused = { rpc: () => Promise.resolve({ error: { message: "stewardship.not_allowed" } }) };
+    expect(await holdGuildForPi(ok, "g1")).toBeNull();
+    expect(await holdGuildForPi(refused, "g1")).toBe("not_allowed");
+  });
+
+  it("un dossier peut demander « à reprendre », et le guide dit quand", () => {
+    const r = parseDossier({ format: "ctg-integration/0.1", organisation: { nom: "Réseau" }, a_reprendre: true });
+    expect(r.ok && r.dossier.a_reprendre).toBe(true);
+    expect(INTEGRATION_GUIDE).toContain("a_reprendre: true");
+  });
+
+  it("a ses textes en français et en anglais", () => {
+    for (const k of ["holdTitle", "holdHint", "holdFailed", "heldToast"]) {
+      expect((fr.stewardship as Record<string, unknown>)[k], k).toBeTruthy();
+      expect((en.stewardship as Record<string, unknown>)[k], k).toBeTruthy();
     }
   });
 });

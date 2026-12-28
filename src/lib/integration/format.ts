@@ -128,6 +128,8 @@ export const integrationSchema = z.object({
   quetes: z.array(questSchema).max(30).default([]),
   acteurs: z.array(actorSchema).max(30).default([])
     .describe("Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."),
+  a_reprendre: z.boolean().optional()
+    .describe("Only when the person is a platform admin who brings in a network on someone else's behalf and asked for it: the guilds this dossier creates are held for Pi until someone from the network claims them. The review page preselects it; others never see it."),
   manquant: z.array(z.string().trim().min(1).max(120)).max(30).default([])
     .describe("What was looked for and not found (logo, budget…). Those fields stay empty on the platform."),
 }).passthrough();
@@ -271,5 +273,6 @@ export const INTEGRATION_GUIDE = [
   "4. Do not include people's personal details. Invitations, know-how and meetings come in later versions of the format and are ignored for now.",
   "5. Call find_existing first, with the titles of its projects: if the network, a guild of it, one of its projects or its territory already exists, reuse its exact name and the territory's official code; existing projects are linked, not created again.",
   "6. Then call propose_integration with the dossier and give the person the review link it returns.",
+  "7. A platform admin who brings in a network they do not run themselves (to be taken over by its members later) can ask for `a_reprendre: true`: the guilds created are held for Pi, stay out of the admin's home, and the network claims them. Set it only when the person asks.",
   `Need categories: ${NEED_CATEGORY_VALUES.join(", ")}. Organisation types: ${ORGANISATION_TYPES.join(", ")}. Carriers: ${PORTEURS.join(", ")}. Project forms: ${PROJECT_FORMS.join(", ")}. Actor roles: ${ACTOR_ROLES.join(", ")}. Quest states: ${QUEST_STATES.join(", ")}.`,
 ].join("\n");

@@ -19348,6 +19348,10 @@
       "already_claimable": "elle est déjà à revendiquer (fiche importée)",
       "paid_members": "des adhésions ou des sièges payés sont en cours",
       "pending_claims": "une revendication attend votre réponse sur sa page"
-    }
+    },
+    "holdTitle": "Au nom de Pi, à reprendre",
+    "holdHint": "Réservé aux admins de la plateforme. La guilde est créée avec vos droits, puis tenue pour Pi : elle reste hors de votre accueil et de vos parcours, sans $CTG de création, jusqu'à ce qu'une personne la revendique. Vos veilles peuvent continuer de l'alimenter.",
+    "holdFailed": "Guilde créée à votre nom : le passage à Pi a été refusé",
+    "heldToast": "Guilde créée et tenue pour Pi"
   }
 }

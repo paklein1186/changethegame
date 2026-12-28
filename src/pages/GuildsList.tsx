@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { HoldForPiSwitch } from "@/components/guild/HoldForPiSwitch";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { GuildType } from "@/types/enums";
@@ -47,6 +48,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
   const [gDesc, setGDesc] = useState("");
   const [gType, setGType] = useState<GuildType>(GuildType.GUILD);
   const [gDraft, setGDraft] = useState(false);
+  const [gPi, setGPi] = useState(false);
 
   const isAdm = checkIsGlobalAdmin(currentUser.email);
   const { data: guildsData, isLoading } = useGuilds();
@@ -76,10 +78,11 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
   const handleCreate = async () => {
     if (!gName.trim()) return;
     try {
-      await createGuildMut.mutateAsync({ name: gName, description: gDesc, type: gType, isDraft: gDraft });
+      const created: any = await createGuildMut.mutateAsync({ name: gName, description: gDesc, type: gType, isDraft: gDraft, holdForPi: gPi });
       setCreateOpen(false);
-      setGName(""); setGDesc(""); setGType(GuildType.GUILD); setGDraft(false);
-      toast({ title: t("uiGuildsList.guildCreated"), description: `${gName} is now live.` });
+      setGName(""); setGDesc(""); setGType(GuildType.GUILD); setGDraft(false); setGPi(false);
+      if (created?.hold_error) toast({ title: t("stewardship.holdFailed"), description: t(`stewardship.errors.${created.hold_error}`), variant: "destructive" });
+      else toast({ title: t(created?.held_for_pi ? "stewardship.heldToast" : "uiGuildsList.guildCreated"), description: gName });
     } catch (err: any) {
       // Au-delà des guildes incluses dans le plan, la base refuse : on propose de payer en crédits puis de recommencer.
       if (guildGate.handleError(err, handleCreate)) return;
@@ -120,6 +123,7 @@ export default function GuildsList({ bare, hideFilters, externalFilters, externa
             <label className="text-sm font-medium">{t("uiGuildsList.saveAsDraft")}</label>
             <Switch checked={gDraft} onCheckedChange={setGDraft} />
           </div>
+          <HoldForPiSwitch checked={gPi} onCheckedChange={setGPi} />
           <Button onClick={handleCreate} disabled={!gName.trim() || createGuildMut.isPending} className="w-full">
             {createGuildMut.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
             {t("uiGuildsList.createGuild")}

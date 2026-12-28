@@ -19,6 +19,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { readSiteWith, siteReadingErrorText } from "@/lib/siteReading";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { HoldForPiSwitch } from "@/components/guild/HoldForPiSwitch";
 import { useTopics, useTerritories, useCreateGuild } from "@/hooks/useSupabaseData";
 import { usePlanExtraGate } from "@/components/plans/PlanExtraDialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -98,6 +99,7 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
   const [joinPolicy, setJoinPolicy] = useState<string>(GuildJoinPolicy.OPEN);
   const [universeVisibility, setUniverseVisibility] = useState("both");
   const [isDraft, setIsDraft] = useState(false);
+  const [holdForPi, setHoldForPi] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | undefined>();
   const [bannerUrl, setBannerUrl] = useState<string | undefined>();
   const [scrapedTopicIds, setScrapedTopicIds] = useState<string[]>([]);
@@ -113,7 +115,7 @@ export function EntityCreationWizard({ open, onOpenChange, initialKind }: Entity
     setSelectedTopicIds([]); setSelectedTerritoryIds([]);
     setScrapedTopicIds([]); setScrapedTerritoryIds([]);
     setJoinPolicy(GuildJoinPolicy.OPEN); setUniverseVisibility("both");
-    setIsDraft(false); setLogoUrl(undefined); setBannerUrl(undefined);
+    setIsDraft(false); setHoldForPi(false); setLogoUrl(undefined); setBannerUrl(undefined);
     setIsSubmitting(false); setAiLoading(false);
   }, [initialKind]);
 
@@ -273,6 +275,7 @@ Respond ONLY in this exact JSON format, no markdown:
           description: (description || mission).trim() || undefined,
           type: guildType,
           isDraft,
+          holdForPi: kind === "guild" && holdForPi,
         });
         if (selectedTopicIds.length > 0) {
           await supabase.from("guild_topics").insert(
@@ -333,7 +336,9 @@ Respond ONLY in this exact JSON format, no markdown:
           sort_order: 0,
         } as any);
 
-        toast({ title: t("uiEntityCreationWizard.guildCreated"), description: `${name} is ready.` });
+        const hold = guild as { held_for_pi?: boolean; hold_error?: string | null };
+        if (hold.hold_error) toast({ title: t("stewardship.holdFailed"), description: t(`stewardship.errors.${hold.hold_error}`), variant: "destructive" });
+        else toast({ title: t(hold.held_for_pi ? "stewardship.heldToast" : "uiEntityCreationWizard.guildCreated"), description: name });
         handleOpenChange(false);
         navigate(`/guilds/${guild.id}`);
       } else if (kind === "company") {
@@ -645,6 +650,7 @@ Respond ONLY in this exact JSON format, no markdown:
               </div>
               <Switch checked={isDraft} onCheckedChange={setIsDraft} />
             </div>
+            {kind === "guild" && <HoldForPiSwitch checked={holdForPi} onCheckedChange={setHoldForPi} id="wizard-hold-for-pi" />}
           </div>
         );
 
