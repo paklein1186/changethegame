@@ -781,6 +781,10 @@
                   "default": [],
                   "description": "Outside actors of the projects (funders such as an ethical bank, partners, sponsors, places): those already on changethegame are linked to the projects once they agree. For the others, if the person keeps them, a public page with no manager is created when they validate, which the organisation can claim; the person also gets an invitation to send."
                 },
+                "a_reprendre": {
+                  "type": "boolean",
+                  "description": "Only when the person is a platform admin who brings in a network on someone else's behalf and asked for it: the guilds this dossier creates are held for Pi until someone from the network claims them. The review page preselects it; others never see it."
+                },
                 "manquant": {
                   "type": "array",
                   "items": {
