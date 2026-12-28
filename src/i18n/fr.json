@@ -4370,7 +4370,9 @@
     "refuse": "Refuser",
     "accepted": "Demande acceptée.",
     "refused": "Demande refusée.",
-    "decideFailed": "La décision n'a pas pu être enregistrée."
+    "decideFailed": "La décision n'a pas pu être enregistrée.",
+    "noticePi": "Cette fiche attend une personne pour la reprendre : elle a été préparée par l'équipe de changethegame. Vous portez ce collectif ? Revendiquez-la.",
+    "noticePiSteward": "Vous tenez cette fiche pour Pi en attendant qu'une personne la reprenne : vous gardez vos droits, et elle n'apparaît pas dans votre accueil."
   },
   "guildCard": {
     "place": "Lieu",
@@ -19314,6 +19316,38 @@
       "not_found": "Personne ou guilde introuvable.",
       "not_pending": "Cette demande a déjà reçu une réponse.",
       "invalid": "Choix invalide."
+    }
+  },
+  "stewardship": {
+    "tab": "Fiches que je tiens",
+    "tabAll": "Toutes les guildes",
+    "title": "Laisser reprendre mes guildes",
+    "explain": "Cochez les guildes que vous espérez voir reprises par d'autres. Elles passent à Pi : vous en restez l'intendant (vos droits, vos veilles et votre assistant continuent de les alimenter), mais elles et leurs quêtes sortent de votre accueil et de vos parcours, et on ne vous propose pas leurs besoins.",
+    "explainClaim": "Quand une personne revendique une guilde cochée et que vous l'acceptez, elle en devient créatrice avec toutes ses quêtes, et vous redevenez simple membre. Décocher rend la guilde tant que personne ne l'a demandée.",
+    "loading": "Chargement de vos guildes…",
+    "loadFailed": "Vos guildes n'ont pas pu se charger.",
+    "counts": "{{total}} guildes, {{stewarded}} tenues pour Pi",
+    "checkAll": "Tout cocher",
+    "save": "Enregistrer ({{release}} à passer à Pi, {{restore}} à reprendre)",
+    "saved_one": "{{count}} guilde mise à jour",
+    "saved_other": "{{count}} guildes mises à jour",
+    "someFailed_one": "{{count}} guilde n'a pas pu changer",
+    "someFailed_other": "{{count}} guildes n'ont pas pu changer",
+    "toggle": "Laisser reprendre {{name}}",
+    "figures": "{{members}} membres · {{quests}} quêtes · {{needs}} besoins ouverts",
+    "pendingClaims_one": "{{count}} demande",
+    "pendingClaims_other": "{{count}} demandes",
+    "state": {
+      "stewarded": "Tenue pour Pi",
+      "paid": "Adhésions payées en cours",
+      "claimable_elsewhere": "Déjà à revendiquer"
+    },
+    "errors": {
+      "not_allowed": "vous n'administrez pas cette guilde, ou vous n'êtes pas admin de la plateforme",
+      "not_found": "guilde introuvable",
+      "already_claimable": "elle est déjà à revendiquer (fiche importée)",
+      "paid_members": "des adhésions ou des sièges payés sont en cours",
+      "pending_claims": "une revendication attend votre réponse sur sa page"
     }
   }
 }
