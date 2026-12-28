@@ -200,10 +200,9 @@
 - [x] 20270118090000 (facettes, 0172) et 20270118160000 (une voix par membre, 0173) appliquées, one_vote_per_member passe
 - [x] Import AGORA lancé (miroir 0174, script gardé dans supabase/imports) après ajout de România et Nederland aux territoires
 
-## Publication PR 354, 356 et 357 (28/12)
+## Publication PR 354 à 362 (28/12)
 - [x] Appliquer need_handlers à l’identique (0226).
-- [ ] Appliquer guild_stewardship : version PR 360, main 2c5b67a0, essayée une fois le 28/12 à 18:59 UTC ; bloquée par 42804 « UNION types uuid and text cannot be matched », position 16893. Arrêt demandé : aucune seconde migration, aucun redéploiement ni publication ; attend la correction de PA.
-- [ ] Vérifier les huit fonctions et les mesures après migration : attend guild_stewardship. Avant : my_active_quests 89,756 ms / 12 120 blocs ; my_guilds_activity 98,520 ms / 2 547 blocs.
-- [x] Vérifier que la validation unique des 463 besoins a déjà été exécutée ; ne pas la rejouer.
-- [ ] Republier : suspendu après l’échec de guild_stewardship.
-- [x] Rappeler le bilan du passage de 16:20 (60 besoins traduits, correspondances interrompues, aucun gel).
+- [x] Appliquer guild_stewardship et need_response_task depuis a21f193b à l’identique (0227, 0228), le 28/12 à 19:12 UTC.
+- [ ] Vérifier les tables, règles, sept indicateurs et mesures avec le compte de PA en transaction annulée.
+- [ ] Republier main a21f193b ou plus récent, incluant le MCP (43 outils).
+- [x] Ne lancer ni release_guild_to_pi, ni attach_need_handler, ni decide_quest_proposal.

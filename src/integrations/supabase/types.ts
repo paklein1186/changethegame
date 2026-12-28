@@ -7206,6 +7206,34 @@ export type Database = {
           },
         ]
       }
+      guild_stewardships: {
+        Row: {
+          guild_id: string
+          previous_agent_id: string | null
+          previous_claimed_at: string | null
+          previous_claimed_by: string | null
+          started_at: string
+          steward_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          guild_id: string
+          previous_agent_id?: string | null
+          previous_claimed_at?: string | null
+          previous_claimed_by?: string | null
+          started_at?: string
+          steward_user_id: string
+        }
+        Update: {
+          guild_id?: string
+          previous_agent_id?: string | null
+          previous_claimed_at?: string | null
+          previous_claimed_by?: string | null
+          started_at?: string
+          steward_user_id?: string
+        }
+        Relationships: []
+      }
       guild_territories: {
         Row: {
           guild_id: string
@@ -9985,6 +10013,25 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_agents: {
+        Row: {
+          agent_id: string
+          created_at: string
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id: string
+          created_at?: string
+          key: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          key?: string
+        }
+        Relationships: []
+      }
       platform_commission_settings: {
         Row: {
           apply_plan_discount: boolean
@@ -12092,6 +12139,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      quest_subtask_need_links: {
+        Row: {
+          created_at: string
+          need_id: string
+          proposal_id: string
+          quest_id: string
+          subtask_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          need_id: string
+          proposal_id: string
+          quest_id: string
+          subtask_id: string
+        }
+        Update: {
+          created_at?: string
+          need_id?: string
+          proposal_id?: string
+          quest_id?: string
+          subtask_id?: string
+        }
+        Relationships: []
       }
       quest_subtasks: {
         Row: {
@@ -16745,6 +16817,10 @@ export type Database = {
         Args: { p_id: string; p_reason?: string }
         Returns: undefined
       }
+      end_guild_stewardship: {
+        Args: { p_guild_id: string; p_new_lead: string }
+        Returns: undefined
+      }
       end_plan_subscription: {
         Args: { p_stripe_subscription_id: string }
         Returns: Json
@@ -17571,6 +17647,7 @@ export type Database = {
         Args: { _guild_id: string; _user_id: string }
         Returns: boolean
       }
+      guild_held_for_pi: { Args: { p_guild_id: string }; Returns: boolean }
       guild_inbox_readers: { Args: { p_guild_id: string }; Returns: string[] }
       guild_leave_apply: {
         Args: { p_guild: string; p_user: string }
@@ -17662,6 +17739,7 @@ export type Database = {
         Args: { _end: string; _status: string }
         Returns: boolean
       }
+      guild_stewarded_by_me: { Args: { p_guild_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -18221,6 +18299,22 @@ export type Database = {
           used: boolean
         }[]
       }
+      my_stewardable_guilds: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claimable_elsewhere: boolean
+          created_at: string
+          guild_id: string
+          logo_url: string
+          members: number
+          name: string
+          open_needs: number
+          paid: boolean
+          pending_claims: number
+          quests: number
+          stewarded: boolean
+        }[]
+      }
       my_structure_payers: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -18242,6 +18336,10 @@ export type Database = {
       }
       need_handler_name: {
         Args: { p_id: string; p_type: string }
+        Returns: string
+      }
+      need_response_create_task: {
+        Args: { p_proposal_id: string }
         Returns: string
       }
       need_response_detail: { Args: { p_proposal_id: string }; Returns: Json }
@@ -19059,6 +19157,7 @@ export type Database = {
         Args: { _affiliation_id: string }
         Returns: undefined
       }
+      release_guild_to_pi: { Args: { p_guild_id: string }; Returns: undefined }
       release_pending_trust_xp: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -19161,6 +19260,10 @@ export type Database = {
       respond_territory_stewardship_invitation: {
         Args: { p_accept: boolean; p_request_id: string }
         Returns: string
+      }
+      restore_guild_from_pi: {
+        Args: { p_guild_id: string }
+        Returns: undefined
       }
       restore_quest_coins_escrow: {
         Args: Record<PropertyKey, never>
