@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addWidget, defaultWidgets, missingWidgets, moveWidget, removeWidget, sanitizeWidgets, toggleWidgetSize } from "@/lib/homeWidgets";
+import { displayedSizes, pairHalves, addWidget, defaultWidgets, missingWidgets, moveWidget, removeWidget, sanitizeWidgets, toggleWidgetSize } from "@/lib/homeWidgets";
 
 describe("accueil en widgets", () => {
   it("part de l'ordre selon le profil, « À traiter » en tête", () => {
@@ -26,5 +26,22 @@ describe("accueil en widgets", () => {
     expect(addWidget(base, "quests")).toBe(base);
     expect(toggleWidgetSize(base, "quests")[1].size).toBe("half");
     expect(missingWidgets(base)).not.toContain("quests");
+  });
+});
+
+describe("grille de l'accueil", () => {
+  const w = (id: string, size: "half" | "full") => ({ id, size }) as any;
+  it("met deux demi-largeurs voisines côte à côte, une demi-largeur seule sur toute la ligne", () => {
+    expect(displayedSizes([w("a", "half"), w("b", "half"), w("c", "half"), w("d", "full")])).toEqual(["half", "half", "full", "full"]);
+    expect(displayedSizes([w("a", "half"), w("b", "full"), w("c", "half")])).toEqual(["full", "full", "full"]);
+  });
+  it("rapproche les demi-largeurs par deux sans déplacer les pleines largeurs", () => {
+    const list = [w("a", "full"), w("b", "half"), w("c", "full"), w("d", "half"), w("e", "half")];
+    expect(pairHalves(list).map((x) => x.id)).toEqual(["a", "b", "d", "c", "e"]);
+  });
+  it("l'arrangement par défaut ne laisse aucune demi-largeur seule, sauf la dernière s'il y en a un nombre impair", () => {
+    const sizes = displayedSizes(defaultWidgets(null));
+    const halves = defaultWidgets(null).filter((x) => x.size === "half").length;
+    expect(sizes.filter((s) => s === "half").length).toBe(halves - (halves % 2));
   });
 });
