@@ -5950,7 +5950,8 @@
     "volunteers": "Volunteers",
     "met": "Met",
     "category": "Category",
-    "place": "Place"
+    "place": "Place",
+    "offerPreview": "Preview: the person would see this button, but nothing is sent from a preview."
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "New proposal on your quest",
@@ -16155,6 +16156,26 @@
     "guildDuesReminder": {
       "title": "Dues for {{guild}} to decide",
       "body": "{{guild}} has no dues rule yet. Choose: no dues, in euros or in Coins. Without dues it stays open and participatory; this reminder stops as soon as you choose."
+    },
+    "needHandlerRequest": {
+      "title": "A need is proposed to you",
+      "body": "{{actor}} asks you to take on “{{need}}” in “{{quest}}”"
+    },
+    "needHandlerRequestGuild": {
+      "title": "A need proposed to {{guild}}",
+      "body": "{{actor}} asks {{guild}} to take on “{{need}}” in “{{quest}}”"
+    },
+    "needHandlerAssigned": {
+      "title": "A need is entrusted to you",
+      "body": "{{actor}} entrusted you with “{{need}}” in “{{quest}}”"
+    },
+    "needHandlerAccepted": {
+      "title": "Need taken on",
+      "body": "{{handler}} is taking on “{{need}}” in “{{quest}}”"
+    },
+    "needHandlerDeclined": {
+      "title": "Need not taken on",
+      "body": "{{handler}} is not taking on “{{need}}” in “{{quest}}”"
     }
   },
   "guildDelete": {
@@ -19261,6 +19282,41 @@
     "sizeHalf": "Half width",
     "sizeFull": "Full width",
     "halfAlone": "Alone on its row, it will widen: put another half-width widget right before or after it."
+  },
+  "needHandler": {
+    "attach": "Assign",
+    "someone": "Someone",
+    "takenBy": "Taken on by",
+    "requestSent": "Request sent to",
+    "askedYou": "You are asked to take on this need.",
+    "askedGuild": "{{guild}} is asked to take on this need.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "remove": "Remove",
+    "withdraw": "Stop handling it",
+    "failed": "The need could not be assigned",
+    "acceptedToast": "You are taking on this need",
+    "declinedToast": "Request declined",
+    "attachedToast": "Need assigned",
+    "requestedToast": "Request sent: the name will appear once it is accepted",
+    "dialogTitle": "Who is taking care of this need?",
+    "dialogDesc": "“{{need}}”: choose the person or guild taking it on.",
+    "team": "Quest team and guild (assigned right away)",
+    "someoneElse": "Another person or guild",
+    "someoneElseHint": "They receive a request and appear only once they accept.",
+    "searchPerson": "Search for a person…",
+    "searchGuild": "Search for a guild…",
+    "direct": "Right away",
+    "onRequest": "On request",
+    "errors": {
+      "not_allowed": "Only the quest's leads can assign a need.",
+      "cannot_see_quest": "This person cannot see the quest's content: add them to the register first.",
+      "need_met": "This need is already met.",
+      "need_not_found": "This need no longer exists.",
+      "not_found": "Person or guild not found.",
+      "not_pending": "This request has already been answered.",
+      "invalid": "Invalid choice."
+    }
   },
   "stewardship": {
     "tab": "Pages I hold",

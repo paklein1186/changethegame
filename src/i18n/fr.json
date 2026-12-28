@@ -5950,7 +5950,8 @@
     "volunteers": "Bénévoles",
     "met": "Satisfait",
     "category": "Catégorie",
-    "place": "Lieu"
+    "place": "Lieu",
+    "offerPreview": "Aperçu : la personne verrait ce bouton, mais rien ne s'envoie depuis un aperçu."
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "Nouvelle proposition sur votre quête",
@@ -16155,6 +16156,26 @@
     "guildDuesReminder": {
       "title": "Cotisation de {{guild}} à décider",
       "body": "{{guild}} n'a pas encore de règle de cotisation. Choisissez : pas de cotisation, en euros ou en Coins. Sans cotisation, elle reste ouverte et participative ; ce rappel s'arrête dès votre choix."
+    },
+    "needHandlerRequest": {
+      "title": "On vous propose un besoin",
+      "body": "{{actor}} vous propose de prendre en charge « {{need}} » dans « {{quest}} »"
+    },
+    "needHandlerRequestGuild": {
+      "title": "Un besoin proposé à {{guild}}",
+      "body": "{{actor}} propose à {{guild}} de prendre en charge « {{need}} » dans « {{quest}} »"
+    },
+    "needHandlerAssigned": {
+      "title": "Un besoin vous est confié",
+      "body": "{{actor}} vous a confié « {{need}} » dans « {{quest}} »"
+    },
+    "needHandlerAccepted": {
+      "title": "Besoin pris en charge",
+      "body": "{{handler}} prend en charge « {{need}} » dans « {{quest}} »"
+    },
+    "needHandlerDeclined": {
+      "title": "Besoin non pris en charge",
+      "body": "{{handler}} ne prend pas en charge « {{need}} » dans « {{quest}} »"
     }
   },
   "guildDelete": {
@@ -19261,6 +19282,41 @@
     "sizeHalf": "Demi-largeur",
     "sizeFull": "Pleine largeur",
     "halfAlone": "Seul sur sa ligne, il s'élargira : placez un autre widget en demi-largeur juste avant ou après."
+  },
+  "needHandler": {
+    "attach": "Rattacher",
+    "someone": "Quelqu'un",
+    "takenBy": "Pris en charge par",
+    "requestSent": "Demande envoyée à",
+    "askedYou": "On vous propose de prendre en charge ce besoin.",
+    "askedGuild": "On propose à {{guild}} de prendre en charge ce besoin.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "remove": "Retirer",
+    "withdraw": "Ne plus m'en occuper",
+    "failed": "Le rattachement n'a pas pu se faire",
+    "acceptedToast": "Vous prenez ce besoin en charge",
+    "declinedToast": "Demande refusée",
+    "attachedToast": "Besoin rattaché",
+    "requestedToast": "Demande envoyée : le nom apparaîtra une fois la demande acceptée",
+    "dialogTitle": "Qui s'occupe de ce besoin ?",
+    "dialogDesc": "« {{need}} » : désignez la personne ou la guilde qui le prend en charge.",
+    "team": "Équipe et guilde de la quête (rattachées tout de suite)",
+    "someoneElse": "Une autre personne ou guilde",
+    "someoneElseHint": "Elle reçoit une demande et n'apparaît qu'après avoir accepté.",
+    "searchPerson": "Chercher une personne…",
+    "searchGuild": "Chercher une guilde…",
+    "direct": "Tout de suite",
+    "onRequest": "Sur demande",
+    "errors": {
+      "not_allowed": "Seuls les responsables de la quête rattachent un besoin.",
+      "cannot_see_quest": "Cette personne ne voit pas le contenu de la quête : ajoutez-la d'abord au registre.",
+      "need_met": "Ce besoin est déjà satisfait.",
+      "need_not_found": "Ce besoin n'existe plus.",
+      "not_found": "Personne ou guilde introuvable.",
+      "not_pending": "Cette demande a déjà reçu une réponse.",
+      "invalid": "Choix invalide."
+    }
   },
   "stewardship": {
     "tab": "Fiches que je tiens",
