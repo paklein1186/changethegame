@@ -30,7 +30,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // même modèle que l'index de recherche (1536 dimensions)
 const CHAT_MODEL = "google/gemini-3-flash-preview";
 const TIME_BUDGET_MS = 125_000;
-const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120, sectors: 120, needTranslations: 160 };
+const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120, sectors: 120, needTranslations: 60 };
 const SIM_MIN = 0.36;     // similarité minimale entre un besoin et une capacité
 const SCORE_MIN = 0.42;   // score minimal pour proposer une correspondance
 const PER_NEED = 4;       // correspondances gardées par besoin
@@ -477,10 +477,14 @@ serve(async (req) => {
       q = table === "quest_needs" ? q.neq("status", "MET") : q.eq("status", "suggested");
       if (target.questId) q = q.eq("quest_id", target.questId);
       const { data: rows } = await q;
-      for (let i = 0; i < (rows ?? []).length && timeLeft() > 45_000; i += 40) {
-        const batch = rows!.slice(i, i + 40) as any[];
-        const res = await callTool(apiKey, NEED_TRANSLATE_SYSTEM,
-          batch.map((n, k) => `[${k + 1}] ${n[titleCol]}${n[textCol] ? ` — ${String(n[textCol]).slice(0, 600)}` : ""}`).join("\n"),
+      // Lots de 15, textes coupés à 400 signes : le 28/12, un lot de 40 a dépassé les 60 s de l'appel et arrêté l'étape.
+      // Un lot raté est noté et le suivant part quand même ; 60 besoins par passage horaire, pour ménager la base.
+      for (let i = 0; i < (rows ?? []).length && timeLeft() > 45_000; i += 15) {
+        const batch = rows!.slice(i, i + 15) as any[];
+        let res: any;
+        try {
+          res = await callTool(apiKey, NEED_TRANSLATE_SYSTEM,
+            batch.map((n, k) => `[${k + 1}] ${n[titleCol]}${n[textCol] ? ` — ${String(n[textCol]).slice(0, 400)}` : ""}`).join("\n"),
           "report_translations", {
             type: "object",
             properties: {
@@ -498,15 +502,23 @@ serve(async (req) => {
             },
             required: ["items"],
           });
-        for (const it of res.items ?? []) {
+        } catch (e) {
+          fail(`traductions ${table} (lot ${i / 15 + 1})`, e);
+          if ((e as any)?.status === 429 || (e as any)?.status === 402) break;
+          continue;
+        }
+        for (const it of res?.items ?? []) {
           const n = batch[Number(it.n) - 1];
           if (!n) continue;
           const title = fillMissing(n[titleI18n], i18nFrom(it, "label", 200));
           const text = n[textCol] ? fillMissing(n[textI18n], i18nFrom(it, "description", 800)) : n[textI18n] ?? {};
           if (missingLangs(title).length) continue;
           // Seulement si le texte n'a pas changé entre-temps : sinon la traduction décrirait un ancien texte.
-          await sb.from(table).update({ [titleI18n]: title, [textI18n]: text }).eq("id", n.id).eq(titleCol, n[titleCol]);
-          report.needs_translated++;
+          const { data: saved, error: saveError } = await sb.from(table).update({ [titleI18n]: title, [textI18n]: text })
+            .eq("id", n.id).eq(titleCol, n[titleCol]).select("id");
+          // Compté seulement s'il est enregistré (le texte a pu changer entre-temps).
+          if (saveError) fail(`traduction ${table} ${n.id}`, saveError);
+          else if (saved?.length) report.needs_translated++;
         }
       }
     };
