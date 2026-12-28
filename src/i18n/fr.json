@@ -17008,7 +17008,21 @@
       "delete": "Supprimer",
       "deleted": "Veille supprimée",
       "limitHint": "{{count}} veilles actives au plus : mettez-en une en pause pour en reprendre une autre.",
-      "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci."
+      "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci.",
+      "hintRunning": "Votre assistant fait déjà passer vos veilles. Réglez ici ce qu'il suit et où il cherche : il relit ces réglages à chaque passage.",
+      "recopy": "Recopier la consigne",
+      "recopyHint": "Utile seulement pour changer le rythme de la tâche planifiée dans votre assistant.",
+      "settings": {
+        "followed": "Suivi",
+        "removeQuest": "Ne plus suivre « {{name}} »",
+        "sources": "Sources à parcourir",
+        "removeSource": "Retirer cette source",
+        "addSource": "Adresse d'une source à ajouter",
+        "add": "Ajouter",
+        "other": "Autres sources (privé)",
+        "otherPlaceholder": "Ex. : ma boîte mail pour les messages du réseau, le dossier Drive des partenaires…",
+        "liveHint": "Pris en compte dès le prochain passage, sans recopier la consigne."
+      }
     },
     "pendingBadge": "{{count}} en attente",
     "agents": {
@@ -17020,7 +17034,12 @@
       "viaGuilds": "Via mes guildes ({{count}})",
       "guildAndMore": "{{name}} +{{count}}",
       "free": "Gratuit pour vous"
-    }
+    },
+    "addTo": {
+      "quest": "Ajouts à la quête",
+      "guild": "Ajouts à la guilde"
+    },
+    "tuneWatches": "Régler mes veilles"
   },
   "methodologyProposals": {
     "title_one": "{{count}} méthodologie proposée",
@@ -17318,7 +17337,11 @@
     "urgentCount_one": "{{count}} urgent",
     "urgentCount_other": "{{count}} urgents",
     "otherActions": "Autres actions",
-    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)"
+    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)",
+    "forQuest": "Besoins pour la quête",
+    "alreadyMet": "Déjà réalisé",
+    "alreadyMetHint": "Le besoin existait mais il est déjà couvert : il est ajouté à la quête et marqué pourvu.",
+    "alreadyMetDone": "Ajouté et marqué pourvu"
   },
   "entityEdit": {
     "title_one": "{{count}} modification suggérée",

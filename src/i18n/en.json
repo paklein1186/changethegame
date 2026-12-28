@@ -17008,7 +17008,21 @@
       "delete": "Delete",
       "deleted": "Watch deleted",
       "limitHint": "{{count}} active watches at most: pause one to resume another.",
-      "activeLimit": "You already have {{count}} active watches: pause one before resuming this one."
+      "activeLimit": "You already have {{count}} active watches: pause one before resuming this one.",
+      "hintRunning": "Your assistant already runs your watches. Set here what it follows and where it looks: it rereads these settings on every run.",
+      "recopy": "Copy the instructions again",
+      "recopyHint": "Only needed to change the schedule of the task in your assistant.",
+      "settings": {
+        "followed": "Following",
+        "removeQuest": "Stop following “{{name}}”",
+        "sources": "Sources to check",
+        "removeSource": "Remove this source",
+        "addSource": "Address of a source to add",
+        "add": "Add",
+        "other": "Other sources (private)",
+        "otherPlaceholder": "E.g. my inbox for network messages, the partners' Drive folder…",
+        "liveHint": "Used from the next run, without copying the instructions again."
+      }
     },
     "pendingBadge": "{{count}} waiting",
     "agents": {
@@ -17020,7 +17034,12 @@
       "viaGuilds": "Through my guilds ({{count}})",
       "guildAndMore": "{{name}} +{{count}}",
       "free": "Free for you"
-    }
+    },
+    "addTo": {
+      "quest": "Additions to the quest",
+      "guild": "Additions to the guild"
+    },
+    "tuneWatches": "Tune my watches"
   },
   "methodologyProposals": {
     "title_one": "{{count}} proposed methodology",
@@ -17318,7 +17337,11 @@
     "urgentCount_one": "{{count}} urgent",
     "urgentCount_other": "{{count}} urgent",
     "otherActions": "Other actions",
-    "moreQuests": "Show {{count}} more quests ({{left}} left)"
+    "moreQuests": "Show {{count}} more quests ({{left}} left)",
+    "forQuest": "Needs for the quest",
+    "alreadyMet": "Already done",
+    "alreadyMetHint": "The need was real but is already covered: it is added to the quest and marked as met.",
+    "alreadyMetDone": "Added and marked as met"
   },
   "entityEdit": {
     "title_one": "{{count}} suggested change",

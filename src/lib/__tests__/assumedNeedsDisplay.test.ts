@@ -37,3 +37,17 @@ describe("besoins supposés : affichage digeste", () => {
     expect(filterAssumedGroups(groups, { a: metas.a }, { guild: null, sort: "recent" }).map((g) => g.questId)).toEqual(["a"]);
   });
 });
+
+describe("« Déjà réalisé »", () => {
+  it("ajoute le besoin puis le marque pourvu, et refuse une mise à jour sans effet", async () => {
+    const { markNeedAlreadyMet } = await import("@/lib/assumedNeeds");
+    const calls: string[] = [];
+    const client = (updated: unknown[]) => ({
+      rpc: async (name: string) => { calls.push(name); return { data: "need-1", error: null as unknown }; },
+      from: () => ({ update: (v: any) => ({ eq: () => ({ select: async () => { calls.push(`update:${v.status}`); return { data: updated, error: null as unknown }; } }) }) }),
+    });
+    await expect(markNeedAlreadyMet(client([{ id: "need-1" }]), "s1")).resolves.toBe("need-1");
+    expect(calls).toEqual(["accept_need_suggestion", "update:MET"]);
+    await expect(markNeedAlreadyMet(client([]), "s1")).rejects.toBeTruthy();
+  });
+});
