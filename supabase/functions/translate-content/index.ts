@@ -7,6 +7,21 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+// Ce qu'on peut traduire, et où relire le texte (PA, 2026-12-28). Le texte n'est jamais pris de la requête : il est
+// relu avec les droits de l'appelant, donc on ne traduit que ce qu'on voit, et personne ne peut faire afficher à tous
+// une fausse « traduction ». Une traduction déjà en cache est rendue telle quelle ; la base l'efface quand le texte
+// d'origine change (clear_content_translations).
+const SOURCES: Record<string, { table: string; key: string[]; fields: string[] }> = {
+  QUEST: { table: "quests", key: ["id"], fields: ["title", "description", "ai_summary"] },
+  QUEST_NEED: { table: "quest_needs", key: ["id"], fields: ["title", "description"] },
+  GUILD: { table: "guilds", key: ["id"], fields: ["name", "description"] },
+  COMPANY: { table: "companies", key: ["id"], fields: ["name", "description"] },
+  PROFILE: { table: "profiles_public", key: ["user_id", "id"], fields: ["bio"] },
+  FEED_POST: { table: "feed_posts", key: ["id"], fields: ["content"] },
+};
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_TEXT = 20_000;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -35,16 +50,33 @@ serve(async (req) => {
       });
     }
 
-    const { entityType, entityId, fieldName, text, targetLanguage, audienceUserIds } = await req.json();
+    const { entityType, entityId, fieldName, targetLanguage, audienceUserIds } = await req.json();
+    const reply = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-    if (!text || !targetLanguage || !entityType || !entityId || !fieldName) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (!targetLanguage || !entityType || !entityId || !fieldName) return reply({ error: "Missing required fields" }, 400);
+    const source = SOURCES[String(entityType)];
+    if (!source || !source.fields.includes(String(fieldName)) || !UUID.test(String(entityId))) {
+      return reply({ error: "Not translatable" }, 400);
     }
+    const lang = String(targetLanguage).slice(0, 2).toLowerCase();
+    if (!/^[a-z]{2}$/.test(lang)) return reply({ error: "Unsupported language" }, 400);
 
     const adminClient = createClient(supabaseUrl, supabaseKey);
+
+    // Déjà traduit : rien à refaire (et rien à payer).
+    const { data: cachedRow } = await adminClient.from("content_translations").select("translated_text")
+      .eq("entity_type", entityType).eq("entity_id", entityId).eq("field_name", fieldName).eq("language_code", lang).maybeSingle();
+    if (cachedRow?.translated_text) return reply({ translatedText: cachedRow.translated_text, language: lang, priorityLanguages: [] });
+
+    // Le texte d'origine, relu avec les droits de la personne.
+    let text: string | null = null;
+    for (const key of source.key) {
+      const { data: row, error } = await supabaseAuth.from(source.table).select(String(fieldName)).eq(key, entityId).maybeSingle();
+      if (!error && row) { text = (row as unknown as Record<string, unknown>)[String(fieldName)] as string | null; break; }
+    }
+    if (typeof text !== "string" || !text.trim()) return reply({ error: "Not found" }, 404);
+    text = text.slice(0, MAX_TEXT);
 
     // If audienceUserIds provided, determine priority languages from their spoken languages
     let priorityLanguages: string[] = [];
@@ -78,7 +110,7 @@ serve(async (req) => {
       nl: "Dutch",
     };
 
-    const targetLangName = LANG_NAMES[targetLanguage] || targetLanguage;
+    const targetLangName = LANG_NAMES[lang] || lang;
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -137,7 +169,7 @@ serve(async (req) => {
           entity_type: entityType,
           entity_id: entityId,
           field_name: fieldName,
-          language_code: targetLanguage,
+          language_code: lang,
           translated_text: translatedText,
           translated_by: "AI",
           auto_generated: true,
@@ -154,7 +186,7 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ translatedText, language: targetLanguage, priorityLanguages }),
+      JSON.stringify({ translatedText, language: lang, priorityLanguages }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
