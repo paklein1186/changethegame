@@ -19075,6 +19075,8 @@
     "tasks_one": "{{count}} task to do",
     "tasks_other": "{{count}} tasks to do",
     "suggestions_one": "{{count}} assumed need to review",
-    "suggestions_other": "{{count}} assumed needs to review"
+    "suggestions_other": "{{count}} assumed needs to review",
+    "responses_one": "{{count}} response to a need to decide",
+    "responses_other": "{{count}} responses to needs to decide"
   }
 }

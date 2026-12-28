@@ -19075,6 +19075,8 @@
     "tasks_one": "{{count}} tâche à faire",
     "tasks_other": "{{count}} tâches à faire",
     "suggestions_one": "{{count}} besoin supposé à valider",
-    "suggestions_other": "{{count}} besoins supposés à valider"
+    "suggestions_other": "{{count}} besoins supposés à valider",
+    "responses_one": "{{count}} réponse à un besoin à décider",
+    "responses_other": "{{count}} réponses à des besoins à décider"
   }
 }

@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
-import { Building2, ChevronDown, HandHelping, ListTodo, Sparkles } from "lucide-react";
+import { Building2, ChevronDown, HandHelping, ListTodo, MessageSquareReply, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { questLevelKey, type ActiveQuest } from "@/lib/homeActivity";
 import { groupQuests, isQuestView, isClosedQuest, QUEST_VIEWS, type QuestBoardItem, type QuestGroup, type QuestView } from "@/lib/questBoard";
 import { QuestStarButton } from "@/components/QuestStarButton";
+import { usePendingActions } from "@/hooks/usePendingActions";
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 
 const LEVELS = ["lead", "equipe", "contributeur", "suivi"];
@@ -67,6 +68,14 @@ export function MyQuestsBoard({ userId, pinnedSet }: { userId: string; pinnedSet
     },
   });
 
+  // Réponses à mes besoins qui attendent ma décision, par quête (même source que « À traiter » sur l'accueil).
+  const { data: pendingActions } = usePendingActions(userId);
+  const responsesByQuest = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const a of pendingActions ?? []) if (a.kind === "need_response" && a.context_id) m.set(a.context_id, (m.get(a.context_id) ?? 0) + a.total);
+    return m;
+  }, [pendingActions]);
+
   const items: QuestBoardItem[] = useMemo(() => {
     const live = new Map(active.map((a) => [a.quest_id, a]));
     return rows.map(({ quest, role, access, suggestions }) => {
@@ -85,12 +94,13 @@ export function MyQuestsBoard({ userId, pinnedSet }: { userId: string; pinnedSet
         myOpenTasks: a?.my_open_tasks ?? 0,
         openNeeds: a?.open_needs ?? 0,
         suggestions,
+        responses: responsesByQuest.get(quest.id) ?? 0,
         lastActivity: [quest.updated_at, a?.last_activity_at, quest.created_at].filter(Boolean).sort().pop() ?? null,
         pinned: pinnedSet.has(quest.id),
         isClient: !!quest.company_id,
       };
     });
-  }, [rows, active, pinnedSet, userId]);
+  }, [rows, active, pinnedSet, userId, responsesByQuest]);
 
   const groups = useMemo(() => groupQuests(items, view), [items, view]);
   const ago = (d: string) => formatDistanceToNow(new Date(d), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
@@ -114,6 +124,11 @@ export function MyQuestsBoard({ userId, pinnedSet }: { userId: string; pinnedSet
           </span>
         </span>
         <span className="hidden sm:flex shrink-0 items-center gap-1.5">
+          {q.responses > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground" title={t("questBoard.responses", { count: q.responses })}>
+              <MessageSquareReply className="h-3 w-3" />{q.responses}<span className="sr-only">{t("questBoard.responses", { count: q.responses })}</span>
+            </span>
+          )}
           {q.suggestions > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary" title={t("questBoard.suggestions", { count: q.suggestions })}>
               <Sparkles className="h-3 w-3" />{q.suggestions}<span className="sr-only">{t("questBoard.suggestions", { count: q.suggestions })}</span>
