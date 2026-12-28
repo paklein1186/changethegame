@@ -303,6 +303,10 @@
 
 - An account is deleted only through the `delete-my-account` edge function (the person, Réglages › Compte et données) or `admin-delete-user` (platform admins), both through `_shared/account-deletion.ts`: `account_deletion_blockers` refuses while something remains to settle (sole admin or lead, running payment, confirmed upcoming booking, last superadmin, cooperative share), then `perform_account_deletion` (service role only) erases and anonymises in one transaction, then the sign-in account goes (PA's decisions, 2026-12-15). Never delete a profile or an `auth.users` row another way. Every new table with a `user_id`-like column goes into `account_deletion_plan()`: `delete` if it describes the person, `keep` (or `set_null` for a secondary reference) if others depend on it, and never `ON DELETE NO ACTION` towards `auth.users` or `profiles`. Screens show « Compte supprimé » for an author without a profile through `src/lib/deletedAccount.ts`; never write it into a content field. Rerun `supabase/tests/account_deletion_rls.sql` after touching them.
 
+## Profiles columns
+
+- `profiles` is readable column by column (`GRANT SELECT (…)`): a new column is unreadable until granted, and a SECURITY INVOKER function that reads it fails with 42501 for every signed-in account (`my_home_profile()` on 2026-12-28). Keep a private answer private through a SECURITY DEFINER getter that returns only the caller's row (`my_onboarding_intent()`), never by granting the column to every account.
+
 ## Language
 
 - `profiles.preferred_language` stays empty until the person chooses: at first sign-in the app saves the screen language (`profileLanguageSync` in `src/lib/language.ts`). Never give it a default again: with `'en'` by default, every account created in French from a guild site switched to English.
