@@ -15387,6 +15387,8 @@
       "need_response_other": "{{count}} responses to needs to accept or decline",
       "assistant_proposal_one": "{{count}} proposal from your assistant",
       "assistant_proposal_other": "{{count}} proposals from your assistant",
+      "quest_return_one": "{{count}} return from an adaptation to accept or decline",
+      "quest_return_other": "{{count}} returns from adaptations to accept or decline",
       "entity_edit_one": "{{count}} change suggested for your page",
       "entity_edit_other": "{{count}} changes suggested for your page",
       "territory_steward_one": "{{count}} stewardship request for your territory",
@@ -15417,6 +15419,7 @@
       "quest_proposal": "Decide",
       "need_response": "Decide",
       "assistant_proposal": "Publish",
+      "quest_return": "Decide",
       "entity_edit": "Decide",
       "territory_steward": "Decide",
       "territory_steward_invitation": "Answer",
@@ -15840,6 +15843,14 @@
     "followedUserPost": {
       "title": "New post from someone you follow",
       "body": "{{actor}} published a new post"
+    },
+    "questReturnReceived": {
+      "title": "Feedback on your quest",
+      "body": "“{{reprise}}” shared feedback on “{{quest}}”"
+    },
+    "questReturnAccepted": {
+      "title": "Your feedback was accepted",
+      "body": "The leads of “{{quest}}” accepted your feedback"
     },
     "questProposalSubmitted": {
       "title": "New proposal on your quest",
@@ -18385,6 +18396,75 @@
       "opened": "The quest can be adapted",
       "closed": "The quest can no longer be adapted",
       "failed": "The setting was not saved"
+    }
+  },
+  "questReturns": {
+    "section": "Feedback between this quest and its adaptations",
+    "action": "Share feedback",
+    "intro": "You are writing to the original quest. Its leads decide: nothing is shown or changed there before they agree.",
+    "kindLabel": "What do you want to share?",
+    "kinds": {
+      "learning": "What we learned",
+      "task_new": "A missing task",
+      "task_edit": "Better wording for a task"
+    },
+    "fields": {
+      "worked": "What worked?",
+      "failed": "What didn't work?",
+      "task": "Which task?",
+      "taskNone": "Choose a task",
+      "title": "Title",
+      "description": "Description"
+    },
+    "privacy": "An accepted learning is visible to anyone who reads the quest. Emails and phone numbers we detect are removed; please avoid names too.",
+    "cancel": "Cancel",
+    "submit": "Send",
+    "sentToast": "Feedback sent",
+    "sentHint": "The leads of the original quest will decide.",
+    "failed": "The feedback was not sent",
+    "worked": "Worked:",
+    "failedPart": "Didn't work:",
+    "someReprise": "An adaptation of this quest",
+    "current": "Today",
+    "proposed": "Proposed",
+    "pendingTitle_one": "{{count}} piece of feedback to decide",
+    "pendingTitle_other": "{{count}} pieces of feedback to decide",
+    "pendingIntro": "Quests that grew from yours are sharing what they learned. Nothing changes without your agreement.",
+    "accept": {
+      "learning": "Show",
+      "task_new": "Add the task",
+      "task_edit": "Replace the text"
+    },
+    "decline": "Decline",
+    "accepted": {
+      "learning": "Learning shown",
+      "task_new": "Task added",
+      "task_edit": "Text replaced"
+    },
+    "declined": "Feedback declined",
+    "decideFailed": "The action did not go through",
+    "learnings_one": "{{count}} learning from an adaptation",
+    "learnings_other": "{{count}} learnings from adaptations",
+    "hide": "Stop showing",
+    "hidden": "Learning removed from the page",
+    "sent_one": "{{count}} piece of feedback sent",
+    "sent_other": "{{count}} pieces of feedback sent",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
+    "withdraw": "Withdraw",
+    "withdrawn": "Feedback withdrawn",
+    "errors": {
+      "not_lead": "Only the quest's leads can do this.",
+      "not_public": "Both quests must be published and public.",
+      "content": "The text is empty, too short or too long.",
+      "closed": "The original quest is closed: it no longer accepts new tasks.",
+      "task_gone": "This task no longer exists.",
+      "changed": "The task's text changed in the meantime: read the new version.",
+      "decided": "This feedback has already been handled.",
+      "daily_limit": "Ten pieces of feedback a day at most: try again tomorrow."
     }
   },
   "questEntryMode": {

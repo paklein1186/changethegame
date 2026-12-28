@@ -24,7 +24,7 @@ export function QuestReprise({ questId, userId, canReprise }: {
   const [showAll, setShowAll] = useState(false);
   const { client, key } = useDataClient();
   const { data } = useQuery({
-    queryKey: ["quest-lineage", questId, userId ?? null, key],
+    queryKey: key(["quest-lineage", questId, userId ?? null]),
     queryFn: () => fetchQuestLineage(questId, client),
     retry: false,
   });

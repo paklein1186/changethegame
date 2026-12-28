@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MapPin, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,13 @@ import { matchesSearch } from "@/lib/searchText";
 export type PickedPlace = { id: string; name: string } | null;
 
 /** Un territoire facultatif, cherché parmi ceux du site (lisibles sans compte). */
-export function TerritoryPick({ value, onChange, label }: { value: PickedPlace; onChange: (v: PickedPlace) => void; label?: string }) {
+export function TerritoryPick({ value, onChange, label, missing }: {
+  value: PickedPlace;
+  onChange: (v: PickedPlace) => void;
+  label?: string;
+  /** Montré sous la recherche, pour ajouter un territoire absent (il faut un compte). */
+  missing?: ReactNode;
+}) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const { data: territories = [] } = useTerritories();
@@ -39,6 +45,7 @@ export function TerritoryPick({ value, onChange, label }: { value: PickedPlace; 
               ))}
             </ul>
           )}
+          {search.trim().length >= 2 && missing}
         </>
       )}
     </div>

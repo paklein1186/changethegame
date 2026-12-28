@@ -11952,6 +11952,80 @@ export type Database = {
           },
         ]
       }
+      quest_returns: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          description: string | null
+          failed: string | null
+          id: string
+          kind: string
+          reprise_quest_id: string
+          source_quest_id: string
+          status: string
+          subtask_id: string | null
+          title: string | null
+          worked: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          description?: string | null
+          failed?: string | null
+          id?: string
+          kind: string
+          reprise_quest_id: string
+          source_quest_id: string
+          status?: string
+          subtask_id?: string | null
+          title?: string | null
+          worked?: string | null
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          description?: string | null
+          failed?: string | null
+          id?: string
+          kind?: string
+          reprise_quest_id?: string
+          source_quest_id?: string
+          status?: string
+          subtask_id?: string | null
+          title?: string | null
+          worked?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_returns_reprise_quest_id_fkey"
+            columns: ["reprise_quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_returns_source_quest_id_fkey"
+            columns: ["source_quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_returns_subtask_id_fkey"
+            columns: ["subtask_id"]
+            isOneToOne: false
+            referencedRelation: "quest_subtasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_subtasks: {
         Row: {
           assignee_user_id: string | null
@@ -16446,6 +16520,10 @@ export type Database = {
         Args: { p_actor?: string; p_decision: string; p_proposal_id: string }
         Returns: Json
       }
+      decide_quest_return: {
+        Args: { p_accept: boolean; p_id: string; p_seen?: string }
+        Returns: undefined
+      }
       decide_territory_stewardship: {
         Args: { p_approve: boolean; p_request_id: string }
         Returns: string
@@ -18739,6 +18817,7 @@ export type Database = {
         Args: { p_id: string; p_quest: string; p_type: string }
         Returns: undefined
       }
+      quest_is_public: { Args: { p_quest_id: string }; Returns: boolean }
       quest_is_reprisable: { Args: { p_quest_id: string }; Returns: boolean }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
       quest_lineage: { Args: { p_quest_id: string }; Returns: Json }
@@ -18783,6 +18862,8 @@ export type Database = {
         }
         Returns: Json
       }
+      quest_return_target: { Args: { p_reprise_id: string }; Returns: string }
+      quest_returns_view: { Args: { p_quest_id: string }; Returns: Json }
       quest_team_skills: {
         Args: { p_quest_id: string }
         Returns: {
@@ -19092,6 +19173,18 @@ export type Database = {
         }[]
       }
       send_notifications: { Args: { p_notifications: Json }; Returns: Json }
+      send_quest_return: {
+        Args: {
+          p_description?: string
+          p_failed?: string
+          p_kind: string
+          p_reprise_id: string
+          p_subtask_id?: string
+          p_title?: string
+          p_worked?: string
+        }
+        Returns: string
+      }
       set_ctg_exchange_rate: {
         Args: { p_admin_id: string; p_new_rate: number; p_reason?: string }
         Returns: Json
@@ -19562,6 +19655,7 @@ export type Database = {
         Args: { p_methodology_id: string }
         Returns: undefined
       }
+      withdraw_quest_return: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       api_method: "GET" | "POST" | "STATIC_FILE"
