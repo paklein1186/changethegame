@@ -74,6 +74,14 @@ describe("migration de l'intendance", () => {
     expect(SQL).toContain("REVOKE ALL ON FUNCTION public.end_guild_stewardship(uuid, uuid) FROM PUBLIC, anon, authenticated;");
   });
 
+  it("ne verrouille aucune table existante (refus 55P03 du 28/12)", () => {
+    const code = SQL.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
+    expect(code).not.toMatch(/REFERENCES/);
+    expect([...code.matchAll(/ALTER TABLE public\.([a-z_]+)/g)].map((m) => m[1]).sort())
+      .toEqual(["guild_stewardships", "platform_agents"]);
+    expect(code).not.toMatch(/CREATE (UNIQUE )?INDEX[^;]* ON public\.(?!guild_stewardships|platform_agents)/);
+  });
+
   it("a un texte, en français et en anglais, pour chaque refus", () => {
     const codes = [...new Set([...SQL.matchAll(/'stewardship\.([a-z_]+)'/g)].map((m) => m[1]))].sort();
     expect(codes).toEqual([...STEWARDSHIP_ERRORS].sort());

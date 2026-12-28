@@ -306,7 +306,8 @@ DROP FUNCTION IF EXISTS public.end_guild_stewardship(uuid, uuid);
 DROP FUNCTION IF EXISTS public.restore_guild_from_pi(uuid);
 DROP FUNCTION IF EXISTS public.release_guild_to_pi(uuid);
 DROP FUNCTION IF EXISTS public.guild_stewarded_by_me(uuid);
+DROP FUNCTION IF EXISTS public.guild_held_for_pi(uuid);
 DROP TABLE IF EXISTS public.guild_stewardships;
--- agents.system_key reste : l'agent Pi peut encore porter des fiches.
+-- platform_agents reste : l'agent Pi peut encore porter des fiches.
 
 NOTIFY pgrst, 'reload schema';
