@@ -19184,5 +19184,47 @@
     "suggestions_other": "{{count}} assumed needs to review",
     "responses_one": "{{count}} response to a need to decide",
     "responses_other": "{{count}} responses to needs to decide"
+  },
+  "homeWidgets": {
+    "label": "My dashboard",
+    "customize": "Customize",
+    "done": "Done",
+    "cancel": "Cancel",
+    "saved": "Dashboard saved",
+    "saveFailed": "The dashboard could not be saved. Try again.",
+    "up": "Move “{{name}}” up",
+    "down": "Move “{{name}}” down",
+    "remove": "Remove “{{name}}”",
+    "makeHalf": "Half width",
+    "makeFull": "Full width",
+    "addTitle": "Add a widget",
+    "allAdded": "Every widget is already on your home.",
+    "reset": "Go back to the layout suggested for my profile",
+    "names": {
+      "pending": "To handle",
+      "journeys": "My journeys",
+      "quests": "My active quests",
+      "nextTasks": "My next tasks",
+      "guildShortcuts": "My favourite guilds",
+      "opportunities": "Spotted opportunities",
+      "guildsActivity": "What's moving in my guilds",
+      "news": "News from my network",
+      "digest": "My digest",
+      "inspirations": "Inspirations",
+      "agents": "My agents"
+    },
+    "desc": {
+      "pending": "Requests waiting for your decision.",
+      "journeys": "The next steps of your journeys.",
+      "quests": "Your active quests, sorted your way.",
+      "nextTasks": "The next five tasks assigned to you.",
+      "guildShortcuts": "Your three pinned guilds.",
+      "opportunities": "Needs and quests where you could help.",
+      "guildsActivity": "Posts, new members and quests in your guilds.",
+      "news": "What the people and entities you follow publish.",
+      "digest": "A summary of the last few days.",
+      "inspirations": "Initiatives that might inspire you.",
+      "agents": "Your agents and your guilds' agents."
+    }
   }
 }

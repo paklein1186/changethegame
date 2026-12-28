@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NewsSection } from "@/components/feed/NewsSection";
 import { DigestSections } from "@/components/home/DigestSections";
 import { useTranslation } from "react-i18next";
@@ -11,7 +12,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePiPanel } from "@/hooks/usePiPanel";
 import { HomeNextTasks } from "@/components/home/HomeNextTasks";
 import { useHomeProfile } from "@/hooks/useHomeProfile";
-import { homeBlocks, showIntegrateLink } from "@/lib/homeLayout";
+import { showIntegrateLink } from "@/lib/homeLayout";
+import { useHomeWidgets } from "@/hooks/useHomeWidgets";
+import { addWidget, defaultWidgets, missingWidgets, moveWidget, removeWidget, toggleWidgetSize, type HomeWidget, type WidgetId } from "@/lib/homeWidgets";
+import { MyAgentsStrip } from "@/components/work/MyAgentsStrip";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { ArrowDown, ArrowUp, LayoutGrid, Maximize2, Minimize2, Plus, X } from "lucide-react";
+
+/** Widgets qui ont déjà leur propre carte. */
+const FRAMELESS = new Set<WidgetId>(["agents", "pending", "opportunities"]);
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
@@ -39,12 +49,45 @@ export default function HomeFeed() {
   const { openPiPanel, isOpen: isPiOpen } = usePiPanel();
   // L'ordre des blocs suit ce que la personne porte (audit UX du 28/12, décision de PA).
   const { data: homeProfile } = useHomeProfile(currentUser.id || undefined);
+  // Tableau de bord (décision de PA, 28/12) : l'arrangement enregistré, sinon l'ordre selon le profil.
+  const { saved: savedWidgets, save: saveWidgets } = useHomeWidgets(currentUser.id || undefined);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<HomeWidget[] | null>(null);
+  const widgets = draft ?? savedWidgets ?? defaultWidgets(homeProfile);
+  const finishEditing = async () => {
+    try {
+      if (draft) await saveWidgets(draft);
+      setDraft(null);
+      setEditing(false);
+      toast.success(t("homeWidgets.saved"));
+    } catch {
+      toast.error(t("homeWidgets.saveFailed"));
+    }
+  };
+  const renderWidget = (id: WidgetId) => {
+    const uid = currentUser.id!;
+    switch (id) {
+      case "pending": return <PendingActions userId={uid} />;
+      case "journeys": return <MyJourneys userId={uid} />;
+      case "quests": return <MyActiveQuests userId={uid} />;
+      case "guildShortcuts": return <HomeOnboardingModules userId={uid} guildsOnly />;
+      case "opportunities": return <OpportunitiesPanel asDigest showMapLink initialCount={3} />;
+      case "guildsActivity": return <MyGuildsActivity userId={uid} />;
+      case "news": return <NewsSection scope="me" limit={5} maxAgeDays={NEWS_MAX_AGE_DAYS} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />;
+      case "digest": return <DigestSections userId={uid} />;
+      // Les 5 prochaines tâches ; le tableau complet reste dans Mon espace (audit UX du 28/12).
+      case "nextTasks": return <HomeNextTasks userId={uid} />;
+      case "inspirations": return <Inspirations userId={uid} />;
+      case "agents": return <MyAgentsStrip userId={uid} />;
+      default: return null;
+    }
+  };
   // Pas de « Bienvenue, Guest » pendant le chargement du profil : une ligne grise tant que le nom n'est pas là.
   const firstName = authUser?.name?.split(" ")[0] ?? null;
 
   return (
     <PageShell>
-      <div className={cn("max-w-[960px] mx-auto px-3 sm:px-4 pb-8 space-y-5 sm:space-y-6", isPiOpen ? "pt-4" : "pt-4 sm:pt-6")}>
+      <div className={cn("max-w-[1120px] mx-auto px-3 sm:px-4 pb-10 space-y-6 sm:space-y-8", isPiOpen ? "pt-4" : "pt-4 sm:pt-6")}>
         {/* Une ligne d'accueil, pas un bandeau : ce qui attend la personne passe avant (audit design du 26/12). */}
         {!isPiOpen && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -61,6 +104,16 @@ export default function HomeFeed() {
                   <Network className="h-3.5 w-3.5" />{t("integrateNetwork.homeLink")}
                 </Link>
               )}
+              {editing ? (
+                <>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => { setDraft(null); setEditing(false); }}>{t("homeWidgets.cancel")}</Button>
+                  <Button type="button" size="sm" onClick={() => void finishEditing()}>{t("homeWidgets.done")}</Button>
+                </>
+              ) : (
+                <Button type="button" size="sm" variant="outline" className="gap-1.5 rounded-full" onClick={() => setEditing(true)}>
+                  <LayoutGrid className="h-4 w-4" />{t("homeWidgets.customize")}
+                </Button>
+              )}
               <button
                 onClick={() => openPiPanel()}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
@@ -73,25 +126,55 @@ export default function HomeFeed() {
         )}
 
         {currentUser.id && (
-          <>
-            {homeBlocks(homeProfile).map((block) => {
-              const uid = currentUser.id!;
-              switch (block) {
-                case "pending": return <PendingActions key={block} userId={uid} />;
-                case "journeys": return <MyJourneys key={block} userId={uid} />;
-                case "quests": return <MyActiveQuests key={block} userId={uid} />;
-                case "guildShortcuts": return <HomeOnboardingModules key={block} userId={uid} guildsOnly />;
-                case "opportunities": return <OpportunitiesPanel key={block} asDigest showMapLink initialCount={3} />;
-                case "guildsActivity": return <MyGuildsActivity key={block} userId={uid} />;
-                case "news": return <NewsSection key={block} scope="me" limit={5} maxAgeDays={NEWS_MAX_AGE_DAYS} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />;
-                case "digest": return <DigestSections key={block} userId={uid} />;
-                // Les 5 prochaines tâches ; le tableau complet reste dans Mon espace (audit UX du 28/12).
-                case "tasks": return <HomeNextTasks key={block} userId={uid} />;
-                case "inspirations": return <Inspirations key={block} userId={uid} />;
-                default: return null;
-              }
-            })}
-          </>
+          <section aria-label={t("homeWidgets.label")} className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+            {widgets.map((w, i) => editing ? (
+              <div key={w.id} className={cn("rounded-2xl border-2 border-dashed border-border bg-card/60 p-4", w.size === "full" && "md:col-span-2")}>
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{t(`homeWidgets.names.${w.id}`)}</p>
+                    <p className="text-xs text-muted-foreground">{t(`homeWidgets.desc.${w.id}`)}</p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === 0} aria-label={t("homeWidgets.up", { name: t(`homeWidgets.names.${w.id}`) })}
+                      onClick={() => setDraft(moveWidget(widgets, i, -1))}><ArrowUp className="h-4 w-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" className="h-9 w-9" disabled={i === widgets.length - 1} aria-label={t("homeWidgets.down", { name: t(`homeWidgets.names.${w.id}`) })}
+                      onClick={() => setDraft(moveWidget(widgets, i, 1))}><ArrowDown className="h-4 w-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" className="hidden h-9 w-9 md:inline-flex" aria-label={t(w.size === "full" ? "homeWidgets.makeHalf" : "homeWidgets.makeFull")}
+                      title={t(w.size === "full" ? "homeWidgets.makeHalf" : "homeWidgets.makeFull")}
+                      onClick={() => setDraft(toggleWidgetSize(widgets, w.id))}>{w.size === "full" ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</Button>
+                    <Button type="button" size="icon" variant="ghost" className="h-9 w-9 text-destructive" aria-label={t("homeWidgets.remove", { name: t(`homeWidgets.names.${w.id}`) })}
+                      onClick={() => setDraft(removeWidget(widgets, w.id))}><X className="h-4 w-4" /></Button>
+                  </div>
+                </div>
+              </div>
+            ) : FRAMELESS.has(w.id) ? (
+              <div key={w.id} className={cn("empty:hidden", w.size === "full" && "md:col-span-2")}>{renderWidget(w.id)}</div>
+            ) : (
+              // Une carte par widget, aérée ; vide (rien à montrer), elle disparaît.
+              <div key={w.id} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 empty:hidden", w.size === "full" && "md:col-span-2")}>
+                {renderWidget(w.id)}
+              </div>
+            ))}
+            {editing && (
+              <div className="md:col-span-2 space-y-3 rounded-2xl border border-border bg-muted/40 p-4 sm:p-5">
+                <h2 className="font-display font-semibold">{t("homeWidgets.addTitle")}</h2>
+                {missingWidgets(widgets).length === 0 ? <p className="text-sm text-muted-foreground">{t("homeWidgets.allAdded")}</p> : (
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {missingWidgets(widgets).map((id) => (
+                      <li key={id}>
+                        <button type="button" onClick={() => setDraft(addWidget(widgets, id))}
+                          className="flex w-full items-start gap-3 rounded-xl border border-border bg-card p-3 text-left hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          <Plus className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          <span><span className="block text-sm font-medium">{t(`homeWidgets.names.${id}`)}</span><span className="block text-xs text-muted-foreground">{t(`homeWidgets.desc.${id}`)}</span></span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <button type="button" onClick={() => setDraft(defaultWidgets(homeProfile))} className="text-xs text-muted-foreground underline hover:text-foreground">{t("homeWidgets.reset")}</button>
+              </div>
+            )}
+          </section>
         )}
       </div>
     </PageShell>
