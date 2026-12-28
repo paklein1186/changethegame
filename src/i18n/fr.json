@@ -15387,6 +15387,8 @@
       "need_response_other": "{{count}} réponses à des besoins à accepter ou refuser",
       "assistant_proposal_one": "{{count}} proposition de votre assistant",
       "assistant_proposal_other": "{{count}} propositions de votre assistant",
+      "quest_return_one": "{{count}} retour d'une reprise à accepter ou refuser",
+      "quest_return_other": "{{count}} retours de reprises à accepter ou refuser",
       "entity_edit_one": "{{count}} modification suggérée pour votre fiche",
       "entity_edit_other": "{{count}} modifications suggérées pour votre fiche",
       "territory_steward_one": "{{count}} demande de stewardship pour votre territoire",
@@ -15417,6 +15419,7 @@
       "quest_proposal": "Décider",
       "need_response": "Décider",
       "assistant_proposal": "Publier",
+      "quest_return": "Décider",
       "entity_edit": "Décider",
       "territory_steward": "Décider",
       "territory_steward_invitation": "Répondre",
@@ -15840,6 +15843,14 @@
     "followedUserPost": {
       "title": "Nouvelle publication d'une personne suivie",
       "body": "{{actor}} a publié une nouvelle publication"
+    },
+    "questReturnReceived": {
+      "title": "Un retour sur votre quête",
+      "body": "« {{reprise}} » partage un retour sur « {{quest}} »"
+    },
+    "questReturnAccepted": {
+      "title": "Votre retour est accepté",
+      "body": "Les responsables de « {{quest}} » ont accepté votre retour"
     },
     "questProposalSubmitted": {
       "title": "Nouvelle proposition sur votre quête",
@@ -16997,7 +17008,21 @@
       "delete": "Supprimer",
       "deleted": "Veille supprimée",
       "limitHint": "{{count}} veilles actives au plus : mettez-en une en pause pour en reprendre une autre.",
-      "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci."
+      "activeLimit": "Vous avez déjà {{count}} veilles actives : mettez-en une en pause avant de reprendre celle-ci.",
+      "hintRunning": "Votre assistant fait déjà passer vos veilles. Réglez ici ce qu'il suit et où il cherche : il relit ces réglages à chaque passage.",
+      "recopy": "Recopier la consigne",
+      "recopyHint": "Utile seulement pour changer le rythme de la tâche planifiée dans votre assistant.",
+      "settings": {
+        "followed": "Suivi",
+        "removeQuest": "Ne plus suivre « {{name}} »",
+        "sources": "Sources à parcourir",
+        "removeSource": "Retirer cette source",
+        "addSource": "Adresse d'une source à ajouter",
+        "add": "Ajouter",
+        "other": "Autres sources (privé)",
+        "otherPlaceholder": "Ex. : ma boîte mail pour les messages du réseau, le dossier Drive des partenaires…",
+        "liveHint": "Pris en compte dès le prochain passage, sans recopier la consigne."
+      }
     },
     "pendingBadge": "{{count}} en attente",
     "agents": {
@@ -17005,8 +17030,16 @@
       "all": "Tous mes agents",
       "catalogue": "Catalogue d'agents",
       "none": "Aucun agent recruté pour l'instant. Le catalogue en propose pour la veille, la rédaction, la stratégie…",
-      "usable": "Tous les agents que je peux utiliser, et ce que je leur partage"
-    }
+      "usable": "Tous les agents que je peux utiliser, et ce que je leur partage",
+      "viaGuilds": "Via mes guildes ({{count}})",
+      "guildAndMore": "{{name}} +{{count}}",
+      "free": "Gratuit pour vous"
+    },
+    "addTo": {
+      "quest": "Ajouts à la quête",
+      "guild": "Ajouts à la guilde"
+    },
+    "tuneWatches": "Régler mes veilles"
   },
   "methodologyProposals": {
     "title_one": "{{count}} méthodologie proposée",
@@ -17304,7 +17337,11 @@
     "urgentCount_one": "{{count}} urgent",
     "urgentCount_other": "{{count}} urgents",
     "otherActions": "Autres actions",
-    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)"
+    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)",
+    "forQuest": "Besoins pour la quête",
+    "alreadyMet": "Déjà réalisé",
+    "alreadyMetHint": "Le besoin existait mais il est déjà couvert : il est ajouté à la quête et marqué pourvu.",
+    "alreadyMetDone": "Ajouté et marqué pourvu"
   },
   "entityEdit": {
     "title_one": "{{count}} modification suggérée",
@@ -18359,6 +18396,75 @@
       "opened": "La quête peut être reprise",
       "closed": "La quête ne peut plus être reprise",
       "failed": "Le réglage n'a pas été enregistré"
+    }
+  },
+  "questReturns": {
+    "section": "Retours entre cette quête et ses reprises",
+    "action": "Partager un retour",
+    "intro": "Vous écrivez à la quête d'origine. Ses responsables décident : rien n'est affiché ni changé chez eux avant leur accord.",
+    "kindLabel": "Que voulez-vous partager ?",
+    "kinds": {
+      "learning": "Ce que nous avons appris",
+      "task_new": "Une tâche qui manque",
+      "task_edit": "Un meilleur texte pour une tâche"
+    },
+    "fields": {
+      "worked": "Qu'est-ce qui a marché ?",
+      "failed": "Qu'est-ce qui n'a pas marché ?",
+      "task": "Quelle tâche ?",
+      "taskNone": "Choisir une tâche",
+      "title": "Titre",
+      "description": "Description"
+    },
+    "privacy": "Un apprentissage accepté est visible par toute personne qui lit la quête. Les e-mails et téléphones repérés sont retirés ; évitez aussi les noms.",
+    "cancel": "Annuler",
+    "submit": "Envoyer",
+    "sentToast": "Retour envoyé",
+    "sentHint": "Les responsables de la quête d'origine vont décider.",
+    "failed": "Le retour n'a pas été envoyé",
+    "worked": "A marché :",
+    "failedPart": "N'a pas marché :",
+    "someReprise": "Une reprise de cette quête",
+    "current": "Aujourd'hui",
+    "proposed": "Proposé",
+    "pendingTitle_one": "{{count}} retour à décider",
+    "pendingTitle_other": "{{count}} retours à décider",
+    "pendingIntro": "Des quêtes nées de la vôtre partagent ce qu'elles ont appris. Rien ne change sans votre accord.",
+    "accept": {
+      "learning": "Afficher",
+      "task_new": "Ajouter la tâche",
+      "task_edit": "Remplacer le texte"
+    },
+    "decline": "Refuser",
+    "accepted": {
+      "learning": "Apprentissage affiché",
+      "task_new": "Tâche ajoutée",
+      "task_edit": "Texte remplacé"
+    },
+    "declined": "Retour refusé",
+    "decideFailed": "L'action n'a pas abouti",
+    "learnings_one": "{{count}} apprentissage d'une reprise",
+    "learnings_other": "{{count}} apprentissages des reprises",
+    "hide": "Ne plus afficher",
+    "hidden": "Apprentissage retiré de la page",
+    "sent_one": "{{count}} retour envoyé",
+    "sent_other": "{{count}} retours envoyés",
+    "status": {
+      "pending": "En attente",
+      "accepted": "Accepté",
+      "declined": "Refusé"
+    },
+    "withdraw": "Retirer",
+    "withdrawn": "Retour retiré",
+    "errors": {
+      "not_lead": "Seuls les responsables de la quête peuvent le faire.",
+      "not_public": "Les deux quêtes doivent être publiées et publiques.",
+      "content": "Le texte est vide, trop court ou trop long.",
+      "closed": "La quête d'origine est close : elle n'accepte plus de nouvelle tâche.",
+      "task_gone": "Cette tâche n'existe plus.",
+      "changed": "Le texte de la tâche a changé entre-temps : relisez la nouvelle version.",
+      "decided": "Ce retour a déjà été traité.",
+      "daily_limit": "Dix retours par jour au plus : réessayez demain."
     }
   },
   "questEntryMode": {

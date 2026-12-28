@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronUp, Loader2, MoreHorizontal, Plus, RefreshCw, X } from "lucide-react";
+import { CheckCheck, ChevronDown, ChevronUp, Loader2, MoreHorizontal, Plus, RefreshCw, X } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, fr } from "date-fns/locale";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from "@/lib/utils";
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import {
-  acceptNeedSuggestions, assumedGuildChips, ASSUMED_SORTS, filterAssumedGroups, groupAssumedNeeds, isAssumedSort, NO_GUILD,
+  acceptNeedSuggestions, assumedGuildChips, markNeedAlreadyMet, ASSUMED_SORTS, filterAssumedGroups, groupAssumedNeeds, isAssumedSort, NO_GUILD,
   proposeMoreNeeds, stopNeedSuggestions, type AssumedNeed, type AssumedQuestMeta, type AssumedSort,
 } from "@/lib/assumedNeeds";
 
@@ -111,6 +111,12 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     setBusy(null);
     if (error) toast.error(t("needSuggestions.failed")); else { toast.success(t("needSuggestions.added")); refresh(n.quest_id); }
   };
+  const alreadyMet = async (n: AssumedNeed) => {
+    setBusy(n.id);
+    try { await markNeedAlreadyMet(db, n.id); toast.success(t("assumedNeedsReview.alreadyMetDone")); refresh(n.quest_id); }
+    catch { toast.error(t("needSuggestions.failed")); }
+    setBusy(null);
+  };
   const acceptAll = async (g: { questId: string; items: AssumedNeed[] }) => {
     setBusy(g.questId);
     const { added, failed } = await acceptNeedSuggestions((id) => db.rpc("accept_need_suggestion", { _suggestion_id: id }), g.items.map((n) => n.id));
@@ -140,7 +146,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
           <h3 className="font-display font-semibold">{t("assumedNeedsReview.title", { count: total })}</h3>
           <p className="text-sm text-muted-foreground">{t("assumedNeedsReview.intro", { count: groups.length })}</p>
         </div>
-        <div role="group" aria-label={t("assumedNeedsReview.sortLabel")} className="inline-flex rounded-lg border border-border bg-card p-0.5">
+        <div role="group" aria-label={t("assumedNeedsReview.sortLabel")} className="flex w-full rounded-lg border border-border bg-card p-0.5 sm:inline-flex sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
           {ASSUMED_SORTS.map((v) => (
             <button key={v} type="button" aria-pressed={sort === v} onClick={() => setSort(v)}
               className={cn("h-9 sm:h-8 rounded-md px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -152,7 +158,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
       </div>
 
       {chips.length > 1 && (
-        <div role="group" aria-label={t("assumedNeedsReview.guildFilter")} className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={t("assumedNeedsReview.guildFilter")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 scrollbar-none sm:flex-wrap sm:overflow-visible">
           <button type="button" aria-pressed={guild === null} onClick={() => pickGuild(null)} className={chipClass(guild === null)}>
             {t("assumedNeedsReview.allGuilds")}<span className="tabular-nums opacity-70">{groups.length}</span>
           </button>
@@ -183,9 +189,10 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
           return (
             <li key={g.questId} className="rounded-xl border border-border bg-card">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpenQuest(isOpen ? null : g.questId)}
-                className="flex w-full items-center gap-3 rounded-xl p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <img src={m.image || questPattern} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                className="flex w-full items-center gap-2.5 sm:gap-3 rounded-xl p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <img src={m.image || questPattern} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover bg-muted" />
                 <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("assumedNeedsReview.forQuest")}</span>
                   <span className="block truncate text-sm font-medium">{m.title}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {[m.guildName, latest ? t("assumedNeedsReview.detectedAgo", { ago: ago(latest) }) : null].filter(Boolean).join(" · ")}
@@ -207,7 +214,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                 <div className="space-y-2 border-t border-border p-3">
                   <ul className="space-y-1.5">
                     {shown.map((n) => (
-                      <li key={n.id} className="flex items-start gap-2 rounded-lg border border-border p-2.5">
+                      <li key={n.id} className="flex flex-col gap-2 rounded-lg border border-border p-2.5 sm:flex-row sm:items-start">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">
                             {n.label}{" "}
@@ -216,13 +223,20 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                           </p>
                           {n.reason && <p className="mt-0.5 text-xs text-muted-foreground">{n.reason}</p>}
                         </div>
-                        <Button size="sm" className="h-9 sm:h-7 shrink-0 gap-1 text-xs" disabled={busy === n.id} onClick={() => void accept(n)}>
-                          <Plus className="h-3.5 w-3.5" />{t("needSuggestions.add")}
-                        </Button>
-                        <Button size="sm" variant="ghost" className="h-9 sm:h-7 shrink-0 text-xs" disabled={busy === n.id}
-                          onClick={() => void dismiss([n.id], g.questId)} aria-label={t("needSuggestions.dismiss")}>
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
+                        <div className="flex shrink-0 gap-1.5">
+                          <Button size="sm" className="h-9 sm:h-7 flex-1 sm:flex-none gap-1 text-xs" disabled={busy === n.id} onClick={() => void accept(n)}>
+                            <Plus className="h-3.5 w-3.5" />{t("needSuggestions.add")}
+                          </Button>
+                          {/* Le besoin existait mais il est déjà couvert : gardé, marqué pourvu (PA, 28/12). */}
+                          <Button size="sm" variant="outline" className="h-9 sm:h-7 flex-1 sm:flex-none gap-1 text-xs" disabled={busy === n.id}
+                            title={t("assumedNeedsReview.alreadyMetHint")} onClick={() => void alreadyMet(n)}>
+                            <CheckCheck className="h-3.5 w-3.5" />{t("assumedNeedsReview.alreadyMet")}
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-9 sm:h-7 shrink-0 text-xs" disabled={busy === n.id}
+                            onClick={() => void dismiss([n.id], g.questId)} aria-label={t("needSuggestions.dismiss")}>
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </li>
                     ))}
                   </ul>

@@ -34,6 +34,10 @@ describe("pendingHref", () => {
     expect(pendingHref(row({ kind: "quest_cohost", context_type: "COMPANY", context_id: "c" }))).toBe("/companies/c?tab=quests");
   });
 
+  it("sends a return from an adaptation to the original quest's page", () => {
+    expect(pendingHref(row({ kind: "quest_return", context_type: "QUEST", context_id: "q" }))).toBe("/quests/q#retours");
+  });
+
   it("opens the integration draft itself", () => {
     expect(pendingHref(row({ kind: "integration_draft", first_id: "d1" }))).toBe("/integrer/d1");
   });

@@ -117,3 +117,16 @@ export function filterAssumedGroups(
   };
   return [...kept].sort(sorters[opts.sort]);
 }
+
+/**
+ * « Déjà réalisé » (PA, 28/12) : le besoin existait bien mais il est déjà couvert. Il est ajouté à la quête puis marqué
+ * pourvu (status MET : la base note quand et par qui), pour garder la trace sans le proposer aux contributeurs.
+ * Deux écritures avec les droits de la personne ; la seconde est vérifiée, car une mise à jour refusée ne dit rien.
+ */
+export async function markNeedAlreadyMet(client: Client, suggestionId: string): Promise<string> {
+  const { data: needId, error } = await client.rpc("accept_need_suggestion", { _suggestion_id: suggestionId });
+  if (error || !needId) throw error ?? new Error("accept_need_suggestion");
+  const { data: done, error: metError } = await client.from("quest_needs").update({ status: "MET" }).eq("id", needId).select("id");
+  if (metError || !done?.length) throw metError ?? new Error("quest_need_not_updated");
+  return needId as string;
+}
