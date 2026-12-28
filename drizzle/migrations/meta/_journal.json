@@ -1562,6 +1562,13 @@
       "when": 1798458111830,
       "tag": "0222_home_widgets",
       "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1798469032044,
+      "tag": "0223_needs_i18n",
+      "breakpoints": true
     }
   ]
 }

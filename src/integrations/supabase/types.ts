@@ -9082,10 +9082,12 @@ export type Database = {
           id: string
           kind: string
           label: string
+          label_i18n: NonNullable<Json>
           priority: number
           quest_id: string
           quest_need_id: string | null
           reason: string | null
+          reason_i18n: NonNullable<Json>
           status: string
           updated_at: string
         }
@@ -9096,10 +9098,12 @@ export type Database = {
           id?: string
           kind?: string
           label: string
+          label_i18n?: NonNullable<Json>
           priority?: number
           quest_id: string
           quest_need_id?: string | null
           reason?: string | null
+          reason_i18n?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -9109,10 +9113,12 @@ export type Database = {
           id?: string
           kind?: string
           label?: string
+          label_i18n?: NonNullable<Json>
           priority?: number
           quest_id?: string
           quest_need_id?: string | null
           reason?: string | null
+          reason_i18n?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -11535,6 +11541,7 @@ export type Database = {
           created_at: string
           created_by_user_id: string
           description: string | null
+          description_i18n: NonNullable<Json>
           id: string
           is_public: boolean
           met_at: string | null
@@ -11546,6 +11553,7 @@ export type Database = {
           response_room_id: string | null
           status: string | null
           title: string
+          title_i18n: NonNullable<Json>
           updated_at: string
         }
         ComputedFields: never
@@ -11554,6 +11562,7 @@ export type Database = {
           created_at?: string
           created_by_user_id: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           id?: string
           is_public?: boolean
           met_at?: string | null
@@ -11565,6 +11574,7 @@ export type Database = {
           response_room_id?: string | null
           status?: string | null
           title: string
+          title_i18n?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -11572,6 +11582,7 @@ export type Database = {
           created_at?: string
           created_by_user_id?: string
           description?: string | null
+          description_i18n?: NonNullable<Json>
           id?: string
           is_public?: boolean
           met_at?: string | null
@@ -11583,6 +11594,7 @@ export type Database = {
           response_room_id?: string | null
           status?: string | null
           title?: string
+          title_i18n?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
