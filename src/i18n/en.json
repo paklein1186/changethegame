@@ -15405,7 +15405,9 @@
       "quest_cohost_one": "{{count}} quest offers your organisation to co-host it",
       "quest_cohost_other": "{{count}} quests offer your organisation to co-host them",
       "need_suggestion_one": "{{count}} assumed need to review in your quests",
-      "need_suggestion_other": "{{count}} assumed needs to review in your quests"
+      "need_suggestion_other": "{{count}} assumed needs to review in your quests",
+      "need_handler_one": "{{count}} need you are asked to take charge of",
+      "need_handler_other": "{{count}} needs you are asked to take charge of"
     },
     "actions": {
       "booking": "Answer",
@@ -15429,7 +15431,8 @@
       "need_response_invitation": "Answer",
       "quest_escrow_remainder": "Decide",
       "quest_cohost": "Answer",
-      "need_suggestion": "Review"
+      "need_suggestion": "Review",
+      "need_handler": "Answer"
     },
     "allDrafts": "All my dossiers, including those on hold"
   },

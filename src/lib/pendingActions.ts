@@ -27,7 +27,8 @@ export type PendingKind =
   | "need_response_invitation"
   | "quest_escrow_remainder"
   | "quest_cohost"
-  | "quest_return";
+  | "quest_return"
+  | "need_handler";
 
 export interface PendingAction {
   kind: PendingKind;
@@ -49,6 +50,7 @@ export const PENDING_ORDER: PendingKind[] = [
   "territory_steward",
   "territory_steward_invitation",
   "need_response_invitation",
+  "need_handler",
   "quest_cohost",
   "quest_return",
   "role_request",
@@ -121,6 +123,9 @@ export function pendingHref(a: PendingAction = ANY()): string {
     case "quest_return":
       // Les retours des reprises, sur la page de la quête d'origine (QuestReturns).
       return `/quests/${id}#retours`;
+    case "need_handler":
+      // Le besoin, sur la page de la quête : la personne sollicitée accepte ou refuse sous lui (NeedHandlerLine).
+      return `/quests/${id}#need-${a.first_id}`;
     case "quest_escrow_remainder":
       // Le cadre « Reste du séquestre », en haut de la page de la quête close.
       return `/quests/${id}#escrow-remainder`;
