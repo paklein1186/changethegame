@@ -4,6 +4,7 @@
  */
 export interface AssumedNeed {
   id: string; quest_id: string; label: string; category: string; kind: string; reason: string | null; priority: number | null;
+  created_at?: string | null;
 }
 
 export interface AssumedNeedGroup { questId: string; items: AssumedNeed[] }
@@ -70,4 +71,49 @@ export async function stopNeedSuggestions(client: Client, questId: string, userI
   const { error: dismissError } = await client.from("need_suggestions").update({ status: "dismissed" })
     .eq("quest_id", questId).eq("status", "suggested");
   if (dismissError) throw dismissError;
+}
+
+/**
+ * Affichage digeste (PA, 28/12 : 450 besoins dans 90 quêtes en une longue liste) : filtre par guilde, tri, et ce que
+ * l'écran sait de chaque quête (image, guilde, dernière modification).
+ */
+export interface AssumedQuestMeta { title: string; image: string | null; guildId: string | null; guildName: string | null; guildLogo: string | null; updatedAt: string | null }
+
+export const ASSUMED_SORTS = ["recent", "active", "urgent"] as const;
+export type AssumedSort = (typeof ASSUMED_SORTS)[number];
+export const isAssumedSort = (v: unknown): v is AssumedSort => ASSUMED_SORTS.includes(v as AssumedSort);
+/** Filtre « sans guilde ». */
+export const NO_GUILD = "none";
+
+export interface GuildChip { id: string; name: string | null; logo: string | null; quests: number }
+
+/** Les guildes des quêtes à relire, la plus fournie d'abord ; « sans guilde » à la fin. */
+export function assumedGuildChips(groups: AssumedNeedGroup[], meta: Record<string, AssumedQuestMeta>): GuildChip[] {
+  const by = new Map<string, GuildChip>();
+  for (const g of groups) {
+    const m = meta[g.questId];
+    if (!m) continue;
+    const id = m.guildId ?? NO_GUILD;
+    const chip = by.get(id) ?? { id, name: m.guildName, logo: m.guildLogo, quests: 0 };
+    chip.quests++;
+    by.set(id, chip);
+  }
+  return [...by.values()].sort((a, b) =>
+    Number(a.id === NO_GUILD) - Number(b.id === NO_GUILD) || b.quests - a.quests || String(a.name).localeCompare(String(b.name)));
+}
+
+const newest = (g: AssumedNeedGroup) => g.items.reduce((max, n) => ((n.created_at ?? "") > max ? n.created_at ?? "" : max), "");
+const urgent = (g: AssumedNeedGroup) => g.items.filter((n) => n.priority === 1).length;
+
+export function filterAssumedGroups(
+  groups: AssumedNeedGroup[], meta: Record<string, AssumedQuestMeta>, opts: { guild: string | null; sort: AssumedSort },
+): AssumedNeedGroup[] {
+  const kept = groups.filter((g) => meta[g.questId] && (!opts.guild || (meta[g.questId].guildId ?? NO_GUILD) === opts.guild));
+  const byNewest = (a: AssumedNeedGroup, b: AssumedNeedGroup) => newest(b).localeCompare(newest(a));
+  const sorters: Record<AssumedSort, (a: AssumedNeedGroup, b: AssumedNeedGroup) => number> = {
+    recent: byNewest,
+    active: (a, b) => (meta[b.questId].updatedAt ?? "").localeCompare(meta[a.questId].updatedAt ?? "") || byNewest(a, b),
+    urgent: (a, b) => urgent(b) - urgent(a) || byNewest(a, b),
+  };
+  return [...kept].sort(sorters[opts.sort]);
 }
