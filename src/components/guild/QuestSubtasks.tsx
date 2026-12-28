@@ -25,6 +25,8 @@ import { SubtaskSharing } from "@/components/quest/SubtaskSharing";
 import { isSubtaskBlocked } from "@/lib/questClosing";
 import { useViewAs } from "@/components/viewAs/ViewAsContext";
 import { contributorCanReadTask } from "@/lib/viewAs";
+import { useQuestSubtaskNeedLinks } from "@/hooks/useQuestSubtaskNeedLinks";
+import { Link } from "react-router-dom";
 
 interface QuestSubtasksProps {
   questId: string;
@@ -68,6 +70,10 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
 
   // Statuts écrits ici que la base n'a pas encore renvoyés (voir lib/subtaskStatus).
   const [localStatus, setLocalStatus] = useState<Map<string, string>>(new Map());
+  // Tâches nées d'une réponse acceptée à un besoin (PA, 28/12).
+  const { data: needLinks = new Map() } = useQuestSubtaskNeedLinks(questId);
+  const needLinksRef = useRef(needLinks);
+  needLinksRef.current = needLinks;
   const { data: serverSubtasks = [], isLoading } = useQuery({
     queryKey: ["quest-subtasks", questId],
     queryFn: async () => {
@@ -201,6 +207,11 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
 
     // Persist to DB (the status shows DONE at once, and stays so until the database confirms it)
     if (!(await updateStatus(subtaskId, "DONE"))) return;
+
+    // Tâche née d'une réponse à un besoin : la réponse est « réalisée » si c'est une de ses parties qui coche
+    // (la base le vérifie ; un responsable qui coche ne la marque pas à la place des personnes engagées).
+    const need = needLinksRef.current.get(subtaskId);
+    if (need) void (supabase as any).rpc("mark_need_contribution_delivered", { p_proposal_id: need.proposal_id });
 
     // XP et crédits des porteurs : la base relit la tâche faite, fixe les montants, prend les crédits sur le séquestre
     // de la quête et ne paie qu'une fois ; ce que le séquestre ne couvre pas est signalé.
@@ -429,6 +440,12 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
               >
                 {subtaskTrMap.get(subtask.id) || subtask.title}
               </span>
+            )}
+            {needLinks.get(subtask.id) && (
+              <Link to={`/quests/${questId}?tab=explore#need-${needLinks.get(subtask.id)!.need_id}`} className="shrink-0"
+                title={t("needTasks.fromNeed", { need: needLinks.get(subtask.id)!.need_title ?? "" })}>
+                <Badge variant="outline" className="text-[11px] hover:border-primary/50">{t("needTasks.needBadge")}</Badge>
+              </Link>
             )}
             {isSubtaskBlocked(subtask, questClosed) && (
               <Badge variant="outline" className="text-[11px] gap-1 shrink-0" title={t("questClosing.blockedHint")}>
