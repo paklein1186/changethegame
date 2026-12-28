@@ -18004,6 +18004,21 @@ export type Database = {
           status: string
         }[]
       }
+      match_capabilities_for_need: {
+        Args: { p_count?: number; p_need_id: string }
+        Returns: {
+          category: string
+          confidence: number
+          description: string
+          evidence: Json
+          id: string
+          label: string
+          owner_id: string
+          owner_type: string
+          similarity: number
+          status: string
+        }[]
+      }
       match_guild_agent_documents: {
         Args: {
           p_agent_id: string
