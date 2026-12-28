@@ -17016,7 +17016,10 @@
       "all": "All my agents",
       "catalogue": "Agent catalogue",
       "none": "No agent hired yet. The catalogue offers some for monitoring, writing, strategy…",
-      "usable": "All the agents I can use, and what I share with them"
+      "usable": "All the agents I can use, and what I share with them",
+      "viaGuilds": "Through my guilds ({{count}})",
+      "guildAndMore": "{{name}} +{{count}}",
+      "free": "Free for you"
     }
   },
   "methodologyProposals": {

@@ -184,7 +184,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
             <li key={g.questId} className="rounded-xl border border-border bg-card">
               <button type="button" aria-expanded={isOpen} onClick={() => setOpenQuest(isOpen ? null : g.questId)}
                 className="flex w-full items-center gap-3 rounded-xl p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <img src={m.image || questPattern} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+                <img src={m.image || questPattern} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg object-cover bg-muted" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{m.title}</span>
                   <span className="block truncate text-xs text-muted-foreground">
