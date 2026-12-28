@@ -13,6 +13,7 @@ import { usePendingActions } from "@/hooks/usePendingActions";
 import { useAuth } from "@/hooks/useAuth";
 import { TabGroupsRow } from "@/components/common/TabGroupsRow";
 import { MyTerritoriesList } from "@/components/work/MyTerritoriesList";
+import { MyQuestsBoard } from "@/components/work/MyQuestsBoard";
 
 const isAdminRole = (role: string | null | undefined) => ["ADMIN", "OWNER"].includes(String(role ?? "").toUpperCase());
 import { PageShell } from "@/components/PageShell";
@@ -153,37 +154,8 @@ export default function WorkHub() {
           {!questsLoading && nonIdeaQuests.length === 0 && (
             <EmptyHint {...HINTS.empty.workQuests} persona={persona} />
           )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {nonIdeaQuests.map((qp: any, i: number) => (
-              <motion.div key={qp.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="relative">
-                <Link to={`/quests/${qp.quest_id}`} className="flex gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                  <Thumb src={qp.quests?.cover_image_url} fallback={questPattern} alt={qp.quests?.title || t("uiWorkHub.quest")} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h3 className="font-display font-semibold truncate">{qp.quests?.title}</h3>
-                      <span className="flex items-center gap-1 text-xs font-semibold text-primary shrink-0"><Zap className="h-3 w-3" /> {qp.quests?.reward_xp}</span>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Badge variant="secondary" className="text-[11px] capitalize">{qp.role.toLowerCase()}</Badge>
-                      <Badge variant="outline" className="text-[11px] capitalize">{qp.status.toLowerCase()}</Badge>
-                      {qp.quests?.company_id && <Badge className="bg-accent text-accent-foreground border-0 text-[11px]"><Building2 className="h-2.5 w-2.5 mr-0.5" />{t("uiWorkHub.client")}</Badge>}
-                    </div>
-                  </div>
-                </Link>
-                {currentUser.id && (
-                  <div className="absolute top-2 right-2 bg-background/80 backdrop-blur rounded-md">
-                    <QuestStarButton
-                      questId={qp.quest_id}
-                      pinned={pinnedSet.has(qp.quest_id)}
-                      scope="user"
-                      userId={currentUser.id}
-                      invalidateKeys={[["user-pinned-quests", currentUser.id]]}
-                    />
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div>
+          {/* Lignes compactes regroupées (demande de PA, 28/12) : à traiter, par structure ou récentes. */}
+          {currentUser.id && <MyQuestsBoard userId={currentUser.id} pinnedSet={pinnedSet} />}
         </TabsContent>
 
         {/* ── Ideas ── */}

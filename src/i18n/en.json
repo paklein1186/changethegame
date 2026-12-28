@@ -18967,5 +18967,32 @@
     "all": "All my tasks",
     "none": "Nothing to do for now.",
     "inProgress": "In progress"
+  },
+  "questBoard": {
+    "viewLabel": "Show my quests",
+    "views": {
+      "todo": "To handle",
+      "guild": "By organisation",
+      "recent": "Recent"
+    },
+    "groups": {
+      "pinned": "Pinned",
+      "todo": "Need your attention",
+      "active": "Ongoing",
+      "noguild": "No guild",
+      "all": "All my quests",
+      "closed": "Finished"
+    },
+    "level": {
+      "lead": "Lead",
+      "equipe": "Team",
+      "contributeur": "Contributor",
+      "suivi": "Following"
+    },
+    "changed": "changed {{ago}}",
+    "tasks_one": "{{count}} task to do",
+    "tasks_other": "{{count}} tasks to do",
+    "suggestions_one": "{{count}} assumed need to review",
+    "suggestions_other": "{{count}} assumed needs to review"
   }
 }

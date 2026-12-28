@@ -18967,5 +18967,32 @@
     "all": "Toutes mes tâches",
     "none": "Rien à faire pour l'instant.",
     "inProgress": "En cours"
+  },
+  "questBoard": {
+    "viewLabel": "Afficher mes quêtes",
+    "views": {
+      "todo": "À traiter",
+      "guild": "Par structure",
+      "recent": "Récentes"
+    },
+    "groups": {
+      "pinned": "Épinglées",
+      "todo": "Demandent votre attention",
+      "active": "En cours",
+      "noguild": "Sans guilde",
+      "all": "Toutes mes quêtes",
+      "closed": "Terminées"
+    },
+    "level": {
+      "lead": "Responsable",
+      "equipe": "Équipe",
+      "contributeur": "Contributeur",
+      "suivi": "Suivi"
+    },
+    "changed": "modifiée {{ago}}",
+    "tasks_one": "{{count}} tâche à faire",
+    "tasks_other": "{{count}} tâches à faire",
+    "suggestions_one": "{{count}} besoin supposé à valider",
+    "suggestions_other": "{{count}} besoins supposés à valider"
   }
 }

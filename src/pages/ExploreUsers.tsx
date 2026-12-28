@@ -20,7 +20,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { ExploreFilters, ExploreFilterValues, defaultFilters } from "@/components/ExploreFilters";
-import { useHouseFilter } from "@/hooks/useHouseFilter";
+import { useHouseFilter, useHouseChoice, writeHouseChoice } from "@/hooks/useHouseFilter";
 import { useAuth } from "@/hooks/useAuth";
 import { PublicExploreCTA } from "@/components/PublicExploreCTA";
 import { redactName } from "@/lib/publicMode";
@@ -316,8 +316,9 @@ export default function ExploreUsers({ bare }: { bare?: boolean }) {
   const { session } = useAuth();
   const isLoggedIn = !!session;
 
-  // "My topics only" toggle — default OFF for this page
-  const [myTopicsOnly, setMyTopicsOnly] = useState(false);
+  // « Mes thématiques uniquement » : éteint par défaut sur cette page, mais le choix de la personne vaut partout.
+  const myTopicsOnly = useHouseChoice() ?? false;
+  const setMyTopicsOnly = writeHouseChoice;
 
   // When "My topics only" is active and no manual topic filter set, inject user's topics
   const effectiveTopicIds =
