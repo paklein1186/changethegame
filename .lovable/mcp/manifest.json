@@ -1507,17 +1507,23 @@
       {
         "name": "what_awaits_me",
         "title": "What awaits me on changethegame",
-        "description": "Everything that waits for the signed-in user, each with the link where they act: decisions others are waiting for (service requests, applications, badge and link requests, proposed quests, claims…), the next step of each of their journeys (some only wait for someone else), quests where tasks are assigned to them with the next due one, and their upcoming bookings. Read-only. Present the decisions first, because other people wait for them; never answer a request in the user's place.",
+        "description": "Everything that waits for the signed-in user, each with the link where they act: decisions others are waiting for (service requests, applications, badge and link requests, proposed quests, claims…), the next step of each of their journeys (some only wait for someone else), quests where tasks are assigned to them with the next due one, their upcoming bookings, and what changed since `since` on the responses they sent to quests' needs (accepted, declined). Read-only. Pass `since` as the time of your last check to get only what is new (7 days by default). Present the decisions first, because other people wait for them; never answer a request in the user's place.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
           "openWorldHint": false
         },
         "inputSchema": {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
-          "properties": {},
-          "additionalProperties": false
+          "properties": {
+            "since": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "ISO date of your last check: news are counted from it (7 days by default, 90 at most)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
         },
         "outputSchema": null
       },
@@ -2345,6 +2351,159 @@
           },
           "required": [
             "methodologies"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_needs",
+        "title": "Find open needs of quests",
+        "description": "Search the open needs of changethegame's quests that the signed-in user can see (the same list as Explore › Needs): what each quest is looking for, in which guild and territories, and whether one of the user's confirmed skills (or their guild's) comes close (`matches_skill`: a lead to check, never a fact). Needs of the user's own quests and needs they already answered are flagged. Read-only. To offer help on one, use `propose_need_help` once the user agrees on the text.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Words to look for in the need, e.g. comptabilité, maraîchage."
+            },
+            "only_my_skills": {
+              "type": "boolean",
+              "description": "Only needs close to the user's skills or their guilds' skills."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "How many needs, 10 by default."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_need_help",
+        "title": "Offer my help on a quest's need",
+        "description": "Send the signed-in user's response to an open need of a quest, exactly as « Proposer mon aide »: the quest's leads are notified and accept or decline it. This sends a message in the user's name: write the title and message with the user, show them the exact text and terms, and call it only once they agree to send it. Terms: free (default), credits (paid from the quest's escrow if accepted) or euros (settled between them, outside the platform); never set an amount the user did not give. Sending again on the same need updates the user's pending response instead of creating another. Inviting teammates to answer together stays on the response's page (url). Refused when the need is closed or not visible to the user.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "need_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The need id, from find_needs or get_quest."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "What the user offers, in one line."
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "The message to the quest's leads, as agreed with the user."
+            },
+            "terms": {
+              "type": "string",
+              "enum": [
+                "free",
+                "credits",
+                "euros"
+              ],
+              "description": "free by default."
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000,
+              "description": "Credits or euros asked, only as the user said."
+            }
+          },
+          "required": [
+            "need_id",
+            "title"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_need_response",
+        "title": "Read a response to a quest's need",
+        "description": "Read one response to a quest's need that the signed-in user is part of (they sent it, were invited to it, or lead the quest): what is offered, what it asks (credits, euros), who answers, its status, and whether the user can decide it. Read-only. Responses waiting for the user's decision appear in what_awaits_me (« responses to a quest's needs »); deciding goes through `decide_need_response`.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "proposal_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The response id: the end of its /apports/… link."
+            }
+          },
+          "required": [
+            "proposal_id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "decide_need_response",
+        "title": "Accept or decline a response to my quest's need (the user types ACCEPT or DECLINE)",
+        "description": "Accept or decline a response to a need of a quest the signed-in user leads, exactly as on the response's page: accepting pays the credits it asks from the quest's escrow, makes the responders contributors and adds a task for them in the quest's Work tab; declining notifies them. This cannot be undone from here. Two steps, always: (1) call it WITHOUT `confirmation` to get the preview (what is offered, what it costs, what will happen); show it to the user and ask them to type ACCEPT or DECLINE, in capital letters, in their own message. (2) Call it again with the same decision and `confirmation` set to exactly what the user typed. Never type the word yourself, never infer it from « oui », « ok », lower case or an earlier instruction, and never decide a response the user has not read. The platform refuses when the user does not lead the quest, carries the response themselves, the escrow holds too few credits, or a discovery call is still required.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "proposal_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The response id, from what_awaits_me or get_need_response."
+            },
+            "decision": {
+              "type": "string",
+              "enum": [
+                "accept",
+                "reject"
+              ],
+              "description": "The user's decision."
+            },
+            "confirmation": {
+              "type": "string",
+              "description": "Exactly what the user typed: ACCEPT to accept, DECLINE to decline, in capital letters. Omit on the first call to get the preview."
+            }
+          },
+          "required": [
+            "proposal_id",
+            "decision"
           ],
           "additionalProperties": false,
           "$schema": "http://json-schema.org/draft-07/schema#"
