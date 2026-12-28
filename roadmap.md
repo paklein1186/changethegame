@@ -202,7 +202,7 @@
 
 ## Publication PR 354, 356 et 357 (28/12)
 - [x] Appliquer need_handlers à l’identique (0226).
-- [ ] Appliquer guild_stewardship : version PR 358 essayée une fois le 28/12 à 18:30 UTC ; bloquée par 42P13 « cannot change return type of existing function » sur my_active_quests (3 colonnes de retour présentes en base manquent dans la migration). Transaction annulée, tables absentes ; attend la correction de PA, aucun nouvel essai.
+- [ ] Appliquer guild_stewardship : version PR 360, main 2c5b67a0, essayée une fois le 28/12 à 18:59 UTC ; bloquée par 42804 « UNION types uuid and text cannot be matched », position 16893. Arrêt demandé : aucune seconde migration, aucun redéploiement ni publication ; attend la correction de PA.
 - [ ] Vérifier les huit fonctions et les mesures après migration : attend guild_stewardship. Avant : my_active_quests 89,756 ms / 12 120 blocs ; my_guilds_activity 98,520 ms / 2 547 blocs.
 - [x] Vérifier que la validation unique des 463 besoins a déjà été exécutée ; ne pas la rejouer.
 - [ ] Republier : suspendu après l’échec de guild_stewardship.
