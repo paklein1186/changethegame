@@ -37,3 +37,25 @@ export function pickQuestOpportunities<T extends PreviewRow>(rows: readonly T[],
   }
   return { shown, total: candidates.length };
 }
+
+/**
+ * « Sur vos quêtes : qui pourrait aider », sous « Pour moi » (PA, 28/12) : « Pour moi » écarte toujours les quêtes de la
+ * personne ; ce bloc les reprend, avec deux ou trois pistes par quête (même choix que l'aperçu d'une quête). Seules les
+ * quêtes en cours de la personne comptent (my_active_quests, qui écarte les fiches tenues pour Pi), celles qui ont le
+ * plus de pistes d'abord.
+ */
+export function pickHelpOnMyQuests<T extends PreviewRow & { quest_title?: string | null }>(
+  rows: readonly T[],
+  myQuests: readonly { quest_id: string; title?: string | null }[],
+  opts: { quests?: number; perQuest?: number } = {},
+): { quests: { questId: string; title: string; shown: T[]; total: number }[]; withLeads: number } {
+  const all = myQuests
+    .map((q) => {
+      const { shown, total } = pickQuestOpportunities(rows, q.quest_id, opts.perQuest ?? 3);
+      const title = q.title || shown[0]?.quest_title || "";
+      return { questId: q.quest_id, title, shown, total };
+    })
+    .filter((q) => q.shown.length > 0)
+    .sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
+  return { quests: all.slice(0, opts.quests ?? 4), withLeads: all.length };
+}

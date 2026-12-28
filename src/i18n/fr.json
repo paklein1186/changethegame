@@ -5521,6 +5521,12 @@
       "moreQuests_one": "Voir {{count}} autre quête",
       "moreQuests_other": "Voir les {{count}} autres quêtes",
       "less": "Réduire"
+    },
+    "onMyQuests": {
+      "title": "Sur vos quêtes : qui pourrait aider",
+      "intro_one": "« Pour moi » ne montre pas vos propres quêtes. Voici qui pourrait aider sur {{count}} d'entre elles, d'après les compétences de chacun : des pistes à vérifier.",
+      "intro_other": "« Pour moi » ne montre pas vos propres quêtes. Voici qui pourrait aider sur {{count}} d'entre elles, d'après les compétences de chacun : des pistes à vérifier.",
+      "forNeed": "pour « {{need}} »"
     }
   },
   "structureNeeds": {
