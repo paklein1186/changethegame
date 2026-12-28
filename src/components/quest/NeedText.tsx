@@ -9,13 +9,15 @@ import { detectLanguage } from "@/lib/detectLanguage";
 // (a Spanish project's needs are in Spanish): when the text is not plainly in the reader's language
 // and no translation is cached, a signed-in reader asks for one once; everyone then reads the cached one.
 // Previews (« Voir en tant que ») only read.
-function useNeedField(needId: string, field: "title" | "description", text: string | null | undefined) {
+function useNeedField(needId: string, field: "title" | "description", text: string | null | undefined, i18nMap?: Partial<Record<string, string>> | null) {
   const { i18n } = useTranslation();
   const lang = (i18n.language || "en").split("-")[0];
   const { client, scope, key } = useDataClient();
   const qc = useQueryClient();
   const asked = useRef("");
   const qk = key(["need-translation", needId, field, lang]);
+  // Traduction écrite par le moteur (PA, 28/12) : relue en base et effacée quand le texte change, elle passe avant le cache.
+  const engine = typeof i18nMap?.[lang] === "string" && i18nMap[lang]!.trim() ? i18nMap[lang]!.trim() : null;
 
   const { data: cached, isLoading } = useQuery({
     queryKey: qk,
@@ -30,12 +32,12 @@ function useNeedField(needId: string, field: "title" | "description", text: stri
         .maybeSingle();
       return (data as { translated_text: string | null } | null)?.translated_text ?? null;
     },
-    enabled: !!text && !!needId,
+    enabled: !!text && !!needId && !engine,
     staleTime: 10 * 60_000,
   });
 
   useEffect(() => {
-    if (!text || isLoading || cached || scope) return;
+    if (!text || engine || isLoading || cached || scope) return;
     if (detectLanguage(text) === lang) return;
     const k = `${needId}:${field}:${lang}`;
     if (asked.current === k) return;
@@ -50,19 +52,22 @@ function useNeedField(needId: string, field: "title" | "description", text: stri
         if (!error) qc.invalidateQueries({ queryKey: qk });
       } catch { /* translation is a nicety: the original stays */ }
     })();
-  }, [text, lang, isLoading, cached, scope, needId, field]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [text, engine, lang, isLoading, cached, scope, needId, field]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { text: cached || text || "", translated: !!cached && cached !== text };
+  const shown = engine || cached;
+  return { text: shown || text || "", translated: !!shown && shown !== text };
 }
 
-export function NeedTitle({ needId, text }: { needId: string; text: string }) {
-  const f = useNeedField(needId, "title", text);
+type I18nMap = Partial<Record<string, string>> | null;
+
+export function NeedTitle({ needId, text, i18n }: { needId: string; text: string; i18n?: I18nMap }) {
+  const f = useNeedField(needId, "title", text, i18n);
   return <span className="font-medium text-sm">{f.text}</span>;
 }
 
-export function NeedDescription({ needId, text }: { needId: string; text: string }) {
+export function NeedDescription({ needId, text, i18n }: { needId: string; text: string; i18n?: I18nMap }) {
   const { t } = useTranslation();
-  const f = useNeedField(needId, "description", text);
+  const f = useNeedField(needId, "description", text, i18n);
   return (
     <p className="text-xs text-muted-foreground leading-relaxed">
       {f.text}

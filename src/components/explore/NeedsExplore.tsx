@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { needSignupLink } from "@/lib/territoryNeeds";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useNeedTranslations } from "@/hooks/useNeedTranslations";
+import { isTranslated, translated, translatedOrNull } from "@/lib/needText";
 import { HandHelping, MapPin, Search, Sparkles, Users, Globe2, Loader2, Send, ArrowRight, Check, Building2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -74,7 +76,7 @@ const LEVEL_GROUPS: { key: string; levels: string[] }[] = [
  * Filtres (territoire, catégorie, recherche, portée) gardés dans l'adresse : une vue se partage telle quelle.
  */
 export function NeedsExplore() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const currentUser = useCurrentUser();
   const isGuest = !currentUser.id;
   const [params, setParams] = useSearchParams();
@@ -189,6 +191,8 @@ export function NeedsExplore() {
     placeholderData: (prev) => prev,
   });
   const total = rows[0]?.total_count ?? 0;
+  // Titre et description dans la langue de l'interface (PA, 28/12) ; l'original sinon.
+  const tr = useNeedTranslations("quest_needs", rows.filter((r) => r.need_kind !== "structure").map((r) => r.need_id));
 
   const territoryName = useMemo(
     () => territories.find((x) => x.territory_id === territory)?.name ?? (homeTerritory?.id === territory ? homeTerritory?.name : ""),
@@ -328,8 +332,10 @@ export function NeedsExplore() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold leading-snug text-balance">{r.title}</h3>
-                  {r.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{r.description}</p>}
+                  <h3 className="font-semibold leading-snug text-balance" title={isTranslated(r.title, tr[r.need_id]?.title, i18n.language) ? r.title : undefined}>
+                    {translated(r.title, tr[r.need_id]?.title, i18n.language)}
+                  </h3>
+                  {r.description && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{translatedOrNull(r.description, tr[r.need_id]?.text, i18n.language)}</p>}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t("needsExplore.forQuest")}{" "}

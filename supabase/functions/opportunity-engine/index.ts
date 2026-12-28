@@ -30,7 +30,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const EMBEDDING_MODEL = "openai/text-embedding-3-small"; // même modèle que l'index de recherche (1536 dimensions)
 const CHAT_MODEL = "google/gemini-3-flash-preview";
 const TIME_BUDGET_MS = 125_000;
-const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120, sectors: 120 };
+const BUDGET = { owners: 14, quests: 10, embeds: 300, pairs: 60, translations: 120, sectors: 120, needTranslations: 160 };
 const SIM_MIN = 0.36;     // similarité minimale entre un besoin et une capacité
 const SCORE_MIN = 0.42;   // score minimal pour proposer une correspondance
 const PER_NEED = 4;       // correspondances gardées par besoin
@@ -141,6 +141,11 @@ third places, farms, commons, transition projects). For each numbered line ("lab
 description in French and in English: natural phrasing a native speaker would use, 3–7 words for labels, not word for
 word. Keep proper names, programme names and acronyms (Erasmus+, KA122, DAO). Return every number.`;
 
+const NEED_TRANSLATE_SYSTEM = `You translate the needs of projects on changethegame (territorial cooperation: third places, farms,
+commons, transition projects). Each numbered line is "title — description". Give the title and the description in French
+and in English: natural phrasing a native speaker would use, faithful to the meaning, never adding or dropping facts;
+keep titles short. Keep proper names, place names, programme names and acronyms. Return every number.`;
+
 const SECTOR_SYSTEM = `You file the "what I can offer" capabilities of changethegame members (territorial cooperation:
 third places, farms, commons, transition projects) under the platform's themes, so a profile reads "theme → precise
 skills". For each numbered line ("label — description"), pick the single theme that best describes the field this skill is
@@ -191,7 +196,7 @@ serve(async (req) => {
   }
 
   const report: Record<string, any> = {
-    mode, owners_inferred: 0, capabilities_written: 0, capabilities_translated: 0, capabilities_sectored: 0, quests_analysed: 0, needs_suggested: 0,
+    mode, owners_inferred: 0, capabilities_written: 0, capabilities_translated: 0, needs_translated: 0, capabilities_sectored: 0, quests_analysed: 0, needs_suggested: 0,
     embedded: 0, needs_active: 0, matches_new: 0, matches_updated: 0, matches_removed: 0, pairs_rejected: 0,
     deferred: 0, errors: [] as string[],
   };
@@ -459,6 +464,57 @@ serve(async (req) => {
         }
       }
     } catch (e) { fail("traductions des capacités", e); }
+
+    // Besoins dans la langue de l'interface (PA, 2026-12-28) : besoins écrits des quêtes, puis besoins supposés,
+    // par lots ; une langue déjà écrite n'est jamais retouchée, et la base efface la traduction d'un texte réécrit.
+    const translateNeeds = async (table: "quest_needs" | "need_suggestions") => {
+      const [titleCol, textCol, titleI18n, textI18n] = table === "quest_needs"
+        ? ["title", "description", "title_i18n", "description_i18n"]
+        : ["label", "reason", "label_i18n", "reason_i18n"];
+      let q = sb.from(table).select(`id, ${titleCol}, ${textCol}, ${titleI18n}, ${textI18n}`)
+        .or(`${titleI18n}->>fr.is.null,${titleI18n}->>en.is.null`)
+        .order("created_at", { ascending: false }).limit(BUDGET.needTranslations);
+      q = table === "quest_needs" ? q.neq("status", "MET") : q.eq("status", "suggested");
+      if (target.questId) q = q.eq("quest_id", target.questId);
+      const { data: rows } = await q;
+      for (let i = 0; i < (rows ?? []).length && timeLeft() > 45_000; i += 40) {
+        const batch = rows!.slice(i, i + 40) as any[];
+        const res = await callTool(apiKey, NEED_TRANSLATE_SYSTEM,
+          batch.map((n, k) => `[${k + 1}] ${n[titleCol]}${n[textCol] ? ` — ${String(n[textCol]).slice(0, 600)}` : ""}`).join("\n"),
+          "report_translations", {
+            type: "object",
+            properties: {
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    n: { type: "integer" }, label_fr: { type: "string" }, label_en: { type: "string" },
+                    description_fr: { type: "string" }, description_en: { type: "string" },
+                  },
+                  required: ["n", "label_fr", "label_en"],
+                },
+              },
+            },
+            required: ["items"],
+          });
+        for (const it of res.items ?? []) {
+          const n = batch[Number(it.n) - 1];
+          if (!n) continue;
+          const title = fillMissing(n[titleI18n], i18nFrom(it, "label", 200));
+          const text = n[textCol] ? fillMissing(n[textI18n], i18nFrom(it, "description", 800)) : n[textI18n] ?? {};
+          if (missingLangs(title).length) continue;
+          // Seulement si le texte n'a pas changé entre-temps : sinon la traduction décrirait un ancien texte.
+          await sb.from(table).update({ [titleI18n]: title, [textI18n]: text }).eq("id", n.id).eq(titleCol, n[titleCol]);
+          report.needs_translated++;
+        }
+      }
+    };
+    // Au passage planifié pour toute la plateforme, ou pour la quête analysée ; jamais à l'ouverture d'un profil.
+    if (mode === "all" || target.questId) {
+      try { await translateNeeds("quest_needs"); } catch (e) { fail("traductions des besoins", e); }
+      try { await translateNeeds("need_suggestions"); } catch (e) { fail("traductions des besoins supposés", e); }
+    }
 
     // Secteurs proposés (PA, 2026-12-13) : chaque capacité, domaines compris, reçoit un thème du site que sa titulaire
     // valide ou change. Un secteur validé n'est jamais retouché ; une capacité déjà classée (même sans thème) n'est

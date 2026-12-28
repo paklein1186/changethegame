@@ -274,7 +274,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
               >
                 <div className="flex-1 min-w-[12rem] space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <NeedTitle needId={need.id} text={need.title} />
+                    <NeedTitle needId={need.id} text={need.title} i18n={need.title_i18n} />
                     <Badge variant="outline" className={`text-xs ${toneClass(need.status === "ACTIVE" ? "warning" : need.status)}`}>
                       {NEED_STATUSES.find(s => s.value === need.status)?.label ?? need.status}
                     </Badge>
@@ -284,7 +284,7 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                     {need.is_public && <Badge variant="outline" className="text-xs">{t("questRegister.publicNeed")}</Badge>}
                   </div>
                   {need.description && (
-                    <NeedDescription needId={need.id} text={need.description} />
+                    <NeedDescription needId={need.id} text={need.description} i18n={need.description_i18n} />
                   )}
                 </div>
                 {!readOnly && canEdit && (
