@@ -17009,6 +17009,10 @@
       "viaGuilds": "Through my guilds ({{count}})",
       "guildAndMore": "{{name}} +{{count}}",
       "free": "Free for you"
+    },
+    "addTo": {
+      "quest": "Additions to the quest",
+      "guild": "Additions to the guild"
     }
   },
   "methodologyProposals": {
@@ -17307,7 +17311,11 @@
     "urgentCount_one": "{{count}} urgent",
     "urgentCount_other": "{{count}} urgent",
     "otherActions": "Other actions",
-    "moreQuests": "Show {{count}} more quests ({{left}} left)"
+    "moreQuests": "Show {{count}} more quests ({{left}} left)",
+    "forQuest": "Needs for the quest",
+    "alreadyMet": "Already done",
+    "alreadyMetHint": "The need was real but is already covered: it is added to the quest and marked as met.",
+    "alreadyMetDone": "Added and marked as met"
   },
   "entityEdit": {
     "title_one": "{{count}} suggested change",

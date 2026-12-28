@@ -17009,6 +17009,10 @@
       "viaGuilds": "Via mes guildes ({{count}})",
       "guildAndMore": "{{name}} +{{count}}",
       "free": "Gratuit pour vous"
+    },
+    "addTo": {
+      "quest": "Ajouts à la quête",
+      "guild": "Ajouts à la guilde"
     }
   },
   "methodologyProposals": {
@@ -17307,7 +17311,11 @@
     "urgentCount_one": "{{count}} urgent",
     "urgentCount_other": "{{count}} urgents",
     "otherActions": "Autres actions",
-    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)"
+    "moreQuests": "Voir {{count}} quêtes de plus ({{left}} restantes)",
+    "forQuest": "Besoins pour la quête",
+    "alreadyMet": "Déjà réalisé",
+    "alreadyMetHint": "Le besoin existait mais il est déjà couvert : il est ajouté à la quête et marqué pourvu.",
+    "alreadyMetDone": "Ajouté et marqué pourvu"
   },
   "entityEdit": {
     "title_one": "{{count}} modification suggérée",

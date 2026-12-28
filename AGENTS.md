@@ -208,6 +208,8 @@
 
 - Mon espace › Assistant lists, next to hired agents, the agents attached to the person's guilds (`guildAgents`, `src/lib/guildAgents.ts`): once per agent, preferably where it is free for them, with the guild's logo, linking to the guild's Studio IA (`?tab=ai&mode=agents`). The free rule mirrors `UnitAgentsTab`; the server alone decides at payment time.
 
+- Mon espace › Assistant order (PA, 2026-12-28): proposals to add to quests and guilds first (each target says what it is and its guild), then assumed needs, actors, agents, and watches at the bottom, folded. An assumed need can be « Déjà réalisé »: added to the quest then marked MET (`markNeedAlreadyMet`, the second write checked).
+
 ## Capabilities
 
 - Explorer › Personnes cards show the « À propos » excerpt, three confirmed skills (fullest sector first, `featuredSkills`) and the count of bookable services; the profile overview shows « À propos », top sectors and up to three bookable offers before anything else. A guild shows what its network can do only as people per sector (`guild_member_sectors`: confirmed skills with a confirmed sector, counts only, nothing for an invite-only guild seen from outside). The AI Matchmaker tabs of guilds and quests were removed (PA, 2026-12-14); old `?tab=matchmaker` links fall back to the work or opportunities tab.
