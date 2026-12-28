@@ -50,7 +50,11 @@ export function GuildQuestProposals({ guildId }: { guildId: string }) {
         ? await supabase.from("profiles").select("user_id, name").in("user_id", ids)
         : { data: [] as { user_id: string; name: string | null }[] };
       const names = new Map((people ?? []).map((p) => [p.user_id, p.name ?? ""]));
-      return { proposals, names };
+      // Reprises d'une autre quête : lues à part, pour que la page marche avant la migration 20270119490000.
+      const { data: taken } = await (supabase as any).from("guild_quest_proposals")
+        .select("id, source_title:reprise->>source_title").eq("guild_id", guildId).eq("status", "pending").not("reprise", "is", null);
+      const reprises = new Map(((taken ?? []) as { id: string; source_title: string }[]).map((r) => [r.id, r.source_title]));
+      return { proposals, names, reprises };
     },
   });
 
@@ -91,10 +95,11 @@ export function GuildQuestProposals({ guildId }: { guildId: string }) {
               {p.assistant && ` · ${t("guildQuestProposals.via", { assistant: p.assistant })}`}
             </p>
           </div>
+          {data?.reprises.has(p.id) && <p className="text-sm">{t("questReprise.inspiredBy")} « {data.reprises.get(p.id)} »</p>}
           {p.description && <p className="text-sm whitespace-pre-line">{p.description}</p>}
           {p.why && (
             <p className="text-sm whitespace-pre-line">
-              <span className="font-medium">{t("guildQuestProposals.why")}</span> {p.why}
+              <span className="font-medium">{t(data?.reprises.has(p.id) ? "questReprise.whatChangesHere" : "guildQuestProposals.why")}</span> {p.why}
             </p>
           )}
           <Textarea value={notes[p.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [p.id]: e.target.value }))}

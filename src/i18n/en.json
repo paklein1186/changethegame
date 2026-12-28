@@ -18295,6 +18295,57 @@
       "member": "This part is not opened in the preview: it would act on your behalf."
     }
   },
+  "questReprise": {
+    "section": "Adaptations of this quest",
+    "action": "Adapt it where I live",
+    "inspiredBy": "Inspired by",
+    "inspiredByOther": "Inspired by another quest",
+    "whatChangesHere": "What changes here:",
+    "count_one": "Adapted {{count}} time",
+    "count_other": "Adapted {{count}} times",
+    "title": "Adapt this quest where I live",
+    "intro": "You take the approach into a quest of your own. People, money, the image and conversations do not follow; a link to the original stays visible.",
+    "titleLabel": "Title",
+    "territoryLabel": "Where?",
+    "whatChanges": "What changes where you are?",
+    "whatChangesPlaceholder": "E.g. a dense neighbourhood, no land, two partner schools",
+    "carrier": "Who carries the quest?",
+    "me": "Me",
+    "guilds": "My guilds",
+    "companies": "My organisations",
+    "proposesHint": "You do not administer this guild: its coordination will receive your proposal and decide.",
+    "keep": "What you keep",
+    "keepHint": "Tasks start again as to do and needs are reopened. Emails and phone numbers we spot are removed; still reread the texts, a name may remain.",
+    "groups": {
+      "tasks": "Tasks",
+      "needs": "Needs",
+      "resources": "Resources, to find where you are",
+      "cadre": "Quest framework"
+    },
+    "cancel": "Cancel",
+    "submit": "Create the draft",
+    "submitProposal": "Propose to the guild",
+    "created": "Draft created",
+    "createdHint": "Reread it, adapt it, then publish it from its settings.",
+    "proposed": "Proposal sent",
+    "proposedHint": "The guild's coordination will reply to you.",
+    "failed": "The quest was not adapted",
+    "errors": {
+      "not_open": "This quest cannot be adapted.",
+      "title": "The title must be 3 to 200 characters long.",
+      "what_changes": "Say what changes where you are, in 1,000 characters at most.",
+      "territory": "Choose a territory.",
+      "carrier": "You cannot have this organisation carry the quest.",
+      "daily_limit": "Five adaptations a day at most: try again tomorrow."
+    },
+    "settings": {
+      "title": "Let others adapt this quest",
+      "hint": "If the quest is public, anyone signed in can take its approach elsewhere, with a link to yours. Internal tasks never follow. Closing does not undo adaptations already made.",
+      "opened": "The quest can be adapted",
+      "closed": "The quest can no longer be adapted",
+      "failed": "The setting was not saved"
+    }
+  },
   "questEntryMode": {
     "title": "How people join the quest",
     "hint": "Who becomes a member, and how. Someone joining first accepts the quest's frame, if it has one, and joins as a contributor.",

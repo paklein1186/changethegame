@@ -9,7 +9,7 @@ import { matchesSearch } from "@/lib/searchText";
 export type PickedPlace = { id: string; name: string } | null;
 
 /** Un territoire facultatif, cherché parmi ceux du site (lisibles sans compte). */
-export function TerritoryPick({ value, onChange }: { value: PickedPlace; onChange: (v: PickedPlace) => void }) {
+export function TerritoryPick({ value, onChange, label }: { value: PickedPlace; onChange: (v: PickedPlace) => void; label?: string }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const { data: territories = [] } = useTerritories();
@@ -19,7 +19,7 @@ export function TerritoryPick({ value, onChange }: { value: PickedPlace; onChang
   }, [territories, search]);
   return (
     <div className="space-y-2">
-      <Label htmlFor="start-territory">{t("initiativeStart.territoryLabel")}</Label>
+      <Label htmlFor="start-territory">{label ?? t("initiativeStart.territoryLabel")}</Label>
       {value ? (
         <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-sm">
           <MapPin className="h-3.5 w-3.5 text-primary" />{value.name}
