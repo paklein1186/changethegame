@@ -1046,7 +1046,23 @@
       "settings": "Réglages",
       "partners": "Partenaires",
       "nextSteps": "Prochaines étapes",
-      "funding": "Financement"
+      "funding": "Financement",
+      "menu": "Raccourcis pour {{name}}"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Membre"
+    },
+    "structureGroups": {
+      "attention": "Demandent votre attention",
+      "admin": "Que vous administrez",
+      "member": "Dont vous êtes membre"
+    },
+    "pendingBookings": {
+      "title_one": "{{count}} demande à accepter ou refuser",
+      "title_other": "{{count}} demandes à accepter ou refuser",
+      "someone": "Quelqu'un",
+      "answer": "Répondre"
     }
   },
   "matchmaker": {

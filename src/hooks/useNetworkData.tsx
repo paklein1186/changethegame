@@ -1,3 +1,4 @@
+import { orbitScore } from "@/lib/homeLayout";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -121,7 +122,11 @@ export function usePeopleInOrbit(userId: string) {
       if (connections.size === 0) return [];
 
       // Fetch profiles for all connections (cap at 200)
-      const connUserIds = Array.from(connections.keys()).slice(0, 200);
+      // Les plus proches d'abord avant de couper à 200 : l'ordre d'insertion faisait passer les membres des guildes
+      // avant les personnes des mêmes quêtes, qui disparaissaient dans les grandes guildes (PA, 28/12).
+      const connUserIds = Array.from(connections.keys())
+        .sort((a, b) => orbitScore(connections.get(b)!) - orbitScore(connections.get(a)!))
+        .slice(0, 200);
       const { data: profiles } = await supabase
         .from("profiles_public")
         .select("user_id, name, avatar_url, headline")
@@ -135,7 +140,7 @@ export function usePeopleInOrbit(userId: string) {
           isFollowed: c.isFollowed,
           totalShared: c.sharedGuilds + c.sharedCompanies + c.sharedQuests + (c.isFollowed ? 1 : 0),
         };
-      }).sort((a, b) => b.totalShared - a.totalShared);
+      }).sort((a, b) => orbitScore(b.shared) - orbitScore(a.shared));
     },
     enabled: !!userId,
     staleTime: 120_000,

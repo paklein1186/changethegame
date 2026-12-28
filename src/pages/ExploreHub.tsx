@@ -20,6 +20,8 @@ import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
 import { ExploreFilters, ExploreFilterValues, defaultFilters } from "@/components/ExploreFilters";
 import { useHouseFilter } from "@/hooks/useHouseFilter";
+import { useHomeProfile } from "@/hooks/useHomeProfile";
+import { exploreDefaultTab } from "@/lib/homeLayout";
 import GuildsList from "./GuildsList";
 import QuestsMarketplace from "./QuestsMarketplace";
 import ServicesMarketplace from "./ServicesMarketplace";
@@ -62,12 +64,14 @@ export default function ExploreHub() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const rawTab = searchParams.get("tab") || "";
-  const isLegacyEntity = ["guilds", "pods", "companies"].includes(rawTab);
-  const initialTab = validTabs.includes(rawTab) ? rawTab : isLegacyEntity ? "entities" : "entities";
-  
+  // Sans onglet demandé, l'Explorer s'ouvre sur ce que la personne vient y chercher (PA, 28/12).
+  const { data: homeProfile } = useHomeProfile(currentUser.id || undefined);
+  const profileTab = exploreDefaultTab(homeProfile);
+  const fallbackTab = !rawTab && validTabs.includes(profileTab) ? profileTab : "entities";
+
   const createParam = searchParams.get("create") as "guild" | "company" | null;
 
-  const tab = validTabs.includes(rawTab) ? rawTab : isLegacyEntity ? "entities" : "entities";
+  const tab = validTabs.includes(rawTab) ? rawTab : fallbackTab;
   const entitySubFromUrl: EntitySub = (ENTITY_SUB as readonly string[]).includes(rawTab) ? (rawTab as EntitySub) : "all";
   const [entitySub, setEntitySub] = useState<EntitySub>(entitySubFromUrl);
   const [entityFilters, setEntityFilters] = useState<ExploreFilterValues>(defaultFilters);

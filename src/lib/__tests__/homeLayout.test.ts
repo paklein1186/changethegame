@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeBlocks, showIntegrateLink, type HomeProfile } from "@/lib/homeLayout";
+import { exploreDefaultTab, homeBlocks, networkSections, orbitScore, showIntegrateLink, type HomeProfile } from "@/lib/homeLayout";
 
 const none: HomeProfile = { leads_quests: 0, admin_guilds: 0, admin_companies: 0, stewarded_territories: 0, active_services: 0, intent: null };
 
@@ -38,5 +38,26 @@ describe("accueil selon ce que la personne porte", () => {
     expect(showIntegrateLink(none)).toBe(false);
     expect(showIntegrateLink({ ...none, admin_companies: 1 })).toBe(true);
     expect(showIntegrateLink({ ...none, intent: "network" })).toBe(true);
+  });
+
+  it("ouvre l'Explorer sur ce que la personne vient y chercher", () => {
+    expect(exploreDefaultTab(null)).toBe("entities");
+    expect(exploreDefaultTab({ ...none, intent: "skills" })).toBe("needs");
+    expect(exploreDefaultTab({ ...none, admin_guilds: 1, leads_quests: 3 })).toBe("entities");
+    expect(exploreDefaultTab({ ...none, leads_quests: 1 })).toBe("users");
+    expect(exploreDefaultTab({ ...none, active_services: 2 })).toBe("needs");
+    expect(exploreDefaultTab({ ...none, stewarded_territories: 1 })).toBe("territories");
+  });
+
+  it("met en tête du Réseau la section qui concerne la personne", () => {
+    expect(networkSections(null, "IMPACT")[0]).toBe("guilds");
+    expect(networkSections({ ...none, leads_quests: 1 }, "IMPACT")[0]).toBe("people");
+    expect(networkSections({ ...none, stewarded_territories: 1 }, null)[0]).toBe("territories");
+    expect(networkSections({ ...none, admin_guilds: 1 }, "CREATIVE")).toHaveLength(5);
+  });
+
+  it("rapproche davantage une quête partagée qu'une guilde partagée", () => {
+    const base = { sharedGuilds: 0, sharedCompanies: 0, sharedQuests: 0, isFollowed: false };
+    expect(orbitScore({ ...base, sharedQuests: 1 })).toBeGreaterThan(orbitScore({ ...base, sharedGuilds: 2 }));
   });
 });
