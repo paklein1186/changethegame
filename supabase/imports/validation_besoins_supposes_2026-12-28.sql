@@ -27,7 +27,7 @@ DECLARE
   v_total int;
   v_done int := 0;
   v_quests int;
-  s record;
+  r record;
   nid uuid;
 BEGIN
   CREATE TEMP TABLE _a_valider ON COMMIT DROP AS
@@ -42,12 +42,13 @@ BEGIN
     RAISE EXCEPTION 'Trop de besoins à valider (%), rien n''est écrit', v_total;
   END IF;
 
-  FOR s IN SELECT * FROM _a_valider LOOP
+  -- r et non s : une variable s masquait l'alias s de need_suggestions dans la requête ci-dessus (55000, 28/12).
+  FOR r IN SELECT * FROM _a_valider LOOP
     INSERT INTO public.quest_needs (quest_id, title, description, category, status, created_by_user_id, title_i18n, description_i18n)
-    VALUES (s.quest_id, s.label, s.reason, s.category, 'OPEN', v_user,
-            coalesce(s.label_i18n, '{}'::jsonb), CASE WHEN s.reason IS NULL THEN '{}'::jsonb ELSE coalesce(s.reason_i18n, '{}'::jsonb) END)
+    VALUES (r.quest_id, r.label, r.reason, r.category, 'OPEN', v_user,
+            coalesce(r.label_i18n, '{}'::jsonb), CASE WHEN r.reason IS NULL THEN '{}'::jsonb ELSE coalesce(r.reason_i18n, '{}'::jsonb) END)
     RETURNING id INTO nid;
-    UPDATE public.need_suggestions SET status = 'accepted', quest_need_id = nid, updated_at = now() WHERE id = s.id;
+    UPDATE public.need_suggestions SET status = 'accepted', quest_need_id = nid, updated_at = now() WHERE id = r.id;
     v_done := v_done + 1;
   END LOOP;
 
