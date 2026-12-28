@@ -18295,6 +18295,57 @@
       "member": "Cette partie n'est pas ouverte dans l'aperçu : elle agirait en votre nom."
     }
   },
+  "questReprise": {
+    "section": "Reprises de cette quête",
+    "action": "Reprendre chez moi",
+    "inspiredBy": "Inspirée de",
+    "inspiredByOther": "Inspirée d'une autre quête",
+    "whatChangesHere": "Ce qui change ici :",
+    "count_one": "Reprise {{count}} fois",
+    "count_other": "Reprise {{count}} fois",
+    "title": "Reprendre cette quête chez moi",
+    "intro": "Vous reprenez la démarche dans une quête à vous. Les personnes, l'argent, l'image et les échanges ne suivent pas ; un lien vers l'originale reste affiché.",
+    "titleLabel": "Titre",
+    "territoryLabel": "Où ?",
+    "whatChanges": "Qu'est-ce qui change chez vous ?",
+    "whatChangesPlaceholder": "Ex. : un quartier dense, sans terrain, avec deux écoles partenaires",
+    "carrier": "Qui porte la quête ?",
+    "me": "Moi",
+    "guilds": "Mes guildes",
+    "companies": "Mes organisations",
+    "proposesHint": "Vous n'administrez pas cette guilde : sa coordination recevra votre proposition et décidera.",
+    "keep": "Ce que vous gardez",
+    "keepHint": "Les tâches repartent à faire et les besoins sont rouverts. Les e-mails et téléphones repérés sont retirés ; relisez quand même les textes, un nom peut y rester.",
+    "groups": {
+      "tasks": "Tâches",
+      "needs": "Besoins",
+      "resources": "Ressources, à trouver chez vous",
+      "cadre": "Cadre de la quête"
+    },
+    "cancel": "Annuler",
+    "submit": "Créer le brouillon",
+    "submitProposal": "Proposer à la guilde",
+    "created": "Brouillon créé",
+    "createdHint": "Relisez-le, adaptez-le, puis publiez-le depuis ses réglages.",
+    "proposed": "Proposition envoyée",
+    "proposedHint": "La coordination de la guilde vous répondra.",
+    "failed": "La quête n'a pas été reprise",
+    "errors": {
+      "not_open": "Cette quête ne peut pas être reprise.",
+      "title": "Le titre doit compter entre 3 et 200 caractères.",
+      "what_changes": "Dites ce qui change chez vous, en 1 000 caractères au plus.",
+      "territory": "Choisissez un territoire.",
+      "carrier": "Vous ne pouvez pas faire porter la quête par cette structure.",
+      "daily_limit": "Cinq reprises par jour au plus : réessayez demain."
+    },
+    "settings": {
+      "title": "Laisser d'autres reprendre cette quête",
+      "hint": "Si la quête est publique, toute personne connectée peut en reprendre la démarche ailleurs, avec un lien vers la vôtre. Les tâches internes ne suivent jamais. Fermer n'annule pas les reprises déjà faites.",
+      "opened": "La quête peut être reprise",
+      "closed": "La quête ne peut plus être reprise",
+      "failed": "Le réglage n'a pas été enregistré"
+    }
+  },
   "questEntryMode": {
     "title": "Comment on rejoint la quête",
     "hint": "Qui devient membre, et comment. Une personne qui rejoint valide d'abord le cadre de la quête, s'il y en a un, et entre comme contributrice.",

@@ -103,6 +103,7 @@ import { Leaf } from "lucide-react";
 import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestEscrowRemainderCard } from "@/components/quest/QuestEscrowRemainderCard";
 import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
+import { QuestReprise } from "@/components/quest/QuestReprise";
 import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
@@ -932,6 +933,8 @@ function QuestDetailView() {
           <QuestJoinDialog questId={quest.id} questTitle={quest.title} userId={currentUser.id} open={joinOpen} onOpenChange={setJoinOpen} />
         )}
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
+
+        <QuestReprise questId={quest.id} userId={currentUser.id || undefined} canReprise={isLoggedIn && !readOnly} />
 
         {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
         {!readOnly && <div className="flex items-center gap-3 mt-4 flex-wrap">

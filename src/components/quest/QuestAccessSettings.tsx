@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AccessModePicker, type AccessValue } from "./AccessModePicker";
 import { QuestEntryModeSection } from "./QuestEntryModeSection";
+import { QuestRepriseSection } from "./QuestRepriseSection";
 import { isJoinRequest, useGuildN3, useMyQuestAccess, type AccessMode, type MinLevel } from "./questAccess";
 import { searchPattern } from "@/lib/searchText";
 
@@ -135,6 +136,8 @@ export function QuestAccessSettings({ questId }: { questId: string }) {
       </section>
 
       <QuestEntryModeSection questId={questId} />
+
+      <QuestRepriseSection questId={questId} />
 
       <section className="space-y-2">
         <h2 className="text-base font-semibold">{t("questAccess.requests")}</h2>
