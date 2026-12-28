@@ -5948,7 +5948,8 @@
     "volunteers": "Bénévoles",
     "met": "Satisfait",
     "category": "Catégorie",
-    "place": "Lieu"
+    "place": "Lieu",
+    "offerPreview": "Aperçu : la personne verrait ce bouton, mais rien ne s'envoie depuis un aperçu."
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "Nouvelle proposition sur votre quête",

@@ -12,7 +12,8 @@ import { useMyQuestAccess } from "@/components/quest/questAccess";
 import { useDataClient, useViewAs } from "@/components/viewAs/ViewAsContext";
 import { needSignupLink } from "@/lib/territoryNeeds";
 import { NeedTitle, NeedDescription } from "@/components/quest/NeedText";
-import { HandHeart } from "lucide-react";
+import { Check, HandHeart } from "lucide-react";
+import { OfferHelpDialog, type OfferTarget } from "@/components/needs/OfferHelpDialog";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ interface QuestNeedsManagerProps {
 
 export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyProp = false }: QuestNeedsManagerProps) {
   // En aperçu (« Voir en tant que »), aucune commande de modification ; en aperçu public, la lecture se fait sans session.
-  const { readOnly: previewReadOnly } = useViewAs();
+  const { readOnly: previewReadOnly, mode: previewMode } = useViewAs();
   const readOnly = readOnlyProp || previewReadOnly;
   const { client, key } = useDataClient();
   const { t } = useTranslation();
@@ -104,12 +105,26 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
   // Le titre et la présentation de la quête nourrissent la description proposée d'un besoin (rien n'est inventé).
   const { data: questInfo } = useQuery({
     queryKey: ["quest-needs-context", questId],
-    enabled: !!questId && canEdit,
+    enabled: !!questId && !!currentUser.id,
     queryFn: async () => {
       const { data } = await supabase.from("quests").select("title, description").eq("id", questId).maybeSingle();
       return data as { title: string | null; description: string | null } | null;
     },
     staleTime: 5 * 60_000,
+  });
+
+  // « Proposer mon aide » par besoin (PA, 28/12) : tout membre connecté hors équipe ; l'équipe rattache (à venir).
+  // En « Voir en tant que », le bouton est montré grisé : l'aperçu ne s'écrit jamais.
+  const canOffer = !!currentUser.id && !canEdit && !previewMode;
+  const [offerFor, setOfferFor] = useState<OfferTarget | null>(null);
+  const { data: myPendingNeedIds = [] } = useQuery({
+    queryKey: ["quest-needs-my-offers", questId, currentUser.id],
+    enabled: !!questId && canOffer,
+    queryFn: async () => {
+      const { data } = await (supabase as any).from("quest_proposals").select("need_id")
+        .eq("quest_id", questId).eq("proposer_type", "USER").eq("proposer_id", currentUser.id).eq("status", "PENDING");
+      return ((data ?? []) as { need_id: string | null }[]).map((r) => r.need_id).filter((v): v is string => !!v);
+    },
   });
 
   const { data: needs = [], isLoading } = useQuery({
@@ -297,6 +312,24 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                     </Button>
                   </div>
                 )}
+                {need.status !== "MET" && canOffer && (
+                  myPendingNeedIds.includes(need.id) ? (
+                    <Button size="sm" variant="secondary" className="h-8 shrink-0 gap-1"
+                      onClick={() => setOfferFor({ need_id: need.id, title: need.title, quest_title: questInfo?.title ?? "", my_proposal_pending: true })}>
+                      <Check className="h-3.5 w-3.5" /> {t("needsExplore.offerSent")}
+                    </Button>
+                  ) : (
+                    <Button size="sm" className="h-8 shrink-0 gap-1"
+                      onClick={() => setOfferFor({ need_id: need.id, title: need.title, quest_title: questInfo?.title ?? "", my_proposal_pending: false })}>
+                      <HandHeart className="h-3.5 w-3.5" /> {t("needsExplore.offerHelp")}
+                    </Button>
+                  )
+                )}
+                {need.status !== "MET" && previewMode && (
+                  <Button size="sm" variant="outline" className="h-8 shrink-0 gap-1" disabled title={t("uiQuestNeedsManager.offerPreview")}>
+                    <HandHeart className="h-3.5 w-3.5" /> {t(previewMode === "public" ? "questActivity.offerHelpGuest" : "needsExplore.offerHelp")}
+                  </Button>
+                )}
                 {/* Sans compte : aller plus loin lance l'inscription, qui ramène ici (PA, 2026-12-15). */}
                 {!currentUser.id && need.status !== "MET" && (
                   <Button asChild size="sm" variant="outline" className="h-8 shrink-0 gap-1">
@@ -310,6 +343,12 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
           })}
         </div>
       )}
+
+      <OfferHelpDialog
+        need={offerFor}
+        onClose={() => setOfferFor(null)}
+        onSent={() => { void qc.invalidateQueries({ queryKey: ["quest-needs-my-offers", questId] }); }}
+      />
 
       {/* Create/Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
