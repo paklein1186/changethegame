@@ -15,8 +15,10 @@ export type QuestBoardItem = {
   level: string;
   myOpenTasks: number;
   openNeeds: number;
-  /** Besoins supposés que la personne peut valider (responsables seulement). */
+  /** Besoins supposés que la personne peut valider (responsables seulement) : affichés, pas comptés dans « À traiter ». */
   suggestions: number;
+  /** Réponses à ses besoins qui attendent sa décision (`home_pending_actions`, need_response). */
+  responses: number;
   lastActivity: string | null;
   pinned: boolean;
   isClient: boolean;
@@ -39,9 +41,13 @@ export type QuestGroup = {
 const CLOSED = ["COMPLETED", "CANCELLED", "ARCHIVED"];
 export const isClosedQuest = (q: Pick<QuestBoardItem, "status">) => CLOSED.includes(String(q.status).toUpperCase());
 
-/** Ce qui attend la personne sur la quête : tâches à elle, besoins supposés à valider, besoins ouverts si elle mène. */
+/**
+ * Ce qui attend la personne sur la quête : ses tâches et les réponses à ses besoins qui attendent sa décision (PA,
+ * 28/12 : avec les besoins supposés et les besoins ouverts, 92 quêtes sur 120 « demandaient votre attention »). Les
+ * besoins supposés se valident dans l'Assistant et restent visibles en pastille.
+ */
 export function attention(q: QuestBoardItem): number {
-  return q.suggestions * 5 + q.myOpenTasks * 2 + (q.level === "lead" ? q.openNeeds : 0);
+  return q.responses * 3 + q.myOpenTasks * 2;
 }
 
 const byRecent = (a: QuestBoardItem, b: QuestBoardItem) => (b.lastActivity ?? "").localeCompare(a.lastActivity ?? "");
