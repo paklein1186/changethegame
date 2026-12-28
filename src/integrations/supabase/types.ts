@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
@@ -6780,6 +6780,7 @@ export type Database = {
           id: string
           proposed_by: string
           quest_id: string | null
+          reprise: Json | null
           status: string
           title: string
           why: string | null
@@ -6796,6 +6797,7 @@ export type Database = {
           id?: string
           proposed_by: string
           quest_id?: string | null
+          reprise?: Json | null
           status?: string
           title: string
           why?: string | null
@@ -6811,6 +6813,7 @@ export type Database = {
           id?: string
           proposed_by?: string
           quest_id?: string | null
+          reprise?: Json | null
           status?: string
           title?: string
           why?: string | null
@@ -11854,6 +11857,46 @@ export type Database = {
           },
         ]
       }
+      quest_reprises: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          quest_id: string
+          source_quest_id: string | null
+          what_changes: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          quest_id: string
+          source_quest_id?: string | null
+          what_changes: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          quest_id?: string
+          source_quest_id?: string | null
+          what_changes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_reprises_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: true
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_reprises_source_quest_id_fkey"
+            columns: ["source_quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_resources: {
         Row: {
           capability_id: string | null
@@ -12337,6 +12380,7 @@ export type Database = {
           priority: string
           public_visibility: string
           quest_nature: string | null
+          reprise_open: boolean
           reward_currency: string
           reward_xp: number
           status: Database["public"]["Enums"]["quest_status"]
@@ -12417,6 +12461,7 @@ export type Database = {
           priority?: string
           public_visibility?: string
           quest_nature?: string | null
+          reprise_open?: boolean
           reward_currency?: string
           reward_xp?: number
           status?: Database["public"]["Enums"]["quest_status"]
@@ -12496,6 +12541,7 @@ export type Database = {
           priority?: string
           public_visibility?: string
           quest_nature?: string | null
+          reprise_open?: boolean
           reward_currency?: string
           reward_xp?: number
           status?: Database["public"]["Enums"]["quest_status"]
@@ -18689,7 +18735,9 @@ export type Database = {
         Args: { p_id: string; p_quest: string; p_type: string }
         Returns: undefined
       }
+      quest_is_reprisable: { Args: { p_quest_id: string }; Returns: boolean }
       quest_join_form: { Args: { p_quest_id: string }; Returns: Json }
+      quest_lineage: { Args: { p_quest_id: string }; Returns: Json }
       quest_meeting_manager: {
         Args: { _quest_id: string; _user_id: string }
         Returns: boolean
@@ -18714,6 +18762,22 @@ export type Database = {
       quest_register_level: {
         Args: { _quest_id: string; _user_id: string }
         Returns: number
+      }
+      quest_reprise_apply: {
+        Args: { p_by: string; p_quest_id: string; p_snapshot: Json }
+        Returns: undefined
+      }
+      quest_reprise_clean: { Args: { p: string }; Returns: string }
+      quest_reprise_form: { Args: { p_quest_id: string }; Returns: Json }
+      quest_reprise_snapshot: {
+        Args: {
+          p_cadre: boolean
+          p_needs: string[]
+          p_quest_id: string
+          p_resources: string[]
+          p_tasks: string[]
+        }
+        Returns: Json
       }
       quest_team_skills: {
         Args: { p_quest_id: string }
@@ -18840,6 +18904,21 @@ export type Database = {
       renew_order_seats: {
         Args: { p_end: string; p_order_id: string; p_subscription_id: string }
         Returns: number
+      }
+      reprise_quest: {
+        Args: {
+          p_cadre?: boolean
+          p_carrier_id?: string
+          p_carrier_type?: string
+          p_need_ids?: string[]
+          p_resource_ids?: string[]
+          p_source_id: string
+          p_task_ids?: string[]
+          p_territory_id: string
+          p_title: string
+          p_what_changes: string
+        }
+        Returns: Json
       }
       request_affiliation: {
         Args: { p_entity_id: string; p_entity_type: string; p_guild_id: string }
@@ -19128,6 +19207,10 @@ export type Database = {
           p_quest_id: string
           p_user_id: string
         }
+        Returns: undefined
+      }
+      set_quest_reprise_open: {
+        Args: { p_open: boolean; p_quest_id: string }
         Returns: undefined
       }
       set_referent: {
