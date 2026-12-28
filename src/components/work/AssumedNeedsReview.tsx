@@ -79,6 +79,19 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
   const meta = useMemo(() => data?.meta ?? {}, [data]);
   const chips = useMemo(() => assumedGuildChips(groups, meta), [groups, meta]);
   const visible = useMemo(() => filterAssumedGroups(groups, meta, { guild, sort }), [groups, meta, guild, sort]);
+  // Un besoin à la fois (PA, 28/12), dans l'ordre et le filtre choisis ; ou la liste, avec sélection et actions groupées.
+  const [mode, setMode] = useReviewMode(`assumed-review-mode-${userId}`);
+  const flat = useMemo(() => visible.flatMap((g) => g.items), [visible]);
+  const [step, setStep] = useState(0);
+  const stepIndex = Math.min(Math.max(step, 0), Math.max(flat.length - 1, 0));
+  const current = flat[stepIndex];
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const toggleSelected = (id: string, on: boolean) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (on) next.add(id); else next.delete(id);
+    return next;
+  });
   if (!groups.length) return null;
   const total = groups.reduce((s, g) => s + g.items.length, 0);
   const ago = (d: string) => formatDistanceToNow(new Date(d), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
@@ -141,19 +154,6 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     });
   };
 
-  // Un besoin à la fois (PA, 28/12), dans l'ordre et le filtre choisis ; ou la liste, avec sélection et actions groupées.
-  const [mode, setMode] = useReviewMode(`assumed-review-mode-${userId}`);
-  const flat = useMemo(() => visible.flatMap((g) => g.items), [visible]);
-  const [step, setStep] = useState(0);
-  const stepIndex = Math.min(Math.max(step, 0), Math.max(flat.length - 1, 0));
-  const current = flat[stepIndex];
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const toggleSelected = (id: string, on: boolean) => setSelected((prev) => {
-    const next = new Set(prev);
-    if (on) next.add(id); else next.delete(id);
-    return next;
-  });
   const bulk = async (action: "add" | "met" | "dismiss") => {
     const chosen = flat.filter((n) => selected.has(n.id));
     setBulkBusy(true);
