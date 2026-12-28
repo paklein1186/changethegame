@@ -55,3 +55,45 @@ export function showIntegrateLink(p: HomeProfile | null | undefined): boolean {
   if (!p) return false;
   return p.admin_guilds + p.admin_companies > 0 || p.intent === "network" || p.intent === "register_org";
 }
+
+/**
+ * L'onglet de l'Explorer ouvert sans `?tab=` (PA, 28/12) : ce que la personne vient y chercher. Qui administre une
+ * guilde ou une organisation garde les entités ; qui mène une quête cherche des personnes ; qui propose ses services,
+ * des besoins ; qui tient un territoire, les territoires. Sans rien porter, l'intention d'inscription décide.
+ */
+export function exploreDefaultTab(p: HomeProfile | null | undefined): string {
+  if (!p) return "entities";
+  if (!carriesSomething(p)) {
+    if (p.intent === "skills" || p.intent === "join_quest") return "needs";
+    if (p.intent === "discover") return "quests";
+    return "entities";
+  }
+  if (p.admin_guilds + p.admin_companies > 0) return "entities";
+  if (p.leads_quests > 0) return "users";
+  if (p.active_services > 0) return "needs";
+  if (p.stewarded_territories > 0) return "territories";
+  return "entities";
+}
+
+/** Proximité d'une personne de l'orbite : une quête partagée compte plus qu'une grande guilde partagée (PA, 28/12). */
+export function orbitScore(c: { sharedGuilds: number; sharedCompanies: number; sharedQuests: number; isFollowed: boolean }): number {
+  return c.sharedQuests * 3 + c.sharedCompanies * 2 + c.sharedGuilds + (c.isFollowed ? 2 : 0);
+}
+
+/**
+ * L'ordre des sections de Réseau › Vue d'ensemble : la persona donne l'ordre de base, puis ce que la personne porte
+ * met en tête la section qui la concerne (personnes pour qui mène une quête, guildes pour leurs admins…).
+ */
+export function networkSections(p: HomeProfile | null | undefined, persona: string | null | undefined): string[] {
+  let order = persona === "IMPACT" ? ["guilds", "companies", "territories", "people", "ai"]
+    : persona === "CREATIVE" ? ["people", "guilds", "territories", "companies", "ai"]
+    : ["people", "guilds", "companies", "territories", "ai"];
+  if (!p) return order;
+  const first = p.leads_quests > 0 ? "people"
+    : p.admin_guilds > 0 ? "guilds"
+    : p.admin_companies > 0 ? "companies"
+    : p.stewarded_territories > 0 ? "territories"
+    : null;
+  if (first) order = [first, ...order.filter((s) => s !== first)];
+  return order;
+}

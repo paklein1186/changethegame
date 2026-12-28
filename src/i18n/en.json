@@ -1046,7 +1046,23 @@
       "settings": "Settings",
       "partners": "Partners",
       "nextSteps": "Next steps",
-      "funding": "Funding"
+      "funding": "Funding",
+      "menu": "Shortcuts for {{name}}"
+    },
+    "roles": {
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "structureGroups": {
+      "attention": "Need your attention",
+      "admin": "You manage",
+      "member": "You are a member"
+    },
+    "pendingBookings": {
+      "title_one": "{{count}} request to accept or decline",
+      "title_other": "{{count}} requests to accept or decline",
+      "someone": "Someone",
+      "answer": "Answer"
     }
   },
   "matchmaker": {

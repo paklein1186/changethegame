@@ -14,8 +14,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { TabGroupsRow } from "@/components/common/TabGroupsRow";
 import { MyTerritoriesList } from "@/components/work/MyTerritoriesList";
 import { MyQuestsBoard } from "@/components/work/MyQuestsBoard";
+import { MyStructuresBoard } from "@/components/work/MyStructuresBoard";
+import { PendingBookingRequests } from "@/components/work/PendingBookingRequests";
 
-const isAdminRole = (role: string | null | undefined) => ["ADMIN", "OWNER"].includes(String(role ?? "").toUpperCase());
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
@@ -197,45 +198,11 @@ export default function WorkHub() {
           {!teamsLoading && teamsList.length === 0 && (
             <EmptyHint {...HINTS.empty.workTeams} persona={persona} />
           )}
-          <div className="grid gap-3 md:grid-cols-2">
-            {teamsList.map((item: any, i: number) => {
-              const isGuild = item._type === "guild";
-              const name = isGuild ? item.guilds?.name : item.company?.name;
-              const id = isGuild ? item.guild_id : item.companyId;
-              const route = isGuild ? `/guilds/${id}` : `/companies/${id}`;
-              const TypeIcon = isGuild ? Shield : Building2;
-              const typeLabel = isGuild ? label("guild.label_singular") : label("company.label_singular");
-              const role = item.role;
-              const imgSrc = isGuild ? item.guilds?.logo_url : item.company?.logo_url;
-              const fallback = isGuild ? guildPattern : companyPattern;
-              if (!name) return null;
-              return (
-                <motion.div key={`${item._type}-${id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-                  className="flex gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                  <Link to={route} className="shrink-0" tabIndex={-1} aria-hidden="true"><Thumb src={imgSrc} fallback={fallback} alt="" /></Link>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <TypeIcon className="h-4 w-4 text-primary shrink-0" />
-                      <h3 className="font-display font-semibold truncate"><Link to={route} className="hover:text-primary">{name}</Link></h3>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <Badge variant="secondary" className="text-[11px]">{typeLabel}</Badge>
-                      <Badge variant="outline" className="text-[11px] capitalize">{role?.toLowerCase()}</Badge>
-                    </div>
-                    {/* Raccourcis pour qui administre (audit UX du 28/12) : réglages, partenaires, prochaines étapes, financement. */}
-                    {isAdminRole(role) && (
-                      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                        <Link to={isGuild ? `/guilds/${id}/settings` : `/companies/${id}/settings`} className="font-medium text-primary hover:underline">{t("work.shortcuts.settings")}</Link>
-                        {!isGuild && <Link to={`/companies/${id}?tab=partnerships`} className="font-medium text-primary hover:underline">{t("work.shortcuts.partners")}</Link>}
-                        {!isGuild && <Link to={`/organizations/${id}/next-steps`} className="font-medium text-primary hover:underline">{t("work.shortcuts.nextSteps")}</Link>}
-                        {!isGuild && <Link to="/ecosystem?tab=funding" className="font-medium text-primary hover:underline">{t("work.shortcuts.funding")}</Link>}
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+          {/* Lignes compactes : ce qui attend d'abord, puis ce que j'administre, puis le reste (PA, 28/12). */}
+          {currentUser.id && (
+            <MyStructuresBoard userId={currentUser.id} teams={teamsList}
+              typeLabel={(type) => type === "guild" ? label("guild.label_singular") : label("company.label_singular")} />
+          )}
           {currentUser.id && <MyTerritoriesList userId={currentUser.id} />}
         </TabsContent>
 
@@ -243,6 +210,7 @@ export default function WorkHub() {
         <TabsContent value="services">
           {currentUser.id && (
             <div className="space-y-8">
+              <PendingBookingRequests userId={currentUser.id} />
               {/* Les compétences deviennent des services : le parcours /competences n'était relié qu'à l'inscription. */}
               <Link to="/competences" className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 hover:border-primary/40 hover:bg-muted/40 transition-colors">
                 <Sparkles className="h-5 w-5 shrink-0 text-primary" />

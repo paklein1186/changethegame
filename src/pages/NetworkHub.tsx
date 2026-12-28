@@ -32,6 +32,8 @@ import {
   useFollowedUsersMap,
 } from "@/hooks/useNetworkData";
 import { FollowOnHoverButton, useFollowedUserIds } from "@/components/FollowOnHoverButton";
+import { useHomeProfile } from "@/hooks/useHomeProfile";
+import { networkSections } from "@/lib/homeLayout";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -182,12 +184,9 @@ export default function NetworkHub() {
   const [entitySub, setEntitySub] = useState<"all" | "guilds" | "companies">("all");
   const totalEntities = guildMemberships.length + companyMemberships.length;
 
-  const overviewSections = useMemo(() => {
-    const sections = ["people", "guilds", "companies", "territories", "ai"];
-    if (persona === "IMPACT") return ["guilds", "companies", "territories", "people", "ai"];
-    if (persona === "CREATIVE") return ["people", "guilds", "territories", "companies", "ai"];
-    return sections;
-  }, [persona]);
+  // La persona donne l'ordre de base ; ce que la personne porte met sa section en tête (PA, 28/12).
+  const { data: homeProfile } = useHomeProfile(currentUser.id || undefined);
+  const overviewSections = useMemo(() => networkSections(homeProfile, persona), [homeProfile, persona]);
 
   const movedToFeed = MOVED_TO_FEED[searchParams.get("tab") ?? ""];
   if (movedToFeed) return <Navigate to={movedToFeed} replace />;
