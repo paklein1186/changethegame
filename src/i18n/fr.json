@@ -17039,7 +17039,33 @@
       "quest": "Ajouts à la quête",
       "guild": "Ajouts à la guilde"
     },
-    "tuneWatches": "Régler mes veilles"
+    "tuneWatches": "Régler mes veilles",
+    "review": {
+      "mode": "Mode de revue",
+      "steps": "Une par une",
+      "list": "Liste",
+      "prev": "Précédente",
+      "skip": "Passer",
+      "position": "{{n}} sur {{total}}",
+      "select": "Sélectionner « {{title}} »",
+      "selectGroup_one": "Sélectionner la proposition",
+      "selectGroup_other": "Sélectionner les {{count}} propositions",
+      "bulkLabel": "Actions sur la sélection",
+      "selected_one": "{{count}} sélectionnée",
+      "selected_other": "{{count}} sélectionnées",
+      "clear": "Désélectionner",
+      "publishSelected": "Publier ({{count}})",
+      "dismissSelected": "Écarter ({{count}})",
+      "publishedMany_one": "{{count}} proposition publiée",
+      "publishedMany_other": "{{count}} propositions publiées",
+      "dismissedMany_one": "{{count}} proposition écartée",
+      "dismissedMany_other": "{{count}} propositions écartées",
+      "partial": "{{ok}} sur {{total}} faites : les autres sont restées dans la liste, réessayez-les une par une.",
+      "addSelected": "Ajouter ({{count}})",
+      "metSelected": "Déjà réalisés ({{count}})",
+      "selectNeed": "Sélectionner « {{title}} »",
+      "needPosition": "Besoin {{n}} sur {{total}}"
+    }
   },
   "methodologyProposals": {
     "title_one": "{{count}} méthodologie proposée",
@@ -17341,7 +17367,9 @@
     "forQuest": "Besoins pour la quête",
     "alreadyMet": "Déjà réalisé",
     "alreadyMetHint": "Le besoin existait mais il est déjà couvert : il est ajouté à la quête et marqué pourvu.",
-    "alreadyMetDone": "Ajouté et marqué pourvu"
+    "alreadyMetDone": "Ajouté et marqué pourvu",
+    "bulkDone_one": "{{count}} besoin traité",
+    "bulkDone_other": "{{count}} besoins traités"
   },
   "entityEdit": {
     "title_one": "{{count}} modification suggérée",

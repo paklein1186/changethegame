@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BulkBar, ReviewModeSwitch, ReviewProgress, useReviewMode } from "@/components/work/ReviewControls";
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import {
   acceptNeedSuggestions, assumedGuildChips, markNeedAlreadyMet, ASSUMED_SORTS, filterAssumedGroups, groupAssumedNeeds, isAssumedSort, NO_GUILD,
@@ -139,6 +141,43 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
     });
   };
 
+  // Un besoin à la fois (PA, 28/12), dans l'ordre et le filtre choisis ; ou la liste, avec sélection et actions groupées.
+  const [mode, setMode] = useReviewMode(`assumed-review-mode-${userId}`);
+  const flat = useMemo(() => visible.flatMap((g) => g.items), [visible]);
+  const [step, setStep] = useState(0);
+  const stepIndex = Math.min(Math.max(step, 0), Math.max(flat.length - 1, 0));
+  const current = flat[stepIndex];
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const toggleSelected = (id: string, on: boolean) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (on) next.add(id); else next.delete(id);
+    return next;
+  });
+  const bulk = async (action: "add" | "met" | "dismiss") => {
+    const chosen = flat.filter((n) => selected.has(n.id));
+    setBulkBusy(true);
+    let ok = 0;
+    if (action === "dismiss") {
+      const { data: done } = await db.from("need_suggestions").update({ status: "dismissed" }).in("id", chosen.map((n) => n.id)).select("id");
+      ok = done?.length ?? 0;
+    } else {
+      for (const n of chosen) {
+        try {
+          if (action === "met") await markNeedAlreadyMet(db, n.id);
+          else { const { error } = await db.rpc("accept_need_suggestion", { _suggestion_id: n.id }); if (error) throw error; }
+          ok += 1;
+        } catch { /* compté dans les échecs */ }
+      }
+    }
+    setBulkBusy(false);
+    setSelected(new Set());
+    for (const q of new Set(chosen.map((n) => n.quest_id))) refresh(q);
+    if (ok === chosen.length) toast.success(t("assumedNeedsReview.bulkDone", { count: ok }));
+    else toast.error(t("assistantTab.review.partial", { ok, total: chosen.length }));
+  };
+  const cm = current ? meta[current.quest_id] : undefined;
+
   return (
     <section id="besoins" className="space-y-3 scroll-mt-24">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -146,6 +185,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
           <h3 className="font-display font-semibold">{t("assumedNeedsReview.title", { count: total })}</h3>
           <p className="text-sm text-muted-foreground">{t("assumedNeedsReview.intro", { count: groups.length })}</p>
         </div>
+        {flat.length > 1 && <ReviewModeSwitch mode={mode} onChange={setMode} />}
         <div role="group" aria-label={t("assumedNeedsReview.sortLabel")} className="flex w-full rounded-lg border border-border bg-card p-0.5 sm:inline-flex sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
           {ASSUMED_SORTS.map((v) => (
             <button key={v} type="button" aria-pressed={sort === v} onClick={() => setSort(v)}
@@ -179,6 +219,36 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
         </div>
       )}
 
+      {mode === "steps" && current ? (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
+          <ReviewProgress index={stepIndex} total={flat.length} onPrev={() => setStep(stepIndex - 1)} onNext={() => setStep(stepIndex + 1)} />
+          <Link to={`/quests/${current.quest_id}?tab=opportunities`} className="flex items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <img src={cm?.image || questPattern} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-muted object-cover" />
+            <span className="min-w-0">
+              <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{[t("assumedNeedsReview.forQuest"), cm?.guildName].filter(Boolean).join(" · ")}</span>
+              <span className="block truncate font-medium">{cm?.title}</span>
+            </span>
+          </Link>
+          <div className="rounded-xl border border-dashed border-border p-4 space-y-2">
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${current.category}`, current.category)}</Badge>
+              {current.priority === 1 && <Badge className="text-[11px]">{t("needSuggestions.urgent")}</Badge>}
+            </div>
+            <p className="text-base font-medium">{current.label}</p>
+            {current.reason && <p className="text-sm text-muted-foreground">{current.reason}</p>}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+            <Button className="h-10 gap-1.5" disabled={busy === current.id} onClick={() => void accept(current)}><Plus className="h-4 w-4" />{t("needSuggestions.add")}</Button>
+            <Button variant="outline" className="h-10 gap-1.5" disabled={busy === current.id} title={t("assumedNeedsReview.alreadyMetHint")} onClick={() => void alreadyMet(current)}>
+              <CheckCheck className="h-4 w-4" />{t("assumedNeedsReview.alreadyMet")}
+            </Button>
+            <Button variant="ghost" className="h-10 gap-1.5" disabled={busy === current.id} onClick={() => void dismiss([current.id], current.quest_id)}>
+              <X className="h-4 w-4" />{t("needSuggestions.dismiss")}
+            </Button>
+          </div>
+        </div>
+      ) : (
+      <>
       <ul className="space-y-2">
         {visible.slice(0, limit).map((g) => {
           const m = meta[g.questId];
@@ -214,7 +284,9 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                 <div className="space-y-2 border-t border-border p-3">
                   <ul className="space-y-1.5">
                     {shown.map((n) => (
-                      <li key={n.id} className="flex flex-col gap-2 rounded-lg border border-border p-2.5 sm:flex-row sm:items-start">
+                      <li key={n.id} className={cn("flex flex-col gap-2 rounded-lg border border-border p-2.5 sm:flex-row sm:items-start", selected.has(n.id) && "border-primary bg-primary/[0.03]")}>
+                        <Checkbox checked={selected.has(n.id)} onCheckedChange={(v) => toggleSelected(n.id, v === true)} className="mt-0.5"
+                          aria-label={t("assistantTab.review.selectNeed", { title: n.label })} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">
                             {n.label}{" "}
@@ -283,6 +355,16 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
         <Button variant="outline" size="sm" className="w-full" onClick={() => setLimit((l) => l + QUESTS_SHOWN)}>
           {t("assumedNeedsReview.moreQuests", { count: Math.min(QUESTS_SHOWN, visible.length - limit), left: visible.length - limit })}
         </Button>
+      )}
+      {selected.size > 0 && (
+        <BulkBar count={selected.size} busy={bulkBusy} onClear={() => setSelected(new Set())}
+          actions={[
+            { label: t("assistantTab.review.addSelected", { count: selected.size }), icon: "plus", onClick: () => void bulk("add") },
+            { label: t("assistantTab.review.metSelected", { count: selected.size }), icon: "done", variant: "outline", onClick: () => void bulk("met") },
+            { label: t("assistantTab.review.dismissSelected", { count: selected.size }), icon: "x", variant: "ghost", onClick: () => void bulk("dismiss") },
+          ]} />
+      )}
+      </>
       )}
     </section>
   );

@@ -21,6 +21,8 @@ import {
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
 import { WatchSettings } from "@/components/work/WatchSettings";
+import { BulkBar, ReviewModeSwitch, ReviewProgress, useReviewMode } from "@/components/work/ReviewControls";
+import { cn } from "@/lib/utils";
 import { cadenceCron, isWatchLimitError, watchPrompt, WATCH_ACTIVE_LIMIT, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
@@ -215,6 +217,96 @@ export function AssistantTab({ userId }: { userId: string }) {
     qc.invalidateQueries({ queryKey: ["assistant-watches", userId] });
   };
 
+  const targetHeader = (key: string) => (
+    <Link to={hrefOf(key)} className="flex items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {targetsInfo[key]?.image
+        ? <img src={targetsInfo[key]!.image!} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-muted object-cover" loading="lazy" />
+        : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{nameOf(key).slice(0, 1).toUpperCase()}</span>}
+      <span className="min-w-0">
+        <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          {[t(key.startsWith("q:") ? "assistantTab.addTo.quest" : "assistantTab.addTo.guild"), targetsInfo[key]?.guildName].filter(Boolean).join(" · ")}
+        </span>
+        <span className="block truncate font-medium">{nameOf(key)}</span>
+      </span>
+      <Badge variant="secondary" className="ml-auto shrink-0 tabular-nums">{pending.filter((p) => targetOf(p) === key).length}</Badge>
+    </Link>
+  );
+
+  const proposalItem = (p: AssistantProposal, selectable: boolean) => {
+    const edit = editing[p.id];
+    return (
+      <li key={p.id} className={cn("rounded-xl border border-dashed border-border p-3 space-y-2", selectable && selected.has(p.id) && "border-primary bg-primary/[0.03]")}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {selectable && (
+            <Checkbox checked={selected.has(p.id)} onCheckedChange={(v) => toggleSelected(p.id, v === true)}
+              aria-label={t("assistantTab.review.select", { title: p.payload.title })} className="mr-1" />
+          )}
+          <Badge variant="secondary" className="text-[11px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
+          {p.origin === "veille" && <Badge variant="outline" className="text-[11px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
+          {p.source_visibility === "interne" && <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
+          {p.payload.category && p.kind === "besoin" && <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
+          {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[11px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
+          {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
+          {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
+          {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t("assistantTab.onPlatform")}</span>}
+        </div>
+        {edit ? (
+          <div className="space-y-2">
+            <Input value={edit.title} maxLength={200} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, title: e.target.value } })} />
+            <Textarea rows={4} maxLength={5000} value={edit.description} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, description: e.target.value } })} />
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm font-medium">{p.payload.title}</p>
+            {p.payload.description && <p className="text-sm text-muted-foreground whitespace-pre-line mt-0.5">{p.payload.description}</p>}
+            {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline inline-flex items-center gap-0.5">{p.payload.url.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>}
+          </div>
+        )}
+        {p.source && <p className="text-[11px] text-muted-foreground">{t("assistantTab.source")} {/^https:\/\//.test(p.source)
+          ? <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline inline-flex items-center gap-0.5">{p.source.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>
+          : p.source}</p>}
+        {p.kind === "projet" && <p className="text-[11px] text-muted-foreground">{t(p.payload.route === "create" ? "assistantTab.projectCreateHint" : "assistantTab.projectProposeHint")}</p>}
+        <div className="flex flex-wrap gap-2 [&>button]:h-10 sm:[&>button]:h-8">
+          <Button size="sm" className="h-8 gap-1 flex-1 sm:flex-none" disabled={busy === p.id || (edit && !edit.title.trim())} onClick={() => publish(p)}>
+            {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{publishLabel(p)}
+          </Button>
+          {!edit && <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setEditing({ ...editing, [p.id]: { title: p.payload.title, description: p.payload.description ?? "" } })}><Pencil className="h-3.5 w-3.5" />{t("assistantTab.edit")}</Button>}
+          <Button size="sm" variant="ghost" className="h-8 gap-1" disabled={busy === p.id} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" />{t("assistantTab.dismiss")}</Button>
+        </div>
+      </li>
+    );
+  };
+
+  // Revue une par une ou en liste avec sélection (PA, 28/12) ; le choix est gardé sur l'appareil.
+  const [mode, setMode] = useReviewMode(`assistant-review-mode-${userId}`);
+  const [step, setStep] = useState(0);
+  const stepIndex = Math.min(Math.max(step, 0), Math.max(pending.length - 1, 0));
+  const current = pending[stepIndex];
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const toggleSelected = (id: string, on: boolean) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (on) next.add(id); else next.delete(id);
+    return next;
+  });
+  // Une à une, dans l'ordre affiché : chaque publication passe par les mêmes écritures qu'un clic seul.
+  const bulk = async (action: "publish" | "dismiss") => {
+    const chosen = pending.filter((p) => selected.has(p.id));
+    setBulkBusy(true);
+    let ok = 0;
+    for (const p of chosen) {
+      try {
+        if (action === "publish") await applyProposal(db, userId, p); else await dismissProposal(db, p.id);
+        ok += 1;
+      } catch { /* compté dans les échecs */ }
+    }
+    setBulkBusy(false);
+    setSelected(new Set());
+    refresh();
+    if (ok === chosen.length) toast.success(t(action === "publish" ? "assistantTab.review.publishedMany" : "assistantTab.review.dismissedMany", { count: ok }));
+    else toast.error(t("assistantTab.review.partial", { ok, total: chosen.length }));
+  };
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2">
@@ -228,68 +320,44 @@ export function AssistantTab({ userId }: { userId: string }) {
       {/* Ordre (PA, 28/12) : ce qui s'ajoute aux quêtes et aux guildes d'abord, puis les besoins supposés, les acteurs,
           les agents, et les veilles en bas. */}
       <section className="space-y-3">
-        <h2 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h2>
+          {pending.length > 1 && <ReviewModeSwitch mode={mode} onChange={setMode} />}
+        </div>
         {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           : pending.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.none")}</p>
-          : targets.map((key) => (
-            <div key={key} className="rounded-2xl border border-border p-3 sm:p-4 space-y-3">
-              {/* À quoi s'ajoutent ces propositions : le type, la guilde de la quête, le nombre (PA, 28/12). */}
-              <Link to={hrefOf(key)} className="flex items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {targetsInfo[key]?.image
-                  ? <img src={targetsInfo[key]!.image!} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-muted object-cover" loading="lazy" />
-                  : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{nameOf(key).slice(0, 1).toUpperCase()}</span>}
-                <span className="min-w-0">
-                  <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                    {[t(key.startsWith("q:") ? "assistantTab.addTo.quest" : "assistantTab.addTo.guild"), targetsInfo[key]?.guildName].filter(Boolean).join(" · ")}
-                  </span>
-                  <span className="block truncate font-medium">{nameOf(key)}</span>
-                </span>
-                <Badge variant="secondary" className="ml-auto shrink-0 tabular-nums">{pending.filter((p) => targetOf(p) === key).length}</Badge>
-              </Link>
-              <ul className="space-y-2">
-                {pending.filter((p) => targetOf(p) === key).map((p) => {
-                  const edit = editing[p.id];
-                  return (
-                    <li key={p.id} className="rounded-xl border border-dashed border-border p-3 space-y-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant="secondary" className="text-[11px]">{t(`assistantTab.kinds.${p.kind}`)}</Badge>
-                        {p.origin === "veille" && <Badge variant="outline" className="text-[11px] gap-1"><Radar className="h-3 w-3" />{t("assistantTab.watch")}</Badge>}
-                        {p.source_visibility === "interne" && <Badge variant="outline" className="text-[11px] gap-1"><Lock className="h-3 w-3" />{t("assistantTab.internal")}</Badge>}
-                        {p.payload.category && p.kind === "besoin" && <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${p.payload.category}`, p.payload.category)}</Badge>}
-                        {p.payload.resource_kind && p.kind === "ressource" && <Badge variant="outline" className="text-[11px]">{t(`questResources.kinds.${p.payload.resource_kind}`)}</Badge>}
-                        {p.kind === "projet" && p.payload.nature && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.natures.${p.payload.nature}`)}</Badge>}
-                        {p.kind === "acteur" && p.payload.role && <Badge variant="outline" className="text-[11px]">{t(`assistantTab.roles.${p.payload.role}`)}</Badge>}
-                        {p.kind === "acteur" && <span className="text-[11px] text-muted-foreground">{t("assistantTab.onPlatform")}</span>}
-                      </div>
-                      {edit ? (
-                        <div className="space-y-2">
-                          <Input value={edit.title} maxLength={200} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, title: e.target.value } })} />
-                          <Textarea rows={4} maxLength={5000} value={edit.description} onChange={(e) => setEditing({ ...editing, [p.id]: { ...edit, description: e.target.value } })} />
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-sm font-medium">{p.payload.title}</p>
-                          {p.payload.description && <p className="text-sm text-muted-foreground whitespace-pre-line mt-0.5">{p.payload.description}</p>}
-                          {p.payload.url && <a href={p.payload.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline inline-flex items-center gap-0.5">{p.payload.url.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>}
-                        </div>
-                      )}
-                      {p.source && <p className="text-[11px] text-muted-foreground">{t("assistantTab.source")} {/^https:\/\//.test(p.source)
-                        ? <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline inline-flex items-center gap-0.5">{p.source.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>
-                        : p.source}</p>}
-                      {p.kind === "projet" && <p className="text-[11px] text-muted-foreground">{t(p.payload.route === "create" ? "assistantTab.projectCreateHint" : "assistantTab.projectProposeHint")}</p>}
-                      <div className="flex flex-wrap gap-2 [&>button]:h-10 sm:[&>button]:h-8">
-                        <Button size="sm" className="h-8 gap-1 flex-1 sm:flex-none" disabled={busy === p.id || (edit && !edit.title.trim())} onClick={() => publish(p)}>
-                          {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{publishLabel(p)}
-                        </Button>
-                        {!edit && <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setEditing({ ...editing, [p.id]: { title: p.payload.title, description: p.payload.description ?? "" } })}><Pencil className="h-3.5 w-3.5" />{t("assistantTab.edit")}</Button>}
-                        <Button size="sm" variant="ghost" className="h-8 gap-1" disabled={busy === p.id} onClick={() => run(p.id, () => dismissProposal(db, p.id))}><X className="h-3.5 w-3.5" />{t("assistantTab.dismiss")}</Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+          : mode === "steps" && current ? (
+            // Une proposition à la fois (PA, 28/12) : publier, modifier, écarter ou passer, puis la suivante vient seule.
+            <div className="rounded-2xl border border-border p-3 sm:p-4 space-y-3">
+              <ReviewProgress index={stepIndex} total={pending.length} onPrev={() => setStep(stepIndex - 1)} onNext={() => setStep(stepIndex + 1)} />
+              {targetHeader(targetOf(current))}
+              <ul>{proposalItem(current, false)}</ul>
             </div>
-          ))}
+          ) : (
+            <>
+              {targets.map((key) => {
+                const items = pending.filter((p) => targetOf(p) === key);
+                const allOn = items.every((p) => selected.has(p.id));
+                return (
+                  <div key={key} className="rounded-2xl border border-border p-3 sm:p-4 space-y-3">
+                    {targetHeader(key)}
+                    <label className="flex w-fit cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                      <Checkbox checked={allOn} onCheckedChange={(v) => items.forEach((p) => toggleSelected(p.id, v === true))} />
+                      {t("assistantTab.review.selectGroup", { count: items.length })}
+                    </label>
+                    <ul className="space-y-2">{items.map((p) => proposalItem(p, true))}</ul>
+                  </div>
+                );
+              })}
+              {selected.size > 0 && (
+                <BulkBar count={selected.size} busy={bulkBusy} onClear={() => setSelected(new Set())}
+                  actions={[
+                    { label: t("assistantTab.review.publishSelected", { count: selected.size }), icon: "check", onClick: () => void bulk("publish") },
+                    { label: t("assistantTab.review.dismissSelected", { count: selected.size }), icon: "x", variant: "ghost", onClick: () => void bulk("dismiss") },
+                  ]} />
+              )}
+            </>
+          )}
       </section>
 
 
