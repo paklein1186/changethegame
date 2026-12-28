@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { Network, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { HintTooltip, HINTS } from "@/components/onboarding/ContextualHint";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useAuth } from "@/hooks/useAuth";
 import { usePiPanel } from "@/hooks/usePiPanel";
-import { WorkTasksTab } from "@/components/work/WorkTasksTab";
+import { HomeNextTasks } from "@/components/home/HomeNextTasks";
+import { useHomeProfile } from "@/hooks/useHomeProfile";
+import { homeBlocks, showIntegrateLink } from "@/lib/homeLayout";
 import { OpportunitiesPanel } from "@/components/opportunities/OpportunitiesPanel";
 import { HomeOnboardingModules } from "@/components/home/HomeOnboardingModules";
 import { PendingActions } from "@/components/home/PendingActions";
@@ -36,6 +37,8 @@ export default function HomeFeed() {
   const currentUser = useCurrentUser();
   const { user: authUser } = useAuth();
   const { openPiPanel, isOpen: isPiOpen } = usePiPanel();
+  // L'ordre des blocs suit ce que la personne porte (audit UX du 28/12, décision de PA).
+  const { data: homeProfile } = useHomeProfile(currentUser.id || undefined);
   // Pas de « Bienvenue, Guest » pendant le chargement du profil : une ligne grise tant que le nom n'est pas là.
   const firstName = authUser?.name?.split(" ")[0] ?? null;
 
@@ -53,9 +56,11 @@ export default function HomeFeed() {
               <Skeleton className="h-7 w-48" aria-hidden />
             )}
             <div className="flex items-center gap-3">
-              <Link to="/integrer" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
-                <Network className="h-3.5 w-3.5" />{t("integrateNetwork.homeLink")}
-              </Link>
+              {showIntegrateLink(homeProfile) && (
+                <Link to="/integrer" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
+                  <Network className="h-3.5 w-3.5" />{t("integrateNetwork.homeLink")}
+                </Link>
+              )}
               <button
                 onClick={() => openPiPanel()}
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
@@ -69,23 +74,23 @@ export default function HomeFeed() {
 
         {currentUser.id && (
           <>
-            <PendingActions userId={currentUser.id} />
-            <MyJourneys userId={currentUser.id} />
-            <MyActiveQuests userId={currentUser.id} />
-            <HomeOnboardingModules userId={currentUser.id} guildsOnly />
-            <OpportunitiesPanel asDigest showMapLink initialCount={3} />
-            <MyGuildsActivity userId={currentUser.id} />
-            <NewsSection scope="me" limit={5} maxAgeDays={NEWS_MAX_AGE_DAYS} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />
-            <DigestSections userId={currentUser.id} />
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <h2 className="text-base font-semibold text-foreground">{t("uiHomeFeed.myTaskBoard")}</h2>
-                <HintTooltip {...HINTS.tooltips.taskBoard} />
-              </div>
-              {/* Le même tableau que Mon espace (audit design du 26/12) : un seul code, les mêmes filtres et la même contribution. */}
-              <WorkTasksTab />
-            </div>
-            <Inspirations userId={currentUser.id} />
+            {homeBlocks(homeProfile).map((block) => {
+              const uid = currentUser.id!;
+              switch (block) {
+                case "pending": return <PendingActions key={block} userId={uid} />;
+                case "journeys": return <MyJourneys key={block} userId={uid} />;
+                case "quests": return <MyActiveQuests key={block} userId={uid} />;
+                case "guildShortcuts": return <HomeOnboardingModules key={block} userId={uid} guildsOnly />;
+                case "opportunities": return <OpportunitiesPanel key={block} asDigest showMapLink initialCount={3} />;
+                case "guildsActivity": return <MyGuildsActivity key={block} userId={uid} />;
+                case "news": return <NewsSection key={block} scope="me" limit={5} maxAgeDays={NEWS_MAX_AGE_DAYS} title={t("networkNews.homeTitle")} subtitle={t("networkNews.homeSubtitle")} seeAllTo="/feed?view=following" />;
+                case "digest": return <DigestSections key={block} userId={uid} />;
+                // Les 5 prochaines tâches ; le tableau complet reste dans Mon espace (audit UX du 28/12).
+                case "tasks": return <HomeNextTasks key={block} userId={uid} />;
+                case "inspirations": return <Inspirations key={block} userId={uid} />;
+                default: return null;
+              }
+            })}
           </>
         )}
       </div>

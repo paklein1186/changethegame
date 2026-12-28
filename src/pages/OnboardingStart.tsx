@@ -113,6 +113,9 @@ export default function OnboardingStart() {
         role,
       } as never).eq("user_id", authUser.id);
       if (error) throw error;
+      // L'intention ordonne l'accueil tant que la personne ne porte rien (audit UX du 28/12). À part, et sans bloquer
+      // l'inscription : la colonne arrive par migration (20270119480000), parfois appliquée après le code.
+      if (intent) await supabase.from("profiles").update({ onboarding_intent: intent } as never).eq("user_id", authUser.id);
 
       if (languages.length) await saveSpokenLanguages(languages);
 

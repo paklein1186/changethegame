@@ -1035,7 +1035,19 @@
     "client": "Client",
     "wallet": "Portefeuille",
     "createOrganisation": "Créer une organisation",
-    "starred": "Favoris"
+    "starred": "Favoris",
+    "myTerritories": "Mes territoires",
+    "territorySteward": "Vous en êtes steward",
+    "territoryCreator": "Vous l'avez créé",
+    "territoryAdmin": "Administrer",
+    "addSkills": "Ajouter mes compétences",
+    "addSkillsHint": "Vos compétences confirmées deviennent des services gratuits que l'on peut vous demander.",
+    "shortcuts": {
+      "settings": "Réglages",
+      "partners": "Partenaires",
+      "nextSteps": "Prochaines étapes",
+      "funding": "Financement"
+    }
   },
   "matchmaker": {
     "title": "Matchmaker IA",
@@ -18949,5 +18961,11 @@
     "ourStory": "Notre histoire",
     "learnMore": "En savoir plus",
     "free": "Gratuit"
+  },
+  "homeNextTasks": {
+    "title": "Mes prochaines tâches",
+    "all": "Toutes mes tâches",
+    "none": "Rien à faire pour l'instant.",
+    "inProgress": "En cours"
   }
 }

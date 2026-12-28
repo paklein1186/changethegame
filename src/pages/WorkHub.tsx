@@ -12,6 +12,9 @@ import { SPACE_GROUPS, assistantPendingCount } from "@/lib/spaceTabs";
 import { usePendingActions } from "@/hooks/usePendingActions";
 import { useAuth } from "@/hooks/useAuth";
 import { TabGroupsRow } from "@/components/common/TabGroupsRow";
+import { MyTerritoriesList } from "@/components/work/MyTerritoriesList";
+
+const isAdminRole = (role: string | null | undefined) => ["ADMIN", "OWNER"].includes(String(role ?? "").toUpperCase());
 import { PageShell } from "@/components/PageShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
@@ -20,7 +23,7 @@ import { SectionBanner, HintTooltip, EmptyHint, HINTS } from "@/components/onboa
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Compass, Zap, Building2, Shield } from "lucide-react";
+import { Compass, Zap, Building2, Shield, Sparkles } from "lucide-react";
 import { useUserQuestParticipations, useUserServices, useMyDrafts, useUserGuildMemberships } from "@/hooks/useEntityQueries";
 import { useUserPinnedQuests } from "@/hooks/useUserPinnedQuests";
 import { QuestStarButton } from "@/components/QuestStarButton";
@@ -157,7 +160,7 @@ export default function WorkHub() {
                   <Thumb src={qp.quests?.cover_image_url} fallback={questPattern} alt={qp.quests?.title || t("uiWorkHub.quest")} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <h4 className="font-display font-semibold truncate">{qp.quests?.title}</h4>
+                      <h3 className="font-display font-semibold truncate">{qp.quests?.title}</h3>
                       <span className="flex items-center gap-1 text-xs font-semibold text-primary shrink-0"><Zap className="h-3 w-3" /> {qp.quests?.reward_xp}</span>
                     </div>
                     <div className="flex gap-2 mt-2">
@@ -200,7 +203,7 @@ export default function WorkHub() {
                   <Thumb src={qp.quests?.cover_image_url} fallback={questPattern} alt={qp.quests?.title || t("uiWorkHub.idea")} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <h4 className="font-display font-semibold truncate">{qp.quests?.title}</h4>
+                      <h3 className="font-display font-semibold truncate">{qp.quests?.title}</h3>
                       <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0 gap-1">
                         <Lightbulb className="h-2.5 w-2.5" /> {t("uiWorkHub.idea")}
                       </Badge>
@@ -235,30 +238,45 @@ export default function WorkHub() {
               const fallback = isGuild ? guildPattern : companyPattern;
               if (!name) return null;
               return (
-                <motion.div key={`${item._type}-${id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                  <Link to={route} className="flex gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
-                    <Thumb src={imgSrc} fallback={fallback} alt={name} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <TypeIcon className="h-4 w-4 text-primary shrink-0" />
-                        <h4 className="font-display font-semibold truncate">{name}</h4>
-                      </div>
-                      <div className="flex gap-2 mt-2">
-                        <Badge variant="secondary" className="text-[11px]">{typeLabel}</Badge>
-                        <Badge variant="outline" className="text-[11px] capitalize">{role?.toLowerCase()}</Badge>
-                      </div>
+                <motion.div key={`${item._type}-${id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+                  className="flex gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all">
+                  <Link to={route} className="shrink-0" tabIndex={-1} aria-hidden="true"><Thumb src={imgSrc} fallback={fallback} alt="" /></Link>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <TypeIcon className="h-4 w-4 text-primary shrink-0" />
+                      <h3 className="font-display font-semibold truncate"><Link to={route} className="hover:text-primary">{name}</Link></h3>
                     </div>
-                  </Link>
+                    <div className="flex gap-2 mt-2">
+                      <Badge variant="secondary" className="text-[11px]">{typeLabel}</Badge>
+                      <Badge variant="outline" className="text-[11px] capitalize">{role?.toLowerCase()}</Badge>
+                    </div>
+                    {/* Raccourcis pour qui administre (audit UX du 28/12) : réglages, partenaires, prochaines étapes, financement. */}
+                    {isAdminRole(role) && (
+                      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                        <Link to={isGuild ? `/guilds/${id}/settings` : `/companies/${id}/settings`} className="font-medium text-primary hover:underline">{t("work.shortcuts.settings")}</Link>
+                        {!isGuild && <Link to={`/companies/${id}?tab=partnerships`} className="font-medium text-primary hover:underline">{t("work.shortcuts.partners")}</Link>}
+                        {!isGuild && <Link to={`/organizations/${id}/next-steps`} className="font-medium text-primary hover:underline">{t("work.shortcuts.nextSteps")}</Link>}
+                        {!isGuild && <Link to="/ecosystem?tab=funding" className="font-medium text-primary hover:underline">{t("work.shortcuts.funding")}</Link>}
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
               );
             })}
           </div>
+          {currentUser.id && <MyTerritoriesList userId={currentUser.id} />}
         </TabsContent>
 
         {/* ── Services : créer, modifier, activer ; disponibilités juste en dessous ── */}
         <TabsContent value="services">
           {currentUser.id && (
             <div className="space-y-8">
+              {/* Les compétences deviennent des services : le parcours /competences n'était relié qu'à l'inscription. */}
+              <Link to="/competences" className="flex items-center gap-3 rounded-xl border border-dashed border-border p-4 hover:border-primary/40 hover:bg-muted/40 transition-colors">
+                <Sparkles className="h-5 w-5 shrink-0 text-primary" />
+                <span className="text-sm text-muted-foreground">{t("work.addSkillsHint")}</span>
+                <span className="ml-auto shrink-0 text-sm font-medium text-primary">{t("work.addSkills")}</span>
+              </Link>
               <MyServicesPanel userId={currentUser.id} />
               <section aria-labelledby="work-availability">
                 <h2 id="work-availability" className="font-display text-lg font-semibold mb-3">{t("work.availability")}</h2>
@@ -304,7 +322,7 @@ export default function WorkHub() {
                         <Thumb src={q.cover_image_url} fallback={questPattern} alt={q.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <h4 className="font-display font-semibold truncate">{q.title}</h4>
+                            <h3 className="font-display font-semibold truncate">{q.title}</h3>
                             <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{q.description}</p>
@@ -325,7 +343,7 @@ export default function WorkHub() {
                         <Thumb src={g.logo_url} fallback={guildPattern} alt={g.name} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <h4 className="font-display font-semibold truncate">{g.name}</h4>
+                            <h3 className="font-display font-semibold truncate">{g.name}</h3>
                             <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{g.description}</p>
@@ -346,7 +364,7 @@ export default function WorkHub() {
                         <Thumb src={s.image_url} fallback={servicePattern} alt={s.title} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <h4 className="font-display font-semibold truncate">{s.title}</h4>
+                            <h3 className="font-display font-semibold truncate">{s.title}</h3>
                             <Badge variant="outline" className="text-[11px] text-warning-foreground border-warning/30 shrink-0">{t("uiWorkHub.draft")}</Badge>
                           </div>
                           <p className="text-sm text-muted-foreground line-clamp-1">{s.description}</p>
