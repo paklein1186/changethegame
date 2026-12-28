@@ -44,6 +44,7 @@ import { DraftBanner } from "@/components/DraftBanner";
 import { PiContextSetter } from "@/components/assistant/PiContextSetter";
 import { useFollow } from "@/hooks/useFollow";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,6 +105,7 @@ import { CloseQuestDialog } from "@/components/quest/CloseQuestDialog";
 import { QuestEscrowRemainderCard } from "@/components/quest/QuestEscrowRemainderCard";
 import { QuestJoinDialog } from "@/components/quest/QuestJoinDialog";
 import { QuestReprise } from "@/components/quest/QuestReprise";
+import { QuestReturns } from "@/components/quest/QuestReturns";
 import { CLOSE_QUEST_PARAM, closeRequestOutcome, isQuestClosed } from "@/lib/questClosing";
 import { notifyQuestUpdate } from "@/lib/broadcastNotifications";
 import { useRecordQuestVisit } from "@/hooks/useRecordQuestVisit";
@@ -270,6 +272,7 @@ function QuestDetailView() {
   const { client: dataClient, key: dataKey } = useDataClient();
   const { data: quest, isLoading } = useQuestById(id);
   const currentUserForAccess = useCurrentUser();
+  const { session, user: authUser, loading: authLoading } = useAuth();
   const { data: myAccess, isLoading: accessLoading } = useMyQuestAccess(id, currentUserForAccess.id);
   const { data: participants } = useQuestParticipants(id);
   const { data: updates } = useQuestUpdates(id);
@@ -506,6 +509,8 @@ function QuestDetailView() {
   if (quest.is_deleted && !isGlobalAdminView) return <p>{t("uiQuestDetail.thisQuestHasBeenRemoved")}</p>;
 
   const isCancelled = quest.status === "CANCELLED";
+  // Au rechargement, la session arrive avant le profil : ne pas dire « introuvable » à l'auteur du brouillon.
+  if (quest.is_draft && !mode && (authLoading || (session && !authUser))) return <p>{t("uiQuestDetail.loading")}</p>;
   if (quest.is_draft && (mode || quest.created_by_user_id !== currentUser.id) && !isGlobalAdminView) return <p>{t("uiQuestDetail.questNotFound")}</p>;
 
   const guild = quest.guilds;
@@ -935,6 +940,7 @@ function QuestDetailView() {
         <GuestOnboardingAssistant open={authPromptOpen} onOpenChange={setAuthPromptOpen} actionLabel={authPromptAction} />
 
         <QuestReprise questId={quest.id} userId={currentUser.id || undefined} canReprise={isLoggedIn && !readOnly} />
+        <QuestReturns questId={quest.id} userId={currentUser.id || undefined} canManage={canAdministerQuest && !readOnly} />
 
         {/* En aperçu, aucun bouton d'action : on regarde, on n'agit pas au nom d'un autre. */}
         {!readOnly && <div className="flex items-center gap-3 mt-4 flex-wrap">

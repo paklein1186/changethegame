@@ -1897,6 +1897,7 @@ var PENDING_ORDER = [
   "territory_steward_invitation",
   "need_response_invitation",
   "quest_cohost",
+  "quest_return",
   "role_request",
   "affiliation",
   "claim",
@@ -1953,6 +1954,8 @@ function pendingHref(a = ANY7()) {
       return a.context_type === "COMPANY" ? `/companies/${id}?tab=quests` : `/guilds/${id}?tab=quests`;
     case "need_response_invitation":
       return `/apports/${a.first_id}`;
+    case "quest_return":
+      return `/quests/${id}#retours`;
     case "quest_escrow_remainder":
       return `/quests/${id}#escrow-remainder`;
   }
@@ -2080,6 +2083,7 @@ var PENDING_LABELS = {
   territory_steward_invitation: "invitations to join the stewards of a territory, for the user to accept or decline",
   need_response_invitation: "invitations to answer a quest's need together, for the user to accept or decline",
   quest_cohost: "quests offering an organisation the user manages to co-host them, to accept or decline",
+  quest_return: "learnings and task changes sent by an adaptation of a quest the user leads, to accept or decline",
   role_request: "badge requests to decide",
   affiliation: "affiliations to an entity to confirm",
   claim: "claims of an imported page to decide",
