@@ -6,7 +6,7 @@ const migration = readFileSync("supabase/migrations/20270119610000_match_capabil
 
 describe("moteur d'opportunités : lecture des besoins", () => {
   it("ne lit plus les vecteurs des besoins en masse", () => {
-    const reads = engine.match(/from\("opportunity_needs"\)\.select\("[^"]*"\)/g) ?? [];
+    const reads: string[] = [...(engine.match(/from\("opportunity_needs"\)\.select\("[^"]*"\)/g) ?? [])];
     expect(reads.length).toBeGreaterThan(0);
     // Seule lecture d'un vecteur restante : celle d'un besoin seul, sur l'ancien chemin.
     expect(reads.filter((r) => r.includes("embedding"))).toEqual(['from("opportunity_needs").select("embedding")']);
