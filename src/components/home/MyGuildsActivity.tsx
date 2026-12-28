@@ -37,7 +37,7 @@ export function MyGuildsActivity({ userId }: { userId: string }) {
         {data.map((g) => (
           <li key={g.guild_id}>
             <Link to={`/guilds/${g.guild_id}`} className="flex items-start gap-3 p-3 transition-colors hover:bg-accent/30">
-              <Avatar className="mt-0.5 h-8 w-8 shrink-0 rounded-lg">
+              <Avatar className="mt-0.5 h-11 w-11 shrink-0 rounded-lg bg-muted">
                 {g.logo_url && <AvatarImage src={g.logo_url} alt="" />}
                 <AvatarFallback className="rounded-lg text-xs">{g.name.slice(0, 1)}</AvatarFallback>
               </Avatar>

@@ -19076,5 +19076,47 @@
     "tasks_other": "{{count}} tâches à faire",
     "suggestions_one": "{{count}} besoin supposé à valider",
     "suggestions_other": "{{count}} besoins supposés à valider"
+  },
+  "homeWidgets": {
+    "label": "Mon tableau de bord",
+    "customize": "Personnaliser",
+    "done": "Terminé",
+    "cancel": "Annuler",
+    "saved": "Tableau de bord enregistré",
+    "saveFailed": "Le tableau de bord n'a pas pu être enregistré. Réessayez.",
+    "up": "Monter « {{name}} »",
+    "down": "Descendre « {{name}} »",
+    "remove": "Retirer « {{name}} »",
+    "makeHalf": "Demi-largeur",
+    "makeFull": "Pleine largeur",
+    "addTitle": "Ajouter un widget",
+    "allAdded": "Tous les widgets sont déjà sur votre accueil.",
+    "reset": "Revenir à l'arrangement proposé selon mon profil",
+    "names": {
+      "pending": "À traiter",
+      "journeys": "Mes parcours",
+      "quests": "Mes quêtes en cours",
+      "nextTasks": "Mes prochaines tâches",
+      "guildShortcuts": "Mes guildes favorites",
+      "opportunities": "Opportunités repérées",
+      "guildsActivity": "Ce qui bouge dans mes guildes",
+      "news": "Nouvelles de mon réseau",
+      "digest": "Mon digest",
+      "inspirations": "Inspirations",
+      "agents": "Mes agents"
+    },
+    "desc": {
+      "pending": "Les demandes qui attendent votre décision.",
+      "journeys": "Les prochaines étapes de vos parcours.",
+      "quests": "Vos quêtes actives, triées comme vous voulez.",
+      "nextTasks": "Les cinq prochaines tâches qui vous sont attribuées.",
+      "guildShortcuts": "Vos trois guildes épinglées.",
+      "opportunities": "Des besoins et des quêtes où vous pourriez aider.",
+      "guildsActivity": "Messages, nouveaux membres et quêtes de vos guildes.",
+      "news": "Ce que publient les personnes et entités que vous suivez.",
+      "digest": "Le résumé des derniers jours.",
+      "inspirations": "Des initiatives qui pourraient vous inspirer.",
+      "agents": "Vos agents et ceux de vos guildes."
+    }
   }
 }

@@ -10,11 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import { DEFAULT_QUEST_SORT, isOverdue, isQuestSort, questLevelKey, QUEST_SORTS, sortActiveQuests, type ActiveQuest, type QuestSort } from "@/lib/homeActivity";
 
 const SHOWN = 4;
 
-function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
+function QuestCard({ q, sort, image }: { q: ActiveQuest; sort: QuestSort; image?: string | null }) {
   const { t, i18n } = useTranslation();
   const ago = (d: string) => formatDistanceToNow(new Date(d), { addSuffix: true, locale: i18n.language.startsWith("fr") ? fr : enUS });
   // Ce qui justifie la place de la carte dans le tri choisi (le nombre de tâches se lit déjà sur la carte).
@@ -28,7 +29,9 @@ function QuestCard({ q, sort }: { q: ActiveQuest; sort: QuestSort }) {
     <li className="min-w-0">
       <Link to={`/quests/${q.quest_id}`} className="block h-full rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-accent/30">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          {/* L'image de la quête, ou le logo de sa guilde (PA, 28/12 : un accueil plus visuel). */}
+          <img src={image || questPattern} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-muted object-cover" />
+          <div className="min-w-0 flex-1">
             <h3 className="truncate text-sm font-semibold text-foreground">{q.title}</h3>
             {(q.guild_name || reason) && (
               <p className="truncate text-xs text-muted-foreground">{[q.guild_name, reason].filter(Boolean).join(" · ")}</p>
@@ -97,6 +100,16 @@ export function MyActiveQuests({ userId }: { userId: string }) {
     staleTime: 60_000,
   });
   const sorted = useMemo(() => sortActiveQuests(data, sort), [data, sort]);
+  const questIds = useMemo(() => data.map((q) => q.quest_id), [data]);
+  const { data: images = {} } = useQuery({
+    queryKey: ["my-active-quests-images", questIds],
+    enabled: questIds.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data: rows } = await supabase.from("quests").select("id, cover_image_url, guilds(logo_url)").in("id", questIds);
+      return Object.fromEntries(((rows ?? []) as any[]).map((r) => [r.id, r.cover_image_url ?? r.guilds?.logo_url ?? null])) as Record<string, string | null>;
+    },
+  });
   const shown = all ? sorted : sorted.slice(0, SHOWN);
   // Sans réponse de la base, rien plutôt qu'un « aucune quête » faux.
   if (isError) return null;
@@ -132,7 +145,7 @@ export function MyActiveQuests({ userId }: { userId: string }) {
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} sort={sort} />)}</ul>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{shown.map((q) => <QuestCard key={q.quest_id} q={q} sort={sort} image={images[q.quest_id]} />)}</ul>
           {data.length > SHOWN && (
             <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAll((v) => !v)}>
               {all ? t("homeQuests.showLess") : t("homeQuests.showAll", { count: data.length })}
