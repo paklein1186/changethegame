@@ -10523,6 +10523,7 @@ export type Database = {
           maker_xp: number
           milestone_popups_enabled: boolean
           name: string
+          onboarding_intent: string | null
           onboarding_skipped: boolean
           path_step: number | null
           persona_confidence: number | null
@@ -10604,6 +10605,7 @@ export type Database = {
           maker_xp?: number
           milestone_popups_enabled?: boolean
           name?: string
+          onboarding_intent?: string | null
           onboarding_skipped?: boolean
           path_step?: number | null
           persona_confidence?: number | null
@@ -10684,6 +10686,7 @@ export type Database = {
           maker_xp?: number
           milestone_popups_enabled?: boolean
           name?: string
+          onboarding_intent?: string | null
           onboarding_skipped?: boolean
           path_step?: number | null
           persona_confidence?: number | null
@@ -17901,6 +17904,17 @@ export type Database = {
           new_members: number
           new_quests: number
           posts: number
+        }[]
+      }
+      my_home_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_services: number
+          admin_companies: number
+          admin_guilds: number
+          intent: string
+          leads_quests: number
+          stewarded_territories: number
         }[]
       }
       my_inspirations: {
