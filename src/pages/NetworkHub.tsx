@@ -23,7 +23,6 @@ import { motion } from "framer-motion";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePersona } from "@/hooks/usePersona";
 import { SectionBanner, HINTS } from "@/components/onboarding/ContextualHint";
-import { MatchmakerPanel } from "@/components/MatchmakerPanel";
 import LeaderboardTab from "@/components/LeaderboardTab";
 import NetworkDashboardTab from "@/components/network/NetworkDashboardTab";
 import TerritoryTopicLeaderboard from "@/components/network/TerritoryTopicLeaderboard";
@@ -101,11 +100,13 @@ function NetworkTabs({ tab, setTab, people, totalEntities, isLoading, loadingPeo
           if (section === "guilds") return <OverviewGuilds key="guilds" memberships={guildMemberships} label={label} />;
           if (section === "companies") return <OverviewCompanies key="companies" memberships={companyMemberships} />;
           if (section === "territories") return <OverviewTerritories key="territories" territories={myTerritories} topics={myTopics} activity={territoryActivity} />;
+          // Un seul Matchmaker, dans Explorer (audit UX du 28/12) : ici un renvoi, plus un second moteur.
           if (section === "ai") return (
-            <div key="ai">
-              <SectionHeader icon={Sparkles} title={t("uiNetworkHub.aiSuggestions")} />
-              <MatchmakerPanel matchType="user" userId={currentUser.id} />
-            </div>
+            <Link key="ai" to="/explore?tab=matchmaker" className="flex items-center gap-3 rounded-xl border border-border p-4 hover:border-primary/40 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Sparkles className="h-5 w-5 shrink-0 text-primary" />
+              <span className="text-sm text-muted-foreground">{t("uiNetworkHub.matchmakerLink")}</span>
+              <span className="ml-auto shrink-0 text-sm font-medium text-primary">{t("uiNetworkHub.openMatchmaker")}</span>
+            </Link>
           );
           return null;
         })}

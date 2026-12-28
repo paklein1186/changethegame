@@ -1,5 +1,6 @@
 import { AssumedNeedsReview } from "@/components/work/AssumedNeedsReview";
 import { MyAgentsStrip } from "@/components/work/MyAgentsStrip";
+import { ProfileAgentsTab } from "@/components/profile/ProfileAgentsTab";
 import { LieuNeedProposals } from "@/components/work/LieuNeedProposals";
 import { MethodologyProposals, type MethodologyEdit } from "@/components/work/MethodologyProposals";
 import { isLieuNeedProposal } from "@/lib/lieuNeedProposals";
@@ -219,6 +220,14 @@ export function AssistantTab({ userId }: { userId: string }) {
       </section>
 
       <MyAgentsStrip userId={userId} />
+      {/* L'ancien onglet « Agentique » du profil : replié, on l'ouvre si on veut (PA, 28/12). */}
+      <details className="group rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t("assistantTab.agents.usable")}
+          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-4"><ProfileAgentsTab userId={userId} /></div>
+      </details>
 
       <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
         <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
