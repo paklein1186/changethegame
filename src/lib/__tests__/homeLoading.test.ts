@@ -23,5 +23,9 @@ describe("chargement étalé de l'accueil", () => {
     expect(home).toContain("if (i >= mounted) return placeholder;");
     expect(home.match(/renderWidget\(w\.id, i\)/g)?.length).toBe(2);
     expect(readFileSync("src/hooks/usePiNews.ts", "utf8")).toContain("enabled: !!userId && waited");
+    // La file est lue au moment de décider : useIsFetching() rendait la valeur du rendu précédent (tout montait d'un coup).
+    const hook = readFileSync("src/hooks/useStaggeredCount.ts", "utf8");
+    expect(hook).toContain("qc.isFetching()");
+    expect(hook).not.toMatch(/useIsFetching\(/);
   });
 });
