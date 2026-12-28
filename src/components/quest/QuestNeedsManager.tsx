@@ -14,6 +14,8 @@ import { needSignupLink } from "@/lib/territoryNeeds";
 import { NeedTitle, NeedDescription } from "@/components/quest/NeedText";
 import { Check, HandHeart } from "lucide-react";
 import { OfferHelpDialog, type OfferTarget } from "@/components/needs/OfferHelpDialog";
+import { AttachNeedHandlerDialog, NeedHandlerLine, useQuestNeedHandlers } from "@/components/needs/NeedHandler";
+import { activeHandler } from "@/lib/needHandlers";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -27,7 +29,7 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Loader2, Lightbulb, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Lightbulb, EyeOff, Link2 } from "lucide-react";
 
 export const NEED_CATEGORIES = [
   { value: "GENERAL", get label() { return i18n.t("uiQuestNeedsManager.general"); } },
@@ -117,6 +119,9 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
   // En « Voir en tant que », le bouton est montré grisé : l'aperçu ne s'écrit jamais.
   const canOffer = !!currentUser.id && !canEdit && !previewMode;
   const [offerFor, setOfferFor] = useState<OfferTarget | null>(null);
+  // « Rattacher » (PA, 28/12) : l'équipe désigne qui prend en charge un besoin ; la base lit les règles de la table.
+  const [attachFor, setAttachFor] = useState<{ id: string; title: string } | null>(null);
+  const { data: handlers = [] } = useQuestNeedHandlers(questId, previewMode !== "public");
   const { data: myPendingNeedIds = [] } = useQuery({
     queryKey: ["quest-needs-my-offers", questId, currentUser.id],
     enabled: !!questId && canOffer,
@@ -301,9 +306,17 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
                   {need.description && (
                     <NeedDescription needId={need.id} text={need.description} i18n={need.description_i18n} />
                   )}
+                  <NeedHandlerLine questId={questId} handler={activeHandler(handlers, need.id)}
+                    canManage={canEdit && !previewMode} userId={currentUser.id || null} readOnly={!!previewMode} />
                 </div>
                 {!readOnly && canEdit && (
                   <div className="flex items-center gap-1 shrink-0">
+                    {need.status !== "MET" && (
+                      <Button size="sm" variant="outline" className="h-7 gap-1" title={t("needHandler.attach")}
+                        onClick={() => setAttachFor({ id: need.id, title: need.title })}>
+                        <Link2 className="h-3.5 w-3.5" /> {t("needHandler.attach")}
+                      </Button>
+                    )}
                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(need)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
@@ -343,6 +356,8 @@ export function QuestNeedsManager({ questId, questOwnerId, readOnly: readOnlyPro
           })}
         </div>
       )}
+
+      <AttachNeedHandlerDialog questId={questId} need={attachFor} onClose={() => setAttachFor(null)} />
 
       <OfferHelpDialog
         need={offerFor}
