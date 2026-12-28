@@ -17005,7 +17005,10 @@
       "all": "Tous mes agents",
       "catalogue": "Catalogue d'agents",
       "none": "Aucun agent recruté pour l'instant. Le catalogue en propose pour la veille, la rédaction, la stratégie…",
-      "usable": "Tous les agents que je peux utiliser, et ce que je leur partage"
+      "usable": "Tous les agents que je peux utiliser, et ce que je leur partage",
+      "viaGuilds": "Via mes guildes ({{count}})",
+      "guildAndMore": "{{name}} +{{count}}",
+      "free": "Gratuit pour vous"
     }
   },
   "methodologyProposals": {
