@@ -189,6 +189,8 @@ GRANT EXECUTE ON FUNCTION public.my_stewardable_guilds() TO authenticated;
 -- Vues personnelles : ce que l'on tient en intendant n'y paraît plus (seule ligne ajoutée à chacune). my_active_quests
 -- est reprise de sa dernière version, 20270113140000_quest_visits (16 colonnes : dernière visite, activité sur 30 jours,
 -- date de création) : la première correction partait d'une version plus ancienne et a été refusée (42P13, 28/12).
+-- my_guilds_activity est reprise de la version appliquée par Lovable (drizzle/migrations/0109) : follows.target_id est
+-- un texte, converti en uuid ; la version de supabase/migrations l'avait oublié (42804, 28/12).
 CREATE OR REPLACE FUNCTION public.my_active_quests()
 RETURNS TABLE (
   quest_id uuid, title text, status text, guild_id uuid, guild_name text, my_level text,
@@ -256,7 +258,7 @@ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$
   mine AS (
     SELECT gm.guild_id FROM guild_members gm, me WHERE gm.user_id = me.uid
     UNION
-    SELECT f.target_id FROM follows f, me WHERE f.follower_id = me.uid AND upper(f.target_type) = 'GUILD'
+    SELECT f.target_id::uuid FROM follows f, me WHERE f.follower_id = me.uid AND upper(f.target_type) = 'GUILD'
   ),
   stats AS (
     SELECT g.id, g.name, g.logo_url,
