@@ -44,10 +44,20 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
 
   const { data: agent } = useQuery({
     queryKey: ["auto-guild-agent", guild.auto_created_by_agent_id],
-    enabled: isAuto && isPlace && !isConverted,
+    enabled: isAuto && !isConverted,
     queryFn: async () => {
-      const { data } = await supabase.from("agents").select("name").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
-      return data;
+      const { data } = await (supabase as any).from("agents").select("name, system_key").eq("id", guild.auto_created_by_agent_id!).maybeSingle();
+      return data as { name: string; system_key?: string | null } | null;
+    },
+  });
+  // Fiche tenue pour Pi (PA, 28/12) : l'intendant ne la revendique pas, il attend qu'on la reprenne.
+  const isPi = agent?.system_key === "pi";
+  const { data: isSteward = false } = useQuery({
+    queryKey: ["guild-stewarded-by-me", guild.id, me],
+    enabled: isAuto && !!me,
+    queryFn: async () => {
+      const { data } = await (supabase as any).rpc("guild_stewarded_by_me", { p_guild_id: guild.id });
+      return data === true;
     },
   });
 
@@ -104,9 +114,10 @@ export function AutoGuildBanner({ guild, isLoggedIn }: Props) {
       <p className="flex-1 min-w-[220px] text-sm text-warning-foreground ">
         {isConverted
           ? t("autoGuild.noticeConverted")
+          : isPi ? t(isSteward ? "autoGuild.noticePiSteward" : "autoGuild.noticePi")
           : isPlace ? t("autoGuild.notice", { agent: agent?.name ?? t("autoGuild.anAgent") }) : t("autoGuild.noticeOrganisation")}
       </p>
-      {!isLoggedIn ? (
+      {isSteward ? null : !isLoggedIn ? (
         <Button size="sm" asChild><Link to="/login">{t("autoGuild.loginToClaim")}</Link></Button>
       ) : (
         <div className="flex flex-wrap items-center gap-2">

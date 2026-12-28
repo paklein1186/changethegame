@@ -4370,7 +4370,9 @@
     "refuse": "Refuse",
     "accepted": "Request accepted.",
     "refused": "Request refused.",
-    "decideFailed": "The decision could not be saved."
+    "decideFailed": "The decision could not be saved.",
+    "noticePi": "This page is waiting for someone to take it over: it was prepared by the changethegame team. Do you run this group? Claim it.",
+    "noticePiSteward": "You hold this page for Pi until someone takes it over: you keep your rights, and it stays out of your home."
   },
   "guildCard": {
     "place": "Place",
@@ -19259,5 +19261,37 @@
     "sizeHalf": "Half width",
     "sizeFull": "Full width",
     "halfAlone": "Alone on its row, it will widen: put another half-width widget right before or after it."
+  },
+  "stewardship": {
+    "tab": "Pages I hold",
+    "tabAll": "All guilds",
+    "title": "Let others take over my guilds",
+    "explain": "Tick the guilds you hope others will take over. They move to Pi: you stay their steward (your rights, watches and assistant keep feeding them), but they and their quests leave your home and journeys, and their needs are not suggested to you.",
+    "explainClaim": "When someone claims a ticked guild and you accept, they become its creator with all its quests, and you become a plain member again. Unticking gives the guild back as long as nobody has asked for it.",
+    "loading": "Loading your guilds…",
+    "loadFailed": "Your guilds could not be loaded.",
+    "counts": "{{total}} guilds, {{stewarded}} held for Pi",
+    "checkAll": "Tick all",
+    "save": "Save ({{release}} to Pi, {{restore}} back to you)",
+    "saved_one": "{{count}} guild updated",
+    "saved_other": "{{count}} guilds updated",
+    "someFailed_one": "{{count}} guild could not change",
+    "someFailed_other": "{{count}} guilds could not change",
+    "toggle": "Let others take over {{name}}",
+    "figures": "{{members}} members · {{quests}} quests · {{needs}} open needs",
+    "pendingClaims_one": "{{count}} request",
+    "pendingClaims_other": "{{count}} requests",
+    "state": {
+      "stewarded": "Held for Pi",
+      "paid": "Paid memberships running",
+      "claimable_elsewhere": "Already claimable"
+    },
+    "errors": {
+      "not_allowed": "you do not administer this guild, or you are not a platform admin",
+      "not_found": "guild not found",
+      "already_claimable": "it is already claimable (imported page)",
+      "paid_members": "paid memberships or seats are running",
+      "pending_claims": "a claim is waiting for your answer on its page"
+    }
   }
 }
