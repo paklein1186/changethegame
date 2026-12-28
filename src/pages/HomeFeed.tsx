@@ -14,6 +14,8 @@ import { HomeNextTasks } from "@/components/home/HomeNextTasks";
 import { useHomeProfile } from "@/hooks/useHomeProfile";
 import { showIntegrateLink } from "@/lib/homeLayout";
 import { useHomeWidgets } from "@/hooks/useHomeWidgets";
+import { useStaggeredCount } from "@/hooks/useStaggeredCount";
+import { homeLayoutKnown } from "@/lib/homeLoading";
 import { addWidget, defaultWidgets, missingWidgets, moveWidget, removeWidget, toggleWidgetSize, type HomeWidget, type WidgetId } from "@/lib/homeWidgets";
 import { MyAgentsStrip } from "@/components/work/MyAgentsStrip";
 import { Button } from "@/components/ui/button";
@@ -48,12 +50,16 @@ export default function HomeFeed() {
   const { user: authUser } = useAuth();
   const { openPiPanel, isOpen: isPiOpen } = usePiPanel();
   // L'ordre des blocs suit ce que la personne porte (audit UX du 28/12, décision de PA).
-  const { data: homeProfile } = useHomeProfile(currentUser.id || undefined);
+  const { data: homeProfile, isLoading: profileLoading } = useHomeProfile(currentUser.id || undefined);
   // Tableau de bord (décision de PA, 28/12) : l'arrangement enregistré, sinon l'ordre selon le profil.
-  const { saved: savedWidgets, save: saveWidgets } = useHomeWidgets(currentUser.id || undefined);
+  const { saved: savedWidgets, isLoading: widgetsLoading, save: saveWidgets } = useHomeWidgets(currentUser.id || undefined);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<HomeWidget[] | null>(null);
   const widgets = draft ?? savedWidgets ?? defaultWidgets(homeProfile);
+  // Chargement étalé (src/lib/homeLoading.ts) : l'arrangement d'abord, puis les widgets un par un dans son ordre.
+  const layoutKnown = !!draft || homeLayoutKnown(widgetsLoading, savedWidgets, profileLoading);
+  const mounted = useStaggeredCount(widgets.length, layoutKnown);
+  const placeholder = <Skeleton className="h-24 w-full rounded-xl" aria-hidden />;
   // Grille souple (PA, 28/12) : une demi-largeur prend la moitié de la ligne et s'élargit seule sans voisine ;
   // un widget vide est masqué et ne laisse pas de trou.
   const sizeClass = (size: "half" | "full") => (size === "full" ? "w-full" : "w-full md:w-auto md:grow md:basis-[calc(50%-0.75rem)]");
@@ -71,7 +77,8 @@ export default function HomeFeed() {
       toast.error(t("homeWidgets.saveFailed"));
     }
   };
-  const renderWidget = (id: WidgetId) => {
+  const renderWidget = (id: WidgetId, i: number) => {
+    if (i >= mounted) return placeholder;
     const uid = currentUser.id!;
     switch (id) {
       case "pending": return <PendingActions userId={uid} />;
@@ -159,11 +166,11 @@ export default function HomeFeed() {
                 </div>
               </div>
             ) : FRAMELESS.has(w.id) ? (
-              <div key={w.id} className={cn("min-w-0 empty:hidden", sizeClass(w.size))}>{renderWidget(w.id)}</div>
+              <div key={w.id} className={cn("min-w-0 empty:hidden", sizeClass(w.size))}>{renderWidget(w.id, i)}</div>
             ) : (
               // Une carte par widget, aérée ; vide (rien à montrer), elle disparaît.
               <div key={w.id} className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 empty:hidden", sizeClass(w.size))}>
-                {renderWidget(w.id)}
+                {renderWidget(w.id, i)}
               </div>
             ))}
             {editing && (
