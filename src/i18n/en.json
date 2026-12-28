@@ -5948,7 +5948,8 @@
     "volunteers": "Volunteers",
     "met": "Met",
     "category": "Category",
-    "place": "Place"
+    "place": "Place",
+    "offerPreview": "Preview: the person would see this button, but nothing is sent from a preview."
   },
   "uiQuestProposals": {
     "newProposalOnYourQuest": "New proposal on your quest",

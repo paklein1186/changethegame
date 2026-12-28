@@ -106,13 +106,34 @@ describe("QuestNeedsManager", () => {
     expect(screen.queryByRole("link", { name: /questActivity.offerHelpGuest/ })).toBeNull();
   });
 
-  it("en aperçu « Membre », le responsable ne voit aucun bouton d'écriture", async () => {
+  it("en aperçu « Membre », le responsable ne voit aucun bouton actif, seulement « Proposer mon aide » grisé", async () => {
     user.id = "owner";
     access.is_admin = true;
     renderManager({}, "membre");
     await waitFor(() => expect(screen.getByText("Besoin n1")).toBeTruthy());
     expect(screen.queryByText("questActivity.addNeed")).toBeNull();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    const buttons = screen.queryAllByRole("button");
+    // Un seul : le besoin ouvert (le besoin satisfait n'appelle plus d'aide).
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent).toContain("needsExplore.offerHelp");
+    expect((buttons[0] as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("connecté hors équipe : « Proposer mon aide » sur chaque besoin ouvert", async () => {
+    user.id = "member";
+    renderManager({ readOnly: true });
+    await waitFor(() => expect(screen.getByText("Besoin n1")).toBeTruthy());
+    const offers = screen.getAllByRole("button", { name: /needsExplore.offerHelp/ });
+    expect(offers).toHaveLength(1);
+    expect((offers[0] as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByText("questActivity.addNeed")).toBeNull();
+  });
+
+  it("connecté et responsable : pas de « Proposer mon aide » sur ses propres besoins", async () => {
+    user.id = "owner";
+    renderManager();
+    await waitFor(() => expect(screen.getByText("Besoin n1")).toBeTruthy());
+    expect(screen.queryByRole("button", { name: /needsExplore.offerHelp/ })).toBeNull();
   });
 
   it("en aperçu « Public », les besoins sont lus par le client sans session", async () => {
