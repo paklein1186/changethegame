@@ -63,15 +63,12 @@ export function useConversations() {
       // Get conversations the user participates in
       const { data: participations } = await supabase
         .from("conversation_participants")
-        .select("conversation_id, last_read_at")
+        .select("conversation_id")
         .eq("user_id", userId);
 
       if (!participations?.length) return [];
 
       const convIds = participations.map((p) => p.conversation_id);
-      const lastReadMap = Object.fromEntries(
-        participations.map((p) => [p.conversation_id, p.last_read_at])
-      );
 
       // Get conversations
       const { data: convs } = await supabase
@@ -97,47 +94,17 @@ export function useConversations() {
         (profiles ?? []).map((p) => [p.user_id, p])
       );
 
-      // Dernier message et non-lus en une requête (`my_conversation_summaries`) : la liste en faisait deux par
-      // conversation toutes les 30 secondes. L'ancien chemin reste en secours tant que la migration n'est pas appliquée.
+      // Dernier message et non-lus en une requête (`my_conversation_summaries`). Plus de repli par conversation :
+      // il faisait deux requêtes par conversation (environ 355 d'un coup pour un compte actif) justement quand la base sature.
+      // En cas d'échec, la liste précédente reste affichée (react-query garde les données) jusqu'au prochain passage.
       const summaries = new Map<string, { last_message?: { content: string; created_at: string; sender_id: string }; unread_count: number }>();
       const { data: rows, error: summaryError } = await supabase.rpc("my_conversation_summaries");
-      if (!summaryError) {
-        for (const r of rows ?? []) {
-          summaries.set(r.conversation_id, {
-            last_message: r.last_created_at ? { content: r.last_content, created_at: r.last_created_at, sender_id: r.last_sender_id } : undefined,
-            unread_count: r.unread_count ?? 0,
-          });
-        }
-      } else {
-        const [lastMsgsResult, unreadResults] = await Promise.all([
-          Promise.all(
-            convs.map((conv) =>
-              supabase
-                .from("direct_messages")
-                .select("content, created_at, sender_id")
-                .eq("conversation_id", conv.id)
-                .eq("is_deleted", false)
-                .order("created_at", { ascending: false })
-                .limit(1)
-                .maybeSingle()
-            )
-          ),
-          Promise.all(
-            convs.map((conv) =>
-              supabase
-                .from("direct_messages")
-                .select("id", { count: "exact", head: true })
-                .eq("conversation_id", conv.id)
-                .eq("is_deleted", false)
-                .gt("created_at", lastReadMap[conv.id] ?? conv.created_at)
-                .neq("sender_id", userId)
-            )
-          ),
-        ]);
-        convs.forEach((conv, i) => summaries.set(conv.id, {
-          last_message: lastMsgsResult[i]?.data ?? undefined,
-          unread_count: unreadResults[i]?.count ?? 0,
-        }));
+      if (summaryError) throw summaryError;
+      for (const r of rows ?? []) {
+        summaries.set(r.conversation_id, {
+          last_message: r.last_created_at ? { content: r.last_content, created_at: r.last_created_at, sender_id: r.last_sender_id } : undefined,
+          unread_count: r.unread_count ?? 0,
+        });
       }
 
       return convs.map((conv) => {

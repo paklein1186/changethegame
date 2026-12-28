@@ -1,4 +1,5 @@
 import { MotionConfig } from "framer-motion";
+import { shouldRetryQuery } from "@/lib/queryRetry";
 import { JOURNEYS_HREF } from "@/lib/journeys";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -157,7 +158,7 @@ const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
 const DemoFeveMatchmaker = lazy(() => import("./pages/DemoFeveMatchmaker"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetryQuery } } });
 
 /**
  * When the signed-in account changes (sign-out, sign-in as someone else, in this tab or another one),
