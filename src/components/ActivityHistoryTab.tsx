@@ -42,14 +42,11 @@ export function ActivityHistoryTab() {
   const { data: actions = [], isLoading } = useQuery({
     queryKey: ["my-activity-history", user?.id],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("activity_log")
-        .select("*")
-        .eq("actor_user_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(200);
+      // Son propre historique, en entier (target_name compris) : le journal n'est plus lisible directement (20270119630000).
+      const { data, error } = await (supabase as any).rpc("my_activity_history", { p_limit: 200 });
+      if (error) throw error;
       // Pods masqués (décision de PA du 2026-12-15) : leurs lignes restent en base, l'historique ne les montre plus.
-      return (data ?? []).filter((a) => !isPodActivity(a));
+      return ((data ?? []) as any[]).filter((a) => !isPodActivity(a));
     },
     enabled: !!user?.id,
   });
