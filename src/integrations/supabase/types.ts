@@ -15009,6 +15009,25 @@ export type Database = {
           },
         ]
       }
+      user_home_widgets: {
+        Row: {
+          updated_at: string
+          user_id: string
+          widgets: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          user_id: string
+          widgets?: NonNullable<Json>
+        }
+        Update: {
+          updated_at?: string
+          user_id?: string
+          widgets?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       user_milestones: {
         Row: {
           acknowledged_at: string | null
