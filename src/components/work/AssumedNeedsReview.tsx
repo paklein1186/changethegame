@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useNeedTranslations } from "@/hooks/useNeedTranslations";
+import { translated, translatedOrNull } from "@/lib/needText";
 import { BulkBar, ReviewModeSwitch, ReviewProgress, useReviewMode } from "@/components/work/ReviewControls";
 import questPattern from "@/assets/patterns/quest-pattern.jpg";
 import {
@@ -82,6 +84,10 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
   // Un besoin à la fois (PA, 28/12), dans l'ordre et le filtre choisis ; ou la liste, avec sélection et actions groupées.
   const [mode, setMode] = useReviewMode(`assumed-review-mode-${userId}`);
   const flat = useMemo(() => visible.flatMap((g) => g.items), [visible]);
+  // Libellé et raison dans la langue de l'interface (PA, 28/12) ; l'original sinon.
+  const tr = useNeedTranslations("need_suggestions", flat.map((n) => n.id));
+  const lbl = (n: AssumedNeed) => translated(n.label, tr[n.id]?.title, i18n.language);
+  const rsn = (n: AssumedNeed) => translatedOrNull(n.reason, tr[n.id]?.text, i18n.language);
   const [step, setStep] = useState(0);
   const stepIndex = Math.min(Math.max(step, 0), Math.max(flat.length - 1, 0));
   const current = flat[stepIndex];
@@ -234,8 +240,8 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
               <Badge variant="outline" className="text-[11px]">{t(`matchOpportunities.category.${current.category}`, current.category)}</Badge>
               {current.priority === 1 && <Badge className="text-[11px]">{t("needSuggestions.urgent")}</Badge>}
             </div>
-            <p className="text-base font-medium">{current.label}</p>
-            {current.reason && <p className="text-sm text-muted-foreground">{current.reason}</p>}
+            <p className="text-base font-medium">{lbl(current)}</p>
+            {current.reason && <p className="text-sm text-muted-foreground">{rsn(current)}</p>}
           </div>
           <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
             <Button className="h-10 gap-1.5" disabled={busy === current.id} onClick={() => void accept(current)}><Plus className="h-4 w-4" />{t("needSuggestions.add")}</Button>
@@ -270,7 +276,7 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                   {!isOpen && (
                     <span className="mt-1.5 hidden sm:flex flex-wrap gap-1">
                       {g.items.slice(0, 2).map((n) => (
-                        <span key={n.id} className="max-w-[16rem] truncate rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground">{n.label}</span>
+                        <span key={n.id} className="max-w-[16rem] truncate rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground">{lbl(n)}</span>
                       ))}
                       {g.items.length > 2 && <span className="px-1 text-[11px] text-muted-foreground">+{g.items.length - 2}</span>}
                     </span>
@@ -286,14 +292,14 @@ export function AssumedNeedsReview({ userId }: { userId: string }) {
                     {shown.map((n) => (
                       <li key={n.id} className={cn("flex flex-col gap-2 rounded-lg border border-border p-2.5 sm:flex-row sm:items-start", selected.has(n.id) && "border-primary bg-primary/[0.03]")}>
                         <Checkbox checked={selected.has(n.id)} onCheckedChange={(v) => toggleSelected(n.id, v === true)} className="mt-0.5"
-                          aria-label={t("assistantTab.review.selectNeed", { title: n.label })} />
+                          aria-label={t("assistantTab.review.selectNeed", { title: lbl(n) })} />
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium">
-                            {n.label}{" "}
+                            {lbl(n)}{" "}
                             <Badge variant="outline" className="ml-1 text-[11px]">{t(`matchOpportunities.category.${n.category}`, n.category)}</Badge>
                             {n.priority === 1 && <Badge className="ml-1 text-[11px]">{t("needSuggestions.urgent")}</Badge>}
                           </p>
-                          {n.reason && <p className="mt-0.5 text-xs text-muted-foreground">{n.reason}</p>}
+                          {n.reason && <p className="mt-0.5 text-xs text-muted-foreground">{rsn(n)}</p>}
                         </div>
                         <div className="flex shrink-0 gap-1.5">
                           <Button size="sm" className="h-9 sm:h-7 flex-1 sm:flex-none gap-1 text-xs" disabled={busy === n.id} onClick={() => void accept(n)}>
