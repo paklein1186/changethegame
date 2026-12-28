@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { AddTerritoryDialog } from "@/components/AddTerritoryDialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -75,6 +76,11 @@ export function QuestRepriseDialog({ questId, userId, onClose }: { questId: stri
   const proposes = chosen.type === "GUILD" && !carriers?.guilds.find((g) => g.id === chosen.id)?.admin;
   const ready = !!form && !busy && repriseReady({ title, whatChanges, territoryId: place?.id ?? null });
 
+  const pickNew = async (id: string) => {
+    const { data } = await supabase.from("territories").select("id, name").eq("id", id).maybeSingle();
+    if (data) setPlace(data);
+  };
+
   const submit = async () => {
     setBusy(true);
     try {
@@ -120,7 +126,8 @@ export function QuestRepriseDialog({ questId, userId, onClose }: { questId: stri
                 <label htmlFor="reprise-title" className="text-sm font-medium">{t("questReprise.titleLabel")}</label>
                 <Input id="reprise-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
               </div>
-              <TerritoryPick value={place} onChange={setPlace} label={t("questReprise.territoryLabel")} />
+              <TerritoryPick value={place} onChange={setPlace} label={t("questReprise.territoryLabel")}
+                missing={<AddTerritoryDialog onCreated={pickNew} />} />
               <div className="space-y-1.5">
                 <label htmlFor="reprise-what" className="text-sm font-medium">{t("questReprise.whatChanges")}</label>
                 <Textarea id="reprise-what" rows={3} maxLength={WHAT_CHANGES_MAX} value={whatChanges}

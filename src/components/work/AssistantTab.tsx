@@ -20,6 +20,7 @@ import {
   AUTO_KINDS, applyProposal, appliedHref, autoKinds, dismissProposal, invitationText, markInvited,
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
+import { WatchSettings } from "@/components/work/WatchSettings";
 import { cadenceCron, isWatchLimitError, watchPrompt, WATCH_ACTIVE_LIMIT, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
@@ -60,10 +61,11 @@ export function AssistantTab({ userId }: { userId: string }) {
     queryKey: ["assistant-proposal-targets", questIds, guildIds],
     enabled: questIds.length + guildIds.length > 0,
     queryFn: async () => {
-      const out: Record<string, { name: string; image: string | null }> = {};
+      const out: Record<string, { name: string; image: string | null; guildName?: string | null }> = {};
       if (questIds.length) {
-        const { data } = await supabase.from("quests").select("id, title, cover_image_url").in("id", questIds);
-        for (const q of data ?? []) out[`q:${q.id}`] = { name: q.title, image: q.cover_image_url ?? null };
+        // La guilde de la quête aide à savoir à quoi s'ajoute un besoin (PA, 28/12).
+        const { data } = await supabase.from("quests").select("id, title, cover_image_url, guilds(name, logo_url)").in("id", questIds);
+        for (const q of (data ?? []) as any[]) out[`q:${q.id}`] = { name: q.title, image: q.cover_image_url ?? q.guilds?.logo_url ?? null, guildName: q.guilds?.name ?? null };
       }
       if (guildIds.length) {
         const { data } = await supabase.from("guilds").select("id, name, logo_url").in("id", guildIds);
@@ -72,6 +74,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       return out;
     },
   });
+  const connected = watches.some((w) => !!w.last_run_at) || rows.length > 0;
   const names: Record<string, string> = Object.fromEntries(Object.entries(targetsInfo).map(([k, v]) => [k, v.name]));
   const { data: settings } = useQuery({
     queryKey: ["assistant-settings", userId],
@@ -216,82 +219,32 @@ export function AssistantTab({ userId }: { userId: string }) {
     <div className="space-y-6">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2">
         <h2 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
+        {/* Une veille qui tourne ou des propositions reçues : l'assistant est branché, on propose le réglage (PA, 28/12). */}
+        <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} {connected
+          ? <a href="#mes-veilles" onClick={() => { const d = document.getElementById("mes-veilles") as HTMLDetailsElement | null; if (d) d.open = true; }} className="text-primary hover:underline">{t("assistantTab.tuneWatches")}</a>
+          : <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link>}</p>
       </section>
 
-      <MyAgentsStrip userId={userId} />
-      {/* L'ancien onglet « Agentique » du profil : replié, on l'ouvre si on veut (PA, 28/12). */}
-      <details className="group rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {t("assistantTab.agents.usable")}
-          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
-        </summary>
-        <div className="mt-4"><ProfileAgentsTab userId={userId} /></div>
-      </details>
-
-      <section className="rounded-2xl border border-border p-4 sm:p-5 space-y-3">
-        <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
-        <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
-        {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
-          <ul className="space-y-3">
-            {watches.map((w) => (
-              <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{w.label}</span>
-                  {!w.active && <Badge variant="outline" className="text-[11px]">{t("assistantTab.watches.paused")}</Badge>}
-                  <select
-                    className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
-                    value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
-                    onChange={(e) => updateWatch(w, { cadence: e.target.value as AssistantWatch["cadence"] })}
-                  >
-                    {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
-                  </select>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
-                  {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
-                </p>
-                {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
-                <p className="text-xs text-muted-foreground">
-                  {w.last_run_at
-                    ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
-                    : t("assistantTab.watches.neverRun")}
-                  {w.last_run_note && ` · ${w.last_run_note}`}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" className="h-8 gap-1"
-                    onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
-                    <Copy className="h-3.5 w-3.5" />{t("assistantTab.watches.copy")}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
-                    {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => deleteWatch(w)}><Trash2 className="h-3.5 w-3.5" />{t("assistantTab.watches.delete")}</Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <AssumedNeedsReview userId={userId} />
-      <LieuNeedProposals userId={userId} />
-
-      <MethodologyProposals proposals={methodologies} busy={busy} onCreate={createMethodology}
-        onDismiss={(p) => run(p.id, () => dismissProposal(db, p.id))} />
-
+      {/* Ordre (PA, 28/12) : ce qui s'ajoute aux quêtes et aux guildes d'abord, puis les besoins supposés, les acteurs,
+          les agents, et les veilles en bas. */}
       <section className="space-y-3">
         <h2 className="font-display font-semibold">{t("assistantTab.pendingTitle", { count: pending.length })}</h2>
         {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           : pending.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.none")}</p>
           : targets.map((key) => (
-            <div key={key} className="rounded-2xl border border-border p-4 space-y-3">
-              <Link to={hrefOf(key)} className="flex items-center gap-2.5 font-medium hover:text-primary">
+            <div key={key} className="rounded-2xl border border-border p-3 sm:p-4 space-y-3">
+              {/* À quoi s'ajoutent ces propositions : le type, la guilde de la quête, le nombre (PA, 28/12). */}
+              <Link to={hrefOf(key)} className="flex items-center gap-3 rounded-lg hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {targetsInfo[key]?.image
-                  ? <img src={targetsInfo[key]!.image!} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" loading="lazy" />
-                  : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{nameOf(key).slice(0, 1).toUpperCase()}</span>}
-                <span className="min-w-0 truncate">{nameOf(key)}</span>
+                  ? <img src={targetsInfo[key]!.image!} alt="" className="h-11 w-11 shrink-0 rounded-lg bg-muted object-cover" loading="lazy" />
+                  : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold text-primary">{nameOf(key).slice(0, 1).toUpperCase()}</span>}
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    {[t(key.startsWith("q:") ? "assistantTab.addTo.quest" : "assistantTab.addTo.guild"), targetsInfo[key]?.guildName].filter(Boolean).join(" · ")}
+                  </span>
+                  <span className="block truncate font-medium">{nameOf(key)}</span>
+                </span>
+                <Badge variant="secondary" className="ml-auto shrink-0 tabular-nums">{pending.filter((p) => targetOf(p) === key).length}</Badge>
               </Link>
               <ul className="space-y-2">
                 {pending.filter((p) => targetOf(p) === key).map((p) => {
@@ -324,8 +277,8 @@ export function AssistantTab({ userId }: { userId: string }) {
                         ? <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline inline-flex items-center gap-0.5">{p.source.replace(/^https:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" /></a>
                         : p.source}</p>}
                       {p.kind === "projet" && <p className="text-[11px] text-muted-foreground">{t(p.payload.route === "create" ? "assistantTab.projectCreateHint" : "assistantTab.projectProposeHint")}</p>}
-                      <div className="flex flex-wrap gap-2">
-                        <Button size="sm" className="h-8 gap-1" disabled={busy === p.id || (edit && !edit.title.trim())} onClick={() => publish(p)}>
+                      <div className="flex flex-wrap gap-2 [&>button]:h-10 sm:[&>button]:h-8">
+                        <Button size="sm" className="h-8 gap-1 flex-1 sm:flex-none" disabled={busy === p.id || (edit && !edit.title.trim())} onClick={() => publish(p)}>
                           {busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}{publishLabel(p)}
                         </Button>
                         {!edit && <Button size="sm" variant="outline" className="h-8 gap-1" onClick={() => setEditing({ ...editing, [p.id]: { title: p.payload.title, description: p.payload.description ?? "" } })}><Pencil className="h-3.5 w-3.5" />{t("assistantTab.edit")}</Button>}
@@ -338,6 +291,13 @@ export function AssistantTab({ userId }: { userId: string }) {
             </div>
           ))}
       </section>
+
+
+      <AssumedNeedsReview userId={userId} />
+      <LieuNeedProposals userId={userId} />
+
+      <MethodologyProposals proposals={methodologies} busy={busy} onCreate={createMethodology}
+        onDismiss={(p) => run(p.id, () => dismissProposal(db, p.id))} />
 
       {toAdd.length + invited.length > 0 && (() => {
         const addable = [...toAdd, ...invited].filter((p) => matches.get(p.id)?.can_add);
@@ -395,6 +355,81 @@ export function AssistantTab({ userId }: { userId: string }) {
           </section>
         );
       })()}
+
+      <MyAgentsStrip userId={userId} />
+      {/* L'ancien onglet « Agentique » du profil : replié, on l'ouvre si on veut (PA, 28/12). */}
+      <details className="group rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {t("assistantTab.agents.usable")}
+          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-4"><ProfileAgentsTab userId={userId} /></div>
+      </details>
+
+      {/* Les veilles se règlent rarement : en bas, repliées quand il y en a (PA, 28/12). */}
+      <details id="mes-veilles" open={watches.length === 0} className="group scroll-mt-20 rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
+          {watches.length > 0 && <Badge variant="secondary" className="tabular-nums">{watches.length}</Badge>}
+          <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-3 space-y-3">
+        <p className="text-sm text-muted-foreground">{t(watches.some((w) => w.last_run_at) ? "assistantTab.watches.hintRunning" : "assistantTab.watches.hint")}</p>
+        <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
+        {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
+          <ul className="space-y-3">
+            {watches.map((w) => (
+              <li key={w.id} className="rounded-xl border border-border p-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{w.label}</span>
+                  {!w.active && <Badge variant="outline" className="text-[11px]">{t("assistantTab.watches.paused")}</Badge>}
+                  <select
+                    className="ml-auto h-8 rounded-md border border-input bg-background px-2 text-xs"
+                    value={w.cadence} aria-label={t("assistantTab.watches.cadence")}
+                    onChange={(e) => updateWatch(w, { cadence: e.target.value as AssistantWatch["cadence"] })}
+                  >
+                    {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
+                  </select>
+                </div>
+                {w.last_run_at ? (
+                  <WatchSettings watch={w} nameOf={nameOf} onUpdate={(patch) => updateWatch(w, patch)} />
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground">
+                      {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
+                      {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
+                    </p>
+                    {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
+                  </>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  {w.last_run_at
+                    ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
+                    : t("assistantTab.watches.neverRun")}
+                  {w.last_run_note && ` · ${w.last_run_note}`}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {/* Déjà installée : la consigne ne sert plus qu'à changer le rythme de la tâche planifiée. */}
+                  <Button size="sm" variant={w.last_run_at ? "ghost" : "outline"} className="h-8 gap-1"
+                    title={w.last_run_at ? t("assistantTab.watches.recopyHint") : undefined}
+                    onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
+                    <Copy className="h-3.5 w-3.5" />{t(w.last_run_at ? "assistantTab.watches.recopy" : "assistantTab.watches.copy")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
+                    {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => deleteWatch(w)}><Trash2 className="h-3.5 w-3.5" />{t("assistantTab.watches.delete")}</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        </div>
+      </details>
+
+
+
+
 
 
       {/* Réglage rare : replié, on l'ouvre si on veut (PA, 28/12). */}

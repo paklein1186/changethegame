@@ -15,8 +15,9 @@ vi.mock("@/integrations/supabase/client", () => {
   const from = (table: string) => ({ select: () => ({ eq: async () => ({ data: rows(table), error: null as unknown }) }) });
   return { supabase: { rpc, from } };
 });
-vi.mock("@/components/viewAs/ViewAsContext", () => ({ useDataClient: () => ({ client: { rpc }, key: "self" }) }));
+vi.mock("@/components/viewAs/ViewAsContext", () => ({ useDataClient: () => ({ client: { rpc }, key: (k: unknown[]) => k }) }));
 vi.mock("@/hooks/useSupabaseData", () => ({ useTerritories: () => ({ data: [{ id: "t1", name: "Yonne" }] }) }));
+vi.mock("@/components/AddTerritoryDialog", () => ({ AddTerritoryDialog: (): null => null }));
 vi.mock("@/hooks/useFollow", () => ({ autoFollowEntity: vi.fn() }));
 vi.mock("@/components/plans/PlanExtraDialog", () => ({ usePlanExtraGate: () => ({ handleError: () => false, dialog: null as unknown }) }));
 vi.mock("@/hooks/useGuildMembership", () => ({ guildDuesErrorKey: (): string | null => null }));

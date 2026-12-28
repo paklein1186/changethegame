@@ -42,7 +42,7 @@ export function MyStructuresBoard({ userId, teams, typeLabel }: { userId: string
       <li key={`${s.type}-${s.id}`} className="px-3 py-2.5">
         <div className="flex items-center gap-3">
           <Link to={route} className="flex min-w-0 flex-1 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <img src={s.logo || (s.type === "guild" ? guildPattern : companyPattern)} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+            <img src={s.logo || (s.type === "guild" ? guildPattern : companyPattern)} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-lg object-cover bg-muted" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-medium text-foreground hover:text-primary">{s.name}</span>
               <span className="block truncate text-xs text-muted-foreground">

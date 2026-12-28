@@ -70,7 +70,7 @@ export function HomeNextTasks({ userId }: { userId: string }) {
             <li key={task.key}>
               <Link to={task.href} className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                 {task.image
-                  ? <img src={task.image} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" loading="lazy" />
+                  ? <img src={task.image} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover bg-muted" loading="lazy" />
                   : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><ListTodo className="h-4 w-4" /></span>}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{task.title}</span>
