@@ -208,7 +208,7 @@
 
 - Mon espace › Assistant lists, next to hired agents, the agents attached to the person's guilds (`guildAgents`, `src/lib/guildAgents.ts`): once per agent, preferably where it is free for them, with the guild's logo, linking to the guild's Studio IA (`?tab=ai&mode=agents`). The free rule mirrors `UnitAgentsTab`; the server alone decides at payment time.
 
-- Mon espace › Assistant order (PA, 2026-12-28): proposals to add to quests and guilds first (each target says what it is and its guild), then assumed needs, actors, agents, and watches at the bottom, folded. An assumed need can be « Déjà réalisé »: added to the quest then marked MET (`markNeedAlreadyMet`, the second write checked).
+- Mon espace › Assistant order (PA, 2026-12-28): proposals to add to quests and guilds first (each target says what it is and its guild), then assumed needs, actors, agents, and watches at the bottom, folded. An assumed need can be « Déjà réalisé »: added to the quest then marked MET (`markNeedAlreadyMet`, the second write checked). Once a watch has run (`last_run_at`) or proposals arrived, the assistant is connected: offer its settings (`WatchSettings`: quests followed, sources, private sources, read by `get_watch` on every run), never « Brancher mon assistant » again (PA, 2026-12-28).
 
 ## Capabilities
 

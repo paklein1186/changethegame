@@ -20,6 +20,7 @@ import {
   AUTO_KINDS, applyProposal, appliedHref, autoKinds, dismissProposal, invitationText, markInvited,
   type AssistantProposal, type ProposalKind,
 } from "@/lib/assistantProposals";
+import { WatchSettings } from "@/components/work/WatchSettings";
 import { cadenceCron, isWatchLimitError, watchPrompt, WATCH_ACTIVE_LIMIT, WATCH_CADENCES, type AssistantWatch } from "@/lib/assistantWatch";
 import { actorAction, actorPagePath, actorSummary, actorsToAdd, addActorToNetwork, type ActorMatch } from "@/lib/assistantActors";
 import { enrichActorCompaniesInTurn, enrichActorCompany } from "@/lib/actorEnrichment";
@@ -73,6 +74,7 @@ export function AssistantTab({ userId }: { userId: string }) {
       return out;
     },
   });
+  const connected = watches.some((w) => !!w.last_run_at) || rows.length > 0;
   const names: Record<string, string> = Object.fromEntries(Object.entries(targetsInfo).map(([k, v]) => [k, v.name]));
   const { data: settings } = useQuery({
     queryKey: ["assistant-settings", userId],
@@ -217,7 +219,10 @@ export function AssistantTab({ userId }: { userId: string }) {
     <div className="space-y-6">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-2">
         <h2 className="font-display font-semibold flex items-center gap-2"><Bot className="h-4 w-4 text-primary" />{t("assistantTab.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link></p>
+        {/* Une veille qui tourne ou des propositions reçues : l'assistant est branché, on propose le réglage (PA, 28/12). */}
+        <p className="text-sm text-muted-foreground">{t("assistantTab.intro")} {connected
+          ? <a href="#mes-veilles" onClick={() => { const d = document.getElementById("mes-veilles") as HTMLDetailsElement | null; if (d) d.open = true; }} className="text-primary hover:underline">{t("assistantTab.tuneWatches")}</a>
+          : <Link to="/integrer" className="text-primary hover:underline">{t("assistantTab.connect")}</Link>}</p>
       </section>
 
       {/* Ordre (PA, 28/12) : ce qui s'ajoute aux quêtes et aux guildes d'abord, puis les besoins supposés, les acteurs,
@@ -362,14 +367,14 @@ export function AssistantTab({ userId }: { userId: string }) {
       </details>
 
       {/* Les veilles se règlent rarement : en bas, repliées quand il y en a (PA, 28/12). */}
-      <details open={watches.length === 0} className="group rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
+      <details id="mes-veilles" open={watches.length === 0} className="group scroll-mt-20 rounded-2xl border border-border p-4 sm:p-5 [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <h2 className="font-display font-semibold flex items-center gap-2"><Radar className="h-4 w-4 text-primary" />{t("assistantTab.watches.title")}</h2>
           {watches.length > 0 && <Badge variant="secondary" className="tabular-nums">{watches.length}</Badge>}
           <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="mt-3 space-y-3">
-        <p className="text-sm text-muted-foreground">{t("assistantTab.watches.hint")}</p>
+        <p className="text-sm text-muted-foreground">{t(watches.some((w) => w.last_run_at) ? "assistantTab.watches.hintRunning" : "assistantTab.watches.hint")}</p>
         <p className="text-xs text-muted-foreground">{t("assistantTab.watches.limitHint", { count: WATCH_ACTIVE_LIMIT })}</p>
         {watches.length === 0 ? <p className="text-sm text-muted-foreground">{t("assistantTab.watches.none")}</p> : (
           <ul className="space-y-3">
@@ -386,11 +391,17 @@ export function AssistantTab({ userId }: { userId: string }) {
                     {WATCH_CADENCES.map((c) => <option key={c} value={c}>{t(`assistantTab.watches.cadences.${c}`)}</option>)}
                   </select>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
-                  {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
-                </p>
-                {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
+                {w.last_run_at ? (
+                  <WatchSettings watch={w} nameOf={nameOf} onUpdate={(patch) => updateWatch(w, patch)} />
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground">
+                      {[w.guild_id ? nameOf(`g:${w.guild_id}`) : null, ...w.quest_ids.map((q) => nameOf(`q:${q}`))].filter(Boolean).join(" · ")}
+                      {w.sources.length > 0 && ` · ${t("assistantTab.watches.sources", { count: w.sources.length })}`}
+                    </p>
+                    {w.other_sources && <p className="text-xs text-muted-foreground"><Lock className="inline h-3 w-3 mr-1" />{w.other_sources}</p>}
+                  </>
+                )}
                 <p className="text-xs text-muted-foreground">
                   {w.last_run_at
                     ? t("assistantTab.watches.lastRun", { date: new Date(w.last_run_at).toLocaleDateString() })
@@ -398,9 +409,11 @@ export function AssistantTab({ userId }: { userId: string }) {
                   {w.last_run_note && ` · ${w.last_run_note}`}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" className="h-8 gap-1"
+                  {/* Déjà installée : la consigne ne sert plus qu'à changer le rythme de la tâche planifiée. */}
+                  <Button size="sm" variant={w.last_run_at ? "ghost" : "outline"} className="h-8 gap-1"
+                    title={w.last_run_at ? t("assistantTab.watches.recopyHint") : undefined}
                     onClick={() => copy(`${t("assistantTab.watches.installPrefix", { name: w.label, cron: cadenceCron(w.cadence) })}\n\n${watchPrompt(w)}`)}>
-                    <Copy className="h-3.5 w-3.5" />{t("assistantTab.watches.copy")}
+                    <Copy className="h-3.5 w-3.5" />{t(w.last_run_at ? "assistantTab.watches.recopy" : "assistantTab.watches.copy")}
                   </Button>
                   <Button size="sm" variant="ghost" className="h-8 gap-1" onClick={() => updateWatch(w, { active: !w.active })}>
                     {w.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{t(w.active ? "assistantTab.watches.pause" : "assistantTab.watches.resume")}
