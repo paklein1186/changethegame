@@ -10,7 +10,7 @@ import { seededShuffle } from "@/lib/digestSelection";
 export type NeedsScope = "me" | "me_and_guilds" | "all";
 export const NEEDS_SCOPES: NeedsScope[] = ["me", "me_and_guilds", "all"];
 /** Filters of the needs list (`explore_needs`); « Pour moi » is a selection and has none. */
-export const NEEDS_FILTER_KEYS = ["territory", "category", "q"] as const;
+export const NEEDS_FILTER_KEYS = ["territory", "category", "q", "skill", "guild", "topic"] as const;
 
 /** What `get_opportunities` returns that this view reads (see `Opportunity` in OpportunitiesPanel). */
 export interface ForMeMatch {

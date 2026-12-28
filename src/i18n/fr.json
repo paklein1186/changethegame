@@ -5527,6 +5527,15 @@
       "intro_one": "« Pour moi » ne montre pas vos propres quêtes. Voici qui pourrait aider sur {{count}} d'entre elles, d'après les compétences de chacun : des pistes à vérifier.",
       "intro_other": "« Pour moi » ne montre pas vos propres quêtes. Voici qui pourrait aider sur {{count}} d'entre elles, d'après les compétences de chacun : des pistes à vérifier.",
       "forNeed": "pour « {{need}} »"
+    },
+    "filters": {
+      "skill": "Compétence",
+      "anySkill": "Toutes mes compétences",
+      "guild": "Guilde",
+      "anyGuild": "Toutes les guildes",
+      "topic": "Thème",
+      "anyTopic": "Tous les thèmes",
+      "questsOnly": "besoins des quêtes seulement"
     }
   },
   "structureNeeds": {

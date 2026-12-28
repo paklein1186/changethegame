@@ -23,6 +23,8 @@ import { NeedsForMe } from "@/components/explore/NeedsForMe";
 import { AddJobDialog } from "@/components/AddJobDialog";
 import { contractLabelKey, isMissingFunction, structureNeedBearer, structureNeedPath } from "@/lib/structureNeeds";
 import { OfferHelpDialog } from "@/components/needs/OfferHelpDialog";
+import { capabilityLabel } from "@/lib/capabilityText";
+import { asQuestNeedRow, filteredNeedsArgs, hasExtraFilter, needsExtraFilters, splitFilterOptions, type FilterOption } from "@/lib/needsFilters";
 
 /** Catégories des besoins de quête (mêmes valeurs que QuestNeedsManager). */
 const CATEGORIES = ["SKILLS", "RESOURCES", "FUNDING", "TOOLS", "PLACE", "MENTORSHIP", "VISIBILITY", "PARTNERSHIPS", "VOLUNTEER", "GENERAL"];
@@ -88,6 +90,8 @@ export function NeedsExplore() {
   const forMe = scope === "me";
   const territory = params.get("territory") ?? "";
   const category = params.get("category") ?? "";
+  const extra = needsExtraFilters(params);
+  const filtered = hasExtraFilter(extra);
   const [search, setSearch] = useState(params.get("q") ?? "");
   const [query, setQuery] = useState(search);
   const [limit, setLimit] = useState(PAGE);
@@ -157,6 +161,32 @@ export function NeedsExplore() {
     staleTime: 5 * 60_000,
   });
 
+  // Thèmes et guildes administrées qui ont des besoins ouverts, et compétences confirmées de la personne.
+  const { data: filterOptions = [] } = useQuery({
+    queryKey: ["explore-needs-filter-options", currentUser.id],
+    enabled: !forMe,
+    queryFn: async (): Promise<FilterOption[]> => {
+      const { data, error } = await (supabase as any).rpc("explore_needs_filter_options");
+      if (isMissingFunction(error)) return [];
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 5 * 60_000,
+  });
+  const { topics: topicOptions, guilds: guildOptions } = useMemo(() => splitFilterOptions(filterOptions), [filterOptions]);
+  const { data: mySkills = [] } = useQuery({
+    queryKey: ["explore-needs-my-skills", currentUser.id],
+    enabled: !!currentUser.id && !forMe,
+    queryFn: async (): Promise<{ id: string; label: string; label_i18n: Record<string, string> | null }[]> => {
+      const { data, error } = await (supabase as any).from("capabilities")
+        .select("id, label, label_i18n").eq("owner_type", "profile").eq("owner_id", currentUser.id).eq("status", "confirmed")
+        .order("label");
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 5 * 60_000,
+  });
+
   // Territoire principal de la personne, pour le raccourci « Près de chez moi ».
   const { data: homeTerritory } = useQuery({
     queryKey: ["my-primary-territory", currentUser.id],
@@ -171,7 +201,7 @@ export function NeedsExplore() {
   });
 
   const { data: rows = [], isLoading, isFetching } = useQuery({
-    queryKey: ["explore-needs", scope, territory, category, query, limit, currentUser.id],
+    queryKey: ["explore-needs", scope, territory, category, query, limit, currentUser.id, extra.skill, extra.guild, extra.topic],
     enabled: !forMe,
     queryFn: async (): Promise<NeedRow[]> => {
       const args = {
@@ -182,6 +212,14 @@ export function NeedsExplore() {
         p_limit: limit,
         p_offset: 0,
       };
+      // Compétence, guilde ou thème choisis : les besoins des quêtes seuls, filtrés en base (20270119640000).
+      if (filtered) {
+        const res = await (supabase as any).rpc("explore_needs_filtered", filteredNeedsArgs(args, extra));
+        if (!isMissingFunction(res.error)) {
+          if (res.error) throw res.error;
+          return ((res.data ?? []) as any[]).map(asQuestNeedRow) as NeedRow[];
+        }
+      }
       let { data, error } = await (supabase as any).rpc("explore_open_needs", args);
       // Code publié avant la migration 20270118170000 : les besoins des quêtes seuls, plutôt qu'un onglet vide.
       if (isMissingFunction(error)) ({ data, error } = await (supabase as any).rpc("explore_needs", args));
@@ -290,11 +328,47 @@ export function NeedsExplore() {
             ))}
           </SelectContent>
         </Select>
+        {mySkills.length > 0 && (
+          <Select value={extra.skill || "any"} onValueChange={(v) => setParam("skill", v === "any" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-56" aria-label={t("needsExplore.filters.skill")}><SelectValue /></SelectTrigger>
+            <SelectContent className="max-h-80">
+              <SelectItem value="any">{t("needsExplore.filters.anySkill")}</SelectItem>
+              {mySkills.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{capabilityLabel(c, i18n.language)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {guildOptions.length > 0 && (
+          <Select value={extra.guild || "any"} onValueChange={(v) => setParam("guild", v === "any" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-56" aria-label={t("needsExplore.filters.guild")}><SelectValue /></SelectTrigger>
+            <SelectContent className="max-h-80">
+              <SelectItem value="any">{t("needsExplore.filters.anyGuild")}</SelectItem>
+              {guildOptions.map((g) => (
+                <SelectItem key={g.id} value={g.id}>{g.label} ({g.need_count})</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {topicOptions.length > 0 && (
+          <Select value={extra.topic || "any"} onValueChange={(v) => setParam("topic", v === "any" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-56" aria-label={t("needsExplore.filters.topic")}><SelectValue /></SelectTrigger>
+            <SelectContent className="max-h-80">
+              <SelectItem value="any">{t("needsExplore.filters.anyTopic")}</SelectItem>
+              {topicOptions.map((x) => (
+                <SelectItem key={x.id} value={x.id}>{x.label} ({x.need_count})</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
         {isFetching && !isLoading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label={t("needsExplore.loading")} />}
       </div>
 
       {!isLoading && (
-        <p className="text-xs text-muted-foreground">{t("needsExplore.count", { count: total })}</p>
+        <p className="text-xs text-muted-foreground">
+          {t("needsExplore.count", { count: total })}
+          {filtered && <> · {t("needsExplore.filters.questsOnly")}</>}
+        </p>
       )}
 
       {isLoading ? (
@@ -312,7 +386,7 @@ export function NeedsExplore() {
             {scope !== "all" && currentUser.id && (
               <Button size="sm" variant="ghost" asChild><Link to={`/users/${currentUser.id}?tab=competences`}>{t("needsExplore.completeSkills")}</Link></Button>
             )}
-            {(territory || category || query) && (
+            {(territory || category || query || filtered) && (
               <Button size="sm" variant="ghost" onClick={() => { setSearch(""); setParams(new URLSearchParams({ tab: "needs", ...(params.get("scope") ? { scope: params.get("scope")! } : {}) }), { replace: true }); }}>
                 {t("needsExplore.clearFilters")}
               </Button>
