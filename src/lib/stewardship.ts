@@ -1,6 +1,7 @@
 /**
- * Guildes tenues pour Pi (fiches à reprendre, 20270119590000) : l'intendant reste créateur en base, mais elles ne
- * sont pas les siennes. Son profil ne les montre pas (stewarded_guild_ids, 20270119690000).
+ * Guildes et organisations tenues pour Pi (fiches à reprendre, 20270119590000 et 20270119710000) : l'intendant reste
+ * créateur ou owner en base, mais elles ne sont pas les siennes. Son profil ne les montre pas, ni les quêtes qu'elles
+ * portent (stewarded_guild_ids, stewarded_company_ids ; PA, 2026-12-29).
  */
 
 /** Les identifiants rendus par stewarded_guild_ids (SETOF uuid : des chaînes, ou des objets à une clé selon le client). */
@@ -36,4 +37,27 @@ export function crossRoleCloud(
     else seen.set(key, { name: r.name, color: r.color, count: 1 });
   }
   return [...seen.values()];
+}
+
+/** Les organisations du profil sans celles tenues pour Pi. */
+export function withoutStewardedCompanies<T extends { companyId?: string }>(companies: T[], stewarded: string[]): T[] {
+  if (stewarded.length === 0) return companies;
+  const set = new Set(stewarded);
+  return companies.filter((c) => !c.companyId || !set.has(c.companyId));
+}
+
+/** Les quêtes du profil sans celles d'une guilde ou d'une organisation tenue pour Pi. */
+export function questsOutsideStewarded<T>(
+  quests: T[],
+  questOf: (item: T) => { guild_id?: string | null; company_id?: string | null } | null | undefined,
+  stewardedGuilds: string[],
+  stewardedCompanies: string[],
+): T[] {
+  if (stewardedGuilds.length === 0 && stewardedCompanies.length === 0) return quests;
+  const guilds = new Set(stewardedGuilds);
+  const companies = new Set(stewardedCompanies);
+  return quests.filter((item) => {
+    const q = questOf(item);
+    return !(q?.guild_id && guilds.has(q.guild_id)) && !(q?.company_id && companies.has(q.company_id));
+  });
 }
