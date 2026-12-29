@@ -26,6 +26,7 @@ import { isSubtaskBlocked } from "@/lib/questClosing";
 import { useViewAs } from "@/components/viewAs/ViewAsContext";
 import { contributorCanReadTask } from "@/lib/viewAs";
 import { useQuestSubtaskNeedLinks } from "@/hooks/useQuestSubtaskNeedLinks";
+import { subtaskPaidInCredits } from "@/lib/subtaskCompletion";
 import { Link } from "react-router-dom";
 
 interface QuestSubtasksProps {
@@ -223,7 +224,9 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
       ? subtask.assignee_user_ids
       : (subtask?.assignee_user_id ? [subtask.assignee_user_id] : [currentUser.id].filter(Boolean));
 
-    for (const assigneeId of assigneeIds) {
+    // Une tâche née d'une réponse payée en crédits n'est pas une contribution (PA, 2026-12-29).
+    const paidInCredits = assigneeIds.length > 0 && await subtaskPaidInCredits(supabase, subtaskId);
+    for (const assigneeId of paidInCredits ? [] : assigneeIds) {
       // Auto-insert contribution log with deduplication
       (async () => {
         try {

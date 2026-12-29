@@ -11107,7 +11107,8 @@
     "statusNotSaved": "Le statut n'a pas été enregistré",
     "statusRefused": "Changement refusé",
     "statusRefusedHint": "La base n'a rien modifié : la quête est peut-être close, son cadre est à accepter, ou vous n'avez pas le droit de modifier cette tâche.",
-    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée"
+    "contributionLogFailed": "La tâche est faite, mais sa contribution n'a pas été enregistrée",
+    "paidResponseNoContribution": "Réponse payée en crédits : elle ne compte pas comme contribution"
   },
   "uiXpLadderModal": {
     "theRegenerativeCollaborationLadder": "L'échelle de la collaboration régénérative",

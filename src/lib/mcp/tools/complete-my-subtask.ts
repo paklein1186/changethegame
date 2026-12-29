@@ -35,10 +35,16 @@ export default defineTool({
 
     // La contribution, comme le tableau de la home : une par personne et par sous-tâche, jamais de transaction écrite
     // ici (la base crédite les $CTG d'une contribution enregistrée).
+    // Une tâche née d'une réponse à un besoin payée en crédits n'est pas une contribution : les crédits l'ont payée
+    // (PA, 2026-12-29 ; la base l'écarte aussi).
     let contribution = "already recorded";
-    const { data: existing } = await client.from("contribution_logs").select("id")
-      .eq("user_id", userId).eq("subtask_id", subtask_id).limit(1);
-    if (!existing || existing.length === 0) {
+    const paid = await client.rpc("subtask_paid_in_credits" as never, { p_subtask_id: subtask_id } as never);
+    const paidInCredits = !paid.error && paid.data === true;
+    const existing = paidInCredits ? [] : (await client.from("contribution_logs").select("id")
+      .eq("user_id", userId).eq("subtask_id", subtask_id).limit(1)).data;
+    if (paidInCredits) {
+      contribution = "not recorded: this task answers a need paid in credits, so it is not counted as a contribution";
+    } else if (!existing || existing.length === 0) {
       const { data: quest } = await client.from("quests").select("guild_id").eq("id", questId).maybeSingle();
       const { error: logError } = await client.from("contribution_logs").insert(contributionRow(subtask, userId, quest?.guild_id ?? null));
       contribution = logError ? `not recorded (${logError.message}): the user can log it from the quest's Work tab` : "recorded";

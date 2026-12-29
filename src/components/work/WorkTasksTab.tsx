@@ -476,9 +476,11 @@ export function WorkTasksTab() {
       setShowConfetti(true);
       // La contribution de la sous-tâche, la même que depuis la home et la page de la quête.
       let contributionId: string | null = null;
+      let paidResponse = false;
       if (task.source === "subtask") {
         const logged = await logSubtaskContribution(supabase, task.id, userId);
         if (logged.status === "written") contributionId = logged.id;
+        paidResponse = logged.status === "paid_response";
         if (logged.status === "error") {
           toast({ title: t("uiWorkTasksTab.contributionLogFailed"), description: logged.message, variant: "destructive" });
         }
@@ -486,7 +488,7 @@ export function WorkTasksTab() {
       }
       toast({
         title: t("uiWorkTasksTab.taskDone"),
-        description: task.title,
+        description: paidResponse ? `${task.title} · ${t("uiWorkTasksTab.paidResponseNoContribution")}` : task.title,
         action: { label: t("uiWorkTasksTab.undo"), onClick: () => undoDone(task, prevStatus, contributionId) },
       });
     }
