@@ -11052,6 +11052,31 @@ export type Database = {
           },
         ]
       }
+      quest_compensation_requests: {
+        Row: {
+          caller_id: string
+          created_at: string
+          quest_id: string
+          request_id: string
+          result: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          caller_id: string
+          created_at?: string
+          quest_id: string
+          request_id: string
+          result?: Json | null
+        }
+        Update: {
+          caller_id?: string
+          created_at?: string
+          quest_id?: string
+          request_id?: string
+          result?: Json | null
+        }
+        Relationships: []
+      }
       quest_contracts: {
         Row: {
           content: NonNullable<Json>
@@ -16507,6 +16532,10 @@ export type Database = {
         Returns: undefined
       }
       confirm_use_cases: { Args: { p_codes: string[] }; Returns: string[] }
+      contract_amendment_contract_id: {
+        Args: { _amendment_id: string }
+        Returns: string
+      }
       contract_amendment_quest_id: {
         Args: { _amendment_id: string }
         Returns: string
@@ -17862,6 +17891,10 @@ export type Database = {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
       }
+      is_contract_signatory: {
+        Args: { _contract_id: string; _uid: string }
+        Returns: boolean
+      }
       is_cooperative_member: { Args: { p_user: string }; Returns: boolean }
       is_demo_feve_viewer: {
         Args: Record<PropertyKey, never>
@@ -17966,6 +17999,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      log_compensation_distribution: {
+        Args: { p_quest_id: string }
+        Returns: Json
+      }
+      log_contributor_exit: { Args: { p_exit_id: string }; Returns: Json }
+      log_quest_funded: { Args: { p_funding_id: string }; Returns: Json }
       log_task_hours: {
         Args: { p_hours: number; p_note?: string; p_subtask_id: string }
         Returns: string
@@ -19204,6 +19243,17 @@ export type Database = {
           p_stripe_subscription_id: string
           p_user: string
           p_valid_until: string
+        }
+        Returns: Json
+      }
+      record_quest_compensation: {
+        Args: {
+          p_currency?: string
+          p_entries: Json
+          p_mode?: string
+          p_note?: string
+          p_quest_id: string
+          p_request_id?: string
         }
         Returns: Json
       }
