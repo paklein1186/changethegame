@@ -98,44 +98,32 @@ export function ProfileTerritoriesTab({ userId, territories }: Props) {
       if (territoryIds.length === 0) return [];
 
       // Get activity_log entries that reference territories
+      // Sans target_name, qui n'est plus lisible (20270119630000) : les noms viennent des territoires et des publications.
       const { data: allActivity } = await supabase
         .from("activity_log")
-        .select("*")
+        .select("id, action_type, target_type, target_id, created_at")
         .eq("actor_user_id", userId)
         .order("created_at", { ascending: false })
         .limit(200);
 
-      if (!allActivity?.length) return [];
-
-      // Also fetch posts the user created in these territories
+      // Publications de la personne dans ces territoires, lues avec les droits de qui regarde.
       const { data: territoryPosts } = await supabase
         .from("feed_posts")
-        .select("id, context_type, context_id")
+        .select("id, context_type, context_id, content, created_at")
         .eq("author_user_id", userId)
         .eq("context_type", "TERRITORY")
         .in("context_id", territoryIds)
         .eq("is_deleted", false);
 
-      const postIds = new Set((territoryPosts ?? []).map((p: any) => p.id));
-      const postTerritoryMap: Record<string, string> = {};
-      (territoryPosts ?? []).forEach((p: any) => { postTerritoryMap[p.id] = p.context_id; });
-
-      // Filter activity to territory-related actions
-      const filtered = allActivity.filter((a: any) => {
-        // Direct territory actions (followed territory, etc.)
-        if (a.target_type === "territory" && territoryIds.includes(a.target_id)) return true;
-        // Posts created in territories
-        if (a.action_type === "post_created" && a.target_id && postIds.has(a.target_id)) return true;
-        // Territory memory contributions
-        if (a.action_type === "territory_memory_contributed" && territoryIds.includes(a.target_id)) return true;
-        return false;
-      });
-
-      // Enrich with territory name
-      return filtered.map((a: any) => ({
-        ...a,
-        _territoryId: a.target_type === "territory" ? a.target_id : postTerritoryMap[a.target_id] || null,
+      // Actions directes sur ces territoires (abonnement…).
+      const direct = (allActivity ?? [])
+        .filter((a: any) => a.target_type === "territory" && territoryIds.includes(a.target_id))
+        .map((a: any) => ({ ...a, target_name: null, _territoryId: a.target_id }));
+      const posts = (territoryPosts ?? []).map((p: any) => ({
+        id: `post:${p.id}`, action_type: "post_created", target_type: "post", target_id: p.id, created_at: p.created_at,
+        target_name: (p.content ?? "").slice(0, 80) || null, _territoryId: p.context_id,
       }));
+      return [...direct, ...posts].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
     },
     enabled: !!userId && territoryIds.length > 0,
   });

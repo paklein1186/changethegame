@@ -370,7 +370,8 @@ function QuestDetailView() {
     queryFn: async () => {
       const { data } = await dataClient
         .from("activity_log")
-        .select("*")
+        // Sans target_name, qui n'est plus lisible (20270119630000) : c'est le titre de cette même quête.
+        .select("id, action_type, created_at")
         .eq("target_id", id!)
         .in("action_type", [
           "quest_joined", "quest_funded", "quest_deleted",
@@ -736,7 +737,6 @@ function QuestDetailView() {
                   <div key={ev.id} className="flex items-center gap-2 text-xs">
                     <span className="text-muted-foreground w-28 shrink-0">{new Date(ev.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                     <span className="font-medium">{t(`uiQuestDetail.activityEvent.${ev.action_type}`, { defaultValue: ev.action_type.replace(/_/g, " ").toLowerCase() })}</span>
-                    {ev.target_name && <span className="text-muted-foreground truncate">— {ev.target_name}</span>}
                   </div>
                 ))}
               </div>
