@@ -1,4 +1,4 @@
--- Test des contrats de quête (20261231090000_quest_contracts_access.sql).
+-- Test des contrats de quête (20261231090000_quest_contracts_access.sql, 20270119650000_quest_contracts_recursion.sql).
 --
 -- Une quête semi-sensible avec un lead, une contributrice et une personne au suivi ; une cotisante de la guilde (la
 -- face). Le lead crée le contrat et y ajoute la contributrice (le bug du 8/12 : refusé sans message) ; le suivi n'est
@@ -61,6 +61,28 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   UPDATE public.contract_signatories SET signed_at = now() WHERE contract_id = c AND user_id = lead::uuid;
+  INSERT INTO public.contract_amendments (contract_id, amendment_number, proposed_by)
+  VALUES (c, 1, lead::uuid);
+  INSERT INTO public.amendment_votes (amendment_id, user_id, vote)
+  SELECT a.id, lead::uuid, 'accept' FROM public.contract_amendments a WHERE a.contract_id = c;
+
+  -- 20270119650000 : la contributrice lit le contrat, ses signataires, l'avenant et le vote, sans récursion (42P17
+  -- en production jusque-là pour toute lecture de ces tables).
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', contrib, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', contrib, true);
+  IF NOT EXISTS (SELECT 1 FROM public.quest_contracts WHERE id = c)
+     OR (SELECT count(*) FROM public.contract_signatories WHERE contract_id = c) <> 2
+     OR NOT EXISTS (SELECT 1 FROM public.contract_amendments WHERE contract_id = c)
+     OR NOT EXISTS (SELECT 1 FROM public.amendment_votes v JOIN public.contract_amendments a ON a.id = v.amendment_id WHERE a.contract_id = c) THEN
+    RAISE EXCEPTION 'ÉCHEC : la contributrice ne lit pas le contrat, ses signataires, l''avenant ou le vote';
+  END IF;
+
+  -- Le suivi est inscrit à la quête mais ne voit que sa face : rien du contrat.
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', suivi, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claim.sub', suivi, true);
+  IF EXISTS (SELECT 1 FROM public.quest_contracts WHERE id = c) OR EXISTS (SELECT 1 FROM public.contract_amendments WHERE contract_id = c) THEN
+    RAISE EXCEPTION 'ÉCHEC : le suivi lit le contrat ou ses avenants';
+  END IF;
 
   -- La face ne lit rien.
   PERFORM set_config('request.jwt.claims', json_build_object('sub', cotisante, 'role', 'authenticated')::text, true);
