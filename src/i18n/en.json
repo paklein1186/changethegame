@@ -5527,6 +5527,15 @@
       "intro_one": "\"For me\" never shows your own quests. Here is who could help on {{count}} of them, based on everyone's skills: leads to check.",
       "intro_other": "\"For me\" never shows your own quests. Here is who could help on {{count}} of them, based on everyone's skills: leads to check.",
       "forNeed": "for \"{{need}}\""
+    },
+    "filters": {
+      "skill": "Skill",
+      "anySkill": "All my skills",
+      "guild": "Guild",
+      "anyGuild": "All guilds",
+      "topic": "Theme",
+      "anyTopic": "All themes",
+      "questsOnly": "quest needs only"
     }
   },
   "structureNeeds": {
