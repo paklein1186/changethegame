@@ -214,4 +214,4 @@
 ## Intendance des organisations (29/12)
 - [x] Appliquer 20270119710000_company_stewardship.sql à l’identique, hors du créneau :15–:30 (08:30 UTC, miroir 0239, aucun 55P03).
 - [x] Vérifier en lecture seule la table, la règle, les huit fonctions, leurs droits et les trois corps de fonctions demandés.
-- [ ] Republier depuis fe312d5f et confirmer le commit et le fichier index servis par changethegame.xyz ; aucune fonction à redéployer séparément.
+- [x] Publication confirmée sur changethegame.xyz le 29/12 à 08:33:21 UTC : commit 1746fea3678f0cb36a9f0b96f5fc5d778647c3df (descendant de fe312d5f), /assets/index-CqDC7Utk.js accessible ; aucune fonction redéployée séparément. Revue : aucun défaut critique ou majeur.
