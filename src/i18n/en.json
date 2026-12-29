@@ -17166,7 +17166,8 @@
     "accepted": "Request accepted",
     "refused": "Request declined",
     "decideFailed": "The decision was not saved.",
-    "addedBy": "Added by {{guild}}"
+    "addedBy": "Added by {{guild}}",
+    "noticeToTakeOver": "This page is waiting for the organisation it presents: it has no manager yet."
   },
   "inspirations": {
     "title": "Inspirations",
@@ -19341,7 +19342,7 @@
     "tab": "Pages I hold",
     "tabAll": "All guilds",
     "title": "Let others take over my guilds",
-    "explain": "Tick the guilds you hope others will take over. They move to Pi: you stay their steward (your rights, watches and assistant keep feeding them), but they and their quests leave your home and journeys, and their needs are not suggested to you.",
+    "explain": "Tick the guilds you hope others will take over. They move to Pi: you stay their steward (your rights, watches and assistant keep feeding them), but they and their quests leave your profile, home and journeys; their needs close to your skills are suggested to you.",
     "explainClaim": "When someone claims a ticked guild and you accept, they become its creator with all its quests, and you become a plain member again. Unticking gives the guild back as long as nobody has asked for it.",
     "loading": "Loading your guilds…",
     "loadFailed": "Your guilds could not be loaded.",
@@ -19371,7 +19372,31 @@
     "holdTitle": "On behalf of Pi, to be taken over",
     "holdHint": "Platform admins only. The guild is created with your rights, then held for Pi: it stays out of your home and journeys, earns no creation $CTG, until someone claims it. Your watches can keep feeding it.",
     "holdFailed": "Guild created in your name: moving it to Pi was refused",
-    "heldToast": "Guild created and held for Pi"
+    "heldToast": "Guild created and held for Pi",
+    "company": {
+      "title": "Let others take over my organisations",
+      "explain": "Tick the organisations you do not manage yourself. They pass to Pi and become claimable: you remain owner (your rights and watches carry on), but they and their quests leave your profile, home and journeys, and their skills no longer count as yours.",
+      "explainClaim": "When the organisation claims its page and a platform admin accepts, it becomes owner with the quests you created there, and you become a plain member again. Unticking gives the page back as long as no claim is waiting.",
+      "loading": "Loading your organisations…",
+      "loadFailed": "Your organisations could not load.",
+      "counts": "{{total}} organisations, {{stewarded}} held for Pi",
+      "saved_one": "{{count}} organisation updated",
+      "saved_other": "{{count}} organisations updated",
+      "someFailed_one": "{{count}} organisation could not change",
+      "someFailed_other": "{{count}} organisations could not change",
+      "state": {
+        "stewarded": "Held for Pi",
+        "paid": "Shares, seats or balance running",
+        "claimable_elsewhere": "Already claimable"
+      },
+      "errors": {
+        "not_allowed": "you do not manage this organisation, or you are not a platform admin",
+        "not_found": "organisation not found",
+        "already_claimable": "it is already claimable (page without a manager)",
+        "paid_members": "shares, seats or a balance are running",
+        "pending_claims": "a claim is waiting for a decision"
+      }
+    }
   },
   "needTasks": {
     "needBadge": "Need",

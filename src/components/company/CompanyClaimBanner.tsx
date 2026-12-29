@@ -80,7 +80,8 @@ export function CompanyClaimBanner({ company }: { company: { id: string; awaitin
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-warning/60 bg-warning/10 p-3">
       <KeyRound className="h-4 w-4 text-warning-foreground shrink-0" />
       <p className="flex-1 min-w-[220px] text-sm text-warning-foreground ">
-        {t("companyClaim.notice")}
+        {/* Sans réseau d'origine : une fiche créée pour d'autres puis passée à Pi (20270119710000). */}
+        {t(company.added_by_guild_id ? "companyClaim.notice" : "companyClaim.noticeToTakeOver")}
         {guild && <> · <Link to={`/guilds/${guild.id}`} className="underline">{t("companyClaim.addedBy", { guild: guild.name })}</Link></>}
       </p>
       {!me ? (

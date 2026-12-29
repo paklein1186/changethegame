@@ -17166,7 +17166,8 @@
     "accepted": "Demande acceptée",
     "refused": "Demande refusée",
     "decideFailed": "La décision n'a pas été enregistrée.",
-    "addedBy": "Ajoutée par {{guild}}"
+    "addedBy": "Ajoutée par {{guild}}",
+    "noticeToTakeOver": "Cette fiche attend la structure qu'elle présente : elle n'a pas encore de gestionnaire."
   },
   "inspirations": {
     "title": "Inspirations",
@@ -19341,7 +19342,7 @@
     "tab": "Fiches que je tiens",
     "tabAll": "Toutes les guildes",
     "title": "Laisser reprendre mes guildes",
-    "explain": "Cochez les guildes que vous espérez voir reprises par d'autres. Elles passent à Pi : vous en restez l'intendant (vos droits, vos veilles et votre assistant continuent de les alimenter), mais elles et leurs quêtes sortent de votre accueil et de vos parcours, et on ne vous propose pas leurs besoins.",
+    "explain": "Cochez les guildes que vous espérez voir reprises par d'autres. Elles passent à Pi : vous en restez l'intendant (vos droits, vos veilles et votre assistant continuent de les alimenter), mais elles et leurs quêtes sortent de votre profil, de votre accueil et de vos parcours ; leurs besoins proches de vos compétences vous sont proposés.",
     "explainClaim": "Quand une personne revendique une guilde cochée et que vous l'acceptez, elle en devient créatrice avec toutes ses quêtes, et vous redevenez simple membre. Décocher rend la guilde tant que personne ne l'a demandée.",
     "loading": "Chargement de vos guildes…",
     "loadFailed": "Vos guildes n'ont pas pu se charger.",
@@ -19371,7 +19372,31 @@
     "holdTitle": "Au nom de Pi, à reprendre",
     "holdHint": "Réservé aux admins de la plateforme. La guilde est créée avec vos droits, puis tenue pour Pi : elle reste hors de votre accueil et de vos parcours, sans $CTG de création, jusqu'à ce qu'une personne la revendique. Vos veilles peuvent continuer de l'alimenter.",
     "holdFailed": "Guilde créée à votre nom : le passage à Pi a été refusé",
-    "heldToast": "Guilde créée et tenue pour Pi"
+    "heldToast": "Guilde créée et tenue pour Pi",
+    "company": {
+      "title": "Laisser reprendre mes organisations",
+      "explain": "Cochez les organisations que vous ne gérez pas vous-même. Elles passent à Pi et deviennent à revendiquer : vous en restez owner (vos droits et vos veilles continuent), mais elles et leurs quêtes sortent de votre profil, de votre accueil et de vos parcours, et leurs compétences ne comptent plus comme les vôtres.",
+      "explainClaim": "Quand la structure revendique sa fiche et qu'un admin de la plateforme l'accepte, elle en devient owner avec les quêtes que vous y aviez créées, et vous redevenez simple membre. Décocher rend la fiche tant qu'aucune demande n'attend.",
+      "loading": "Chargement de vos organisations…",
+      "loadFailed": "Vos organisations n'ont pas pu se charger.",
+      "counts": "{{total}} organisations, {{stewarded}} tenues pour Pi",
+      "saved_one": "{{count}} organisation mise à jour",
+      "saved_other": "{{count}} organisations mises à jour",
+      "someFailed_one": "{{count}} organisation n'a pas pu changer",
+      "someFailed_other": "{{count}} organisations n'ont pas pu changer",
+      "state": {
+        "stewarded": "Tenue pour Pi",
+        "paid": "Parts, sièges ou solde en cours",
+        "claimable_elsewhere": "Déjà à revendiquer"
+      },
+      "errors": {
+        "not_allowed": "vous ne gérez pas cette organisation, ou vous n'êtes pas admin de la plateforme",
+        "not_found": "organisation introuvable",
+        "already_claimable": "elle est déjà à revendiquer (fiche sans gestionnaire)",
+        "paid_members": "des parts de sociétaire, des sièges ou un solde sont en cours",
+        "pending_claims": "une revendication attend une décision"
+      }
+    }
   },
   "needTasks": {
     "needBadge": "Besoin",

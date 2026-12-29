@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
+import { crossRoleCloud, stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
 
 // Décisions de PA, 2026-12-29 : les guildes tenues pour Pi sortent de son profil et leurs besoins lui sont proposés.
 const FILE = "supabase/migrations/20270119690000_stewarded_guilds_for_me.sql";
@@ -58,9 +58,27 @@ describe("profil sans les guildes tenues pour Pi", () => {
     expect(withoutStewardedGuilds(guilds, [])).toBe(guilds);
   });
 
-  it("le profil les retire pour tout le monde, la personne comprise", () => {
+  it("le profil les retire pour tout le monde, la personne comprise, onglet Entités compris", () => {
     const page = readFileSync("src/pages/UserProfile.tsx", "utf8");
     expect(page).toContain('rpc("stewarded_guild_ids", { p_user_id: id })');
-    expect(page).toContain("withoutStewardedGuilds(guilds as any[], stewardedGuildIds)");
+    expect(page).toContain("const ownGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds);");
+    // L'onglet Entités lisait la liste brute : les 42 guildes restaient affichées en production le 2026-12-29.
+    expect(page).toContain("<EntityGrid items={ownGuilds}");
+    expect(page).not.toMatch(/EntityGrid items=\{guilds\}|\(\{guilds\.length\}\)/);
+    expect(page).toContain("crossRoleCloud(crossRoleRows, stewardedGuildIds)");
+  });
+
+  it("le nuage des rôles ne compte pas ceux des guildes tenues pour Pi", () => {
+    const roles = [
+      { name: "Source", color: null, entity_id: "g1", entity_type: "guild" },
+      { name: "source", color: null, entity_id: "g2", entity_type: "guild" },
+      { name: "Source", color: null, entity_id: "c1", entity_type: "company" },
+      { name: "Actif", color: "#0a0", entity_id: "g2", entity_type: "guild" },
+    ];
+    expect(crossRoleCloud(roles, ["g2"])).toEqual([{ name: "Source", color: null, count: 2 }]);
+    expect(crossRoleCloud(roles, [])).toEqual([
+      { name: "Source", color: null, count: 3 },
+      { name: "Actif", color: "#0a0", count: 1 },
+    ]);
   });
 });

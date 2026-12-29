@@ -27,14 +27,26 @@ export function stewardshipState(g: Pick<StewardableGuild, "stewarded" | "claima
   return "mine";
 }
 
+/** Une organisation que l'admin gère (my_stewardable_companies, 20270119710000) : mêmes champs, autre identifiant. */
+export interface StewardableCompany extends Omit<StewardableGuild, "guild_id"> {
+  company_id: string;
+}
+
+export type StewardableEntity = StewardableGuild | StewardableCompany;
+
+export function stewardableId(e: StewardableEntity): string {
+  return "guild_id" in e ? e.guild_id : e.company_id;
+}
+
 /** Ce qui changerait si l'on enregistrait les cases cochées : à passer à Pi, à reprendre pour soi. */
-export function stewardshipChanges(guilds: StewardableGuild[], wanted: ReadonlySet<string>) {
+export function stewardshipChanges(items: StewardableEntity[], wanted: ReadonlySet<string>) {
   const release: string[] = [];
   const restore: string[] = [];
-  for (const g of guilds) {
+  for (const g of items) {
+    const id = stewardableId(g);
     const state = stewardshipState(g);
-    if (state === "mine" && wanted.has(g.guild_id)) release.push(g.guild_id);
-    if (state === "stewarded" && !wanted.has(g.guild_id) && g.pending_claims === 0) restore.push(g.guild_id);
+    if (state === "mine" && wanted.has(id)) release.push(id);
+    if (state === "stewarded" && !wanted.has(id) && g.pending_claims === 0) restore.push(id);
   }
   return { release, restore };
 }

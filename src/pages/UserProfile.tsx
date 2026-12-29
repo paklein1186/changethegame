@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
+import {
+  crossRoleCloud, questsOutsideStewarded, stewardedIdsFrom, withoutStewardedCompanies, withoutStewardedGuilds,
+} from "@/lib/stewardship";
 import { supabase } from "@/integrations/supabase/client";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -383,6 +385,15 @@ function UserProfileInner() {
     enabled: !!id,
     staleTime: 5 * 60_000,
   });
+  const { data: stewardedCompanyIds = [] } = useQuery({
+    queryKey: ["stewarded-company-ids", id],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("stewarded_company_ids", { p_user_id: id });
+      return error ? [] : stewardedIdsFrom(data);
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
 
   // Highlighted quest IDs for profile overview
   const { data: highlightedQuestIds = [] } = useQuery({
@@ -414,10 +425,16 @@ function UserProfileInner() {
   const isMasked = (type: string, targetId: string) => !isOwnProfile && maskedSet.has(`${type}:${targetId}`);
 
   // Filter masked items from profile data (only for visitors, not own profile)
-  const filteredGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds).filter((g: any) => !isMasked("GUILD", g.guildId));
-  const filteredCompanies = companies.filter((c: any) => !isMasked("COMPANY", c.companyId));
-  const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
-  const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
+  // Sans les guildes tenues pour Pi, partout sur le profil (vue d'ensemble, onglet Entités, chiffres, PA 2026-12-29).
+  const ownGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds);
+  const filteredGuilds = ownGuilds.filter((g: any) => !isMasked("GUILD", g.guildId));
+  // Sans les organisations tenues pour Pi, ni les quêtes de ces fiches (PA, 2026-12-29).
+  const ownCompanies = withoutStewardedCompanies(companies as any[], stewardedCompanyIds);
+  const ownQuestsCreated = questsOutsideStewarded(questsCreated as any[], (q: any) => q, stewardedGuildIds, stewardedCompanyIds);
+  const ownQuestsJoined = questsOutsideStewarded(questsJoined as any[], (qm: any) => qm.quest, stewardedGuildIds, stewardedCompanyIds);
+  const filteredCompanies = ownCompanies.filter((c: any) => !isMasked("COMPANY", c.companyId));
+  const filteredQuestsCreated = ownQuestsCreated.filter((q: any) => !isMasked("QUEST", q.id));
+  const filteredQuestsJoined = ownQuestsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
   // Un visiteur ne voit que les services qui se réservent (ni en pause, ni brouillon), sauf masqués.
   const filteredServices = services.filter((s: any) => !isMasked("SERVICE", s.id)
     && (isOwnProfile || (s.is_active !== false && !s.is_draft)));
@@ -470,7 +487,7 @@ function UserProfileInner() {
   });
 
   // Fetch all custom roles assigned to this user across entities
-  const { data: userCrossRoles = [] } = useQuery({
+  const { data: crossRoleRows = [] } = useQuery({
     queryKey: ["user-cross-entity-roles", id],
     queryFn: async () => {
       const { data: assignments, error: e1 } = await supabase
@@ -484,13 +501,7 @@ function UserProfileInner() {
         .select("id, name, color, entity_id, entity_type")
         .in("id", roleIds);
       if (e2 || !roles?.length) return [];
-      const seen = new Map<string, { name: string; color: string | null; count: number }>();
-      for (const r of roles as any[]) {
-        const key = r.name.toLowerCase();
-        if (seen.has(key)) seen.get(key)!.count++;
-        else seen.set(key, { name: r.name, color: r.color, count: 1 });
-      }
-      return [...seen.values()];
+      return roles as { name: string; color: string | null; entity_id: string; entity_type: string }[];
     },
     enabled: !!id,
   });
@@ -538,6 +549,8 @@ function UserProfileInner() {
   const canSeePrivate = isOwnProfile || viewerIsAdmin;
   const serviceLabel = getLabel("service.label_plural", persona);
   const totalEntities = filteredGuilds.length + filteredCompanies.length;
+  // Les rôles tenus dans une guilde gardée pour Pi ne sont pas ceux de la personne (PA, 2026-12-29).
+  const userCrossRoles = crossRoleCloud(crossRoleRows, stewardedGuildIds);
 
   return (
     <PageShell>
@@ -850,7 +863,7 @@ function UserProfileInner() {
               <section>
                 <h3 className="font-display font-semibold mb-3">{t("uiUserProfile.continueWhereYouLeftOff")}</h3>
                 <div className="space-y-2">
-                  {questsCreated.filter((q: any) => q.is_draft).slice(0, 3).map((q: any) => (
+                  {ownQuestsCreated.filter((q: any) => q.is_draft).slice(0, 3).map((q: any) => (
                     <Link key={q.id} to={`/quests/${q.id}`} className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-all">
                       <Badge variant="outline" className="text-[11px]">{t("uiUserProfile.draft")}</Badge>
                       <span className="text-sm font-medium truncate">{q.title}</span>
@@ -862,7 +875,7 @@ function UserProfileInner() {
                       <span className="text-sm truncate">{p.title} → {p.quests?.title}</span>
                     </Link>
                   ))}
-                  {questsCreated.filter((q: any) => q.is_draft).length === 0 && proposals.filter((p: any) => p.status === "PENDING").length === 0 && (
+                  {ownQuestsCreated.filter((q: any) => q.is_draft).length === 0 && proposals.filter((p: any) => p.status === "PENDING").length === 0 && (
                     <p className="text-sm text-muted-foreground">{t("uiUserProfile.allCaughtUp")}</p>
                   )}
                 </div>
@@ -902,8 +915,8 @@ function UserProfileInner() {
           <ProfileQuestsTab
             userId={id!}
             isOwnProfile={isOwnProfile}
-            questsCreated={questsCreated}
-            questsJoined={questsJoined}
+            questsCreated={ownQuestsCreated}
+            questsJoined={ownQuestsJoined}
             proposals={proposals}
             fundedQuests={fundedQuests}
             canSeePrivate={canSeePrivate}
@@ -954,14 +967,14 @@ function UserProfileInner() {
             )}
             <section>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display font-semibold">{getLabel("guild.label", persona)} ({guilds.length})</h3>
+                <h3 className="font-display font-semibold">{getLabel("guild.label", persona)} ({ownGuilds.length})</h3>
                 {isOwnProfile && (
                   <Button size="sm" variant="outline" asChild>
                     <Link to="/explore?tab=entities"><Compass className="h-4 w-4 mr-1" /> {t("uiUserProfile.explore")}</Link>
                   </Button>
                 )}
               </div>
-              <EntityGrid items={guilds} emptyMsg={`Not a member of any ${getLabel("guild.label", persona).toLowerCase()} yet.`} renderItem={(gm: any) => (
+              <EntityGrid items={ownGuilds} emptyMsg={`Not a member of any ${getLabel("guild.label", persona).toLowerCase()} yet.`} renderItem={(gm: any) => (
                 <Link key={gm.id} to={`/guilds/${gm.guildId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 rounded-lg">
@@ -978,8 +991,8 @@ function UserProfileInner() {
             </section>
 
             <section>
-              <h3 className="font-display font-semibold mb-3">{t("uiUserProfile.organizations2")}{companies.length})</h3>
-              <EntityGrid items={companies} emptyMsg="Not part of any organizations yet." renderItem={(cm: any) => (
+              <h3 className="font-display font-semibold mb-3">{t("uiUserProfile.organizations2")}{ownCompanies.length})</h3>
+              <EntityGrid items={ownCompanies} emptyMsg="Not part of any organizations yet." renderItem={(cm: any) => (
                 <Link key={cm.id} to={`/companies/${cm.companyId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 rounded-lg">
