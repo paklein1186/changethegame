@@ -30,6 +30,7 @@ import { ProposalEvaluator } from "./ProposalEvaluator";
 import { QuestNeedsManager } from "./QuestNeedsManager";
 import { NeedSuggestionsPanel } from "@/components/opportunities/NeedSuggestionsPanel";
 import { QuestOpportunitiesPreview } from "@/components/opportunities/QuestOpportunitiesPreview";
+import { logActivity } from "@/lib/activityLogWriters";
 
 interface QuestProposalsProps {
   questId: string;
@@ -267,18 +268,8 @@ export function QuestProposals({
       return;
     }
 
-    // Fetch quest title for activity log
-    const { data: questRow } = await supabase.from("quests").select("title").eq("id", questId).maybeSingle();
-
-    // Log activity
-    await supabase.from("activity_log").insert({
-      actor_user_id: currentUser.id,
-      action_type: "quest_funded",
-      target_type: "quest",
-      target_id: questId,
-      target_name: questRow?.title ?? "Quest",
-      metadata: { amount },
-    });
+    // Le journal : la base relit le financement payé et sa dépense de crédits.
+    void logActivity("quest_funded", funded.funding_id);
 
     // La créatrice de la quête : la base vérifie le financement et la dépense de crédits.
     notifyQuestFunded(funded.funding_id);

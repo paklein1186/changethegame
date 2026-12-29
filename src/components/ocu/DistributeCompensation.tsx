@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Banknote, Send, DollarSign, AlertTriangle } from "lucide-react";
 import { OCUFeatureGate } from "./OCUFeatureGate";
+import { logActivity } from "@/lib/activityLogWriters";
 
 interface ContributorSummary {
   user_id: string;
@@ -220,22 +221,8 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
         }
       }
 
-      // Log to activity_log if contract is active
-      if (activeContract) {
-        await supabase.from("activity_log").insert({
-          actor_user_id: currentUser.id,
-          action_type: "ocu_distribution",
-          target_type: "quest",
-          target_id: quest.id,
-          target_name: quest.title,
-          metadata: {
-            contract_id: activeContract.id,
-            distributions: preview.map((p) => ({ user_id: p.user_id, amount: p.distribution })),
-            mode: compensationMode,
-            note,
-          },
-        });
-      }
+      // Le journal : la base n'inscrit que les compensations réellement enregistrées par l'appelant.
+      void logActivity("ocu_distribution", quest.id);
 
       toast({ title: t("distributeCompensation.toast.compensationDistributed"), description: t("distributeCompensation.toast.compensationDistributedDesc", { count: preview.length }) });
       qc.invalidateQueries({ queryKey: ["compensation-summary", quest.id] });
