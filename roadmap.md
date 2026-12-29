@@ -206,3 +206,7 @@
 - [x] Tables, règles et sept indicateurs conformes ; mesures annulées : my_active_quests 85,385 ms / 12 596 blocs, my_guilds_activity 14,655 ms / 2 569 blocs. 20 tests ciblés passent.
 - [ ] Publication de ca2c6031 (descendant de a21f193b), incluant le MCP de 43 outils, demandée ; confirmation du commit servi encore attendue.
 - [x] Ne lancer ni release_guild_to_pi, ni attach_need_handler, ni decide_quest_proposal.
+
+## Migrations 20270119650000 à 680000 (29/12)
+- [x] 650000, 660000, 670000 appliquées (miroirs 0233 à 0235), contrôles faits.
+- [ ] 680000 (contribution_logs) et publication depuis 29df8213 : suspendues, PA a répondu « Ne pas publier maintenant » ; à faire ensemble, attend son accord.
