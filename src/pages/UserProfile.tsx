@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
+import { crossRoleCloud, stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
 import { supabase } from "@/integrations/supabase/client";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -414,7 +414,9 @@ function UserProfileInner() {
   const isMasked = (type: string, targetId: string) => !isOwnProfile && maskedSet.has(`${type}:${targetId}`);
 
   // Filter masked items from profile data (only for visitors, not own profile)
-  const filteredGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds).filter((g: any) => !isMasked("GUILD", g.guildId));
+  // Sans les guildes tenues pour Pi, partout sur le profil (vue d'ensemble, onglet Entités, chiffres, PA 2026-12-29).
+  const ownGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds);
+  const filteredGuilds = ownGuilds.filter((g: any) => !isMasked("GUILD", g.guildId));
   const filteredCompanies = companies.filter((c: any) => !isMasked("COMPANY", c.companyId));
   const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
   const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
@@ -470,7 +472,7 @@ function UserProfileInner() {
   });
 
   // Fetch all custom roles assigned to this user across entities
-  const { data: userCrossRoles = [] } = useQuery({
+  const { data: crossRoleRows = [] } = useQuery({
     queryKey: ["user-cross-entity-roles", id],
     queryFn: async () => {
       const { data: assignments, error: e1 } = await supabase
@@ -484,13 +486,7 @@ function UserProfileInner() {
         .select("id, name, color, entity_id, entity_type")
         .in("id", roleIds);
       if (e2 || !roles?.length) return [];
-      const seen = new Map<string, { name: string; color: string | null; count: number }>();
-      for (const r of roles as any[]) {
-        const key = r.name.toLowerCase();
-        if (seen.has(key)) seen.get(key)!.count++;
-        else seen.set(key, { name: r.name, color: r.color, count: 1 });
-      }
-      return [...seen.values()];
+      return roles as { name: string; color: string | null; entity_id: string; entity_type: string }[];
     },
     enabled: !!id,
   });
@@ -538,6 +534,8 @@ function UserProfileInner() {
   const canSeePrivate = isOwnProfile || viewerIsAdmin;
   const serviceLabel = getLabel("service.label_plural", persona);
   const totalEntities = filteredGuilds.length + filteredCompanies.length;
+  // Les rôles tenus dans une guilde gardée pour Pi ne sont pas ceux de la personne (PA, 2026-12-29).
+  const userCrossRoles = crossRoleCloud(crossRoleRows, stewardedGuildIds);
 
   return (
     <PageShell>
@@ -954,14 +952,14 @@ function UserProfileInner() {
             )}
             <section>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display font-semibold">{getLabel("guild.label", persona)} ({guilds.length})</h3>
+                <h3 className="font-display font-semibold">{getLabel("guild.label", persona)} ({ownGuilds.length})</h3>
                 {isOwnProfile && (
                   <Button size="sm" variant="outline" asChild>
                     <Link to="/explore?tab=entities"><Compass className="h-4 w-4 mr-1" /> {t("uiUserProfile.explore")}</Link>
                   </Button>
                 )}
               </div>
-              <EntityGrid items={guilds} emptyMsg={`Not a member of any ${getLabel("guild.label", persona).toLowerCase()} yet.`} renderItem={(gm: any) => (
+              <EntityGrid items={ownGuilds} emptyMsg={`Not a member of any ${getLabel("guild.label", persona).toLowerCase()} yet.`} renderItem={(gm: any) => (
                 <Link key={gm.id} to={`/guilds/${gm.guildId}`} className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-all block">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10 rounded-lg">
