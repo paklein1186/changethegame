@@ -1681,6 +1681,13 @@
       "when": 1798533024794,
       "tag": "0239_company_stewardship",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1798563149215,
+      "tag": "0240_needs_match_without_own_guild",
+      "breakpoints": true
     }
   ]
 }

@@ -216,3 +216,8 @@
 - [x] Vérifier en lecture seule la table, la règle, les huit fonctions, leurs droits et les trois corps de fonctions demandés.
 - [x] Publication confirmée sur changethegame.xyz le 29/12 à 08:33:21 UTC : commit 1746fea3678f0cb36a9f0b96f5fc5d778647c3df (descendant de fe312d5f), /assets/index-CqDC7Utk.js accessible ; aucune fonction redéployée séparément. Revue : aucun défaut critique ou majeur.
 - [x] Republication demandée à 09:15 UTC depuis 37a69ab0 (roadmap seul, bundle inchangé) ; les quatre domaines servent ce commit à 09:16 UTC, /assets/index-CqDC7Utk.js.
+
+## Besoins rapprochés sans la guilde de Pi ni la sienne (29/12)
+- [x] Appliquer 20270119720000_needs_match_without_own_guild.sql à l'identique, hors du créneau :15–:30 (16:52 UTC, miroir 0240, aucun 55P03).
+- [x] Contrôles en lecture seule : les deux fonctions contiennent guild_stewarded_by(gm.guild_id, me.uid) et c.owner_id = p.guild_id ; droits anon et authenticated inchangés.
+- [x] Aucune fonction redéployée, aucune republication : seul le résultat des deux fonctions change.
