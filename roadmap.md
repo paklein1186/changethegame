@@ -215,3 +215,4 @@
 - [x] Appliquer 20270119710000_company_stewardship.sql à l’identique, hors du créneau :15–:30 (08:30 UTC, miroir 0239, aucun 55P03).
 - [x] Vérifier en lecture seule la table, la règle, les huit fonctions, leurs droits et les trois corps de fonctions demandés.
 - [x] Publication confirmée sur changethegame.xyz le 29/12 à 08:33:21 UTC : commit 1746fea3678f0cb36a9f0b96f5fc5d778647c3df (descendant de fe312d5f), /assets/index-CqDC7Utk.js accessible ; aucune fonction redéployée séparément. Revue : aucun défaut critique ou majeur.
+- [x] Republication demandée à 09:15 UTC depuis 37a69ab0 (roadmap seul, bundle inchangé) ; les quatre domaines servent ce commit à 09:16 UTC, /assets/index-CqDC7Utk.js.
