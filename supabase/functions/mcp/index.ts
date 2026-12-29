@@ -2991,8 +2991,12 @@ var complete_my_subtask_default = defineTool35({
       { onConflict: "user_id,entity_type,entity_id" }
     );
     let contribution = "already recorded";
-    const { data: existing } = await client.from("contribution_logs").select("id").eq("user_id", userId).eq("subtask_id", subtask_id).limit(1);
-    if (!existing || existing.length === 0) {
+    const paid = await client.rpc("subtask_paid_in_credits", { p_subtask_id: subtask_id });
+    const paidInCredits = !paid.error && paid.data === true;
+    const existing = paidInCredits ? [] : (await client.from("contribution_logs").select("id").eq("user_id", userId).eq("subtask_id", subtask_id).limit(1)).data;
+    if (paidInCredits) {
+      contribution = "not recorded: this task answers a need paid in credits, so it is not counted as a contribution";
+    } else if (!existing || existing.length === 0) {
       const { data: quest } = await client.from("quests").select("guild_id").eq("id", questId).maybeSingle();
       const { error: logError } = await client.from("contribution_logs").insert(contributionRow(subtask, userId, quest?.guild_id ?? null));
       contribution = logError ? `not recorded (${logError.message}): the user can log it from the quest's Work tab` : "recorded";

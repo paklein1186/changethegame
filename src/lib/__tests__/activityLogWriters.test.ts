@@ -51,7 +51,8 @@ describe("journal d'activité écrit par la base", () => {
     expect(latestDefinitionFile("log_subtask_completed", FILE)).toBe(
       "supabase/migrations/20260216025722_8693971b-6034-48d8-94f8-9a2c0506b361.sql",
     );
-    expect(drizzleDefinition("log_subtask_completed")).toBeNull();
+    // Avant cette migration (inscrite par Lovable en 0234), le journal Drizzle n'en avait aucune version.
+    expect(drizzleDefinition("log_subtask_completed", "0234_activity_log_writers.sql")).toBeNull();
     const body = functionBody(sql, "log_subtask_completed");
     expect(body).toContain("upper(NEW.status::text) = 'DONE'");
     expect(body).toContain("upper(coalesce(OLD.status::text, '')) <> 'DONE'");

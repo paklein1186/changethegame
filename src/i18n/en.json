@@ -11107,7 +11107,8 @@
     "statusNotSaved": "The status was not saved",
     "statusRefused": "Change refused",
     "statusRefusedHint": "Nothing was changed: the quest may be closed, its framework may need accepting, or you may not be allowed to change this task.",
-    "contributionLogFailed": "The task is done, but its contribution was not recorded"
+    "contributionLogFailed": "The task is done, but its contribution was not recorded",
+    "paidResponseNoContribution": "Answer paid in credits: it does not count as a contribution"
   },
   "uiXpLadderModal": {
     "theRegenerativeCollaborationLadder": "The Regenerative Collaboration Ladder",
