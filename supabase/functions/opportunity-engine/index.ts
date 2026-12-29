@@ -756,11 +756,25 @@ serve(async (req) => {
       type === "profile" ? (byUser.topics.get(id) ?? []).map((t: any) => t.topic_id)
         : type === "guild" ? guildTopics.filter((t: any) => t.guild_id === id).map((t: any) => t.topic_id) : [],
     );
-    const insiders = (q: any) => new Set<string>([
-      `profile:${q.created_by_user_id}`,
-      ...participants.filter((p: any) => p.quest_id === q.id).map((p: any) => `profile:${p.user_id}`),
-      ...(q.guild_id ? [`guild:${q.guild_id}`] : []),
-    ]);
+    // Guildes tenues pour Pi (guild_stewardships) : l'intendant reste créateur en base et garde ses droits, mais il
+    // n'est plus de l'équipe de leurs quêtes pour le rapprochement ; leurs besoins peuvent lui être proposés (décision
+    // de PA, 2026-12-29). Sans la table, rien ne change.
+    const stewardOf = new Map<string, string>();
+    try {
+      for (const s of await fetchAll((a, b) => sb.from("guild_stewardships").select("guild_id, steward_user_id").range(a, b))) {
+        stewardOf.set(s.guild_id, s.steward_user_id);
+      }
+    } catch (e) { fail("intendances", e); }
+    const insiders = (q: any) => {
+      const inside = new Set<string>([
+        `profile:${q.created_by_user_id}`,
+        ...participants.filter((p: any) => p.quest_id === q.id).map((p: any) => `profile:${p.user_id}`),
+        ...(q.guild_id ? [`guild:${q.guild_id}`] : []),
+      ]);
+      const steward = q.guild_id ? stewardOf.get(q.guild_id) : undefined;
+      if (steward) inside.delete(`profile:${steward}`);
+      return inside;
+    };
 
     // Sans les vecteurs, et les moins récemment rapprochés d'abord : quand le temps manque, ce ne sont plus toujours
     // les mêmes besoins qui restent sans correspondance.
