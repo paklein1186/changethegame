@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Banknote, Send, DollarSign, AlertTriangle } from "lucide-react";
 import { OCUFeatureGate } from "./OCUFeatureGate";
-import { logActivity } from "@/lib/activityLogWriters";
+import { compensationEntries, compensationRequestKey, recordQuestCompensation } from "@/lib/questCompensation";
 
 interface ContributorSummary {
   user_id: string;
@@ -37,7 +36,6 @@ interface Props {
 
 export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
   const { t } = useTranslation();
-  const currentUser = useCurrentUser();
   const qc = useQueryClient();
   const { toast } = useToast();
   const [mode, setMode] = useState<"proportional" | "individual">("proportional");
@@ -49,10 +47,7 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
   const [note, setNote] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [externalDialogOpen, setExternalDialogOpen] = useState(false);
-  const [externalContributionId, setExternalContributionId] = useState<string | null>(null);
-  const [externalAmount, setExternalAmount] = useState("");
-  const [externalNote, setExternalNote] = useState("");
+  const requestIds = useRef<Record<string, string>>({});
 
   const isFrozen = !!(quest as any).pie_frozen_at;
   const pieSnapshot = (quest as any).pie_snapshot as any;
@@ -177,108 +172,28 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
   };
 
   const handleDistribute = async () => {
+    const entries = compensationEntries(getDistributionPreview());
+    if (entries.length === 0) return;
+    // La même distribution garde le même identifiant : la base ne l'inscrit qu'une fois (double clic, réseau).
+    const key = compensationRequestKey(entries, compensationMode, currency);
+    const requestId = (requestIds.current[key] ??= crypto.randomUUID());
     setSubmitting(true);
     try {
-      const preview = getDistributionPreview();
-      for (const entry of preview) {
-        // Write compensation record
-        await supabase.from("contribution_compensations" as any).insert({
-          contribution_id: quest.id, // use quest_id as grouping key
-          quest_id: quest.id,
-          user_id: entry.user_id,
-          amount_coins: compensationMode === "fiat" ? 0 : entry.distribution,
-          amount_fiat: compensationMode === "coins" ? null : entry.distribution,
-          compensation_mode: compensationMode,
-          currency,
-          note: note || null,
-          compensated_by: currentUser.id,
-        });
-
-        // Update contribution_logs for this user+quest
-        const { data: userLogs } = await supabase
-          .from("contribution_logs" as any)
-          .select("id, fmv_value, coins_compensated")
-          .eq("quest_id", quest.id)
-          .eq("user_id", entry.user_id)
-          .eq("status", "verified");
-
-        let remaining = entry.distribution;
-        for (const log of (userLogs ?? []) as any[]) {
-          if (remaining <= 0) break;
-          const logRemaining = (log.fmv_value ?? 0) - (log.coins_compensated ?? 0);
-          if (logRemaining <= 0) continue;
-          const apply = Math.min(remaining, logRemaining);
-          const newCompensated = (log.coins_compensated ?? 0) + apply;
-          const newStatus = newCompensated >= (log.fmv_value ?? 0) ? "compensated" : "partial";
-          await supabase
-            .from("contribution_logs" as any)
-            .update({
-              coins_compensated: newCompensated,
-              compensation_status: newStatus,
-            })
-            .eq("id", log.id);
-          remaining -= apply;
-        }
+      const { data, error } = await recordQuestCompensation({
+        questId: quest.id, entries, mode: compensationMode, currency, note, requestId,
+      });
+      if (error !== null) {
+        toast({ title: t("distributeCompensation.toast.error"), description: error, variant: "destructive" });
+        return;
       }
-
-      // Le journal : la base n'inscrit que les compensations réellement enregistrées par l'appelant.
-      void logActivity("ocu_distribution", quest.id);
-
-      toast({ title: t("distributeCompensation.toast.compensationDistributed"), description: t("distributeCompensation.toast.compensationDistributedDesc", { count: preview.length }) });
+      delete requestIds.current[key];
+      toast({ title: t("distributeCompensation.toast.compensationDistributed"), description: t("distributeCompensation.toast.compensationDistributedDesc", { count: data?.people ?? entries.length }) });
       qc.invalidateQueries({ queryKey: ["compensation-summary", quest.id] });
       qc.invalidateQueries({ queryKey: ["contribution-logs"] });
       setConfirmOpen(false);
       setTotalAmount("");
       setIndividualAmount("");
       setNote("");
-    } catch (e: any) {
-      toast({ title: t("distributeCompensation.toast.error"), description: e.message, variant: "destructive" });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleMarkExternalPaid = async () => {
-    if (!externalContributionId) return;
-    setSubmitting(true);
-    try {
-      const amt = parseFloat(externalAmount) || 0;
-      await supabase.from("contribution_compensations" as any).insert({
-        contribution_id: externalContributionId,
-        quest_id: quest.id,
-        user_id: contributors.find((c) => c.user_id)?.user_id ?? currentUser.id,
-        amount_coins: 0,
-        amount_fiat: amt,
-        compensation_mode: "fiat",
-        currency: "EUR",
-        note: externalNote || "Paid externally",
-        compensated_by: currentUser.id,
-      });
-
-      // Update the specific log
-      const { data: log } = await supabase
-        .from("contribution_logs" as any)
-        .select("fmv_value, coins_compensated")
-        .eq("id", externalContributionId)
-        .single();
-
-      if (log) {
-        const newComp = ((log as any).coins_compensated ?? 0) + amt;
-        const newStatus = newComp >= ((log as any).fmv_value ?? 0) ? "compensated" : "partial";
-        await supabase
-          .from("contribution_logs" as any)
-          .update({ coins_compensated: newComp, compensation_status: newStatus })
-          .eq("id", externalContributionId);
-      }
-
-      toast({ title: t("distributeCompensation.toast.markedPaidExternally") });
-      qc.invalidateQueries({ queryKey: ["compensation-summary", quest.id] });
-      qc.invalidateQueries({ queryKey: ["contribution-logs"] });
-      setExternalDialogOpen(false);
-      setExternalAmount("");
-      setExternalNote("");
-    } catch (e: any) {
-      toast({ title: t("distributeCompensation.toast.error"), description: e.message, variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
@@ -480,39 +395,6 @@ export function DistributeCompensation({ quest, isAdmin, onEnableOCU }: Props) {
                   {submitting ? t("distributeCompensation.processing") : t("distributeCompensation.confirm")}
                 </Button>
               </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* External payment dialog */}
-        <Dialog open={externalDialogOpen} onOpenChange={setExternalDialogOpen}>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle className="text-sm">{t("distributeCompensation.markAsPaidExternallyTitle")}</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3">
-              <div>
-                <Label className="text-xs">{t("distributeCompensation.fiatAmountLabel")}</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={externalAmount}
-                  onChange={(e) => setExternalAmount(e.target.value)}
-                  className="h-8 text-xs mt-1"
-                />
-              </div>
-              <div>
-                <Label className="text-xs">{t("distributeCompensation.externalNoteLabel")}</Label>
-                <Textarea
-                  value={externalNote}
-                  onChange={(e) => setExternalNote(e.target.value)}
-                  className="text-xs mt-1"
-                  rows={2}
-                />
-              </div>
-              <Button size="sm" onClick={handleMarkExternalPaid} disabled={submitting} className="w-full">
-                {submitting ? t("distributeCompensation.saving") : t("distributeCompensation.confirmExternalPayment")}
-              </Button>
             </div>
           </DialogContent>
         </Dialog>
