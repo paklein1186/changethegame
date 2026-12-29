@@ -85,7 +85,9 @@ describe("Mon espace › Tâches : cocher une sous-tâche", () => {
     expect(calls).toContainEqual({ table: "quest_subtasks", op: "update", payload: { status: "DONE" } });
     expect(calls).toContainEqual({ table: "user_work_items", op: "upsert", payload: { user_id: "u1", entity_type: "quest_subtask", entity_id: "st1", work_state: "DONE" } });
     expect(calls.find((c) => c.table === "contribution_logs")?.payload).toMatchObject({ subtask_id: "st1", contribution_type: "TIME", guild_id: "g1" });
-    expect(calls.some((c) => c.table === "rpc" || c.table === "quests")).toBe(false);
+    // Seule lecture par fonction : la tâche est-elle une réponse payée en crédits (PA, 2026-12-29) ? Rien n'est émis.
+    expect(calls.filter((c) => c.table === "rpc").map((c) => c.op)).toEqual(["subtask_paid_in_credits"]);
+    expect(calls.some((c) => c.table === "quests")).toBe(false);
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: "uiWorkTasksTab.taskDone" })));
   });
 

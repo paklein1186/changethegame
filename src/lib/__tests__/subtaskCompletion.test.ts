@@ -4,7 +4,10 @@ import { logSubtaskContribution, writeOutcome, writeTaskStatus } from "../subtas
 type Row = Record<string, unknown>;
 
 /** Un faux client : chaque table répond ce qu'on lui donne, et on garde la trace des écritures. */
-function fakeClient(tables: Record<string, { rows?: Row[]; error?: { message: string } | null; updated?: Row[] }>) {
+function fakeClient(
+  tables: Record<string, { rows?: Row[]; error?: { message: string } | null; updated?: Row[] }>,
+  rpcs: Record<string, { data: unknown; error?: { message: string } | null }> = {},
+) {
   const writes: { table: string; op: string; payload?: unknown }[] = [];
   const from = (table: string) => {
     const conf = tables[table] ?? {};
@@ -28,7 +31,8 @@ function fakeClient(tables: Record<string, { rows?: Row[]; error?: { message: st
     q.delete = () => { op = "delete"; writes.push({ table, op }); return q; };
     return q;
   };
-  return { client: { from } as never, writes };
+  const rpc = (name: string) => Promise.resolve(rpcs[name] ?? { data: null, error: { message: "missing function" } });
+  return { client: { from, rpc } as never, writes };
 }
 
 describe("cocher une tâche depuis une liste de travail", () => {
@@ -70,5 +74,21 @@ describe("cocher une tâche depuis une liste de travail", () => {
     const notDone = fakeClient({ quest_subtasks: { rows: [{ id: "st1", quest_id: "q1", status: "BACKLOG" }] } });
     expect(await logSubtaskContribution(notDone.client, "st1", "u1")).toEqual({ status: "not_done" });
     expect(notDone.writes).toHaveLength(0);
+  });
+
+  it("n'écrit aucune contribution pour une tâche née d'une réponse payée en crédits (PA, 2026-12-29)", async () => {
+    const subtask = { id: "st1", title: "Réponse", quest_id: "q1", contribution_weight: 1, status: "DONE" };
+    const paid = fakeClient(
+      { quest_subtasks: { rows: [subtask] }, contribution_logs: { rows: [] }, quests: { rows: [{ guild_id: "g1" }] } },
+      { subtask_paid_in_credits: { data: true, error: null } },
+    );
+    expect(await logSubtaskContribution(paid.client, "st1", "u1")).toEqual({ status: "paid_response" });
+    expect(paid.writes).toHaveLength(0);
+
+    const unpaid = fakeClient(
+      { quest_subtasks: { rows: [subtask] }, contribution_logs: { rows: [] }, quests: { rows: [{ guild_id: "g1" }] } },
+      { subtask_paid_in_credits: { data: false, error: null } },
+    );
+    expect(await logSubtaskContribution(unpaid.client, "st1", "u1")).toEqual({ status: "written", id: "log1" });
   });
 });

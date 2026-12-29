@@ -44,8 +44,17 @@ export async function writeTaskStatus(client: Client, userId: string, entityType
 
 export type ContributionResult =
   | { status: "written"; id: string }
-  | { status: "exists" | "not_done" }
+  | { status: "exists" | "not_done" | "paid_response" }
   | { status: "error"; message: string };
+
+/**
+ * Vrai quand la sous-tâche est née d'une réponse à un besoin payée en crédits : elle n'est pas une contribution (PA,
+ * 2026-12-29 ; la base l'écarte aussi, 20270119700000). Faux si la fonction manque encore : la base décide alors.
+ */
+export async function subtaskPaidInCredits(client: Client, subtaskId: string): Promise<boolean> {
+  const { data, error } = await (client as any).rpc("subtask_paid_in_credits", { p_subtask_id: subtaskId });
+  return !error && data === true;
+}
 
 /**
  * La contribution de la personne pour une sous-tâche faite, si elle ne l'a pas déjà : relue en base (statut DONE,
@@ -67,6 +76,7 @@ export async function logSubtaskContribution(client: Client, subtaskId: string, 
     .eq("subtask_id", st.id)
     .limit(1);
   if ((existing as unknown[] | null)?.length) return { status: "exists" };
+  if (await subtaskPaidInCredits(client, st.id)) return { status: "paid_response" };
   const { data: quest } = await client.from("quests").select("guild_id").eq("id", st.quest_id).maybeSingle();
   const { data: log, error } = await client
     .from("contribution_logs")
