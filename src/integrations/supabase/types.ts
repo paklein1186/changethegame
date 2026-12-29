@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -16998,6 +16998,52 @@ export type Database = {
           total_count: number
         }[]
       }
+      explore_needs_filter_options: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          kind: string
+          label: string
+          need_count: number
+        }[]
+      }
+      explore_needs_filtered: {
+        Args: {
+          p_capability_id?: string
+          p_category?: string
+          p_guild_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_query?: string
+          p_scope?: string
+          p_territory_id?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          category: string
+          created_at: string
+          description: string
+          guild_id: string
+          guild_logo: string
+          guild_name: string
+          is_mine: boolean
+          match_label: string
+          match_owner_name: string
+          match_owner_type: string
+          match_score: number
+          my_proposal_pending: boolean
+          need_id: string
+          owner_id: string
+          owner_name: string
+          quest_cover: string
+          quest_id: string
+          quest_title: string
+          status: string
+          territory_names: string[]
+          title: string
+          total_count: number
+        }[]
+      }
       explore_needs_territories: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -18182,6 +18228,18 @@ export type Database = {
           quest_id: string
           status: string
           title: string
+        }[]
+      }
+      my_activity_history: {
+        Args: { p_limit?: number }
+        Returns: {
+          action_type: string
+          created_at: string
+          id: string
+          metadata: Json
+          target_id: string
+          target_name: string
+          target_type: string
         }[]
       }
       my_assistant_actor_matches: {
