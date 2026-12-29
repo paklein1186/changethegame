@@ -16,6 +16,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
 import { Loader2, AlertTriangle } from "lucide-react";
+import { logActivity } from "@/lib/activityLogWriters";
 
 interface Contributor {
   userId: string;
@@ -139,21 +140,8 @@ export function InitiateExitDialog({
       if (exitError) throw exitError;
       const exitId = (exitData as any).id;
 
-      // Log to activity_log
-      await supabase.from("activity_log").insert({
-        actor_user_id: currentUser.id,
-        action_type: "ocu_exit",
-        target_type: "quest",
-        target_id: quest.id,
-        target_name: quest.title,
-        metadata: {
-          exit_id: exitId,
-          exit_type: effectiveExitType,
-          leaver_class: leaverClass,
-          settlement: needsVote ? "pending_vote" : settlementAmount,
-          contributor_name: contributor.name,
-        },
-      });
+      // Le journal : la base relit la sortie enregistrée et son règlement.
+      void logActivity("ocu_exit", exitId);
 
       // La personne concernée : texte et règlement lus dans la sortie enregistrée.
       notifyContributorExit(exitId);

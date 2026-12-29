@@ -262,15 +262,8 @@ export function QuestSubtasks({ questId, questOwnerId, guildId, canManage: canMa
             if (assigneeId !== currentUser.id && (log as any)?.id) notifyContributionLogged((log as any).id);
           }
 
-          const ctgAmount = subtask?.ctg_reward ?? 1.0;
-          await supabase.from("activity_log").insert({
-            actor_user_id: assigneeId,
-            action_type: "ctg_earned_subtask",
-            target_type: "quest_subtask",
-            target_id: subtaskId,
-            target_name: subtask?.title || "Subtask",
-            metadata: { subtask_id: subtaskId, quest_id: questId, ctg_amount: ctgAmount },
-          });
+          // Le journal : la base inscrit la sous-tâche terminée (déclencheur de quest_subtasks) ; les $CTG réellement
+          // émis sont dans le portefeuille, pas un montant prévu écrit au nom du porteur.
         } catch (e) {
           console.error("Failed to log contribution from subtask", e);
         }

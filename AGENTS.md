@@ -159,6 +159,8 @@
 
 - `activity_log` is no longer readable by every signed-in account (20270119630000): a person reads their own rows in full only through `my_activity_history()`, others' rows only for the interactions the Fil shows (same list as `fil_stream`, keep both in step), and never `target_name` (column not granted), because it kept titles of hidden quests, post excerpts and invitation e-mails. Select explicit columns, never `*`; take names from the source tables with the reader's rights, as `fil_activity_target` does. Rerun `src/lib/__tests__/activityLogReading.test.ts` after touching either.
 
+- Screens never write `activity_log` (admins only since 20260223095140): a subtask set to `DONE` is logged by the `quest_subtasks` trigger (`log_subtask_completed`, which compared 'done' and never fired until 20270119660000), and other actions go through `logActivity` (`src/lib/activityLogWriters.ts`), whose `log_*` RPCs receive only the id of the row just written, reread it, check the caller and log once in the caller's name, with amounts read from the database. Never put an amount in the metadata of a Fil interaction (`quest_funded`…): every signed-in account reads it. Rerun `supabase/tests/activity_log_writers.sql` after touching them.
+
 ## Platform administration
 
 - Roles change only through `set_user_role` (superadmins; it keeps the last superadmin): `user_roles` has no write policy, because « Admins can manage roles » let an admin make themselves superadmin.
