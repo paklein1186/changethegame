@@ -16260,6 +16260,10 @@ export type Database = {
         }
         Returns: string[]
       }
+      apply_contribution_review: {
+        Args: { p_contribution_id: string }
+        Returns: Json
+      }
       apply_ctg_demurrage: {
         Args: { _fade_rate?: number }
         Returns: {
@@ -17812,6 +17816,10 @@ export type Database = {
       }
       guild_plan_is_active: {
         Args: { _end: string; _status: string }
+        Returns: boolean
+      }
+      guild_stewarded_by: {
+        Args: { p_guild_id: string; p_user_id: string }
         Returns: boolean
       }
       guild_stewarded_by_me: { Args: { p_guild_id: string }; Returns: boolean }
@@ -19734,6 +19742,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      stewarded_guild_ids: { Args: { p_user_id: string }; Returns: string[] }
       structure_seat_members: {
         Args: { p_entity_subscription_id: string }
         Returns: {
@@ -19744,8 +19753,13 @@ export type Database = {
           user_id: string
         }[]
       }
+      submit_quest_contribution: { Args: { p_row: Json }; Returns: string }
       subscription_payer_is_member: {
         Args: { p_entity_id: string; p_entity_type: string; p_user: string }
+        Returns: boolean
+      }
+      subtask_paid_in_credits: {
+        Args: { p_subtask_id: string }
         Returns: boolean
       }
       suggest_entity_details: {
@@ -19975,6 +19989,10 @@ export type Database = {
           reason: string
           use_id: string
         }[]
+      }
+      verify_contribution: {
+        Args: { p_contribution_id: string }
+        Returns: Json
       }
       withdraw_need_coresponder: {
         Args: { p_responder_id: string }

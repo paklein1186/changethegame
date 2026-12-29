@@ -209,4 +209,4 @@
 
 ## Migrations 20270119650000 à 680000 (29/12)
 - [x] 650000, 660000, 670000 appliquées (miroirs 0233 à 0235), contrôles faits.
-- [ ] 680000 (contribution_logs) et publication depuis 29df8213 : suspendues, PA a répondu « Ne pas publier maintenant » ; à faire ensemble, attend son accord.
+- [x] 680000, 690000, 700000 appliquées (miroirs 0236 à 0238) avec l’accord de PA ; opportunity-engine et mcp redéployés, publication depuis 568c00a1 et ses enregistrements de migrations.

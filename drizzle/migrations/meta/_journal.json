@@ -1653,6 +1653,27 @@
       "when": 1798528430620,
       "tag": "0235_quest_compensation_server",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1798529851017,
+      "tag": "0236_contribution_logs_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1798529868798,
+      "tag": "0237_stewarded_guilds_for_me",
+      "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1798529882933,
+      "tag": "0238_paid_need_response_no_contribution",
+      "breakpoints": true
     }
   ]
 }
