@@ -159,14 +159,8 @@ export function useLogContribution() {
       const userId = session?.user?.id;
       if (!userId) return;
 
-      const { error } = await supabase
-        .from("contribution_logs" as any)
-        .update({
-          status: "verified",
-          verified_by_user_id: userId,
-          verified_at: new Date().toISOString(),
-        } as any)
-        .eq("id", contributionId);
+      // La base vérifie que l'appelant est responsable de la quête, et jamais la personne elle-même.
+      const { error } = await (supabase as any).rpc("verify_contribution", { p_contribution_id: contributionId });
 
       if (error) {
         toast({ title: t("uiUseContributionLog.failedToVerify"), variant: "destructive" });

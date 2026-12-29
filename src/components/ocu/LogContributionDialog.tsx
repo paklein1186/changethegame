@@ -70,10 +70,10 @@ export function LogContributionDialog({ open, onOpenChange, questId, guildId, te
     if (!title.trim() || !currentUser.id) return;
     setSubmitting(true);
 
-    const { error } = await supabase
-      .from("contribution_logs" as any)
-      .insert({
-        user_id: currentUser.id,
+    // La base inscrit la contribution « en attente » de relecture, au nom de l'appelant (le statut ne s'écrit plus
+    // depuis le navigateur).
+    const { error } = await (supabase as any).rpc("submit_quest_contribution", {
+      p_row: {
         quest_id: questId,
         guild_id: guildId ?? null,
         territory_id: territoryId ?? null,
@@ -90,10 +90,9 @@ export function LogContributionDialog({ open, onOpenChange, questId, guildId, te
         base_units: parsedHalfDays,
         weighted_units: parsedHalfDays * multiplier,
         ip_licence: "CC-BY-SA",
-        status: "pending",
-        review_quorum: 1,
         // fmv_value is computed server-side by trigger
-      } as any);
+      },
+    });
 
     if (error) {
       toast({ title: t("logContribution.toast.failed"), variant: "destructive" });
