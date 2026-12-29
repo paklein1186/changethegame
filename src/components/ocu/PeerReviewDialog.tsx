@@ -54,48 +54,36 @@ export function PeerReviewDialog({ open, onOpenChange, contribution, questId, re
       return;
     }
 
+    // La base compte les approbations des autres membres de la quête et applique le quorum (ou la contestation).
+    const { data: review, error: reviewErr } = await (supabase as any).rpc("apply_contribution_review", {
+      p_contribution_id: c.id,
+    });
+    if (reviewErr) {
+      toast({ title: t("peerReview.toast.failed"), description: reviewErr.message, variant: "destructive" });
+      setSubmitting(false);
+      return;
+    }
+    const result = review as { status: string; approvals: number; quorum: number };
+
     if (vote === "dispute") {
-      await supabase
-        .from("contribution_logs" as any)
-        .update({ status: "disputed" } as any)
-        .eq("id", c.id);
-
-      await supabase.from("posts" as any).insert({
-        title: `Contribution dispute: ${c.title}`,
-        content: `A contribution by ${profile.name} has been disputed.\n\nReason: ${comment.trim() || "No reason provided."}\n\nPlease review and resolve.`,
-        author_id: currentUser.id,
-        target_type: "quest",
-        target_id: questId,
-        post_type: "discussion",
-      } as any);
-
-      toast({ title: t("peerReview.toast.disputed") });
+      if (result.status === "disputed") {
+        await supabase.from("posts" as any).insert({
+          title: `Contribution dispute: ${c.title}`,
+          content: `A contribution by ${profile.name} has been disputed.\n\nReason: ${comment.trim() || "No reason provided."}\n\nPlease review and resolve.`,
+          author_id: currentUser.id,
+          target_type: "quest",
+          target_id: questId,
+          post_type: "discussion",
+        } as any);
+        toast({ title: t("peerReview.toast.disputed") });
+      } else {
+        toast({ title: t("peerReview.toast.rejectionRecorded") });
+      }
     } else if (vote === "approve") {
-      const { count } = await supabase
-        .from("contribution_review_votes" as any)
-        .select("id", { count: "exact", head: true })
-        .eq("contribution_id", c.id)
-        .eq("vote", "approve");
-
-      const approveCount = (count ?? 0);
-      if (approveCount >= reviewQuorum) {
-        await supabase
-          .from("contribution_logs" as any)
-          .update({
-            status: "verified",
-            verified_at: new Date().toISOString(),
-            verified_by_user_id: currentUser.id,
-          } as any)
-          .eq("id", c.id);
-
-        await supabase
-          .from("contribution_logs" as any)
-          .update({ review_votes_count: approveCount } as any)
-          .eq("id", c.id);
-
+      if (result.status === "verified") {
         toast({ title: t("peerReview.toast.approved") });
       } else {
-        toast({ title: t("peerReview.toast.voteRecorded", { count: approveCount, quorum: reviewQuorum }) });
+        toast({ title: t("peerReview.toast.voteRecorded", { count: result.approvals, quorum: result.quorum }) });
       }
     } else {
       toast({ title: t("peerReview.toast.rejectionRecorded") });
