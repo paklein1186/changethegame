@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { stewardedIdsFrom, withoutStewardedGuilds } from "@/lib/stewardship";
 import { supabase } from "@/integrations/supabase/client";
 import { useContentTranslations } from "@/hooks/useContentTranslation";
 import { useAutoTranslateEntity } from "@/hooks/useAutoTranslateEntity";
@@ -371,6 +372,18 @@ function UserProfileInner() {
     enabled: !!id,
   });
 
+  // Guildes que cette personne tient pour Pi (fiches à reprendre) : elles ne sont pas les siennes, le profil ne les
+  // montre pas, à personne (décision de PA, 2026-12-29).
+  const { data: stewardedGuildIds = [] } = useQuery({
+    queryKey: ["stewarded-guild-ids", id],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any).rpc("stewarded_guild_ids", { p_user_id: id });
+      return error ? [] : stewardedIdsFrom(data);
+    },
+    enabled: !!id,
+    staleTime: 5 * 60_000,
+  });
+
   // Highlighted quest IDs for profile overview
   const { data: highlightedQuestIds = [] } = useQuery({
     queryKey: ["highlighted-quests", id],
@@ -401,7 +414,7 @@ function UserProfileInner() {
   const isMasked = (type: string, targetId: string) => !isOwnProfile && maskedSet.has(`${type}:${targetId}`);
 
   // Filter masked items from profile data (only for visitors, not own profile)
-  const filteredGuilds = guilds.filter((g: any) => !isMasked("GUILD", g.guildId));
+  const filteredGuilds = withoutStewardedGuilds(guilds as any[], stewardedGuildIds).filter((g: any) => !isMasked("GUILD", g.guildId));
   const filteredCompanies = companies.filter((c: any) => !isMasked("COMPANY", c.companyId));
   const filteredQuestsCreated = questsCreated.filter((q: any) => !isMasked("QUEST", q.id));
   const filteredQuestsJoined = questsJoined.filter((qm: any) => !isMasked("QUEST", qm.quest?.id));
