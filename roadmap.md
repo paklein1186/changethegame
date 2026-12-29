@@ -210,3 +210,8 @@
 ## Migrations 20270119650000 à 680000 (29/12)
 - [x] 650000, 660000, 670000 appliquées (miroirs 0233 à 0235), contrôles faits.
 - [x] 680000, 690000, 700000 appliquées (miroirs 0236 à 0238) avec l’accord de PA ; opportunity-engine et mcp redéployés, publication depuis 568c00a1 et ses enregistrements de migrations.
+
+## Intendance des organisations (29/12)
+- [x] Appliquer 20270119710000_company_stewardship.sql à l’identique, hors du créneau :15–:30 (08:30 UTC, miroir 0239, aucun 55P03).
+- [x] Vérifier en lecture seule la table, la règle, les huit fonctions, leurs droits et les trois corps de fonctions demandés.
+- [ ] Republier depuis fe312d5f et confirmer le commit et le fichier index servis par changethegame.xyz ; aucune fonction à redéployer séparément.

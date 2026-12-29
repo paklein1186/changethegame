@@ -2807,6 +2807,28 @@ export type Database = {
           },
         ]
       }
+      company_stewardships: {
+        Row: {
+          company_id: string
+          previous_awaiting_claim: boolean
+          started_at: string
+          steward_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          previous_awaiting_claim?: boolean
+          started_at?: string
+          steward_user_id: string
+        }
+        Update: {
+          company_id?: string
+          previous_awaiting_claim?: boolean
+          started_at?: string
+          steward_user_id?: string
+        }
+        Relationships: []
+      }
       company_territories: {
         Row: {
           company_id: string
@@ -16472,6 +16494,7 @@ export type Database = {
         Returns: boolean
       }
       company_converted_to_guild: { Args: { _id: string }; Returns: string }
+      company_has_money: { Args: { p_company_id: string }; Returns: boolean }
       company_holds_shares: { Args: { p_company: string }; Returns: boolean }
       company_merged_into: { Args: { _id: string }; Returns: string }
       company_money_ref: { Args: { _id: string }; Returns: string }
@@ -16486,6 +16509,14 @@ export type Database = {
         Returns: number
       }
       company_site_needs: { Args: { p_company_id: string }; Returns: Json }
+      company_stewarded_by: {
+        Args: { p_company_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      company_stewarded_by_me: {
+        Args: { p_company_id: string }
+        Returns: boolean
+      }
       company_to_guild_blockers: { Args: { _id: string }; Returns: string[] }
       company_to_guild_creator: { Args: { _id: string }; Returns: string }
       company_to_guild_inventory: { Args: { _id: string }; Returns: Json }
@@ -16848,6 +16879,10 @@ export type Database = {
       }
       end_affiliation: {
         Args: { p_id: string; p_reason?: string }
+        Returns: undefined
+      }
+      end_company_stewardship: {
+        Args: { p_company_id: string; p_new_lead: string }
         Returns: undefined
       }
       end_guild_stewardship: {
@@ -18419,6 +18454,22 @@ export type Database = {
           used: boolean
         }[]
       }
+      my_stewardable_companies: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          claimable_elsewhere: boolean
+          company_id: string
+          created_at: string
+          logo_url: string
+          members: number
+          name: string
+          open_needs: number
+          paid: boolean
+          pending_claims: number
+          quests: number
+          stewarded: boolean
+        }[]
+      }
       my_stewardable_guilds: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -19288,6 +19339,10 @@ export type Database = {
         Args: { _affiliation_id: string }
         Returns: undefined
       }
+      release_company_to_pi: {
+        Args: { p_company_id: string }
+        Returns: undefined
+      }
       release_guild_to_pi: { Args: { p_guild_id: string }; Returns: undefined }
       release_pending_trust_xp: {
         Args: Record<PropertyKey, never>
@@ -19391,6 +19446,10 @@ export type Database = {
       respond_territory_stewardship_invitation: {
         Args: { p_accept: boolean; p_request_id: string }
         Returns: string
+      }
+      restore_company_from_pi: {
+        Args: { p_company_id: string }
+        Returns: undefined
       }
       restore_guild_from_pi: {
         Args: { p_guild_id: string }
@@ -19742,6 +19801,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      stewarded_company_ids: { Args: { p_user_id: string }; Returns: string[] }
       stewarded_guild_ids: { Args: { p_user_id: string }; Returns: string[] }
       structure_seat_members: {
         Args: { p_entity_subscription_id: string }
