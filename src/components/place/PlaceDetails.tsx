@@ -4,9 +4,9 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { dateLabel, type PlaceInfo, type Point } from "@/lib/placePoint";
+import { dateLabel, RISK_PLANS, type Easement, type PlaceInfo, type Point } from "@/lib/placePoint";
 import {
-  fetchAltitude, fetchArticle, fetchClimate, fetchDatedPlaces, fetchGeology, fetchNearbyArticles, fetchParcel, fetchPhotos, fetchProtectedAreas, fetchSpecies,
+  fetchAltitude, fetchArticle, fetchClimate, fetchDatedPlaces, fetchGeology, fetchNearbyArticles, fetchPhotos, fetchPlanning, fetchProtectedAreas, fetchRisks, fetchSpecies, type Parcel,
 } from "@/lib/placeSources";
 
 const FRESH = { staleTime: 3_600_000, retry: 1, refetchOnWindowFocus: false } as const;
@@ -51,7 +51,25 @@ function LongText({ text }: { text: string }) {
   );
 }
 
-export function PlaceDetails({ point, place, placeReady }: { point: Point; place: PlaceInfo | null; placeReady: boolean }) {
+function Easements({ list }: { list: Easement[] }) {
+  const { t } = useTranslation();
+  return (
+    <ul className="space-y-2">
+      {list.map((e) => (
+        <li key={e.type} className="text-sm">
+          {e.known ? t(`place.easement.${e.type}`) : t("place.easementOther", { code: e.type.toUpperCase() })}
+          {e.names.length > 0 && (
+            <span className="block text-xs text-muted-foreground">
+              {e.names.slice(0, 4).join(", ")}{e.names.length > 4 && ` ${t("place.andMore", { count: e.names.length - 4 })}`}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function PlaceDetails({ point, place, placeReady, parcel }: { point: Point; place: PlaceInfo | null; placeReady: boolean; parcel: UseQueryResult<Parcel | null> }) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const inFrance = place?.country === "FR";
@@ -65,7 +83,9 @@ export function PlaceDetails({ point, place, placeReady }: { point: Point; place
   const species = useQuery({ queryKey: ["place-species", ...key, lng], queryFn: ({ signal }) => fetchSpecies(point, lng, signal), ...FRESH });
   const areas = useQuery({ queryKey: ["place-areas", ...key], enabled: inFrance, queryFn: ({ signal }) => fetchProtectedAreas(point, signal), ...FRESH });
   const altitude = useQuery({ queryKey: ["place-altitude", ...key], enabled: placeReady, queryFn: ({ signal }) => fetchAltitude(point, place?.country ?? null, signal), ...FRESH });
-  const parcel = useQuery({ queryKey: ["place-parcel", ...key], enabled: inFrance, queryFn: ({ signal }) => fetchParcel(point, signal), ...FRESH });
+  const planning = useQuery({ queryKey: ["place-planning", ...key], enabled: inFrance, queryFn: ({ signal }) => fetchPlanning(point, signal), ...FRESH });
+  const risks = useQuery({ queryKey: ["place-risks", ...key], enabled: inFrance, queryFn: ({ signal }) => fetchRisks(point, signal), ...FRESH });
+  const riskPlans = (planning.data?.easements ?? []).filter((e) => RISK_PLANS.includes(e.type));
   const geology = useQuery({ queryKey: ["place-geology", ...key], queryFn: ({ signal }) => fetchGeology(point, signal), ...FRESH });
   const climate = useQuery({ queryKey: ["place-climate", ...key], queryFn: ({ signal }) => fetchClimate(point, signal), ...FRESH });
 
@@ -161,14 +181,60 @@ export function PlaceDetails({ point, place, placeReady }: { point: Point; place
           <Fact label={t("place.coordinates")}>{point.lat}, {point.lon}</Fact>
           {place?.population && <Fact label={t("place.population")}>{place.population.year ? t("place.populationYear", { value: number(place.population.count), year: place.population.year }) : number(place.population.count)}</Fact>}
           {altitude.data != null && <Fact label={t("place.altitude")}>{t("place.altitudeValue", { value: number(altitude.data) })}</Fact>}
-          {parcel.data && <Fact label={t("place.parcel")}>{parcel.data}</Fact>}
-          {geology.data && <Fact label={t("place.rocks")}>{t("place.rocksValue", { period: t(`place.period.${geology.data.period}`), youngest: number(geology.data.youngest), oldest: number(geology.data.oldest) })}</Fact>}
+          {parcel.data && <Fact label={t("place.parcel")}>{parcel.data.area ? t("place.parcelArea", { reference: parcel.data.reference, area: number(parcel.data.area) }) : parcel.data.reference}</Fact>}
+          {geology.data && <Fact label={t("place.rocks")}>{t(geology.data.oldest < 1 ? "place.rocksRecent" : "place.rocksValue", { period: t(`place.period.${geology.data.period}`), youngest: number(geology.data.youngest, geology.data.youngest % 1 && geology.data.oldest < 10 ? 1 : 0), oldest: number(geology.data.oldest, geology.data.oldest < 10 ? 1 : 0) })}</Fact>}
         </dl>
         {(altitude.isError || parcel.isError || geology.isError) && (
           <p className="text-sm text-muted-foreground" role="status">{t("place.failed")} <Button variant="link" size="sm" className="h-auto p-0" onClick={() => [altitude, parcel, geology].filter((q) => q.isError).forEach((q) => void q.refetch())}>{t("place.retry")}</Button></p>
         )}
         <p className="text-xs text-muted-foreground">{t("place.source", { name: "OpenStreetMap, IGN, Terrain Tiles (AWS), Macrostrat (CC BY)" })}</p>
       </section>
+
+      {inFrance && (
+        <Section title={t("place.section.planning")} source={"Géoportail de l'urbanisme, IGN"} result={planning} isEmpty={() => false}>
+          {(u) => {
+            const others = u.easements.filter((e) => !RISK_PLANS.includes(e.type));
+            return (
+              <div className="space-y-4">
+                {u.zone && (
+                  <div>
+                    <p className="text-sm font-medium">{u.zone.type ? t(`place.zoneType.${u.zone.type}`) : t("place.zone")} ({u.zone.code})</p>
+                    {u.zone.name && <p className="text-sm text-muted-foreground">{u.zone.name}</p>}
+                  </div>
+                )}
+                {u.document ? (
+                  <dl className="divide-y divide-border">
+                    {u.document.type && <Fact label={t("place.document")}>{u.document.type}</Fact>}
+                    {u.approved && <Fact label={t("place.approved")}>{new Date(`${u.approved}T12:00:00`).toLocaleDateString(lng)}</Fact>}
+                  </dl>
+                ) : <p className="text-sm">{t(u.nationalRules ? "place.nationalRules" : "place.noDocument")}</p>}
+                {u.document && <p className="text-sm"><External href={u.document.url}>{t("place.documentLink")} <ExternalLink className="inline h-3 w-3" aria-hidden /></External></p>}
+                {others.length > 0 && <div className="space-y-2"><h4 className="text-sm font-semibold">{t("place.easements")}</h4><Easements list={others} /></div>}
+                <p className="text-xs text-muted-foreground">{t("place.planningNote")}</p>
+              </div>
+            );
+          }}
+        </Section>
+      )}
+
+      {inFrance && (
+        <div className="space-y-3">
+          <Section title={t("place.section.risks")} source="Géorisques" result={risks} isEmpty={() => false}>
+            {(list) => list.length ? (
+              <ul className="space-y-2">
+                {list.map((r) => (
+                  <li key={r.key} className="text-sm">
+                    <span className={r.here ? "font-medium" : ""}>{r.label}</span>
+                    <span className="block text-xs text-muted-foreground">{r.level ? t(r.here ? "place.riskHere" : "place.riskTown", { level: r.level }) : t("place.riskTownOnly")}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-muted-foreground">{t("place.noRisk")}</p>}
+          </Section>
+          {riskPlans.length > 0 && <Easements list={riskPlans} />}
+          <p className="text-sm"><External href="https://www.georisques.gouv.fr">{t("place.riskOfficial")} <ExternalLink className="inline h-3 w-3" aria-hidden /></External></p>
+        </div>
+      )}
 
       <Section title={t("place.section.climate")} source="NASA POWER" result={climate} isEmpty={(c) => !c}>
         {(c) => c && (

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bboxTileUrl, climateSummary, dateLabel, datedPlaces, defaultView, distanceKm, freeLicence, geologicPeriod, historySection, introduction,
-  normalizePoint, pointFromParams, shorten, terrariumAltitude, tilePixel, viewsFor,
+  normalizePoint, planningFrom, pointFromParams, risksFrom, shorten, terrariumAltitude, tilePixel, viewsFor,
 } from "@/lib/placePoint";
 
 describe("le point choisi", () => {
@@ -89,5 +89,33 @@ describe("terrain, climat et licences", () => {
   it("écarte les photos non commerciales ou sans licence", () => {
     expect(["cc-by", "CC BY-SA 4.0", "cc0", "Public domain"].map(freeLicence)).toEqual([true, true, true, true]);
     expect(["cc-by-nc", "CC BY-ND 2.0", null, "", "GFDL"].map(freeLicence)).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe("urbanisme et risques", () => {
+  const f = (id: string, properties: Record<string, unknown>) => ({ id, properties });
+  it("lit la zone, le document et regroupe les servitudes sans doublon, risques d'abord", () => {
+    const u = planningFrom([
+      f("zone_urba.1", { libelle: "UM", libelong: "UM : Zone urbaine mixte, faubourgs", typezone: "U", datvalid: "20250626", gpu_doc_id: "abc" }),
+      f("document.1", { du_type: "PLU", gpu_doc_id: "abc" }), f("municipality.1", { is_rnu: false }),
+      f("assiette_sup_s.1", { suptype: "ac1", nomsuplitt: "Temple" }), f("assiette_sup_s.2", { suptype: "ac1", nomsuplitt: "Abbaye" }), f("assiette_sup_s.3", { suptype: "ac1", nomsuplitt: "Temple" }),
+      f("assiette_sup_s.4", { suptype: "pm1", nomsuplitt: null }), f("assiette_sup_s.5", { suptype: "PT2", nomsuplitt: "" }),
+    ]);
+    expect(u.zone).toEqual({ code: "UM", name: "Zone urbaine mixte, faubourgs", type: "U" });
+    expect(u.approved).toBe("2025-06-26");
+    expect(u.document?.url).toContain("documentId=abc");
+    expect(u.easements).toEqual([{ type: "pm1", known: true, names: [] }, { type: "ac1", known: true, names: ["Abbaye", "Temple"] }, { type: "pt2", known: false, names: [] }]);
+  });
+  it("distingue l'absence de document du règlement national", () => {
+    expect(planningFrom([])).toMatchObject({ zone: null, document: null, nationalRules: false });
+    expect(planningFrom([f("municipality.1", { is_rnu: true })]).nationalRules).toBe(true);
+  });
+  it("met d'abord les risques à l'adresse et ne prend pas une réponse vide pour « aucun risque »", () => {
+    const list = risksFrom({
+      risquesNaturels: { inondation: { present: true, libelle: "Inondation", libelleStatutCommune: "Risque Existant", libelleStatutAdresse: "Risque Inexistant" }, seisme: { present: false, libelle: "Séisme" } },
+      risquesTechnologiques: { icpe: { present: true, libelle: "Installations classées", libelleStatutCommune: "Risque Existant", libelleStatutAdresse: "Risque Existant" } },
+    });
+    expect(list.map((r) => [r.key, r.here])).toEqual([["icpe", true], ["inondation", false]]);
+    expect(() => risksFrom({})).toThrow();
   });
 });

@@ -6,8 +6,8 @@
 import { uiLanguage } from "@/lib/language";
 import { placementFromOsm, type OsmPlace } from "@/lib/territoryPlacement";
 import {
-  climateSummary, datedPlaces, distanceKm, freeLicence, geologicPeriod, historySection, introduction, plainText, terrariumAltitude, tilePixel,
-  type Climate, type DatedPlace, type PlaceInfo, type Point,
+  climateSummary, datedPlaces, distanceKm, freeLicence, geologicPeriod, historySection, introduction, plainText, planningFrom, risksFrom, terrariumAltitude, tilePixel,
+  type Climate, type DatedPlace, type PlaceInfo, type Planning, type Point, type Risk,
 } from "@/lib/placePoint";
 
 async function getJson(url: string, signal?: AbortSignal): Promise<any> {
@@ -124,13 +124,8 @@ export interface ProtectedArea { kind: string; name: string; url: string | null 
 const PROTECTED = ["patrinat_pn2:pn", "patrinat_pnr:pnr", "patrinat_rnn:rnn", "patrinat_rnr:rnr", "patrinat_sic:sic", "patrinat_zps:zps", "patrinat_znieff1:znieff1", "patrinat_znieff2:znieff2"];
 /** Une seule requête pour tous les types : l'IGN limite les demandes simultanées, que la carte utilise déjà. */
 export async function fetchProtectedAreas(p: Point, signal?: AbortSignal): Promise<ProtectedArea[]> {
-  const r = await getJson(query("https://data.geopf.fr/wfs", {
-    SERVICE: "WFS", VERSION: "2.0.0", REQUEST: "GetFeature", OUTPUTFORMAT: "application/json", COUNT: 30,
-    TYPENAMES: PROTECTED.map((type) => `(${type})`).join(""),
-    PROPERTYNAME: PROTECTED.map(() => "(nom_site,url_fiche)").join(""),
-    CQL_FILTER: PROTECTED.map(() => `INTERSECTS(geom,SRID=4326;POINT(${p.lon} ${p.lat}))`).join(";"),
-  }), signal);
-  return ((r.features ?? []) as any[]).map((f) => ({
+  const features = await layersAt(p, PROTECTED.map((type) => [type, "geom", "nom_site,url_fiche"]), signal);
+  return features.map((f) => ({
     kind: String(f.id).split(".")[0], name: (f.properties.nom_site ?? "").trim(),
     url: /^https?:\/\//.test(f.properties.url_fiche ?? "") ? f.properties.url_fiche : null,
   })).filter((a) => a.name);
@@ -171,9 +166,38 @@ export async function fetchClimate(p: Point, signal?: AbortSignal): Promise<Clim
   return s ? climateSummary(s.T2M ?? {}, s.PRECTOTCORR ?? {}) : null;
 }
 
-/** Référence de la parcelle cadastrale au point (France) : « BH 280 ». */
-export async function fetchParcel(p: Point, signal?: AbortSignal): Promise<string | null> {
-  const r = await getJson(query("https://data.geopf.fr/geocodage/reverse", { lon: p.lon, lat: p.lat, index: "parcel", limit: 1 }), signal);
-  const f = r.features?.[0]?.properties;
-  return f && f.distance <= 50 ? `${f.section} ${Number(f.number)}` : null;
+/* ── Parcelle, urbanisme et risques (France) ── */
+
+/** Plusieurs couches de l'IGN au même point, en une requête (les demandes simultanées sont limitées). */
+async function layersAt(p: Point, layers: [type: string, geometry: string, properties?: string][], signal?: AbortSignal): Promise<any[]> {
+  const r = await getJson(query("https://data.geopf.fr/wfs", {
+    SERVICE: "WFS", VERSION: "2.0.0", REQUEST: "GetFeature", OUTPUTFORMAT: "application/json", SRSNAME: "EPSG:4326", COUNT: 100,
+    TYPENAMES: layers.map(([type]) => `(${type})`).join(""),
+    ...(layers.every((l) => l[2]) ? { PROPERTYNAME: layers.map((l) => `(${l[2]})`).join("") } : {}),
+    CQL_FILTER: layers.map(([, geometry]) => `INTERSECTS(${geometry},SRID=4326;POINT(${p.lon} ${p.lat}))`).join(";"),
+  }), signal);
+  return r.features ?? [];
+}
+
+export interface Parcel { reference: string; area: number | null; geometry: GeoJSON.Geometry }
+/** La parcelle sous le point, lue sur le plan cadastral (le géocodeur de l'IGN rendait parfois une voisine). */
+export async function fetchParcel(p: Point, signal?: AbortSignal): Promise<Parcel | null> {
+  const [f] = await layersAt(p, [["CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle", "geom"]], signal);
+  if (!f) return null;
+  const { section, numero, contenance } = f.properties;
+  return { reference: `${section} ${Number(numero)}`, area: Number(contenance) > 0 ? Number(contenance) : null, geometry: f.geometry };
+}
+
+export async function fetchPlanning(p: Point, signal?: AbortSignal): Promise<Planning> {
+  return planningFrom(await layersAt(p, [
+    ["wfs_du:zone_urba", "the_geom", "libelle,libelong,typezone,datvalid,gpu_doc_id"],
+    ["wfs_du:document", "the_geom", "du_type,gpu_doc_id"],
+    ["wfs_du:municipality", "the_geom", "name,is_rnu"],
+    ["wfs_sup:assiette_sup_s", "the_geom", "suptype,nomsuplitt"],
+  ], signal));
+}
+
+/** Risques recensés par l'État à cette adresse. Géorisques ferme certains longs week-ends : la fiche le signale alors. */
+export async function fetchRisks(p: Point, signal?: AbortSignal): Promise<Risk[]> {
+  return risksFrom(await getJson(query("https://georisques.gouv.fr/api/v1/resultats_rapport_risque", { latlon: `${p.lon},${p.lat}` }), signal));
 }

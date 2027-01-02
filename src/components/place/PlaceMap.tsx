@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { GeoJSON as Shape, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { bboxTileUrl, type PlaceView, type Point } from "@/lib/placePoint";
@@ -58,7 +58,7 @@ function Follow({ point }: { point: Point | null }): null {
   return null;
 }
 
-export function PlaceMap({ point, view, opacity, onPick }: { point: Point | null; view: PlaceView | null; opacity: number; onPick: (lat: number, lon: number) => void }) {
+export function PlaceMap({ point, view, opacity, onPick, outline }: { point: Point | null; /** Contour de la parcelle. */ outline: GeoJSON.Geometry | null; view: PlaceView | null; opacity: number; onPick: (lat: number, lon: number) => void }) {
   const { t } = useTranslation();
   return (
     <div className="isolate h-full w-full" role="region" aria-label={t("place.mapLabel")}>
@@ -69,6 +69,7 @@ export function PlaceMap({ point, view, opacity, onPick }: { point: Point | null
           : <TileLayer key={view.id} url={view.url} attribution={view.attribution} maxNativeZoom={view.maxNativeZoom} maxZoom={19} opacity={opacity} zIndex={2} eventHandlers={{ tileerror: retryTile }} />)}
         <Picker onPick={onPick} />
         <Follow point={point} />
+        {outline && <Shape key={JSON.stringify(point)} data={outline} interactive={false} style={{ color: "#facc15", weight: 3, fillColor: "#facc15", fillOpacity: 0.15 }} />}
         {point && <Marker position={[point.lat, point.lon]} icon={pin} interactive={false} />}
       </MapContainer>
     </div>

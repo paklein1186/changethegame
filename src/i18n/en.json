@@ -19454,7 +19454,9 @@
       "nature": "Nature observed within 5 km",
       "protected": "Recognised natural areas",
       "ground": "Ground",
-      "climate": "Climate"
+      "climate": "Climate",
+      "planning": "Planning rules",
+      "risks": "Risks"
     },
     "noHistory": "The article has no “History” section.",
     "population": "Inhabitants",
@@ -19464,6 +19466,7 @@
     "parcel": "Land parcel",
     "rocks": "Rocks",
     "rocksValue": "{{period}}, {{youngest}} to {{oldest}} million years old",
+    "rocksRecent": "{{period}}, less than a million years old",
     "coordinates": "Coordinates",
     "species_one": "{{formatted}} species observed and verified",
     "species_other": "{{formatted}} species observed and verified",
@@ -19502,6 +19505,41 @@
       "precambrian": "Precambrian"
     },
     "recentImages": "Recent satellite images on Copernicus",
-    "privacy": "The point's coordinates are sent to the sources listed here to get this information."
+    "privacy": "The point's coordinates are sent to the sources listed here to get this information.",
+    "parcelArea": "{{reference}}, {{area}} m²",
+    "zone": "Zone",
+    "zoneType": {
+      "U": "Urban area",
+      "AU": "Area to be urbanised",
+      "A": "Agricultural area",
+      "N": "Natural or woodland area"
+    },
+    "document": "Document in force",
+    "documentLink": "Open on the French planning portal",
+    "approved": "Zoning approved on",
+    "nationalRules": "No local document: national planning rules apply.",
+    "noDocument": "No document published online for this point; the town hall may have one.",
+    "easements": "Additional rules and protections",
+    "easementOther": "Other easement ({{code}})",
+    "andMore_one": "and {{count}} other",
+    "andMore_other": "and {{count}} others",
+    "easement": {
+      "pm1": "Natural or mining risk prevention plan",
+      "pm2": "Pollution or classified facility nearby",
+      "pm3": "Technological risk prevention plan",
+      "ac1": "Surroundings of historic monuments",
+      "ac2": "Listed or classified site",
+      "ac4": "Remarkable heritage site",
+      "as1": "Protected water catchment",
+      "i3": "Gas pipeline",
+      "i4": "Power line",
+      "t1": "Railway"
+    },
+    "planningNote": "For information only: only a planning certificate requested from the town hall is binding.",
+    "riskHere": "At this spot: {{level}}",
+    "riskTown": "In the municipality: {{level}}",
+    "riskTownOnly": "Known in the municipality",
+    "noRisk": "No risk recorded here.",
+    "riskOfficial": "See the official report on Géorisques"
   }
 }

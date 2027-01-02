@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { defaultView, normalizePoint, pointFromParams, viewsFor, type PlaceView } from "@/lib/placePoint";
-import { fetchPlace, searchPlaces } from "@/lib/placeSources";
+import { fetchParcel, fetchPlace, searchPlaces } from "@/lib/placeSources";
 
 const PLAN = "plan";
 
@@ -45,6 +45,11 @@ export default function PlaceExplorer() {
   const view = wanted === PLAN || !point || (!place.data && place.isPending) ? null : views.find((v) => v.id === wanted) ?? defaultView(views);
   const here = place.isPlaceholderData ? undefined : place.data;
   const placeReady = !!point && !place.isPlaceholderData && !place.isPending;
+
+  const parcel = useQuery({
+    queryKey: ["place-parcel", point?.lat, point?.lon], enabled: !!point && here?.country === "FR", staleTime: 3_600_000, retry: 1, refetchOnWindowFocus: false,
+    queryFn: ({ signal }) => fetchParcel(point!, signal),
+  });
 
   const choose = (lat: number, lon: number) => {
     const p = normalizePoint(lat, lon);
@@ -102,7 +107,7 @@ export default function PlaceExplorer() {
             </div>
 
             <div className="h-[52vh] min-h-[320px] overflow-hidden rounded-xl border border-border lg:h-[62vh]">
-              <PlaceMap point={point} view={view} opacity={opacity / 100} onPick={choose} />
+              <PlaceMap point={point} view={view} opacity={opacity / 100} onPick={choose} outline={parcel.data?.geometry ?? null} />
             </div>
 
             {point && (
@@ -139,7 +144,7 @@ export default function PlaceExplorer() {
                 </div>
                 <Button variant="outline" size="sm" className="shrink-0" onClick={() => void copy()}><Link2 className="mr-1.5 h-4 w-4" />{t("place.copyLink")}</Button>
               </div>
-              <PlaceDetails point={point} place={here ?? null} placeReady={placeReady} />
+              <PlaceDetails point={point} place={here ?? null} placeReady={placeReady} parcel={parcel} />
               <p className="text-xs text-muted-foreground">{t("place.privacy")}</p>
             </div>
           ) : (

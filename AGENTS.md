@@ -255,7 +255,7 @@
 
 ## A point on the map
 
-- `/carte` (« Un point sur la carte », `src/lib/placePoint.ts`, `src/lib/placeSources.ts`) shows what open sources know about any point: old maps, aerial and satellite views, history, nature, ground, climate. It reads nothing from ChangeTheGame and no page links to it yet (PA's decision, 2027-01-02). Requests go from the browser to keyless public services with the coordinates only. Use only sources whose licence allows a cooperative to use them: never Esri tiles, EOX Sentinel-2 mosaics after 2017 (non-commercial) or the free Open-Meteo API. IGN sometimes answers 404 by mistake and lets browsers cache it for three weeks, so a tile retry must change the URL (`retryTile`).
+- `/carte` (« Un point sur la carte », `src/lib/placePoint.ts`, `src/lib/placeSources.ts`) shows what open sources know about any point: old maps, aerial and satellite views, history, nature, ground, climate. It reads nothing from ChangeTheGame and no page links to it yet (PA's decision, 2027-01-02). Requests go from the browser to keyless public services with the coordinates only. Use only sources whose licence allows a cooperative to use them: never Esri tiles, EOX Sentinel-2 mosaics after 2017 (non-commercial) or the free Open-Meteo API. IGN sometimes answers 404 by mistake and lets browsers cache it for three weeks, so a tile retry must change the URL (`retryTile`), and limits simultaneous requests, so group its layers in one call (`layersAt`). Read the parcel from the cadastral plan, never from the reverse geocoder (it returned a neighbouring one). Géorisques closes on some long weekends: a missing answer must never read as « no risk ».
 
 ## Network integration by AI
 

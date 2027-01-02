@@ -19454,7 +19454,9 @@
       "nature": "Nature observée à moins de 5 km",
       "protected": "Espaces naturels reconnus",
       "ground": "Terrain",
-      "climate": "Climat"
+      "climate": "Climat",
+      "planning": "Urbanisme",
+      "risks": "Risques"
     },
     "noHistory": "L'article ne comporte pas de partie « Histoire ».",
     "population": "Habitants",
@@ -19464,6 +19466,7 @@
     "parcel": "Parcelle cadastrale",
     "rocks": "Roches",
     "rocksValue": "{{period}}, {{youngest}} à {{oldest}} millions d'années",
+    "rocksRecent": "{{period}}, moins d'un million d'années",
     "coordinates": "Coordonnées",
     "species_one": "{{formatted}} espèce observée et vérifiée",
     "species_other": "{{formatted}} espèces observées et vérifiées",
@@ -19502,6 +19505,41 @@
       "precambrian": "Précambrien"
     },
     "recentImages": "Images satellites récentes sur Copernicus",
-    "privacy": "Les coordonnées du point sont envoyées aux sources citées pour obtenir ces informations."
+    "privacy": "Les coordonnées du point sont envoyées aux sources citées pour obtenir ces informations.",
+    "parcelArea": "{{reference}}, {{area}} m²",
+    "zone": "Zone",
+    "zoneType": {
+      "U": "Zone urbaine",
+      "AU": "Zone à urbaniser",
+      "A": "Zone agricole",
+      "N": "Zone naturelle ou forestière"
+    },
+    "document": "Document en vigueur",
+    "documentLink": "Ouvrir sur le Géoportail de l'urbanisme",
+    "approved": "Zonage validé le",
+    "nationalRules": "Pas de document local : le règlement national d'urbanisme s'applique.",
+    "noDocument": "Aucun document publié en ligne pour ce point ; la mairie peut en avoir un.",
+    "easements": "Règles et protections qui s'y ajoutent",
+    "easementOther": "Autre servitude ({{code}})",
+    "andMore_one": "et {{count}} autre",
+    "andMore_other": "et {{count}} autres",
+    "easement": {
+      "pm1": "Plan de prévention des risques naturels ou miniers",
+      "pm2": "Pollution ou installation classée à proximité",
+      "pm3": "Plan de prévention des risques technologiques",
+      "ac1": "Abords de monuments historiques",
+      "ac2": "Site inscrit ou classé",
+      "ac4": "Site patrimonial remarquable",
+      "as1": "Protection d'un captage d'eau",
+      "i3": "Canalisation de gaz",
+      "i4": "Ligne électrique",
+      "t1": "Voie ferrée"
+    },
+    "planningNote": "Information indicative : seul un certificat d'urbanisme demandé en mairie fait foi.",
+    "riskHere": "À cet endroit : {{level}}",
+    "riskTown": "Dans la commune : {{level}}",
+    "riskTownOnly": "Connu dans la commune",
+    "noRisk": "Aucun risque recensé ici.",
+    "riskOfficial": "Voir le rapport officiel sur Géorisques"
   }
 }

@@ -227,6 +227,66 @@ export function tilePixel(p: Point, z: number) {
 }
 export const terrariumAltitude = (r: number, g: number, b: number) => r * 256 + g + b / 256 - 32768;
 
+/* ── Urbanisme et risques (France) ── */
+
+/** Servitudes dont le nom parle à tous (clés `place.easement.*`) ; les autres sont regroupées sous leur code. */
+const EASEMENTS = ["pm1", "pm2", "pm3", "ac1", "ac2", "ac4", "as1", "i3", "i4", "t1"];
+/** Plans de prévention des risques, affichés avec les risques plutôt qu'avec l'urbanisme. */
+export const RISK_PLANS = ["pm1", "pm2", "pm3"];
+
+export interface Easement { type: string; known: boolean; names: string[] }
+export interface Planning {
+  zone: { code: string; name: string; type: string } | null;
+  document: { type: string | null; url: string } | null;
+  approved: string | null;
+  /** Commune sans document : le règlement national s'applique. */
+  nationalRules: boolean;
+  easements: Easement[];
+}
+
+/** Lit les couches du Géoportail de l'urbanisme reçues mélangées (l'identifiant commence par le nom de la couche). */
+export function planningFrom(features: { id?: unknown; properties: Record<string, any> }[]): Planning {
+  const of = (layer: string) => features.filter((f) => String(f.id).startsWith(`${layer}.`)).map((f) => f.properties);
+  const zone = of("zone_urba")[0], doc = of("document")[0];
+  const id = zone?.gpu_doc_id ?? doc?.gpu_doc_id;
+  const date = /^(\d{4})(\d{2})(\d{2})$/.exec(zone?.datvalid ?? "");
+  const groups = new Map<string, Set<string>>();
+  for (const e of of("assiette_sup_s")) {
+    const type = String(e.suptype ?? "").toLowerCase();
+    if (!type) continue;
+    if (!groups.has(type)) groups.set(type, new Set());
+    if (e.nomsuplitt?.trim()) groups.get(type)!.add(e.nomsuplitt.trim());
+  }
+  const rank = (type: string) => (EASEMENTS.includes(type) ? EASEMENTS.indexOf(type) : EASEMENTS.length);
+  return {
+    zone: zone?.libelle ? { code: zone.libelle, name: (zone.libelong ?? "").replace(new RegExp(`^${escapeRegExp(zone.libelle)}\\s*[:-]\\s*`), "").trim(), type: zoneType(zone.typezone) } : null,
+    document: id ? { type: doc?.du_type ?? null, url: `https://www.geoportail-urbanisme.gouv.fr/map/?documentId=${encodeURIComponent(id)}` } : null,
+    approved: date ? `${date[1]}-${date[2]}-${date[3]}` : null,
+    nationalRules: of("municipality")[0]?.is_rnu === true,
+    easements: [...groups].map(([type, names]) => ({ type, known: EASEMENTS.includes(type), names: [...names].sort((a, b) => a.localeCompare(b, "fr")) })).sort((a, b) => rank(a.type) - rank(b.type) || a.type.localeCompare(b.type)),
+  };
+}
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function zoneType(raw: unknown): string {
+  const z = String(raw ?? "");
+  return /^AU/.test(z) ? "AU" : /^U/.test(z) ? "U" : /^A/.test(z) ? "A" : /^N/.test(z) ? "N" : "";
+}
+
+export interface Risk { key: string; label: string; level: string; here: boolean }
+
+/** Risques présents d'après Géorisques : d'abord ceux qui touchent l'adresse, puis ceux connus seulement dans la commune. */
+export function risksFrom(report: any): Risk[] {
+  if (!report?.risquesNaturels && !report?.risquesTechnologiques) throw new Error("georisques: réponse inattendue");
+  return Object.entries({ ...report.risquesNaturels, ...report.risquesTechnologiques } as Record<string, any>)
+    .filter(([, r]) => r?.present === true)
+    .map(([key, r]) => {
+      const address = String(r.libelleStatutAdresse ?? "").trim();
+      const here = !!address && !/inconnu|non concern|pas de risque|inexistant/i.test(address);
+      return { key, label: r.libelle ?? key, level: here ? address : String(r.libelleStatutCommune ?? "").trim(), here };
+    })
+    .sort((a, b) => Number(b.here) - Number(a.here) || a.label.localeCompare(b.label, "fr"));
+}
+
 /* ── Licences des images ── */
 
 /** Une photo ne se montre que si sa licence permet l'usage par une coopérative (ni « NC » ni droits réservés). */
