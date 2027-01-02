@@ -19457,6 +19457,7 @@
       "nature": "Nature observed within 5 km",
       "protected": "Recognised natural areas",
       "ground": "Ground",
+      "future": "Climate to come",
       "climate": "Climate",
       "planning": "Planning rules",
       "risks": "Risks"
@@ -19481,6 +19482,25 @@
     "warmingValue": "{{value}} °C",
     "rain": "Rain per year",
     "rainValue": "{{value}} mm",
+    "future": {
+      "source": "World Bank, Climate Change Knowledge Portal (CC BY 4.0), CMIP6 multi-model ensemble",
+      "indicator": "Change from 1995-2014",
+      "mid": "Around 2050",
+      "late": "Around 2090",
+      "lateHigh": "Around 2090, high emissions",
+      "tas": "Average temperature",
+      "hd30": "Days above 30 °C per year",
+      "prpercnt": "Rain per year",
+      "cdd": "Longest spell without rain",
+      "degrees": "{{value}} °C",
+      "days": "{{value}} d",
+      "percent": "{{value}}%",
+      "range": "{{low}} to {{high}}",
+      "small": "stable",
+      "conflicting": "uncertain",
+      "unknown": "not known",
+      "note": "The first two columns follow an intermediate emissions path (SSP2-4.5), the last one high emissions (SSP3-7.0). Each figure is the middle of the models' results; the temperature range leaves out the lowest and highest 10%. “Stable”: most models see no clear shift; “uncertain”: they contradict each other. Grid of about 25 km: these trends describe the region, not the plot."
+    },
     "climateNote": "{{from}}-{{to}} averages over a grid cell of about 50 km: they describe the region, not the plot.",
     "area": {
       "pn": "National park",

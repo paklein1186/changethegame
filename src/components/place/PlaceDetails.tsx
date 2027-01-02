@@ -4,6 +4,8 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ClimateFutureTable } from "@/components/place/ClimateFutureTable";
+import { fetchClimateFuture } from "@/lib/climateFuture";
 import { dateLabel, RISK_PLANS, type Easement, type PlaceInfo, type Point } from "@/lib/placePoint";
 import {
   fetchAltitude, fetchArticle, fetchClimate, fetchDatedPlaces, fetchGeology, fetchNearbyArticles, fetchPhotos, fetchPlanning, fetchProtectedAreas, fetchRisks, fetchSpecies, type Parcel,
@@ -88,6 +90,7 @@ export function PlaceDetails({ point, place, placeReady, parcel }: { point: Poin
   const riskPlans = (planning.data?.easements ?? []).filter((e) => RISK_PLANS.includes(e.type));
   const geology = useQuery({ queryKey: ["place-geology", ...key], queryFn: ({ signal }) => fetchGeology(point, signal), ...FRESH });
   const climate = useQuery({ queryKey: ["place-climate", ...key], queryFn: ({ signal }) => fetchClimate(point, signal), ...FRESH });
+  const future = useQuery({ queryKey: ["place-climate-future", ...key], queryFn: ({ signal }) => fetchClimateFuture(point, signal), ...FRESH });
 
   return (
     <div className="space-y-6">
@@ -247,6 +250,10 @@ export function PlaceDetails({ point, place, placeReady, parcel }: { point: Poin
             <p className="text-xs text-muted-foreground">{t("place.climateNote", { from: c.from, to: c.to })}</p>
           </div>
         )}
+      </Section>
+
+      <Section title={t("place.section.future")} source={t("place.future.source")} result={future} isEmpty={(f) => !f}>
+        {(f) => f && <ClimateFutureTable future={f} />}
       </Section>
     </div>
   );

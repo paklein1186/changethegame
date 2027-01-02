@@ -19457,6 +19457,7 @@
       "nature": "Nature observée à moins de 5 km",
       "protected": "Espaces naturels reconnus",
       "ground": "Terrain",
+      "future": "Climat à venir",
       "climate": "Climat",
       "planning": "Urbanisme",
       "risks": "Risques"
@@ -19481,6 +19482,25 @@
     "warmingValue": "{{value}} °C",
     "rain": "Pluie par an",
     "rainValue": "{{value}} mm",
+    "future": {
+      "source": "Banque mondiale, Climate Change Knowledge Portal (CC BY 4.0), ensemble de modèles CMIP6",
+      "indicator": "Écart avec 1995-2014",
+      "mid": "Vers 2050",
+      "late": "Vers 2090",
+      "lateHigh": "Vers 2090, fortes émissions",
+      "tas": "Température moyenne",
+      "hd30": "Jours à plus de 30 °C par an",
+      "prpercnt": "Pluie par an",
+      "cdd": "Plus longue période sans pluie",
+      "degrees": "{{value}} °C",
+      "days": "{{value}} j",
+      "percent": "{{value}} %",
+      "range": "de {{low}} à {{high}}",
+      "small": "stable",
+      "conflicting": "incertain",
+      "unknown": "non connu",
+      "note": "Les deux premières colonnes suivent une trajectoire d'émissions intermédiaire (SSP2-4.5), la dernière de fortes émissions (SSP3-7.0). Chaque chiffre est le milieu des résultats des modèles ; la fourchette de température laisse de côté les 10 % les plus bas et les plus hauts. « Stable » : la plupart des modèles ne voient pas d'évolution nette ; « incertain » : ils se contredisent. Maille d'environ 25 km : ces tendances décrivent la région, pas la parcelle."
+    },
     "climateNote": "Moyennes {{from}}-{{to}}, calculées sur une maille d'environ 50 km : elles décrivent la région, pas la parcelle.",
     "area": {
       "pn": "Parc national",
