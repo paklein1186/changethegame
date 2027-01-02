@@ -3542,6 +3542,10 @@
     "livingSystems": "Living Systems",
     "addLink": "Add / Link",
     "noNaturalSystems": "No natural systems registered yet.",
+    "systemsFailed": "The natural systems could not be loaded.",
+    "trees": "Trees and plants",
+    "showLess": "Show less",
+    "showAll": "Show all {{total}}",
     "registerFirst": "Register your first",
     "environmentalIndicators": "Environmental Indicators",
     "datasetsCount": "({{count}} datasets)",
@@ -19563,6 +19567,7 @@
     "riskTown": "In the municipality: {{level}}",
     "riskTownOnly": "Known in the municipality",
     "noRisk": "No risk recorded here.",
+    "riskFailed": "Géorisques is not responding: this government service sometimes closes for several days. This does not mean there is no risk here.",
     "riskOfficial": "See the official report on Géorisques"
   }
 }

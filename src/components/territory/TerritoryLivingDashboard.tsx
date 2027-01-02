@@ -16,6 +16,7 @@ import { KINGDOM_LABELS, SYSTEM_TYPE_LABELS } from "@/types/naturalSystems";
 import {
   useTerritoryLivingDashboard,
   useTerritoryNaturalSystems,
+  naturalSystemsTotal,
   type TerritoryNaturalSystem,
 } from "@/hooks/useTerritoryLivingDashboard";
 import {
@@ -123,6 +124,27 @@ function CardSkeleton() {
   );
 }
 
+/* ─── Un type de système : les premiers, puis tous ─── */
+function NsGroup({ territoryId, group, first }: { territoryId: string; group: string; first: TerritoryNaturalSystem[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { data: all, isFetching } = useTerritoryNaturalSystems(territoryId, group, open);
+  const shown = (open && all) || first;
+  const total = first[0].group_total;
+  const label = group === "plants" ? t("livingDashboard.trees") : SYSTEM_TYPE_LABELS[group as keyof typeof SYSTEM_TYPE_LABELS] ?? group;
+  return (
+    <div className="space-y-3">
+      <h4 className="text-sm font-medium text-foreground">{label} <span className="font-normal text-muted-foreground">({total})</span></h4>
+      <div className="grid gap-3 md:grid-cols-2">{shown.map((ns) => <NsCard key={ns.id} ns={ns} />)}</div>
+      {total > first.length && (
+        <Button variant="ghost" size="sm" aria-expanded={open} disabled={isFetching} onClick={() => setOpen(!open)}>
+          {open && all ? t("livingDashboard.showLess") : t("livingDashboard.showAll", { total: Math.min(total, 300) })}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 /* ─── NS Card ─── */
 function NsCard({ ns }: { ns: TerritoryNaturalSystem }) {
   const { t } = useTranslation();
@@ -211,7 +233,7 @@ function IndicatorMiniCard({ indicatorKey, value, sparkValues }: {
 export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) {
   const { t } = useTranslation();
   const { data: dashboard, isLoading: dLoading } = useTerritoryLivingDashboard(territoryId);
-  const { data: systems, isLoading: sLoading } = useTerritoryNaturalSystems(territoryId);
+  const { data: systems, isLoading: sLoading, isError: sError, refetch: refetchSystems } = useTerritoryNaturalSystems(territoryId);
   const { data: settings } = useTerritoryPrecisionSettings(territoryId);
   const { data: indicators, isLoading: indicatorsLoading } = useTerritoryLivingIndicators(territoryId);
   const { data: matches } = useTerritoryDatasetMatches(territoryId);
@@ -279,7 +301,7 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
         <div className="flex items-center justify-between">
           <h3 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
             <TreePine className="h-4 w-4 text-success" /> {t("livingDashboard.livingSystems")}
-            {systems && <span className="text-muted-foreground font-normal text-sm">({systems.length})</span>}
+            {systems && <span className="text-muted-foreground font-normal text-sm">({naturalSystemsTotal(systems)})</span>}
           </h3>
           <Button size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="h-4 w-4 mr-1" /> {t("livingDashboard.addLink")}
@@ -293,9 +315,15 @@ export function TerritoryLivingDashboard({ territoryId, territoryName }: Props) 
             ))}
           </div>
         ) : systems && systems.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {systems.map((ns) => <NsCard key={ns.id} ns={ns} />)}
+          <div className="space-y-6">
+            {[...new Set(systems.map((ns) => ns.group_key))].map((group) => (
+              <NsGroup key={group} territoryId={territoryId} group={group} first={systems.filter((ns) => ns.group_key === group)} />
+            ))}
           </div>
+        ) : sError ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("livingDashboard.systemsFailed")} <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void refetchSystems()}>{t("place.retry")}</Button>
+          </p>
         ) : (
           <div className="rounded-xl border border-dashed border-border p-8 text-center">
             <Leaf className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
