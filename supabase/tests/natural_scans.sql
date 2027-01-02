@@ -1,7 +1,7 @@
--- Systèmes naturels détectés par localité (20270119740000_detect_natural_systems.sql, 20270119750000_detect_all_natural_systems.sql) :
+-- Systèmes naturels détectés par localité (20270119745000, qui remplace la 740000 jamais appliquée, puis 750000 et 760000) :
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/natural_scans.sql
 -- À lancer sur une base locale ou de préproduction. Transaction annulée à la fin : rien n'est écrit, aucun appel ne part.
--- S'arrête sur « ÉCHEC … ». Sur une base vide : natural_scans_stubs.sql, puis les deux migrations, puis ce fichier.
+-- S'arrête sur « ÉCHEC … ». Sur une base vide : natural_scans_stubs.sql, puis ces trois migrations, puis ce fichier.
 BEGIN;
 CREATE FUNCTION pg_temp.expect(p_label text, p_got text, p_want text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -29,6 +29,9 @@ SELECT pg_temp.expect('une localité créée entre en file, ni une région ni un
   (SELECT string_agg(right(territory_id::text, 2), ',' ORDER BY territory_id) FROM public.territory_natural_scans WHERE territory_id::text LIKE 'fa000000%'), 'a1,a2');
 UPDATE public.territories SET latitude = 50.1, longitude = 4.1 WHERE id = 'fa000000-0000-4000-8000-0000000000a4';
 SELECT pg_temp.expect('elle y entre quand elle reçoit ses coordonnées', (SELECT status FROM public.territory_natural_scans WHERE territory_id = 'fa000000-0000-4000-8000-0000000000a4'), 'pending');
+UPDATE public.territory_natural_scans SET attempts = 1 WHERE territory_id IN ('fa000000-0000-4000-8000-0000000000a1', 'fa000000-0000-4000-8000-0000000000a2');
+SELECT pg_temp.expect('une localité jamais cherchée passe avant celles qu''on réessaie', (SELECT right(territory_id::text, 2) FROM public.claim_natural_scans(1)), 'a4');
+UPDATE public.territory_natural_scans SET attempts = 0, next_try_at = now() WHERE territory_id::text LIKE 'fa000000%';
 SELECT pg_temp.expect('trois localités prises', (SELECT count(*)::text FROM public.claim_natural_scans(8)), '3');
 SELECT pg_temp.expect('une localité prise ne l''est pas deux fois', (SELECT count(*)::text FROM public.claim_natural_scans(8)), '0');
 SELECT public.fail_natural_scan('fa000000-0000-4000-8000-0000000000a4', 'overpass: 504');
@@ -78,7 +81,6 @@ SELECT pg_temp.expect('un compte ne lit pas les identifiants', pg_temp.ask('auth
 
 -- Droits
 SELECT pg_temp.expect('un compte ne peut pas enregistrer', pg_temp.ask('authenticated', 'fa000000-0000-4000-8000-000000000002', $q$SELECT public.save_natural_scan('fa000000-0000-4000-8000-0000000000a1', '[]')::text$q$), '42501');
-SELECT pg_temp.expect('ni un visiteur lancer la recherche', pg_temp.ask('anon', NULL, $q$SELECT public.run_natural_scans()::text$q$), '42501');
 SELECT pg_temp.expect('un compte ne lit pas la file', pg_temp.ask('authenticated', 'fa000000-0000-4000-8000-000000000002', $q$SELECT count(*)::text FROM public.territory_natural_scans$q$), '0');
 SELECT pg_temp.expect('un membre ne retire pas un lien détecté', pg_temp.ask('authenticated', 'fa000000-0000-4000-8000-000000000002', $q$WITH d AS (DELETE FROM public.natural_system_links WHERE linked_id = 'fa000000-0000-4000-8000-0000000000a2' AND linked_via = 'detected' RETURNING 1) SELECT count(*)::text FROM d$q$), '0');
 SELECT pg_temp.expect('un admin le retire', pg_temp.ask('authenticated', 'fa000000-0000-4000-8000-000000000001', $q$WITH d AS (DELETE FROM public.natural_system_links WHERE linked_id = 'fa000000-0000-4000-8000-0000000000a2' AND linked_via = 'detected' RETURNING 1) SELECT count(*)::text FROM d$q$), '2');

@@ -26,6 +26,8 @@ describe("systèmes naturels d'une localité", () => {
       { type: "way", id: 1, tags: { name: "bois du Roi", natural: "wood" } }, { type: "node", id: 2, tags: { name: "Gros Chêne", natural: "tree", wikidata: "Q12" } }, { type: "way", id: 3, tags: { natural: "wood" } },
     ]).map((f) => [f.ids, f.name, f.kingdom])).toEqual([[["osm:way/1"], "Bois du Roi", "ecosystem"], [["wikidata:Q12", "osm:node/2"], "Gros Chêne", "plants"]]);
     expect(overpassQuery(50, 4)).toContain("around:5000,50,4");
+    const thyle = foundInOsm([{ type: "way", id: 5, tags: { name: "La Thyle", waterway: "river" } }, { type: "way", id: 6, tags: { name: "Thyle", waterway: "river" } }]);
+    expect(mergeFound(thyle).map((r) => [r.name, r.ids])).toEqual([["Thyle", ["osm:way/5", "osm:way/6"]]]);
   });
 
   it("lit forêts, arbres, marais et rivières de l'IGN, sans fossés ni simples lieux-dits", () => {

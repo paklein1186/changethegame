@@ -69,7 +69,7 @@ export function foundInOsm(elements: { type?: string; id?: number; tags?: Record
     const wikidata = tags.wikidata?.split(";")[0].trim() ?? "";
     const known = /^Q[1-9]\d*$/.test(wikidata);
     return [{
-      ids: [...(known ? [`wikidata:${wikidata}`] : []), `osm:${type}/${id}`], name: firstUpper(tags.name), systemType, kingdom: tree ? "plants" as const : "ecosystem" as const,
+      ids: [...(known ? [`wikidata:${wikidata}`] : []), `osm:${type}/${id}`], name: systemType === "river_watershed" ? bare(tags.name) : firstUpper(tags.name), systemType, kingdom: tree ? "plants" as const : "ecosystem" as const,
       rank: known ? 3 : 5, url: `https://www.openstreetmap.org/${type}/${id}`,
     }];
   });
@@ -287,7 +287,11 @@ async function getJson(url: string, init: RequestInit = {}): Promise<any> {
   const host = new URL(url).hostname;
   const res = await fetch(url, { ...init, headers: { "User-Agent": AGENT, Accept: "application/json", ...init.headers }, signal: AbortSignal.timeout(55_000), ...(host === "geoservices.wallonie.be" ? walloonTrust() : {}) } as RequestInit)
     .catch((e) => { throw new Error(`${host}: ${e instanceof Error ? e.message : e}`); });
-  if (!res.ok) throw new Error(`${host}: ${res.status}`);
+  if (!res.ok) {
+    // Le motif d'un refus est souvent dans la page renvoyée : sans lui, un « 406 » ne dit rien.
+    const why = (await res.text().catch(() => "")).replace(/<(style|script)[\s\S]*?<\/\1>|<[^>]+>/gi, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+    throw new Error(`${host}: ${res.status}${why ? ` ${why}` : ""}`);
+  }
   return res.json().catch(() => { throw new Error(`${host}: réponse illisible`); });
 }
 
