@@ -153,6 +153,7 @@ import PublicBooking from "./pages/PublicBooking";
 import NaturalSystemPage from "./pages/NaturalSystemPage";
 import { methodologiesPageRedirect, opportunitiesPageRedirect } from "@/lib/exploreTabs";
 import { jobsLegacyRedirect } from "@/lib/structureNeeds";
+const PlaceExplorer = lazy(() => import("./pages/PlaceExplorer"));
 const OpportunityMap = lazy(() => import("./pages/OpportunityMap"));
 const MethodologyDetail = lazy(() => import("./pages/MethodologyDetail"));
 const DemoFeveMap = lazy(() => import("./pages/DemoFeveMap"));
@@ -319,6 +320,7 @@ const App = () => (
                 <Route path="/explore/people-info" element={<PeopleInfoPage />} />
                 <Route path="/territories-houses" element={<TerritoriesHousesPage />} />
                 <Route path="/territories" element={<TerritoriesHome />} />
+                <Route path="/carte" element={<Suspense fallback={null}><PlaceExplorer /></Suspense>} />
                 <Route path="/territories/:id" element={<TerritoryDetail />} />
                 <Route path="/create/bioregion" element={<CreateBioregion />} />
                 <Route path="/natural-systems/:id" element={<NaturalSystemPage />} />
