@@ -221,3 +221,7 @@
 - [x] Appliquer 20270119720000_needs_match_without_own_guild.sql à l'identique, hors du créneau :15–:30 (16:52 UTC, miroir 0240, aucun 55P03).
 - [x] Contrôles en lecture seule : les deux fonctions contiennent guild_stewarded_by(gm.guild_id, me.uid) et c.owner_id = p.guild_id ; droits anon et authenticated inchangés.
 - [x] Aucune fonction redéployée, aucune republication : seul le résultat des deux fonctions change.
+
+# Systèmes naturels détectés (2027-01-02)
+
+- [x] Appliquer 745000 (remplace 740000, refusée) puis 750000, déployer `detect-natural-systems`, créer la tâche des 10 minutes.

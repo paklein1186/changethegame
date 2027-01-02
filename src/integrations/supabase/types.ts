@@ -8942,6 +8942,30 @@ export type Database = {
           },
         ]
       }
+      natural_system_ids: {
+        Row: {
+          external_id: string
+          natural_system_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          external_id: string
+          natural_system_id: string
+        }
+        Update: {
+          external_id?: string
+          natural_system_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "natural_system_ids_natural_system_id_fkey"
+            columns: ["natural_system_id"]
+            isOneToOne: false
+            referencedRelation: "natural_systems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       natural_system_indicators: {
         Row: {
           computed_at: string
@@ -9036,6 +9060,7 @@ export type Database = {
           territory_id: string | null
           type: Database["public"]["Enums"]["natural_system_type"]
           updated_at: string
+          wikidata_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -9062,6 +9087,7 @@ export type Database = {
           territory_id?: string | null
           type?: Database["public"]["Enums"]["natural_system_type"]
           updated_at?: string
+          wikidata_id?: string | null
         }
         Update: {
           created_at?: string
@@ -9087,6 +9113,7 @@ export type Database = {
           territory_id?: string | null
           type?: Database["public"]["Enums"]["natural_system_type"]
           updated_at?: string
+          wikidata_id?: string | null
         }
         Relationships: [
           {
@@ -14402,6 +14429,45 @@ export type Database = {
           },
         ]
       }
+      territory_natural_scans: {
+        Row: {
+          attempts: number
+          found: number | null
+          last_error: string | null
+          next_try_at: string
+          status: string
+          territory_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          found?: number | null
+          last_error?: string | null
+          next_try_at?: string
+          status?: string
+          territory_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          found?: number | null
+          last_error?: string | null
+          next_try_at?: string
+          status?: string
+          territory_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "territory_natural_scans_territory_id_fkey"
+            columns: ["territory_id"]
+            isOneToOne: true
+            referencedRelation: "territories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       territory_summaries: {
         Row: {
           based_on_memory_ids: Json | null
@@ -16444,6 +16510,14 @@ export type Database = {
         Args: { p_withdrawal_id: string }
         Returns: Json
       }
+      claim_natural_scans: {
+        Args: { p_limit?: number }
+        Returns: {
+          latitude: number
+          longitude: number
+          territory_id: string
+        }[]
+      }
       claim_xp_reward: {
         Args: { p_entity_id: string; p_kind: string }
         Returns: Json
@@ -17183,6 +17257,10 @@ export type Database = {
       fail_coin_withdrawal: {
         Args: { p_note?: string; p_withdrawal_id: string }
         Returns: Json
+      }
+      fail_natural_scan: {
+        Args: { p_error: string; p_territory: string }
+        Returns: undefined
       }
       feed_post_allows: {
         Args: { p_action?: string; p_post_id: string; p_user_id: string }
@@ -19487,6 +19565,10 @@ export type Database = {
         Args: { p_assistant?: string; p_payload: Json }
         Returns: string
       }
+      save_natural_scan: {
+        Args: { p_error?: string; p_systems: Json; p_territory: string }
+        Returns: number
+      }
       schedule_need_discovery_call: {
         Args: { p_at: string; p_proposal_id: string }
         Returns: Json
@@ -19873,6 +19955,20 @@ export type Database = {
       territory_member_count: {
         Args: { p_territory_ids: string[] }
         Returns: number
+      }
+      territory_natural_systems: {
+        Args: { p_group?: string; p_limit?: number; p_territory_id: string }
+        Returns: {
+          description: string
+          group_key: string
+          group_total: number
+          health_index: number
+          id: string
+          kingdom: string
+          name: string
+          picture_url: string
+          system_type: string
+        }[]
       }
       territory_needs: {
         Args: {

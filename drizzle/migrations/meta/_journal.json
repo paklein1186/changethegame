@@ -1688,6 +1688,20 @@
       "when": 1798563149215,
       "tag": "0240_needs_match_without_own_guild",
       "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1798918387084,
+      "tag": "0241_detect_natural_systems_sans_secret",
+      "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1798918407703,
+      "tag": "0242_detect_all_natural_systems",
+      "breakpoints": true
     }
   ]
 }
