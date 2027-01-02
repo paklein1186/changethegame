@@ -32,6 +32,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useUserRoles } from "@/lib/admin";
 import { supabase } from "@/integrations/supabase/client";
+import { naturalSystemCredits } from "@/lib/naturalSystemCredits";
 
 /* ─── Health helpers ─── */
 const healthColor = (v: number) =>
@@ -130,7 +131,8 @@ export default function NaturalSystemPage() {
 
   const healthIndicator = indicators?.find(i => i.indicator === "health_index");
   const stressIndicator = indicators?.find(i => i.indicator === "stress_index");
-  const healthVal = healthIndicator?.value ?? ns?.health_index ?? 50;
+  const credits = naturalSystemCredits(ns as { wikidata_id?: string | null; source_url?: string | null; picture_url?: string | null } | undefined);
+  const healthVal = healthIndicator?.value ?? ns?.health_index ?? null;
 
   // Quest stats
   const completedQuests = useMemo(() => (quests ?? []).filter(q => q.status === "COMPLETED"), [quests]);
@@ -200,9 +202,11 @@ export default function NaturalSystemPage() {
               <Badge variant="secondary" className="bg-background/60 backdrop-blur-sm">
                 {SYSTEM_TYPE_LABELS[ns.system_type] || ns.system_type}
               </Badge>
-              <Badge variant="outline" className={cn("bg-background/60 backdrop-blur-sm", healthColor(healthVal))}>
-                {healthLabel(healthVal)}
-              </Badge>
+              {healthVal != null && (
+                <Badge variant="outline" className={cn("bg-background/60 backdrop-blur-sm", healthColor(healthVal))}>
+                  {healthLabel(healthVal)}
+                </Badge>
+              )}
             </div>
           </div>
         </div>
@@ -225,6 +229,12 @@ export default function NaturalSystemPage() {
 
         {ns.description && (
           <p className="mt-4 text-sm text-foreground/80 leading-relaxed max-w-prose">{ns.description}</p>
+        )}
+        {(credits.text || credits.photo) && (
+          <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+            {credits.text && <a href={credits.text} target="_blank" rel="noopener noreferrer" className="underline">{t("uiNaturalSystemPage.textCredit")}</a>}
+            {credits.photo && <a href={credits.photo} target="_blank" rel="noopener noreferrer" className="underline">{t("uiNaturalSystemPage.photoCredit")}</a>}
+          </p>
         )}
 
         <div className="flex flex-wrap gap-2 mt-4">
@@ -269,7 +279,7 @@ export default function NaturalSystemPage() {
                   <div className="relative h-20 w-20 shrink-0">
                     <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
                       <circle cx="18" cy="18" r="15.9" fill="none" className="stroke-muted" strokeWidth="3" />
-                      <circle
+                      {healthVal != null && <circle
                         cx="18" cy="18" r="15.9" fill="none"
                         className={cn(
  healthVal < 30 ? "stroke-destructive" :
@@ -279,17 +289,21 @@ export default function NaturalSystemPage() {
                         strokeWidth="3"
                         strokeDasharray={`${healthVal} ${100 - healthVal}`}
                         strokeLinecap="round"
-                      />
+                      />}
                     </svg>
                     <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-foreground">
-                      {Math.round(healthVal)}
+                      {healthVal == null ? "—" : Math.round(healthVal)}
                     </span>
                   </div>
                   <div className="space-y-2">
                     <h3 className="font-display font-semibold text-sm">{t("uiNaturalSystemPage.healthIndex")}</h3>
-                    <Badge variant="outline" className={cn("text-xs", healthColor(healthVal))}>
-                      {healthLabel(healthVal)}
-                    </Badge>
+                    {healthVal == null ? (
+                      <p className="text-xs text-muted-foreground">{t("uiNaturalSystemPage.healthNotMeasured")}</p>
+                    ) : (
+                      <Badge variant="outline" className={cn("text-xs", healthColor(healthVal))}>
+                        {healthLabel(healthVal)}
+                      </Badge>
+                    )}
                     {stressIndicator && (
                       <p className="text-xs text-muted-foreground">
                         {t("uiNaturalSystemPage.stressIndex")} <span className="font-medium text-foreground">{Math.round(stressIndicator.value)}</span>

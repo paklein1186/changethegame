@@ -63,7 +63,8 @@ export interface TerritoryNaturalSystem {
   name: string;
   kingdom: string;
   system_type: string;
-  health_index: number;
+  /** null : jamais mesuré (système détecté). */
+  health_index: number | null;
   resilience_index: number;
   regenerative_potential: number;
   picture_url: string | null;
@@ -105,7 +106,7 @@ export function useTerritoryNaturalSystems(territoryId: string | undefined) {
           name: ns.name,
           kingdom: ns.kingdom ?? "",
           system_type: ns.system_type ?? "",
-          health_index: ns.health_index ?? 0,
+          health_index: ns.health_index ?? null,
           resilience_index: ns.resilience_index ?? 0,
           regenerative_potential: ns.regenerative_potential ?? 0,
           picture_url: ns.picture_url,

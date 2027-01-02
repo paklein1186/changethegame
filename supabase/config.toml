@@ -103,6 +103,8 @@ project_id = "anzeimppqytonfxrnqxp"
     verify_jwt = false
   [functions.stripe-webhook]
     verify_jwt = false
+  [functions.detect-natural-systems]
+    verify_jwt = false
   [functions.territory-boundary]
     verify_jwt = false
   [functions.territory-intelligence]

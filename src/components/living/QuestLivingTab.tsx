@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useLinkedNaturalSystems } from "@/hooks/useNaturalSystems";
 import type { LinkedNaturalSystem, NsLinkType } from "@/types/naturalSystems";
-import { KINGDOM_LABELS, SYSTEM_TYPE_LABELS } from "@/types/naturalSystems";
+import { KINGDOM_LABELS, SYSTEM_TYPE_LABELS, averageHealth } from "@/types/naturalSystems";
 import { AddLinkNaturalSystemModal } from "./AddLinkNaturalSystemModal";
 import {
   useQuestEcoImpactRules,
@@ -77,7 +77,7 @@ const PERIOD_OPTIONS = [
 /* ─── Living System Card (enhanced for quests) ─── */
 function QuestNaturalSystemCard({ system }: { system: LinkedNaturalSystem }) {
   const navigate = useNavigate();
-  const health = system.health_index ?? 0;
+  const health = system.health_index;
   const externalData = (system as any).external_data_links as Record<string, unknown> | null;
 
   return (
@@ -94,9 +94,11 @@ function QuestNaturalSystemCard({ system }: { system: LinkedNaturalSystem }) {
         <CardContent className="p-3 flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-2">
             <h4 className="font-display font-semibold text-sm truncate flex-1">{system.name}</h4>
-            <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(health))}>
-              {healthLabel(health)}
-            </Badge>
+            {health != null && (
+              <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(health))}>
+                {healthLabel(health)}
+              </Badge>
+            )}
           </div>
           <div className="flex flex-wrap gap-1">
             <Badge variant="outline" className="text-[11px] gap-1 py-0">
@@ -452,9 +454,7 @@ export function QuestLivingTab({ linkedType, linkedId, defaultTerritoryId, isOwn
             </div>
             <div className="text-center">
               <p className="text-xl font-bold text-success-foreground">
-                {systems.reduce((s, ns) => s + (ns.health_index ?? 0), 0) > 0
-                  ? Math.round(systems.reduce((s, ns) => s + (ns.health_index ?? 0), 0) / systems.length)
-                  : "—"}
+                {averageHealth(systems) ?? "—"}
               </p>
               <p className="text-[11px] text-muted-foreground">{t("uiQuestLivingTab.avgHealth")}</p>
             </div>
