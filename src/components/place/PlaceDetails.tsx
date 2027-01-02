@@ -18,8 +18,8 @@ function External({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /** Une partie de la fiche : chargement, source muette et absence de données se lisent différemment. */
-function Section<T>({ title, source, result, isEmpty, children }: {
-  title: string; source: string; result: UseQueryResult<T>; isEmpty: (data: T) => boolean; children: (data: T) => ReactNode;
+function Section<T>({ title, source, result, isEmpty, failed, children }: {
+  title: string; source: string; failed?: string; result: UseQueryResult<T>; isEmpty: (data: T) => boolean; children: (data: T) => ReactNode;
 }) {
   const { t } = useTranslation();
   const { data, isError, refetch } = result;
@@ -28,7 +28,7 @@ function Section<T>({ title, source, result, isEmpty, children }: {
       <h3 className="font-display text-lg font-semibold">{title}</h3>
       {isError ? (
         <p className="text-sm text-muted-foreground" role="status">
-          {t("place.failed")} <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void refetch()}>{t("place.retry")}</Button>
+          {failed ?? t("place.failed")} <Button variant="link" size="sm" className="h-auto p-0" onClick={() => void refetch()}>{t("place.retry")}</Button>
         </p>
       ) : data === undefined ? (
         <div className="space-y-2" role="status" aria-label={t("place.loading")}><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></div>
@@ -222,7 +222,7 @@ export function PlaceDetails({ point, place, placeReady, parcel }: { point: Poin
 
       {inFrance && (
         <div className="space-y-3">
-          <Section title={t("place.section.risks")} source="Géorisques" result={risks} isEmpty={() => false}>
+          <Section title={t("place.section.risks")} source="Géorisques" result={risks} isEmpty={() => false} failed={t("place.riskFailed")}>
             {(list) => list.length ? (
               <ul className="space-y-2">
                 {list.map((r) => (

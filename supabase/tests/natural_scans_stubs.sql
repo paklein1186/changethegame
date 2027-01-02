@@ -28,6 +28,7 @@ CREATE TABLE public.natural_system_links (id uuid PRIMARY KEY DEFAULT gen_random
 ALTER TABLE public.natural_system_links ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "read" ON public.natural_system_links FOR SELECT USING (true);
 GRANT SELECT, DELETE ON public.natural_system_links TO authenticated;
+GRANT SELECT ON public.natural_system_links, public.natural_systems, public.territory_closure TO anon, authenticated;
 CREATE FUNCTION public.propagate_ns_link_to_ancestors() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN
   INSERT INTO public.natural_system_links (natural_system_id, linked_type, linked_id, linked_via)
   SELECT NEW.natural_system_id, 'territory', tc.ancestor_id, 'territory_hierarchy' FROM public.territory_closure tc WHERE tc.descendant_id = NEW.linked_id AND tc.depth > 0

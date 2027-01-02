@@ -3,6 +3,7 @@
  * Route: /territories/:id
  */
 
+import { naturalSystemsTotal, type TerritoryNaturalSystem } from "@/hooks/useTerritoryLivingDashboard";
 import { GroupedTabsList } from "@/components/common/GroupedTabsList";
 import { TERRITORY_TAB_GROUPS } from "@/lib/entityTabGroups";
 import { useState, useEffect } from "react";
@@ -183,28 +184,9 @@ function useTerritoryNaturalSystemCount(territoryId: string | undefined) {
     enabled: !!territoryId,
     staleTime: 120_000,
     queryFn: async () => {
-      const { getAllTerritoryIds } = await import("@/lib/territoryIds");
-      const ids = await getAllTerritoryIds(territoryId!);
-
-      // Systèmes naturels placés dans le territoire ou ses sous-territoires
-      const { data: nstData } = await supabase
-        .from("natural_systems")
-        .select("natural_system_id:id")
-        .in("territory_id", ids)
-        .eq("is_deleted", false);
-
-      // Count from natural_system_links
-      const { data: nslData } = await (supabase
-        .from("natural_system_links" as any)
-        .select("natural_system_id") as any)
-        .in("linked_id", ids)
-        .eq("linked_type", "territory");
-
-      const uniqueIds = new Set<string>([
-        ...((nstData ?? []) as any[]).map((r: any) => r.natural_system_id),
-        ...((nslData ?? []) as any[]).map((r: any) => r.natural_system_id),
-      ]);
-      return uniqueIds.size;
+      const { data, error } = await supabase.rpc("territory_natural_systems" as any, { p_territory_id: territoryId!, p_limit: 1 } as any);
+      if (error) throw error;
+      return naturalSystemsTotal((data ?? []) as unknown as TerritoryNaturalSystem[]);
     },
   });
 }

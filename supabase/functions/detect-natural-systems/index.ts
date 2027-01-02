@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) =>
 
 const BATCH = 5;
 const PAUSE_MS = 8_000;
-const TIME_BUDGET_MS = 90_000;
+const TIME_BUDGET_MS = 60_000; // une grande ville peut prendre une minute de plus
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -31,7 +31,8 @@ Deno.serve(async (req) => {
   }
 
   const started = Date.now();
-  const report = { done: 0, found: 0, failed: 0 };
+  const report = { done: 0, partial: 0, found: 0, failed: 0 };
+  let osmRefuses = false; // Overpass saturé : on ne le redemande pas de tout l'appel, les autres sources continuent
   // Une localité à la fois : Overpass est un service bénévole qui limite les demandes, et un arrêt n'en perd qu'une.
   for (let n = 0; n < BATCH && Date.now() - started < TIME_BUDGET_MS; n++) {
     const { data, error } = await sb.rpc("claim_natural_scans", { p_limit: 1 });
@@ -40,17 +41,17 @@ Deno.serve(async (req) => {
     if (!place) break;
     if (n) await new Promise((r) => setTimeout(r, PAUSE_MS));
     try {
-      const systems = await detectNaturalSystems(place.latitude, place.longitude);
-      const { data: count, error: failed } = await sb.rpc("save_natural_scan", { p_territory: place.territory_id, p_systems: systems });
+      const { systems, errors } = await detectNaturalSystems(place.latitude, place.longitude, osmRefuses);
+      osmRefuses ||= errors.some((e) => /overpass/.test(e));
+      const { data: count, error: failed } = await sb.rpc("save_natural_scan", { p_territory: place.territory_id, p_systems: systems, p_error: errors.length ? errors.join(" ; ") : null });
       if (failed) throw new Error(failed.message);
-      report.done++;
+      report[errors.length ? "partial" : "done"]++;
       report.found += count ?? 0;
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.error("detect-natural-systems", place.territory_id, message);
       await sb.rpc("fail_natural_scan", { p_territory: place.territory_id, p_error: message });
       report.failed++;
-      if (/overpass/.test(message)) break; // source saturée : inutile d'insister maintenant
     }
   }
   return json(report);

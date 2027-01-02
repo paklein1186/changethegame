@@ -3542,6 +3542,10 @@
     "livingSystems": "Systèmes vivants",
     "addLink": "Ajouter / Lier",
     "noNaturalSystems": "Aucun système naturel enregistré pour le moment.",
+    "systemsFailed": "Les systèmes naturels n'ont pas pu être chargés.",
+    "trees": "Arbres et plantes",
+    "showLess": "Voir moins",
+    "showAll": "Voir les {{total}}",
     "registerFirst": "Enregistrer le premier",
     "environmentalIndicators": "Indicateurs environnementaux",
     "datasetsCount": "({{count}} jeux de données)",
@@ -19563,6 +19567,7 @@
     "riskTown": "Dans la commune : {{level}}",
     "riskTownOnly": "Connu dans la commune",
     "noRisk": "Aucun risque recensé ici.",
+    "riskFailed": "Géorisques ne répond pas : ce service de l'État ferme parfois plusieurs jours. Cela ne veut pas dire qu'il n'y a pas de risque ici.",
     "riskOfficial": "Voir le rapport officiel sur Géorisques"
   }
 }
