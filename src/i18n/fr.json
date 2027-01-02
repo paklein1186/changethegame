@@ -11944,6 +11944,9 @@
     "report": "Signaler"
   },
   "uiNaturalSystemPage": {
+    "textCredit": "Texte : Wikipédia, CC BY-SA 4.0",
+    "photoCredit": "Photo : auteur et licence sur Wikimedia Commons",
+    "healthNotMeasured": "Pas encore mesuré",
     "naturalSystemNotFound": "Système naturel introuvable",
     "thisSystemMayHaveBeenRemoved": "Ce système a peut-être été supprimé ou n'existe pas.",
     "back": "Retour",

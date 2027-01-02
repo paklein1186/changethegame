@@ -36,7 +36,7 @@ export type NaturalSystemType =
   | "other";
 
 export type NsLinkType = "user" | "entity" | "territory" | "quest";
-export type NsLinkVia = "quest" | "manual";
+export type NsLinkVia = "quest" | "manual" | "detected" | "territory_hierarchy";
 
 export type EcoCategory =
   | "observation"
@@ -58,7 +58,8 @@ export interface NaturalSystem {
   source_url: string | null;
   tags: string[];
   geo_shape: Record<string, unknown> | null;
-  health_index: number;
+  /** null : jamais mesuré (système détecté). */
+  health_index: number | null;
   resilience_index: number;
   seasonal_cycle: Record<string, unknown> | null;
   stress_signals: Record<string, unknown> | null;
@@ -81,7 +82,8 @@ export interface LinkedNaturalSystem {
   picture_url: string | null;
   source_url: string | null;
   tags: string[];
-  health_index: number;
+  /** null : jamais mesuré (système détecté). */
+  health_index: number | null;
   resilience_index: number;
   regenerative_potential: number;
   linked_via: NsLinkVia;
@@ -157,3 +159,9 @@ export const SYSTEM_TYPE_LABELS: Record<NaturalSystemTypeV2, string> = {
   get climate_cell() { return i18n.t("commonText.label.climateCell"); },
   get other() { return i18n.t("commonText.label.other"); },
 };
+
+/** Moyenne des indices de santé mesurés ; null quand aucun ne l'est. */
+export function averageHealth(systems: { health_index: number | null }[]): number | null {
+  const measured = systems.flatMap((s) => (s.health_index == null ? [] : [s.health_index]));
+  return measured.length ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length) : null;
+}

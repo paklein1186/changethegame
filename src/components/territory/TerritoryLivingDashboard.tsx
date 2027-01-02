@@ -142,9 +142,11 @@ function NsCard({ ns }: { ns: TerritoryNaturalSystem }) {
           <CardContent className="p-3 flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h4 className="font-display font-semibold text-sm truncate flex-1">{ns.name}</h4>
-              <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(ns.health_index))}>
-                {t(`livingDashboard.healthLabels.${healthKey(ns.health_index)}`)}
-              </Badge>
+              {ns.health_index != null && (
+                <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 shrink-0", healthColor(ns.health_index))}>
+                  {t(`livingDashboard.healthLabels.${healthKey(ns.health_index)}`)}
+                </Badge>
+              )}
             </div>
             <div className="flex flex-wrap gap-1 mt-1">
               <Badge variant="outline" className="text-[11px] gap-1 py-0">
@@ -156,9 +158,11 @@ function NsCard({ ns }: { ns: TerritoryNaturalSystem }) {
               </Badge>
             </div>
             {desc && <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">{desc}</p>}
-            <div className="mt-1.5">
-              <Progress value={ns.health_index} className="h-1.5" />
-            </div>
+            {ns.health_index != null && (
+              <div className="mt-1.5">
+                <Progress value={ns.health_index} className="h-1.5" />
+              </div>
+            )}
           </CardContent>
         </div>
       </Card>

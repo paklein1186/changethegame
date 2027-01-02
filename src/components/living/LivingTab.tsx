@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLinkedNaturalSystems } from "@/hooks/useNaturalSystems";
 import type { LinkedNaturalSystem, NsLinkType } from "@/types/naturalSystems";
-import { KINGDOM_LABELS, SYSTEM_TYPE_LABELS } from "@/types/naturalSystems";
+import { KINGDOM_LABELS, SYSTEM_TYPE_LABELS, averageHealth } from "@/types/naturalSystems";
 import { AddLinkNaturalSystemModal } from "./AddLinkNaturalSystemModal";
 
 const KINGDOM_ICONS: Record<string, React.ReactNode> = {
@@ -152,9 +152,7 @@ export function LivingTab({ linkedType, linkedId, defaultTerritoryId }: LivingTa
             </div>
             <div className="text-center">
               <p className="text-2xl font-bold text-warning-foreground">
-                {systems.reduce((sum, s) => sum + (s.health_index ?? 0), 0) > 0
-                  ? Math.round(systems.reduce((sum, s) => sum + (s.health_index ?? 0), 0) / systems.length)
-                  : "—"}
+                {averageHealth(systems) ?? "—"}
               </p>
               <p className="text-xs text-muted-foreground">{t("uiLivingTab.avgHealthIndex")}</p>
             </div>
